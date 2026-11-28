@@ -63,3 +63,12 @@
   - 오프라인: `fetch` 실패 시 로컬 저장만 하고 헤더에 `☁️ 오프라인` 표시, `online` 이벤트·탭 복귀 시 다시 pull.
 - 헤더에 `☁️ 동기화 중.../동기화됨/오프라인` 상태 배지(`#syncStatus`)를 추가했다. 기존 기능(50문항·10분 타이머·회차별 오답 탭·혼동 포인트)은 그대로다.
 - 테스트: `work/quiz-refs/test_sync.py` — 가짜 서버(`fetch` 스텁)로 ⓐ폰 기록 첫 업로드 ⓑ빈 기기에서 서버 기록 표시 ⓒ삭제 tombstone이 다른 기기에서 되살아나지 않음 ⓓ양쪽 기록 합집합 병합 ⓔ채점 즉시 업로드 ⓕ오프라인 유지. `test_review_ui.py`·`test_round_e.py`·`test_pe.py` 회귀도 통과.
+
+## 2026-11-28 ✨ 디자인·상세해설 업그레이드 (index.html·pe.html 공통)
+- 디자인: 상단 바를 카드형으로 다듬고 상단 3px 그라데이션 띠, 반투명 블러 헤더, 진행률 바(`#progressFill`·`#progressText`)와 세그먼트형 탭, 페이지 이동 배지(`nav-badge`)를 추가. 문항 카드는 Q번호 칩·조항 칩, 보기는 선택(파랑)·정답(초록)·오답(빨강) 3상태, 빈칸 입력창은 포커스 링, 해설은 표·목록·주의 박스 스타일을 새로 넣었다.
+- 기능·ID·저장 키(`fire_quiz_*`·`fire_pe_*`)·Supabase 동기화(`yooninsu1_fire_quiz_v1`·`yooninsu1_fire_pe_v1`·`#syncStatus`)·회차별 오답 탭(`roundChips`·`setReviewRound`·`renderReview`)은 그대로다.
+- JS 추가: `updateProgress()`(답한 문항 수), `markChoiceStates()`(채점 후 보기별 정답·오답 표시). 채점·복습 채점 양쪽에 연결.
+- 해설: 100문항 전부 `explain`을 비교·정리형으로 다시 씀. 정답 lead + 비교표(ex-table) + 정리 목록(ex-list) + 함정 노트(ex-note) 형식. 문항 id·정답·보기·`optionNotes`·`wrongHints`는 손대지 않아 기존 오답 키와 호환된다.
+- 수치 검증: `work/quiz-refs/docs/` NFPC·NFTC 원문 대조(604 5.2·7.8/3.2·4.8, 605 지하구 소화기 7 ㎏·5개·30 ㎝·20 m·5 ㎜, 607 12.2·18·22 m·9 m·1.8 m, 603 190·0.35·6·25·100·10·6.5·20 ㎿·80·250 ℃·10 ㏓·400, 301 500·800·1,000, 303 60분·30 m, 304 0.8~1.5 m, 502 2,400·1,200·800·100 L, 102 0.17·130·2.6·40·50·25·32, 109 0.2). 건축규칙 방화구획·계단참, 위험물 지정수량, 연소범위·MIE는 법령 원문과 공개 공학자료로 교차 확인.
+- 스크립트: `work/quiz-refs/design_v2.css`·`apply_ui_v2.py`(UI), `explain_v2_index.py`·`explain_v2_pe.py`·`apply_explain_v2.py`(해설). 두 스크립트 모두 여러 번 실행해도 결과가 같다.
+- 검증: `validate_e.py`·`validate_pe.py`·`test_review_ui.py`·`test_sync.py`·`test_pe.py`·`test_round_e.py` 통과.
