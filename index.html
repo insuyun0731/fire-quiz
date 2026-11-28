@@ -101,6 +101,59 @@
       border-color: #111827;
     }
 
+    .round-tabs {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 1px 1px 5px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .round-tabs::-webkit-scrollbar { height: 4px; }
+    .round-tabs::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 999px; }
+    .round-chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: #374151;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .round-chip .cnt {
+      display: inline-block;
+      margin-left: 5px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .round-chip.active {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+    .round-chip.active .cnt { color: #fde68a; }
+    .review-round-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 16px 2px 8px;
+    }
+    .review-round-title { font-size: 13.5px; font-weight: 800; color: #111827; }
+    .review-round-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
     .container {
       max-width: 680px;
       margin: 16px auto 0;
@@ -351,7 +404,9 @@
             <button class="btn btn-primary btn-sm" onclick="gradeReview()">복습 채점하기</button>
           </div>
         </div>
-        <div style="font-size:13px; color:var(--muted);">어제와 그동안 틀린 문제가 날짜가 지나도 그대로 남아요. 다시 풀어서 맞힌 뒤 정리해 보세요!</div>
+        <div style="font-size:13px; color:var(--muted);">어제와 그동안 틀린 문제가 날짜가 지나도 그대로 남아요. 아래 회차를 고르면 그 회차 오답만 모아 볼 수 있어요. 다시 풀어서 맞힌 뒤 정리해 보세요!</div>
+        <div class="round-tabs" id="roundChips"></div>
+        <div class="review-round-sub" id="roundSummary"></div>
       </div>
       <div id="reviewWrap"></div>
     </section>
@@ -367,6 +422,7 @@
     const TOTAL_SECONDS = 600;
     const HISTORY_KEY = "fire_quiz_history_v1";
     const WRONG_KEY = "fire_quiz_wrong_v1";
+    const ROUND_FILTER_KEY = "fire_quiz_round_filter_v1";
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
     const QUESTIONS = [
@@ -1296,6 +1352,9 @@
     let timerId = null;
     let submitted = false;
     let solvedKeysInReview = new Set();
+    let activeReviewRound = loadJson(ROUND_FILTER_KEY, "all");
+    if (typeof activeReviewRound !== "string" || !activeReviewRound) activeReviewRound = "all";
+    let reviewVisible = [];
 
     const timerEl = document.getElementById("timer");
     const introSection = document.getElementById("introSection");
@@ -1630,47 +1689,155 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
+    function reviewRoundOf(item) {
+      if (!item) return "이전 회차";
+      if (item.round) return String(item.round);
+      if (item.key && String(item.key).indexOf("::") > -1) return String(item.key).split("::")[0];
+      return "이전 회차";
+    }
+
+    function reviewRoundDateKey(round) {
+      const m = String(round).match(/\d{4}-\d{2}-\d{2}/);
+      return m ? m[0] : "";
+    }
+
+    // 같은 날짜 안에서는 오전 → 오후 → 저녁 순서로, 그 밖의 회차는 저장된 순서(나중이 위)를 따른다.
+    function reviewRoundSlot(round) {
+      const m = String(round).match(/(오전|오후|저녁)\s*$/);
+      if (!m) return 0;
+      return { "오전": 1, "오후": 2, "저녁": 3 }[m[1]] || 0;
+    }
+
+    function reviewRoundsOf(list) {
+      const map = new Map();
+      list.forEach((item, idx) => {
+        const round = reviewRoundOf(item);
+        const cur = map.get(round);
+        if (cur) {
+          cur.count++;
+          cur.last = idx;
+        } else {
+          map.set(round, { round, count: 1, last: idx });
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => {
+        const da = reviewRoundDateKey(a.round);
+        const db = reviewRoundDateKey(b.round);
+        if (da !== db) return da < db ? 1 : -1;
+        const sa = reviewRoundSlot(a.round);
+        const sb = reviewRoundSlot(b.round);
+        if (sa !== sb) return sb - sa;
+        return b.last - a.last;
+      });
+    }
+
+    function setReviewRound(encodedRound) {
+      let round = "all";
+      try {
+        round = decodeURIComponent(encodedRound || "all");
+      } catch {
+        round = "all";
+      }
+      activeReviewRound = round;
+      saveJson(ROUND_FILTER_KEY, round);
+      renderReview();
+    }
+
+    function reviewChipsHtml(rounds, total) {
+      const chip = (label, value, count, active) => {
+        const enc = encodeURIComponent(value).replace(/'/g, "%27");
+        const cur = active ? ' aria-current="true"' : "";
+        return `<button class="round-chip${active ? " active" : ""}"${cur} onclick="setReviewRound('${enc}')">${label}<span class="cnt">${count}</span></button>`;
+      };
+      const parts = [chip("전체", "all", total, activeReviewRound === "all")];
+      rounds.forEach(r => parts.push(chip(esc(r.round), r.round, r.count, activeReviewRound === r.round)));
+      return parts.join("");
+    }
+
+    function reviewCardHtml(q, idx, num) {
+      const safeKey = encodeURIComponent(q.key);
+      let inputHtml = "";
+      if (q.type === "blank") {
+        inputHtml = `<input type="text" class="blank-input" id="rev-ans-${idx}" placeholder="정답 다시 입력" autocomplete="off" />`;
+      } else {
+        inputHtml = `<div class="options">` + (q.choices || []).map((c, ci) => `
+          <label class="opt-label">
+            <input type="radio" name="rev-ans-${idx}" value="${ci}" />
+            <span>${c}</span>
+          </label>
+        `).join("") + `</div>`;
+      }
+
+      return `
+        <div class="card" id="rev-card-${idx}" data-key="${safeKey}">
+          <div class="q-head">
+            <span class="q-num">오답 ${num}. (${esc(reviewRoundOf(q))})</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="q-ref">${q.ref}</span>
+              <button class="btn btn-outline btn-sm" onclick="removeWrongItem('${safeKey}')">삭제</button>
+            </div>
+          </div>
+          <div class="prev-wrong">이전 입력: ${q.userAnswerText || "(미입력)"}</div>
+          <p class="q-text">${q.prompt}</p>
+          ${inputHtml}
+          <div class="explain" id="rev-exp-${idx}">${q.explain}</div>
+          <div id="rev-fb-${idx}">${q.wrongFeedback && q.wrongFeedback.body ? fbHtml({ label: q.wrongFeedback.label || q.userAnswerText, body: q.wrongFeedback.body }, true) : ""}</div>
+        </div>
+      `;
+    }
+
     function renderReview() {
       const wrap = document.getElementById("reviewWrap");
+      const chipsWrap = document.getElementById("roundChips");
+      const summaryEl = document.getElementById("roundSummary");
       const list = getWrongBank();
       solvedKeysInReview = new Set();
+      reviewVisible = [];
 
       if (!list.length) {
+        activeReviewRound = "all";
+        if (chipsWrap) chipsWrap.innerHTML = "";
+        if (summaryEl) summaryEl.textContent = "";
         wrap.innerHTML = `<div class="card empty-state">저장된 틀린 문제가 없어요!<br/>시험에서 틀린 문제가 생기면 여기에 자동으로 쌓입니다.</div>`;
         return;
       }
 
-      wrap.innerHTML = list.map((q, idx) => {
-        const safeKey = encodeURIComponent(q.key);
-        let inputHtml = "";
-        if (q.type === "blank") {
-          inputHtml = `<input type="text" class="blank-input" id="rev-ans-${idx}" placeholder="정답 다시 입력" autocomplete="off" />`;
-        } else {
-          inputHtml = `<div class="options">` + q.choices.map((c, ci) => `
-            <label class="opt-label">
-              <input type="radio" name="rev-ans-${idx}" value="${ci}" />
-              <span>${c}</span>
-            </label>
-          `).join("") + `</div>`;
-        }
+      const rounds = reviewRoundsOf(list);
+      if (activeReviewRound !== "all" && !rounds.some(r => r.round === activeReviewRound)) {
+        activeReviewRound = "all";
+        saveJson(ROUND_FILTER_KEY, "all");
+      }
 
-        return `
-          <div class="card" id="rev-card-${idx}" data-key="${safeKey}">
-            <div class="q-head">
-              <span class="q-num">오답 ${idx + 1}. (${q.round})</span>
-              <div style="display:flex; gap:6px; align-items:center;">
-                <span class="q-ref">${q.ref}</span>
-                <button class="btn btn-outline btn-sm" onclick="removeWrongItem('${safeKey}')">삭제</button>
-              </div>
-            </div>
-            <div class="prev-wrong">이전 입력: ${q.userAnswerText || "(미입력)"}</div>
-            <p class="q-text">${q.prompt}</p>
-            ${inputHtml}
-            <div class="explain" id="rev-exp-${idx}">${q.explain}</div>
-            <div id="rev-fb-${idx}">${q.wrongFeedback && q.wrongFeedback.body ? fbHtml({ label: q.wrongFeedback.label || q.userAnswerText, body: q.wrongFeedback.body }, true) : ""}</div>
+      if (chipsWrap) chipsWrap.innerHTML = reviewChipsHtml(rounds, list.length);
+
+      const groups = activeReviewRound === "all"
+        ? rounds.map(r => ({ round: r.round, items: list.filter(item => reviewRoundOf(item) === r.round) }))
+        : [{ round: activeReviewRound, items: list.filter(item => reviewRoundOf(item) === activeReviewRound) }];
+
+      const body = groups.map(g => {
+        const head = `
+          <div class="review-round-head">
+            <span class="review-round-title">${esc(g.round)}</span>
+            <span class="review-round-sub">오답 ${g.items.length}문제</span>
           </div>
         `;
+        const cards = g.items.map((q, gi) => {
+          const idx = reviewVisible.length;
+          reviewVisible.push(q);
+          return reviewCardHtml(q, idx, gi + 1);
+        }).join("");
+        return head + cards;
       }).join("");
+
+      wrap.innerHTML = reviewVisible.length
+        ? body
+        : `<div class="card empty-state">이 회차에 남은 오답이 없어요. 다른 회차를 골라 보세요.</div>`;
+
+      if (summaryEl) {
+        summaryEl.textContent = activeReviewRound === "all"
+          ? `전체 ${rounds.length}개 회차 · 오답 ${list.length}문제`
+          : `${activeReviewRound} · 오답 ${reviewVisible.length}문제`;
+      }
 
       wrap.querySelectorAll(".opt-label input").forEach(inp => {
         inp.addEventListener("change", (e) => {
@@ -1683,7 +1850,7 @@
     }
 
     function gradeReview() {
-      const list = getWrongBank();
+      const list = reviewVisible;
       if (!list.length) return;
       solvedKeysInReview = new Set();
 
