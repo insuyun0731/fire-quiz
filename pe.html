@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>📝 소방기술사 쪽지시험 · 5분 (2026-11-28 저녁)</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --text: #181a20;
+      --muted: #6b7280;
+      --primary: #dc2626;
+      --primary-soft: #fef2f2;
+      --accent: #2563eb;
+      --ok: #16a34a;
+      --ok-bg: #f0fdf4;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px 10px;
+    }
+    .topbar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .timer {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 18px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #111827;
+      color: #ffffff;
+      min-width: 82px;
+      text-align: center;
+      transition: background 0.2s;
+    }
+    .timer.warn { background: #d97706; }
+    .timer.danger { background: #dc2626; animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: #374151;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+
+    .round-tabs {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 1px 1px 5px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .round-tabs::-webkit-scrollbar { height: 4px; }
+    .round-tabs::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 999px; }
+    .round-chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: #374151;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .round-chip .cnt {
+      display: inline-block;
+      margin-left: 5px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .round-chip.active {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+    .round-chip.active .cnt { color: #fde68a; }
+    .review-round-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 16px 2px 8px;
+    }
+    .review-round-title { font-size: 13.5px; font-weight: 800; color: #111827; }
+    .review-round-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 16px auto 0;
+      padding: 0 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(17, 24, 39, 0.03);
+    }
+    .intro-card {
+      text-align: center;
+      padding: 28px 20px;
+    }
+    .intro-card h1 { margin: 0 0 8px; font-size: 22px; }
+    .intro-card p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+    .meta-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .meta-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #f3f4f6;
+      color: #374151;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, opacity 0.15s;
+      width: 100%;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-dark { background: #111827; color: #fff; }
+    .btn-outline { background: #fff; color: #111827; border: 1px solid var(--border); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 8px; width: auto; }
+
+    .q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .q-num { font-size: 13px; font-weight: 800; color: var(--primary); }
+    .q-ref {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #f3f4f6;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .q-text { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+    .prev-wrong {
+      font-size: 12px;
+      color: #b91c1c;
+      background: #fef2f2;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+    }
+    .confuse-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1.5px solid #fbbf24;
+    }
+    .confuse-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 4px;
+    }
+    .confuse-body {
+      font-size: 13px;
+      color: #4b3a12;
+      line-height: 1.55;
+    }
+    .blank-input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+    }
+    .blank-input:focus { border-color: var(--accent); }
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .opt-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      background: #fff;
+    }
+    .opt-label input { accent-color: var(--primary); width: 17px; height: 17px; }
+    .opt-label.selected { border-color: var(--primary); background: var(--primary-soft); }
+
+    .card.correct { border-color: #86efac; background: var(--ok-bg); }
+    .card.wrong { border-color: #fca5a5; background: var(--bad-bg); }
+    .explain {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(0,0,0,0.12);
+      font-size: 13px;
+      color: #374151;
+      display: none;
+    }
+    .explain.show { display: block; }
+    .result-box {
+      display: none;
+      text-align: center;
+      border: 2px solid #111827;
+    }
+    .result-box.show { display: block; }
+    .score-big { font-size: 34px; font-weight: 900; margin: 6px 0; }
+    .hidden { display: none; }
+    .btn-row { display: flex; gap: 8px; margin-top: 14px; }
+
+    .history-wrap {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      text-align: left;
+    }
+    .history-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .history-stats {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .history-score { font-weight: 800; color: #111827; }
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <span>📝 소방기술사 쪽지시험</span>
+          <span class="badge" id="roundBadge">2026-11-28 저녁 · 20문제 · 5분</span>
+          <a class="badge" href="./" style="text-decoration:none;">🔥 화재안전기준 50문제 (./)</a>
+        </div>
+        <div class="timer" id="timer">05:00</div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" id="tabToday" onclick="switchTab('today')">🔥 오늘 시험</button>
+        <button class="tab-btn" id="tabReview" onclick="switchTab('review')">📌 틀린 문제 (<span id="wrongCountBadge">0</span>)</button>
+        <button class="tab-btn" id="tabHistory" onclick="switchTab('history')">📊 한 달 기록</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. 오늘 시험 탭 -->
+    <section id="viewToday">
+      <section class="card intro-card" id="introSection">
+        <h1>📝 소방기술사 쪽지시험 · 5분 (2026-11-28 저녁)</h1>
+        <p>연소·폭발공학, 연기제어·유체역학, 소화약제, 건축방재, 소방법령 핵심 20문제입니다.<br/>서술형 없이 <strong>객관식·단답·O/X</strong>로만 냅니다. 시작하면 <strong>5분 타이머</strong>가 바로 작동합니다.</p>
+        <div class="meta-row">
+          <span class="meta-pill">⏱ 제한시간 5분</span>
+          <span class="meta-pill">📝 객관식·단답·O/X 20문항</span>
+          <span class="meta-pill">💾 오답·한 달 점수 자동 저장</span>
+        </div>
+        <button class="btn btn-primary" id="startBtn">5분 쪽지시험 시작하기</button>
+      </section>
+
+      <section class="card result-box" id="resultBox">
+        <div id="resultTitle" style="font-weight:800; font-size:15px;">채점 결과</div>
+        <div class="score-big" id="scoreText">0 / 20점</div>
+        <div id="timeSpentText" style="color:var(--muted); font-size:13px;"></div>
+        <div id="wrongSavedNote" style="color:#b91c1c; font-size:12px; font-weight:600; margin-top:4px;"></div>
+        <div class="btn-row">
+          <button class="btn btn-dark" id="copyBtn">📋 결과 복사해서 인증하기</button>
+          <button class="btn btn-outline" id="retryBtn">🔄 다시 풀기</button>
+        </div>
+        <div class="history-wrap" id="resultHistoryWrap"></div>
+      </section>
+
+      <section id="quizSection" class="hidden">
+        <div id="questionsWrap"></div>
+        <button class="btn btn-primary" id="submitBtn">제출하고 채점하기</button>
+      </section>
+    </section>
+
+    <!-- 2. 틀린 문제 복습 탭 -->
+    <section id="viewReview" class="hidden">
+      <div class="card">
+        <div class="q-head" style="margin-bottom:4px;">
+          <span style="font-weight:800; font-size:16px;">📌 틀린 문제 오답 복습</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="clearSolvedReview()">맞힌 문제 비우기</button>
+            <button class="btn btn-primary btn-sm" onclick="gradeReview()">복습 채점하기</button>
+          </div>
+        </div>
+        <div style="font-size:13px; color:var(--muted);">어제와 그동안 틀린 문제가 날짜가 지나도 그대로 남아요. 아래 회차를 고르면 그 회차 오답만 모아 볼 수 있어요. 다시 풀어서 맞힌 뒤 정리해 보세요!</div>
+        <div class="round-tabs" id="roundChips"></div>
+        <div class="review-round-sub" id="roundSummary"></div>
+      </div>
+      <div id="reviewWrap"></div>
+    </section>
+
+    <!-- 3. 한 달 점수 기록 탭 -->
+    <section id="viewHistory" class="hidden">
+      <div class="card" id="historyFullCard"></div>
+    </section>
+  </main>
+
+  <script>
+    const QUIZ_DATE = "2026-11-28 저녁";
+    const TOTAL_SECONDS = 300;
+    const HISTORY_KEY = "fire_pe_history_v1";
+    const WRONG_KEY = "fire_pe_wrong_v1";
+    const ROUND_FILTER_KEY = "fire_pe_round_filter_v1";
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+    const QUESTIONS = [
+      {
+        "id": 1,
+        "ref": "연소공학 · 연소범위(프로판)",
+        "type": "choice",
+        "prompt": "1기압·상온의 공기 중에서 프로판(C₃H₈)의 연소범위(연소하한계~연소상한계)로 옳은 것은?",
+        "choices": [
+          "1.8 ~ 8.4 vol%",
+          "4.0 ~ 75.0 vol%",
+          "2.1 ~ 9.5 vol%",
+          "5.0 ~ 15.0 vol%"
+        ],
+        "answerIndex": 2,
+        "explain": "정답: 2.1 ~ 9.5 vol%. 프로판은 공기 중 농도가 2.1 vol%에서 9.5 vol% 사이일 때 점화되어 연소합니다. 하한계가 낮을수록, 상한계가 높을수록, 범위가 넓을수록 위험하며, 압력이 높아지면 하한계는 거의 변하지 않고 상한계가 올라가 범위가 넓어집니다.",
+        "optionNotes": [
+          "❌ 1.8 ~ 8.4 vol% — 부탄(C₄H₁₀)의 연소범위입니다.",
+          "❌ 4.0 ~ 75.0 vol% — 수소(H₂)의 연소범위로, 가연성 기체 가운데 매우 넓은 편입니다.",
+          "✅ 정답 — 프로판은 2.1 ~ 9.5 vol%입니다.",
+          "❌ 5.0 ~ 15.0 vol% — 메탄(CH₄)의 연소범위입니다."
+        ]
+      },
+      {
+        "id": 2,
+        "ref": "연소공학 · 최소점화에너지(MIE)",
+        "type": "blank",
+        "prompt": "가연성 혼합기의 최소점화에너지(MIE)는 혼합기의 조성이 (   ) 부근일 때 가장 작아진다.",
+        "answers": [
+          "화학양론비",
+          "화학양론조성",
+          "완전연소조성",
+          "이론혼합비"
+        ],
+        "explain": "정답: 화학양론비. 연료와 산소가 과부족 없이 만나는 화학양론 조성 부근에서 반응이 가장 활발해 점화에 필요한 에너지가 최소가 됩니다. 온도·압력·산소농도가 높을수록, 열전도율이 낮을수록 MIE는 작아집니다.",
+        "wrongHints": {
+          "연소하한계": "연소하한계는 점화될 수 있는 가장 묽은 농도일 뿐입니다. 하한계 쪽으로 갈수록 MIE는 오히려 커집니다.",
+          "연소상한계": "연소상한계는 점화될 수 있는 가장 진한 농도이며, 여기로 갈수록 MIE는 커집니다.",
+          "인화점": "인화점은 액체가 증기를 내어 인화하는 최저 온도로, 혼합기 조성과는 다른 개념입니다.",
+          "발화점": "발화점은 외부 점화원 없이 스스로 발화하는 온도입니다."
+        },
+        "wrongDefaultHint": "MIE가 최소가 되는 조성은 연료와 산소가 과부족 없이 섞인 화학양론비 부근입니다."
+      },
+      {
+        "id": 3,
+        "ref": "연소공학 · BLEVE",
+        "type": "choice",
+        "prompt": "액화가스 저장탱크가 외부 화재로 가열되어 내부 액체의 온도와 포화증기압이 높아지고, 액면 위 기상부의 탱크벽이 액체의 냉각을 받지 못해 강도가 떨어지면서 탱크가 파열되는 순간 잔류 액체가 기화·팽창하는 현상은?",
+        "choices": [
+          "보일오버(Boil over)",
+          "비등액체팽창증기폭발(BLEVE)",
+          "슬롭오버(Slop over)",
+          "프로스오버(Froth over)"
+        ],
+        "answerIndex": 1,
+        "explain": "정답: 비등액체팽창증기폭발(BLEVE). 가압 상태로 끓는점 이상에 있던 액체가 탱크 파열로 압력이 해제되면 순간적으로 비등·팽창합니다. 가연성 증기가 착화되면 화구(fire ball)를 이루며, BLEVE 자체는 점화 없이도 일어나는 물리적 폭발입니다.",
+        "optionNotes": [
+          "❌ 보일오버 — 중질유 탱크 화재에서 열파가 바닥의 물층에 닿아 물이 급격히 증발하며 유류를 탱크 밖으로 분출시키는 현상입니다.",
+          "✅ 정답 — 액화가스 탱크의 파열과 잔류 액체의 순간 기화가 핵심입니다.",
+          "❌ 슬롭오버 — 고온의 유면에 소화용수나 포가 닿아 물이 급격히 기화하며 유류가 넘치는 현상입니다.",
+          "❌ 프로스오버 — 화재 없이 고점도 유류와 물이 섞여 거품 상태로 넘쳐흐르는 현상입니다."
+        ]
+      },
+      {
+        "id": 4,
+        "ref": "연소공학 · 분진폭발",
+        "type": "ox",
+        "prompt": "분진폭발에서는 1차 폭발로 바닥이나 설비 위에 쌓여 있던 분진이 다시 날리면서 일어나는 2차 폭발이 1차보다 큰 피해를 주는 경우가 많다.",
+        "choices": [
+          "O",
+          "X"
+        ],
+        "answerIndex": 0,
+        "explain": "정답: O. 분진폭발은 가연성 분진·산소·점화원에 분진의 분산과 밀폐를 더한 5요소가 갖춰질 때 일어납니다. 1차 폭발의 압력으로 쌓인 분진이 떠오르면 훨씬 넓은 공간에 분진운이 형성되어 2차 폭발의 위력이 커집니다.",
+        "optionNotes": [
+          "✅ 정답 — 쌓인 분진이 날리며 만드는 2차 폭발이 더 큰 피해를 주는 경우가 많습니다.",
+          "❌ '1차 폭발이 항상 더 크다'는 설명은 사실과 다릅니다. 1차는 작아도 2차가 건물을 파괴하는 경우가 대부분입니다."
+        ]
+      },
+      {
+        "id": 5,
+        "ref": "연소공학 · 백드래프트",
+        "type": "choice",
+        "prompt": "산소가 부족한 밀폐 공간에서 불완전연소가 이어지던 중 문이나 창문이 열려 공기가 급격히 유입되면서, 쌓여 있던 미연소 가스가 폭발적으로 연소하는 현상은?",
+        "choices": [
+          "플래시오버(Flashover)",
+          "롤오버(Rollover)",
+          "연돌효과(Stack effect)",
+          "백드래프트(Backdraft)"
+        ],
+        "answerIndex": 3,
+        "explain": "정답: 백드래프트. 환기지배형 화재가 쇠퇴기에 이르러 고온의 미연소 가스가 쌓인 공간에 산소가 유입되면 가연성 혼합기가 만들어져 압력파를 동반한 폭발적 연소가 일어납니다. 플래시오버는 열 축적으로 실내 가연물이 거의 동시에 발화하는 현상으로 구분됩니다.",
+        "optionNotes": [
+          "❌ 플래시오버 — 성장기에서 최성기로 넘어가며 상부 연기층의 복사열(약 20 kW/㎡, 500~600℃)로 실내 가연물이 일시에 발화하는 현상입니다.",
+          "❌ 롤오버 — 천장 아래로 고온의 화염·연기가 퍼져 나가는 현상입니다.",
+          "❌ 연돌효과 — 건물 내외의 온도차에 따라 수직 공간에서 연기가 상승·하강하는 현상입니다.",
+          "✅ 정답 — 산소 유입이 방아쇠가 되는 폭발적 재연소입니다."
+        ]
+      },
+      {
+        "id": 6,
+        "ref": "연기제어 · 중성대",
+        "type": "blank",
+        "prompt": "화재실에서 실내 정압과 실외 정압이 같아져, 그 위로는 연기가 유출되고 아래로는 외기가 유입되는 경계가 되는 높이의 수평면을 (   )라 한다.",
+        "answers": [
+          "중성대",
+          "중성면"
+        ],
+        "explain": "정답: 중성대. 중성대 위쪽은 실내 정압이 실외보다 높아 연기가 외부로 유출되고, 아래쪽은 실외 정압이 높아 신선한 공기가 유입됩니다. 화재실 온도가 높아질수록 중성대는 낮아집니다.",
+        "wrongHints": {
+          "연돌효과": "연돌효과는 온도차에 의해 수직 공간에서 연기가 상승·하강하는 현상 자체입니다. 압력이 같아지는 면은 중성대입니다.",
+          "백드래프트": "백드래프트는 산소가 유입되며 미연소 가스가 폭발적으로 연소하는 현상입니다.",
+          "환기지배형": "환기지배형은 연소속도가 유입 공기량에 좌우되는 화재의 성격입니다."
+        },
+        "wrongDefaultHint": "실내·실외 정압이 같아지는 높이의 면은 중성대입니다."
+      },
+      {
+        "id": 7,
+        "ref": "연기제어 · 연돌효과",
+        "type": "ox",
+        "prompt": "실외 온도가 실내보다 낮은 겨울철에는 연돌효과가 커져, 중성대 위쪽의 고층부에서 연기가 수직 공간을 따라 상층으로 유출되기 쉽다.",
+        "choices": [
+          "O",
+          "X"
+        ],
+        "answerIndex": 0,
+        "explain": "정답: O. 실내 공기가 실외보다 가벼워 부력이 생기면서 수직 공간에 압력차가 발생합니다. 온도차가 클수록, 건물이 높을수록 압력차가 커지며 중성대 위쪽에서는 실내에서 실외로 연기가 유출되고 아래쪽에서는 외기가 유입됩니다.",
+        "optionNotes": [
+          "✅ 정답 — 실내외 온도차가 클수록 연돌효과가 커지고 중성대 위쪽에서 연기가 유출됩니다.",
+          "❌ 겨울철에도 같은 원리로 연돌효과가 나타나며, 오히려 온도차가 커져 더 강해집니다."
+        ]
+      },
+      {
+        "id": 8,
+        "ref": "유체역학 · Reynolds 수",
+        "type": "choice",
+        "prompt": "원형 관 안의 물 흐름을 Reynolds 수 Re = VD/ν로 판정할 때, 일반적으로 층류로 보는 범위는?",
+        "choices": [
+          "Re < 2,100",
+          "2,100 < Re < 4,000",
+          "Re > 4,000",
+          "Re > 100,000"
+        ],
+        "answerIndex": 0,
+        "explain": "정답: Re < 2,100. Reynolds 수는 관성력과 점성력의 비로, 2,100 이하는 층류, 2,100~4,000은 천이영역, 4,000 이상은 난류로 봅니다. 소방 배관의 물 흐름은 대부분 난류 영역입니다.",
+        "optionNotes": [
+          "✅ 정답 — Re가 2,100보다 작으면 점성력이 지배하는 층류입니다.",
+          "❌ 2,100 < Re < 4,000 — 층류와 난류가 섞이는 천이영역입니다.",
+          "❌ Re > 4,000 — 난류로 판정하는 범위입니다.",
+          "❌ Re > 100,000 — 난류 가운데서도 마찰계수가 상대조도만의 함수가 되는 완전난류 영역에 가깝습니다."
+        ]
+      },
+      {
+        "id": 9,
+        "ref": "유체역학 · Darcy-Weisbach 식",
+        "type": "blank",
+        "prompt": "Darcy-Weisbach 식 h_f = f·(L/D)·(V²/2g)에서, 층류일 때 관 마찰계수 f는 (   )/Re 이다.",
+        "answers": [
+          "64"
+        ],
+        "explain": "정답: 64. 층류에서는 마찰계수가 관의 조도와 무관하고 Re에만 반비례해 f = 64/Re가 됩니다. 난류에서는 Re와 상대조도(ε/D)의 함수이므로 Moody 선도나 Colebrook-White 식으로 구합니다.",
+        "wrongHints": {
+          "32": "32는 Hagen-Poiseuille 식의 압력강하(ΔP = 32μLV/D²)에 나오는 값입니다.",
+          "0.3164": "0.3164는 난류에서 쓰는 Blasius 식 f = 0.3164/Re^0.25의 계수입니다.",
+          "2100": "2,100은 층류와 천이영역을 가르는 임계 Reynolds 수입니다."
+        },
+        "wrongDefaultHint": "층류의 관 마찰계수는 f = 64/Re입니다."
+      },
+      {
+        "id": 10,
+        "ref": "유체역학 · Hazen-Williams 식",
+        "type": "choice",
+        "prompt": "Hazen-Williams 식에 대한 설명으로 옳은 것은?",
+        "choices": [
+          "물의 점성과 관 조도를 모두 계산해야 하는 이론식이다",
+          "층류와 거친관에서 정확성이 가장 높아 모든 유동에 적용한다",
+          "마찰계수 f를 구한 뒤 Moody 선도에서 손실수두를 읽는 방식이다",
+          "관의 유속계수 C와 유량·관경만으로 마찰손실을 구하는 경험식으로, 소방 배관 수리계산에 널리 쓰인다"
+        ],
+        "answerIndex": 3,
+        "explain": "정답: 관의 유속계수 C와 유량·관경으로 손실을 구하는 경험식. ΔP ∝ Q^1.85/(C^1.85·D^4.87) 형태로, C는 관 재질과 상태에 따른 값(흑관 습식 120, 동관 150 등)입니다. 상온의 물이 난류로 흐르는 배관에 잘 맞고, 층류나 거친관에서는 정확성이 떨어집니다.",
+        "optionNotes": [
+          "❌ 점성과 조도를 계산하는 이론식 — 그 설명은 Darcy-Weisbach 식에 해당합니다.",
+          "❌ 모든 유동에 적용 — 경험식이라 층류·거친관에서는 정확성이 떨어지고, 큰 관경에서는 오용 우려가 있습니다.",
+          "❌ Moody 선도로 손실수두를 읽는 방식 — Moody 선도는 Darcy-Weisbach 식의 마찰계수를 구할 때 씁니다.",
+          "✅ 정답 — 재질별 C값과 유량·관경만 알면 바로 손실을 계산할 수 있는 경험식입니다."
+        ]
+      },
+      {
+        "id": 11,
+        "ref": "소화약제 · 이산화탄소",
+        "type": "ox",
+        "prompt": "이산화탄소 소화약제의 주된 소화작용은 방출 시 주위 열을 빼앗는 냉각작용이며, 산소농도를 낮추는 질식작용은 거의 없다.",
+        "choices": [
+          "O",
+          "X"
+        ],
+        "answerIndex": 1,
+        "explain": "정답: X. 이산화탄소의 주된 소화작용은 질식으로, 방호구역의 산소농도를 15% 이하로 낮춥니다. 방출 시 단열팽창(줄-톰슨 효과)과 기화잠열로 드라이아이스가 생기며 냉각작용도 함께 나타나지만, 주된 작용은 질식입니다.",
+        "optionNotes": [
+          "❌ 주된 작용이 냉각이라는 설명은 사실과 다릅니다. 질식이 주된 작용이고 냉각은 보조적입니다.",
+          "✅ 정답 — 주된 작용은 질식(산소농도 15% 이하), 냉각은 함께 나타나는 보조 작용입니다."
+        ]
+      },
+      {
+        "id": 12,
+        "ref": "소화약제 · 할론",
+        "type": "choice",
+        "prompt": "할론 1301의 주된 소화작용으로 옳은 것은?",
+        "choices": [
+          "산소농도를 15% 이하로 낮추는 질식작용",
+          "연소의 연쇄반응을 끊는 화학적 억제(부촉매)작용",
+          "물의 증발잠열을 이용한 냉각작용",
+          "가연물 표면을 불연성 막으로 덮는 피복작용"
+        ],
+        "answerIndex": 1,
+        "explain": "정답: 화학적 억제(부촉매)작용. 할론은 연소의 활성 라디칼(H·, OH·)을 포착해 연쇄반응을 끊으며, 불꽃연소에 특히 유효합니다. 성능은 뛰어나지만 브롬이 오존층을 파괴해 몬트리올 의정서에 따라 새 생산이 중단되었습니다.",
+        "optionNotes": [
+          "❌ 질식작용 — 이산화탄소·불활성기체의 주된 작용입니다.",
+          "✅ 정답 — 연쇄반응을 차단하는 화학적 소화입니다.",
+          "❌ 냉각작용 — 물의 주된 소화작용입니다.",
+          "❌ 피복작용 — 포나 분말이 가연물을 덮는 작용입니다."
+        ]
+      },
+      {
+        "id": 13,
+        "ref": "소화약제 · 청정소화약제 설계농도",
+        "type": "blank",
+        "prompt": "청정소화약제를 사람이 상주하는 장소에 사용할 때는 설계농도가 (   ) 이하가 되도록 해야 한다. 이 값은 사람에게 유해한 영향이 관찰되지 않는 가장 높은 농도다.",
+        "answers": [
+          "NOAEL"
+        ],
+        "explain": "정답: NOAEL(무독성 최대허용농도). 설계농도가 NOAEL 이하이면 사람이 있는 공간에도 사용할 수 있습니다. 유해 영향이 처음 관찰되는 최저 농도는 LOAEL이며, 설계농도는 이 값보다 충분히 낮아야 합니다.",
+        "wrongHints": {
+          "LOAEL": "LOAEL은 유해한 영향이 처음 관찰되는 가장 낮은 농도입니다. 사람이 있는 곳의 기준이 되는 값은 NOAEL입니다.",
+          "ODP": "ODP는 오존층파괴지수로, CFC-11을 1로 본 환경 영향 지표입니다.",
+          "GWP": "GWP는 지구온난화지수로, 이산화탄소를 1로 본 온난화 세기 지표입니다."
+        },
+        "wrongDefaultHint": "사람에게 유해 영향이 관찰되지 않는 가장 높은 농도는 NOAEL입니다."
+      },
+      {
+        "id": 14,
+        "ref": "소화약제 · 포소화약제",
+        "type": "choice",
+        "prompt": "알코올·아세톤처럼 물에 잘 녹는 수용성 인화성 액체의 화재에 일반 포를 방사하면 포가 파괴되어 소화효과가 없다. 이런 화재에 사용해야 하는 포소화약제는?",
+        "choices": [
+          "단백포",
+          "수성막포(AFFF)",
+          "합성계면활성제포",
+          "내알코올포(알코올형포)"
+        ],
+        "answerIndex": 3,
+        "explain": "정답: 내알코올포. 수용성 용제는 일반 포의 수분을 흡수해 거품을 깨뜨리므로, 유면에 겔 상의 막을 만드는 내알코올포를 써야 합니다. 단백포·수성막포·합성계면활성제포는 비수용성 유류 화재에 씁니다.",
+        "optionNotes": [
+          "❌ 단백포 — 내열성은 좋지만 수용성 용제에서는 소포됩니다.",
+          "❌ 수성막포(AFFF) — 유면에 수성막을 만들어 유류 화재에 적합하지만, 수용성 용제에는 내알코올성이 없습니다.",
+          "❌ 합성계면활성제포 — 고발포가 가능하지만 수용성 용제에는 소포됩니다.",
+          "✅ 정답 — 수용성 용제 전용으로 포가 파괴되지 않습니다."
+        ]
+      },
+      {
+        "id": 15,
+        "ref": "건축방재 · 방화구획",
+        "type": "choice",
+        "prompt": "「건축물의 피난·방화구조 등의 기준에 관한 규칙」 제14조상 11층 이상인 층의 방화구획 기준으로, 스프링클러 등 자동식 소화설비를 설치하지 않은 경우 바닥면적 얼마 이내마다 구획해야 하는가?",
+        "choices": [
+          "200㎡",
+          "500㎡",
+          "1,000㎡",
+          "3,000㎡"
+        ],
+        "answerIndex": 0,
+        "explain": "정답: 200㎡. 10층 이하인 층은 1,000㎡(자동식 소화설비 설치 시 3,000㎡) 이내마다, 11층 이상인 층은 200㎡(자동식 소화설비 설치 시 600㎡) 이내마다 구획합니다. 11층 이상 층도 벽·반자의 실내 접하는 부분을 불연재료로 마감하면 500㎡(자동식 소화설비 설치 시 1,500㎡)까지 완화됩니다.",
+        "optionNotes": [
+          "✅ 정답 — 11층 이상 층은 200㎡ 이내마다 구획합니다.",
+          "❌ 500㎡ — 11층 이상 층에서 벽·반자의 실내 접하는 부분을 불연재료로 마감한 경우의 완화 기준입니다.",
+          "❌ 1,000㎡ — 10층 이하 층의 기준입니다.",
+          "❌ 3,000㎡ — 10층 이하 층에 스프링클러 등 자동식 소화설비를 설치한 경우의 기준입니다."
+        ]
+      },
+      {
+        "id": 16,
+        "ref": "건축방재 · 내화구조 성능기준",
+        "type": "blank",
+        "prompt": "「건축물의 피난·방화구조 등의 기준에 관한 규칙」 별표 1에서, 12층 또는 높이 50m를 초과하는 일반시설의 보·기둥에 요구되는 내화시간은 (   )시간이다.",
+        "answers": [
+          "3"
+        ],
+        "explain": "정답: 3시간. 별표 1의 내화구조 성능기준에서 12층/50m 초과 일반시설은 보·기둥 3시간, 바닥 2시간, 지붕·지붕틀 1시간, 외벽 비내력벽(연소 우려가 없는 부분) 0.5시간입니다.",
+        "wrongHints": {
+          "2": "2시간은 같은 조건에서 바닥(또는 내벽 내력벽)에 요구되는 내화시간입니다.",
+          "1": "1시간은 지붕·지붕틀에 요구되는 내화시간입니다.",
+          "0.5": "0.5시간은 외벽 비내력벽 중 연소 우려가 없는 부분의 기준입니다.",
+          "1.5": "1.5시간은 12층/50m 이하 산업시설의 외벽 비내력벽(연소 우려가 있는 부분) 기준입니다."
+        },
+        "wrongDefaultHint": "12층/50m 초과 일반시설의 보·기둥 내화시간은 3시간입니다."
+      },
+      {
+        "id": 17,
+        "ref": "건축방재 · 직통계단 2개소",
+        "type": "ox",
+        "prompt": "건축법 시행령 제34조상 지하층으로서 그 층 거실의 바닥면적 합계가 200제곱미터 이상이면, 피난층 또는 지상으로 통하는 직통계단을 2개소 이상 설치해야 한다.",
+        "choices": [
+          "O",
+          "X"
+        ],
+        "answerIndex": 0,
+        "explain": "정답: O. 지하층으로서 그 층 거실 바닥면적 합계가 200㎡ 이상인 경우가 2개소 이상 직통계단 설치 대상에 포함됩니다. 이 밖에 문화 및 집회시설·종교시설 등 200㎡ 이상인 층, 3층 이상 층으로서 거실 바닥면적 합계 400㎡ 이상인 경우 등도 대상입니다.",
+        "optionNotes": [
+          "✅ 정답 — 지하층 거실 바닥면적 합계 200㎡ 이상이면 2개소 이상 설치 대상입니다.",
+          "❌ 대상이 아니라는 설명은 사실과 다릅니다. 200㎡ 이상 지하층은 2개소 이상 설치 대상입니다."
+        ]
+      },
+      {
+        "id": 18,
+        "ref": "소방법령 · 소방시설의 구분",
+        "type": "choice",
+        "prompt": "「소방시설 설치 및 관리에 관한 법률」 제2조가 정한 소방시설의 구분에 해당하지 않는 것은?",
+        "choices": [
+          "소화설비",
+          "경보설비",
+          "위험물저장설비",
+          "소화활동설비"
+        ],
+        "answerIndex": 2,
+        "explain": "정답: 위험물저장설비. 법 제2조제1호의 소방시설은 소화설비, 경보설비, 피난구조설비, 소화용수설비, 그 밖에 소화활동설비로서 대통령령으로 정하는 것입니다. 위험물의 저장·취급은 「위험물안전관리법」의 규율 대상입니다.",
+        "optionNotes": [
+          "❌ 소화설비 — 소방시설의 한 갈래입니다.",
+          "❌ 경보설비 — 소방시설의 한 갈래입니다.",
+          "✅ 정답 — 소방시설의 법정 구분에 없는 명칭입니다.",
+          "❌ 소화활동설비 — 소방시설의 한 갈래입니다."
+        ]
+      },
+      {
+        "id": 19,
+        "ref": "소방법령 · 위험물의 유별 구분",
+        "type": "choice",
+        "prompt": "「위험물안전관리법 시행령」 별표 1의 유별 구분에서 제4류 위험물의 성질은?",
+        "choices": [
+          "산화성 고체",
+          "인화성 액체",
+          "자기반응성 물질",
+          "자연발화성 물질 및 금수성 물질"
+        ],
+        "answerIndex": 1,
+        "explain": "정답: 인화성 액체. 제1류 산화성 고체, 제2류 가연성 고체, 제3류 자연발화성 물질 및 금수성 물질, 제4류 인화성 액체, 제5류 자기반응성 물질, 제6류 산화성 액체입니다. 휘발유·아세톤 같은 제1석유류가 제4류에 속합니다.",
+        "optionNotes": [
+          "❌ 산화성 고체 — 제1류 위험물의 성질입니다.",
+          "✅ 정답 — 제4류는 인화성 액체입니다.",
+          "❌ 자기반응성 물질 — 제5류 위험물의 성질입니다.",
+          "❌ 자연발화성 물질 및 금수성 물질 — 제3류 위험물의 성질입니다."
+        ]
+      },
+      {
+        "id": 20,
+        "ref": "소방법령 · 소방시설의 폐쇄·차단",
+        "type": "ox",
+        "prompt": "특정소방대상물의 관계인은 소방시설의 기능과 성능에 지장을 줄 수 있는 폐쇄·차단 행위를 해서는 안 되며, 점검·정비를 위한 경우에도 예외가 없다.",
+        "choices": [
+          "O",
+          "X"
+        ],
+        "answerIndex": 1,
+        "explain": "정답: X. 「소방시설 설치 및 관리에 관한 법률」 제12조제3항은 폐쇄·차단을 금지하면서도, 소방시설의 점검·정비를 위하여 필요한 경우에는 폐쇄·차단을 할 수 있도록 단서를 두고 있습니다.",
+        "optionNotes": [
+          "❌ 점검·정비를 위한 경우에도 예외가 없다는 설명은 법 제12조제3항 단서와 다릅니다.",
+          "✅ 정답 — 점검·정비를 위하여 필요한 경우에는 폐쇄·차단할 수 있습니다."
+        ]
+      }
+    ];
+
+    let remaining = TOTAL_SECONDS;
+    let timerId = null;
+    let submitted = false;
+    let solvedKeysInReview = new Set();
+    let activeReviewRound = loadJson(ROUND_FILTER_KEY, "all");
+    if (typeof activeReviewRound !== "string" || !activeReviewRound) activeReviewRound = "all";
+    let reviewVisible = [];
+
+    const timerEl = document.getElementById("timer");
+    const introSection = document.getElementById("introSection");
+    const quizSection = document.getElementById("quizSection");
+    const questionsWrap = document.getElementById("questionsWrap");
+    const resultBox = document.getElementById("resultBox");
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch {}
+    }
+
+    function getHistory() {
+      const now = Date.now();
+      const list = loadJson(HISTORY_KEY, []).filter(item => (now - (item.ts || 0)) <= THIRTY_DAYS_MS);
+      saveJson(HISTORY_KEY, list);
+      return list;
+    }
+
+    function addHistory(score, total, spentSec) {
+      const list = getHistory().filter(item => item.round !== QUIZ_DATE);
+      list.unshift({
+        round: QUIZ_DATE,
+        score,
+        total,
+        spentSec,
+        ts: Date.now()
+      });
+      saveJson(HISTORY_KEY, list);
+    }
+
+    function getWrongBank() {
+      return loadJson(WRONG_KEY, []);
+    }
+
+    function saveWrongBank(list) {
+      saveJson(WRONG_KEY, list);
+      updateWrongBadge();
+    }
+
+    function updateWrongBadge() {
+      document.getElementById("wrongCountBadge").textContent = getWrongBank().length;
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function switchTab(tab) {
+      document.getElementById("viewToday").classList.toggle("hidden", tab !== "today");
+      document.getElementById("viewReview").classList.toggle("hidden", tab !== "review");
+      document.getElementById("viewHistory").classList.toggle("hidden", tab !== "history");
+      document.getElementById("tabToday").classList.toggle("active", tab === "today");
+      document.getElementById("tabReview").classList.toggle("active", tab === "review");
+      document.getElementById("tabHistory").classList.toggle("active", tab === "history");
+      if (tab === "review") renderReview();
+      if (tab === "history") renderHistoryFull();
+    }
+
+    function renderQuestions() {
+      questionsWrap.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.id = `q-card-${q.id}`;
+
+        let inputHtml = "";
+        if (q.type === "blank") {
+          inputHtml = `<input type="text" class="blank-input" id="ans-${q.id}" placeholder="정답 입력" autocomplete="off" />`;
+        } else {
+          inputHtml = `<div class="options">` + q.choices.map((c, ci) => `
+            <label class="opt-label" data-q="${q.id}">
+              <input type="radio" name="ans-${q.id}" value="${ci}" />
+              <span>${c}</span>
+            </label>
+          `).join("") + `</div>`;
+        }
+
+        card.innerHTML = `
+          <div class="q-head">
+            <span class="q-num">Q${idx + 1}.</span>
+            <span class="q-ref">${q.ref}</span>
+          </div>
+          <p class="q-text">${q.prompt}</p>
+          ${inputHtml}
+          <div class="explain" id="exp-${q.id}">${q.explain}</div>
+          <div id="fb-${q.id}"></div>
+        `;
+        questionsWrap.appendChild(card);
+      });
+
+      document.querySelectorAll("#questionsWrap .opt-label input").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          const name = e.target.name;
+          document.querySelectorAll(`#questionsWrap input[name="${name}"]`).forEach(el => {
+            el.closest(".opt-label").classList.toggle("selected", el.checked);
+          });
+        });
+      });
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      remaining = TOTAL_SECONDS;
+      timerEl.textContent = formatTime(remaining);
+      timerEl.className = "timer";
+      timerId = setInterval(() => {
+        remaining--;
+        timerEl.textContent = formatTime(Math.max(0, remaining));
+        if (remaining <= 90 && remaining > 30) timerEl.className = "timer warn";
+        if (remaining <= 30) timerEl.className = "timer danger";
+        if (remaining <= 0) {
+          clearInterval(timerId);
+          gradeQuiz(true);
+        }
+      }, 1000);
+    }
+
+    function normalize(str) {
+      return String(str || "").trim().toLowerCase().replace(/\s+/g, "");
+    }
+
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // 단위·공백·쉼표를 지운 숫자만 비교해 "350"과 "350 L/min"을 같은 값으로 잡는다.
+    function digitsOnly(str) {
+      return String(str || "").replace(/,/g, "").replace(/[^0-9.]/g, "").replace(/\.+$/, "");
+    }
+
+    function findWrongHint(q, rawVal) {
+      const hints = q.wrongHints || {};
+      const keys = Object.keys(hints);
+      if (!keys.length) return null;
+      const nAns = normalize(rawVal);
+      const dAns = digitsOnly(rawVal);
+      for (const k of keys) {
+        if (nAns && normalize(k) === nAns) return hints[k];
+      }
+      if (dAns) {
+        for (const k of keys) {
+          if (digitsOnly(k) === dAns) return hints[k];
+        }
+      }
+      return null;
+    }
+
+    // 회차가 다른 오답을 복습할 때 같은 번호의 오늘 문제를 끌어오면 해설·혼동 포인트가 어긋난다.
+    // 번호와 문제 본문이 모두 같을 때만 오늘 문항의 보기별 힌트를 쓰고, 아니면 저장된 오답 항목을 그대로 쓴다.
+    function sourceQuestion(q) {
+      const hit = QUESTIONS.find(x => x.id === q.id && (!q.prompt || x.prompt === q.prompt));
+      return hit || q;
+    }
+
+    function feedbackForBlank(q, rawVal) {
+      const raw = String(rawVal || "").trim();
+      const wrongDefault = q.wrongDefaultHint ||
+        "이 문항과 인접한 기준 수치와 단위를 다시 확인해 보세요.";
+      if (!raw) {
+        return {
+          label: "미입력",
+          title: "🔍 미입력 혼동 포인트",
+          body: "답을 입력하지 않았어요. " + wrongDefault
+        };
+      }
+      const hit = findWrongHint(q, raw);
+      return {
+        label: raw,
+        title: `🔍 내가 입력한 답 '${esc(raw)}' 혼동 포인트`,
+        body: hit || `입력하신 '${esc(raw)}'은(는) 이 문항의 기준이 아니에요. ` + wrongDefault
+      };
+    }
+
+    function feedbackForChoice(q, idx) {
+      const notes = q.optionNotes || [];
+      if (idx === null || idx === undefined) {
+        const answerNote = notes.find(n => n.indexOf("✅") === 0) || q.explain || "";
+        return {
+          label: "미선택",
+          title: "🔍 보기를 선택하지 않았어요",
+          body: "보기를 고르지 않아 오답 처리됐어요. " + answerNote
+        };
+      }
+      const label = q.choices && q.choices[idx] ? q.choices[idx] : `보기 ${idx + 1}`;
+      const note = notes[idx];
+      return {
+        label,
+        title: `🔍 내가 고른 답 '${esc(label)}' 혼동 포인트`,
+        body: note || `선택한 보기 '${esc(label)}'는 이 문항의 기준이 아니에요. 보기별 수치를 다시 비교해 보세요.`
+      };
+    }
+
+    function fbHtml(fb, isPrevious) {
+      if (!fb || !fb.body) return "";
+      const title = isPrevious
+        ? `🔍 지난번 답(${esc(fb.label || "미입력")}) 혼동 포인트`
+        : fb.title;
+      return `<div class="confuse-box"><div class="confuse-title">${title}</div><div class="confuse-body">${fb.body}</div></div>`;
+    }
+
+    function renderMonthlySummaryHtml() {
+      const list = getHistory();
+      if (!list.length) {
+        return `<div class="empty-state">아직 저장된 한 달 점수 기록이 없어요.</div>`;
+      }
+      const avgPct = Math.round(
+        list.reduce((acc, it) => acc + (it.total ? (it.score / it.total) * 100 : 0), 0) / list.length
+      );
+      const rows = list.map(it => {
+        const sm = Math.floor((it.spentSec || 0) / 60);
+        const ss = (it.spentSec || 0) % 60;
+        return `
+          <div class="history-item">
+            <div>
+              <div style="font-weight:700;">${it.round}</div>
+              <div style="font-size:11px; color:var(--muted);">소요 ${sm}분 ${ss}초</div>
+            </div>
+            <div class="history-score">${it.score} / ${it.total}점</div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="history-title">
+          <span>📅 최근 한 달 점수 기록</span>
+          <span class="history-stats">총 ${list.length}회 · 평균 ${avgPct}%</span>
+        </div>
+        <div class="history-list">${rows}</div>
+      `;
+    }
+
+    function renderHistoryFull() {
+      document.getElementById("historyFullCard").innerHTML = renderMonthlySummaryHtml();
+    }
+
+    function gradeQuiz(isTimeout = false) {
+      if (submitted) return;
+      submitted = true;
+      clearInterval(timerId);
+
+      let score = 0;
+      const bankMap = new Map(getWrongBank().map(item => [item.key, item]));
+      let wrongTodayCount = 0;
+
+      QUESTIONS.forEach(q => {
+        const card = document.getElementById(`q-card-${q.id}`);
+        const exp = document.getElementById(`exp-${q.id}`);
+        const fbSlot = document.getElementById(`fb-${q.id}`);
+        let ok = false;
+        let userAnswerText = "(미입력)";
+        let userAns = "";
+        let feedback = null;
+
+        if (q.type === "blank") {
+          const rawVal = document.getElementById(`ans-${q.id}`).value;
+          userAns = rawVal.trim();
+          if (userAns) userAnswerText = userAns;
+          ok = q.answers.some(a => normalize(a) === normalize(rawVal));
+          if (!ok) feedback = feedbackForBlank(q, userAns);
+          document.getElementById(`ans-${q.id}`).disabled = true;
+        } else {
+          const checked = document.querySelector(`#questionsWrap input[name="ans-${q.id}"]:checked`);
+          const chosenIdx = checked ? Number(checked.value) : null;
+          if (chosenIdx !== null) {
+            userAnswerText = q.choices[chosenIdx];
+            userAns = String(chosenIdx);
+          }
+          ok = chosenIdx !== null && chosenIdx === q.answerIndex;
+          if (!ok) feedback = feedbackForChoice(q, chosenIdx);
+          document.querySelectorAll(`#questionsWrap input[name="ans-${q.id}"]`).forEach(el => el.disabled = true);
+        }
+
+        const key = `${QUIZ_DATE}::${q.id}`;
+        if (ok) {
+          score++;
+        } else {
+          wrongTodayCount++;
+          bankMap.set(key, {
+            key,
+            round: QUIZ_DATE,
+            id: q.id,
+            ref: q.ref,
+            type: q.type,
+            prompt: q.prompt,
+            choices: q.choices || null,
+            answerIndex: q.answerIndex ?? null,
+            answers: q.answers || null,
+            explain: q.explain,
+            userAnswerText,
+            userAns,
+            optionNotes: q.optionNotes || null,
+            wrongHints: q.wrongHints || null,
+            wrongDefaultHint: q.wrongDefaultHint || null,
+            wrongFeedback: feedback ? { label: feedback.label, body: feedback.body } : null
+          });
+        }
+
+        card.classList.add(ok ? "correct" : "wrong");
+        exp.classList.add("show");
+        if (fbSlot) fbSlot.innerHTML = fbHtml(feedback);
+      });
+
+      saveWrongBank(Array.from(bankMap.values()));
+
+      const spent = TOTAL_SECONDS - Math.max(0, remaining);
+      const sm = Math.floor(spent / 60);
+      const ss = spent % 60;
+      addHistory(score, QUESTIONS.length, spent);
+
+      document.getElementById("resultTitle").textContent = isTimeout ? "⏰ 시간 종료 · 자동 채점" : "✅ 채점 완료";
+      document.getElementById("scoreText").textContent = `${score} / ${QUESTIONS.length}점`;
+      document.getElementById("timeSpentText").textContent = `소요 시간: ${sm}분 ${ss}초`;
+      document.getElementById("wrongSavedNote").textContent =
+        wrongTodayCount > 0
+          ? `📌 틀린 ${wrongTodayCount}문제는 [틀린 문제] 탭에 자동 저장되었어요.`
+          : "🎉 만점이에요! 오늘 틀린 문제가 없습니다.";
+      document.getElementById("resultHistoryWrap").innerHTML = renderMonthlySummaryHtml();
+
+      resultBox.classList.add("show");
+      document.getElementById("submitBtn").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function reviewRoundOf(item) {
+      if (!item) return "이전 회차";
+      if (item.round) return String(item.round);
+      if (item.key && String(item.key).indexOf("::") > -1) return String(item.key).split("::")[0];
+      return "이전 회차";
+    }
+
+    function reviewRoundDateKey(round) {
+      const m = String(round).match(/\d{4}-\d{2}-\d{2}/);
+      return m ? m[0] : "";
+    }
+
+    // 같은 날짜 안에서는 오전 → 오후 → 저녁 순서로, 그 밖의 회차는 저장된 순서(나중이 위)를 따른다.
+    function reviewRoundSlot(round) {
+      const m = String(round).match(/(오전|오후|저녁)\s*$/);
+      if (!m) return 0;
+      return { "오전": 1, "오후": 2, "저녁": 3 }[m[1]] || 0;
+    }
+
+    function reviewRoundsOf(list) {
+      const map = new Map();
+      list.forEach((item, idx) => {
+        const round = reviewRoundOf(item);
+        const cur = map.get(round);
+        if (cur) {
+          cur.count++;
+          cur.last = idx;
+        } else {
+          map.set(round, { round, count: 1, last: idx });
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => {
+        const da = reviewRoundDateKey(a.round);
+        const db = reviewRoundDateKey(b.round);
+        if (da !== db) return da < db ? 1 : -1;
+        const sa = reviewRoundSlot(a.round);
+        const sb = reviewRoundSlot(b.round);
+        if (sa !== sb) return sb - sa;
+        return b.last - a.last;
+      });
+    }
+
+    function setReviewRound(encodedRound) {
+      let round = "all";
+      try {
+        round = decodeURIComponent(encodedRound || "all");
+      } catch {
+        round = "all";
+      }
+      activeReviewRound = round;
+      saveJson(ROUND_FILTER_KEY, round);
+      renderReview();
+    }
+
+    function reviewChipsHtml(rounds, total) {
+      const chip = (label, value, count, active) => {
+        const enc = encodeURIComponent(value).replace(/'/g, "%27");
+        const cur = active ? ' aria-current="true"' : "";
+        return `<button class="round-chip${active ? " active" : ""}"${cur} onclick="setReviewRound('${enc}')">${label}<span class="cnt">${count}</span></button>`;
+      };
+      const parts = [chip("전체", "all", total, activeReviewRound === "all")];
+      rounds.forEach(r => parts.push(chip(esc(r.round), r.round, r.count, activeReviewRound === r.round)));
+      return parts.join("");
+    }
+
+    function reviewCardHtml(q, idx, num) {
+      const safeKey = encodeURIComponent(q.key);
+      let inputHtml = "";
+      if (q.type === "blank") {
+        inputHtml = `<input type="text" class="blank-input" id="rev-ans-${idx}" placeholder="정답 다시 입력" autocomplete="off" />`;
+      } else {
+        inputHtml = `<div class="options">` + (q.choices || []).map((c, ci) => `
+          <label class="opt-label">
+            <input type="radio" name="rev-ans-${idx}" value="${ci}" />
+            <span>${c}</span>
+          </label>
+        `).join("") + `</div>`;
+      }
+
+      return `
+        <div class="card" id="rev-card-${idx}" data-key="${safeKey}">
+          <div class="q-head">
+            <span class="q-num">오답 ${num}. (${esc(reviewRoundOf(q))})</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="q-ref">${q.ref}</span>
+              <button class="btn btn-outline btn-sm" onclick="removeWrongItem('${safeKey}')">삭제</button>
+            </div>
+          </div>
+          <div class="prev-wrong">이전 입력: ${q.userAnswerText || "(미입력)"}</div>
+          <p class="q-text">${q.prompt}</p>
+          ${inputHtml}
+          <div class="explain" id="rev-exp-${idx}">${q.explain}</div>
+          <div id="rev-fb-${idx}">${q.wrongFeedback && q.wrongFeedback.body ? fbHtml({ label: q.wrongFeedback.label || q.userAnswerText, body: q.wrongFeedback.body }, true) : ""}</div>
+        </div>
+      `;
+    }
+
+    function renderReview() {
+      const wrap = document.getElementById("reviewWrap");
+      const chipsWrap = document.getElementById("roundChips");
+      const summaryEl = document.getElementById("roundSummary");
+      const list = getWrongBank();
+      solvedKeysInReview = new Set();
+      reviewVisible = [];
+
+      if (!list.length) {
+        activeReviewRound = "all";
+        if (chipsWrap) chipsWrap.innerHTML = "";
+        if (summaryEl) summaryEl.textContent = "";
+        wrap.innerHTML = `<div class="card empty-state">저장된 틀린 문제가 없어요!<br/>시험에서 틀린 문제가 생기면 여기에 자동으로 쌓입니다.</div>`;
+        return;
+      }
+
+      const rounds = reviewRoundsOf(list);
+      if (activeReviewRound !== "all" && !rounds.some(r => r.round === activeReviewRound)) {
+        activeReviewRound = "all";
+        saveJson(ROUND_FILTER_KEY, "all");
+      }
+
+      if (chipsWrap) chipsWrap.innerHTML = reviewChipsHtml(rounds, list.length);
+
+      const groups = activeReviewRound === "all"
+        ? rounds.map(r => ({ round: r.round, items: list.filter(item => reviewRoundOf(item) === r.round) }))
+        : [{ round: activeReviewRound, items: list.filter(item => reviewRoundOf(item) === activeReviewRound) }];
+
+      const body = groups.map(g => {
+        const head = `
+          <div class="review-round-head">
+            <span class="review-round-title">${esc(g.round)}</span>
+            <span class="review-round-sub">오답 ${g.items.length}문제</span>
+          </div>
+        `;
+        const cards = g.items.map((q, gi) => {
+          const idx = reviewVisible.length;
+          reviewVisible.push(q);
+          return reviewCardHtml(q, idx, gi + 1);
+        }).join("");
+        return head + cards;
+      }).join("");
+
+      wrap.innerHTML = reviewVisible.length
+        ? body
+        : `<div class="card empty-state">이 회차에 남은 오답이 없어요. 다른 회차를 골라 보세요.</div>`;
+
+      if (summaryEl) {
+        summaryEl.textContent = activeReviewRound === "all"
+          ? `전체 ${rounds.length}개 회차 · 오답 ${list.length}문제`
+          : `${activeReviewRound} · 오답 ${reviewVisible.length}문제`;
+      }
+
+      wrap.querySelectorAll(".opt-label input").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          const name = e.target.name;
+          wrap.querySelectorAll(`input[name="${name}"]`).forEach(el => {
+            el.closest(".opt-label").classList.toggle("selected", el.checked);
+          });
+        });
+      });
+    }
+
+    function gradeReview() {
+      const list = reviewVisible;
+      if (!list.length) return;
+      solvedKeysInReview = new Set();
+
+      list.forEach((q, idx) => {
+        const card = document.getElementById(`rev-card-${idx}`);
+        const exp = document.getElementById(`rev-exp-${idx}`);
+        const fbSlot = document.getElementById(`rev-fb-${idx}`);
+        const sq = sourceQuestion(q);
+        let ok = false;
+        let feedback = null;
+
+        if (q.type === "blank") {
+          const rawVal = document.getElementById(`rev-ans-${idx}`).value;
+          ok = (q.answers || []).some(a => normalize(a) === normalize(rawVal));
+          if (!ok) feedback = feedbackForBlank(sq, rawVal);
+        } else {
+          const checked = document.querySelector(`#reviewWrap input[name="rev-ans-${idx}"]:checked`);
+          const chosenIdx = checked ? Number(checked.value) : null;
+          ok = chosenIdx !== null && chosenIdx === q.answerIndex;
+          if (!ok) feedback = feedbackForChoice(sq, chosenIdx);
+        }
+
+        card.classList.remove("correct", "wrong");
+        card.classList.add(ok ? "correct" : "wrong");
+        exp.classList.add("show");
+        if (fbSlot) fbSlot.innerHTML = feedback ? fbHtml(feedback) : "";
+        if (ok) solvedKeysInReview.add(q.key);
+      });
+    }
+
+    function removeWrongItem(encodedKey) {
+      const key = decodeURIComponent(encodedKey);
+      const next = getWrongBank().filter(item => item.key !== key);
+      saveWrongBank(next);
+      renderReview();
+    }
+
+    function clearSolvedReview() {
+      if (!solvedKeysInReview.size) {
+        alert("먼저 [복습 채점하기]를 눌러 맞힌 문제를 확인해 주세요!");
+        return;
+      }
+      const next = getWrongBank().filter(item => !solvedKeysInReview.has(item.key));
+      saveWrongBank(next);
+      renderReview();
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      submitted = false;
+      renderQuestions();
+      introSection.classList.add("hidden");
+      resultBox.classList.remove("show");
+      quizSection.classList.remove("hidden");
+      document.getElementById("submitBtn").classList.remove("hidden");
+      startTimer();
+    });
+
+    document.getElementById("submitBtn").addEventListener("click", () => gradeQuiz(false));
+
+    document.getElementById("retryBtn").addEventListener("click", () => {
+      submitted = false;
+      renderQuestions();
+      resultBox.classList.remove("show");
+      document.getElementById("submitBtn").classList.remove("hidden");
+      startTimer();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const score = document.getElementById("scoreText").textContent;
+      const spent = document.getElementById("timeSpentText").textContent;
+      const text = `📝 소방기술사 쪽지시험·5분 20문제 (${QUIZ_DATE})\n결과: ${score} (${spent})`;
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById("copyBtn").textContent = "✅ 복사 완료!";
+        setTimeout(() => { document.getElementById("copyBtn").textContent = "📋 결과 복사해서 인증하기"; }, 2000);
+      } catch {
+        alert(text);
+      }
+    });
+
+    updateWrongBadge();
+  </script>
+</body>
+</html>
