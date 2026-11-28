@@ -2149,7 +2149,7 @@
           <div class="prev-wrong">이전 입력: ${q.userAnswerText || "(미입력)"}</div>
           <p class="q-text">${q.prompt}</p>
           ${inputHtml}
-          <div class="explain" id="rev-exp-${idx}">${q.explain}</div>
+          <div class="explain" id="rev-exp-${idx}">${sourceQuestion(q).explain || q.explain}</div>
           <div id="rev-fb-${idx}">${q.wrongFeedback && q.wrongFeedback.body ? fbHtml({ label: q.wrongFeedback.label || q.userAnswerText, body: q.wrongFeedback.body }, true) : ""}</div>
         </div>
       `;
