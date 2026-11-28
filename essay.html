@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>✍️ 서술형 예상문제 (2026-11-28 저녁)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #16181d;
+      --muted: #6b7280;
+      --primary: #d92d20;
+      --primary-dark: #b42318;
+      --primary-soft: #fff2f1;
+      --primary-line: #ffd9d5;
+      --accent: #2f6fed;
+      --accent-soft: #eef3ff;
+      --accent-line: #cfdcff;
+      --ok: #12805c;
+      --ok-bg: #f1fdf8;
+      --ok-line: #8fe0c2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-line: #fde68a;
+      --border: #e6e9f0;
+      --border-strong: #d8dee9;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 8px 24px -12px rgba(16, 24, 40, 0.22), 0 2px 6px rgba(16, 24, 40, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(900px 300px at 50% -150px, #ffe7e4 0%, rgba(255, 255, 255, 0) 72%);
+      background-repeat: no-repeat;
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── 상단 바 ───────────────────────────────────────────── */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 10px 24px -22px rgba(16, 24, 40, 0.5);
+      padding: 13px 16px 10px;
+    }
+    .topbar::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+      background: linear-gradient(90deg, #ff8a7a 0%, #d92d20 45%, #f59e0b 100%);
+    }
+    .topbar-inner { max-width: 720px; margin: 0 auto; }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+    .brand-title { font-weight: 800; font-size: 15.5px; letter-spacing: -0.015em; white-space: nowrap; }
+    .badge {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary-dark);
+      border: 1px solid var(--primary-line); white-space: nowrap;
+    }
+    .badge-sync {
+      background: #f4f6fa; color: #5b6472; border-color: #e3e8f1; font-weight: 600;
+    }
+    .badge-sync.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-line); }
+    .badge-sync.error { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
+
+    .pagenav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .nav-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; color: #5b6472; text-decoration: none;
+      background: #ffffff; border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .nav-badge:hover, .nav-badge:active {
+      color: var(--primary-dark); border-color: var(--primary-line); background: var(--primary-soft);
+    }
+    .nav-badge.active {
+      background: var(--primary-soft); color: var(--primary-dark);
+      border-color: var(--primary-line); cursor: default;
+    }
+
+    /* ── 회차 칩 ───────────────────────────────────────────── */
+    .round-tabs {
+      display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 10px;
+      padding: 1px 1px 6px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .round-tabs::-webkit-scrollbar { height: 4px; }
+    .round-tabs::-webkit-scrollbar-thumb { background: #d3d9e4; border-radius: 999px; }
+    .round-chip {
+      flex: 0 0 auto; border: 1px solid var(--border); background: #f8fafc; color: #454e5c;
+      padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; font-family: inherit;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .round-chip.active { background: #ffffff; color: var(--primary-dark); border-color: var(--primary-line); box-shadow: var(--shadow-sm); }
+    .round-chip .cnt { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-left: 4px; }
+    .round-chip.active .cnt { color: var(--primary); }
+
+    /* ── 본문 ─────────────────────────────────────────────── */
+    .container { max-width: 720px; margin: 18px auto 0; padding: 0 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px 17px; box-shadow: var(--shadow-md); margin-bottom: 14px;
+    }
+    .intro-card h1 { margin: 0 0 6px; font-size: 17px; letter-spacing: -0.02em; line-height: 1.4; }
+    .intro-card p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .meta-pill {
+      font-size: 11px; font-weight: 700; color: #475467; background: #f6f8fb;
+      border: 1px solid var(--border); padding: 4px 9px; border-radius: 999px;
+    }
+    .progress-wrap { display: flex; align-items: center; gap: 10px; }
+    .progress-track { flex: 1; height: 7px; border-radius: 999px; background: #e9edf4; overflow: hidden; }
+    .progress-fill {
+      width: 0%; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #ff9d8f, #d92d20 70%, #b42318);
+      transition: width 0.25s ease;
+    }
+    .progress-text { font-size: 11.5px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+    .tool-row { display: flex; gap: 7px; margin-top: 12px; flex-wrap: wrap; }
+    .btn {
+      font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      border-radius: 11px; padding: 9px 13px; border: 1px solid var(--border);
+      background: #fff; color: #35404f; transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn:hover { border-color: var(--border-strong); background: #f9fafc; }
+    .btn-primary { background: var(--primary-soft); border-color: var(--primary-line); color: var(--primary-dark); }
+    .btn-primary:hover { background: #ffe9e6; }
+
+    /* ── 문제 카드 ────────────────────────────────────────── */
+    .essay-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 9px; }
+    .q-no {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 32px; height: 32px; padding: 0 9px; border-radius: 10px;
+      background: linear-gradient(180deg, #2b3444, #111827); color: #fff;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.02em;
+    }
+    .badge-score { background: #eef3ff; color: #1d4ed8; border-color: var(--accent-line); }
+    .badge-origin.ai { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+    .badge-origin.real { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-line); }
+    .essay-topic { margin: 0 0 8px; font-size: 15.5px; line-height: 1.45; letter-spacing: -0.015em; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+    .tag { font-size: 10.5px; font-weight: 700; color: #5b6472; background: #f4f6fa; border: 1px solid #e8ecf3; padding: 3px 8px; border-radius: 999px; }
+
+    .prompt {
+      background: #fbfcfe; border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 12px; padding: 14px 14px 10px; font-size: 14px; line-height: 1.72;
+    }
+    .prompt p { margin: 0 0 8px; }
+    .prompt-lead { font-weight: 600; }
+    .prompt .pts { font-weight: 800; color: var(--primary-dark); }
+    .subq { margin: 10px 0 0; padding-left: 20px; }
+    .subq li { margin-bottom: 9px; }
+    .subq li:last-child { margin-bottom: 2px; }
+    .sub-pt { font-size: 11.5px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+    .think-hint {
+      font-size: 12px; color: var(--muted); margin: 10px 2px 4px; line-height: 1.6;
+    }
+
+    /* ── 접기/펼치기 섹션 ─────────────────────────────────── */
+    details.sec {
+      margin-top: 9px; border: 1px solid var(--border); border-radius: 13px;
+      background: #ffffff; overflow: hidden;
+    }
+    details.sec[open] { background: #fdfdff; border-color: var(--border-strong); }
+    details.sec > summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
+      padding: 12px 13px; font-size: 13.5px; font-weight: 800; color: #2b3444;
+      user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    details.sec > summary::-webkit-details-marker { display: none; }
+    details.sec > summary::after {
+      content: "▾"; margin-left: auto; font-size: 12px; color: #98a2b3;
+      transition: transform 0.18s ease;
+    }
+    details.sec[open] > summary::after { transform: rotate(180deg); }
+    details.sec > summary .sec-ico {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 7px; font-size: 12px;
+      background: #f1f4f9; color: #5b6472; flex: 0 0 auto;
+    }
+    details.sec > summary .sec-hint { font-size: 11px; font-weight: 600; color: #98a2b3; margin-left: 2px; }
+    details.sec > summary:hover { background: #fafbfd; }
+    details.sec-answer > summary { color: var(--primary-dark); }
+    details.sec-answer > summary .sec-ico { background: var(--primary-soft); color: var(--primary-dark); }
+    details.sec-sources > summary { color: #334155; }
+    details.sec-sources > summary .sec-ico { background: #eef3ff; color: #1d4ed8; }
+    .sec-body { padding: 2px 14px 14px; font-size: 13.5px; line-height: 1.72; color: #22262e; }
+    .sec-body p { margin: 0 0 9px; }
+    .sec-body p:last-child { margin-bottom: 0; }
+
+    .ans-sub {
+      font-size: 12px; font-weight: 800; color: var(--primary-dark);
+      margin: 12px 0 7px; padding-left: 1px; letter-spacing: 0.01em;
+    }
+    .ans-sub:first-child { margin-top: 2px; }
+    .ans-part { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e4e8f0; }
+    .ans-part:first-of-type { border-top: 0; padding-top: 0; }
+    .ans-part h3 {
+      display: flex; align-items: center; gap: 8px; margin: 0 0 8px;
+      font-size: 14px; letter-spacing: -0.01em; color: #111827;
+    }
+    .ans-no {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 7px; background: #111827; color: #fff;
+      font-size: 11.5px; font-weight: 800; flex: 0 0 auto;
+    }
+    .ans-ol, .ans-ul { margin: 0 0 10px; padding-left: 20px; }
+    .ans-ol li, .ans-ul li { margin-bottom: 7px; }
+    .ans-ol li:last-child, .ans-ul li:last-child { margin-bottom: 0; }
+
+    .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 6px -2px 12px; padding-bottom: 2px; }
+    table.ans-table { border-collapse: collapse; width: 100%; font-size: 12px; }
+    .tbl-scroll table.ans-table { min-width: 480px; }
+    table.ans-table th, table.ans-table td {
+      border: 1px solid #e4e8f0; padding: 8px 9px; text-align: left; vertical-align: top; line-height: 1.55;
+    }
+    table.ans-table th { background: #f6f8fc; font-weight: 800; color: #334155; white-space: nowrap; }
+    table.ans-table td:first-child { font-weight: 700; color: #334155; white-space: nowrap; }
+    table.ans-table tbody tr:nth-child(even) td { background: #fcfdff; }
+
+    .note-box {
+      margin: 12px 0 0; font-size: 12.5px; line-height: 1.65;
+      background: var(--accent-soft); border: 1px solid var(--accent-line);
+      border-radius: 11px; padding: 11px 12px; color: #1e3a8a;
+    }
+    .caution-box {
+      margin: 12px 0 0; font-size: 12.5px; line-height: 1.65;
+      background: var(--warn-bg); border: 1px solid var(--warn-line);
+      border-radius: 11px; padding: 11px 12px; color: #7c2d12;
+    }
+    .calc-box {
+      margin: 12px 0 0; font-size: 12.5px; line-height: 1.65;
+      background: #f7f9fc; border: 1px solid var(--border); border-radius: 11px; padding: 11px 12px;
+    }
+    .calc-title { font-weight: 800; color: #334155; margin-bottom: 6px; }
+    .calc-eq { font-weight: 700; color: #111827; background: #fff; border: 1px dashed #d8dee9; border-radius: 8px; padding: 7px 9px; }
+
+    .score-map {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;
+    }
+    .score-map span {
+      font-size: 11px; font-weight: 700; color: #475467; background: #f4f6fa;
+      border: 1px solid #e8ecf3; border-radius: 999px; padding: 4px 9px;
+    }
+
+    .kw-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .kw {
+      font-size: 12px; font-weight: 700; color: #1f2937;
+      background: #fffdf7; border: 1px solid #f3e3bf; border-radius: 9px; padding: 7px 10px;
+    }
+    .kw i { font-style: normal; color: #b45309; font-weight: 800; margin-right: 5px; }
+
+    .src-list { margin: 0; padding: 0; list-style: none; }
+    .src-list li { margin-bottom: 11px; }
+    .src-list li:last-child { margin-bottom: 0; }
+    .src-list a { font-weight: 700; color: #1d4ed8; text-decoration: none; word-break: break-all; }
+    .src-list a:hover { text-decoration: underline; }
+    .src-note { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); line-height: 1.55; }
+    .src-host {
+      display: inline-block; font-size: 10px; font-weight: 800; color: #64748b;
+      background: #f1f5f9; border-radius: 5px; padding: 1px 5px; margin-left: 4px; vertical-align: 1px;
+    }
+
+    /* ── 학습 완료·메모 ───────────────────────────────────── */
+    .study-bar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--border);
+    }
+    .check-label {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800;
+      color: #334155; cursor: pointer; white-space: nowrap;
+    }
+    .check-label input { width: 17px; height: 17px; accent-color: var(--ok); cursor: pointer; }
+    .memo {
+      flex: 1 1 180px; min-width: 150px; font-family: inherit; font-size: 12.5px;
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; color: var(--text);
+      background: #fbfcfe;
+    }
+    .memo:focus { outline: none; border-color: var(--accent-line); background: #fff; box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.08); }
+    .save-state { font-size: 10.5px; font-weight: 700; color: #98a2b3; }
+    .save-state.on { color: var(--ok); }
+    .essay-card.done { border-color: var(--ok-line); background: linear-gradient(180deg, #ffffff, #f8fffc 60%); }
+    .essay-card.done .q-no { background: linear-gradient(180deg, #12805c, #0b5f45); }
+
+    .foot-note { text-align: center; font-size: 11px; color: #98a2b3; margin: 6px 0 0; line-height: 1.7; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 420px) {
+      .topbar { padding: 12px 12px 9px; }
+      .brand-title { font-size: 14.5px; }
+      .badge { font-size: 10px; padding: 2px 8px; }
+      .container { padding: 0 12px; margin-top: 14px; }
+      .card { padding: 15px 14px; border-radius: 16px; }
+      .prompt { font-size: 13.5px; padding: 12px 12px 8px; }
+      .sec-body { font-size: 13px; padding: 2px 12px 12px; }
+      .essay-topic { font-size: 14.5px; }
+      table.ans-table { font-size: 11.5px; }
+      .kw { font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="brand-title">✍️ 서술형 예상문제</span>
+          <span class="badge" id="roundBadge">2026-11-28 저녁 · 1문항 · 25점</span>
+          <span class="badge badge-sync" id="syncStatus" title="">☁️ 연결 중…</span>
+        </div>
+      </div>
+      <div class="pagenav">
+        <a class="nav-badge" href="./">🔥 화안기 50문제</a>
+        <a class="nav-badge" href="pe.html">📝 기술사 50문제</a>
+        <a class="nav-badge active" href="essay.html" aria-current="page">✍️ 서술형 예상문제</a>
+      </div>
+      <div class="round-tabs" id="roundChips"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card intro-card" id="introCard">
+      <h1 id="introTitle">✍️ 소방기술사 서술형 예상문제</h1>
+      <p id="introSummary">회차를 불러오는 중입니다.</p>
+      <div class="meta-row" id="introMeta"></div>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <span class="progress-text" id="progressText">0 / 0</span>
+      </div>
+      <div class="tool-row">
+        <button class="btn btn-primary" onclick="openAnswer()">③ 모범답안 펼치기</button>
+        <button class="btn" onclick="toggleAll()" id="toggleAllBtn">전체 펼치기</button>
+      </div>
+    </section>
+
+    <div id="essayWrap"></div>
+
+    <p class="foot-note">
+      문제를 먼저 읽고 답안 구조를 스스로 그린 뒤 섹션을 펼쳐 보세요.<br/>
+      학습 완료·메모는 이 기기에 저장되고, 로그인 없이 서버(폰↔PC)와도 자동으로 맞춰집니다.
+    </p>
+  </main>
+
+  <script>
+    const ROUNDS = [
+  {
+    "id": "2026-11-28 저녁",
+    "label": "2026-11-28 저녁",
+    "created": "2026-11-28",
+    "summary": "지하주차장 전기자동차 화재 — 2026.3.1 시행 NFPC·NFTC 103·203 개정사항",
+    "items": [
+      {
+        "id": 1,
+        "points": 25,
+        "origin": "ai",
+        "topic": "지하주차장 전기자동차 화재 대응 소방시설 기준(2026. 3. 1. 시행 개정)의 이해와 적용",
+        "tags": [
+          "소화설비",
+          "경보설비",
+          "전기차 화재",
+          "NFPC 103·203",
+          "성능위주설계"
+        ],
+        "scoreMap": [
+          "(1) 8점 → 1·2단",
+          "(2) 9점 → 3단",
+          "(3) 8점 → 4·5단"
+        ],
+        "prompt": "<p class=\"prompt-lead\">지하주차장 전기자동차 화재에 대한 소방시설 기준과 대응대책에 대하여 다음 각 물음에 답하시오. <span class=\"pts\">(25점)</span></p><ol class=\"subq\"><li><b>전기자동차 배터리 화재에서 열폭주(thermal runaway)의 진행 과정을 4단계로 설명하고,</b> 동일한 화재가 지하주차장에서 대형 피해로 확대되는 구조적 요인을 3가지 제시하시오. <span class=\"sub-pt\">(8점)</span></li><li><b>2026년 3월 1일 시행된 「스프링클러설비의 화재안전성능기준(NFPC 103)」과 「자동화재탐지설비 및 시각경보장치의 화재안전성능기준(NFPC 203)」의</b> 지하주차장·전기차 충전구역 관련 개정사항을 조문과 수치를 들어 설명하시오. <span class=\"sub-pt\">(9점)</span></li><li><b>위 기준을 실제 지하주차장에 적용할 때 설계·시공·유지관리 단계의 문제점을 3가지 들고,</b> 각각의 개선대책을 제시하시오. <span class=\"sub-pt\">(8점)</span></li></ol>",
+        "background": [
+          "2024년 8월 인천 청라 아파트 지하주차장 전기차 화재 이후 정부는 2024. 9. 6. 「전기차 화재 안전관리대책」을, 이어 2025. 2. 27. 관계부처 합동 「지하주차장 전기차 화재안전 종합대책」(4대 추진전략·19개 과제)을 발표했다. 그 후속 입법으로 NFPC·NFTC 103(2025. 12. 24. 개정)·203이 2026. 3. 1. 시행되었다.",
+          "개정의 핵심은 <b>‘지하주차장은 습식’, ‘충전구역은 조기반응형 헤드 + 수평거리 2.1 m’, ‘충전구역은 아날로그식 연기감지기’</b>로 요약된다. 세 가지가 감지→개방→방수의 시간을 모두 앞당기는 방향으로 맞물려 있다는 점이 서술형의 논점이다.",
+          "소방기술사 서술형은 ‘개정 전후 비교 → 조문·수치 → 적용상 문제점 → 개선대책’의 흐름을 요구한다. 특히 2025년 2월 대책 발표안의 ‘주차면당 헤드 2개 이상’과 확정 고시의 ‘수평거리 2.1 m 이하’가 다르다는 점, 조기반응형 헤드를 준비작동식에는 쓸 수 없다는 점이 실무·시험 양쪽에서 자주 혼동되는 지점이다.",
+          "출제 의도: 최근 화재안전기준 개정의 <b>배경(사고) → 원리(열폭주) → 기준(조문·수치) → 적용(문제점·대책)</b>을 한 문제로 연결해 설명할 수 있는지 확인한다."
+        ],
+        "sections": [
+          {
+            "no": 1,
+            "title": "개요 및 정의",
+            "html": "<div class=\"ans-sub\">가. 전기자동차 화재</div><p>리튬이온배터리 셀 내부의 이상 발열이 <b>자기 가속되어 주변 셀로 전파되는 열폭주(thermal runaway)</b>가 주된 원인인 화재를 말한다. 양극재가 열분해되며 <b>산소를 스스로 공급</b>하므로 산소 차단만으로는 진압되지 않고, 진화 후에도 배터리에 축열된 열로 <b>재발화</b>할 수 있다. 화재 진압에 내연기관 차량보다 훨씬 많은 시간과 소방용수가 필요하다.</p><div class=\"ans-sub\">나. 지하주차장의 공간적 취약성</div><p>반밀폐 공간으로 연기·열이 축적되고 층고가 낮아 연기층이 빠르게 하강한다. 차량이 조밀하게 주차되어 복사열에 의한 연쇄 확산이 쉽고, 경사로·좁은 진입로 때문에 소방차 진입과 소방활동이 제한된다. 건물 전체의 단전·단수 등 2차 피해로도 이어진다.</p><div class=\"ans-sub\">다. 기준 개정의 기본 방향 — ‘3단 방어’</div><p>① <b>조기 감지</b>(아날로그식 연기감지기) → ② <b>조기 개방·집중 방수</b>(조기반응형 헤드, 수평거리 2.1 m, 습식) → ③ <b>소방대 급수 확보</b>(송수구를 유수검지장치 2차측에 연결)의 구조로, “빨리 알고 · 빨리 열고 · 충분히 뿌리고 · 소방차의 물이 헤드까지 닿게” 하는 것이 개정의 본질이다.</p>"
+          },
+          {
+            "no": 2,
+            "title": "원리·메커니즘",
+            "html": "<div class=\"ans-sub\">가. 열폭주 4단계</div><table class=\"ans-table\"><thead><tr><th>단계</th><th>온도(대략)</th><th>현상</th></tr></thead><tbody><tr><td>① 자기발열</td><td>80~120 ℃</td><td>SEI 피막이 분해되고 음극과 전해액이 반응하며 발열이 시작된다.</td></tr><tr><td>② 분리막 붕괴</td><td>130~160 ℃</td><td>PE·PP 분리막이 용융·수축하여 양극과 음극이 직접 접촉(내부 단락)한다.</td></tr><tr><td>③ 양극 열분해</td><td>150~250 ℃</td><td>양극재에서 <b>산소가 방출</b>되고 전해액이 분해되어 H₂·CO·HF 등 가연성·독성 가스가 생성된다.</td></tr><tr><td>④ 분출·전파</td><td>800~1,000 ℃ 이상</td><td>가연성 가스가 분출·점화(제트화염)되어 셀→모듈→팩으로 전파되고, 차량 전체로 확대된다.</td></tr></tbody></table><div class=\"ans-sub\">나. 지하주차장에서 피해가 확대되는 구조적 요인(3가지)</div><ol class=\"ans-ol\"><li><b>연기·열의 축적</b> — 반밀폐 공간에서 연기가 배출되지 못해 가시거리가 급감하고, 독성가스(HF·CO)와 고온으로 재실자의 피난과 소방대의 화점 접근이 동시에 제한된다. 천장이 낮아 연기층이 짧은 시간에 바닥까지 내려온다.</li><li><b>차량 밀집에 따른 연쇄 확산</b> — 주차 차량 간 이격이 좁고 천장이 복사열을 재방사하여 인접 차량으로 전이가 빠르다. 한 대의 열방출률(HRR)이 수 MW 수준으로 커지면 스프링클러의 설계 살수밀도만으로는 억제가 어렵다.</li><li><b>소방활동의 물리적 제약</b> — 좁은 경사로·낮은 층고로 소방차 진입과 방수 위치 확보가 어렵고, 배연이 지연되며, 재발화 감시를 위한 장시간 냉각·다량의 소방용수가 필요하다.</li></ol><div class=\"note-box\">열폭주는 산소를 자체 공급하므로 <b>질식소화(질식소화포)는 보조수단</b>이고, 근본 대책은 <b>조기 감지로 개방을 앞당기고 배터리팩까지 물을 직접 공급하는 냉각</b>이다. 이 원리가 아래 기준 개정의 근거가 된다.</div>"
+          },
+          {
+            "no": 3,
+            "title": "주요 특징 및 관련 기술기준",
+            "html": "<div class=\"ans-sub\">가. 개정 전후 비교(2026. 3. 1. 시행)</div><div class=\"tbl-scroll\"><table class=\"ans-table\"><thead><tr><th>구분</th><th>개정 전</th><th>개정 후</th><th>근거</th></tr></thead><tbody><tr><td>지하주차장<br>스프링클러 방식</td><td>방식 제한 없음<br>(건식·준비작동식 사용 가능)</td><td><b>습식 원칙</b>. 다만 ① 시험장치를 유수검지장치에서 <b>가장 먼 가지배관 끝</b>에 설치하고 ② 개폐밸브를 완전히 연 때부터 <b>1분 이내 방수</b>되면, 감지기 연동 없이 헤드 작동만으로 유수검지장치가 개방되는 방식도 허용</td><td>NFPC 103<br>제8조⑮<br>NFTC 103 2.5.15</td></tr><tr><td>충전구역<br>헤드 형식</td><td>일반(표준형) 헤드</td><td><b>조기반응형 스프링클러헤드 의무</b>(공동주택 거실·오피스텔 침실·병원 입원실과 같은 등급). 조기반응형은 <b>습식 또는 부압식</b>에만 적용되므로 준비작동식에는 사용할 수 없다.</td><td>NFPC 103 제10조⑤4<br>NFTC 103 2.7.5(4)·2.3.1.7</td></tr><tr><td>충전구역<br>헤드 수평거리</td><td>내화구조 대상물은 2.3 m까지 완화</td><td>원칙 <b>2.1 m 이하</b>. 내화구조 2.3 m 완화에서 <b>전기차 충전구역을 제외</b> → 충전구역은 항상 2.1 m 이하</td><td>NFPC 103 제10조③2<br>NFTC 103 2.7.3.2</td></tr><tr><td>충전구역<br>감지기</td><td>일반 연기감지기</td><td><b>아날로그식 연기감지기 의무</b>(지하주차장에 한함). 감지농도 추세와 축적 판단으로 오작동을 줄이고 조기에 감지</td><td>NFPC 203 제7조②<br>NFTC 203 2.4.2.6</td></tr><tr><td>지하주차장<br>감지기 배치</td><td>천장·반자 면에 설치</td><td>보의 깊이 <b>30 cm 이상</b>이고 보와 보 사이 내측면 거리가 천장까지 높이의 <b>40 % 이상</b>이면 보로 구획된 부분마다 <b>1개 이상</b> 추가 설치</td><td>NFTC 203 2.4.3.2</td></tr><tr><td>송수구 연결</td><td>규정 없음<br>(시공 편의상 1차측 관행)</td><td>전기 신호로만 개방되는 유수검지장치·일제개방밸브는 <b>2차측에 송수구 연결 의무</b> → 밸브가 닫혀 있어도 소방차의 물이 헤드까지 도달</td><td>NFPC 103 제11조5<br>NFTC 103 2.8.1.5</td></tr><tr><td>배관 보온재</td><td>—</td><td>보온재는 <b>난연재료 성능 이상</b>(‘난연재료’ 정의 신설)</td><td>NFTC 103 2.5.8<br>1.7.1.40</td></tr></tbody></table></div><div class=\"ans-sub\">나. 현장 여건을 반영한 예외</div><p>설치공간 확보·유지관리가 어려운 <b>소규모 주차장</b>은 연결살수설비와 비상경보설비·단독경보형감지기로, <b>동파 우려 대상</b>은 동파방지 조치와 함께 관계인이 임의로 정지시켜도 화재 시 작동하는 개선된 준비작동식(논인터락·부압식)으로 대체할 수 있다(소방청 종합대책, 2025. 2. 27.).</p><div class=\"caution-box\"><b>⚠ 혼동 주의</b> — 2025년 2월 종합대책 발표문에는 “조기반응형 헤드를 <b>주차면당 2개 이상</b>”이 제시되었으나, 개정된 <b>NFPC 103 고시 원문에는 헤드 개수 기준이 없고 ‘수평거리 2.1 m 이하’</b>로 규정되어 있다. 답안에서는 ‘고시 = 수평거리 2.1 m’, ‘대책 발표 = 주차면당 2개’를 구분해 쓰는 것이 안전하다.</div><div class=\"calc-box\"><div class=\"calc-title\">▸ 배치 산정 예시 — 정방형 배치 가정</div><p>임의의 점에서 가장 가까운 헤드까지 수평거리가 2.1 m 이하여야 하므로, 헤드 간격 <i>s</i>는 반대각선의 절반이 2.1 m가 되는 값이다.</p><p class=\"calc-eq\">s = 2 × 2.1 / √2 ≈ <b>2.97 m</b> &nbsp;→&nbsp; 헤드 1개 담당면적 = s² ≈ <b>8.8 ㎡</b></p><p>충전구역 바닥면적이 100 ㎡이면 100 ÷ 8.8 ≈ 11.4 → <b>12개 이상</b>. 실제 배치는 보·덕트·조명 등 살수장애와 벽면 이격(헤드 반경 60 cm, 벽 10 cm 이상)을 반영해 수리계산으로 확정한다.</p></div>"
+          },
+          {
+            "no": 4,
+            "title": "설계·시공·유지관리상 문제점",
+            "html": "<div class=\"ans-sub\">가. 설계 단계</div><ol class=\"ans-ol\"><li><b>충전구역의 범위가 모호</b> — 주차단위구획 일부에만 충전기를 설치한 경우, 조기반응형 헤드·2.1 m·아날로그 감지기의 적용 범위를 ‘충전기 주변’으로 볼지 ‘주차단위구획 전체’로 볼지 도면에 명확히 표시되지 않아 과소·과대 설계가 발생한다.</li><li><b>낮은 층고와 살수장애</b> — 층고 2.3 m 내외 주차장에서 헤드와 부착면 30 cm 이하, 헤드 반경 60 cm 확보, 덕트·배관·조명과의 간섭으로 2.1 m 간격을 지키기 어렵고, 수리계산을 적용할 때 살수밀도가 과소하게 산정될 수 있다.</li></ol><div class=\"ans-sub\">나. 시공 단계</div><ol class=\"ans-ol\" start=\"3\"><li><b>동파와 방식 충돌</b> — 램프 개구부·출입구 인근은 동결 우려가 남아 습식 배관의 동결·파손 위험이 있다. 이를 피해 준비작동식으로 시공하면 조기반응형 헤드를 쓸 수 없어(습식·부압식만 가능) 기준을 동시에 만족하지 못한다.</li><li><b>기존 건물의 경과조치·개조 곤란</b> — 시행 전 허가·착공 대상은 종전 기준이 적용되어 소급되지 않고, 송수구를 유수검지장치 2차측으로 옮기는 개조는 밸브실 배관 구조상 공사비·휴관 문제가 크다.</li></ol><div class=\"ans-sub\">다. 유지관리 단계</div><ol class=\"ans-ol\" start=\"5\"><li><b>충전구역 변경 시 기준 재적용 누락</b> — 주차면 재배치·충전기 철거·증설 때 소방시설 도면과 현장이 어긋나고, 아날로그 감지기의 민감도·오작동 이력(배기가스·분진), 유수검지장치·펌프 밸브의 폐쇄, 제연·배연설비 연동 여부가 관리되지 않는다.</li><li><b>소방활동 제약</b> — 연기로 화점 접근이 어렵고 재발화 감시에 장시간이 필요하며, 다량의 소방용수 확보와 충전구역 인근의 방수 위치·장비 비치가 담보되지 않는다.</li></ol>"
+          },
+          {
+            "no": 5,
+            "title": "개선대책 및 결론",
+            "html": "<div class=\"ans-sub\">가. 설계·시공</div><ul class=\"ans-ul\"><li><b>적용범위 명확화</b> — 충전구역을 ‘충전기가 설치된 주차단위구획 전체’로 도면·시방서에 표기하고, 조기반응형 헤드·2.1 m·아날로그 감지기의 적용 경계를 평면도에 색으로 구분해 표시한다.</li><li><b>성능위주설계(PBD) 병행</b> — 충전구역의 열방출률(HRR)과 연기발생률을 전제로 살수밀도·배연량·피난허용시간(ASET)을 검증하고, 필요 시 살수밀도 상향·전용 방수구·제연경계벽·방화구획을 추가한다.</li><li><b>동파·방식 충돌 해소</b> — 동파 우려부는 부압식 또는 개선된 준비작동식(논인터락)으로 시공하되 시험장치 개방 후 1분 이내 방수 요건을 시운전에서 확인하고, 보온재는 난연재료 이상을 사용한다.</li><li><b>급수 경로 확보</b> — 송수구를 유수검지장치 2차측에 연결하고 송수압력범위 표지·자동배수밸브를 정비해 밸브 폐쇄 시에도 소방차의 물이 헤드까지 도달하도록 한다.</li></ul><div class=\"ans-sub\">나. 유지관리·대응</div><ul class=\"ans-ul\"><li><b>점검 항목화</b> — 자체점검·소방특별조사 항목에 충전구역 소방시설을 포함하고, 충전기 증설·주차면 변경 시 도면 갱신과 기준 재적용을 의무화한다.</li><li><b>상시 감시 연계</b> — 아날로그 감지기의 농도 추세와 충전기·BMS의 과열·이상 신호를 소방시설과 연동해 경보 신뢰성을 높인다.</li><li><b>진압장비·훈련</b> — 이동식 수조, 하부관창, 관통형 관창, 질식소화포를 충전구역 인근에 비치하고 절연장갑·절연화 착용, 열화상카메라를 이용한 재발화 감시를 훈련에 포함한다.</li></ul><div class=\"ans-sub\">다. 결론</div><p>지하주차장 전기차 화재 대책은 <b>① 조기 감지(아날로그 연기감지기) → ② 조기 개방·집중 방수(조기반응형 헤드, 2.1 m) → ③ 확산 방지(방화구획·제연·이격) → ④ 소방대 급수·진압(송수구 2차측, 전용 장비)</b>의 4단계가 유기적으로 연결될 때 실효성이 확보된다. 신축은 설계 단계에서 성능위주설계로 검증하고, 기존 건물은 장기수선계획·성능위주설계·소방특별조사와 연계해 단계적으로 보강해야 한다. 기준은 최소선이므로, 충전구역의 위치 이격과 배연·방화구획 같은 공학적 보완을 병행하는 것이 궁극적인 개선방향이다.</p>"
+          }
+        ],
+        "keywords": [
+          "열폭주 4단계(자기발열→분리막 붕괴→양극 열분해→분출·전파)",
+          "산소 자체 공급 · 재발화 · 질식소화는 보조",
+          "지하주차장 습식 원칙(시험장치 1분 이내 방수)",
+          "조기반응형 헤드(충전구역 의무, 습식·부압식만)",
+          "수평거리 2.1 m(내화구조 2.3 m 완화 제외)",
+          "아날로그식 연기감지기(지하 충전구역)",
+          "보 깊이 30 cm · 높이의 40 % → 보 구획마다 1개",
+          "송수구 = 유수검지장치 2차측 연결",
+          "난연재료 보온재 · 소규모·동파 예외",
+          "이동식 수조 · 하부관창 · 질식소화포"
+        ],
+        "sources": [
+          {
+            "label": "스프링클러설비의 화재안전성능기준(NFPC 103) — 국가법령정보센터",
+            "url": "https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000270474",
+            "note": "[시행 2026. 3. 1.] 소방청고시 제2025-25호 — 제8조⑮ 습식, 제10조③2·⑤4 헤드, 제11조5 송수구"
+          },
+          {
+            "label": "스프링클러설비의 화재안전기술기준(NFTC 103) — 국가법령정보센터",
+            "url": "https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000281674&chrClsCd=010201",
+            "note": "[시행 2026. 7. 1.] 2.5.15 습식, 2.7.3.2·2.7.5(4) 헤드, 2.8.1.5 송수구, 2.5.8 보온재"
+          },
+          {
+            "label": "자동화재탐지설비 및 시각경보장치의 화재안전성능기준(NFPC 203) — 국가법령정보센터",
+            "url": "https://www.law.go.kr/LSW/admRulInfoR.do?admRulSeq=2100000269850",
+            "note": "[시행 2026. 3. 1.] 소방청고시 제2025-26호 — 제7조② 전기차 충전구역 아날로그식 연기감지기"
+          },
+          {
+            "label": "소방청 보도자료 — 지하주차장 전기차 화재안전 종합대책 추진(2025. 2. 27.)",
+            "url": "https://www.nfa.go.kr/nfa/news/pressrelease/press/?boardId=bbs_0000000000000010&category=&cntId=2493&mode=view&pageIdx=1",
+            "note": "4대 추진전략·19개 과제, 습식·아날로그 감지기·조기반응형 헤드, 소규모·동파 예외, 송수구 2차측"
+          },
+          {
+            "label": "대한민국 정책브리핑 — 지하주차장 소화·경보설비 설치 의무(2025. 2. 27.)",
+            "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148940063",
+            "note": "종합대책 요약, 배관 보온재 난연·방화성능 강화, 진압장비 3종 보유기준"
+          },
+          {
+            "label": "소방청 보도자료 — 전기차 화재 대응 가이드 개정판 전국 보급(2025. 7. 1.)",
+            "url": "https://nfa.go.kr/nfa/news/pressrelease/press/?boardId=bbs_0000000000000010&category=&cntId=2605&mode=view&pageIdx=1",
+            "note": "국립소방연구원 실증 실험 기반 대응 절차, 관통형 특수진압장비·전동지게차 화재 등"
+          }
+        ]
+      }
+    ]
+  }
+];
+
+    const MARKS_KEY = "fire_essay_marks_v1";
+    const ACTIVE_ROUND_KEY = "fire_essay_round_v1";
+    const SYNC_META_KEY = "fire_essay_sync_meta_v1";
+
+    let activeRoundId = "";
+    let allOpen = false;
+    let memoTimers = {};
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const val = JSON.parse(raw);
+        return val === null || val === undefined ? fallback : val;
+      } catch (e) { return fallback; }
+    }
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    function roundById(id) {
+      return ROUNDS.find(r => r.id === id) || ROUNDS[0];
+    }
+    function currentRound() {
+      return roundById(activeRoundId || (ROUNDS[0] && ROUNDS[0].id));
+    }
+    function markKey(roundId, id) { return roundId + "::" + id; }
+    function marksAll() {
+      const m = loadJson(MARKS_KEY, {});
+      return m && typeof m === "object" && !Array.isArray(m) ? m : {};
+    }
+    function getMark(roundId, id) {
+      const m = marksAll()[markKey(roundId, id)];
+      return { done: !!(m && m.done), memo: (m && m.memo) || "", ts: (m && m.ts) || 0 };
+    }
+    function setMark(roundId, id, patch) {
+      const all = marksAll();
+      const key = markKey(roundId, id);
+      const cur = all[key] || { done: false, memo: "", ts: 0 };
+      all[key] = {
+        key: key, round: roundId, id: id,
+        done: "done" in patch ? !!patch.done : !!cur.done,
+        memo: "memo" in patch ? String(patch.memo || "") : (cur.memo || ""),
+        ts: Date.now()
+      };
+      saveJson(MARKS_KEY, all);
+      return all[key];
+    }
+
+    function pointsLabel(points) { return points + "점"; }
+    function originLabel(origin) {
+      return origin === "real"
+        ? { cls: "real", text: "실제 기출 기반" }
+        : { cls: "ai", text: "AI 예상문제" };
+    }
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+    function hostOf(url) {
+      try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return ""; }
+    }
+
+    function renderRoundChips() {
+      const el = document.getElementById("roundChips");
+      if (!el) return;
+      el.innerHTML = ROUNDS.map(r => {
+        const n = (r.items || []).length;
+        const active = r.id === currentRound().id ? " active" : "";
+        return '<button type="button" class="round-chip' + active + '" data-round="' + esc(r.id) +
+          '" onclick="setRound(this.dataset.round)">' + esc(r.label || r.id) +
+          '<span class="cnt">' + n + '</span></button>';
+      }).join("");
+    }
+
+    function setRound(id) {
+      activeRoundId = id;
+      saveJson(ACTIVE_ROUND_KEY, id);
+      render();
+    }
+
+    function itemHtml(round, item) {
+      const o = originLabel(item.origin);
+      const key = markKey(round.id, item.id);
+      const mark = getMark(round.id, item.id);
+      const tags = (item.tags || []).map(t => '<span class="tag">' + esc(t) + "</span>").join("");
+      const background = (item.background || []).map(p => "<p>" + p + "</p>").join("");
+      const sections = (item.sections || []).map(s =>
+        '<section class="ans-part"><h3><span class="ans-no">' + s.no + "</span>" + esc(s.title) + "</h3>" +
+        (s.html ? '<div class="ans-sec">' + s.html + "</div>" : "") + "</section>"
+      ).join("");
+      const scoreMap = (item.scoreMap || []).map(t => "<span>" + esc(t) + "</span>").join("");
+      const keywords = (item.keywords || []).map((k, i) =>
+        '<span class="kw"><i>' + (i + 1) + "</i>" + esc(k) + "</span>").join("");
+      const sources = (item.sources || []).map(s =>
+        "<li><a href=\"" + esc(s.url) + "\" target=\"_blank\" rel=\"noopener noreferrer\">" + esc(s.label) +
+        '<span class="src-host">' + esc(hostOf(s.url)) + "</span></a>" +
+        (s.note ? '<span class="src-note">' + esc(s.note) + "</span>" : "") + "</li>"
+      ).join("");
+
+      return (
+        '<article class="card essay-card' + (mark.done ? " done" : "") + '" id="card-' + esc(key) + '" data-key="' + esc(key) + '">' +
+          '<div class="essay-top">' +
+            '<span class="q-no">Q' + item.id + "</span>" +
+            '<span class="badge badge-score">' + pointsLabel(item.points) + "</span>" +
+            '<span class="badge badge-origin ' + o.cls + '">' + o.text + "</span>" +
+          "</div>" +
+          '<h2 class="essay-topic">' + esc(item.topic) + "</h2>" +
+          (tags ? '<div class="tag-row">' + tags + "</div>" : "") +
+          '<div class="prompt">' + (item.prompt || "") + "</div>" +
+          '<p class="think-hint">✋ 먼저 답안 목차를 스스로 구성해 본 뒤, 아래 ②~⑤를 하나씩 펼쳐 확인하세요.</p>' +
+
+          '<details class="sec sec-background"><summary><span class="sec-ico">②</span>출제 배경<span class="sec-hint">왜 이 문제가 나오는가</span></summary>' +
+            '<div class="sec-body">' + background + "</div></details>" +
+
+          '<details class="sec sec-answer"><summary><span class="sec-ico">③</span>모범답안<span class="sec-hint">5단 구성 · 배점 대응</span></summary>' +
+            '<div class="sec-body">' +
+              (scoreMap ? '<div class="score-map">' + scoreMap + "</div>" : "") +
+              sections +
+            "</div></details>" +
+
+          '<details class="sec sec-keywords"><summary><span class="sec-ico">④</span>핵심 암기 키워드<span class="sec-hint">' +
+            (item.keywords || []).length + "개</span></summary>" +
+            '<div class="sec-body"><div class="kw-wrap">' + keywords + "</div></div></details>" +
+
+          '<details class="sec sec-sources"><summary><span class="sec-ico">⑤</span>출처<span class="sec-hint">공식 링크 ' +
+            (item.sources || []).length + "개</span></summary>" +
+            '<div class="sec-body"><ul class="src-list">' + sources + "</ul></div></details>" +
+
+          '<div class="study-bar">' +
+            '<label class="check-label"><input type="checkbox" data-done="' + esc(key) + '"' +
+              (mark.done ? " checked" : "") + ' onchange="onDone(this)"> 학습 완료</label>' +
+            '<input class="memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 2.1 m와 2.3 m 제외 구분)" ' +
+              'data-memo="' + esc(key) + '" value="' + esc(mark.memo) + '" oninput="onMemo(this)">' +
+            '<span class="save-state" id="state-' + esc(key) + '"></span>' +
+          "</div>" +
+        "</article>"
+      );
+    }
+
+    function render() {
+      const round = currentRound();
+      if (!round) return;
+      activeRoundId = round.id;
+
+      const badge = document.getElementById("roundBadge");
+      const items = round.items || [];
+      const pts = items.reduce((a, it) => a + (Number(it.points) || 0), 0);
+      const label = (round.label || round.id) + " · " + items.length + "문항 · " + pts + "점";
+      if (badge) badge.textContent = label;
+      document.title = "✍️ 서술형 예상문제 (" + (round.label || round.id) + ")";
+
+      const title = document.getElementById("introTitle");
+      if (title) title.textContent = "✍️ 서술형 예상문제 · " + (round.label || round.id);
+      const summary = document.getElementById("introSummary");
+      if (summary) summary.textContent = round.summary || "";
+      const meta = document.getElementById("introMeta");
+      if (meta) {
+        meta.innerHTML = items.map(it =>
+          '<span class="meta-pill">Q' + it.id + " · " + pointsLabel(it.points) + " · " +
+          originLabel(it.origin).text + "</span>").join("");
+      }
+
+      const wrap = document.getElementById("essayWrap");
+      if (wrap) wrap.innerHTML = items.map(it => itemHtml(round, it)).join("");
+
+      renderRoundChips();
+      updateProgress();
+      allOpen = false;
+      const btn = document.getElementById("toggleAllBtn");
+      if (btn) btn.textContent = "전체 펼치기";
+    }
+
+    function updateProgress() {
+      const round = currentRound();
+      const items = (round && round.items) || [];
+      let done = 0;
+      items.forEach(it => { if (getMark(round.id, it.id).done) done++; });
+      const pct = items.length ? Math.round(done / items.length * 100) : 0;
+      const fill = document.getElementById("progressFill");
+      if (fill) fill.style.width = pct + "%";
+      const txt = document.getElementById("progressText");
+      if (txt) txt.textContent = "학습 완료 " + done + " / " + items.length;
+    }
+
+    function onDone(el) {
+      const key = el.dataset.done;
+      if (!key) return;
+      const round = currentRound();
+      const id = Number(String(key).split("::")[1]);
+      const mark = setMark(round.id, id, { done: !!el.checked });
+      const card = document.getElementById("card-" + key);
+      if (card) card.classList.toggle("done", !!mark.done);
+      const state = document.getElementById("state-" + key);
+      if (state) { state.textContent = mark.done ? "완료로 저장" : "체크 해제"; state.className = "save-state on"; }
+      updateProgress();
+      queueSync();
+    }
+
+    function onMemo(el) {
+      const key = el.dataset.memo;
+      if (!key) return;
+      const round = currentRound();
+      const id = Number(String(key).split("::")[1]);
+      const value = el.value;
+      const state = document.getElementById("state-" + key);
+      if (state) { state.textContent = "입력 중…"; state.className = "save-state"; }
+      if (memoTimers[key]) clearTimeout(memoTimers[key]);
+      memoTimers[key] = setTimeout(() => {
+        setMark(round.id, id, { memo: value });
+        const st = document.getElementById("state-" + key);
+        if (st) { st.textContent = "메모 저장됨"; st.className = "save-state on"; }
+        queueSync();
+      }, 400);
+    }
+
+    function setAllOpen(open) {
+      const list = document.querySelectorAll("details.sec");
+      for (let i = 0; i < list.length; i++) list[i].open = !!open;
+    }
+    function openAnswer() { setAllOpen(false); const a = document.querySelectorAll("details.sec-answer"); for (let i = 0; i < a.length; i++) a[i].open = true; }
+    function toggleAll() {
+      allOpen = !allOpen;
+      setAllOpen(allOpen);
+      const btn = document.getElementById("toggleAllBtn");
+      if (btn) btn.textContent = allOpen ? "전체 접기" : "전체 펼치기";
+    }
+
+    // ---------- ☁️ Supabase 동기화 (fire_essay_*) ----------
+    const SYNC_URL = "https://rodxhpayhngqnovhkvdu.supabase.co";
+    const SYNC_ANON_KEY = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
+    const SYNC_KEY = "yooninsu1_fire_essay_v1";
+    const SYNC_ENDPOINT = SYNC_URL + "/rest/v1/quiz_sync";
+    const SYNC_PULL_MIN_INTERVAL_MS = 20000;
+
+    let syncBaseReady = false;
+    let syncDirty = false;
+    let syncQueued = false;
+    let syncLastPullAt = 0;
+
+    function syncMeta() {
+      const m = loadJson(SYNC_META_KEY, {});
+      return m && typeof m === "object" && !Array.isArray(m) ? m : {};
+    }
+    function setSyncStatus(kind, detail) {
+      const el = document.getElementById("syncStatus");
+      if (!el) return;
+      el.textContent = { syncing: "☁️ 동기화 중...", ok: "☁️ 동기화됨", error: "☁️ 오프라인", off: "☁️ 로컬 저장" }[kind] || "☁️ 동기화됨";
+      el.className = "badge badge-sync" + (kind === "ok" ? " ok" : kind === "error" ? " error" : "");
+      try { el.title = detail || ""; } catch (e) {}
+    }
+    function marksList() { return Object.keys(marksAll()).map(k => marksAll()[k]); }
+    function canonMarks(marks) {
+      return JSON.stringify((marks || [])
+        .map(m => [m.key || "", String(m.ts || 0), m.done ? "1" : "0", m.memo || ""])
+        .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)));
+    }
+    function mergeMarks(local, remote) {
+      const map = new Map();
+      const put = (m) => {
+        if (!m || !m.key) return;
+        const cur = map.get(m.key);
+        if (!cur || (Number(m.ts) || 0) > (Number(cur.ts) || 0)) map.set(m.key, m);
+      };
+      (remote || []).forEach(put);
+      (local || []).forEach(put);
+      return Array.from(map.values()).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+    }
+    function syncHeaders() {
+      return {
+        "apikey": SYNC_ANON_KEY,
+        "Authorization": "Bearer " + SYNC_ANON_KEY,
+        "Content-Type": "application/json"
+      };
+    }
+    function syncPush(marks) {
+      if (typeof fetch !== "function") return Promise.resolve(false);
+      const body = JSON.stringify([{ sync_key: SYNC_KEY, payload: { marks: marks || [] } }]);
+      setSyncStatus("syncing");
+      return fetch(SYNC_ENDPOINT + "?on_conflict=sync_key", {
+        method: "POST",
+        headers: Object.assign(syncHeaders(), { "Prefer": "resolution=merge-duplicates,return=representation" }),
+        body: body
+      })
+        .then(r => {
+          if (!r.ok) return r.text().then(t => { throw new Error("POST " + r.status + " " + String(t).slice(0, 120)); });
+          return r.json();
+        })
+        .then(rows => {
+          const row = Array.isArray(rows) && rows.length ? rows[0] : null;
+          if (row && row.updated_at) {
+            const meta = syncMeta();
+            meta.last_sync_at = row.updated_at;
+            saveJson(SYNC_META_KEY, meta);
+          }
+          setSyncStatus("ok", "마지막 동기화 " + new Date().toLocaleTimeString("ko-KR"));
+          return true;
+        })
+        .catch(err => {
+          setSyncStatus("error", String((err && err.message) || err));
+          return false;
+        });
+    }
+    function syncPull(force) {
+      if (typeof fetch !== "function") {
+        syncBaseReady = true;
+        setSyncStatus("off", "이 브라우저에서는 서버 동기화를 쓸 수 없어 기기에만 저장돼요");
+        return Promise.resolve();
+      }
+      const now = Date.now();
+      if (!force && syncLastPullAt && now - syncLastPullAt < SYNC_PULL_MIN_INTERVAL_MS) return Promise.resolve();
+      syncLastPullAt = now;
+      setSyncStatus("syncing");
+
+      const url = SYNC_ENDPOINT + "?sync_key=eq." + encodeURIComponent(SYNC_KEY) + "&select=sync_key,payload,updated_at";
+      return fetch(url, { headers: syncHeaders(), cache: "no-store" })
+        .then(r => {
+          if (!r.ok) return r.text().then(t => { throw new Error("GET " + r.status + " " + String(t).slice(0, 120)); });
+          return r.json();
+        })
+        .then(rows => {
+          const row = Array.isArray(rows) && rows.length ? rows[0] : null;
+          const meta = syncMeta();
+          const serverTs = row && row.updated_at ? Date.parse(row.updated_at) : 0;
+          const lastTs = meta.last_sync_at ? Date.parse(meta.last_sync_at) : 0;
+          const local = marksList();
+          const remote = (row && row.payload && row.payload.marks) || [];
+
+          let next = local;
+          let needPush = false;
+          if (!row) {
+            next = local; needPush = local.length > 0;
+          } else if (!meta.last_sync_at || serverTs > lastTs) {
+            next = mergeMarks(local, remote);
+            needPush = canonMarks(next) !== canonMarks(remote);
+          } else {
+            next = local; needPush = syncDirty;
+          }
+          syncBaseReady = true;
+          syncDirty = false;
+
+          const changed = canonMarks(next) !== canonMarks(local);
+          if (changed) {
+            const map = {};
+            next.forEach(m => { map[m.key] = m; });
+            saveJson(MARKS_KEY, map);
+            render();
+          }
+          if (!needPush) {
+            const fresh = syncMeta();
+            if (row && row.updated_at && !fresh.last_sync_at) { fresh.last_sync_at = row.updated_at; saveJson(SYNC_META_KEY, fresh); }
+            setSyncStatus("ok", "마지막 동기화 " + new Date().toLocaleTimeString("ko-KR"));
+            return;
+          }
+          return syncPush(next);
+        })
+        .catch(err => {
+          syncBaseReady = true;
+          setSyncStatus("error", String((err && err.message) || err));
+        });
+    }
+    function queueSync() {
+      if (typeof fetch !== "function") return;
+      if (!syncBaseReady) { syncDirty = true; return; }
+      if (syncQueued) return;
+      syncQueued = true;
+      const run = () => { syncQueued = false; syncPush(marksList()); };
+      try { setTimeout(run, 350); } catch (e) { run(); }
+    }
+    function initSync() {
+      setSyncStatus("syncing");
+      syncPull(true);
+      try {
+        if (typeof window !== "undefined" && window.addEventListener) {
+          window.addEventListener("online", () => { syncLastPullAt = 0; syncPull(); });
+        }
+        if (typeof document.addEventListener === "function") {
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") syncPull();
+          });
+        }
+      } catch (e) {}
+    }
+
+    // ---------- 시작 ----------
+    activeRoundId = loadJson(ACTIVE_ROUND_KEY, "");
+    if (!ROUNDS.some(r => r.id === activeRoundId)) activeRoundId = ROUNDS[0] ? ROUNDS[0].id : "";
+    render();
+    initSync();
+  </script>
+</body>
+</html>
