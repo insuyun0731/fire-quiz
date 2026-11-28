@@ -51,3 +51,15 @@
 - 선택한 회차는 `fire_quiz_round_filter_v1`에 저장되며, 회차 오답이 모두 정리되면 자동으로 `전체`로 돌아간다. 복습 채점·삭제·맞힌 문제 비우기는 화면에 보이는 회차 범위에서 동작한다.
 - `work/quiz-refs/build.py`는 `QUESTIONS` 배열만 교체하므로 이 UI는 다음 회차에도 유지된다. 생성 후 `ROUND_FILTER_KEY`·`roundChips`·`setReviewRound` 존재를 확인하는 검증을 추가했다.
 - 함께 고친 버그: 회차가 다른 오답을 복습 채점할 때 `sourceQuestion()`이 번호만 같은 **오늘 회차** 문항을 끌어와 해설·혼동 포인트가 어긋나던 문제. 이제 번호와 문제 본문이 모두 같을 때만 오늘 문항을 쓰고, 아니면 저장된 오답 항목(이제 `optionNotes`·`wrongHints`·`wrongDefaultHint`도 함께 저장)을 쓴다.
+
+## 2026-11-28 ☁️ Supabase 서버 동기화 추가
+- Supabase 무료 프로젝트 `fire-quiz-sync`(조직 insuyun0731's Org, Free $0/mo, 리전 ap-northeast-2 서울). `public.quiz_sync(sync_key pk, payload jsonb, updated_at timestamptz)` + RLS(anon 전체 허용 정책) + `updated_at`을 서버 시각으로 맞추는 `quiz_sync_touch()` 트리거.
+- 두 페이지(`index.html`, `pe.html`)가 REST(`/rest/v1/quiz_sync`)로 양방향 동기화한다. `sync_key`는 각각 `yooninsu1_fire_quiz_v1`, `yooninsu1_fire_pe_v1`. 클라이언트에는 **publishable key**(옛 anon key 후속, 브라우저용 공개 키)만 넣는다. service_role 키는 쓰지 않는다.
+- 기존 `localStorage` 키(`fire_quiz_*` / `fire_pe_*`)는 그대로 두고, `fire_quiz_sync_meta_v1`(`fire_pe_sync_meta_v1`)에 `last_sync_at`(서버가 준 updated_at)과 `deleted`(삭제 tombstone)만 따로 보관한다.
+- 동기화 규칙
+  - 로드: `localStorage`로 즉시 그리고, 비동기로 서버 행을 읽는다. 서버가 비었으면 로컬을 그대로 업로드(폰 기록 유실 없음). 처음 동기화이거나 서버 `updated_at`이 `last_sync_at`보다 최신이면 `wrong`(key 기준)·`history`(round 기준) 합집합 병합(최신 `ts` 우선) 후 화면·`localStorage` 갱신, 병합본이 서버와 다르면 업로드.
+  - 변경: 채점·복습 채점·오답 삭제·맞힌 문제 비우기·기록 추가 시 350ms 디바운스로 현재 전체 상태를 `POST ?on_conflict=sync_key`(merge-duplicates) 업로드.
+  - 삭제: `wrong:<key>` tombstone을 60일 보관·동기화해 다른 기기에서 되살아나지 않게 한다. 같은 문항을 다시 틀리면 `ts`가 tombstone보다 최신이라 정상적으로 다시 쌓인다.
+  - 오프라인: `fetch` 실패 시 로컬 저장만 하고 헤더에 `☁️ 오프라인` 표시, `online` 이벤트·탭 복귀 시 다시 pull.
+- 헤더에 `☁️ 동기화 중.../동기화됨/오프라인` 상태 배지(`#syncStatus`)를 추가했다. 기존 기능(50문항·10분 타이머·회차별 오답 탭·혼동 포인트)은 그대로다.
+- 테스트: `work/quiz-refs/test_sync.py` — 가짜 서버(`fetch` 스텁)로 ⓐ폰 기록 첫 업로드 ⓑ빈 기기에서 서버 기록 표시 ⓒ삭제 tombstone이 다른 기기에서 되살아나지 않음 ⓓ양쪽 기록 합집합 병합 ⓔ채점 즉시 업로드 ⓕ오프라인 유지. `test_review_ui.py`·`test_round_e.py`·`test_pe.py` 회귀도 통과.

@@ -351,6 +351,7 @@
         <div class="brand">
           <span>📝 소방기술사 50문제</span>
           <span class="badge" id="roundBadge">2026-11-28 저녁 · 50문제 · 10분</span>
+          <span class="badge" id="syncStatus" title="">☁️ 연결 중…</span>
           <a class="badge" href="./" style="text-decoration:none;">🔥 화재안전기준 50문제 (./)</a>
         </div>
         <div class="timer" id="timer">10:00</div>
@@ -1403,6 +1404,7 @@
         ts: Date.now()
       });
       saveJson(HISTORY_KEY, list);
+      if (typeof queueSync === "function") queueSync();
     }
 
     function getWrongBank() {
@@ -1412,6 +1414,7 @@
     function saveWrongBank(list) {
       saveJson(WRONG_KEY, list);
       updateWrongBadge();
+      if (typeof queueSync === "function") queueSync();
     }
 
     function updateWrongBadge() {
@@ -1660,6 +1663,7 @@
           wrongTodayCount++;
           bankMap.set(key, {
             key,
+            ts: Date.now(),
             round: QUIZ_DATE,
             id: q.id,
             ref: q.ref,
@@ -1898,6 +1902,7 @@
 
     function removeWrongItem(encodedKey) {
       const key = decodeURIComponent(encodedKey);
+      if (typeof markWrongDeleted === "function") markWrongDeleted([key]);
       const next = getWrongBank().filter(item => item.key !== key);
       saveWrongBank(next);
       renderReview();
@@ -1908,6 +1913,7 @@
         alert("먼저 [복습 채점하기]를 눌러 맞힌 문제를 확인해 주세요!");
         return;
       }
+      if (typeof markWrongDeleted === "function") markWrongDeleted(Array.from(solvedKeysInReview));
       const next = getWrongBank().filter(item => !solvedKeysInReview.has(item.key));
       saveWrongBank(next);
       renderReview();
@@ -1947,6 +1953,308 @@
     });
 
     updateWrongBadge();
+
+    // ---------- ☁️ Supabase 서버 동기화 (폰 ↔ PC 오답·기록 공유) ----------
+    const SYNC_URL = "https://rodxhpayhngqnovhkvdu.supabase.co";
+    const SYNC_ANON_KEY = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
+    const SYNC_KEY = "yooninsu1_fire_pe_v1";
+    const SYNC_META_KEY = "fire_pe_sync_meta_v1";
+    const SYNC_TOMBSTONE_DAYS = 60;
+    const SYNC_PULL_MIN_INTERVAL_MS = 20000;
+    const SYNC_ENDPOINT = SYNC_URL + "/rest/v1/quiz_sync";
+
+    let syncBaseReady = false;   // 최초 pull(병합)이 끝났는지
+    let syncDirty = false;       // pull 전에 로컬이 바뀌었는지
+    let syncQueued = false;
+    let syncLastPullAt = 0;
+
+    function syncMeta() {
+      const m = loadJson(SYNC_META_KEY, {});
+      return m && typeof m === "object" && !Array.isArray(m) ? m : {};
+    }
+
+    function saveSyncMeta(meta) {
+      saveJson(SYNC_META_KEY, meta || {});
+    }
+
+    function setSyncStatus(kind, detail) {
+      const el = document.getElementById("syncStatus");
+      if (!el) return;
+      const label = {
+        syncing: "☁️ 동기화 중...",
+        ok: "☁️ 동기화됨",
+        error: "☁️ 오프라인",
+        off: "☁️ 로컬 저장"
+      }[kind] || "☁️ 동기화됨";
+      el.textContent = label;
+      try { el.title = detail || ""; } catch (e) {}
+    }
+
+    function syncTombKey(kind, id) { return kind + ":" + id; }
+
+    // 삭제한 항목이 다른 기기 로드 때 되살아나지 않도록 tombstone을 남긴다.
+    function markWrongDeleted(ids) {
+      const list = (ids || []).filter(Boolean);
+      if (!list.length) return;
+      const meta = syncMeta();
+      const del = meta.deleted && typeof meta.deleted === "object" ? meta.deleted : {};
+      const now = Date.now();
+      list.forEach(id => { del[syncTombKey("wrong", id)] = now; });
+      meta.deleted = del;
+      saveSyncMeta(meta);
+    }
+
+    function syncItemTs(item) {
+      if (!item) return 0;
+      if (item.ts) return Number(item.ts) || 0;
+      let round = item.round || "";
+      if (!round && item.key) round = String(item.key).split("::")[0];
+      const m = String(round).match(/\d{4}-\d{2}-\d{2}/);
+      if (!m) return 0;
+      const t = Date.parse(m[0] + "T00:00:00+09:00");
+      return isNaN(t) ? 0 : t;
+    }
+
+    function mergeSyncState(local, remote) {
+      const now = Date.now();
+      const cutoff = now - SYNC_TOMBSTONE_DAYS * 24 * 60 * 60 * 1000;
+      const deleted = {};
+      const addTomb = (map) => {
+        Object.keys(map || {}).forEach(k => {
+          const ts = Number(map[k]) || 0;
+          if (!ts || ts < cutoff) return;
+          if (!deleted[k] || ts > deleted[k]) deleted[k] = ts;
+        });
+      };
+      addTomb(remote && remote.deleted);
+      addTomb(local && local.deleted);
+
+      const isTombed = (kind, id, ts) => {
+        const k = syncTombKey(kind, id);
+        return !!deleted[k] && !(ts > deleted[k]);
+      };
+      const dropTomb = (kind, id, ts) => {
+        const k = syncTombKey(kind, id);
+        if (deleted[k] && ts > deleted[k]) delete deleted[k];
+      };
+
+      const wrongMap = new Map();
+      const putWrong = (item) => {
+        if (!item || !item.key) return;
+        const ts = syncItemTs(item);
+        if (isTombed("wrong", item.key, ts)) return;
+        dropTomb("wrong", item.key, ts);
+        const cur = wrongMap.get(item.key);
+        if (!cur || syncItemTs(cur) < ts) wrongMap.set(item.key, item);
+      };
+      ((remote && remote.wrong) || []).forEach(putWrong);
+      ((local && local.wrong) || []).forEach(putWrong);
+
+      const histMap = new Map();
+      const putHist = (item) => {
+        if (!item || !item.round) return;
+        const ts = syncItemTs(item);
+        if (isTombed("history", item.round, ts)) return;
+        dropTomb("history", item.round, ts);
+        const cur = histMap.get(item.round);
+        if (!cur || syncItemTs(cur) < ts) histMap.set(item.round, item);
+      };
+      ((remote && remote.history) || []).forEach(putHist);
+      ((local && local.history) || []).forEach(putHist);
+
+      const order = [];
+      const pushOrder = (list) => {
+        (list || []).forEach(it => {
+          if (it && it.key && wrongMap.has(it.key) && order.indexOf(it.key) < 0) order.push(it.key);
+        });
+      };
+      pushOrder((local && local.wrong) || []);
+      pushOrder((remote && remote.wrong) || []);
+
+      const history = Array.from(histMap.values()).sort((a, b) => syncItemTs(b) - syncItemTs(a));
+      return { wrong: order.map(k => wrongMap.get(k)), history: history, deleted: deleted };
+    }
+
+    function syncCanon(state) {
+      const s = state || {};
+      const wrong = (s.wrong || []).map(x => [x.key || "", String(syncItemTs(x)), x.userAnswerText || ""])
+        .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+      const history = (s.history || []).map(x => [x.round || "", x.score, x.total, String(syncItemTs(x))])
+        .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+      const deleted = Object.keys(s.deleted || {}).sort().map(k => k + "=" + s.deleted[k]);
+      return JSON.stringify({ wrong: wrong, history: history, deleted: deleted });
+    }
+
+    function localSyncState() {
+      const meta = syncMeta();
+      return {
+        wrong: getWrongBank(),
+        history: loadJson(HISTORY_KEY, []),
+        deleted: meta.deleted && typeof meta.deleted === "object" ? meta.deleted : {}
+      };
+    }
+
+    function applySyncState(state) {
+      saveJson(WRONG_KEY, state.wrong || []);
+      saveJson(HISTORY_KEY, state.history || []);
+      const meta = syncMeta();
+      meta.deleted = state.deleted || {};
+      saveSyncMeta(meta);
+    }
+
+    function refreshSyncUI() {
+      try { updateWrongBadge(); } catch (e) {}
+      try {
+        const reviewView = document.getElementById("viewReview");
+        if (reviewView && !reviewView.classList.contains("hidden")) renderReview();
+        const historyView = document.getElementById("viewHistory");
+        if (historyView && !historyView.classList.contains("hidden")) renderHistoryFull();
+        const resultWrap = document.getElementById("resultHistoryWrap");
+        const resultEl = document.getElementById("resultBox");
+        if (resultWrap && resultEl && resultEl.classList.contains("show")) {
+          resultWrap.innerHTML = renderMonthlySummaryHtml();
+        }
+      } catch (e) {}
+    }
+
+    function syncHeaders() {
+      return {
+        "apikey": SYNC_ANON_KEY,
+        "Authorization": "Bearer " + SYNC_ANON_KEY,
+        "Content-Type": "application/json"
+      };
+    }
+
+    function syncPush(state) {
+      if (typeof fetch !== "function") return Promise.resolve(false);
+      const body = JSON.stringify([{
+        sync_key: SYNC_KEY,
+        payload: {
+          wrong: state.wrong || [],
+          history: state.history || [],
+          deleted: state.deleted || {}
+        }
+      }]);
+      setSyncStatus("syncing");
+      return fetch(SYNC_ENDPOINT + "?on_conflict=sync_key", {
+        method: "POST",
+        headers: Object.assign(syncHeaders(), { "Prefer": "resolution=merge-duplicates,return=representation" }),
+        body: body
+      })
+        .then(r => {
+          if (!r.ok) return r.text().then(t => { throw new Error("POST " + r.status + " " + String(t).slice(0, 120)); });
+          return r.json();
+        })
+        .then(rows => {
+          const row = Array.isArray(rows) && rows.length ? rows[0] : null;
+          if (row && row.updated_at) {
+            const meta = syncMeta();
+            meta.last_sync_at = row.updated_at;
+            saveSyncMeta(meta);
+          }
+          setSyncStatus("ok", "마지막 동기화 " + new Date().toLocaleTimeString("ko-KR"));
+          return true;
+        })
+        .catch(err => {
+          setSyncStatus("error", String((err && err.message) || err));
+          return false;
+        });
+    }
+
+    function syncPull(force) {
+      if (typeof fetch !== "function") {
+        syncBaseReady = true;
+        setSyncStatus("off", "이 브라우저에서는 서버 동기화를 쓸 수 없어 폰에만 저장돼요");
+        return Promise.resolve();
+      }
+      const now = Date.now();
+      if (!force && syncLastPullAt && now - syncLastPullAt < SYNC_PULL_MIN_INTERVAL_MS) return Promise.resolve();
+      syncLastPullAt = now;
+      setSyncStatus("syncing");
+
+      const url = SYNC_ENDPOINT + "?sync_key=eq." + encodeURIComponent(SYNC_KEY) + "&select=sync_key,payload,updated_at";
+      return fetch(url, { headers: syncHeaders(), cache: "no-store" })
+        .then(r => {
+          if (!r.ok) return r.text().then(t => { throw new Error("GET " + r.status + " " + String(t).slice(0, 120)); });
+          return r.json();
+        })
+        .then(rows => {
+          const row = Array.isArray(rows) && rows.length ? rows[0] : null;
+          const meta = syncMeta();
+          const serverTs = row && row.updated_at ? Date.parse(row.updated_at) : 0;
+          const lastTs = meta.last_sync_at ? Date.parse(meta.last_sync_at) : 0;
+          const remote = (row && row.payload) || { wrong: [], history: [], deleted: {} };
+          const local = localSyncState();
+
+          let next = local;
+          let needPush = false;
+
+          if (!row) {
+            next = local;                       // 서버가 비어 있으면 폰 기록을 그대로 올린다
+            needPush = true;
+          } else if (!meta.last_sync_at || serverTs > lastTs) {
+            next = mergeSyncState(local, remote);   // 다른 기기 기록과 안전하게 합친다
+            needPush = syncCanon(next) !== syncCanon(remote);
+          } else {
+            next = local;                       // 서버에 새 변경 없음 → 이 기기가 최신
+            needPush = syncDirty;
+          }
+
+          syncBaseReady = true;
+          syncDirty = false;
+
+          const changed = syncCanon(next) !== syncCanon(local);
+          if (changed) {
+            applySyncState(next);
+            refreshSyncUI();
+          }
+
+          if (!needPush) {
+            const freshMeta = syncMeta();
+            if (row && row.updated_at && !freshMeta.last_sync_at) {
+              freshMeta.last_sync_at = row.updated_at;
+              saveSyncMeta(freshMeta);
+            }
+            setSyncStatus("ok", "마지막 동기화 " + new Date().toLocaleTimeString("ko-KR"));
+            return;
+          }
+          return syncPush(next);
+        })
+        .catch(err => {
+          syncBaseReady = true;
+          setSyncStatus("error", String((err && err.message) || err));
+        });
+    }
+
+    // 로컬이 바뀔 때마다(채점·복습·삭제·비우기) 서버로 현재 상태를 올린다.
+    function queueSync() {
+      if (typeof fetch !== "function") return;
+      if (!syncBaseReady) { syncDirty = true; return; }
+      if (syncQueued) return;
+      syncQueued = true;
+      const run = () => {
+        syncQueued = false;
+        syncPush(localSyncState());
+      };
+      try { setTimeout(run, 350); } catch (e) { run(); }
+    }
+
+    function initSync() {
+      setSyncStatus("syncing");
+      syncPull(true);
+      try {
+        if (typeof window !== "undefined" && window.addEventListener) {
+          window.addEventListener("online", () => { syncLastPullAt = 0; syncPull(); });
+        }
+        if (typeof document.addEventListener === "function") {
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") syncPull();
+          });
+        }
+      } catch (e) {}
+    }
+
+    initSync();
   </script>
 </body>
 </html>
