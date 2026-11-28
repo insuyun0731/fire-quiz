@@ -33,3 +33,4 @@
 - `📌 틀린 문제` 탭에 회차 선택 칩(`전체` + `localStorage` 오답의 회차별 개수) 추가. `fire_quiz_wrong_v1` 형식은 그대로이고, `round` 필드가 없는 예전 항목은 `key`의 `회차::id` 앞부분으로 회차를 되살려 표시한다.
 - 선택한 회차는 `fire_quiz_round_filter_v1`에 저장되며, 회차 오답이 모두 정리되면 자동으로 `전체`로 돌아간다. 복습 채점·삭제·맞힌 문제 비우기는 화면에 보이는 회차 범위에서 동작한다.
 - `work/quiz-refs/build.py`는 `QUESTIONS` 배열만 교체하므로 이 UI는 다음 회차에도 유지된다. 생성 후 `ROUND_FILTER_KEY`·`roundChips`·`setReviewRound` 존재를 확인하는 검증을 추가했다.
+- 함께 고친 버그: 회차가 다른 오답을 복습 채점할 때 `sourceQuestion()`이 번호만 같은 **오늘 회차** 문항을 끌어와 해설·혼동 포인트가 어긋나던 문제. 이제 번호와 문제 본문이 모두 같을 때만 오늘 문항을 쓰고, 아니면 저장된 오답 항목(이제 `optionNotes`·`wrongHints`·`wrongDefaultHint`도 함께 저장)을 쓴다.

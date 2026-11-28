@@ -1519,8 +1519,11 @@
       return null;
     }
 
+    // 회차가 다른 오답을 복습할 때 같은 번호의 오늘 문제를 끌어오면 해설·혼동 포인트가 어긋난다.
+    // 번호와 문제 본문이 모두 같을 때만 오늘 문항의 보기별 힌트를 쓰고, 아니면 저장된 오답 항목을 그대로 쓴다.
     function sourceQuestion(q) {
-      return QUESTIONS.find(x => x.id === q.id) || q;
+      const hit = QUESTIONS.find(x => x.id === q.id && (!q.prompt || x.prompt === q.prompt));
+      return hit || q;
     }
 
     function feedbackForBlank(q, rawVal) {
@@ -1659,6 +1662,9 @@
             explain: q.explain,
             userAnswerText,
             userAns,
+            optionNotes: q.optionNotes || null,
+            wrongHints: q.wrongHints || null,
+            wrongDefaultHint: q.wrongDefaultHint || null,
             wrongFeedback: feedback ? { label: feedback.label, body: feedback.body } : null
           });
         }
