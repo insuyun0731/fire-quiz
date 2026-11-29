@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>400px layout check</title>
+<style>
+  body { margin: 0; background: #556; font-family: monospace; }
+  #frame { width: 400px; height: 1500px; border: 0; background: #fff; display: block; margin: 0 auto; }
+  #out { color: #9f9; font-size: 11px; white-space: pre-wrap; padding: 6px; }
+</style></head>
+<body>
+<iframe id="frame" src="study.html"></iframe>
+<div id="out">measuring…</div>
+<script>
+function measure() {
+  const f = document.getElementById('frame');
+  const d = f.contentDocument, w = f.contentWindow;
+  const iw = w.innerWidth;
+  const lines = [];
+  lines.push('iframe innerWidth=' + iw + '  doc.scrollWidth=' + d.documentElement.scrollWidth + '  bodyScroll=' + d.body.scrollWidth);
+  const wide = [];
+  d.querySelectorAll('body *').forEach(el => {
+    const r = el.getBoundingClientRect();
+    const st = w.getComputedStyle(el);
+    if (r.right > iw + 1 && st.position !== 'fixed' && r.width > 0) {
+      wide.push(el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).join('.') : '') + ' right=' + Math.round(r.right) + ' w=' + Math.round(r.width));
+    }
+  });
+  lines.push('OVERFLOW COUNT: ' + wide.length);
+  lines.push(wide.slice(0, 40).join('\n'));
+  // scrollable table wrappers are fine; report tables wider than their wrapper
+  d.querySelectorAll('.tbl-scroll').forEach((el, i) => {
+    lines.push('tbl-scroll[' + i + '] client=' + el.clientWidth + ' scroll=' + el.scrollWidth + (el.scrollWidth > el.clientWidth ? ' (scrolls)' : ''));
+  });
+  document.getElementById('out').textContent = lines.join('\n');
+}
+window.addEventListener('load', () => setTimeout(measure, 800));
+</script>
+</body></html>
