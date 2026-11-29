@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🧮 계산문제 (2026-11-29 오후)</title>
+  <title>🧮 계산문제 (2026-11-29 저녁)</title>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -369,7 +369,7 @@
       <div class="topbar-row">
         <div class="brand">
           <span class="brand-title">🧮 계산문제 10분컷</span>
-          <span class="badge" id="roundBadge">2026-11-29 오후 · 1문항 · 25점</span>
+          <span class="badge" id="roundBadge">2026-11-29 저녁 · 1문항 · 25점</span>
         </div>
       </div>
       <div class="pagenav">
@@ -387,7 +387,7 @@
 
   <main class="container">
     <section class="card intro-card" id="introCard">
-      <h1 id="introTitle">🧮 계산문제 · 2026-11-29 오후</h1>
+      <h1 id="introTitle">🧮 계산문제 · 2026-11-29 저녁</h1>
       <p id="introSummary">회차를 불러오는 중입니다.</p>
       <div class="meta-row" id="introMeta"></div>
       <div class="progress-wrap">
@@ -404,7 +404,298 @@
          회차 패널 (새 회차는 아래에 <section class="round-panel"> 를 추가하고
          스크립트의 ROUNDS 배열에도 같은 id 로 한 줄 추가하면 된다)
          ──────────────────────────────────────────────────────── -->
-    <section class="round-panel" data-round-id="2026-11-29 오후">
+    <section class="round-panel" data-round-id="2026-11-29 저녁">
+      <article class="card calc-card">
+        <div class="calc-top">
+          <span class="q-no">Q1</span>
+          <span class="badge badge-score">25점</span>
+          <span class="badge badge-time">⏱ 10분</span>
+        </div>
+        <h2 class="calc-topic">부속실 가압 제연설비의 누설풍량·급기량·송풍기 축동력 — 오리피스 유량식 유도</h2>
+        <div class="tag-row">
+          <span class="tag">제연설비</span>
+          <span class="tag">오리피스 유도</span>
+          <span class="tag">누설틈새</span>
+          <span class="tag">차압</span>
+          <span class="tag">송풍기 동력</span>
+        </div>
+
+        <div class="prompt">
+          <p class="prompt-lead">지하 3층 비상용 승강장의 부속실에 가압 제연설비를 설치하여 화재 시 부속실을 가압하고자 한다. 다음 조건으로 (1)~(3)에 답하시오. <span class="pts">(25점)</span></p>
+          <ol class="subq">
+            <li><b>Bernoulli 식과 오리피스 이론으로부터</b> 틈새를 통과하는 공기 유량식 <b>Q = α·A·√(2ΔP/ρ)</b> 를 유도하고, α = 0.64, ρ = 1.2 kg/m³ 일 때 <b>Q = 0.827·A·√ΔP</b> 로 정리됨을 보이시오. <span class="sub-pt">(7점)</span></li>
+            <li>주어진 조건에서 <b>누설풍량 Q<sub>1</sub></b>(m³/s 및 m³/h)과 <b>개방된 방화문 개구부의 유출량 Q<sub>2</sub></b>(m³/s)를 구하시오. <span class="sub-pt">(10점)</span></li>
+            <li><b>송풍기 설계 급기량 Q<sub>s</sub></b>, <b>축동력 P</b>, <b>전동기 소요출력 P<sub>m</sub></b> 을 구하시오. <span class="sub-pt">(8점)</span></li>
+          </ol>
+        </div>
+
+        <div class="sec-title"><span class="no">①</span>문제 조건</div>
+        <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+        <div class="tbl-scroll">
+          <table class="cond-table">
+            <thead>
+              <tr><th>구분</th><th>조건</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>누설틈새 면적 합계 A<sub>1</sub></td><td class="num">0.048 m² <span style="font-weight:400;color:#6b7280">(방화문 틈새·벽체 관통부 등)</span></td></tr>
+              <tr><td>설계 차압 ΔP<sub>1</sub></td><td class="num">40 Pa <span style="font-weight:400;color:#6b7280">(부속실 ↔ 거실)</span></td></tr>
+              <tr><td>틈새 유량계수 α</td><td class="num">0.64 <span style="font-weight:400;color:#6b7280">(수축·손실 반영)</span></td></tr>
+              <tr><td>공기 밀도 ρ</td><td class="num">1.2 kg/m³ <span style="font-weight:400;color:#6b7280">(등온 가정)</span></td></tr>
+              <tr><td>개방 방화문 (1개소)</td><td class="num">A<sub>2</sub> = 1.0 m², v<sub>2</sub> = 1.6 m/s <span style="font-weight:400;color:#6b7280">(개구부 유효면적·평균 유속)</span></td></tr>
+              <tr><td>급기량 설계 여유율</td><td class="num">15 %</td></tr>
+              <tr><td>송풍기 전압 P<sub>t</sub></td><td class="num">800 Pa</td></tr>
+              <tr><td>송풍기 효율 η</td><td class="num">65 %</td></tr>
+              <tr><td>전동기 여유율</td><td class="num">10 %</td></tr>
+              <tr><td>기타</td><td>문 개방에 따른 차압 저하, 덕트 누설, 온도에 따른 밀도 변화는 무시 (주어진 값 그대로 사용)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure">
+          <svg viewBox="0 0 360 386" role="img" aria-label="부속실 가압 제연설비 계통 개념도 — 계단실, 가압된 부속실, 화재실(거실), 급기 송풍기 전압 800 Pa·효율 65 %, 누설틈새 면적 0.048 m² 및 설계 차압 40 Pa, 개방된 방화문 개구부 1.0 m²·유속 1.6 m/s" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="eve-ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#0284c7"></path>
+              </marker>
+            </defs>
+
+            <!-- 급기 송풍기 -->
+            <rect x="112" y="4" width="104" height="38" rx="8" fill="#eef3ff" stroke="#cfdcff" stroke-width="1.2"></rect>
+            <text x="164" y="19" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1d4ed8">급기 송풍기</text>
+            <text x="164" y="32.5" text-anchor="middle" font-size="7.8" fill="#334155">전압 800 Pa · 효율 65 %</text>
+
+            <!-- 급기 덕트 -->
+            <path d="M156 40 V 74" stroke="#334155" stroke-width="2.4"></path>
+            <path d="M172 40 V 74" stroke="#334155" stroke-width="2.4"></path>
+            <line x1="164" y1="45" x2="164" y2="70" stroke="#0284c7" stroke-width="1.6" marker-end="url(#eve-ahb)"></line>
+            <text x="177" y="63" font-size="8.5" font-weight="700" fill="#0369a1">Q<tspan font-size="6" dy="2">s</tspan><tspan dy="-2"> = ?</tspan></text>
+
+            <!-- 계단실 -->
+            <rect x="14" y="74" width="82" height="248" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"></rect>
+            <path d="M24 308 V 284 H40 V 260 H56 V 236 H72 V 212 H88" fill="none" stroke="#94a3b8" stroke-width="1.3"></path>
+            <text x="55" y="92" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475467">계단실</text>
+
+            <!-- 부속실 (가압) -->
+            <rect x="104" y="74" width="110" height="248" fill="#fff5f3" stroke="#f0b3ab" stroke-width="1.2"></rect>
+            <text x="159" y="92" text-anchor="middle" font-size="10" font-weight="800" fill="#b42318">부속실(가압)</text>
+            <rect x="112" y="100" width="94" height="19" rx="9.5" fill="#ffffff" stroke="#f0b3ab"></rect>
+            <text x="159" y="113.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b42318">A₁ = 0.048 m²</text>
+            <text x="159" y="131" text-anchor="middle" font-size="8" fill="#9ca3af">누설틈새 총면적</text>
+
+            <!-- 계단실측 벽 + 폐쇄 방화문 -->
+            <rect x="96" y="74" width="8" height="184" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"></rect>
+            <rect x="95" y="258" width="10" height="48" rx="1" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1"></rect>
+            <rect x="96" y="306" width="8" height="16" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"></rect>
+
+            <!-- 누설 경로 -->
+            <line x1="84" y1="253" x2="122" y2="253" stroke="#0284c7" stroke-width="1.4" marker-end="url(#eve-ahb)"></line>
+            <line x1="84" y1="311" x2="122" y2="311" stroke="#0284c7" stroke-width="1.4" marker-end="url(#eve-ahb)"></line>
+            <line x1="84" y1="180" x2="122" y2="180" stroke="#0284c7" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#eve-ahb)"></line>
+            <circle cx="100" cy="180" r="3.2" fill="#ffffff" stroke="#0284c7" stroke-width="1"></circle>
+            <text x="124" y="184" font-size="8.5" font-weight="700" fill="#0369a1">Q<tspan font-size="6" dy="2">1</tspan><tspan dy="-2"> = ?</tspan></text>
+
+            <!-- 거실측 벽 + 개방 방화문 -->
+            <rect x="214" y="74" width="8" height="166" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"></rect>
+            <rect x="214" y="292" width="8" height="30" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="0.8"></rect>
+            <line x1="222" y1="240" x2="266" y2="256" stroke="#94a3b8" stroke-width="2.4" stroke-linecap="round"></line>
+            <circle cx="222" cy="240" r="2.2" fill="#94a3b8"></circle>
+
+            <!-- 개구부 유출 기류 -->
+            <line x1="196" y1="264" x2="250" y2="264" stroke="#0284c7" stroke-width="1.5" marker-end="url(#eve-ahb)"></line>
+            <line x1="196" y1="277" x2="250" y2="277" stroke="#0284c7" stroke-width="1.5" marker-end="url(#eve-ahb)"></line>
+            <line x1="196" y1="290" x2="250" y2="290" stroke="#0284c7" stroke-width="1.5" marker-end="url(#eve-ahb)"></line>
+            <text x="254" y="266.5" font-size="8.5" font-weight="700" fill="#0369a1">v₂ = 1.6 m/s</text>
+            <text x="254" y="279.5" font-size="8.5" font-weight="700" fill="#0369a1">A₂ = 1.0 m²</text>
+            <text x="254" y="292.5" font-size="8.5" font-weight="700" fill="#0369a1">Q₂ = ?</text>
+
+            <!-- 거실(화재실) -->
+            <rect x="222" y="74" width="124" height="248" fill="#fdfaf4" stroke="#e8d9c3" stroke-width="1.2"></rect>
+            <text x="284" y="92" text-anchor="middle" font-size="9.5" font-weight="700" fill="#475467">화재실(거실)</text>
+            <path d="M334 166 c-7 0 -11 -5 -11 -11 c0 -6 4 -8 6 -14 c3 3 4 6 4 9 c1 -2 2 -4 2 -7 c4 5 6 9 6 12 c0 6 -4 11 -7 11 z" fill="#f59e0b" opacity="0.85"></path>
+
+            <!-- 차압 -->
+            <rect x="232" y="106" width="80" height="19" rx="9.5" fill="#fff2f1" stroke="#ffd9d5"></rect>
+            <text x="272" y="119.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b42318">ΔP₁ = 40 Pa</text>
+            <line x1="232" y1="115.5" x2="224" y2="115.5" stroke="#f0a8a2" stroke-width="1"></line>
+            <text x="272" y="137" text-anchor="middle" font-size="8" fill="#9ca3af">부속실 ↔ 거실 차압</text>
+
+            <!-- 바닥 -->
+            <line x1="4" y1="322" x2="356" y2="322" stroke="#334155" stroke-width="2"></line>
+            <g stroke="#94a3b8" stroke-width="1">
+              <line x1="20" y1="322" x2="13" y2="330"></line>
+              <line x1="44" y1="322" x2="37" y2="330"></line>
+              <line x1="68" y1="322" x2="61" y2="330"></line>
+              <line x1="92" y1="322" x2="85" y2="330"></line>
+              <line x1="268" y1="322" x2="261" y2="330"></line>
+              <line x1="292" y1="322" x2="285" y2="330"></line>
+              <line x1="316" y1="322" x2="309" y2="330"></line>
+              <line x1="340" y1="322" x2="333" y2="330"></line>
+            </g>
+            <text x="10" y="343" font-size="8" fill="#94a3b8">지하 3층</text>
+
+            <!-- 조건 요약 -->
+            <rect x="8" y="350" width="344" height="32" rx="8" fill="#f8fafc" stroke="#e2e8f0"></rect>
+            <text x="180" y="364" text-anchor="middle" font-size="8.5" fill="#334155">차압 40 Pa · 유량계수 α = 0.64 · 공기 ρ = 1.2 kg/m³</text>
+            <text x="180" y="376" text-anchor="middle" font-size="8.5" font-weight="700" fill="#475569">급기량 여유 15 % · 전압 800 Pa · 효율 65 % · 전동기 여유 10 %</text>
+          </svg>
+          <figcaption>
+            <b>그림 ①</b> 부속실 가압 제연설비 계통 — 누설틈새(<b>0.048 m²</b>)·설계 차압(<b>40 Pa</b>), 개방된 방화문 개구부(<b>1.0 m²</b>, <b>1.6 m/s</b>), 급기 송풍기(<b>800 Pa</b>, <b>65 %</b>)
+          </figcaption>
+          <div class="fig-legend">
+            <span>틈새 = 오리피스 (α = 0.64)</span>
+            <span>정상·비압축 유동</span>
+            <span>덕트 누설·온도영향 무시</span>
+          </div>
+        </figure>
+
+        <div class="photo-note">
+          <div class="pn-head"><span class="pn-ico">📷</span>② 노트에 풀어서 사진으로 올려주세요</div>
+          <p style="margin:0">10분 재고, <b>노트에 손으로 풀이 과정을 써서 채팅창에 사진으로 올려주시면</b> AI가 식·단위·계산 과정까지 채점해 드립니다.</p>
+          <ol>
+            <li>먼저 (1)~(3)을 <b>스스로 10분</b> 동안 풀어보세요. (유도에서 가정과 지점 조건을 꼭 적기)</li>
+            <li>풀이 전체가 한 장에 담기게 찍어 올리면 <b>부분 점수·감점 사유</b>까지 알려드립니다.</li>
+            <li>채점이 끝난 뒤 아래 <b>③ 모범 풀이</b>를 펼쳐 대조해 보세요.</li>
+          </ol>
+        </div>
+
+        <details class="sec sec-answer">
+          <summary><span class="sec-ico">③</span>모범 풀이 · 공식 유도 · 최종 정답<span class="sec-hint">펼쳐서 확인</span></summary>
+          <div class="sec-body">
+            <div class="score-map">
+              <span>(1) 7점 → 유도</span>
+              <span>(2) 10점 → 누설량·개구부</span>
+              <span>(3) 8점 → 급기량·동력</span>
+            </div>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">1</span>오리피스 유량식 유도 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(7점)</span></h3>
+              <div class="ans-sub">가. 적용 지점과 가정</div>
+              <p>① 거실(정지 상태, 게이지압 p<sub>1</sub>)에서 틈새를 지나 ② 부속실(p<sub>2</sub>)로 유입하는 유선에 Bernoulli 식을 적용한다. 정상·비압축 유동, 두 지점 높이 같음(z<sub>1</sub> = z<sub>2</sub>), 거실 공기는 정지(v<sub>1</sub> ≈ 0)로 본다.</p>
+              <div class="eq">p<sub>1</sub>/γ + v<sub>1</sub><sup>2</sup>/2g + z<sub>1</sub> = p<sub>2</sub>/γ + v<sub>2</sub><sup>2</sup>/2g + z<sub>2</sub> + h<sub>L</sub></div>
+              <div class="ans-sub">나. 차압과 유속의 관계</div>
+              <div class="eq">ΔP/γ = v<sub>2</sub><sup>2</sup>/2g + h<sub>L</sub>&nbsp;&nbsp;(ΔP = p<sub>2</sub> − p<sub>1</sub>, γ = ρg)</div>
+              <div class="ans-sub">다. 이상유체(손실 없음)일 때</div>
+              <div class="eq">h<sub>L</sub> = 0 → v<sub>t</sub> = √(2g·ΔP/γ) = √(2ΔP/ρ)</div>
+              <div class="ans-sub">라. 실제 유동 — 유량계수 α</div>
+              <p>틈새를 지날 때 유선이 수축(수축계수 C<sub>c</sub>)하고 마찰로 손실(속도계수 C<sub>v</sub>)이 생기므로 실제 유속은 v = C<sub>v</sub>·C<sub>c</sub>·v<sub>t</sub> = α·v<sub>t</sub> 이다. 손실 h<sub>L</sub> = (1/C<sub>v</sub><sup>2</sup> − 1)·v<sub>2</sub><sup>2</sup>/2g 를 속도계수에 흡수시킨 것으로 볼 수 있다.</p>
+              <div class="eq">v = α·√(2ΔP/ρ)&nbsp;&nbsp;(α = C<sub>v</sub>·C<sub>c</sub> = 0.64)</div>
+              <div class="ans-sub">마. 유량식</div>
+              <div class="eq eq-hi">Q = A·v = α·A·√(2ΔP/ρ)</div>
+              <div class="ans-sub">바. 계수 정리 (α = 0.64, ρ = 1.2 kg/m³)</div>
+              <div class="eq">α·√(2/ρ) = 0.64 × √(2/1.2) = 0.64 × 1.291 = 0.8262 ≒ <b>0.827</b></div>
+              <div class="eq eq-hi">Q = 0.827·A·√ΔP&nbsp;&nbsp;[m³/s]&nbsp;&nbsp;(A: m², ΔP: Pa)</div>
+              <div class="calc-note"><b>단위 확인</b> — Pa = N/m² = kg/(m·s²)이므로 √(Pa·m³/kg) = √(m²/s²) = m/s. 즉 √(2ΔP/ρ) 는 속도[m/s]가 된다.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">2</span>누설풍량과 개구부 유출량 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(10점)</span></h3>
+
+              <div class="ans-sub">ⓐ 틈새 통과 이상유속</div>
+              <div class="eq">v<sub>t</sub> = √(2ΔP<sub>1</sub>/ρ) = √(2 × 40 ÷ 1.2) = √66.67 = <b>8.165 m/s</b></div>
+
+              <div class="ans-sub">ⓑ 누설풍량 Q<sub>1</sub></div>
+              <div class="eq">Q<sub>1</sub> = α·A<sub>1</sub>·v<sub>t</sub> = 0.64 × 0.048 × 8.165 = <b>0.2508 m³/s</b></div>
+              <div class="eq">Q<sub>1</sub> = 0.2508 × 3,600 = <b>903 m³/h</b></div>
+
+              <div class="ans-sub">ⓒ 개방 방화문 개구부 유출량 Q<sub>2</sub></div>
+              <div class="eq">Q<sub>2</sub> = A<sub>2</sub>·v<sub>2</sub> = 1.0 × 1.6 = <b>1.60 m³/s</b>&nbsp;&nbsp;(= 5,760 m³/h)</div>
+              <div class="calc-note">검산 — 간략식으로 계산해도 0.827 × 0.048 × √40 = 0.827 × 0.048 × 6.325 = <b>0.2511 m³/s</b> 로, 계수 반올림 차이(0.1 %)뿐이다. 둘 다 정답 인정.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">3</span>설계 급기량과 송풍기 동력 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(8점)</span></h3>
+
+              <div class="ans-sub">ⓐ 설계 급기량 Q<sub>s</sub> — 누설량 + 개구부 유출량, 여유율 15 %</div>
+              <div class="eq">Q<sub>s</sub> = 1.15 × (Q<sub>1</sub> + Q<sub>2</sub>) = 1.15 × (0.2508 + 1.60) = 1.15 × 1.8508 = <b>2.128 m³/s</b></div>
+              <div class="eq">Q<sub>s</sub> = 2.128 × 3,600 = 7,662 → <b>약 7,660 m³/h</b></div>
+
+              <div class="ans-sub">ⓑ 송풍기 축동력 P</div>
+              <div class="eq">P = Q<sub>s</sub>·P<sub>t</sub> / η = (2.128 × 800) ÷ 0.65 = 1,702.8 ÷ 0.65 = 2,620 W</div>
+              <div class="eq eq-hi">P ≒ <b>2.62 kW</b></div>
+
+              <div class="ans-sub">ⓒ 전동기 소요출력 P<sub>m</sub> — 여유율 10 %</div>
+              <div class="eq eq-hi">P<sub>m</sub> = 1.10 × P = 1.10 × 2.62 = <b>2.88 kW</b> → 표준 정격 <b>3.7 kW</b> 채택</div>
+              <div class="calc-note">공기동력(수동력) Q<sub>s</sub>P<sub>t</sub> = 1.70 kW 에 비해 축동력이 2.62 kW 인 것은 송풍기 효율 65 % 손실 때문이다. 급기량 여유율은 <b>풍량</b>에, 전동기 여유율은 <b>동력</b>에 각각 한 번만 적용한다.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">4</span>최종 정답</h3>
+              <div class="tbl-scroll">
+                <table class="ans-table">
+                  <thead><tr><th>구분</th><th>값</th><th>단위</th></tr></thead>
+                  <tbody>
+                    <tr><td>(1) 유량식</td><td>Q = α·A·√(2ΔP/ρ) = 0.827·A·√ΔP</td><td>—</td></tr>
+                    <tr><td>틈새 이상유속 v<sub>t</sub></td><td class="num">8.17</td><td>m/s</td></tr>
+                    <tr><td>누설풍량 Q<sub>1</sub></td><td class="num">0.2508 (903)</td><td>m³/s (m³/h)</td></tr>
+                    <tr><td>개구부 유출량 Q<sub>2</sub></td><td class="num">1.60</td><td>m³/s</td></tr>
+                    <tr><td>설계 급기량 Q<sub>s</sub></td><td class="num">2.128 (7,662)</td><td>m³/s (m³/h)</td></tr>
+                    <tr><td>축동력 P</td><td class="num">2.62</td><td>kW</td></tr>
+                    <tr><td>전동기 소요출력 P<sub>m</sub></td><td class="num">2.88 (표준 3.7)</td><td>kW</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </details>
+
+        <details class="sec sec-warn">
+          <summary><span class="sec-ico">④</span>자주 하는 실수 &amp; 핵심 포인트<span class="sec-hint">감점 방지</span></summary>
+          <div class="sec-body">
+            <div class="ans-sub">가. 자주 나오는 오답</div>
+            <div class="tbl-scroll">
+              <table class="ans-table">
+                <thead><tr><th>오답 유형</th><th>결과값</th><th>원인</th></tr></thead>
+                <tbody>
+                  <tr><td>개구부 유출량 Q<sub>2</sub> 누락</td><td>Q<sub>s</sub> 0.288 m³/s<br>P 0.355 kW</td><td>문 개방 조건을 급기량에 반영하지 않음 (문 개방이 지배적)</td></tr>
+                  <tr><td>√(2/ρ) 누락 (Q = αA√ΔP)</td><td>Q<sub>1</sub> 0.194 m³/s<br>P 2.54 kW</td><td>차압→유속 환산에서 밀도항을 빠뜨림</td></tr>
+                  <tr><td>ΔP를 400 Pa 로 오독</td><td>Q<sub>1</sub> 0.793 m³/s<br>P 3.39 kW</td><td>자릿수 착오 (ΔP ∝ Q² 이므로 크게 벌어짐)</td></tr>
+                  <tr><td>ρ = 1.0 kg/m³ (물) 사용</td><td>Q<sub>1</sub> 0.275 m³/s<br>P 2.65 kW</td><td>공기 밀도 대신 물 밀도 대입</td></tr>
+                  <tr><td>효율을 곱함</td><td>P 1.11 kW</td><td>P = η·QP<sub>t</sub> 로 적용 방향 반대</td></tr>
+                  <tr><td>전동기 여유율 누락</td><td>P<sub>m</sub> = 2.62 kW</td><td>축동력과 전동기 출력을 구분하지 않음</td></tr>
+                  <tr><td>m³/h 환산을 ×60</td><td>127.7 m³/h</td><td>1 h = 3,600 s 를 60 s 로 착각</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="ans-sub">나. 핵심 포인트</div>
+            <div class="kw-wrap">
+              <span class="kw"><i>1</i>틈새 유량 = 오리피스: Q = αA√(2ΔP/ρ), α = Cv·Cc</span>
+              <span class="kw"><i>2</i>α√(2/ρ) = 0.827 (α = 0.64, ρ = 1.2 kg/m³) — 시험에서 자주 쓰는 상수</span>
+              <span class="kw"><i>3</i>누설량은 차압의 <b>제곱근</b>에 비례 → 차압 4배면 누설량 2배</span>
+              <span class="kw"><i>4</i>급기량 = 누설량 + 문 개방 개구부 유출량, 여유율은 한 번만</span>
+              <span class="kw"><i>5</i>축동력 = Q·P<sub>t</sub>/η (전압×풍량이 공기동력)</span>
+              <span class="kw"><i>6</i>전동기 출력 = 축동력 × 여유율, 표준 정격으로 올림 선정</span>
+            </div>
+            <div class="note-box">🔎 <b>검산</b> — 질량유량 ρQ<sub>s</sub> = 1.2 × 2.128 = 2.55 kg/s, 공기동력 = Q<sub>s</sub>P<sub>t</sub> = 1,703 W, ÷ 0.65 = 2,620 W ✓. 표준 정격 3.7 kW 선정 시 여유율 1.10 을 이미 포함한 값(2.88 kW)보다 큰 정격이므로 적정.</div>
+          </div>
+        </details>
+
+        <details class="sec">
+          <summary><span class="sec-ico">⑤</span>채점 기준<span class="sec-hint">부분 점수</span></summary>
+          <div class="sec-body">
+            <div class="tbl-scroll">
+              <table class="ans-table">
+                <thead><tr><th>항목</th><th>배점</th><th>세부 기준</th></tr></thead>
+                <tbody>
+                  <tr><td>(1) 유도</td><td>7</td><td>Bernoulli 식 정확히 세움 2 / 지점 조건(ΔP = p₂−p₁, v₁≈0, z 동일) 2 / 이상유속 v<sub>t</sub> = √(2ΔP/ρ) 도출 2 / 유량계수 α 적용 및 0.827 정리 1</td></tr>
+                  <tr><td>(2) 계산</td><td>10</td><td>Q<sub>1</sub> 산식 3 + 계산값 2 / m³/h 환산 1 / Q<sub>2</sub> = A<sub>2</sub>v<sub>2</sub> 2 + 값 1 + 단위 1</td></tr>
+                  <tr><td>(3) 동력</td><td>8</td><td>여유율 1.15 적용한 Q<sub>s</sub> 2 + 값 1 / P = QP<sub>t</sub>/η 식 2 + 계산값 1.5 / P<sub>m</sub> 여유율 적용 1 + 표준 정격 0.5</td></tr>
+                  <tr><td>합계</td><td>25</td><td>단위 미기재 항목당 −0.5점, 유효숫자 과다·과소는 감점 없음, 0.827 간략식 사용도 정답</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="calc-note">허용 오차(반올림·g·ρ 값 차이 감안) — <b>Q<sub>1</sub> 0.245~0.257 m³/s(880~925 m³/h), Q<sub>s</sub> 2.08~2.18 m³/s, P 2.55~2.70 kW, P<sub>m</sub> 2.78~3.0 kW</b>이면 정답으로 인정.</div>
+          </div>
+        </details>
+
+        <div class="study-bar">
+          <label class="check-label"><input type="checkbox" data-done="2026-11-29 저녁::1" onchange="onDone(this)"> 학습 완료</label>
+          <input class="memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 급기량 = 누설 + 문 개방)" data-memo="2026-11-29 저녁::1" oninput="onMemo(this)">
+          <span class="save-state"></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="round-panel hidden" data-round-id="2026-11-29 오후">
       <article class="card calc-card">
         <div class="calc-top">
           <span class="q-no">Q1</span>
@@ -713,6 +1004,16 @@
     // order: 오전 1 · 오후 2 · 저녁 3 (같은 날짜 안에서의 순서)
     const ROUNDS = [
       {
+        id: "2026-11-29 저녁",
+        label: "2026-11-29 저녁",
+        created: "2026-11-29",
+        order: 3,
+        points: 25,
+        minutes: 10,
+        tag: "제연설비 · 오리피스 유도",
+        summary: "제연설비 — 부속실 가압 제연의 누설풍량·급기량·송풍기 축동력 (오리피스 유량식 유도 포함)"
+      },
+      {
         id: "2026-11-29 오후",
         label: "2026-11-29 오후",
         created: "2026-11-29",
@@ -829,7 +1130,7 @@
         meta.innerHTML =
           '<span class="meta-pill">Q1 · ' + round.points + "점</span>" +
           '<span class="meta-pill">⏱ ' + round.minutes + "분</span>" +
-          '<span class="meta-pill">수리계산 · 수식 유도</span>' +
+          '<span class="meta-pill">' + esc(round.tag || "수리계산 · 수식 유도") + '</span>' +
           '<span class="meta-pill">AI 채점 가능</span>';
       }
 
