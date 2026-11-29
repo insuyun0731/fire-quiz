@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🧮 계산문제 (2026-11-29 저녁)</title>
+  <title>🧮 계산문제 (2026-11-30 오전)</title>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -369,12 +369,12 @@
       <div class="topbar-row">
         <div class="brand">
           <span class="brand-title">🧮 계산문제 10분컷</span>
-          <span class="badge" id="roundBadge">2026-11-29 저녁 · 1문항 · 25점</span>
+          <span class="badge" id="roundBadge">2026-11-30 오전 · 1문항 · 10점</span>
         </div>
       </div>
       <div class="pagenav">
-        <a class="nav-badge" href="./?v=6" title="화재안전기준 50문제로 이동">🔥 화안기 50문제</a>
-        <a class="nav-badge" href="pe.html?v=6" title="소방기술사 50문제 페이지로 이동">📝 기술사 50문제</a>
+        <a class="nav-badge" href="./?v=6" title="화재안전기준 20문제로 이동">🔥 화안기 20문제</a>
+        <a class="nav-badge" href="pe.html?v=6" title="소방기술사 20문제 페이지로 이동">📝 기술사 20문제</a>
         <a class="nav-badge" href="essay.html?v=6" title="서술형 예상문제 페이지로 이동">✍️ 서술형 예상문제</a>
         <a class="nav-badge active" aria-current="page" href="calc.html?v=6" title="계산문제 페이지로 이동">🧮 계산문제</a>
         <a class="nav-badge" href="study.html?v=6" title="오늘의 공부 페이지로 이동">📚 오늘의 공부</a>
@@ -388,7 +388,7 @@
 
   <main class="container">
     <section class="card intro-card" id="introCard">
-      <h1 id="introTitle">🧮 계산문제 · 2026-11-29 저녁</h1>
+      <h1 id="introTitle">🧮 계산문제 · 2026-11-30 오전</h1>
       <p id="introSummary">회차를 불러오는 중입니다.</p>
       <div class="meta-row" id="introMeta"></div>
       <div class="progress-wrap">
@@ -405,6 +405,314 @@
          회차 패널 (새 회차는 아래에 <section class="round-panel"> 를 추가하고
          스크립트의 ROUNDS 배열에도 같은 id 로 한 줄 추가하면 된다)
          ──────────────────────────────────────────────────────── -->
+    <section class="round-panel" data-round-id="2026-11-30 오전">
+      <article class="card calc-card">
+        <div class="calc-top">
+          <span class="q-no">Q1</span>
+          <span class="badge badge-score">10점</span>
+          <span class="badge badge-time">⏱ 5분</span>
+        </div>
+        <h2 class="calc-topic">액체연료의 이론산소량·이론공기량·실제공기량 — 원소분석에서 화학양론 계수 유도</h2>
+        <div class="tag-row">
+          <span class="tag">연소공학</span>
+          <span class="tag">화학양론</span>
+          <span class="tag">이론공기량</span>
+          <span class="tag">공기비</span>
+          <span class="tag">단위 검증</span>
+        </div>
+
+        <div class="prompt">
+          <p class="prompt-lead">보일러용 액체연료 1 kg의 원소분석(질량분율) 결과가 <b>C 86 %, H 12 %, S 1 %, O 1 %</b> 이다. 표준상태(<b>0 ℃, 1 atm</b>) 기준으로 다음 (1)~(4)에 답하시오. <span class="pts">(10점)</span></p>
+          <ol class="subq">
+            <li>탄소·수소·황 각 1 kg 의 산소 소요량 계수 <b>1.867, 5.6, 0.7</b> 을 반응식과 <b>22.4 Nm³/kmol</b> 로부터 유도하고, 이론산소량 식 <b>O<sub>0</sub> = 1.867C + 5.6H + 0.7S − 0.7O</b> 를 세우시오. <span class="sub-pt">(3점)</span></li>
+            <li><b>이론산소량 O<sub>0</sub></b> 와 <b>이론공기량 A<sub>0</sub></b> 를 구하시오. <span class="sub-pt">(3점)</span></li>
+            <li><b>공기비 m = 1.2</b> 일 때 <b>실제공기량 A</b> 와 <b>과잉공기량</b> 을 구하시오. <span class="sub-pt">(2점)</span></li>
+            <li>위 값들의 <b>단위가 [Nm³/kg]</b> 임을 검증하고, 이 계산이 실제 <b>연소설비·소방설비</b>에서 쓰이는 예를 한 가지 쓰시오. <span class="sub-pt">(2점)</span></li>
+          </ol>
+        </div>
+
+        <div class="sec-title"><span class="no">①</span>문제 조건</div>
+        <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+        <div class="tbl-scroll">
+          <table class="cond-table">
+            <thead>
+              <tr><th>구분</th><th>조건</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>연료 1 kg 조성</td><td class="num">C 0.86 · H 0.12 · S 0.01 · O 0.01 <span style="font-weight:400;color:#6b7280">(질량분율, 합 100 %)</span></td></tr>
+              <tr><td>기준 상태</td><td class="num">0 ℃, 1 atm → 기체 1 kmol = 22.4 Nm³</td></tr>
+              <tr><td>원자량</td><td class="num">C 12 · H 1 · O 16 · S 32</td></tr>
+              <tr><td>공기 조성</td><td class="num">O₂ 21 vol % · N₂ 79 vol % <span style="font-weight:400;color:#6b7280">(건조공기)</span></td></tr>
+              <tr><td>공기비 m</td><td class="num">1.2 <span style="font-weight:400;color:#6b7280">(과잉공기율 20 %)</span></td></tr>
+              <tr><td>가정</td><td>완전연소(CO·미연탄소 없음), 연료에 N·회분·수분 없음, 공기 중 수분 없음</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure">
+          <svg viewBox="0 0 360 320" role="img" aria-label="액체연료 연소 계산 개념도 — 연료 1 kg의 원소 조성 탄소 86 퍼센트·수소 12 퍼센트·황 1 퍼센트·산소 1 퍼센트가 연소실에서 공기(산소 21 vol퍼센트·질소 79 vol퍼센트, 공기비 1.2)와 반응해 배기가스가 되며, 구하는 값은 이론산소량 O제로·이론공기량 A제로·실제공기량 A" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="am-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#334155"></path>
+              </marker>
+            </defs>
+
+            <!-- 연료 -->
+            <rect x="6" y="14" width="110" height="118" rx="10" fill="#fff8f2" stroke="#f3d3b3" stroke-width="1.2"></rect>
+            <text x="61" y="30" text-anchor="middle" font-size="9.5" font-weight="800" fill="#9a3412">연료 1 kg</text>
+            <line x1="14" y1="37" x2="108" y2="37" stroke="#f3d3b3" stroke-width="1"></line>
+            <text x="18" y="54" font-size="8.6" font-weight="700" fill="#334155">C</text>
+            <text x="102" y="54" text-anchor="end" font-size="8.6" font-weight="800" fill="#b45309">86 %</text>
+            <text x="18" y="70" font-size="8.6" font-weight="700" fill="#334155">H</text>
+            <text x="102" y="70" text-anchor="end" font-size="8.6" font-weight="800" fill="#b45309">12 %</text>
+            <text x="18" y="86" font-size="8.6" font-weight="700" fill="#334155">S</text>
+            <text x="102" y="86" text-anchor="end" font-size="8.6" font-weight="800" fill="#b45309">1 %</text>
+            <text x="18" y="102" font-size="8.6" font-weight="700" fill="#334155">O</text>
+            <text x="102" y="102" text-anchor="end" font-size="8.6" font-weight="800" fill="#b45309">1 %</text>
+            <text x="18" y="120" font-size="7.6" fill="#94a3b8">(질량분율)</text>
+
+            <!-- 연료 → 연소실 -->
+            <path d="M116 74 H 132" stroke="#334155" stroke-width="1.8" marker-end="url(#am-ar)"></path>
+
+            <!-- 연소실 -->
+            <rect x="136" y="42" width="88" height="66" rx="9" fill="#fff6f4" stroke="#ffd9d5" stroke-width="1.2"></rect>
+            <path d="M180 47 c6 8 10 12 10 18 a10 10 0 0 1 -20 0 c0 -6 4 -10 10 -18 z" fill="#f97316" opacity="0.9"></path>
+            <text x="180" y="90" text-anchor="middle" font-size="8.6" font-weight="800" fill="#b91c1c">연소실</text>
+            <text x="180" y="101" text-anchor="middle" font-size="7.6" fill="#94a3b8">완전연소</text>
+
+            <!-- 연소실 → 배기가스 -->
+            <path d="M226 74 H 238" stroke="#334155" stroke-width="1.8" marker-end="url(#am-ar)"></path>
+
+            <!-- 배기가스 -->
+            <rect x="242" y="14" width="112" height="118" rx="10" fill="#f7f9fc" stroke="#d8dee9" stroke-width="1.2"></rect>
+            <text x="298" y="30" text-anchor="middle" font-size="9.5" font-weight="800" fill="#334155">배기가스</text>
+            <line x1="250" y1="37" x2="346" y2="37" stroke="#d8dee9" stroke-width="1"></line>
+            <text x="250" y="54" font-size="8.6" fill="#334155">CO₂</text>
+            <text x="250" y="70" font-size="8.6" fill="#334155">H₂O</text>
+            <text x="250" y="86" font-size="8.6" fill="#334155">SO₂</text>
+            <text x="250" y="102" font-size="8.6" fill="#334155">N₂</text>
+            <text x="250" y="118" font-size="8.6" fill="#94a3b8">과잉 O₂</text>
+
+            <!-- 공기 유입 -->
+            <path d="M180 192 V 112" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#am-ar)"></path>
+            <rect x="112" y="196" width="136" height="56" rx="9" fill="#eef3ff" stroke="#cfdcff" stroke-width="1.2"></rect>
+            <text x="180" y="210" text-anchor="middle" font-size="9" font-weight="800" fill="#1d4ed8">공기 (건조)</text>
+            <text x="180" y="224" text-anchor="middle" font-size="7.8" fill="#334155">O₂ 21 vol % · N₂ 79 vol %</text>
+            <text x="180" y="240" text-anchor="middle" font-size="8.4" font-weight="800" fill="#1d4ed8">공기비 m = 1.2</text>
+
+            <!-- 구하는 값 -->
+            <rect x="6" y="262" width="348" height="52" rx="10" fill="#fffdf5" stroke="#f3e3bf" stroke-width="1.2"></rect>
+            <text x="16" y="276" font-size="8" font-weight="800" fill="#b45309">구하는 값 · 단위 Nm³/kg</text>
+            <text x="16" y="292" font-size="8.4" fill="#334155">이론산소량 <tspan font-weight="800" fill="#b45309">O₀ = ?</tspan></text>
+            <text x="16" y="306" font-size="8.4" fill="#334155">이론공기량 <tspan font-weight="800" fill="#b45309">A₀ = ?</tspan></text>
+            <text x="186" y="292" font-size="8.4" fill="#334155">실제공기량 <tspan font-weight="800" fill="#b45309">A = ?</tspan></text>
+            <text x="186" y="306" font-size="8.4" fill="#334155">과잉공기량 <tspan font-weight="800" fill="#b45309">= ?</tspan></text>
+          </svg>
+          <figcaption>
+            <b>그림 ①</b> 원소분석 → 화학양론 → 공기량 계산의 흐름 — 연료 1 kg(<b>C 86 %·H 12 %·S 1 %·O 1 %</b>)에 공기(<b>O₂ 21 vol %</b>, <b>m = 1.2</b>)를 공급해 완전연소시킬 때의 산소·공기 소요량
+          </figcaption>
+          <div class="fig-legend">
+            <span>Nm³ = 0 ℃·1 atm</span>
+            <span>1 kmol = 22.4 Nm³</span>
+            <span>완전연소 가정</span>
+          </div>
+        </figure>
+
+        <div class="photo-note">
+          <div class="pn-head"><span class="pn-ico">📷</span>② 노트에 풀어서 사진으로 올려주세요</div>
+          <p style="margin:0">5분 재고, <b>노트에 손으로 풀이 과정을 써서 채팅창에 사진으로 올려주시면</b> AI가 식·단위·계산 과정까지 채점해 드립니다.</p>
+          <ol>
+            <li>먼저 (1)~(4)를 <b>스스로 5분</b> 동안 풀어보세요. (계수 유도에서 반응식과 몰비를 꼭 적기)</li>
+            <li>풀이 전체가 한 장에 담기게 찍어 올리면 <b>부분 점수·감점 사유</b>까지 알려드립니다.</li>
+            <li>채점이 끝난 뒤 아래 <b>③ 모범 풀이</b>를 펼쳐 대조해 보세요.</li>
+          </ol>
+        </div>
+
+        <details class="sec sec-answer">
+          <summary><span class="sec-ico">③</span>모범 풀이 · 공식 유도 · 최종 정답<span class="sec-hint">펼쳐서 확인</span></summary>
+          <div class="sec-body">
+            <div class="score-map">
+              <span>(1) 3점 → 계수 유도·식</span>
+              <span>(2) 3점 → O₀·A₀</span>
+              <span>(3) 2점 → A·과잉공기량</span>
+              <span>(4) 2점 → 단위·사례</span>
+            </div>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">1</span>산소 소요량 계수의 유도 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(3점)</span></h3>
+
+              <div class="ans-sub">가. 기본 아이디어 — 연료 1 kg 안의 원소를 kmol 로 바꾼다</div>
+              <p>연소는 원소와 산소가 <b>정해진 몰비</b>로 결합하는 반응이다. 연료 1 kg 속 각 원소의 질량을 원자량으로 나누면 kmol 수가 되고, 표준상태에서 기체 <b>1 kmol = 22.4 Nm³</b> 이므로 질량[kg] → 부피[Nm³]로 바로 환산된다. 이 하나의 원리에서 계수 1.867·5.6·0.7 이 모두 나온다.</p>
+
+              <div class="ans-sub">나. 탄소 — C + O₂ → CO₂</div>
+              <div class="eq">C 1 kmol(12 kg) : O₂ 1 kmol(22.4 Nm³) &nbsp;→&nbsp; C 1 kg 당 22.4 ÷ 12 = <b>1.867 Nm³ O₂/kg</b></div>
+
+              <div class="ans-sub">다. 수소 — H₂ + ½O₂ → H₂O</div>
+              <div class="eq">H₂ 1 kmol(2 kg) : O₂ ½ kmol(11.2 Nm³) &nbsp;→&nbsp; H 1 kg 당 11.2 ÷ 2 = <b>5.6 Nm³ O₂/kg</b></div>
+
+              <div class="ans-sub">라. 황 — S + O₂ → SO₂</div>
+              <div class="eq">S 1 kmol(32 kg) : O₂ 1 kmol(22.4 Nm³) &nbsp;→&nbsp; S 1 kg 당 22.4 ÷ 32 = <b>0.7 Nm³ O₂/kg</b></div>
+
+              <div class="ans-sub">마. 연료 중 산소는 빼야 한다 (−0.7O)</div>
+              <p>연료에 이미 들어 있는 산소는 <b>외부에서 공급할 필요가 없는 몫</b>이다. 연료 산소 1 kg 은 O₂ 1/32 kmol 과 같은 산소 원자량을 가지므로 22.4 ÷ 32 = <b>0.7 Nm³ O₂/kg</b> 만큼 공급량을 줄인다. 이것은 “연료 산소가 수소 일부와 이미 물로 결합해 있다”고 보는 <b>유효수소(H − O/8)</b> 개념과 같은 내용이다.</p>
+              <div class="eq">5.6 × (H − O/8) = 5.6H − 5.6O/8 = 5.6H − <b>0.7O</b> &nbsp;&nbsp;(H : O = 1 : 8)</div>
+
+              <div class="ans-sub">바. 이론산소량 식</div>
+              <div class="eq eq-hi">O<sub>0</sub> = 1.867C + 5.6H + 0.7S − 0.7O &nbsp;[Nm³/kg]</div>
+              <div class="calc-note"><b>성립 조건</b> — ① 완전연소(생성물은 CO₂·H₂O·SO₂, CO·그을음 없음) ② 산화되는 원소는 C·H·S 뿐(N·회분·수분은 산소를 쓰지 않음) ③ 표준상태 0 ℃·1 atm 의 이상기체 ④ C·H·S·O 는 <b>%가 아닌 질량분율</b>(0~1)로 대입. 이 네 조건이 깨지면 계수 자체가 달라진다.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">2</span>이론산소량 O₀ 와 이론공기량 A₀ <span style="font-size:11.5px;font-weight:700;color:#6b7280">(3점)</span></h3>
+
+              <div class="ans-sub">ⓐ 이론산소량</div>
+              <div class="eq">O<sub>0</sub> = 1.867 × 0.86 + 5.6 × 0.12 + 0.7 × 0.01 − 0.7 × 0.01</div>
+              <div class="eq">= 1.6056 + 0.672 + 0.007 − 0.007 = 2.2776</div>
+              <div class="eq eq-hi">O<sub>0</sub> ≒ <b>2.28 Nm³/kg</b></div>
+              <p style="margin:0 0 4px;font-size:12.5px;color:#475467">황 1 % 와 산소 1 % 의 몫(0.007)은 서로 상쇄되어 결과에 남지 않는다. 계산에는 남겨 두는 것이 원칙이다.</p>
+
+              <div class="ans-sub">ⓑ 이론공기량 — 공기 중 산소는 21 vol %</div>
+              <div class="eq">A<sub>0</sub> = O<sub>0</sub> ÷ 0.21 = 2.2776 ÷ 0.21 = 10.8457</div>
+              <div class="eq eq-hi">A<sub>0</sub> ≒ <b>10.85 Nm³/kg</b> &nbsp;(= O<sub>0</sub> × 4.76, 1/0.21 ≒ 4.76)</div>
+              <div class="calc-note"><b>검산</b> — A<sub>0</sub> × 0.21 = 10.8457 × 0.21 = 2.2776 = O<sub>0</sub> ✓. 질량 기준으로 보면 공기 1 kg 중 산소는 0.232 kg 이므로, 질량 이론공기량을 쓸 때는 <b>0.21(체적)과 0.232(질량)을 섞지 않는다</b>.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">3</span>실제공기량 A 와 과잉공기량 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(2점)</span></h3>
+              <div class="eq">A = m · A<sub>0</sub> = 1.2 × 10.8457 = 13.0148</div>
+              <div class="eq eq-hi">A ≒ <b>13.01 Nm³/kg</b></div>
+              <div class="eq">과잉공기량 = A − A<sub>0</sub> = (m − 1)A<sub>0</sub> = 0.2 × 10.8457 = 2.169 → <b>2.17 Nm³/kg</b></div>
+              <p style="margin:0;font-size:12.5px;color:#475467">공기비 m = 1.2 는 “이론공기량의 1.2배를 넣는다”는 뜻이며, <b>과잉공기율 20 %</b> 와 같은 값이다. 실제 연소에서는 불완전연소를 막기 위해 m &gt; 1 로 운전한다.</p>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">4</span>변수의 물리적 의미와 단위·차원 검증 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(2점)</span></h3>
+
+              <div class="ans-sub">가. 각 값이 뜻하는 것</div>
+              <div class="tbl-scroll">
+                <table class="ans-table">
+                  <thead><tr><th>기호</th><th>물리적 의미</th><th>단위</th></tr></thead>
+                  <tbody>
+                    <tr><td>O<sub>0</sub></td><td>연료 1 kg 을 완전연소시키는 데 이론적으로 필요한 <b>최소 산소량</b>(표준상태 부피)</td><td>Nm³ O₂/kg 연료</td></tr>
+                    <tr><td>A<sub>0</sub></td><td>그 산소를 <b>공기로 공급</b>할 때의 최소 공기량. 산소가 공기의 21 % 이므로 1/0.21 배</td><td>Nm³ 공기/kg 연료</td></tr>
+                    <tr><td>m</td><td>실제 공급 공기 ÷ 이론공기량. <b>무차원</b>이며 1보다 크면 과잉공기</td><td>—</td></tr>
+                    <tr><td>A</td><td>실제로 공급하는 공기량. 버너·송풍기의 <b>용량 산정 기준</b></td><td>Nm³ 공기/kg 연료</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="ans-sub">나. 단위·차원 검증</div>
+              <div class="eq">[Nm³ O₂/kg 원소] × [kg 원소/kg 연료] = [Nm³ O₂/kg 연료]</div>
+              <div class="eq">[Nm³ O₂/kg 연료] ÷ [Nm³ O₂/Nm³ 공기] = [Nm³ 공기/kg 연료]</div>
+              <div class="calc-note"><b>포인트</b> — 0.21 은 “공기 1 Nm³ 속 산소의 Nm³” 라는 <b>무차원 부피분율</b>이므로, 나누면 분모·분자의 Nm³ 가 소거되며 남는 단위가 공기 기준 [Nm³/kg] 이다. m 은 무차원이므로 A 와 A<sub>0</sub> 의 단위가 같다. 만약 질량식(2.667C + 8H + S − O)을 쓰면 단위가 <b>[kg O₂/kg 연료]</b> 가 되어 여기서 0.21 로 나눌 수 없다(0.232 로 나눠야 한다).</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">5</span>적용 범위·한계와 실제 적용 사례 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(2점)</span></h3>
+
+              <div class="ans-sub">가. 적용 범위와 한계</div>
+              <ul class="ans-ul">
+                <li><b>고체·액체 연료</b>의 원소분석(ultimate analysis)에 쓴다. <b>기체연료</b>는 조성이 vol %로 주어지므로 반응식의 몰수로 직접 계산한다(예: 프로판 C₃H₈ + 5O₂ → 3CO₂ + 4H₂O → O<sub>0</sub> = 5 Nm³/Nm³, A<sub>0</sub> = 5/0.21 = 23.8 Nm³/Nm³).</li>
+                <li>수분 W 가 있으면 배기가스량에 1.244W 항이 더해지고, 회분·질소는 산소 소요량에 기여하지 않지만 배기가스량에는 들어간다.</li>
+                <li>불완전연소(CO·미연탄소 발생) 시 실제 산소 소요량은 이론값보다 커진다. 그래서 실무에서는 m &gt; 1 로 운전한다.</li>
+                <li>고온 배기가스의 <b>실제 부피</b>는 V = V<sub>0</sub> × (273 + t)/273 으로 환산해야 한다. Nm³ 는 0 ℃ 기준이다.</li>
+              </ul>
+
+              <div class="ans-sub">나. 실제 소방설비·연소설비 적용 사례</div>
+              <ul class="ans-ul">
+                <li><b>보일러·버너 연소관리</b> — 이론공기량으로 송풍기 용량을 잡고, 배기가스의 O₂·CO₂ 농도로 공기비를 조정한다(과잉공기 과다 → 열손실, 부족 → CO 발생).</li>
+                <li><b>화재성장·환기지배 화재</b> — 화재실에 공급되는 공기량이 연소속도와 최대 열방출률을 결정한다. 개구부 환기량 산정의 기본이 이 화학양론이다.</li>
+                <li><b>가연성가스 누출 위험</b> — 공기와의 혼합비가 화학양론조성 근처에서 폭발압력이 최대가 되고, 연소범위(하한·상한)는 그 주위에 형성된다.</li>
+                <li><b>액체 위험물 저장탱크의 불활성가스 봉입</b> — 증기공간의 산소 농도를 이론산소량 이하로 낮추도록 질소를 채워 폭발성 혼합기 형성을 막는다.</li>
+              </ul>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">6</span>최종 정답</h3>
+              <div class="tbl-scroll">
+                <table class="ans-table">
+                  <thead><tr><th>구분</th><th>값</th><th>단위</th></tr></thead>
+                  <tbody>
+                    <tr><td>(1) 이론산소량 식</td><td>O<sub>0</sub> = 1.867C + 5.6H + 0.7S − 0.7O</td><td>Nm³/kg</td></tr>
+                    <tr><td>(2) 이론산소량 O<sub>0</sub></td><td class="num">2.28</td><td>Nm³/kg</td></tr>
+                    <tr><td>(2) 이론공기량 A<sub>0</sub></td><td class="num">10.85</td><td>Nm³/kg</td></tr>
+                    <tr><td>(3) 실제공기량 A (m = 1.2)</td><td class="num">13.01</td><td>Nm³/kg</td></tr>
+                    <tr><td>(3) 과잉공기량</td><td class="num">2.17</td><td>Nm³/kg</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">7</span>확장 — 배기가스량과 CO₂ 농도 (답안 필수 아님)</h3>
+              <p>같은 조성·m = 1.2 에서 생성되는 배기가스량까지 계산하면 식의 연결이 완성된다.</p>
+              <div class="eq">CO₂ = 1.867C = 1.867 × 0.86 = 1.606 &nbsp;/&nbsp; SO₂ = 0.7 × 0.01 = 0.007 &nbsp;/&nbsp; H₂O = 11.2H = 1.344</div>
+              <div class="eq">N₂ = 0.79A = 0.79 × 13.015 = 10.282 &nbsp;/&nbsp; 과잉 O₂ = 0.21(m−1)A<sub>0</sub> = 0.456</div>
+              <div class="eq">습배기가스량 G = 1.606 + 0.007 + 1.344 + 10.282 + 0.456 = <b>13.69 Nm³/kg</b></div>
+              <div class="eq">건배기가스량 G<sub>d</sub> = G − H₂O = <b>12.35 Nm³/kg</b> → 건조 기준 CO₂ = 1.606/12.35 = <b>13.0 vol %</b></div>
+              <div class="note-box">📐 <b>정합성 검산</b> — G = G<sub>0</sub> + (m − 1)A<sub>0</sub> 로도 같은 값이 나온다. G<sub>0</sub> = 1.867C + 0.7S + 11.2H + 0.79A<sub>0</sub> = 11.53, 여기에 2.17 을 더해 <b>13.70</b> ≈ 13.69 (반올림 차이). 배기가스의 CO₂ 가 13 % 정도면 과잉공기가 과도하지 않은 정상 연소 영역이다.</div>
+            </section>
+          </div>
+        </details>
+
+        <details class="sec sec-warn">
+          <summary><span class="sec-ico">④</span>자주 하는 실수 &amp; 핵심 포인트<span class="sec-hint">감점 방지</span></summary>
+          <div class="sec-body">
+            <div class="ans-sub">가. 오답 유형 5가지와 대표 결과값</div>
+            <div class="tbl-scroll">
+              <table class="ans-table">
+                <thead><tr><th>오답 유형</th><th>결과값</th><th>원인</th></tr></thead>
+                <tbody>
+                  <tr><td>공식 암기 부족<br>(질량식 혼용)</td><td>O<sub>0</sub> 3.25<br>(=2.667C+8H+S−O)</td><td>체적식 1.867·5.6·0.7 대신 질량식 계수를 대입 → 단위가 kg/kg</td></tr>
+                  <tr><td>단위 환산 오류</td><td>A<sub>0</sub> 0.478<br>(=O<sub>0</sub>×0.21)</td><td>0.21 을 곱함. 산소가 공기의 21 % 이므로 <b>나눠야</b> 한다</td></tr>
+                  <tr><td>개념 부족</td><td>O<sub>0</sub> 2.285<br>(연료 산소 미차감)</td><td>연료 중 산소가 이미 산소원자 상태임을 놓침(유효수소 개념 결여)</td></tr>
+                  <tr><td>계산 실수</td><td>O<sub>0</sub> 2.368<br>(5.6×0.12=0.762)</td><td>곱셈 자릿수 실수 — 0.672 가 맞다</td></tr>
+                  <tr><td>문제 해석 오류</td><td>A 10.85<br>(이론값 제출)</td><td>“공기비 1.2”를 보지 않고 이론공기량을 실제공기량으로 답함</td></tr>
+                  <tr><td>문제 해석 오류</td><td>A 30.85<br>(A<sub>0</sub>+20)</td><td>1.2 를 배수가 아닌 20 Nm³ 로 오해 — m 은 <b>비율</b></td></tr>
+                  <tr><td>단위 환산 오류</td><td>O<sub>0</sub> 160.6</td><td>C 86(% 값 그대로) 대입 — 질량분율 0.86 을 써야 함</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="ans-sub">나. 핵심 포인트</div>
+            <div class="kw-wrap">
+              <span class="kw"><i>1</i>계수는 몰비 × 22.4 에서 나온다 — 1.867(탄소)·5.6(수소)·0.7(황·산소)</span>
+              <span class="kw"><i>2</i>연료 속 산소는 <b>−0.7O</b> 로 반드시 뺀다 (= 5.6 × O/8, 유효수소)</span>
+              <span class="kw"><i>3</i><b>단위를 먼저 본다</b> — Nm³/kg(고체·액체) ↔ Nm³/Nm³(가스)</span>
+              <span class="kw"><i>4</i>공기량은 산소량 ÷ 0.21 (체적) 또는 ÷ 0.232 (질량)</span>
+              <span class="kw"><i>5</i>실제공기량 = m·A<sub>0</sub>, 과잉공기량 = (m−1)A<sub>0</sub> — m 은 무차원</span>
+              <span class="kw"><i>6</i>프로판 23.8 Nm³/Nm³(가스)와 10.85 Nm³/kg(액체)는 <b>기준이 달라 비교 불가</b></span>
+            </div>
+            <div class="caution-box">⚠️ <b>시험장 주의</b> — 문제에 단위가 Sm³로 주어지면 Nm³ 와 같은 표준상태 기준으로 보고 계산해도 되지만, 실제온도(℃)가 함께 주어지면 V = V<sub>0</sub>(273+t)/273 으로 환산한 뒤 비교해야 한다. 답안에는 반드시 <b>단위와 기준상태(0 ℃·1 atm)</b>를 함께 적는다.</div>
+          </div>
+        </details>
+
+        <details class="sec">
+          <summary><span class="sec-ico">⑤</span>채점 기준<span class="sec-hint">부분 점수</span></summary>
+          <div class="sec-body">
+            <div class="tbl-scroll">
+              <table class="ans-table">
+                <thead><tr><th>항목</th><th>배점</th><th>세부 기준</th></tr></thead>
+                <tbody>
+                  <tr><td>(1) 유도</td><td>3</td><td>반응식 3종 정확히 서술 1 / 22.4 Nm³/kmol 과 원자량으로 계수 1.867·5.6·0.7 도출 각 0.5 (합 1.5) / 연료 산소 −0.7O 및 완전연소·표준상태 가정 명시 0.5</td></tr>
+                  <tr><td>(2) O<sub>0</sub>·A<sub>0</sub></td><td>3</td><td>질량분율 대입 식 1 / O<sub>0</sub> 값 1 (2.28, 허용 2.26~2.29) / A<sub>0</sub> = O<sub>0</sub>/0.21 식과 값 1 (10.85, 허용 10.8~10.9)</td></tr>
+                  <tr><td>(3) A·과잉공기</td><td>2</td><td>A = m·A<sub>0</sub> 식·값 1 (13.01) / 과잉공기량 (m−1)A<sub>0</sub> 1 (2.17)</td></tr>
+                  <tr><td>(4) 단위·사례</td><td>2</td><td>[Nm³/kg] 차원 검증 1 / 실제 적용 사례 1가지 이상 1</td></tr>
+                  <tr><td>합계</td><td>10</td><td>단위 미기재 항목당 −0.5점, 22.4 대신 22.414 를 써도 정답(차이 0.05 % 미만)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="calc-note">허용 오차 — <b>O<sub>0</sub> 2.26~2.29, A<sub>0</sub> 10.76~10.93, A 12.9~13.1, 과잉공기량 2.15~2.19 Nm³/kg</b> 이면 정답. 유효숫자 3자리 권장(2.28 / 10.85 / 13.01).</div>
+          </div>
+        </details>
+
+        <div class="study-bar">
+          <label class="check-label"><input type="checkbox" data-done="2026-11-30 오전::1" onchange="onDone(this)"> 학습 완료</label>
+          <input class="memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 공기량은 산소량 ÷ 0.21)" data-memo="2026-11-30 오전::1" oninput="onMemo(this)">
+          <span class="save-state"></span>
+        </div>
+      </article>
+    </section>
+
     <section class="round-panel" data-round-id="2026-11-29 저녁">
       <article class="card calc-card">
         <div class="calc-top">
@@ -1006,6 +1314,16 @@
     // order: 오전 1 · 오후 2 · 저녁 3 (같은 날짜 안에서의 순서)
     const ROUNDS = [
       {
+        id: "2026-11-30 오전",
+        label: "2026-11-30 오전",
+        created: "2026-11-30",
+        order: 1,
+        points: 10,
+        minutes: 5,
+        tag: "연소공학 · 화학양론",
+        summary: "연소공학 — 액체연료의 이론산소량·이론공기량·실제공기량 (원소분석 → 계수 1.867·5.6·0.7 유도)"
+      },
+      {
         id: "2026-11-29 저녁",
         label: "2026-11-29 저녁",
         created: "2026-11-29",
@@ -1027,6 +1345,7 @@
     ];
 
     const ACTIVE_ROUND_KEY = "fire_calc_round_v1";
+    const NEWEST_SEEN_KEY = "fire_calc_newest_seen_v1";
     const MARKS_KEY = "fire_calc_marks_v1";
 
     let activeRoundId = "";
@@ -1240,8 +1559,14 @@
     }
 
     (function init() {
+      const newest = sortedRounds()[0] || ROUNDS[0];
+      if (!newest) return;
+      const seenNewest = loadJson(NEWEST_SEEN_KEY, "");
       const saved = loadJson(ACTIVE_ROUND_KEY, "");
-      activeRoundId = ROUNDS.some(r => r.id === saved) ? saved : (sortedRounds()[0] || {}).id;
+      // 새 회차가 추가되면 그 회차를 자동으로 연다. 같은 회차를 보다가 새로고침하면 그 회차를 유지한다.
+      const start = (seenNewest === newest.id && ROUNDS.some(r => r.id === saved)) ? saved : newest.id;
+      activeRoundId = start;
+      saveJson(NEWEST_SEEN_KEY, newest.id);
       render();
     })();
   </script>
