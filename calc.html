@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🧮 계산문제 (2026-11-29 오후)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #16181d;
+      --muted: #6b7280;
+      --primary: #d92d20;
+      --primary-dark: #b42318;
+      --primary-soft: #fff2f1;
+      --primary-line: #ffd9d5;
+      --accent: #2f6fed;
+      --accent-soft: #eef3ff;
+      --accent-line: #cfdcff;
+      --ok: #12805c;
+      --ok-bg: #f1fdf8;
+      --ok-line: #8fe0c2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-line: #fde68a;
+      --border: #e6e9f0;
+      --border-strong: #d8dee9;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 8px 24px -12px rgba(16, 24, 40, 0.22), 0 2px 6px rgba(16, 24, 40, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(900px 300px at 50% -150px, #ffe7e4 0%, rgba(255, 255, 255, 0) 72%);
+      background-repeat: no-repeat;
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── 상단 바 ───────────────────────────────────────────── */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 10px 24px -22px rgba(16, 24, 40, 0.5);
+      padding: 13px 16px 10px;
+    }
+    .topbar::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+      background: linear-gradient(90deg, #ff8a7a 0%, #d92d20 45%, #f59e0b 100%);
+    }
+    .topbar-inner { max-width: 720px; margin: 0 auto; }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+    .brand-title { font-weight: 800; font-size: 15.5px; letter-spacing: -0.015em; white-space: nowrap; }
+    .badge {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary-dark);
+      border: 1px solid var(--primary-line); white-space: nowrap;
+    }
+
+    .pagenav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .nav-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; color: #5b6472; text-decoration: none;
+      background: #ffffff; border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .nav-badge:hover, .nav-badge:active {
+      color: var(--primary-dark); border-color: var(--primary-line); background: var(--primary-soft);
+    }
+    .nav-badge.active {
+      background: var(--primary-soft); color: var(--primary-dark);
+      border-color: var(--primary-line); cursor: default;
+    }
+
+    /* ── 회차 칩 ───────────────────────────────────────────── */
+    .round-tabs {
+      display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 10px;
+      padding: 1px 1px 6px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .round-tabs::-webkit-scrollbar { height: 4px; }
+    .round-tabs::-webkit-scrollbar-thumb { background: #d3d9e4; border-radius: 999px; }
+    .round-chip {
+      flex: 0 0 auto; border: 1px solid var(--border); background: #f8fafc; color: #454e5c;
+      padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; font-family: inherit;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .round-chip.active { background: #ffffff; color: var(--primary-dark); border-color: var(--primary-line); box-shadow: var(--shadow-sm); }
+    .round-chip .cnt { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-left: 4px; }
+    .round-chip.active .cnt { color: var(--primary); }
+
+    /* ── 본문 ─────────────────────────────────────────────── */
+    .container { max-width: 720px; margin: 18px auto 0; padding: 0 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px 17px; box-shadow: var(--shadow-md); margin-bottom: 14px;
+    }
+    .intro-card h1 { margin: 0 0 6px; font-size: 17px; letter-spacing: -0.02em; line-height: 1.4; }
+    .intro-card p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .meta-pill {
+      font-size: 11px; font-weight: 700; color: #475467; background: #f6f8fb;
+      border: 1px solid var(--border); padding: 4px 9px; border-radius: 999px;
+    }
+    .progress-wrap { display: flex; align-items: center; gap: 10px; }
+    .progress-track { flex: 1; height: 7px; border-radius: 999px; background: #e9edf4; overflow: hidden; }
+    .progress-fill {
+      width: 0%; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #ff9d8f, #d92d20 70%, #b42318);
+      transition: width 0.25s ease;
+    }
+    .progress-text { font-size: 11.5px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+    .tool-row { display: flex; gap: 7px; margin-top: 12px; flex-wrap: wrap; }
+    .btn {
+      font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer;
+      border-radius: 11px; padding: 9px 13px; border: 1px solid var(--border);
+      background: #fff; color: #35404f; transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .btn:hover { border-color: var(--border-strong); background: #f9fafc; }
+    .btn-primary { background: var(--primary-soft); border-color: var(--primary-line); color: var(--primary-dark); }
+    .btn-primary:hover { background: #ffe9e6; }
+
+    /* ── 문제 카드 ────────────────────────────────────────── */
+    .calc-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 9px; }
+    .q-no {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 32px; height: 32px; padding: 0 9px; border-radius: 10px;
+      background: linear-gradient(180deg, #2b3444, #111827); color: #fff;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.02em;
+    }
+    .badge-score { background: #eef3ff; color: #1d4ed8; border-color: var(--accent-line); }
+    .badge-time { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+    .calc-topic { margin: 0 0 8px; font-size: 15.5px; line-height: 1.45; letter-spacing: -0.015em; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+    .tag { font-size: 10.5px; font-weight: 700; color: #5b6472; background: #f4f6fa; border: 1px solid #e8ecf3; padding: 3px 8px; border-radius: 999px; }
+
+    .prompt {
+      background: #fbfcfe; border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 12px; padding: 14px 14px 10px; font-size: 14px; line-height: 1.72;
+    }
+    .prompt p { margin: 0 0 8px; }
+    .prompt-lead { font-weight: 600; }
+    .prompt .pts { font-weight: 800; color: var(--primary-dark); }
+    .subq { margin: 10px 0 0; padding-left: 20px; }
+    .subq li { margin-bottom: 9px; }
+    .subq li:last-child { margin-bottom: 2px; }
+    .sub-pt { font-size: 11.5px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+
+    /* ── 조건 표 ──────────────────────────────────────────── */
+    .sec-title {
+      display: flex; align-items: center; gap: 7px;
+      margin: 16px 0 8px; font-size: 13px; font-weight: 800; color: #2b3444;
+    }
+    .sec-title .no {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 20px; height: 20px; border-radius: 6px; background: #eef3ff; color: #1d4ed8;
+      font-size: 11px; font-weight: 800; flex: 0 0 auto;
+    }
+    .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 6px -2px 2px; padding-bottom: 2px; }
+    .tbl-hint { display: none; }
+    table.cond-table { border-collapse: collapse; width: 100%; font-size: 12px; }
+    .tbl-scroll table.cond-table { min-width: 460px; }
+    table.cond-table th, table.cond-table td {
+      border: 1px solid #e4e8f0; padding: 7px 9px; text-align: left; vertical-align: top; line-height: 1.55;
+    }
+    table.cond-table th { background: #f6f8fc; font-weight: 800; color: #334155; white-space: nowrap; }
+    table.cond-table td:first-child { font-weight: 700; color: #334155; white-space: nowrap; }
+    table.cond-table td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.cond-table tbody tr:nth-child(even) td { background: #fcfdff; }
+
+    /* ── 도식 그림 ────────────────────────────────────────── */
+    .figure {
+      margin: 10px 0 0; padding: 10px 8px 7px;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 14px;
+    }
+    .figure svg { display: block; width: 100%; height: auto; }
+    .figure figcaption {
+      margin-top: 7px; padding-top: 6px; border-top: 1px dashed #e4e8f0;
+      font-size: 11px; line-height: 1.6; color: var(--muted); text-align: center;
+    }
+    .figure figcaption b { color: #334155; }
+    .fig-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-top: 7px; }
+    .fig-legend span {
+      font-size: 10.5px; font-weight: 700; color: #475467; background: #f6f8fb;
+      border: 1px solid var(--border); border-radius: 999px; padding: 3px 8px;
+    }
+
+    /* ── 사진 채점 안내 ───────────────────────────────────── */
+    .photo-note {
+      margin: 14px 0 0; padding: 13px 14px;
+      background: linear-gradient(180deg, #f5f8ff, #eef3ff);
+      border: 1px solid var(--accent-line); border-radius: 13px;
+      font-size: 13px; line-height: 1.7; color: #1e3a8a;
+    }
+    .photo-note .pn-head { display: flex; align-items: center; gap: 7px; font-weight: 800; margin-bottom: 5px; color: #1d4ed8; }
+    .photo-note .pn-head .pn-ico {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 7px; background: #ffffff; border: 1px solid var(--accent-line);
+      font-size: 12px; flex: 0 0 auto;
+    }
+    .photo-note ol { margin: 6px 0 0; padding-left: 18px; }
+    .photo-note li { margin-bottom: 4px; }
+    .photo-note li:last-child { margin-bottom: 0; }
+    .photo-note b { color: #1e40af; }
+
+    /* ── 접기/펼치기 섹션 ─────────────────────────────────── */
+    details.sec {
+      margin-top: 9px; border: 1px solid var(--border); border-radius: 13px;
+      background: #ffffff; overflow: hidden;
+    }
+    details.sec[open] { background: #fdfdff; border-color: var(--border-strong); }
+    details.sec > summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
+      padding: 12px 13px; font-size: 13.5px; font-weight: 800; color: #2b3444;
+      user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    details.sec > summary::-webkit-details-marker { display: none; }
+    details.sec > summary::after {
+      content: "▾"; margin-left: auto; font-size: 12px; color: #98a2b3;
+      transition: transform 0.18s ease;
+    }
+    details.sec[open] > summary::after { transform: rotate(180deg); }
+    details.sec > summary .sec-ico {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 7px; font-size: 12px;
+      background: #f1f4f9; color: #5b6472; flex: 0 0 auto;
+    }
+    details.sec > summary .sec-hint { font-size: 11px; font-weight: 600; color: #98a2b3; margin-left: 2px; }
+    details.sec > summary:hover { background: #fafbfd; }
+    details.sec-answer > summary { color: var(--primary-dark); }
+    details.sec-answer > summary .sec-ico { background: var(--primary-soft); color: var(--primary-dark); }
+    details.sec-warn > summary { color: #7c2d12; }
+    details.sec-warn > summary .sec-ico { background: var(--warn-bg); color: var(--warn); }
+    .sec-body { padding: 2px 14px 14px; font-size: 13.5px; line-height: 1.72; color: #22262e; }
+    .sec-body p { margin: 0 0 9px; }
+    .sec-body p:last-child { margin-bottom: 0; }
+
+    .score-map { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .score-map span {
+      font-size: 11px; font-weight: 700; color: #475467; background: #f4f6fa;
+      border: 1px solid #e8ecf3; border-radius: 999px; padding: 4px 9px;
+    }
+    .ans-sub {
+      font-size: 12px; font-weight: 800; color: var(--primary-dark);
+      margin: 12px 0 7px; padding-left: 1px; letter-spacing: 0.01em;
+    }
+    .ans-sub:first-child { margin-top: 2px; }
+    .ans-part { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #e4e8f0; }
+    .ans-part:first-of-type { border-top: 0; padding-top: 0; }
+    .ans-part h3 {
+      display: flex; align-items: center; gap: 8px; margin: 0 0 8px;
+      font-size: 14px; letter-spacing: -0.01em; color: #111827;
+    }
+    .ans-no {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 22px; height: 22px; border-radius: 7px; background: #111827; color: #fff;
+      font-size: 11.5px; font-weight: 800; flex: 0 0 auto;
+    }
+    .ans-ul { margin: 0 0 10px; padding-left: 20px; }
+    .ans-ul li { margin-bottom: 6px; }
+    .ans-ul li:last-child { margin-bottom: 0; }
+
+    .eq {
+      margin: 7px 0 9px; padding: 8px 10px;
+      background: #f7f9fc; border: 1px dashed #d8dee9; border-radius: 9px;
+      font-size: 12.5px; line-height: 1.85; color: #111827;
+      overflow-x: auto; -webkit-overflow-scrolling: touch;
+      font-variant-numeric: tabular-nums;
+    }
+    .eq b { color: #b42318; }
+    .eq:last-child { margin-bottom: 0; }
+    .eq-hi { background: #fff8f7; border-color: var(--primary-line); }
+
+    .calc-note {
+      margin: 9px 0 0; font-size: 12.5px; line-height: 1.65; color: #475467;
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+    }
+    .calc-note b { color: #334155; }
+    .note-box {
+      margin: 10px 0 0; font-size: 12.5px; line-height: 1.65;
+      background: var(--accent-soft); border: 1px solid var(--accent-line);
+      border-radius: 11px; padding: 11px 12px; color: #1e3a8a;
+    }
+    .caution-box {
+      margin: 10px 0 0; font-size: 12.5px; line-height: 1.65;
+      background: var(--warn-bg); border: 1px solid var(--warn-line);
+      border-radius: 11px; padding: 11px 12px; color: #7c2d12;
+    }
+
+    .tbl-scroll table.ans-table { min-width: 420px; }
+    table.ans-table { border-collapse: collapse; width: 100%; font-size: 12px; }
+    table.ans-table th, table.ans-table td {
+      border: 1px solid #e4e8f0; padding: 8px 9px; text-align: left; vertical-align: top; line-height: 1.55;
+    }
+    table.ans-table th { background: #f6f8fc; font-weight: 800; color: #334155; white-space: nowrap; }
+    table.ans-table td:first-child { font-weight: 700; color: #334155; white-space: nowrap; }
+    table.ans-table tbody tr:nth-child(even) td { background: #fcfdff; }
+    table.ans-table td.num { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 800; color: #b42318; }
+
+    .kw-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .kw {
+      font-size: 12px; font-weight: 700; color: #1f2937;
+      background: #fffdf7; border: 1px solid #f3e3bf; border-radius: 9px; padding: 7px 10px;
+    }
+    .kw i { font-style: normal; color: #b45309; font-weight: 800; margin-right: 5px; }
+
+    /* ── 학습 완료·메모 ───────────────────────────────────── */
+    .study-bar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 13px; padding-top: 13px; border-top: 1px solid var(--border);
+    }
+    .check-label {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800;
+      color: #334155; cursor: pointer; white-space: nowrap;
+    }
+    .check-label input { width: 17px; height: 17px; accent-color: var(--ok); cursor: pointer; }
+    .memo {
+      flex: 1 1 180px; min-width: 150px; font-family: inherit; font-size: 12.5px;
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; color: var(--text);
+      background: #fbfcfe;
+    }
+    .memo:focus { outline: none; border-color: var(--accent-line); background: #fff; box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.08); }
+    .save-state { font-size: 10.5px; font-weight: 700; color: #98a2b3; }
+    .save-state.on { color: var(--ok); }
+    .calc-card.done { border-color: var(--ok-line); background: linear-gradient(180deg, #ffffff, #f8fffc 60%); }
+    .calc-card.done .q-no { background: linear-gradient(180deg, #12805c, #0b5f45); }
+
+    .foot-note { text-align: center; font-size: 11px; color: #98a2b3; margin: 6px 0 0; line-height: 1.7; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 420px) {
+      .topbar { padding: 10px 12px 7px; }
+      .brand-title { font-size: 14px; }
+      .brand { gap: 5px; }
+      .badge { font-size: 9.5px; padding: 2px 7px; }
+      .pagenav { gap: 5px; margin-top: 7px; }
+      .nav-badge { font-size: 10px; padding: 3px 8px; }
+      .round-tabs { margin-top: 7px; padding-bottom: 4px; }
+      .round-chip { font-size: 11.5px; padding: 5px 10px; }
+      .container { padding: 0 12px; margin-top: 12px; }
+      .card { padding: 15px 14px; border-radius: 16px; }
+      .intro-card h1 { font-size: 15.5px; }
+      .prompt { font-size: 13.5px; padding: 12px 12px 8px; }
+      .sec-body { font-size: 13px; padding: 2px 12px 12px; }
+      .calc-topic { font-size: 14.5px; }
+      table.cond-table { font-size: 11.5px; }
+      table.ans-table { font-size: 11.5px; }
+      .tbl-hint { display: block; font-size: 10.5px; font-weight: 700; color: #98a2b3; margin: 0 0 4px; }
+      .kw { font-size: 11.5px; }
+      .study-bar { gap: 7px; }
+      .memo { font-size: 12px; }
+      .figure { padding: 8px 6px 6px; }
+      .photo-note { font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="brand-title">🧮 계산문제 10분컷</span>
+          <span class="badge" id="roundBadge">2026-11-29 오후 · 1문항 · 25점</span>
+        </div>
+      </div>
+      <div class="pagenav">
+        <a class="nav-badge" href="./" title="화재안전기준 50문제로 이동">🔥 화안기 50문제</a>
+        <a class="nav-badge" href="pe.html" title="소방기술사 50문제 페이지로 이동">📝 기술사 50문제</a>
+        <a class="nav-badge" href="essay.html" title="서술형 예상문제 페이지로 이동">✍️ 서술형 예상문제</a>
+        <a class="nav-badge active" href="calc.html" aria-current="page">🧮 계산문제</a>
+      </div>
+      <div class="round-tabs" id="roundChips"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card intro-card" id="introCard">
+      <h1 id="introTitle">🧮 계산문제 · 2026-11-29 오후</h1>
+      <p id="introSummary">회차를 불러오는 중입니다.</p>
+      <div class="meta-row" id="introMeta"></div>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <span class="progress-text" id="progressText">0 / 0</span>
+      </div>
+      <div class="tool-row">
+        <button class="btn btn-primary" onclick="openSolution()">③ 모범 풀이 펼치기</button>
+        <button class="btn" onclick="toggleAll()" id="toggleAllBtn">전체 펼치기</button>
+      </div>
+    </section>
+
+    <!-- ────────────────────────────────────────────────────────
+         회차 패널 (새 회차는 아래에 <section class="round-panel"> 를 추가하고
+         스크립트의 ROUNDS 배열에도 같은 id 로 한 줄 추가하면 된다)
+         ──────────────────────────────────────────────────────── -->
+    <section class="round-panel" data-round-id="2026-11-29 오후">
+      <article class="card calc-card">
+        <div class="calc-top">
+          <span class="q-no">Q1</span>
+          <span class="badge badge-score">25점</span>
+          <span class="badge badge-time">⏱ 10분</span>
+        </div>
+        <h2 class="calc-topic">옥내소화전설비 가압펌프의 전양정·축동력 산정 — Bernoulli 유도 포함</h2>
+        <div class="tag-row">
+          <span class="tag">수리계산</span>
+          <span class="tag">Bernoulli</span>
+          <span class="tag">Darcy-Weisbach</span>
+          <span class="tag">전양정</span>
+          <span class="tag">축동력</span>
+        </div>
+
+        <div class="prompt">
+          <p class="prompt-lead">지하 1층에 옥내소화전설비 겸용 소방용 가압펌프가 설치된 지상 15층 업무시설이 있다. 다음 조건으로 (1)~(3)에 답하시오. <span class="pts">(25점)</span></p>
+          <ol class="subq">
+            <li><b>Bernoulli 방정식으로부터 펌프의 전양정 H 산정식</b>을 유도하시오. <span class="sub-pt">(5점)</span></li>
+            <li>위 조건에서 <b>배관의 마찰손실수두 h<sub>f</sub></b>와 <b>펌프의 전양정 H</b>를 구하시오. <span class="sub-pt">(12점)</span></li>
+            <li>펌프의 <b>축동력 P</b>와 <b>전동기 소요 정격출력 P<sub>m</sub></b>을 구하시오. <span class="sub-pt">(8점)</span></li>
+          </ol>
+        </div>
+
+        <div class="sec-title"><span class="no">①</span>문제 조건</div>
+        <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+        <div class="tbl-scroll">
+          <table class="cond-table">
+            <thead>
+              <tr><th>구분</th><th>조건</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>수원(물탱크) 최저수위 표고</td><td class="num">−4.5 m <span style="font-weight:400;color:#6b7280">(펌프 흡입측, 지상 기준)</span></td></tr>
+              <tr><td>최고층 옥내소화전 방수구 높이</td><td class="num">+52.5 m</td></tr>
+              <tr><td>동시 사용 방수구</td><td class="num">2개 <span style="font-weight:400;color:#6b7280">(1개당 130 L/min)</span></td></tr>
+              <tr><td>배관 안지름 D</td><td class="num">50 mm</td></tr>
+              <tr><td>총 등가길이 L</td><td class="num">180 m <span style="font-weight:400;color:#6b7280">(관 이음·밸브 등 국부저항 포함)</span></td></tr>
+              <tr><td>관 마찰계수 f</td><td class="num">0.025 <span style="font-weight:400;color:#6b7280">(Darcy)</span></td></tr>
+              <tr><td>노즐 방수압</td><td class="num">0.35 MPa</td></tr>
+              <tr><td>물의 밀도 / 중력가속도</td><td class="num">1,000 kg/m³ / 9.8 m/s²</td></tr>
+              <tr><td>펌프 효율 η</td><td class="num">65 %</td></tr>
+              <tr><td>전동기 여유율</td><td class="num">20 % <span style="font-weight:400;color:#6b7280">(P<sub>m</sub> = 1.2 P)</span></td></tr>
+              <tr><td>기타</td><td>관 마찰손실 이외의 손실은 무시</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure">
+          <svg viewBox="0 0 360 572" role="img" aria-labelledby="figTitle figDesc" xmlns="http://www.w3.org/2000/svg">
+            <title id="figTitle">옥내소화전설비 가압펌프 계통 단면도</title>
+            <desc id="figDesc">수원 최저수위 −4.5미터, 지하 1층 가압펌프, 지상 기준 0미터, 최고층 방수구 +52.5미터, 노즐 방수압 0.35메가파스칼, 배관 안지름 50밀리미터 등가길이 180미터, 실양정 57.0미터</desc>
+            <defs>
+              <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#475569"></path>
+              </marker>
+            </defs>
+
+            <!-- 표고 기준선 -->
+            <line x1="62" y1="88" x2="344" y2="88" stroke="#94a3b8" stroke-width="1" stroke-dasharray="5 4"></line>
+            <line x1="58" y1="456" x2="344" y2="456" stroke="#38bdf8" stroke-width="1" stroke-dasharray="5 4"></line>
+
+            <!-- 건물 단면 -->
+            <rect x="96" y="88" width="192" height="340" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"></rect>
+            <rect x="96" y="428" width="192" height="78" fill="#eef2f7" stroke="#cbd5e1" stroke-width="1.2"></rect>
+            <line x1="96" y1="180" x2="288" y2="180" stroke="#eef2f7" stroke-width="1"></line>
+            <line x1="96" y1="270" x2="288" y2="270" stroke="#eef2f7" stroke-width="1"></line>
+            <line x1="96" y1="360" x2="288" y2="360" stroke="#eef2f7" stroke-width="1"></line>
+
+            <!-- 지반선 -->
+            <line x1="16" y1="428" x2="344" y2="428" stroke="#334155" stroke-width="2"></line>
+            <g stroke="#94a3b8" stroke-width="1">
+              <line x1="26" y1="428" x2="19" y2="436"></line>
+              <line x1="42" y1="428" x2="35" y2="436"></line>
+              <line x1="58" y1="428" x2="51" y2="436"></line>
+              <line x1="74" y1="428" x2="67" y2="436"></line>
+              <line x1="90" y1="428" x2="83" y2="436"></line>
+              <line x1="298" y1="428" x2="291" y2="436"></line>
+              <line x1="314" y1="428" x2="307" y2="436"></line>
+              <line x1="330" y1="428" x2="323" y2="436"></line>
+            </g>
+
+            <!-- 수원(물탱크) -->
+            <rect x="104" y="450" width="80" height="48" rx="2" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.4"></rect>
+            <rect x="105.5" y="456" width="77" height="41" fill="#bae6fd"></rect>
+            <text x="144" y="472" text-anchor="middle" font-size="10" font-weight="700" fill="#0c4a6e">수원</text>
+            <text x="144" y="489" text-anchor="middle" font-size="9" fill="#0369a1">물탱크</text>
+
+            <!-- 펌프 -->
+            <rect x="196" y="470" width="36" height="26" rx="4" fill="#fff1f0" stroke="#d92d20" stroke-width="1.4"></rect>
+            <text x="214" y="487" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b42318">펌프</text>
+            <text x="258" y="477" text-anchor="middle" font-size="9" fill="#64748b">지하 1층</text>
+            <text x="258" y="489" text-anchor="middle" font-size="9" fill="#64748b">가압펌프</text>
+
+            <!-- 배관: 흡입 + 토출 + 입상관 -->
+            <path d="M184 483 H196" fill="none" stroke="#334155" stroke-width="3.4" stroke-linecap="round"></path>
+            <path d="M214 470 V444 H268 V100 H216" fill="none" stroke="#334155" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"></path>
+
+            <!-- 노즐 + 방수 -->
+            <path d="M216 100 L204 95 L204 105 Z" fill="#d92d20"></path>
+            <g stroke="#d92d20" stroke-width="1.2" stroke-dasharray="3 2">
+              <line x1="202" y1="100" x2="188" y2="92"></line>
+              <line x1="202" y1="100" x2="187" y2="100"></line>
+              <line x1="202" y1="100" x2="188" y2="108"></line>
+            </g>
+
+            <!-- 표고 라벨 -->
+            <g font-weight="700">
+              <rect x="2" y="80" width="64" height="16" rx="8" fill="#eef3ff" stroke="#cfdcff"></rect>
+              <text x="34" y="91.5" text-anchor="middle" font-size="10" fill="#1d4ed8">+52.5 m</text>
+              <rect x="2" y="420" width="40" height="16" rx="8" fill="#f1f5f9" stroke="#e2e8f0"></rect>
+              <text x="22" y="431.5" text-anchor="middle" font-size="10" fill="#334155">0 m</text>
+              <rect x="2" y="448" width="58" height="16" rx="8" fill="#e0f2fe" stroke="#bae6fd"></rect>
+              <text x="31" y="459.5" text-anchor="middle" font-size="10" fill="#0369a1">−4.5 m</text>
+            </g>
+
+            <!-- 실양정 치수선 -->
+            <line x1="76" y1="88" x2="76" y2="456" stroke="#475569" stroke-width="1.2" marker-start="url(#ah)" marker-end="url(#ah)"></line>
+            <line x1="70" y1="88" x2="82" y2="88" stroke="#475569" stroke-width="1.2"></line>
+            <line x1="70" y1="456" x2="82" y2="456" stroke="#475569" stroke-width="1.2"></line>
+            <text x="68" y="266" text-anchor="end" font-size="9.5" fill="#475569">실양정</text>
+            <text x="68" y="284" text-anchor="end" font-size="12.5" font-weight="800" fill="#d92d20">57.0 m</text>
+
+            <!-- 상부 라벨 -->
+            <text x="176" y="76" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">최고층 옥내소화전 방수구(15F)</text>
+            <text x="108" y="416" font-size="9" fill="#94a3b8">지상 15층 업무시설</text>
+
+            <!-- 방수압 콜아웃 -->
+            <line x1="190" y1="131" x2="202" y2="106" stroke="#f0a8a2" stroke-width="1"></line>
+            <rect x="106" y="122" width="84" height="18" rx="9" fill="#fff2f1" stroke="#ffd9d5"></rect>
+            <text x="148" y="134.5" text-anchor="middle" font-size="10" font-weight="700" fill="#b42318">0.35 MPa</text>
+            <text x="148" y="152" text-anchor="middle" font-size="9" fill="#9ca3af">노즐 방수압</text>
+
+            <!-- 배관·손실 콜아웃 -->
+            <line x1="256" y1="261" x2="266" y2="261" stroke="#94a3b8" stroke-width="1"></line>
+            <rect x="136" y="238" width="122" height="46" rx="8" fill="#ffffff" stroke="#d8dee9"></rect>
+            <text x="197" y="254" text-anchor="middle" font-size="9.5" fill="#334155">배관 D = 50 mm</text>
+            <text x="197" y="267" text-anchor="middle" font-size="9.5" fill="#334155">등가길이 L = 180 m</text>
+            <text x="197" y="280" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">h<tspan font-size="7" dy="2">f</tspan><tspan dy="-2"> = 22.37 m</tspan></text>
+
+            <!-- 하단 요약 -->
+            <rect x="16" y="512" width="328" height="48" rx="10" fill="#f8fafc" stroke="#e2e8f0"></rect>
+            <text x="180" y="530" text-anchor="middle" font-size="9.5" fill="#334155">Q = 2 × 130 = 260 L/min　·　v = 2.21 m/s</text>
+            <text x="180" y="548" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b42318">H = 57.0 + 22.37 + 35.71 = 115.1 m</text>
+          </svg>
+          <figcaption>
+            <b>그림 ①</b> 옥내소화전설비 계통 단면도 — 표고 <b>−4.5 m(수원 최저수위)</b>에서 <b>+52.5 m(최고층 방수구)</b>까지가 실양정 <b>57.0 m</b>이다.
+          </figcaption>
+          <div class="fig-legend">
+            <span>전양정 H = 실양정 + h<sub>f</sub> + 방사압 수두</span>
+            <span>노즐 속도수두는 방사압에 포함</span>
+          </div>
+        </figure>
+
+        <div class="photo-note">
+          <div class="pn-head"><span class="pn-ico">📷</span>② 노트에 풀어서 사진으로 올려주세요</div>
+          <p style="margin:0">10분 재고, <b>노트에 손으로 풀이 과정을 써서 채팅창에 사진으로 올려주시면</b> AI가 식·단위·계산 과정까지 채점해 드립니다.</p>
+          <ol>
+            <li>먼저 (1)~(3)을 <b>스스로 10분</b> 동안 풀어보세요. (공식만 외우지 말고 단위를 꼭 붙이기)</li>
+            <li>풀이 전체가 한 장에 담기게 찍어 올리면 <b>부분 점수·감점 사유</b>까지 알려드립니다.</li>
+            <li>채점이 끝난 뒤 아래 <b>③ 모범 풀이</b>를 펼쳐 대조해 보세요.</li>
+          </ol>
+        </div>
+
+        <details class="sec sec-answer">
+          <summary><span class="sec-ico">③</span>모범 풀이 · 공식 유도 · 최종 정답<span class="sec-hint">펼쳐서 확인</span></summary>
+          <div class="sec-body">
+            <div class="score-map">
+              <span>(1) 5점 → 유도</span>
+              <span>(2) 12점 → 계산</span>
+              <span>(3) 8점 → 동력</span>
+            </div>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">1</span>전양정 산정식 유도 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(5점)</span></h3>
+              <div class="ans-sub">가. 적용 지점</div>
+              <p>수원 수면을 ①, 최고층 노즐 출구를 ②라 하고 두 지점 사이에 Bernoulli 방정식을 적용한다. 펌프가 유체에 공급한 비에너지를 수두로 나타낸 것이 전양정 H이다.</p>
+              <div class="eq">p<sub>1</sub>/γ + z<sub>1</sub> + v<sub>1</sub><sup>2</sup>/2g + H = p<sub>2</sub>/γ + z<sub>2</sub> + v<sub>2</sub><sup>2</sup>/2g + h<sub>f</sub></div>
+              <div class="ans-sub">나. 지점 조건</div>
+              <ul class="ans-ul">
+                <li><b>① 수원 수면</b> — 대기압이므로 게이지압 p<sub>1</sub> = 0, 수면 유속 v<sub>1</sub> ≈ 0.</li>
+                <li><b>② 노즐 출구</b> — 대기로 방출되므로 p<sub>2</sub> = 0. 노즐 방수압 0.35 MPa은 <b>노즐 직전 압력이 노즐에서 속도수두로 전환된 값</b>이므로 (p<sub>2</sub>/γ + v<sub>2</sub><sup>2</sup>/2g)를 방사압 환산수두 <b>H<sub>p</sub></b> 하나로 묶어 쓴다.</li>
+              </ul>
+              <div class="eq eq-hi">H = (z<sub>2</sub> − z<sub>1</sub>) + h<sub>f</sub> + H<sub>p</sub></div>
+              <div class="calc-note"><b>의미</b> — 전양정 = 실양정(흡입 정수두 + 토출 정수두) + 배관 마찰손실수두 + 방사압 환산수두.</div>
+              <div class="caution-box">⚠ <b>노즐 출구 속도수두 v<sub>2</sub><sup>2</sup>/2g 는 H<sub>p</sub> 안에 이미 포함</b>되어 있으므로 따로 더하지 않는다.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">2</span>마찰손실수두와 전양정 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(12점)</span></h3>
+
+              <div class="ans-sub">ⓐ 유량 Q</div>
+              <div class="eq">Q = 2 × 130 L/min = 260 L/min = 260 ÷ 60,000 = 4.333 × 10<sup>−3</sup> m³/s</div>
+
+              <div class="ans-sub">ⓑ 관 단면적 A 와 유속 v</div>
+              <div class="eq">A = πD²/4 = π(0.05)²/4 = 1.963 × 10<sup>−3</sup> m²<br>v = Q/A = 4.333×10<sup>−3</sup> ÷ 1.963×10<sup>−3</sup> = <b>2.207 m/s</b></div>
+
+              <div class="ans-sub">ⓒ 속도수두</div>
+              <div class="eq">v²/2g = (2.207)² ÷ (2 × 9.8) = 4.871 ÷ 19.6 = 0.2485 m</div>
+
+              <div class="ans-sub">ⓓ 마찰손실수두 h<sub>f</sub> (Darcy-Weisbach)</div>
+              <div class="eq">h<sub>f</sub> = f · (L/D) · (v²/2g) = 0.025 × (180/0.05) × 0.2485<br>= 0.025 × 3,600 × 0.2485 = <b>22.37 m</b></div>
+
+              <div class="ans-sub">ⓔ 실양정 (z<sub>2</sub> − z<sub>1</sub>)</div>
+              <div class="eq">z<sub>2</sub> − z<sub>1</sub> = 52.5 − (−4.5) = <b>57.0 m</b></div>
+
+              <div class="ans-sub">ⓕ 방사압 환산수두 H<sub>p</sub></div>
+              <div class="eq">H<sub>p</sub> = p/γ = 0.35×10<sup>6</sup> ÷ (1,000 × 9.8) = 350,000 ÷ 9,800 = <b>35.71 m</b></div>
+
+              <div class="ans-sub">ⓖ 전양정 H</div>
+              <div class="eq eq-hi">H = 57.0 + 22.37 + 35.71 = 115.08  →  <b>H ≈ 115.1 m</b></div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">3</span>축동력과 전동기 소요 정격출력 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(8점)</span></h3>
+
+              <div class="ans-sub">ⓐ 축동력 P — 펌프가 물에 준 동력을 효율로 나눈 값</div>
+              <div class="eq">P = ρgQH / η = (1,000 × 9.8 × 4.333×10<sup>−3</sup> × 115.08) ÷ 0.65<br>= 4,887 ÷ 0.65 = 7,518 W  →  <b>P ≈ 7.52 kW</b></div>
+
+              <div class="ans-sub">ⓑ 전동기 소요 정격출력 P<sub>m</sub> — 여유율 20 %(1.2배)</div>
+              <div class="eq eq-hi">P<sub>m</sub> = 1.2 × P = 1.2 × 7.52 = <b>9.02 kW ≈ 9.0 kW</b></div>
+              <div class="calc-note">실제 선정 시에는 표준 정격 <b>11 kW</b>를 채택한다. (수동력 ρgQH = 4.89 kW → ÷0.65 = 7.52 kW)</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">4</span>최종 정답</h3>
+              <div class="tbl-scroll">
+                <table class="ans-table">
+                  <thead><tr><th>구분</th><th>값</th><th>단위</th></tr></thead>
+                  <tbody>
+                    <tr><td>(1) 전양정식</td><td>H = (z<sub>2</sub> − z<sub>1</sub>) + h<sub>f</sub> + p/γ</td><td>—</td></tr>
+                    <tr><td>유량 Q</td><td class="num">4.333 × 10<sup>−3</sup></td><td>m³/s</td></tr>
+                    <tr><td>유속 v</td><td class="num">2.21</td><td>m/s</td></tr>
+                    <tr><td>마찰손실수두 h<sub>f</sub></td><td class="num">22.37</td><td>m</td></tr>
+                    <tr><td>방사압 환산수두 H<sub>p</sub></td><td class="num">35.71</td><td>m</td></tr>
+                    <tr><td>전양정 H</td><td class="num">115.1</td><td>m</td></tr>
+                    <tr><td>축동력 P</td><td class="num">7.52</td><td>kW</td></tr>
+                    <tr><td>전동기 소요출력 P<sub>m</sub></td><td class="num">9.02 (≈ 9.0)</td><td>kW</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </details>
+
+        <details class="sec sec-warn">
+          <summary><span class="sec-ico">④</span>자주 하는 실수 &amp; 핵심 포인트<span class="sec-hint">감점 방지</span></summary>
+          <div class="sec-body">
+            <div class="ans-sub">가. 자주 나오는 오답</div>
+            <div class="tbl-scroll">
+              <table class="ans-table">
+                <thead><tr><th>오답 유형</th><th>결과값</th><th>원인</th></tr></thead>
+                <tbody>
+                  <tr><td>방수구 1개분만 적용</td><td>h<sub>f</sub> = 5.59 m<br>H = 98.3 m</td><td>2개 동시 사용 미반영 (h<sub>f</sub> ∝ Q² 이므로 1/4로 줄어듦)</td></tr>
+                  <tr><td>흡입측 −4.5 m 누락</td><td>H = 110.6 m</td><td>실양정을 52.5 m로 계산</td></tr>
+                  <tr><td>0.35 MPa → 35 m</td><td>H = 114.4 m</td><td>1 MPa ≒ 102 m 수두(÷9.8)를 100으로 처리</td></tr>
+                  <tr><td>노즐 속도수두 별도 가산</td><td>H ≈ 115.3 m 이상</td><td>방사압과 중복 가산</td></tr>
+                  <tr><td>효율을 곱함</td><td>P = 4.89 kW</td><td>P = η·ρgQH 로 적용 방향 반대</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="ans-sub">나. 핵심 포인트</div>
+            <div class="kw-wrap">
+              <span class="kw"><i>1</i>전양정 3요소 = 실양정 + 마찰손실수두 + 방사압 수두</span>
+              <span class="kw"><i>2</i>노즐 출구 속도수두는 방사압에 포함 → 별도 가산 금지</span>
+              <span class="kw"><i>3</i>1 MPa ≒ 102 m 수두 (10⁶/(1,000×9.8))</span>
+              <span class="kw"><i>4</i>마찰손실수두는 유량의 제곱에 비례</span>
+              <span class="kw"><i>5</i>실양정은 최저수위 → 최고 방수구 (흡입 정수두 포함)</span>
+              <span class="kw"><i>6</i>축동력은 효율로 나누고, 전동기는 여유율(1.2배)을 곱한다</span>
+            </div>
+            <div class="note-box">🔎 <b>검산</b> — ρgQH = 9.8 kN/m³ × 0.004333 m³/s × 115.08 m = 4.89 kN·m/s = 4.89 kW(수동력) → ÷ 0.65 = <b>7.52 kW</b>.</div>
+          </div>
+        </details>
+
+        <details class="sec">
+          <summary><span class="sec-ico">⑤</span>채점 기준<span class="sec-hint">부분 점수</span></summary>
+          <div class="sec-body">
+            <div class="tbl-scroll">
+              <table class="ans-table">
+                <thead><tr><th>항목</th><th>배점</th><th>세부 기준</th></tr></thead>
+                <tbody>
+                  <tr><td>(1) 유도</td><td>5</td><td>Bernoulli 식 정확히 세움 2 / ①·② 지점 조건(p₁=0, v₁≈0, 노즐 속도수두는 방사압에 포함) 설명 2 / 최종식 도출 1</td></tr>
+                  <tr><td>(2) 계산</td><td>12</td><td>유량 260 L/min → m³/s 환산 3 (130 L/min만 쓴 경우 0) / 단면적·유속 3 / 속도수두 1 / h<sub>f</sub> 산식 2 + 계산값 1 / 실양정 57.0 m 1 / 방사압 수두 1 / 전양정 종합 1</td></tr>
+                  <tr><td>(3) 동력</td><td>8</td><td>P = ρgQH/η 식 3 / 계산값 7.52 kW 2 / 여유율 1.2배 적용 2 / 9.02 kW 1</td></tr>
+                  <tr><td>합계</td><td>25</td><td>단위 미기재 항목당 −0.5점, 유효숫자 과다·과소는 감점 없음</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="calc-note">허용 오차(반올림·g 값 차이 감안) — <b>H 113~117 m, P 7.4~7.7 kW, P<sub>m</sub> 8.8~9.3 kW</b>이면 정답으로 인정.</div>
+          </div>
+        </details>
+
+        <div class="study-bar">
+          <label class="check-label"><input type="checkbox" data-done="2026-11-29 오후::1" onchange="onDone(this)"> 학습 완료</label>
+          <input class="memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 흡입측 −4.5 m 누락 주의)" data-memo="2026-11-29 오후::1" oninput="onMemo(this)">
+          <span class="save-state"></span>
+        </div>
+      </article>
+    </section>
+
+    <p class="foot-note">
+      조건을 먼저 읽고 10분 동안 직접 풀어본 뒤 ③ 모범 풀이를 펼쳐 대조하세요.<br/>
+      마지막으로 본 회차와 학습 완료·메모는 이 기기에 저장됩니다.
+    </p>
+  </main>
+
+  <script>
+    // 회차 목록 — 새 회차를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
+    // order: 오전 1 · 오후 2 · 저녁 3 (같은 날짜 안에서의 순서)
+    const ROUNDS = [
+      {
+        id: "2026-11-29 오후",
+        label: "2026-11-29 오후",
+        created: "2026-11-29",
+        order: 2,
+        points: 25,
+        minutes: 10,
+        summary: "수리계산 — 옥내소화전설비 가압펌프의 전양정·축동력·전동기 출력 (Bernoulli 유도 포함)"
+      }
+    ];
+
+    const ACTIVE_ROUND_KEY = "fire_calc_round_v1";
+    const MARKS_KEY = "fire_calc_marks_v1";
+
+    let activeRoundId = "";
+    let allOpen = false;
+    let memoTimers = {};
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const val = JSON.parse(raw);
+        return val === null || val === undefined ? fallback : val;
+      } catch (e) { return fallback; }
+    }
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    // 최신 회차가 먼저 오도록 정렬 (날짜 내림차순 → 오전/오후/저녁 순서 내림차순)
+    function sortedRounds() {
+      return ROUNDS.slice().sort((a, b) => {
+        const d = String(b.created || "").localeCompare(String(a.created || ""));
+        if (d !== 0) return d;
+        return (Number(b.order) || 0) - (Number(a.order) || 0);
+      });
+    }
+    function roundById(id) {
+      return ROUNDS.find(r => r.id === id) || null;
+    }
+    function currentRound() {
+      return roundById(activeRoundId) || sortedRounds()[0] || ROUNDS[0];
+    }
+
+    function markKey(roundId, id) { return roundId + "::" + id; }
+    function marksAll() {
+      const m = loadJson(MARKS_KEY, {});
+      return m && typeof m === "object" && !Array.isArray(m) ? m : {};
+    }
+    function getMark(roundId, id) {
+      const m = marksAll()[markKey(roundId, id)];
+      return { done: !!(m && m.done), memo: (m && m.memo) || "" };
+    }
+    function setMark(roundId, id, patch) {
+      const all = marksAll();
+      const key = markKey(roundId, id);
+      const cur = all[key] || { done: false, memo: "" };
+      all[key] = {
+        key: key, round: roundId, id: id,
+        done: "done" in patch ? !!patch.done : !!cur.done,
+        memo: "memo" in patch ? String(patch.memo || "") : (cur.memo || ""),
+        ts: Date.now()
+      };
+      saveJson(MARKS_KEY, all);
+      return all[key];
+    }
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function panelOf(roundId) {
+      const list = document.querySelectorAll(".round-panel");
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].dataset.roundId === roundId) return list[i];
+      }
+      return null;
+    }
+
+    function renderRoundChips() {
+      const el = document.getElementById("roundChips");
+      if (!el) return;
+      el.innerHTML = sortedRounds().map(r => {
+        const active = r.id === currentRound().id ? " active" : "";
+        return '<button type="button" class="round-chip' + active + '" data-round="' + esc(r.id) +
+          '" onclick="setRound(this.dataset.round)">' + esc(r.label || r.id) +
+          '<span class="cnt">' + (r.points ? r.points + "점" : "") + '</span></button>';
+      }).join("");
+    }
+
+    function setRound(id) {
+      activeRoundId = id;
+      saveJson(ACTIVE_ROUND_KEY, id);
+      render();
+    }
+
+    function render() {
+      const round = currentRound();
+      if (!round) return;
+      activeRoundId = round.id;
+
+      const badge = document.getElementById("roundBadge");
+      if (badge) badge.textContent = round.label + " · 1문항 · " + round.points + "점";
+      document.title = "🧮 계산문제 (" + round.label + ")";
+
+      const title = document.getElementById("introTitle");
+      if (title) title.textContent = "🧮 계산문제 · " + round.label;
+      const summary = document.getElementById("introSummary");
+      if (summary) summary.textContent = round.summary || "";
+      const meta = document.getElementById("introMeta");
+      if (meta) {
+        meta.innerHTML =
+          '<span class="meta-pill">Q1 · ' + round.points + "점</span>" +
+          '<span class="meta-pill">⏱ ' + round.minutes + "분</span>" +
+          '<span class="meta-pill">수리계산 · 수식 유도</span>' +
+          '<span class="meta-pill">AI 채점 가능</span>';
+      }
+
+      document.querySelectorAll(".round-panel").forEach(p => {
+        p.classList.toggle("hidden", p.dataset.roundId !== round.id);
+      });
+
+      // 회차를 바꾸면 풀이는 접힌 상태로 시작
+      allOpen = false;
+      setAllOpen(false);
+      const btn = document.getElementById("toggleAllBtn");
+      if (btn) btn.textContent = "전체 펼치기";
+
+      renderRoundChips();
+      syncStudyBar();
+      updateProgress();
+    }
+
+    function syncStudyBar() {
+      const round = currentRound();
+      const panel = panelOf(round.id);
+      if (!panel) return;
+      const roundId = round.id;
+      panel.querySelectorAll("[data-done]").forEach(el => {
+        const id = Number(String(el.dataset.done).split("::")[1]);
+        const mark = getMark(roundId, id);
+        el.checked = !!mark.done;
+        const card = el.closest(".calc-card");
+        if (card) card.classList.toggle("done", !!mark.done);
+      });
+      panel.querySelectorAll("[data-memo]").forEach(el => {
+        const id = Number(String(el.dataset.memo).split("::")[1]);
+        el.value = getMark(roundId, id).memo;
+      });
+    }
+
+    function updateProgress() {
+      const round = currentRound();
+      const panel = panelOf(round.id);
+      const boxes = panel ? panel.querySelectorAll("[data-done]") : [];
+      let done = 0;
+      boxes.forEach(el => { if (el.checked) done++; });
+      const total = boxes.length || 1;
+      const pct = Math.round(done / total * 100);
+      const fill = document.getElementById("progressFill");
+      if (fill) fill.style.width = pct + "%";
+      const txt = document.getElementById("progressText");
+      if (txt) txt.textContent = "학습 완료 " + done + " / " + total;
+    }
+
+    function onDone(el) {
+      const key = el.dataset.done;
+      if (!key) return;
+      const round = currentRound();
+      const id = Number(String(key).split("::")[1]);
+      const mark = setMark(round.id, id, { done: !!el.checked });
+      const card = el.closest(".calc-card");
+      if (card) card.classList.toggle("done", !!mark.done);
+      const state = el.closest(".study-bar") ? el.closest(".study-bar").querySelector(".save-state") : null;
+      if (state) {
+        state.textContent = mark.done ? "완료로 저장" : "체크 해제";
+        state.className = "save-state on";
+      }
+      updateProgress();
+    }
+
+    function onMemo(el) {
+      const key = el.dataset.memo;
+      if (!key) return;
+      const round = currentRound();
+      const id = Number(String(key).split("::")[1]);
+      const value = el.value;
+      const state = el.closest(".study-bar") ? el.closest(".study-bar").querySelector(".save-state") : null;
+      if (state) { state.textContent = "입력 중…"; state.className = "save-state"; }
+      if (memoTimers[key]) clearTimeout(memoTimers[key]);
+      memoTimers[key] = setTimeout(() => {
+        setMark(round.id, id, { memo: value });
+        const st = el.closest(".study-bar") ? el.closest(".study-bar").querySelector(".save-state") : null;
+        if (st) { st.textContent = "메모 저장됨"; st.className = "save-state on"; }
+      }, 400);
+    }
+
+    function activePanel() {
+      const round = currentRound();
+      return round ? panelOf(round.id) : null;
+    }
+    function setAllOpen(open) {
+      const panel = activePanel();
+      if (!panel) return;
+      panel.querySelectorAll("details.sec").forEach(d => { d.open = !!open; });
+    }
+    function openSolution() {
+      const panel = activePanel();
+      if (!panel) return;
+      panel.querySelectorAll("details.sec").forEach(d => { d.open = false; });
+      panel.querySelectorAll("details.sec-answer").forEach(d => { d.open = true; });
+      const answer = panel.querySelector("details.sec-answer");
+      if (answer) answer.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function toggleAll() {
+      allOpen = !allOpen;
+      setAllOpen(allOpen);
+      const btn = document.getElementById("toggleAllBtn");
+      if (btn) btn.textContent = allOpen ? "전체 접기" : "전체 펼치기";
+    }
+
+    (function init() {
+      const saved = loadJson(ACTIVE_ROUND_KEY, "");
+      activeRoundId = ROUNDS.some(r => r.id === saved) ? saved : (sortedRounds()[0] || {}).id;
+      render();
+    })();
+  </script>
+</body>
+</html>
