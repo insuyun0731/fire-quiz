@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌙 내일 예습 (2026-11-30)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #16181d;
+      --muted: #6b7280;
+      --primary: #d92d20;
+      --primary-dark: #b42318;
+      --primary-soft: #fff2f1;
+      --primary-line: #ffd9d5;
+      --accent: #2f6fed;
+      --accent-soft: #eef3ff;
+      --accent-line: #cfdcff;
+      --ok: #12805c;
+      --border: #e6e9f0;
+      --ink: #2b3648;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 8px 24px -12px rgba(16, 24, 40, 0.22), 0 2px 6px rgba(16, 24, 40, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(900px 300px at 50% -150px, #ffe7e4 0%, rgba(255, 255, 255, 0) 72%);
+      background-repeat: no-repeat;
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 56px;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+    }
+
+    /* ── 상단 바 ───────────────────────────────────────────── */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 10px 24px -22px rgba(16, 24, 40, 0.5);
+      padding: 13px 16px 10px;
+    }
+    .topbar::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+      background: linear-gradient(90deg, #8fb4ff 0%, #2f6fed 45%, #7c5cff 100%);
+    }
+    .topbar-inner { max-width: 760px; margin: 0 auto; }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+    .brand-title { font-weight: 800; font-size: 15.5px; letter-spacing: -0.015em; white-space: nowrap; }
+    .badge {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--accent-soft); color: #1d4ed8;
+      border: 1px solid var(--accent-line); white-space: nowrap;
+    }
+
+    .pagenav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .nav-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; color: #5b6472; text-decoration: none;
+      background: #ffffff; border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .nav-badge:hover, .nav-badge:active {
+      color: var(--primary-dark); border-color: var(--primary-line); background: var(--primary-soft);
+    }
+    .nav-badge.active {
+      background: var(--accent-soft); color: #1d4ed8;
+      border-color: var(--accent-line); cursor: default;
+    }
+
+    /* ── 본문 ─────────────────────────────────────────────── */
+    .container { max-width: 760px; margin: 18px auto 0; padding: 0 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 20px 20px 18px; box-shadow: var(--shadow-md); margin-bottom: 14px;
+    }
+
+    /* 표지 */
+    .cover { border-top: 4px solid var(--accent); padding: 22px 20px 18px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em;
+      color: #1d4ed8; background: var(--accent-soft);
+      border: 1px solid var(--accent-line); border-radius: 999px; padding: 3px 10px;
+    }
+    .cover h1 {
+      margin: 11px 0 0; font-size: 21px; line-height: 1.38; letter-spacing: -0.035em; font-weight: 800;
+    }
+    .cover h1 em { font-style: normal; color: #1d4ed8; }
+    .cover .lede { margin: 9px 0 0; font-size: 13px; line-height: 1.8; color: #3d4757; }
+    .cover .lede b { color: #1f2937; font-weight: 800; }
+    .cover-rule { height: 1px; background: var(--border); margin: 14px 0 12px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .meta-pill {
+      font-size: 11px; font-weight: 700; color: #475467; background: #f6f8fb;
+      border: 1px solid var(--border); padding: 4px 9px; border-radius: 999px;
+    }
+
+    /* 발행 안내 */
+    .sec-h {
+      display: flex; align-items: baseline; gap: 7px;
+      margin: 0 0 10px; font-size: 14px; font-weight: 800; letter-spacing: -0.025em; color: #1f2937;
+    }
+    .sec-h .n {
+      flex: 0 0 auto; font-size: 10px; font-weight: 800; color: #1d4ed8;
+      background: var(--accent-soft); border: 1px solid var(--accent-line);
+      border-radius: 6px; padding: 2px 6px; letter-spacing: 0;
+    }
+    .steps { list-style: none; margin: 0; padding: 0; }
+    .steps li {
+      position: relative; padding: 0 0 12px 26px; font-size: 12.5px; line-height: 1.75; color: var(--ink);
+    }
+    .steps li:last-child { padding-bottom: 0; }
+    .steps li::before {
+      content: ""; position: absolute; left: 6px; top: 8px; bottom: -8px; width: 1px; background: var(--border);
+    }
+    .steps li:last-child::before { display: none; }
+    .steps li::after {
+      content: ""; position: absolute; left: 2px; top: 6px;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #fff; border: 2px solid var(--accent-line);
+    }
+    .steps li.now::after { background: var(--accent); border-color: var(--accent); }
+    .steps li b { color: #16181d; font-weight: 800; }
+    .steps .t {
+      display: inline-block; min-width: 54px; font-size: 11px; font-weight: 800;
+      color: #1d4ed8; font-variant-numeric: tabular-nums;
+    }
+    .steps .sub { display: block; font-size: 11.5px; color: var(--muted); }
+    .notice {
+      margin: 13px 0 0; padding: 10px 12px; border-radius: 11px;
+      background: var(--accent-soft); border: 1px solid var(--accent-line);
+      font-size: 12px; line-height: 1.7; color: #1e3a8a;
+    }
+    .notice b { color: #12307a; }
+
+    /* 프리뷰 머리 */
+    .preview-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+    .tag-now {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.02em; color: #fff;
+      background: linear-gradient(180deg, #3b7bf6, #2f6fed);
+      border-radius: 6px; padding: 2px 7px;
+    }
+    .preview-lede { margin: 6px 0 0; font-size: 12.8px; line-height: 1.8; color: #3d4757; }
+    .preview-lede b { color: #1f2937; font-weight: 800; }
+
+    /* Ⅰ·Ⅱ·Ⅲ */
+    .part { margin-top: 17px; }
+    .part-h {
+      display: flex; align-items: center; gap: 8px; margin: 0 0 8px;
+      font-size: 14.5px; font-weight: 800; letter-spacing: -0.03em; color: #16181d;
+    }
+    .part-h .no {
+      flex: 0 0 auto; display: inline-grid; place-items: center;
+      width: 21px; height: 21px; border-radius: 6px;
+      background: #16181d; color: #fff; font-size: 11.5px; font-weight: 800;
+    }
+    .part.p1 .part-h .no { background: #b42318; }
+    .part.p2 .part-h .no { background: #2f6fed; }
+    .part.p3 .part-h .no { background: #12805c; }
+
+    .part p {
+      margin: 0 0 7px; font-size: 13px; line-height: 1.78; color: var(--ink);
+      letter-spacing: -0.003em;
+    }
+    .part p:last-child { margin-bottom: 0; }
+    .part p b { color: #16181d; font-weight: 800; }
+    .part p .hl { background: linear-gradient(180deg, rgba(255,255,255,0) 58%, #ffe9e6 58%); font-weight: 800; color: #16181d; }
+    .part p .hl.b { background: linear-gradient(180deg, rgba(255,255,255,0) 58%, #e3ecff 58%); }
+    .eq {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.2px;
+      font-weight: 700; letter-spacing: -0.02em; color: #1f2937;
+      background: #f4f6fb; border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+      white-space: nowrap;
+    }
+
+    /* 표 */
+    .tbl-cap {
+      display: flex; align-items: center; gap: 6px; margin: 15px 0 6px;
+      font-size: 11px; font-weight: 800; color: #2f6fed; letter-spacing: -0.01em;
+    }
+    .tbl-cap::before { content: ""; width: 3px; height: 11px; border-radius: 2px; background: #2f6fed; }
+    .tbl-hint { display: none; font-size: 10.5px; font-weight: 700; color: #98a2b3; margin: 0 0 5px; }
+    .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.cmp { border-collapse: collapse; width: 100%; font-size: 11.8px; }
+    table.cmp th, table.cmp td {
+      border: 1px solid #e4e8f0; padding: 6px 8px; text-align: left;
+      vertical-align: top; line-height: 1.5;
+    }
+    table.cmp th { background: #f6f8fc; font-weight: 800; color: #334155; font-size: 11px; }
+    table.cmp td:first-child { font-weight: 800; color: #334155; white-space: nowrap; }
+    table.cmp tbody tr:nth-child(even) td { background: #fcfdff; }
+    table.cmp .num { font-weight: 800; color: #b42318; font-variant-numeric: tabular-nums; }
+    table.cmp td.why { color: #5b6472; font-size: 11px; }
+    .tbl-note { margin: 6px 0 0; font-size: 10.5px; line-height: 1.6; color: #98a2b3; }
+
+    /* Ⅲ 함정 */
+    .traps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+    .traps li {
+      position: relative; padding-left: 15px; font-size: 12.2px; line-height: 1.6; color: #334155;
+    }
+    .traps li::before {
+      content: "!"; position: absolute; left: 0; top: 1px;
+      width: 12px; height: 12px; border-radius: 50%; background: #12805c; color: #fff;
+      font-size: 9px; font-weight: 800; line-height: 12px; text-align: center;
+    }
+    .traps li b { color: #0b5f45; font-weight: 800; }
+    .traps li .t { color: #16181d; font-weight: 800; }
+
+    .closing {
+      margin: 14px 0 0; padding: 9px 12px; border-radius: 10px;
+      background: #f6f8fc; border: 1px solid #dde3ee;
+      font-size: 12px; line-height: 1.7; color: #3d4757;
+    }
+    .closing b { color: #16181d; }
+    .closing .b-h { display: block; font-size: 10.5px; font-weight: 800; color: #475467; margin-bottom: 3px; }
+
+    .foot-note { text-align: center; font-size: 10.5px; color: #98a2b3; margin: 12px 0 0; line-height: 1.65; }
+
+    @media (max-width: 560px) {
+      .traps { grid-template-columns: 1fr; gap: 5px; }
+      .traps li { font-size: 12.4px; }
+    }
+
+    @media (max-width: 420px) {
+      .topbar { padding: 10px 12px 7px; }
+      .brand-title { font-size: 14px; }
+      .brand { gap: 5px; }
+      .badge { font-size: 9.5px; padding: 2px 7px; }
+      .pagenav { gap: 5px; margin-top: 7px; }
+      .nav-badge { font-size: 10px; padding: 3px 8px; }
+      .container { padding: 0 12px; margin-top: 12px; }
+      .card { padding: 17px 14px 15px; border-radius: 16px; margin-bottom: 12px; }
+      .cover { padding: 18px 15px 15px; }
+      .cover h1 { font-size: 18.5px; }
+      .cover .lede { font-size: 12.4px; }
+      .preview-lede { font-size: 12.4px; }
+      .part-h { font-size: 14px; }
+      .part p { font-size: 12.8px; line-height: 1.76; }
+      .tbl-hint { display: block; }
+      table.cmp { font-size: 11.2px; }
+      table.cmp th, table.cmp td { padding: 5px 6px; }
+      table.cmp td:first-child { white-space: normal; }
+      .steps li { font-size: 12.2px; padding-left: 23px; }
+      .steps .t { min-width: 46px; }
+      .closing { font-size: 12px; }
+    }
+
+    /* ── A4 1장 인쇄 ───────────────────────────────────────── */
+    @page { size: A4; margin: 10mm 11mm; }
+    @media print {
+      html, body {
+        background: #fff !important; background-image: none !important;
+        padding: 0 !important; margin: 0 !important;
+        font-size: 8.2pt; color: #000;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      .topbar, .tbl-hint, .tbl-note { display: none !important; }
+      .container { max-width: none; margin: 0; padding: 0; }
+      .card {
+        border: none; border-radius: 0; box-shadow: none;
+        padding: 0; margin: 0 0 3mm;
+      }
+      .cover h1 { font-size: 12.4pt; margin-top: 1.4mm; }
+      .cover .lede, .preview-lede { font-size: 7.9pt; line-height: 1.5; margin-top: 1.1mm; }
+      .meta-pill { font-size: 6.9pt; padding: 0.4pt 4pt; }
+      .eyebrow, .tag-now { font-size: 6.8pt; padding: 0.6pt 4pt; }
+      .sec-h { font-size: 9.6pt; margin-bottom: 1mm; }
+      .steps li { font-size: 7.8pt; padding-left: 4mm; line-height: 1.45; }
+      .steps li::before, .steps li::after { display: none; }
+      .notice { font-size: 7.6pt; padding: 1.4mm 2.2mm; margin-top: 2mm; }
+      .part { margin-top: 2.4mm; }
+      .part-h { font-size: 9.6pt; margin: 0 0 1mm; gap: 1.6mm; }
+      .part-h .no { width: 4.4mm; height: 4.4mm; border-radius: 1.2mm; font-size: 7.6pt; }
+      .part p { font-size: 8.05pt; line-height: 1.46; margin: 0 0 0.9mm; }
+      .eq { font-size: 7.4pt; padding: 0 2pt; }
+      .tbl-cap { margin: 2.2mm 0 0.8mm; font-size: 8pt; }
+      .tbl-scroll { overflow: visible !important; }
+      table.cmp { font-size: 6.85pt; }
+      table.cmp th, table.cmp td { padding: 0.55mm 1.1mm; line-height: 1.3; }
+      table.cmp th { font-size: 6.8pt; }
+      table.cmp td:first-child { white-space: nowrap; }
+      .traps { gap: 0.6mm 4mm; }
+      .traps li { font-size: 7.7pt; line-height: 1.42; padding-left: 3.4mm; }
+      .traps li::before { width: 2.6mm; height: 2.6mm; font-size: 5.6pt; line-height: 2.6mm; }
+      .closing { margin-top: 2mm; padding: 1.4mm 2.2mm; font-size: 7.6pt; line-height: 1.42; }
+      .closing .b-h { font-size: 6.9pt; }
+      .foot-note { font-size: 6.6pt; }
+      a { color: #000; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="brand-title">🌙 내일 예습</span>
+          <span class="badge">2026-11-30(월) 준비</span>
+        </div>
+      </div>
+      <div class="pagenav">
+        <a class="nav-badge" href="./?v=6" title="화재안전기준 50문제로 이동">🔥 화안기 50문제</a>
+        <a class="nav-badge" href="pe.html?v=6" title="소방기술사 50문제 페이지로 이동">📝 기술사 50문제</a>
+        <a class="nav-badge" href="essay.html?v=6" title="서술형 예상문제 페이지로 이동">✍️ 서술형 예상문제</a>
+        <a class="nav-badge" href="calc.html?v=6" title="계산문제 페이지로 이동">🧮 계산문제</a>
+        <a class="nav-badge" href="study.html?v=6" title="오늘의 공부 페이지로 이동">📚 오늘의 공부</a>
+        <a class="nav-badge active" href="preview.html?v=6" aria-current="page" title="내일 예습 페이지">🌙 내일 예습</a>
+        <a class="nav-badge" href="radio.html?v=6" title="라디오 MP3 페이지로 이동">🎧 라디오 MP3</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/study-tracker/" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ══ 표지 ═════════════════════════════════════════════ -->
+    <article class="card cover">
+      <span class="eyebrow">소방기술사 · 내일 예습</span>
+      <h1>내일 쪽지시험, <em>밤 9시에</em><br/>A4 한 장으로 미리</h1>
+      <p class="lede">
+        매일 밤 9시, 다음 날 쪽지시험에 나올 <b>핵심 이론과 법령</b>을 A4 1장 분량으로 미리 펼쳐 두는 자리입니다.
+        잠들기 전 15분이면 내일 아침의 쪽지시험이 <b>복습</b>이 됩니다.
+      </p>
+      <div class="cover-rule"></div>
+      <div class="meta-row">
+        <span class="meta-pill">매일 21:00 발행</span>
+        <span class="meta-pill">A4 1장 · 15분</span>
+        <span class="meta-pill">첫 정식 교안 · 오늘 21:00</span>
+      </div>
+    </article>
+
+    <!-- ══ 발행 안내 ═══════════════════════════════════════ -->
+    <article class="card">
+      <h2 class="sec-h"><span class="n">안내</span>오늘 밤 21:00, 첫 정식 교안이 올라옵니다</h2>
+
+      <ul class="steps">
+        <li class="now">
+          <span class="t">지금</span><b>프리뷰로 먼저 시작</b>
+          <span class="sub">아래 프리뷰는 오늘 밤 교안의 뼈대가 될 두 포인트입니다. 기다리지 않아도 됩니다.</span>
+        </li>
+        <li>
+          <span class="t">21:00</span><b>첫 정식 예습 교안 발행</b>
+          <span class="sub">내일(11월 30일) 쪽지시험 범위 — 소방기술사 핵심 이론·법령을 A4 1장으로.</span>
+        </li>
+        <li>
+          <span class="t">매일 밤</span><b>같은 시각, 다음 날 몫으로 갱신</b>
+          <span class="sub">화재안전기준(NFPC)은 🔥 화안기 탭, 계산은 🧮 계산문제 탭에서 따로 다루므로 예습 교안에서는 제외합니다.</span>
+        </li>
+      </ul>
+
+      <div class="notice">
+        <b>이 페이지를 쓰는 순서</b> — ① 프리뷰로 오늘 15분 예습 ② 밤 9시 교안 확인 ③ 다음 날 아침
+        <b>📝 기술사 50문제</b>로 확인. 틀린 문제는 <b>📌 틀린 문제</b> 탭에 쌓입니다.
+      </div>
+    </article>
+
+    <!-- ══ 프리뷰 ═════════════════════════════════════════ -->
+    <article class="card">
+      <div class="preview-head">
+        <h2 class="sec-h" style="margin:0;"><span class="n">프리뷰</span>기다리지 말고 — 예습 프리뷰</h2>
+        <span class="tag-now">지금 바로</span>
+      </div>
+      <p class="preview-lede">
+        오늘 밤 교안의 두 축은 <b>연소공학</b>과 <b>소방법령</b>입니다. 값만 외우면 흔들리고,
+        <b>왜 그 값인가</b>를 붙여 두면 시험장에서 되살아납니다. 15분, 두 표만 보세요.
+      </p>
+
+      <!-- ── Ⅰ 연소공학 ─────────────────────────────────── -->
+      <section class="part p1">
+        <h2 class="part-h"><span class="no">Ⅰ</span>연소공학 — 연소범위는 왜 하한계 쪽이 위험한가</h2>
+
+        <p>
+          가연성 가스는 <b>농도가 너무 낮아도, 너무 높아도</b> 불이 붙지 않습니다. 그 창이
+          <b>연소범위</b>이고, 아래 끝이 <span class="hl">연소하한계(LFL)</span>·위 끝이 연소상한계(UFL)입니다.
+          <b>하한계가 낮다</b>는 것은 <b>조금만 새어도 이미 위험 구간에 들어간다</b>는 뜻이라 위험하고,
+          <b>상한계가 높다</b>는 것은 <b>많이 채워도 아직 위험하다</b>는 뜻이라 역시 위험합니다.
+        </p>
+
+        <p>
+          그래서 위험도를 <span class="eq">H = (UFL − LFL) / LFL</span> 로 잽니다. 분모가 <b>하한계</b>라는 점이 핵심입니다 —
+          범위 폭만 외우면 순위가 뒤집힙니다. 예를 들어 메탄은 폭이 10 vol%로 프로판(7.4)보다 넓지만,
+          하한계가 5.0으로 높아 위험도는 <b>2.00</b>으로 가장 낮습니다.
+        </p>
+
+        <p>
+          <b>최소산소농도(MOC)</b>는 그 하한계에서 한 걸음 더 간 값입니다.
+          <span class="eq">MOC ≈ LFL × 산소 몰수</span> — 연소 1몰에 필요한 산소 몰수를 곱합니다. 메탄은 5.0 × 2 = <b>10.0 %</b>,
+          프로판은 2.1 × 5 = <b>10.5 %</b>. 이 아래로 산소를 떨어뜨리면 질식소화가 됩니다.
+          탄소 수가 늘수록 필요한 산소 몰수가 커져 <span class="hl b">MOC도 조금씩 올라갑니다</span>(메탄 &lt; 프로판 &lt; 부탄).
+        </p>
+
+        <div class="tbl-cap">표 1 · 탄화수소 4형제 — 연소범위 · MOC · 위험도</div>
+        <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead><tr><th>물질</th><th>연소범위 (vol%)</th><th>MOC (%)</th><th>위험도 H</th></tr></thead>
+            <tbody>
+              <tr><td>메탄 CH₄</td><td><span class="num">5.0 ~ 15.0</span></td><td><span class="num">10.0</span></td><td>2.00</td></tr>
+              <tr><td>에탄 C₂H₆</td><td><span class="num">3.0 ~ 12.5</span></td><td><span class="num">10.5</span></td><td>3.17</td></tr>
+              <tr><td>프로판 C₃H₈</td><td><span class="num">2.1 ~ 9.5</span></td><td><span class="num">10.5</span></td><td>3.52</td></tr>
+              <tr><td>부탄 C₄H₁₀</td><td><span class="num">1.8 ~ 8.4</span></td><td><span class="num">11.7</span></td><td>3.67</td></tr>
+              <tr><td>수소 H₂</td><td><span class="num">4.0 ~ 75.0</span></td><td class="why">—</td><td>17.8</td></tr>
+              <tr><td>아세틸렌 C₂H₂</td><td><span class="num">2.5 ~ 81.0</span></td><td class="why">—</td><td>31.4</td></tr>
+              <tr><td>일산화탄소 CO</td><td><span class="num">12.5 ~ 74.0</span></td><td class="why">—</td><td>4.92</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-note">
+          MOC는 LFL × 산소 몰수로 구한 <b>근사값</b>(탄화수소 기준)입니다. 수소·아세틸렌·일산화탄소는 반응식의 산소 몰수가
+          1 미만이라 같은 식이 그대로 맞지 않아 비워 두었습니다 — 시험에서는 <b>탄화수소로 계산</b>시키는 것이 정석입니다.
+        </p>
+      </section>
+
+      <!-- ── Ⅱ 소방법령 ─────────────────────────────────── -->
+      <section class="part p2">
+        <h2 class="part-h"><span class="no">Ⅱ</span>소방법령 — 소방시설은 왜 다섯 갈래인가</h2>
+
+        <p>
+          소방시설법은 소방시설을 <b>하는 일</b>로 나눕니다. 이 다섯 갈래만 잡으면 낯선 설비 이름이 나와도
+          <span class="hl b">“어느 갈래인가”</span>로 답이 좁혀집니다. 분류는 <b>소방시설법 시행령 별표 1</b>이 기준입니다.
+        </p>
+
+        <div class="tbl-cap">표 2 · 소방시설 5분류 — 역할로 외우면 섞이지 않습니다</div>
+        <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead><tr><th>분류</th><th>하는 일</th><th>대표 설비</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>소화설비</td><td class="why">불을 끈다</td>
+                <td>소화기구 · 자동소화장치 · 옥내(외)소화전 · 스프링클러 · 물분무 · 포 · 이산화탄소 · 할로겐화합물 · 분말 · 강화액 · 고체에어로졸 · 미분무 · 불활성가스</td>
+              </tr>
+              <tr>
+                <td>경보설비</td><td class="why">알린다</td>
+                <td>비상경보(비상벨 · 자동화재탐지) · 비상방송 · 자동화재속보 · 통합감시 · 가스누설경보기</td>
+              </tr>
+              <tr>
+                <td>피난구조설비</td><td class="why">빠져나가게 한다</td>
+                <td>피난기구 · 인명구조기구 · 유도등 · 유도표지 · 피난유도선 · 비상조명등</td>
+              </tr>
+              <tr>
+                <td>소화용수설비</td><td class="why">물을 댄다</td>
+                <td>상수도소화용수설비 · 소화수조 및 저수조</td>
+              </tr>
+              <tr>
+                <td>소화활동설비</td><td class="why">소방대가 쓴다</td>
+                <td>제연 · 연결송수관 · 연결살수 · 비상콘센트 · 무선통신보조 · 연소방지</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-note">
+          갈래를 가르는 질문은 하나입니다 — <b>“누가 쓰는가.”</b> 내가 끄고(소화) · 알리고(경보) · 나가고(피난) ·
+          물을 대는(용수) 것까지가 건물의 몫, <b>제연·연결송수관·비상콘센트</b>처럼 <b>소방대가 도착해서 쓰는</b> 것이 소화활동설비입니다.
+        </p>
+      </section>
+
+      <!-- ── Ⅲ 함정 ─────────────────────────────────────── -->
+      <section class="part p3">
+        <h2 class="part-h"><span class="no">Ⅲ</span>오늘 밤 교안 전에 — 답이 뒤집히는 지점</h2>
+        <ul class="traps">
+          <li><span class="t">위험도는 하한계로 나눈다</span> — 범위 폭(U−L)만 비교하면 메탄이 1등이 됩니다.</li>
+          <li><span class="t">MOC는 하한계 × 산소 몰수</span> — 상한계로 계산하면 값이 통째로 틀어집니다.</li>
+          <li><span class="t">압력이 오르면 하한계는 그대로</span>, 상한계만 올라가 범위가 넓어집니다.</li>
+          <li><span class="t">비상조명등은 피난구조설비</span>, 비상방송설비는 경보설비 — 이름이 비슷해도 갈래가 다릅니다.</li>
+          <li><span class="t">제연·연결송수관은 소화활동설비</span> — 소화설비로 묶으면 오답입니다.</li>
+          <li><span class="t">소화용수설비는 두 가지뿐</span> — 상수도소화용수설비, 소화수조 및 저수조.</li>
+        </ul>
+
+        <div class="closing">
+          <span class="b-h">오늘 밤 15분의 마무리</span>
+          연소범위는 <b>“얼마나 새면 위험한가”</b>, 소방시설 분류는 <b>“누가 쓰는가”</b>. 두 질문만 남기고 자면,
+          내일 아침 쪽지시험의 낯선 보기도 이 두 축으로 걸러집니다. 밤 9시 교안에서 나머지 한 장을 채웁니다.
+        </div>
+      </section>
+    </article>
+
+    <p class="foot-note">
+      출처 · 소방시설법 시행령 별표 1(소방시설의 종류) · 소방원론 연소범위·최소산소농도 표준값 대조<br/>
+      다음 정식 교안 · 2026-11-29 21:00 발행 예정
+    </p>
+  </main>
+</body>
+</html>
