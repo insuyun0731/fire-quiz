@@ -210,6 +210,8 @@
     @media (max-width: 560px) {
       .traps { grid-template-columns: 1fr; gap: 5px; }
       .traps li { font-size: 12.4px; }
+      .tbl-hint { display: block; }
+      table.cmp { min-width: 540px; }
     }
 
     @media (max-width: 420px) {
@@ -267,7 +269,10 @@
       .tbl-cap { margin: 2.8mm 0 1mm; font-size: 9pt; }
       .tbl-cap::before { width: 2.4pt; height: 9.5pt; }
       .tbl-scroll { overflow: visible !important; }
-      table.cmp { font-size: 7.9pt; }
+      table.cmp { font-size: 7.9pt; table-layout: fixed; }
+      table.cmp th:nth-child(1) { width: 14%; }
+      table.cmp th:nth-child(2) { width: 59%; }
+      table.cmp th:nth-child(3) { width: 27%; }
       table.cmp th, table.cmp td { padding: 0.8mm 1.3mm; line-height: 1.36; }
       table.cmp th { font-size: 7.7pt; }
       table.cmp td.why { font-size: 7.4pt; }
