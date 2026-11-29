@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>📚 강의자료 (2026-11-29 샘플)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #16181d;
+      --muted: #6b7280;
+      --primary: #d92d20;
+      --primary-dark: #b42318;
+      --primary-soft: #fff2f1;
+      --primary-line: #ffd9d5;
+      --accent: #2f6fed;
+      --accent-soft: #eef3ff;
+      --accent-line: #cfdcff;
+      --ok: #12805c;
+      --ok-bg: #f1fdf8;
+      --ok-line: #8fe0c2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-line: #fde68a;
+      --border: #e6e9f0;
+      --border-strong: #d8dee9;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 8px 24px -12px rgba(16, 24, 40, 0.22), 0 2px 6px rgba(16, 24, 40, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(900px 300px at 50% -150px, #ffe7e4 0%, rgba(255, 255, 255, 0) 72%);
+      background-repeat: no-repeat;
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 64px;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+    }
+
+    /* ── 상단 바 ───────────────────────────────────────────── */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 10px 24px -22px rgba(16, 24, 40, 0.5);
+      padding: 13px 16px 10px;
+    }
+    .topbar::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+      background: linear-gradient(90deg, #ff8a7a 0%, #d92d20 45%, #f59e0b 100%);
+    }
+    .topbar-inner { max-width: 720px; margin: 0 auto; }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+    .brand-title { font-weight: 800; font-size: 15.5px; letter-spacing: -0.015em; white-space: nowrap; }
+    .badge {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary-dark);
+      border: 1px solid var(--primary-line); white-space: nowrap;
+    }
+
+    .pagenav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .nav-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; color: #5b6472; text-decoration: none;
+      background: #ffffff; border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .nav-badge:hover, .nav-badge:active {
+      color: var(--primary-dark); border-color: var(--primary-line); background: var(--primary-soft);
+    }
+    .nav-badge.active {
+      background: var(--primary-soft); color: var(--primary-dark);
+      border-color: var(--primary-line); cursor: default;
+    }
+
+    /* ── 회차 칩 ───────────────────────────────────────────── */
+    .round-tabs {
+      display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 10px;
+      padding: 1px 1px 6px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .round-tabs::-webkit-scrollbar { height: 4px; }
+    .round-tabs::-webkit-scrollbar-thumb { background: #d3d9e4; border-radius: 999px; }
+    .round-chip {
+      flex: 0 0 auto; border: 1px solid var(--border); background: #f8fafc; color: #454e5c;
+      padding: 7px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; font-family: inherit;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .round-chip.active { background: #ffffff; color: var(--primary-dark); border-color: var(--primary-line); box-shadow: var(--shadow-sm); }
+    .round-chip .cnt { font-size: 10.5px; color: var(--muted); font-weight: 700; margin-left: 4px; }
+    .round-chip.active .cnt { color: var(--primary); }
+
+    /* ── 본문 ─────────────────────────────────────────────── */
+    .container { max-width: 720px; margin: 18px auto 0; padding: 0 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 18px 17px; box-shadow: var(--shadow-md); margin-bottom: 14px;
+    }
+    .intro-card h1 { margin: 0 0 6px; font-size: 17px; letter-spacing: -0.02em; line-height: 1.4; }
+    .intro-card p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .meta-pill {
+      font-size: 11px; font-weight: 700; color: #475467; background: #f6f8fb;
+      border: 1px solid var(--border); padding: 4px 9px; border-radius: 999px;
+    }
+    .progress-wrap { display: flex; align-items: center; gap: 10px; }
+    .progress-track { flex: 1; height: 7px; border-radius: 999px; background: #e9edf4; overflow: hidden; }
+    .progress-fill {
+      width: 0%; height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #ff9d8f, #d92d20 70%, #b42318);
+      transition: width 0.25s ease;
+    }
+    .progress-text { font-size: 11px; font-weight: 800; color: #475467; white-space: nowrap; }
+
+    /* ── 대시보드 ─────────────────────────────────────────── */
+    .dash-top { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .ring-wrap { display: flex; gap: 10px; flex-wrap: wrap; }
+    .ring { flex: 1 1 130px; display: flex; align-items: center; gap: 9px; }
+    .ring svg { width: 62px; height: 62px; flex: 0 0 auto; }
+    .ring-meta { min-width: 0; }
+    .ring-label { font-size: 11px; font-weight: 800; color: #475467; }
+    .ring-big { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .ring-small { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+
+    .sub-title {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11.5px; font-weight: 800; color: #475467; letter-spacing: -0.01em;
+      margin: 16px 0 8px;
+    }
+    .sub-title::before { content: ""; width: 4px; height: 12px; border-radius: 3px; background: var(--primary); }
+    .sub-title:first-child { margin-top: 0; }
+
+    .bars { display: grid; gap: 6px; }
+    .bar-row { display: grid; grid-template-columns: 58px 1fr 44px; align-items: center; gap: 8px; }
+    .bar-label { font-size: 10.5px; font-weight: 700; color: #667085; white-space: nowrap; }
+    .bar-track { height: 9px; border-radius: 999px; background: #eef1f7; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .bar-val { font-size: 10.5px; font-weight: 800; color: #475467; text-align: right; font-variant-numeric: tabular-nums; }
+
+    .weak-badges { display: grid; gap: 7px; }
+    .weak-badge {
+      display: flex; align-items: center; gap: 8px; text-decoration: none; color: inherit;
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px;
+      background: #fcfdff; transition: border-color 0.15s, background 0.15s;
+    }
+    .weak-badge:hover, .weak-badge:active { border-color: var(--border-strong); background: #fff; }
+    .weak-no {
+      flex: 0 0 auto; width: 21px; height: 21px; border-radius: 7px;
+      display: grid; place-items: center; font-size: 11px; font-weight: 800; color: #fff;
+    }
+    .weak-txt { font-size: 12px; font-weight: 700; color: #344054; line-height: 1.45; min-width: 0; }
+    .weak-cnt {
+      margin-left: auto; flex: 0 0 auto; font-size: 10.5px; font-weight: 800;
+      color: #667085; background: #f2f4f8; border-radius: 999px; padding: 2px 8px;
+    }
+
+    /* ── 테마 카드 ────────────────────────────────────────── */
+    .theme-card { border-top: 3px solid var(--tone); }
+    .theme-head { display: flex; align-items: flex-start; gap: 10px; }
+    .theme-no {
+      flex: 0 0 auto; width: 31px; height: 31px; border-radius: 10px;
+      display: grid; place-items: center; font-size: 14px; font-weight: 800; color: #fff;
+      background: var(--tone); box-shadow: 0 6px 14px -8px var(--tone);
+    }
+    .theme-title-wrap { min-width: 0; flex: 1; }
+    .theme-title { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; }
+    .theme-sub { margin: 2px 0 0; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .chip-count {
+      flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--tone);
+      background: var(--tone-soft); border: 1px solid var(--tone-line);
+      padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    }
+
+    .sec-h {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 800; color: var(--tone);
+      margin: 16px 0 8px; letter-spacing: -0.01em;
+    }
+    .sec-h .n {
+      width: 16px; height: 16px; border-radius: 5px; display: grid; place-items: center;
+      background: var(--tone-soft); border: 1px solid var(--tone-line); font-size: 9.5px;
+    }
+
+    /* 오답 vs 정답 */
+    .vs-grid { display: grid; gap: 7px; }
+    .vs-item {
+      border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px;
+      background: #fcfdff;
+    }
+    .vs-q { font-size: 11.5px; font-weight: 700; color: #344054; margin-bottom: 5px; }
+    .vs-pair { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .pill-x { background: var(--primary-soft); border: 1px solid var(--primary-line); color: var(--primary-dark); }
+    .pill-o { background: var(--ok-bg); border: 1px solid var(--ok-line); color: #0b5f45; }
+    .vs-arrow { font-size: 10.5px; font-weight: 800; color: #b6becd; }
+    .vs-note { font-size: 10.5px; color: var(--muted); font-weight: 600; line-height: 1.5; }
+
+    /* 비교표 */
+    .tbl-hint { display: none; font-size: 10.5px; font-weight: 700; color: #98a2b3; margin: 0 0 4px; }
+    .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.cmp { border-collapse: collapse; width: 100%; font-size: 11.5px; }
+    table.cmp th, table.cmp td {
+      border: 1px solid #e4e8f0; padding: 7px 8px; text-align: left;
+      vertical-align: top; line-height: 1.5;
+    }
+    table.cmp th { background: #f6f8fc; font-weight: 800; color: #334155; }
+    table.cmp td:first-child { font-weight: 700; color: #334155; }
+    table.cmp tbody tr:nth-child(even) td { background: #fcfdff; }
+    table.cmp td .num, table.cmp .num { font-weight: 800; color: var(--primary-dark); font-variant-numeric: tabular-nums; }
+    table.cmp tr.hl td { background: var(--tone-soft) !important; }
+    table.cmp tr.hl td:first-child { color: #24303f; }
+    table.cmp td.src { color: #98a2b3; font-size: 10px; font-weight: 700; white-space: nowrap; }
+
+    /* 콜아웃 */
+    .tip {
+      margin-top: 11px; border-radius: 13px; padding: 11px 13px;
+      background: var(--tone-soft); border: 1px solid var(--tone-line);
+      font-size: 12px; color: #2b3648; line-height: 1.6;
+    }
+    .tip b { color: var(--tone); }
+    .tip .t-h { display: block; font-size: 11px; font-weight: 800; color: var(--tone); margin-bottom: 3px; letter-spacing: -0.01em; }
+
+    /* 그림 */
+    .figure {
+      margin: 11px 0 0; padding: 10px 8px 8px;
+      background: linear-gradient(180deg, #fbfcfe, #f6f8fd);
+      border: 1px solid var(--border); border-radius: 14px;
+    }
+    .figure svg { display: block; width: 100%; height: auto; }
+    .fig-cap { font-size: 10px; color: #98a2b3; font-weight: 700; text-align: center; margin: 6px 0 0; }
+
+    /* 수식 스트립 */
+    .formula-strip { display: grid; gap: 7px; }
+    .formula {
+      display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+      border: 1px solid var(--border); border-left: 3px solid var(--tone);
+      border-radius: 10px; padding: 8px 11px; background: #fcfdff;
+    }
+    .formula .f-name { font-size: 11px; font-weight: 800; color: #475467; white-space: nowrap; }
+    .formula .f-eq {
+      font-size: 12px; font-weight: 800; color: #1f2937; font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: -0.02em;
+    }
+    .formula .f-note { font-size: 10.5px; color: var(--muted); font-weight: 600; flex: 1 1 100%; }
+
+    /* 학습 완료 */
+    .study-bar {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 14px; padding-top: 13px; border-top: 1px solid var(--border);
+    }
+    .check-label {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800;
+      color: #334155; cursor: pointer; white-space: nowrap;
+    }
+    .check-label input { width: 17px; height: 17px; accent-color: var(--ok); cursor: pointer; }
+    .memo {
+      flex: 1 1 160px; min-width: 140px; font-family: inherit; font-size: 12.5px;
+      border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; color: var(--text);
+      background: #fbfcfe;
+    }
+    .memo:focus { outline: none; border-color: var(--accent-line); background: #fff; box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.08); }
+    .save-state { font-size: 10.5px; font-weight: 700; color: #98a2b3; }
+    .save-state.on { color: var(--ok); }
+    .theme-card.done { border-color: var(--ok-line); background: linear-gradient(180deg, #ffffff, #f8fffc 60%); }
+    .theme-card.done .theme-no { background: var(--ok); box-shadow: 0 6px 14px -8px var(--ok); }
+
+    /* 체크리스트 */
+    .ck-list { display: grid; gap: 0; margin-top: 4px; }
+    .ck-item {
+      display: flex; align-items: flex-start; gap: 9px;
+      padding: 10px 0; border-bottom: 1px dashed var(--border);
+    }
+    .ck-item:last-child { border-bottom: 0; }
+    .ck-item input {
+      width: 19px; height: 19px; margin: 1px 0 0; accent-color: var(--ok);
+      cursor: pointer; flex: 0 0 auto;
+    }
+    .ck-body { min-width: 0; }
+    .ck-q { font-size: 12.5px; font-weight: 700; color: #2b3648; line-height: 1.5; }
+    .ck-a { font-size: 11.5px; font-weight: 800; color: var(--ok); margin-top: 2px; display: block; }
+    .ck-item.on .ck-q { color: #98a2b3; text-decoration: line-through; }
+    .ck-item.on .ck-a { color: #b6c2d0; }
+    .ck-count { font-size: 11px; font-weight: 800; color: #475467; white-space: nowrap; }
+
+    .foot-note { text-align: center; font-size: 11px; color: #98a2b3; margin: 6px 0 0; line-height: 1.7; }
+    .hidden { display: none !important; }
+
+    @media (max-width: 420px) {
+      .topbar { padding: 10px 12px 7px; }
+      .brand-title { font-size: 14px; }
+      .brand { gap: 5px; }
+      .badge { font-size: 9.5px; padding: 2px 7px; }
+      .pagenav { gap: 5px; margin-top: 7px; }
+      .nav-badge { font-size: 10px; padding: 3px 8px; }
+      .round-tabs { margin-top: 7px; padding-bottom: 4px; }
+      .round-chip { font-size: 11.5px; padding: 5px 10px; }
+      .container { padding: 0 12px; margin-top: 12px; }
+      .card { padding: 15px 14px; border-radius: 16px; }
+      .intro-card h1 { font-size: 15.5px; }
+      .theme-title { font-size: 14px; }
+      .theme-sub { font-size: 11px; }
+      .chip-count { font-size: 9.5px; padding: 2px 7px; }
+      .tbl-hint { display: block; }
+      table.cmp { font-size: 11px; }
+      table.cmp th, table.cmp td { padding: 6px 7px; }
+      .vs-q { font-size: 11px; }
+      .pill { font-size: 10.5px; }
+      .tip { font-size: 11.5px; }
+      .formula .f-eq { font-size: 11.5px; }
+      .memo { font-size: 12px; }
+      .bar-row { grid-template-columns: 52px 1fr 40px; gap: 6px; }
+      .ring { flex: 1 1 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="brand-title">📚 강의자료 · 오답 분석 노트</span>
+          <span class="badge" id="roundBadge">2026-11-29 샘플 · 오답 42건 · 테마 4</span>
+        </div>
+      </div>
+      <div class="pagenav">
+        <a class="nav-badge" href="./?v=2" title="화재안전기준 50문제로 이동">🔥 화안기 50문제</a>
+        <a class="nav-badge" href="pe.html?v=2" title="소방기술사 50문제 페이지로 이동">📝 기술사 50문제</a>
+        <a class="nav-badge" href="essay.html?v=2" title="서술형 예상문제 페이지로 이동">✍️ 서술형 예상문제</a>
+        <a class="nav-badge" href="calc.html?v=2" title="계산문제 페이지로 이동">🧮 계산문제</a>
+        <a class="nav-badge active" href="study.html?v=2" aria-current="page">📚 강의자료</a>
+      </div>
+      <div class="round-tabs" id="roundChips"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card intro-card" id="introCard">
+      <h1 id="introTitle">📚 오답 분석 강의자료 · 2026-11-29 샘플</h1>
+      <p id="introSummary">내가 실제로 틀린 42문항을 모아 4개 약점 테마로 다시 정리했습니다. 틀린 답을 그대로 옆에 두고 정답과 비교하면서 읽으세요.</p>
+      <div class="meta-row" id="introMeta"></div>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <span class="progress-text" id="progressText">학습 완료 0 / 4</span>
+      </div>
+    </section>
+
+    <!-- ────────────────────────────────────────────────────────
+         회차 패널 (새 회차는 아래에 <section class="round-panel"> 를 추가하고
+         스크립트의 ROUNDS 배열에도 같은 id 로 한 줄 추가하면 된다)
+         ──────────────────────────────────────────────────────── -->
+    <section class="round-panel" data-round-id="2026-11-29 샘플">
+
+      <!-- ══ 오답 진단 대시보드 ══════════════════════════════ -->
+      <article class="card dash-card">
+        <div class="sub-title" style="--tone:#d92d20">오답 진단 대시보드</div>
+
+        <div class="ring-wrap">
+          <div class="ring">
+            <svg viewBox="0 0 44 44" role="img" aria-label="화재안전기준 최근 회차 정답률 76퍼센트">
+              <circle cx="22" cy="22" r="18" fill="none" stroke="#eef1f7" stroke-width="6"></circle>
+              <circle cx="22" cy="22" r="18" fill="none" stroke="#d92d20" stroke-width="6" stroke-linecap="round"
+                      stroke-dasharray="86 113.1" transform="rotate(-90 22 22)"></circle>
+              <text x="22" y="23.5" text-anchor="middle" font-size="11" font-weight="800" fill="#b42318">76%</text>
+              <text x="22" y="32" text-anchor="middle" font-size="6.5" font-weight="700" fill="#98a2b3">38/50</text>
+            </svg>
+            <div class="ring-meta">
+              <div class="ring-label">🔥 화안기 · 11-29 오전</div>
+              <div class="ring-big">미해결 <span style="color:#b42318">20</span>건</div>
+              <div class="ring-small">최근 6회 중 최고 45/50</div>
+            </div>
+          </div>
+          <div class="ring">
+            <svg viewBox="0 0 44 44" role="img" aria-label="소방기술사 최근 회차 정답률 72퍼센트">
+              <circle cx="22" cy="22" r="18" fill="none" stroke="#eef1f7" stroke-width="6"></circle>
+              <circle cx="22" cy="22" r="18" fill="none" stroke="#b45309" stroke-width="6" stroke-linecap="round"
+                      stroke-dasharray="81.4 113.1" transform="rotate(-90 22 22)"></circle>
+              <text x="22" y="23.5" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">72%</text>
+              <text x="22" y="32" text-anchor="middle" font-size="6.5" font-weight="700" fill="#98a2b3">36/50</text>
+            </svg>
+            <div class="ring-meta">
+              <div class="ring-label">📝 기술사 · 11-29 오전</div>
+              <div class="ring-big">미해결 <span style="color:#b45309">22</span>건</div>
+              <div class="ring-small">11-28 저녁 43/50</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-title">회차별 점수 (화안기 6회 · 기술사 2회)</div>
+        <div class="bars">
+          <div class="bar-row"><span class="bar-label">11-27 오후</span><div class="bar-track"><div class="bar-fill" style="width:74%;background:#f2a2a2"></div></div><span class="bar-val">37/50</span></div>
+          <div class="bar-row"><span class="bar-label">11-27 저녁</span><div class="bar-track"><div class="bar-fill" style="width:74%;background:#f2a2a2"></div></div><span class="bar-val">37/50</span></div>
+          <div class="bar-row"><span class="bar-label">11-28 오전</span><div class="bar-track"><div class="bar-fill" style="width:78%;background:#ef8b8b"></div></div><span class="bar-val">39/50</span></div>
+          <div class="bar-row"><span class="bar-label">11-28 오후</span><div class="bar-track"><div class="bar-fill" style="width:2%;background:#d8dee9"></div></div><span class="bar-val">중단</span></div>
+          <div class="bar-row"><span class="bar-label">11-28 저녁</span><div class="bar-track"><div class="bar-fill" style="width:90%;background:#d92d20"></div></div><span class="bar-val">45/50</span></div>
+          <div class="bar-row"><span class="bar-label">11-29 오전</span><div class="bar-track"><div class="bar-fill" style="width:76%;background:#d92d20"></div></div><span class="bar-val">38/50</span></div>
+          <div class="bar-row"><span class="bar-label">📝 11-28 저녁</span><div class="bar-track"><div class="bar-fill" style="width:86%;background:#f0b357"></div></div><span class="bar-val">43/50</span></div>
+          <div class="bar-row"><span class="bar-label">📝 11-29 오전</span><div class="bar-track"><div class="bar-fill" style="width:72%;background:#b45309"></div></div><span class="bar-val">36/50</span></div>
+        </div>
+
+        <div class="sub-title">오답 42건의 유형</div>
+        <div class="bars">
+          <div class="bar-row"><span class="bar-label">단답 27</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#d92d20"></div></div><span class="bar-val">64%</span></div>
+          <div class="bar-row"><span class="bar-label">객관식 11</span><div class="bar-track"><div class="bar-fill" style="width:40.7%;background:#7c3aed"></div></div><span class="bar-val">26%</span></div>
+          <div class="bar-row"><span class="bar-label">O/X 4</span><div class="bar-track"><div class="bar-fill" style="width:14.8%;background:#2f6fed"></div></div><span class="bar-val">10%</span></div>
+        </div>
+
+        <div class="sub-title">핵심 약점 패턴 4가지</div>
+        <div class="weak-badges">
+          <a class="weak-badge" href="#theme1">
+            <span class="weak-no" style="background:#2f6fed">1</span>
+            <span class="weak-txt">배관 구경·기울기·방수량 — 이웃한 숫자와 바꿔치기</span>
+            <span class="weak-cnt">8건</span>
+          </a>
+          <a class="weak-badge" href="#theme2">
+            <span class="weak-no" style="background:#b45309">2</span>
+            <span class="weak-txt">소화약제·가스계 — 충전비·압력·방출 방식</span>
+            <span class="weak-cnt">12건</span>
+          </a>
+          <a class="weak-badge" href="#theme3">
+            <span class="weak-no" style="background:#12805c">3</span>
+            <span class="weak-txt">피난·방화구획·설치 기준 — 층수와 면적의 경계값</span>
+            <span class="weak-cnt">11건</span>
+          </a>
+          <a class="weak-badge" href="#theme4">
+            <span class="weak-no" style="background:#7c3aed">4</span>
+            <span class="weak-txt">연소·유체·전기 — 공식은 맞는데 단위·지수에서 미끄러짐</span>
+            <span class="weak-cnt">11건</span>
+          </a>
+        </div>
+
+        <div class="tip" style="--tone:#475467">
+          <span class="t-h">읽는 순서</span>
+          점수는 이미 70~90% 구간입니다. 남은 42건은 <b>모르는 것</b>이 아니라 <b>비슷한 숫자끼리 자리를 바꿔 넣는 실수</b>예요.
+          테마별 카드에서 “내가 고른 값 → 정답”을 눈으로 익히고, 맨 아래 <b>아침 3분 체크리스트</b>로 마무리하면 됩니다.
+        </div>
+      </article>
+
+      <!-- ══ 테마 1 ══════════════════════════════════════════ -->
+      <article class="card theme-card" id="theme1" style="--tone:#2f6fed;--tone-soft:#eef3ff;--tone-line:#cfdcff">
+        <div class="theme-head">
+          <span class="theme-no">1</span>
+          <div class="theme-title-wrap">
+            <h2 class="theme-title">배관 구경·기울기 — 숫자는 항상 ‘설비 이름표’와 함께</h2>
+            <p class="theme-sub">구경 5단 사다리(25·32·40·50·65)와 기울기 1/100·2/100·1/250</p>
+          </div>
+          <span class="chip-count">오답 8건</span>
+        </div>
+
+        <div class="sec-h"><span class="n">가</span>내가 헷갈린 포인트</div>
+        <div class="vs-grid">
+          <div class="vs-item">
+            <div class="vs-q">스프링클러 교차배관의 최소구경</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 50 ㎜</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 40 ㎜</span>
+            </div>
+            <div class="vs-note">50 ㎜는 <b>수직배수배관</b>의 구경. 교차배관은 40 ㎜.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">호스릴옥내소화전설비 주배관 중 수직배관</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 50 ㎜</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 32 ㎜</span>
+            </div>
+            <div class="vs-note">50 ㎜는 <b>일반</b> 옥내소화전설비의 수직배관. 호스릴형은 한 단 낮은 32 ㎜.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">호스릴옥내소화전설비 방수구 연결 가지배관</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 40 ㎜</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 25 ㎜</span>
+            </div>
+            <div class="vs-note">40 ㎜는 일반형 가지배관. 호스릴형은 호스 구경과 같이 25 ㎜.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">교차배관 끝 청소구의 개폐밸브 크기</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 25 ㎜</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 40 ㎜</span>
+            </div>
+            <div class="vs-note">25 ㎜는 <b>시험장치 배관</b>의 구경. 청소구는 교차배관과 같은 40 ㎜.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">도로터널 옥내소화전설비 방수구의 구경·형식</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 65 ㎜</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 40 ㎜ 단구형</span>
+            </div>
+            <div class="vs-note">65 ㎜ 쌍구형은 <b>송수구</b>(연결송수관·연결살수). 방수구는 40 ㎜ 단구형, 바닥 1.5 m 이하.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">연결살수설비(개방형헤드) 수평주행배관의 기울기</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 2/100 (2회)</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 1/100 이상</span>
+            </div>
+            <div class="vs-note">2/100은 <b>물분무설비 차고·주차장 바닥</b>의 기울기. 배관은 1/100.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">도로터널 물분무헤드의 도로면 1 ㎡당 방수량</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 4 L/min·㎡</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 6 L/min·㎡</span>
+            </div>
+            <div class="vs-note">물분무 방수량은 대상별로 6·10·12·20 네 가지. 터널만 6.</div>
+          </div>
+        </div>
+
+        <div class="sec-h"><span class="n">나</span>구경 5단 사다리</div>
+        <figure class="figure">
+          <svg viewBox="0 0 340 252" role="img" aria-label="배관 구경 5단 사다리 도식: 25밀리미터는 호스릴 가지배관과 시험장치 배관, 32밀리미터는 호스릴 주배관 수직배관, 40밀리미터는 일반 옥내소화전 가지배관과 교차배관과 청소구와 터널 방수구, 50밀리미터는 일반 옥내소화전 수직배관과 수직배수배관, 65밀리미터는 연결송수관과 연결살수설비 송수구">
+            <!-- 축 -->
+            <line x1="54" y1="18" x2="54" y2="226" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"></line>
+            <text x="54" y="12" text-anchor="middle" font-size="8" font-weight="700" fill="#98a2b3">구경(㎜)</text>
+
+            <!-- 65 -->
+            <line x1="48" y1="26" x2="60" y2="26" stroke="#94a3b8" stroke-width="2"></line>
+            <text x="44" y="29.5" text-anchor="end" font-size="9.5" font-weight="800" fill="#7c3aed">65</text>
+            <rect x="64" y="15" width="252" height="22" rx="7" fill="#f5f0ff" stroke="#ddd0fb"></rect>
+            <text x="73" y="29.5" font-size="9.5" font-weight="700" fill="#5b21b6">송수구(쌍구형) — 연결송수관 · 연결살수</text>
+
+            <!-- 50 -->
+            <line x1="48" y1="96" x2="60" y2="96" stroke="#94a3b8" stroke-width="2"></line>
+            <text x="44" y="99.5" text-anchor="end" font-size="9.5" font-weight="800" fill="#334155">50</text>
+            <rect x="64" y="80" width="252" height="26" rx="7" fill="#eef2f7" stroke="#d8dee9"></rect>
+            <text x="73" y="92" font-size="9.5" font-weight="700" fill="#334155">옥내소화전설비 주배관(수직)</text>
+            <text x="73" y="102.5" font-size="8.5" font-weight="600" fill="#64748b">스프링클러 수직배수배관</text>
+
+            <!-- 40 -->
+            <line x1="48" y1="144" x2="60" y2="144" stroke="#94a3b8" stroke-width="2"></line>
+            <text x="44" y="147.5" text-anchor="end" font-size="9.5" font-weight="800" fill="#2f6fed">40</text>
+            <rect x="64" y="126" width="252" height="32" rx="7" fill="#eef3ff" stroke="#cfdcff"></rect>
+            <text x="73" y="139" font-size="9.5" font-weight="700" fill="#1e40af">교차배관 최소 · 청소구 개폐밸브</text>
+            <text x="73" y="150.5" font-size="8.5" font-weight="600" fill="#3b5bdb">옥내소화전 가지배관 · 터널 방수구(단구형)</text>
+
+            <!-- 32 -->
+            <line x1="48" y1="181" x2="60" y2="181" stroke="#94a3b8" stroke-width="2"></line>
+            <text x="44" y="184.5" text-anchor="end" font-size="9.5" font-weight="800" fill="#b45309">32</text>
+            <rect x="64" y="170" width="252" height="22" rx="7" fill="#fffbeb" stroke="#fde68a"></rect>
+            <text x="73" y="184.5" font-size="9.5" font-weight="700" fill="#92400e">호스릴옥내소화전설비 주배관(수직)</text>
+
+            <!-- 25 -->
+            <line x1="48" y1="214" x2="60" y2="214" stroke="#94a3b8" stroke-width="2"></line>
+            <text x="44" y="217.5" text-anchor="end" font-size="9.5" font-weight="800" fill="#b45309">25</text>
+            <rect x="64" y="203" width="252" height="22" rx="7" fill="#fffbeb" stroke="#fde68a"></rect>
+            <text x="73" y="217.5" font-size="9.5" font-weight="700" fill="#92400e">호스릴 가지배관 · 시험장치 배관</text>
+
+            <!-- 3단 대응 -->
+            <path d="M318 26 H326 V214 H318" fill="none" stroke="#d92d20" stroke-width="1.2" stroke-dasharray="3 3"></path>
+            <text x="331" y="120" text-anchor="middle" font-size="7.5" font-weight="700" fill="#b42318" transform="rotate(90 331 120)">가늘다</text>
+          </svg>
+          <p class="fig-cap">구경은 이 5칸 안에서만 움직입니다 · 틀린 답은 늘 ‘바로 이웃 칸’이었습니다</p>
+        </figure>
+
+        <div class="sec-h"><span class="n">다</span>설비별 구경 세트</div>
+        <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead><tr><th>설비 · 위치</th><th>기준</th><th>근거</th></tr></thead>
+            <tbody>
+              <tr><td>옥내소화전설비 가지배관</td><td><span class="num">40 ㎜</span> 이상</td><td class="src">NFTC 102</td></tr>
+              <tr><td>옥내소화전설비 주배관(수직)</td><td><span class="num">50 ㎜</span> 이상</td><td class="src">NFTC 102</td></tr>
+              <tr class="hl"><td>호스릴옥내소화전설비 가지배관</td><td><span class="num">25 ㎜</span> 이상</td><td class="src">NFTC 102</td></tr>
+              <tr class="hl"><td>호스릴옥내소화전설비 주배관(수직)</td><td><span class="num">32 ㎜</span> 이상</td><td class="src">NFTC 102</td></tr>
+              <tr class="hl"><td>스프링클러 교차배관</td><td>최소 <span class="num">40 ㎜</span> 이상</td><td class="src">103 2.5.10.1</td></tr>
+              <tr><td>스프링클러 수직배수배관</td><td><span class="num">50 ㎜</span> 이상</td><td class="src">NFTC 103</td></tr>
+              <tr class="hl"><td>교차배관 끝 청소구</td><td><span class="num">40 ㎜</span> 이상 개폐밸브(나사식)</td><td class="src">103 2.5.10.2</td></tr>
+              <tr><td>시험장치 배관</td><td><span class="num">25 ㎜</span> 이상</td><td class="src">103 2.5.12.2</td></tr>
+              <tr class="hl"><td>도로터널 옥내소화전 방수구</td><td><span class="num">40 ㎜</span> 단구형 · 바닥 1.5 m 이하</td><td class="src">603 2.2.1.5</td></tr>
+              <tr><td>연결송수관·연결살수 송수구</td><td><span class="num">65 ㎜</span> 쌍구형</td><td class="src">502 / 503</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sec-h"><span class="n">라</span>기울기와 방수량</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead><tr><th>대상</th><th>기준</th><th>근거</th></tr></thead>
+            <tbody>
+              <tr class="hl"><td>연결살수설비 수평주행배관</td><td>헤드 향해 상향 <span class="num">1/100</span> 이상</td><td class="src">503 2.2.5</td></tr>
+              <tr><td>스프링클러 건식·준비작동 배관</td><td>헤드 향해 상향 <span class="num">1/250</span> 이상</td><td class="src">103 2.5.17.2</td></tr>
+              <tr><td>물분무설비 차고·주차장 바닥</td><td><span class="num">2/100</span></td><td class="src">104 2.8.1.3</td></tr>
+              <tr class="hl"><td>도로터널 물분무헤드</td><td><span class="num">6</span> L/min·㎡ (3개 구역 동시 40분)</td><td class="src">603 2.3.1.1</td></tr>
+              <tr><td>차고·주차장 물분무헤드</td><td><span class="num">20</span> L/min·㎡</td><td class="src">NFTC 104</td></tr>
+              <tr><td>케이블트레이·덕트</td><td><span class="num">12</span> L/min·㎡</td><td class="src">NFTC 104</td></tr>
+              <tr><td>특수가연물 · 절연유 봉입 변압기</td><td><span class="num">10</span> L/min·㎡</td><td class="src">NFTC 104</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tip">
+          <span class="t-h">💡 암기법 — “이름표 먼저, 숫자는 그다음”</span>
+          구경 문제는 <b>먼저 설비 이름을 소리 내어 읽고</b> 숫자를 고르세요. 호스릴이 붙으면 답은 <b>25·32</b>, 안 붙으면 <b>40·50</b>입니다.
+          기울기는 <b>배관 1/100 · 건식 1/250 · 바닥 2/100</b> 세 개만 구분하면 됩니다.
+        </div>
+
+        <div class="study-bar">
+          <label class="check-label"><input type="checkbox" data-done="2026-11-29 샘플::1" onchange="onDone(this)"> 학습 완료</label>
+          <input class="memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 청소구 40 = 교차배관과 같은 값)" data-memo="2026-11-29 샘플::1" oninput="onMemo(this)">
+          <span class="save-state"></span>
+        </div>
+      </article>
+
+      <!-- ══ 테마 2 ══════════════════════════════════════════ -->
+      <article class="card theme-card" id="theme2" style="--tone:#b45309;--tone-soft:#fffbeb;--tone-line:#fde68a">
+        <div class="theme-head">
+          <span class="theme-no">2</span>
+          <div class="theme-title-wrap">
+            <h2 class="theme-title">소화약제·가스계 — 충전비·압력은 ‘두 숫자 한 쌍’</h2>
+            <p class="theme-sub">분말 0.8 / 1.8 / 2.5 · CO₂ 1.5~1.9 · 할론 2402 0.51~0.67 · 분말 4종</p>
+          </div>
+          <span class="chip-count">오답 12건</span>
+        </div>
+
+        <div class="sec-h"><span class="n">가</span>내가 헷갈린 포인트</div>
+        <div class="vs-grid">
+          <div class="vs-item">
+            <div class="vs-q">분말소화설비 저장용기의 충전비</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 1.6</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 0.8 이상</span>
+            </div>
+            <div class="vs-note">1.6은 <b>할론 1301</b> 충전비의 상한. 분말은 0.8 <b>이상</b>(하한만 있음).</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">분말설비 저장용기 안전밸브(가압식)</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 1.4배</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 1.8배</span>
+            </div>
+            <div class="vs-note">1.4는 <b>CO₂ 저압식 충전비</b> 상한. 가압식 1.8배 / 축압식 0.8배.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">분말설비 가압용가스 용기의 압력조정기</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 2 ㎫</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 2.5 ㎫ 이하</span>
+            </div>
+            <div class="vs-note">‘이하에서 조정 가능’이라는 조건까지 함께 기억.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">분말소화설비 비상전원의 작동시간</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 10분</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 20분 이상</span>
+            </div>
+            <div class="vs-note">10분은 <b>간이스프링클러</b> 수조가 2개 헤드에 방수하는 시간. 분말은 20분.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">CO₂ 전역방출방식 분사헤드 방출압력(고압식)</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 25 ㎫</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 2.1 ㎫ 이상</span>
+            </div>
+            <div class="vs-note">단위가 ㎫인지 ㎜인지부터 확인. 25 ㎜는 시험장치 배관 구경이었습니다.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">할론 2402 가압식 저장용기 충전비</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 0.34</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 0.51 이상 0.67 미만</span>
+            </div>
+            <div class="vs-note">상한이 <b>‘미만’</b>으로 닫힌 유일한 항목. 축압식은 0.67~2.75로 넓다.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">분말소화약제 제1종(중탄산나트륨)의 적응 화재</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 A·B급</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 B·C급</span>
+            </div>
+            <div class="vs-note">A급까지 되는 분말은 <b>제3종(제1인산암모늄)</b> 하나뿐.</div>
+          </div>
+        </div>
+
+        <div class="sec-h"><span class="n">나</span>충전비 지도 — 0.4에서 2.8까지</div>
+        <figure class="figure">
+          <svg viewBox="0 0 340 212" role="img" aria-label="충전비 범위 도식: 분말 0.8 이상, 이산화탄소 고압식 1.5에서 1.9, 저압식 1.1에서 1.4, 할론 1211 0.7에서 1.4, 할론 1301 0.9에서 1.6, 할론 2402 가압식 0.51에서 0.67 미만">
+            <!-- 눈금 -->
+            <line x1="50" y1="176" x2="306" y2="176" stroke="#cbd5e1" stroke-width="1.5"></line>
+            <g font-size="8" font-weight="700" fill="#98a2b3" text-anchor="middle">
+              <line x1="66" y1="176" x2="66" y2="180" stroke="#cbd5e1" stroke-width="1.2"></line><text x="66" y="190">0.5</text>
+              <line x1="116" y1="176" x2="116" y2="180" stroke="#cbd5e1" stroke-width="1.2"></line><text x="116" y="190">1.0</text>
+              <line x1="166" y1="176" x2="166" y2="180" stroke="#cbd5e1" stroke-width="1.2"></line><text x="166" y="190">1.5</text>
+              <line x1="216" y1="176" x2="216" y2="180" stroke="#cbd5e1" stroke-width="1.2"></line><text x="216" y="190">2.0</text>
+              <line x1="266" y1="176" x2="266" y2="180" stroke="#cbd5e1" stroke-width="1.2"></line><text x="266" y="190">2.5</text>
+            </g>
+            <g stroke="#eef1f7" stroke-width="1">
+              <line x1="66" y1="20" x2="66" y2="176"></line>
+              <line x1="116" y1="20" x2="116" y2="176"></line>
+              <line x1="166" y1="20" x2="166" y2="176"></line>
+              <line x1="216" y1="20" x2="216" y2="176"></line>
+              <line x1="266" y1="20" x2="266" y2="176"></line>
+            </g>
+
+            <!-- 라벨 -->
+            <g font-size="8.5" font-weight="800" fill="#475467" text-anchor="end">
+              <text x="46" y="33">분말</text>
+              <text x="46" y="61">CO₂ 고압</text>
+              <text x="46" y="89">CO₂ 저압</text>
+              <text x="46" y="117">할론 1211</text>
+              <text x="46" y="145">할론 1301</text>
+              <text x="46" y="167">2402 가압</text>
+            </g>
+
+            <!-- 분말 0.8 이상 -->
+            <rect x="96" y="24" width="204" height="11" rx="5.5" fill="#fde68a" stroke="#f59e0b" stroke-width="1"></rect>
+            <path d="M298 24.5 l6 5 -6 5" fill="none" stroke="#b45309" stroke-width="1.4"></path>
+            <text x="292" y="32.5" text-anchor="end" font-size="8.5" font-weight="800" fill="#7c2d12">0.8 이상 (하한만)</text>
+
+            <!-- CO2 고압 1.5~1.9 -->
+            <rect x="166" y="52" width="40" height="11" rx="5.5" fill="#fee2e2" stroke="#f87171" stroke-width="1"></rect>
+            <text x="210" y="60.5" font-size="8.5" font-weight="800" fill="#b42318">1.5~1.9</text>
+
+            <!-- CO2 저압 1.1~1.4 -->
+            <rect x="126" y="80" width="30" height="11" rx="5.5" fill="#fee2e2" stroke="#f87171" stroke-width="1"></rect>
+            <text x="160" y="88.5" font-size="8.5" font-weight="800" fill="#b42318">1.1~1.4</text>
+
+            <!-- 1211 0.7~1.4 -->
+            <rect x="86" y="108" width="70" height="11" rx="5.5" fill="#e0e7ff" stroke="#818cf8" stroke-width="1"></rect>
+            <text x="160" y="116.5" font-size="8.5" font-weight="800" fill="#3730a3">0.7~1.4</text>
+
+            <!-- 1301 0.9~1.6 -->
+            <rect x="106" y="136" width="70" height="11" rx="5.5" fill="#e0e7ff" stroke="#818cf8" stroke-width="1"></rect>
+            <text x="180" y="144.5" font-size="8.5" font-weight="800" fill="#3730a3">0.9~1.6</text>
+
+            <!-- 2402 가압 0.51~0.67 -->
+            <rect x="67" y="158" width="16" height="11" rx="5.5" fill="#dcfce7" stroke="#34d399" stroke-width="1"></rect>
+            <text x="87" y="166.5" font-size="8.5" font-weight="800" fill="#065f46">0.51~0.67 <tspan font-size="7.5">(미만)</tspan></text>
+            <text x="216" y="166.5" font-size="7.5" font-weight="600" fill="#98a2b3">← 축압식은 0.67~2.75로 넓게 열림</text>
+          </svg>
+          <p class="fig-cap">내가 고른 1.6·1.4는 모두 다른 줄의 값 · 같은 눈금 위에 있어 더 헷갈립니다</p>
+        </figure>
+
+        <div class="sec-h"><span class="n">다</span>분말설비의 세 숫자 · 가스계 압력</div>
+        <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead>
+            <tbody>
+              <tr class="hl"><td>분말 저장용기 충전비</td><td><span class="num">0.8 이상</span></td><td class="src">108 2.1.2.4</td></tr>
+              <tr class="hl"><td>안전밸브 · 가압식</td><td>최고사용압력의 <span class="num">1.8배</span> 이하</td><td class="src">108 2.1.2.2</td></tr>
+              <tr><td>안전밸브 · 축압식</td><td>내압시험압력의 <span class="num">0.8배</span> 이하</td><td class="src">108 2.1.2.2</td></tr>
+              <tr class="hl"><td>가압용가스 압력조정기</td><td><span class="num">2.5 ㎫</span> 이하에서 조정 가능</td><td class="src">108 2.2.3</td></tr>
+              <tr class="hl"><td>비상전원 작동시간</td><td><span class="num">20분</span> 이상</td><td class="src">108 2.12.1.2</td></tr>
+              <tr><td>화재감지기 회로</td><td>교차회로방식</td><td class="src">101 2.1.2.3.4</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tbl-scroll" style="margin-top:8px">
+          <table class="cmp">
+            <thead><tr><th>설비 · 방식</th><th>충전비 / 압력</th></tr></thead>
+            <tbody>
+              <tr class="hl"><td>CO₂ 고압식</td><td>충전비 <span class="num">1.5~1.9</span> · 분사헤드 방출압력 <span class="num">2.1 ㎫</span> 이상</td></tr>
+              <tr><td>CO₂ 저압식</td><td>충전비 <span class="num">1.1~1.4</span> · 방출압력 <span class="num">1.05 ㎫</span> 이상</td></tr>
+              <tr class="hl"><td>할론 2402 가압식</td><td><span class="num">0.51 이상 0.67 미만</span></td></tr>
+              <tr><td>할론 2402 축압식</td><td><span class="num">0.67 이상 2.75 이하</span></td></tr>
+              <tr><td>할론 1211 / 1301</td><td><span class="num">0.7~1.4</span> / <span class="num">0.9~1.6</span></td></tr>
+              <tr class="hl"><td>할로겐·불활성기체 분사헤드 높이</td><td>바닥에서 <span class="num">0.2 m 이상 3.7 m 이하</span> (107A)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sec-h"><span class="n">라</span>분말 4종 · 포 · 수계 약제</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead><tr><th>구분</th><th>주성분</th><th>적응 / 특징</th></tr></thead>
+            <tbody>
+              <tr class="hl"><td>분말 제1종</td><td>중탄산나트륨</td><td>B·C급</td></tr>
+              <tr class="hl"><td>분말 제2종</td><td>중탄산칼륨</td><td>B·C급</td></tr>
+              <tr><td>분말 제3종</td><td>제1인산암모늄</td><td>A·B·C급 (A급은 이것뿐)</td></tr>
+              <tr><td>분말 제4종</td><td>탄산수소칼륨 + 요소화합물</td><td>B·C급</td></tr>
+              <tr><td>강화액</td><td>탄산칼륨 수용액</td><td>A·B·C급 · 부촉매 · 동결점 낮음</td></tr>
+              <tr><td>포 — 저발포</td><td>—</td><td>팽창비 <span class="num">20 이하</span></td></tr>
+              <tr><td>포 — 중발포</td><td>—</td><td>20 초과 ~ 80 미만</td></tr>
+              <tr class="hl"><td>포 — 고발포</td><td>—</td><td>팽창비 <span class="num">80 이상</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tip">
+          <span class="t-h">💡 암기법 — “분말은 0.8로 시작, 압력은 2.5, 시간은 20”</span>
+          분말 문제에서 숫자가 안 떠오르면 <b>0.8 · 1.8 · 2.5 · 20</b> 네 개만 먼저 떠올리세요.
+          ‘교차’처럼 <b>용어를 줄여 쓰면 오답 처리</b>됩니다 — 적응 화재도 “B·C”까지 정확히 쓰는 습관이 필요합니다.
+        </div>
+
+        <div class="study-bar">
+          <label class="check-label"><input type="checkbox" data-done="2026-11-29 샘플::2" onchange="onDone(this)"> 학습 완료</label>
+          <input class="memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 2402 가압식만 상한이 미만)" data-memo="2026-11-29 샘플::2" oninput="onMemo(this)">
+          <span class="save-state"></span>
+        </div>
+      </article>
+
+      <!-- ══ 테마 3 ══════════════════════════════════════════ -->
+      <article class="card theme-card" id="theme3" style="--tone:#12805c;--tone-soft:#f1fdf8;--tone-line:#8fe0c2">
+        <div class="theme-head">
+          <span class="theme-no">3</span>
+          <div class="theme-title-wrap">
+            <h2 class="theme-title">피난·방화구획 — 경계값은 5·11층, 200·500·1,000·3,000 ㎡</h2>
+            <p class="theme-sub">피난계단 / 계단참 120 ㎝ / 방화구획 면적 / 설치 깊이·면적 / 법령 주체</p>
+          </div>
+          <span class="chip-count">오답 11건</span>
+        </div>
+
+        <div class="sec-h"><span class="n">가</span>내가 헷갈린 포인트</div>
+        <div class="vs-grid">
+          <div class="vs-item">
+            <div class="vs-q">피난계단·특별피난계단으로 설치해야 하는 층</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 10층 이상 · 지하 3층</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 5층 이상 · 지하 2층</span>
+            </div>
+            <div class="vs-note">10층은 <b>방화구획</b> 기준(10층 이하/11층 이상)과 섞인 값. 11층·지하 3층은 <b>특별</b>피난계단.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">높이 3 m 초과 계단의 계단참 유효너비</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 90 ㎝</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 120 ㎝</span>
+            </div>
+            <div class="vs-note">3 m 이내마다 설치 · 높이 3 m와 너비 120 ㎝는 단위가 다릅니다.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">10층 이하 층에 스프링클러를 설치한 경우 방화구획 면적</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 1,000 ㎡</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 3,000 ㎡</span>
+            </div>
+            <div class="vs-note">1,000 ㎡는 스프링클러를 <b>안</b> 넣었을 때. 자동식기동 소화설비는 3배.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">계단·계단참 유효너비 120 ㎝ 기준 — 지하층 거실 바닥면적</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 지상 100 ㎡</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 지하 100 ㎡ (지상은 200 ㎡)</span>
+            </div>
+            <div class="vs-note">지상 200 / 지하 100 — <b>지하를 더 엄격하게</b> 봅니다.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">휘발유(제1석유류 비수용성)의 지정수량</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 1,000 L</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 200 L</span>
+            </div>
+            <div class="vs-note">1,000 L는 <b>제2석유류</b>(등유). 수용성은 2배(400 L).</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">위험물 제조소 설치 허가권자 / 제2류 위험물의 성질</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 소방서장 · 인화성 액체</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 시·도지사 · 가연성 고체</span>
+            </div>
+            <div class="vs-note">허가는 시·도지사, 완공검사·경미한 변경 신고는 소방서장. 액체는 제4류.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">전기저장장치 설치장소의 지하 깊이</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 7 m</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 9 m 이내</span>
+            </div>
+            <div class="vs-note">7은 지하구 소화기 총중량(7 ㎏). 지상은 22 m 이내.</div>
+          </div>
+        </div>
+
+        <div class="sec-h"><span class="n">나</span>방화구획은 스프링클러에서 3배</div>
+        <figure class="figure">
+          <svg viewBox="0 0 340 172" role="img" aria-label="방화구획 면적 도식: 10층 이하 1000제곱미터가 스프링클러 설치 시 3000제곱미터, 11층 이상 200제곱미터가 600제곱미터, 11층 이상 불연재료 마감 500제곱미터가 1500제곱미터">
+            <g font-size="8.5" font-weight="800" fill="#475467" text-anchor="end">
+              <text x="70" y="30">10층 이하</text>
+              <text x="70" y="78">11층 이상</text>
+              <text x="70" y="126">11층↑ 불연</text>
+            </g>
+
+            <!-- 10층 이하 -->
+            <rect x="78" y="18" width="83" height="12" rx="3" fill="#cbd5e1"></rect>
+            <text x="165" y="27.5" font-size="8.5" font-weight="800" fill="#475467">1,000 ㎡</text>
+            <rect x="78" y="33" width="250" height="12" rx="3" fill="#12805c"></rect>
+            <text x="320" y="42.5" text-anchor="end" font-size="8.5" font-weight="800" fill="#ffffff">3,000 ㎡</text>
+            <text x="79" y="55" font-size="7.5" font-weight="700" fill="#12805c">▲ 스프링클러 설치 시</text>
+
+            <!-- 11층 이상 -->
+            <rect x="78" y="66" width="17" height="12" rx="3" fill="#cbd5e1"></rect>
+            <text x="99" y="75.5" font-size="8.5" font-weight="800" fill="#475467">200 ㎡</text>
+            <rect x="78" y="81" width="50" height="12" rx="3" fill="#12805c"></rect>
+            <text x="132" y="90.5" font-size="8.5" font-weight="800" fill="#0b5f45">600 ㎡</text>
+            <text x="79" y="103" font-size="7.5" font-weight="700" fill="#12805c">▲ 스프링클러 설치 시</text>
+
+            <!-- 11층 이상 불연 -->
+            <rect x="78" y="114" width="42" height="12" rx="3" fill="#cbd5e1"></rect>
+            <text x="124" y="123.5" font-size="8.5" font-weight="800" fill="#475467">500 ㎡</text>
+            <rect x="78" y="129" width="125" height="12" rx="3" fill="#12805c"></rect>
+            <text x="207" y="138.5" font-size="8.5" font-weight="800" fill="#0b5f45">1,500 ㎡</text>
+            <text x="79" y="151" font-size="7.5" font-weight="700" fill="#12805c">▲ 스프링클러 설치 시</text>
+
+            <text x="78" y="166" font-size="7.5" font-weight="600" fill="#98a2b3">회색 = 원칙 / 초록 = 자동식기동 소화설비(스프링클러) 설치 시 (항상 3배)</text>
+          </svg>
+          <p class="fig-cap">세 줄 모두 정확히 3배 · 10층 이하의 ‘3,000’만 따로 외우면 나머지는 자동</p>
+        </figure>
+
+        <div class="sec-h"><span class="n">다</span>층수·면적 기준표</div>
+        <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead><tr><th>구분</th><th>기준</th><th>근거</th></tr></thead>
+            <tbody>
+              <tr class="hl"><td>피난계단·특별피난계단</td><td><span class="num">5층 이상</span> 또는 <span class="num">지하 2층 이하</span>인 층의 직통계단</td><td class="src">영 제35조①</td></tr>
+              <tr><td>특별피난계단</td><td><span class="num">11층 이상</span>(공동주택 16층 이상) 또는 <span class="num">지하 3층 이하</span></td><td class="src">영 제35조②</td></tr>
+              <tr class="hl"><td>계단참</td><td>높이 <span class="num">3 m</span> 초과 계단에 3 m 이내마다 유효너비 <span class="num">120 ㎝</span> 이상</td><td class="src">규칙 제15조①1</td></tr>
+              <tr class="hl"><td>계단 유효너비 120 ㎝</td><td>지상 <span class="num">200 ㎡</span> / 지하 <span class="num">100 ㎡</span> 이상 (기타 계단 60 ㎝)</td><td class="src">규칙 제15조②</td></tr>
+              <tr class="hl"><td>방화구획 · 10층 이하</td><td><span class="num">1,000 ㎡</span> → 스프링클러 <span class="num">3,000 ㎡</span></td><td class="src">규칙 제14조①</td></tr>
+              <tr><td>방화구획 · 11층 이상</td><td><span class="num">200 ㎡</span> → 스프링클러 <span class="num">600 ㎡</span></td><td class="src">규칙 제14조①</td></tr>
+              <tr><td>방화구획 · 11층 이상 불연마감</td><td><span class="num">500 ㎡</span> → 스프링클러 <span class="num">1,500 ㎡</span></td><td class="src">규칙 제14조①</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sec-h"><span class="n">라</span>설치 위치·면적 · 법령 주체</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead>
+            <tbody>
+              <tr><td>전기저장장치 설치장소</td><td>지상 <span class="num">22 m</span> / 지하 <span class="num">9 m</span> 이내</td><td class="src">NFTC 607</td></tr>
+              <tr><td>공동주택 소화기</td><td>바닥면적 <span class="num">100 ㎡</span>마다 1단위 이상</td><td class="src">608 2.1.1.1</td></tr>
+              <tr><td>주거용 주방자동소화장치 탐지부</td><td>가벼운 가스는 천장면·무거운 가스는 바닥면에서 <span class="num">30 ㎝</span> 이하</td><td class="src">101 2.1.2.1.4</td></tr>
+              <tr><td>비상경보설비 부속회로 절연저항</td><td><span class="num">0.1 ㏁</span> 이상 (비상콘센트는 20 ㏁)</td><td class="src">201 2.1.8.2</td></tr>
+              <tr class="hl"><td>관계인</td><td>소유자·관리자·점유자 — 소방시설 설치·관리 의무의 주체</td><td class="src">소방시설법 제2조</td></tr>
+              <tr class="hl"><td>위험물 제조소 설치 허가</td><td><span class="num">시·도지사</span> (완공검사·경미한 변경 신고는 소방서장)</td><td class="src">위험물법 제6조</td></tr>
+              <tr class="hl"><td>위험물 6류 구분</td><td>제2류 = <span class="num">가연성 고체</span> / 액체(인화성)는 제4류</td><td class="src">시행령 별표 1</td></tr>
+              <tr><td>제4류 지정수량</td><td>특수인화물 50 L · 제1석유류 200/400 L · 제2석유류 1,000/2,000 L · 제4석유류 6,000 L</td><td class="src">시행령 별표 1</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tip">
+          <span class="t-h">💡 암기법 — “5-11 / 200-500-1,000-3,000 / 지상 200·지하 100”</span>
+          계단은 <b>5층·11층</b> 두 계단, 방화구획은 <b>200·500·1,000</b>(스프링클러면 각 3배), 계단너비는 <b>지상 200·지하 100</b>.
+          법령 주체는 <b>“허가=시·도지사, 검사·신고=소방서장”</b> 한 줄로 끊으세요.
+        </div>
+
+        <div class="study-bar">
+          <label class="check-label"><input type="checkbox" data-done="2026-11-29 샘플::3" onchange="onDone(this)"> 학습 완료</label>
+          <input class="memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 지상 200 / 지하 100)" data-memo="2026-11-29 샘플::3" oninput="onMemo(this)">
+          <span class="save-state"></span>
+        </div>
+      </article>
+
+      <!-- ══ 테마 4 ══════════════════════════════════════════ -->
+      <article class="card theme-card" id="theme4" style="--tone:#7c3aed;--tone-soft:#f5f0ff;--tone-line:#ddd0fb">
+        <div class="theme-head">
+          <span class="theme-no">4</span>
+          <div class="theme-title-wrap">
+            <h2 class="theme-title">연소·유체·전기 — 공식은 아는데 단위·지수에서 미끄러짐</h2>
+            <p class="theme-sub">23.8 ㎥ · 1/32 · 21.7 kW · 26.3 kW · 50~60 Hz</p>
+          </div>
+          <span class="chip-count">오답 11건</span>
+        </div>
+
+        <div class="sec-h"><span class="n">가</span>내가 헷갈린 포인트</div>
+        <div class="vs-grid">
+          <div class="vs-item">
+            <div class="vs-q">프로판(C₃H₈)의 연소범위</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 1.8~8.4 vol%</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 2.1~9.5 vol%</span>
+            </div>
+            <div class="vs-note">1.8~8.4는 <b>부탄</b>. 메탄 5~15, 수소 4~75도 함께.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">프로판 1 ㎥ 완전연소에 필요한 이론공기량</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 10 ㎥</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 약 23.8 ㎥</span>
+            </div>
+            <div class="vs-note">C₃H₈ + 5O₂ → 산소 5 ㎥ ÷ 0.21 = 23.81 ㎥.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">관경을 2배로 키우면 마찰손실수두</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 1/2</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 약 1/32</span>
+            </div>
+            <div class="vs-note">유속은 1/4(연속방정식), 손실은 V²/D → (1/4)²÷2 = 1/32. h_f ∝ Q²/D⁵.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">Q 2 ㎥/min · H 40 m · η 60% 펌프의 축동력</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 1306.7</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 약 21.7 kW</span>
+            </div>
+            <div class="vs-note">0.163×2×40 = 13.04 → ÷0.6 = 21.7. 0.163 계수를 빠뜨리면 1,300대로 튑니다.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">3상 380 V · 50 A · 역률 0.8 부하의 전력</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 26327.2</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 약 26.3 kW</span>
+            </div>
+            <div class="vs-note">√3×380×50×0.8 = 26,326 <b>W</b>. 답을 kW로 물으면 ÷1,000.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">감전 시 가장 위험한 전류 경로 / 위험한 주파수</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 손→발 · 주파수↑ 위험↑</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 왼손→오른발 · 50~60 Hz</span>
+            </div>
+            <div class="vs-note">심장을 대각선으로 통과하는 경로가 최악. 고주파는 표피효과로 위험이 줄어듭니다.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">압력 상승이 연소범위에 미치는 영향</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 하한계가 크게 낮아진다</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 상한계가 크게 올라간다</span>
+            </div>
+            <div class="vs-note">하한계는 압력의 영향을 적게 받습니다.</div>
+          </div>
+          <div class="vs-item">
+            <div class="vs-q">MIE가 최소가 되는 혼합기 조성</div>
+            <div class="vs-pair">
+              <span class="pill pill-x">✗ 내 답 화학양론조성비</span><span class="vs-arrow">→</span>
+              <span class="pill pill-o">정답 화학양론비</span>
+            </div>
+            <div class="vs-note">빈칸 문제는 <b>법정·교과서 용어 그대로</b> 써야 인정됩니다.</div>
+          </div>
+        </div>
+
+        <div class="sec-h"><span class="n">나</span>계산 4종 — 식과 단위를 한 줄로</div>
+        <div class="formula-strip">
+          <div class="formula">
+            <span class="f-name">이론공기량</span>
+            <span class="f-eq">C₃H₈ + 5O₂ → 5 ÷ 0.21 = 23.8 ㎥</span>
+            <span class="f-note">메탄 9.52 ㎥ · 부탄 30.95 ㎥ — 세 개를 세트로 외움</span>
+          </div>
+          <div class="formula">
+            <span class="f-name">Darcy-Weisbach</span>
+            <span class="f-eq">h<sub>f</sub> = f·(L/D)·(V²/2g)</span>
+            <span class="f-note">손실은 유속의 <b>제곱</b> · Q를 2배로 하면 4배</span>
+          </div>
+          <div class="formula">
+            <span class="f-name">관경 2배</span>
+            <span class="f-eq">h<sub>f</sub> ∝ Q²/D⁵ → 1/32</span>
+            <span class="f-note">유속 1/4 → 속도수두 1/16 → 관경 2배로 한 번 더 나눠 1/32</span>
+          </div>
+          <div class="formula">
+            <span class="f-name">축동력</span>
+            <span class="f-eq">P = 0.163·Q·H / η</span>
+            <span class="f-note">Q는 ㎥/min, H는 m, P는 kW · 수동력을 효율로 <b>나눔</b></span>
+          </div>
+          <div class="formula">
+            <span class="f-name">3상 전력</span>
+            <span class="f-eq">P = √3·V·I·cosθ</span>
+            <span class="f-note">단상 P = VIcosθ와 구분 · 계산 결과는 W이므로 kW로 물으면 ÷1,000</span>
+          </div>
+        </div>
+
+        <div class="sec-h"><span class="n">다</span>개념 한 줄 정리</div>
+        <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead><tr><th>주제</th><th>정리</th></tr></thead>
+            <tbody>
+              <tr class="hl"><td>연소범위</td><td>프로판 <span class="num">2.1~9.5</span> · 부탄 1.8~8.4 · 메탄 5~15 · 수소 4~75 vol%</td></tr>
+              <tr><td>압력·온도와 연소범위</td><td>압력↑ → <b>상한계</b>가 크게 상승(하한계는 거의 불변) · 온도↑ → 양쪽 모두 확대</td></tr>
+              <tr><td>최소점화에너지(MIE)</td><td><b>화학양론비</b> 부근에서 최소 · 수소 0.02 mJ &lt; 프로판 0.25 &lt; 암모니아 0.77</td></tr>
+              <tr class="hl"><td>감전 경로</td><td>왼손→오른발(심장 대각 통과)이 가장 위험 · 발→발이 가장 낮음</td></tr>
+              <tr class="hl"><td>감전과 주파수</td><td><span class="num">50~60 Hz</span>에서 최대 · 고주파는 표피효과로 위험 감소 · 직류는 교류보다 낮음</td></tr>
+              <tr><td>절연저항</td><td>비상경보설비 부속회로 <span class="num">0.1 ㏁</span> / 비상콘센트 <span class="num">20 ㏁</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tip">
+          <span class="t-h">💡 암기법 — “답을 쓰기 전에 세 가지를 확인”</span>
+          ① 단위(kW인지 W인지, ㎥인지 L인지) ② <b>0.163·√3</b> 같은 계수를 넣었는지 ③ 용어를 줄이지 않았는지.
+          이 세 가지만 점검해도 계산 4문항과 용어 문항이 한꺼번에 잡힙니다.
+        </div>
+
+        <div class="study-bar">
+          <label class="check-label"><input type="checkbox" data-done="2026-11-29 샘플::4" onchange="onDone(this)"> 학습 완료</label>
+          <input class="memo" type="text" maxlength="80" placeholder="한줄 메모 (예: kW 물으면 ÷1,000)" data-memo="2026-11-29 샘플::4" oninput="onMemo(this)">
+          <span class="save-state"></span>
+        </div>
+      </article>
+
+      <!-- ══ 아침 3분 체크리스트 ═══════════════════════════════ -->
+      <article class="card">
+        <div class="theme-head">
+          <span class="theme-no" style="background:#d92d20;box-shadow:0 6px 14px -8px #d92d20">✓</span>
+          <div class="theme-title-wrap">
+            <h2 class="theme-title">아침 3분 최종 체크리스트</h2>
+            <p class="theme-sub">시험장에 들어가기 전, 소리 내어 확인하세요</p>
+          </div>
+          <span class="ck-count" id="ckCount">0 / 7</span>
+        </div>
+
+        <div class="ck-list" id="ckList">
+          <label class="ck-item"><input type="checkbox" data-ck="1" onchange="onCheck(this)">
+            <span class="ck-body"><span class="ck-q">스프링클러 교차배관 최소구경 / 수직배수배관</span><span class="ck-a">40 ㎜ / 50 ㎜</span></span>
+          </label>
+          <label class="ck-item"><input type="checkbox" data-ck="2" onchange="onCheck(this)">
+            <span class="ck-body"><span class="ck-q">호스릴옥내소화전설비 가지배관 / 주배관(수직)</span><span class="ck-a">25 ㎜ / 32 ㎜</span></span>
+          </label>
+          <label class="ck-item"><input type="checkbox" data-ck="3" onchange="onCheck(this)">
+            <span class="ck-body"><span class="ck-q">연결살수설비 개방형 수평주행배관 기울기</span><span class="ck-a">헤드 향해 상향 1/100 이상</span></span>
+          </label>
+          <label class="ck-item"><input type="checkbox" data-ck="4" onchange="onCheck(this)">
+            <span class="ck-body"><span class="ck-q">분말 저장용기 충전비 / 가압식 안전밸브 / 압력조정기</span><span class="ck-a">0.8 이상 / 1.8배 / 2.5 ㎫</span></span>
+          </label>
+          <label class="ck-item"><input type="checkbox" data-ck="5" onchange="onCheck(this)">
+            <span class="ck-body"><span class="ck-q">피난계단 / 특별피난계단 설치 층</span><span class="ck-a">5층·지하 2층 / 11층·지하 3층</span></span>
+          </label>
+          <label class="ck-item"><input type="checkbox" data-ck="6" onchange="onCheck(this)">
+            <span class="ck-body"><span class="ck-q">10층 이하 방화구획 면적 (스프링클러 설치 시)</span><span class="ck-a">1,000 ㎡ → 3,000 ㎡</span></span>
+          </label>
+          <label class="ck-item"><input type="checkbox" data-ck="7" onchange="onCheck(this)">
+            <span class="ck-body"><span class="ck-q">프로판 이론공기량 / 관경 2배 시 손실</span><span class="ck-a">23.8 ㎥ (5÷0.21) / 약 1/32</span></span>
+          </label>
+        </div>
+      </article>
+
+      <p class="foot-note">
+        수치는 국가법령정보센터 고시 원문(NFTC·건축물방화구조규칙·건축법 시행령·위험물안전관리법) 대조분입니다.<br/>
+        오답·점수는 quiz_sync(yooninsu1_fire_quiz_v1 · yooninsu1_fire_pe_v1) 2026-11-29 조회 기준이며, 마지막으로 본 회차와 학습 완료·메모는 이 기기에 저장됩니다.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // 회차 목록 — 새 강의자료를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
+    // order: 오전 1 · 오후 2 · 저녁 3 (같은 날짜 안에서의 순서)
+    const ROUNDS = [
+      {
+        id: "2026-11-29 샘플",
+        label: "2026-11-29 샘플",
+        created: "2026-11-29",
+        order: 2,
+        wrongs: 42,
+        themes: 4,
+        summary: "내가 실제로 틀린 42문항을 모아 4개 약점 테마로 다시 정리했습니다. 틀린 답을 그대로 옆에 두고 정답과 비교하면서 읽으세요."
+      }
+    ];
+
+    const ACTIVE_ROUND_KEY = "fire_study_round_v1";
+    const MARKS_KEY = "fire_study_marks_v1";
+    const CHECKS_KEY = "fire_study_checks_v1";
+    const CHECK_TOTAL = 7;
+
+    let activeRoundId = "";
+    let memoTimers = {};
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        const val = JSON.parse(raw);
+        return val === null || val === undefined ? fallback : val;
+      } catch (e) { return fallback; }
+    }
+    function saveJson(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+    }
+
+    function sortedRounds() {
+      return ROUNDS.slice().sort((a, b) => {
+        const d = String(b.created || "").localeCompare(String(a.created || ""));
+        if (d !== 0) return d;
+        return (Number(b.order) || 0) - (Number(a.order) || 0);
+      });
+    }
+    function roundById(id) { return ROUNDS.find(r => r.id === id) || null; }
+    function currentRound() { return roundById(activeRoundId) || sortedRounds()[0] || ROUNDS[0]; }
+
+    function markKey(roundId, id) { return roundId + "::" + id; }
+    function marksAll() {
+      const m = loadJson(MARKS_KEY, {});
+      return m && typeof m === "object" && !Array.isArray(m) ? m : {};
+    }
+    function getMark(roundId, id) {
+      const m = marksAll()[markKey(roundId, id)];
+      return { done: !!(m && m.done), memo: (m && m.memo) || "" };
+    }
+    function setMark(roundId, id, patch) {
+      const all = marksAll();
+      const key = markKey(roundId, id);
+      const cur = all[key] || { done: false, memo: "" };
+      all[key] = {
+        key: key, round: roundId, id: id,
+        done: "done" in patch ? !!patch.done : !!cur.done,
+        memo: "memo" in patch ? String(patch.memo || "") : (cur.memo || ""),
+        ts: Date.now()
+      };
+      saveJson(MARKS_KEY, all);
+      return all[key];
+    }
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function panelOf(roundId) {
+      const list = document.querySelectorAll(".round-panel");
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].dataset.roundId === roundId) return list[i];
+      }
+      return null;
+    }
+
+    function renderRoundChips() {
+      const el = document.getElementById("roundChips");
+      if (!el) return;
+      el.innerHTML = sortedRounds().map(r => {
+        const active = r.id === currentRound().id ? " active" : "";
+        return '<button type="button" class="round-chip' + active + '" data-round="' + esc(r.id) +
+          '" onclick="setRound(this.dataset.round)">' + esc(r.label || r.id) +
+          '<span class="cnt">' + (r.wrongs ? "오답 " + r.wrongs : "") + '</span></button>';
+      }).join("");
+    }
+
+    function setRound(id) {
+      activeRoundId = id;
+      saveJson(ACTIVE_ROUND_KEY, id);
+      render();
+    }
+
+    function render() {
+      const round = currentRound();
+      if (!round) return;
+      activeRoundId = round.id;
+
+      const badge = document.getElementById("roundBadge");
+      if (badge) badge.textContent = round.label + " · 오답 " + round.wrongs + "건 · 테마 " + round.themes;
+      document.title = "📚 강의자료 (" + round.label + ")";
+
+      const title = document.getElementById("introTitle");
+      if (title) title.textContent = "📚 오답 분석 강의자료 · " + round.label;
+      const summary = document.getElementById("introSummary");
+      if (summary) summary.textContent = round.summary || "";
+      const meta = document.getElementById("introMeta");
+      if (meta) {
+        meta.innerHTML =
+          '<span class="meta-pill">오답 ' + round.wrongs + "건</span>" +
+          '<span class="meta-pill">약점 테마 ' + round.themes + "개</span>" +
+          '<span class="meta-pill">체크리스트 ' + CHECK_TOTAL + "문항</span>" +
+          '<span class="meta-pill">약 12분</span>';
+      }
+
+      document.querySelectorAll(".round-panel").forEach(p => {
+        p.classList.toggle("hidden", p.dataset.roundId !== round.id);
+      });
+
+      renderRoundChips();
+      syncStudyBar();
+      syncChecks();
+      updateProgress();
+    }
+
+    function syncStudyBar() {
+      const round = currentRound();
+      const panel = panelOf(round.id);
+      if (!panel) return;
+      panel.querySelectorAll("[data-done]").forEach(el => {
+        const id = Number(String(el.dataset.done).split("::")[1]);
+        const mark = getMark(round.id, id);
+        el.checked = !!mark.done;
+        const card = el.closest(".theme-card");
+        if (card) card.classList.toggle("done", !!mark.done);
+      });
+      panel.querySelectorAll("[data-memo]").forEach(el => {
+        const id = Number(String(el.dataset.memo).split("::")[1]);
+        el.value = getMark(round.id, id).memo;
+      });
+    }
+
+    function updateProgress() {
+      const round = currentRound();
+      const panel = panelOf(round.id);
+      const boxes = panel ? panel.querySelectorAll("[data-done]") : [];
+      let done = 0;
+      boxes.forEach(el => { if (el.checked) done++; });
+      const total = boxes.length || 1;
+      const pct = Math.round(done / total * 100);
+      const fill = document.getElementById("progressFill");
+      if (fill) fill.style.width = pct + "%";
+      const txt = document.getElementById("progressText");
+      if (txt) txt.textContent = "학습 완료 " + done + " / " + total;
+    }
+
+    function onDone(el) {
+      const key = el.dataset.done;
+      if (!key) return;
+      const round = currentRound();
+      const id = Number(String(key).split("::")[1]);
+      const mark = setMark(round.id, id, { done: !!el.checked });
+      const card = el.closest(".theme-card");
+      if (card) card.classList.toggle("done", !!mark.done);
+      const bar = el.closest(".study-bar");
+      if (bar) {
+        const state = bar.querySelector(".save-state");
+        if (state) {
+          state.textContent = mark.done ? "완료로 저장" : "체크 해제";
+          state.className = "save-state on";
+        }
+      }
+      updateProgress();
+    }
+
+    function onMemo(el) {
+      const key = el.dataset.memo;
+      if (!key) return;
+      const round = currentRound();
+      const id = Number(String(key).split("::")[1]);
+      const value = el.value;
+      const bar = el.closest(".study-bar");
+      const state = bar ? bar.querySelector(".save-state") : null;
+      if (state) { state.textContent = "입력 중…"; state.className = "save-state"; }
+      if (memoTimers[key]) clearTimeout(memoTimers[key]);
+      memoTimers[key] = setTimeout(() => {
+        setMark(round.id, id, { memo: value });
+        if (state) { state.textContent = "메모 저장됨"; state.className = "save-state on"; }
+      }, 400);
+    }
+
+    /* ── 체크리스트 ─────────────────────────────────────── */
+    function checksAll() {
+      const c = loadJson(CHECKS_KEY, {});
+      return c && typeof c === "object" && !Array.isArray(c) ? c : {};
+    }
+    function syncChecks() {
+      const all = checksAll();
+      document.querySelectorAll("[data-ck]").forEach(el => {
+        const on = !!all[el.dataset.ck];
+        el.checked = on;
+        el.closest(".ck-item").classList.toggle("on", on);
+      });
+      updateCkCount();
+    }
+    function updateCkCount() {
+      const all = checksAll();
+      let n = 0;
+      for (let i = 1; i <= CHECK_TOTAL; i++) if (all[String(i)]) n++;
+      const el = document.getElementById("ckCount");
+      if (el) el.textContent = n + " / " + CHECK_TOTAL;
+    }
+    function onCheck(el) {
+      const all = checksAll();
+      all[el.dataset.ck] = !!el.checked;
+      saveJson(CHECKS_KEY, all);
+      el.closest(".ck-item").classList.toggle("on", !!el.checked);
+      updateCkCount();
+    }
+
+    (function init() {
+      const saved = loadJson(ACTIVE_ROUND_KEY, "");
+      activeRoundId = ROUNDS.some(r => r.id === saved) ? saved : (sortedRounds()[0] || {}).id;
+      render();
+    })();
+  </script>
+</body>
+</html>
