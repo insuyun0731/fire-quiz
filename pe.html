@@ -2040,6 +2040,19 @@
       }
       saveConfused(list);
       if (!on && typeof markConfusedDeleted === "function") markConfusedDeleted([key]);
+      // 오늘 회차 기록에도 표시를 함께 맞춰 둔다 — 새로고침·재진입 때 그대로 되살아나게.
+      try {
+        const rec = loadJson(TODAY_RESULT_KEY, null);
+        if (rec && typeof rec === "object" && rec.round === round) {
+          const ids = new Set(Array.isArray(rec.confusedIds) ? rec.confusedIds.map(String) : []);
+          if (on) ids.add(String(id)); else ids.delete(String(id));
+          rec.confusedIds = Array.from(ids).map(x => {
+            const s = String(x).trim();
+            return s !== "" && !isNaN(Number(s)) ? Number(s) : x;
+          });
+          saveTodayResult(rec);
+        }
+      } catch (e) {}
       syncHistoryConfused(round);
       return on;
     }
