@@ -274,35 +274,35 @@
       .sheet-head { padding-bottom: 2.4mm; border-bottom-width: 1.2pt; }
       .eyebrow { font-size: 7.6pt; padding: 0.7pt 4.5pt; border-radius: 999px; }
       .sheet-head h1 { font-size: 15pt; margin-top: 1.8mm; line-height: 1.28; }
-      .lede { font-size: 9pt; margin-top: 1.4mm; line-height: 1.55; }
+      .lede { font-size: 9.4pt; margin-top: 1.4mm; line-height: 1.55; }
       .meta-row { gap: 3pt; margin-top: 1.8mm; }
       .meta-pill { font-size: 7.8pt; padding: 0.5pt 4.5pt; }
 
       .part { margin-top: 3.2mm; }
       .part-h { font-size: 11pt; margin: 0 0 1.3mm; gap: 1.8mm; }
       .part-h .no { width: 5mm; height: 5mm; border-radius: 1.4mm; font-size: 8.4pt; }
-      .part p { font-size: 9.3pt; line-height: 1.58; margin: 0 0 1.4mm; }
+      .part p { font-size: 9.8pt; line-height: 1.6; margin: 0 0 1.5mm; }
       .eq { font-size: 8.4pt; padding: 0 2.4pt; }
       .eq sub, .eq sup { font-size: 68%; line-height: 0; }
 
       .tbl-cap { margin: 2.8mm 0 1mm; font-size: 9pt; }
       .tbl-cap::before { width: 2.4pt; height: 9.5pt; }
       .tbl-scroll { overflow: visible !important; }
-      table.cmp { font-size: 7.9pt; table-layout: fixed; }
+      table.cmp { font-size: 8.3pt; table-layout: fixed; }
       table.cmp th:nth-child(1) { width: 14%; }
       table.cmp th:nth-child(2) { width: 59%; }
       table.cmp th:nth-child(3) { width: 27%; }
-      table.cmp th, table.cmp td { padding: 0.8mm 1.3mm; line-height: 1.36; }
-      table.cmp th { font-size: 7.7pt; }
-      table.cmp td.why { font-size: 7.4pt; }
+      table.cmp th, table.cmp td { padding: 0.9mm 1.3mm; line-height: 1.4; }
+      table.cmp th { font-size: 8.1pt; }
+      table.cmp td.why { font-size: 7.8pt; }
       table.cmp td:first-child { white-space: nowrap; }
       table.cmp tr, tr, td, th { break-inside: avoid; page-break-inside: avoid; }
 
       .traps { gap: 1mm 5mm; }
-      .traps li { font-size: 8.9pt; line-height: 1.5; padding-left: 4mm; }
+      .traps li { font-size: 9.2pt; line-height: 1.55; padding-left: 4mm; }
       .traps li::before { width: 3mm; height: 3mm; font-size: 6.2pt; line-height: 3mm; }
 
-      .closing { margin-top: 3mm; padding: 2mm 2.8mm; font-size: 8.8pt; line-height: 1.5; border-radius: 1.8mm; }
+      .closing { margin-top: 3.2mm; padding: 2.2mm 3mm; font-size: 9.2pt; line-height: 1.55; border-radius: 1.8mm; }
       .closing .b-h { font-size: 7.8pt; margin-bottom: 0.7mm; }
 
       .foot-note { font-size: 7.2pt; margin-top: 2.2mm; }
@@ -364,7 +364,9 @@
             <span class="eq">V = Q/A = 4Q/πD<sup>2</sup></span>를 넣으면 <span class="eq">h<sub>f</sub> ∝ Q<sup>2</sup>/D<sup>5</sup></span>.
             다섯 제곱은 <span class="hl">V²에서 네 번, 1/D에서 한 번</span> 나옵니다. 그래서 같은 유량에서 관경을 2배로 키우면
             유속은 1/4, 손실은 <b>1/32</b>입니다. f는 레이놀즈수와 조도가 정하고(층류는 64/Re), 국부손실
-            <span class="eq">ζ·V<sup>2</sup>/2g</span>도 같은 제곱 구조입니다 — <b>지수를 하나만 흘려도 답이 4배씩 어긋납니다.</b>
+            <span class="eq">ζ·V<sup>2</sup>/2g</span>도 같은 제곱 구조입니다. 실무에서 쓰는 Hazen-Williams 식
+            <span class="eq">h ∝ Q<sup>1.85</sup>/D<sup>4.87</sup></span>는 지수가 다르므로, 문제에 식 이름이 있으면 그 지수를 따릅니다
+            — <b>지수를 하나만 흘려도 답이 4배씩 어긋납니다.</b>
           </p>
 
           <p>
@@ -411,7 +413,7 @@
         <section class="part p3" id="p3">
           <h2 class="part-h"><span class="no">Ⅲ</span>실전 함정 및 핵심 정리</h2>
           <ul class="traps">
-            <li><span class="t">관경 2배는 1/32</span> — 유속 1/4, 손실은 그 제곱. 1/16·1/8은 지수를 하나씩 흘린 값.</li>
+            <li><span class="t">관경 2배는 1/32</span> — 유속 1/4, 손실은 그 제곱. 1/16·1/8은 지수를 하나씩 흘린 값(Darcy 2승, Hazen-Williams 1.85승).</li>
             <li><span class="t">효율은 나눈다</span> — 13.04÷0.6 = 21.7 ㎾. 곱하면 7.8 ㎾로 반대 방향.</li>
             <li><span class="t">√3을 빠뜨리면 1/1.73</span> — 26,326 W를 그대로 적으면 단위에서 틀린다(답 26.3 ㎾).</li>
             <li><span class="t">0.17~0.7은 범위가 아니다</span> — 0.7은 감압장치를 다는 문턱값.</li>
