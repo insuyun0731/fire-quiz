@@ -1304,7 +1304,7 @@
     </section>
 
     <p class="foot-note">
-      조건을 먼저 읽고 10분 동안 직접 풀어본 뒤 ③ 모범 풀이를 펼쳐 대조하세요.<br/>
+      조건을 먼저 읽고 제한시간(5 · 10 · 20분) 동안 직접 풀어본 뒤 ③ 모범 풀이를 펼쳐 대조하세요.<br/>
       마지막으로 본 회차와 학습 완료·메모는 이 기기에 저장됩니다.
     </p>
   </main>
@@ -1437,6 +1437,7 @@
       const round = currentRound();
       if (!round) return;
       activeRoundId = round.id;
+      saveJson(ACTIVE_ROUND_KEY, round.id);
 
       const badge = document.getElementById("roundBadge");
       if (badge) badge.textContent = round.label + " · 1문항 · " + round.points + "점";
