@@ -575,6 +575,53 @@
     }
     .confuse-body { font-size: 12.5px; color: #4b3a12; line-height: 1.58; }
 
+    /* ── 채점 뒤 정답 표시·보기별 해설 ─────────────────────── */
+    .ok-line, .miss-line {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .ok-line { background: #ecfdf3; border: 1px solid #bbf7d0; color: #0f5132; }
+    .miss-line { background: var(--bad-bg); border: 1px solid #fad9d5; color: #8a1c13; }
+    .notes-box {
+      margin-top: 8px;
+      padding: 11px 12px 6px;
+      border-radius: 11px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+    .notes-title { font-size: 12px; font-weight: 800; color: #344054; margin-bottom: 6px; }
+    .notes-list { margin: 0; padding: 0; list-style: none; }
+    .notes-list li {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #475467;
+      padding: 5px 7px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+    }
+    .notes-list li.on { background: #ecfdf3; color: #0f5132; font-weight: 700; }
+    .notes-list li.picked { box-shadow: inset 0 0 0 1.5px #93c5fd; }
+    .pick-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #1d4ed8;
+      background: #dbeafe;
+      border-radius: 6px;
+      padding: 1px 5px;
+      margin-right: 4px;
+    }
+    .timer.done {
+      font-size: 14px;
+      background: #e4e7ec;
+      color: #475467;
+      box-shadow: none;
+    }
+
     /* ── 결과 ─────────────────────────────────────────────── */
     .result-box {
       display: none;
@@ -745,6 +792,7 @@
     const HISTORY_KEY = "fire_quiz_history_v1";
     const WRONG_KEY = "fire_quiz_wrong_v1";
     const ROUND_FILTER_KEY = "fire_quiz_round_filter_v1";
+    const TODAY_RESULT_KEY = "fire_quiz_today_result_v1";
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
     const QUESTIONS = [
@@ -1674,6 +1722,7 @@
     let activeReviewRound = loadJson(ROUND_FILTER_KEY, "all");
     if (typeof activeReviewRound !== "string" || !activeReviewRound) activeReviewRound = "all";
     let reviewVisible = [];
+    let attemptActive = false;   // 오늘 회차를 새로 푸는 중인지(이때는 저장된 기록을 덮어 보여 주지 않는다)
 
     const timerEl = document.getElementById("timer");
     const introSection = document.getElementById("introSection");
@@ -1745,6 +1794,7 @@
       document.getElementById("tabHistory").classList.toggle("active", tab === "history");
       if (tab === "review") renderReview();
       if (tab === "history") renderHistoryFull();
+      if (tab === "today") maybeRestoreToday();
     }
 
     function renderQuestions() {
@@ -1859,6 +1909,100 @@
       return String(str || "").replace(/,/g, "").replace(/[^0-9.]/g, "").replace(/\.+$/, "");
     }
 
+    // ── 단답·빈칸 채점 (접미어 유연 인정) ─────────────────
+    // 지문 빈칸 뒤에 붙는 말(방식·설비·회로 등)을 붙여 쓰거나 빼고 써도 같은 답으로 본다.
+    const BLANK_SUFFIXES = ["방식", "회로", "설비", "장치", "계통", "현상", "법칙", "원리", "기준", "구조", "방법", "기능", "성능", "수량", "식", "형", "용"];
+
+    function hasHangul(str) {
+      return /[가-힣]/.test(String(str == null ? "" : str));
+    }
+
+    // 공백·문장부호를 모두 지운 비교용 문자열(숫자만 있는 답은 이 경로를 쓰지 않는다).
+    function blankLoose(str) {
+      return String(str == null ? "" : str)
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "")
+        .replace(/[.,·ㆍ\/\\'"`“”‘’~!@#$%^&*_+=:;<>?|()[\]{}\-–—]/g, "");
+    }
+
+    function stripBlankSuffix(str) {
+      let out = String(str == null ? "" : str);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const suf of BLANK_SUFFIXES) {
+          if (out.length > suf.length && out.slice(-suf.length) === suf) {
+            out = out.slice(0, -suf.length);
+            changed = true;
+            break;
+          }
+        }
+      }
+      return out;
+    }
+
+    function blankAnswerPool(q) {
+      const pool = [];
+      ["answers", "accept", "aliases"].forEach(k => {
+        const v = q && q[k];
+        if (Array.isArray(v)) v.forEach(x => pool.push(x));
+        else if (typeof v === "string" && v) pool.push(v);
+      });
+      return pool.map(x => String(x == null ? "" : x).trim()).filter(Boolean);
+    }
+
+    // 숫자·단위만 남긴 비교 키: '40 ㎜'·'40mm'·'40'은 같은 값, '1.8'과 '18', '1/100'과 '1100'은 다른 값.
+    function numberKey(str) {
+      return String(str == null ? "" : str)
+        .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+        .replace(/[^0-9./:\-]/g, "");
+    }
+
+    // 정답 인정 규칙
+    //  1) 공백·문장부호만 다른 답(기존 기준 유지)
+    //  2) 숫자·단위만 다른 답: '20' ↔ '20분', '40' ↔ '40 ㎜'
+    //  3) 접미어만 다른 답: '교차' ↔ '교차회로' ↔ '교차회로방식'
+    // 단, 숫자만 다른 답이나 한 글자 답이 통과하지 않도록 길이·숫자를 함께 본다.
+    function isBlankAnswer(q, rawVal) {
+      const raw = String(rawVal == null ? "" : rawVal).trim();
+      if (!raw) return false;
+      const pool = blankAnswerPool(q);
+      if (!pool.length) return false;
+
+      const uText = normalize(raw);
+      const uLoose = blankLoose(raw);
+      const uNumber = numberKey(raw);
+      const uNumericOnly = !hasHangul(uLoose);
+
+      for (const a of pool) {
+        if (uText && normalize(a) === uText) return true;
+        // '1.8'과 '18'이 같아지지 않도록, 숫자만으로 된 답은 문장부호 제거 비교를 하지 않는다.
+        if (!uNumericOnly && uLoose && blankLoose(a) === uLoose) return true;
+      }
+
+      // 숫자·단위만 다른 답: '20' ↔ '20분', '40' ↔ '40 ㎜'
+      if (uNumber) {
+        for (const a of pool) {
+          const aNumber = numberKey(a);
+          if (!aNumber || aNumber !== uNumber) continue;
+          if (blankLoose(a).replace(/[0-9.,/:]/g, "").length <= 3) return true;
+        }
+      }
+
+      if (hasHangul(raw) && uLoose.length >= 2) {
+        const uStem = stripBlankSuffix(uLoose);
+        for (const a of pool) {
+          if (!hasHangul(a)) continue;
+          const aLoose = blankLoose(a);
+          const aStem = stripBlankSuffix(aLoose);
+          if (aStem.length < 2) continue;
+          if (uStem === aStem || uLoose === aStem || uStem === aLoose) return true;
+        }
+      }
+      return false;
+    }
+
     function findWrongHint(q, rawVal) {
       const hints = q.wrongHints || {};
       const keys = Object.keys(hints);
@@ -1928,6 +2072,37 @@
         : fb.title;
       return `<div class="confuse-box"><div class="confuse-title">${title}</div><div class="confuse-body">${fb.body}</div></div>`;
     }
+    function answerLineHtml(ok, mineText, emptyText) {
+      const mine = mineText ? esc(mineText) : esc(emptyText || "(미입력)");
+      return ok
+        ? `<div class="ok-line">✅ 정답입니다 · 내 답: ${mine}</div>`
+        : `<div class="miss-line">❌ 오답입니다 · 내 답: ${mine}</div>`;
+    }
+
+    // 맞힌 문제도 보기별 설명을 접지 않고 그대로 펼쳐 보여 준다.
+    function optionNotesHtml(q, chosenIdx) {
+      const notes = (q && q.optionNotes) || [];
+      if (!notes.length) return "";
+      const items = notes.map((n, i) => {
+        const cls = [];
+        if (i === q.answerIndex) cls.push("on");
+        if (i === chosenIdx) cls.push("picked");
+        const tag = i === chosenIdx ? `<span class="pick-tag">내 선택</span>` : "";
+        return `<li${cls.length ? ` class="${cls.join(" ")}"` : ""}>${tag}${n}</li>`;
+      }).join("");
+      return `<div class="notes-box"><div class="notes-title">📖 보기별 해설</div><ul class="notes-list">${items}</ul></div>`;
+    }
+
+    // 채점 직후 카드 아래에 붙는 설명: 정답 여부 → (빈칸)혼동 포인트 / (객관식)보기별 해설
+    function gradedFeedbackHtml(q, ok, mineText, chosenIdx, feedback) {
+      const emptyText = q.type === "choice" ? "(선택 안 함)" : "(미입력)";
+      const line = answerLineHtml(ok, mineText, emptyText);
+      if (q.type === "choice") {
+        const extra = chosenIdx === null || chosenIdx === undefined ? fbHtml(feedback) : "";
+        return line + extra + optionNotesHtml(q, chosenIdx);
+      }
+      return line + (ok ? "" : fbHtml(feedback));
+    }
 
     function renderMonthlySummaryHtml() {
       const list = getHistory();
@@ -1967,10 +2142,12 @@
     function gradeQuiz(isTimeout = false) {
       if (submitted) return;
       submitted = true;
+      attemptActive = false;
       clearInterval(timerId);
 
       let score = 0;
       const bankMap = new Map(getWrongBank().map(item => [item.key, item]));
+      const answerSheet = {};
       let wrongTodayCount = 0;
 
       QUESTIONS.forEach(q => {
@@ -1981,17 +2158,18 @@
         let userAnswerText = "(미입력)";
         let userAns = "";
         let feedback = null;
+        let chosenIdx = null;
 
         if (q.type === "blank") {
           const rawVal = document.getElementById(`ans-${q.id}`).value;
-          userAns = rawVal.trim();
+          userAns = String(rawVal || "").trim();
           if (userAns) userAnswerText = userAns;
-          ok = q.answers.some(a => normalize(a) === normalize(rawVal));
+          ok = isBlankAnswer(q, userAns);
           if (!ok) feedback = feedbackForBlank(q, userAns);
           document.getElementById(`ans-${q.id}`).disabled = true;
         } else {
           const checked = document.querySelector(`#questionsWrap input[name="ans-${q.id}"]:checked`);
-          const chosenIdx = checked ? Number(checked.value) : null;
+          chosenIdx = checked ? Number(checked.value) : null;
           if (chosenIdx !== null) {
             userAnswerText = q.choices[chosenIdx];
             userAns = String(chosenIdx);
@@ -2001,6 +2179,11 @@
           document.querySelectorAll(`#questionsWrap input[name="ans-${q.id}"]`).forEach(el => el.disabled = true);
           markChoiceStates(card, q, chosenIdx);
         }
+
+        answerSheet[q.id] = {
+          v: q.type === "blank" ? userAns : (chosenIdx === null ? "" : String(chosenIdx)),
+          ok
+        };
 
         const key = `${QUIZ_DATE}::${q.id}`;
         if (ok) {
@@ -2030,28 +2213,197 @@
 
         card.classList.add(ok ? "correct" : "wrong");
         exp.classList.add("show");
-        if (fbSlot) fbSlot.innerHTML = fbHtml(feedback);
+        if (fbSlot) fbSlot.innerHTML = gradedFeedbackHtml(q, ok, userAnswerText, chosenIdx, feedback);
       });
 
       saveWrongBank(Array.from(bankMap.values()));
 
       const spent = TOTAL_SECONDS - Math.max(0, remaining);
-      const sm = Math.floor(spent / 60);
-      const ss = spent % 60;
       addHistory(score, QUESTIONS.length, spent);
 
-      document.getElementById("resultTitle").textContent = isTimeout ? "⏰ 시간 종료 · 자동 채점" : "✅ 채점 완료";
-      document.getElementById("scoreText").textContent = `${score} / ${QUESTIONS.length}점`;
-      document.getElementById("timeSpentText").textContent = `소요 시간: ${sm}분 ${ss}초`;
-      document.getElementById("wrongSavedNote").textContent =
-        wrongTodayCount > 0
-          ? `📌 틀린 ${wrongTodayCount}문제는 [틀린 문제] 탭에 자동 저장되었어요.`
-          : "🎉 만점이에요! 오늘 틀린 문제가 없습니다.";
-      document.getElementById("resultHistoryWrap").innerHTML = renderMonthlySummaryHtml();
+      saveTodayResult({
+        round: QUIZ_DATE,
+        sig: questionSignature(),
+        ts: Date.now(),
+        score,
+        total: QUESTIONS.length,
+        spentSec: spent,
+        remainingSec: Math.max(0, remaining),
+        answers: answerSheet
+      });
 
-      resultBox.classList.add("show");
-      document.getElementById("submitBtn").classList.add("hidden");
+      showResultBox({
+        title: isTimeout ? "⏰ 시간 종료 · 자동 채점" : "✅ 채점 완료",
+        score,
+        spent,
+        wrongTodayCount
+      });
+
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showResultBox(opt) {
+      const o = opt || {};
+      const spent = Math.max(0, Number(o.spent) || 0);
+      const sm = Math.floor(spent / 60);
+      const ss = spent % 60;
+      document.getElementById("resultTitle").textContent = o.title || "채점 결과";
+      document.getElementById("scoreText").textContent = `${o.score} / ${QUESTIONS.length}점`;
+      document.getElementById("timeSpentText").textContent = `소요 시간: ${sm}분 ${ss}초`;
+      document.getElementById("wrongSavedNote").textContent = o.note != null
+        ? o.note
+        : (o.wrongTodayCount > 0
+            ? `📌 틀린 ${o.wrongTodayCount}문제는 [틀린 문제] 탭에 자동 저장되었어요.`
+            : "🎉 만점이에요! 오늘 틀린 문제가 없습니다.");
+      document.getElementById("resultHistoryWrap").innerHTML = renderMonthlySummaryHtml();
+      const submitBtnEl = document.getElementById("submitBtn");
+      if (submitBtnEl) submitBtnEl.classList.add("hidden");
+      resultBox.classList.add("show");
+    }
+
+    // ── 오늘 회차 기록(내 답·점수·해설) 보존 ───────────────
+    // 한 번 채점한 오늘 회차는 저장해 두고, 다시 열거나 탭을 다시 눌러도 비우지 않고 되살린다.
+    function saveTodayResult(rec) {
+      try {
+        saveJson(TODAY_RESULT_KEY, rec);
+      } catch (e) {}
+    }
+
+    // 같은 회차 이름으로 문제가 바뀌어 다시 배포된 경우, 예전 답안을 잘못 복원하지 않도록 서명을 함께 본다.
+    function questionSignature() {
+      return QUESTIONS.map(q => q.id + "|" + String(q.prompt || "").length).join(";");
+    }
+
+    function getTodayResult() {
+      const rec = loadJson(TODAY_RESULT_KEY, null);
+      if (!rec || typeof rec !== "object" || rec.round !== QUIZ_DATE) return null;
+      if (!rec.answers || typeof rec.answers !== "object") return null;
+      if (rec.sig && rec.sig !== questionSignature()) return null;
+      return rec;
+    }
+
+    function restoreTodayResult(rec) {
+      if (attemptActive) return false;
+      const saved = rec || getTodayResult();
+      if (!saved) return false;
+
+      submitted = true;
+      clearInterval(timerId);
+      renderQuestions();
+
+      let score = 0;
+      let wrongTodayCount = 0;
+
+      QUESTIONS.forEach(q => {
+        const card = document.getElementById(`q-card-${q.id}`);
+        const exp = document.getElementById(`exp-${q.id}`);
+        const fbSlot = document.getElementById(`fb-${q.id}`);
+        const savedAns = saved.answers ? saved.answers[q.id] : null;
+        const raw = savedAns && savedAns.v != null ? String(savedAns.v) : "";
+        let ok = false;
+        let mineText = "";
+        let chosenIdx = null;
+        let feedback = null;
+
+        if (q.type === "blank") {
+          const input = document.getElementById(`ans-${q.id}`);
+          if (input) {
+            input.value = raw;
+            input.disabled = true;
+          }
+          mineText = raw;
+          ok = isBlankAnswer(q, raw);
+          if (!ok) feedback = feedbackForBlank(q, raw);
+        } else {
+          const parsed = raw === "" ? null : Number(raw);
+          chosenIdx = parsed !== null && !isNaN(parsed) && parsed >= 0 ? parsed : null;
+          if (chosenIdx !== null) {
+            const label = q.choices && q.choices[chosenIdx] ? q.choices[chosenIdx] : "";
+            mineText = label;
+            const radio = document.querySelector(`#questionsWrap input[name="ans-${q.id}"][value="${chosenIdx}"]`);
+            if (radio) {
+              radio.checked = true;
+              const lab = radio.closest(".opt-label");
+              if (lab) lab.classList.add("selected");
+            }
+          }
+          ok = chosenIdx !== null && chosenIdx === q.answerIndex;
+          if (!ok && chosenIdx === null) feedback = feedbackForChoice(q, chosenIdx);
+          document.querySelectorAll(`#questionsWrap input[name="ans-${q.id}"]`).forEach(el => el.disabled = true);
+          markChoiceStates(card, q, chosenIdx);
+        }
+
+        if (ok) score++;
+        else wrongTodayCount++;
+
+        card.classList.add(ok ? "correct" : "wrong");
+        exp.classList.add("show");
+        if (fbSlot) fbSlot.innerHTML = gradedFeedbackHtml(q, ok, mineText, chosenIdx, feedback);
+      });
+
+      introSection.classList.add("hidden");
+      quizSection.classList.remove("hidden");
+      document.getElementById("submitBtn").classList.add("hidden");
+      timerEl.textContent = "완료";
+      timerEl.className = "timer done";
+      updateProgress();
+
+      showResultBox({
+        title: "✅ 오늘 회차 기록 · 내가 푼 답 그대로",
+        score,
+        spent: saved.spentSec,
+        wrongTodayCount
+      });
+
+      syncHistoryScore(score);
+      window.scrollTo({ top: 0 });
+      return true;
+    }
+
+    // 채점 규칙이 개선되어 점수가 달라졌다면 오늘 회차 점수 기록도 함께 맞춰 둔다.
+    function syncHistoryScore(score) {
+      try {
+        const list = getHistory();
+        const idx = list.findIndex(it => it.round === QUIZ_DATE);
+        if (idx < 0) return;
+        if (list[idx].score === score && list[idx].total === QUESTIONS.length) return;
+        list[idx] = Object.assign({}, list[idx], { score, total: QUESTIONS.length });
+        saveJson(HISTORY_KEY, list);
+        if (typeof queueSync === "function") queueSync();
+      } catch (e) {}
+    }
+
+    // 이 기기에 답안 저장은 없지만 오늘 회차 점수 기록이 있으면(다른 기기에서 풀었을 때) 결과만 보여 준다.
+    function showTodaySummaryOnly() {
+      if (attemptActive || submitted) return false;
+      let hit = null;
+      try {
+        hit = getHistory().find(it => it.round === QUIZ_DATE) || null;
+      } catch (e) {}
+      if (!hit) return false;
+      introSection.classList.add("hidden");
+      quizSection.classList.add("hidden");
+      document.getElementById("submitBtn").classList.add("hidden");
+      timerEl.textContent = "완료";
+      timerEl.className = "timer done";
+      showResultBox({
+        title: "✅ 오늘 회차 기록",
+        score: Number(hit.score) || 0,
+        spent: hit.spentSec,
+        note: "다른 기기에서 푼 오늘 회차 기록이에요. 이 기기에는 답안이 없어 해설은 볼 수 없고, [🔄 다시 풀기]를 누르면 새로 풀 수 있어요."
+      });
+      return true;
+    }
+
+    // 오늘 시험 탭을 다시 눌렀을 때: 새로 푸는 중이 아니면 저장된 오늘 회차 기록을 그대로 보여 준다.
+    function maybeRestoreToday() {
+      if (attemptActive) return false;
+      const rec = getTodayResult();
+      if (rec) {
+        if (submitted && quizSection && !quizSection.classList.contains("hidden")) return true;
+        return restoreTodayResult(rec);
+      }
+      return showTodaySummaryOnly();
     }
 
     function reviewRoundOf(item) {
@@ -2225,24 +2577,33 @@
         const fbSlot = document.getElementById(`rev-fb-${idx}`);
         const sq = sourceQuestion(q);
         let ok = false;
+        let mineText = "";
+        let chosenIdx = null;
         let feedback = null;
+        let html = "";
 
         if (q.type === "blank") {
           const rawVal = document.getElementById(`rev-ans-${idx}`).value;
-          ok = (q.answers || []).some(a => normalize(a) === normalize(rawVal));
+          mineText = String(rawVal || "").trim();
+          ok = isBlankAnswer(q, rawVal);
           if (!ok) feedback = feedbackForBlank(sq, rawVal);
+          html = ok ? answerLineHtml(true, mineText) : answerLineHtml(false, mineText) + fbHtml(feedback);
         } else {
           const checked = document.querySelector(`#reviewWrap input[name="rev-ans-${idx}"]:checked`);
-          const chosenIdx = checked ? Number(checked.value) : null;
+          chosenIdx = checked ? Number(checked.value) : null;
+          if (chosenIdx !== null && q.choices) mineText = q.choices[chosenIdx] || "";
           ok = chosenIdx !== null && chosenIdx === q.answerIndex;
           if (!ok) feedback = feedbackForChoice(sq, chosenIdx);
           markChoiceStates(card, q, chosenIdx);
+          html = answerLineHtml(ok, mineText, "(선택 안 함)")
+            + (chosenIdx === null ? fbHtml(feedback) : "")
+            + optionNotesHtml(q, chosenIdx);
         }
 
         card.classList.remove("correct", "wrong");
         card.classList.add(ok ? "correct" : "wrong");
         exp.classList.add("show");
-        if (fbSlot) fbSlot.innerHTML = feedback ? fbHtml(feedback) : "";
+        if (fbSlot) fbSlot.innerHTML = html;
         if (ok) solvedKeysInReview.add(q.key);
       });
     }
@@ -2266,25 +2627,26 @@
       renderReview();
     }
 
-    document.getElementById("startBtn").addEventListener("click", () => {
+    // 새로 풀기: 소개 카드가 보이든 결과 카드가 보이든 항상 문제 화면부터 다시 연다.
+    function beginAttempt() {
       submitted = false;
+      attemptActive = true;
       renderQuestions();
       introSection.classList.add("hidden");
-      resultBox.classList.remove("show");
       quizSection.classList.remove("hidden");
+      resultBox.classList.remove("show");
       document.getElementById("submitBtn").classList.remove("hidden");
+      updateProgress();
       startTimer();
-    });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("startBtn").addEventListener("click", beginAttempt);
 
     document.getElementById("submitBtn").addEventListener("click", () => gradeQuiz(false));
 
-    document.getElementById("retryBtn").addEventListener("click", () => {
-      submitted = false;
-      renderQuestions();
-      resultBox.classList.remove("show");
-      document.getElementById("submitBtn").classList.remove("hidden");
-      startTimer();
-    });
+    // 명시적으로 [다시 풀기]를 눌렀을 때만 풀이를 초기화한다.
+    document.getElementById("retryBtn").addEventListener("click", beginAttempt);
 
     document.getElementById("copyBtn").addEventListener("click", async () => {
       const score = document.getElementById("scoreText").textContent;
@@ -2300,6 +2662,7 @@
     });
 
     updateWrongBadge();
+    maybeRestoreToday();   // 오늘 회차를 이미 풀었다면 비우지 않고 그 기록을 그대로 보여 준다
 
     // ---------- ☁️ Supabase 서버 동기화 (폰 ↔ PC 오답·기록 공유) ----------
     const SYNC_URL = "https://rodxhpayhngqnovhkvdu.supabase.co";
@@ -2461,6 +2824,7 @@
         if (resultWrap && resultEl && resultEl.classList.contains("show")) {
           resultWrap.innerHTML = renderMonthlySummaryHtml();
         }
+        maybeRestoreToday();
       } catch (e) {}
     }
 
