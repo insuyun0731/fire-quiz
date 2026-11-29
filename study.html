@@ -156,6 +156,7 @@
     .bar-track { height: 9px; border-radius: 999px; background: #eef1f7; overflow: hidden; }
     .bar-fill { height: 100%; border-radius: 999px; }
     .bar-val { font-size: 10.5px; font-weight: 800; color: #475467; text-align: right; font-variant-numeric: tabular-nums; }
+    .bar-group { font-size: 10px; font-weight: 800; color: #98a2b3; margin: 8px 0 5px; letter-spacing: -0.01em; }
 
     /* ── 커리큘럼 커버리지 지도 ───────────────────────────── */
     .cov-legend { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 9.5px; font-weight: 700; color: #98a2b3; margin: 2px 0 8px; }
@@ -463,10 +464,11 @@
         <p class="part-sub">내 오답이 소방기술사 전체 영역 중 어디에 몰려 있는지, 아직 건드리지 못한 공백까지 한눈에 봅니다.</p>
 
         <div class="stat-row">
-          <div class="stat red"><div class="s-v">42</div><div class="s-l">미해결 오답<br/>(화안기 20 · 기술사 22)</div></div>
-          <div class="stat amber"><div class="s-v">6</div><div class="s-l">오답이 몰린<br/>취약 영역</div></div>
-          <div class="stat gray"><div class="s-v">8</div><div class="s-l">아직 오답이 없는<br/>공백 영역</div></div>
+          <div class="stat red"><div class="s-v">42</div><div class="s-l">미해결 오답</div></div>
+          <div class="stat amber"><div class="s-v">6</div><div class="s-l">취약 영역</div></div>
+          <div class="stat gray"><div class="s-v">8</div><div class="s-l">공백 영역</div></div>
         </div>
+        <p class="cov-note" style="margin-top:7px">42건 = 🔥 화재안전기준 20건 + 📝 소방기술사 22건 · 유형은 단답 27 · 객관식 11 · O/X 4</p>
 
         <div class="sub-title">최근 회차 점수</div>
         <div class="bars">
@@ -474,8 +476,11 @@
           <div class="bar-row"><span class="bar-label">11-28 오전</span><div class="bar-track"><div class="bar-fill" style="width:78%;background:#ef8b8b"></div></div><span class="bar-val">39/50</span></div>
           <div class="bar-row"><span class="bar-label">11-28 저녁</span><div class="bar-track"><div class="bar-fill" style="width:90%;background:#d92d20"></div></div><span class="bar-val">45/50</span></div>
           <div class="bar-row"><span class="bar-label">11-29 오전</span><div class="bar-track"><div class="bar-fill" style="width:76%;background:#d92d20"></div></div><span class="bar-val">38/50</span></div>
-          <div class="bar-row"><span class="bar-label">📝 11-28 저녁</span><div class="bar-track"><div class="bar-fill" style="width:86%;background:#f0b357"></div></div><span class="bar-val">43/50</span></div>
-          <div class="bar-row"><span class="bar-label">📝 11-29 오전</span><div class="bar-track"><div class="bar-fill" style="width:72%;background:#b45309"></div></div><span class="bar-val">36/50</span></div>
+        </div>
+        <div class="bar-group">📝 소방기술사</div>
+        <div class="bars">
+          <div class="bar-row"><span class="bar-label">11-28 저녁</span><div class="bar-track"><div class="bar-fill" style="width:86%;background:#f0b357"></div></div><span class="bar-val">43/50</span></div>
+          <div class="bar-row"><span class="bar-label">11-29 오전</span><div class="bar-track"><div class="bar-fill" style="width:72%;background:#b45309"></div></div><span class="bar-val">36/50</span></div>
         </div>
 
         <div class="sub-title">영역별 오답 지도 — 화재안전기준(설비)</div>
@@ -522,7 +527,7 @@
           진한 칸일수록 최근 회차에서 더 많이 틀린 영역입니다. 점선 칸(—)은 <b>최근 오답 기록에 없다는 뜻</b>이지 실력이 검증됐다는 뜻은 아니에요 — 다음 회차에서 확인해야 할 공백입니다.
         </p>
 
-        <div class="sub-title">오늘의 약점 패턴 3가지</div>
+        <div class="sub-title">오늘의 약점 패턴</div>
         <div class="weak-badges">
           <a class="weak-badge" href="#theme1">
             <span class="weak-no" style="background:#2f6fed">1</span>
@@ -539,8 +544,6 @@
             <span class="weak-txt">피난·방화구획의 층수·면적 경계값과 법령 주체 (건축방재 · 위험물)</span>
             <span class="weak-cnt">11건</span>
           </a>
-        </div>
-        <div class="weak-badges" style="margin-top:7px">
           <a class="weak-badge" href="#theme4">
             <span class="weak-no" style="background:#7c3aed">4</span>
             <span class="weak-txt">계산은 맞게 세우고 단위·지수에서 미끄러짐 (유체 · 전기 · 연소)</span>
@@ -665,9 +668,6 @@
             <text x="44" y="217.5" text-anchor="end" font-size="9.5" font-weight="800" fill="#b45309">25</text>
             <rect x="64" y="203" width="252" height="22" rx="7" fill="#fffbeb" stroke="#fde68a"></rect>
             <text x="73" y="217.5" font-size="9.5" font-weight="700" fill="#92400e">호스릴 가지배관 · 시험장치 배관</text>
-
-            <path d="M318 26 H326 V214 H318" fill="none" stroke="#d92d20" stroke-width="1.2" stroke-dasharray="3 3"></path>
-            <text x="331" y="120" text-anchor="middle" font-size="7.5" font-weight="700" fill="#b42318" transform="rotate(90 331 120)">가늘다</text>
           </svg>
           <p class="fig-cap">구경은 이 5칸 안에서만 움직입니다 · 틀린 답은 늘 ‘바로 이웃 칸’이었습니다</p>
         </figure>
