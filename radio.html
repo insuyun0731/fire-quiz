@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎧 소방기술사 라디오 MP3</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #16181d;
+      --muted: #6b7280;
+      --primary: #d92d20;
+      --primary-dark: #b42318;
+      --primary-soft: #fff2f1;
+      --primary-line: #ffd9d5;
+      --accent: #2f6fed;
+      --accent-soft: #eef3ff;
+      --accent-line: #cfdcff;
+      --ok: #12805c;
+      --ok-bg: #f1fdf8;
+      --ok-line: #8fe0c2;
+      --border: #e6e9f0;
+      --border-strong: #d8dee9;
+      --ink: #2b3648;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 8px 24px -12px rgba(16, 24, 40, 0.22), 0 2px 6px rgba(16, 24, 40, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(900px 300px at 50% -150px, #ffe7e4 0%, rgba(255, 255, 255, 0) 72%);
+      background-repeat: no-repeat;
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 64px;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+    }
+
+    /* ── 상단 바 ───────────────────────────────────────────── */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 10px 24px -22px rgba(16, 24, 40, 0.5);
+      padding: 13px 16px 10px;
+    }
+    .topbar::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+      background: linear-gradient(90deg, #ff8a7a 0%, #d92d20 45%, #f59e0b 100%);
+    }
+    .topbar-inner { max-width: 760px; margin: 0 auto; }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+    .brand-title { font-weight: 800; font-size: 15.5px; letter-spacing: -0.015em; white-space: nowrap; }
+    .badge {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--primary-soft); color: var(--primary-dark);
+      border: 1px solid var(--primary-line); white-space: nowrap;
+    }
+
+    .pagenav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .nav-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; color: #5b6472; text-decoration: none;
+      background: #ffffff; border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .nav-badge:hover, .nav-badge:active {
+      color: var(--primary-dark); border-color: var(--primary-line); background: var(--primary-soft);
+    }
+    .nav-badge.active {
+      background: var(--primary-soft); color: var(--primary-dark);
+      border-color: var(--primary-line); cursor: default;
+    }
+
+    /* ── 본문 ─────────────────────────────────────────────── */
+    .container { max-width: 760px; margin: 18px auto 0; padding: 0 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 20px 18px; box-shadow: var(--shadow-md); margin-bottom: 14px;
+    }
+
+    /* 표지 */
+    .cover { padding: 22px 20px 18px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em;
+      color: var(--primary-dark); background: var(--primary-soft);
+      border: 1px solid var(--primary-line); border-radius: 999px; padding: 3px 10px;
+    }
+    .cover h1 {
+      margin: 11px 0 0; font-size: 21px; line-height: 1.38; letter-spacing: -0.035em; font-weight: 800;
+    }
+    .cover h1 em { font-style: normal; color: var(--primary-dark); }
+    .cover .lede { margin: 9px 0 0; font-size: 13px; line-height: 1.8; color: #3d4757; }
+    .cover .lede b { color: #1f2937; }
+    .cover-rule { height: 1px; background: var(--border); margin: 14px 0 12px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .meta-pill {
+      font-size: 11px; font-weight: 700; color: #475467; background: #f6f8fb;
+      border: 1px solid var(--border); padding: 4px 9px; border-radius: 999px;
+    }
+
+    /* 플레이어 */
+    .player-card { border-top: 4px solid var(--primary); }
+    .player-label {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 800; color: var(--primary-dark); letter-spacing: 0.01em;
+    }
+    .player-title { margin: 8px 0 0; font-size: 15.5px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.4; }
+    .audio-wrap { margin: 13px 0 0; }
+    audio {
+      display: block; width: 100%; max-width: 100%;
+      border-radius: 12px; background: #f8fafc;
+    }
+    .player-hint {
+      margin: 9px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.7;
+    }
+
+    /* 다운로드 버튼 */
+    .dl-row { margin-top: 14px; }
+    .btn-dl {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; text-decoration: none; font-family: inherit;
+      font-size: 15px; font-weight: 800; letter-spacing: -0.02em;
+      color: #ffffff; background: linear-gradient(180deg, #e8422f, #c02617);
+      border: 1px solid #a91d10; border-radius: 14px;
+      padding: 14px 16px; box-shadow: 0 10px 22px -12px rgba(192, 38, 23, 0.85);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-dl:hover, .btn-dl:active {
+      filter: brightness(1.05);
+      box-shadow: 0 14px 26px -12px rgba(192, 38, 23, 0.95);
+    }
+    .btn-dl:active { transform: translateY(1px); }
+    .btn-dl .sub { font-size: 11px; font-weight: 700; opacity: 0.9; }
+    .dl-note { margin: 8px 0 0; font-size: 11px; color: var(--muted); text-align: center; line-height: 1.6; }
+
+    /* 구성 */
+    .sec-h {
+      display: flex; align-items: baseline; gap: 7px;
+      margin: 0 0 10px; font-size: 14px; font-weight: 800; letter-spacing: -0.025em; color: #1f2937;
+    }
+    .sec-h .n {
+      flex: 0 0 auto; font-size: 10px; font-weight: 800; color: var(--primary-dark);
+      background: var(--primary-soft); border: 1px solid var(--primary-line);
+      border-radius: 6px; padding: 2px 6px; letter-spacing: 0;
+    }
+    .part {
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 13px 14px; margin-bottom: 10px; background: #fbfcfe;
+    }
+    .part:last-child { margin-bottom: 0; }
+    .part-head { display: flex; align-items: center; gap: 9px; }
+    .part-no {
+      flex: 0 0 auto; display: grid; place-items: center;
+      width: 30px; height: 30px; border-radius: 10px;
+      background: var(--primary); color: #fff; font-size: 13px; font-weight: 800; line-height: 1;
+      box-shadow: 0 8px 16px -10px var(--primary);
+    }
+    .part-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.35; }
+    .part-body {
+      margin: 8px 0 0; font-size: 12.5px; line-height: 1.8; color: var(--ink);
+    }
+    .part-body b { color: #16181d; font-weight: 800; }
+    .kw-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .kw {
+      font-size: 10.5px; font-weight: 700; color: #475467; background: #ffffff;
+      border: 1px solid var(--border-strong); border-radius: 999px; padding: 3px 8px;
+    }
+
+    /* 퀴즈 */
+    .quiz-card { border-top: 4px solid var(--accent); }
+    .quiz-card .sec-h .n { color: #1d4ed8; background: var(--accent-soft); border-color: var(--accent-line); }
+    details.q {
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 13px; margin-bottom: 8px; background: #fbfcfe;
+    }
+    details.q:last-of-type { margin-bottom: 0; }
+    details.q summary {
+      cursor: pointer; list-style: none; font-size: 12.8px; font-weight: 700;
+      line-height: 1.6; color: #1f2937; letter-spacing: -0.01em;
+    }
+    details.q summary::-webkit-details-marker { display: none; }
+    details.q summary::before {
+      content: "Q"; display: inline-grid; place-items: center;
+      width: 18px; height: 18px; margin-right: 7px; border-radius: 6px;
+      background: var(--accent-soft); border: 1px solid var(--accent-line);
+      color: #1d4ed8; font-size: 10px; font-weight: 800; vertical-align: 1px;
+    }
+    details.q[open] summary::before { content: "A"; }
+    .q-ans {
+      margin: 9px 0 0; padding: 9px 11px; border-radius: 9px;
+      background: var(--ok-bg); border: 1px solid var(--ok-line);
+      font-size: 12.5px; line-height: 1.75; color: #0f5b43;
+    }
+    .q-ans b { color: #0b4433; font-weight: 800; }
+    .quiz-hint { margin: 10px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+
+    /* 다음 편 */
+    .next-card { background: linear-gradient(180deg, #ffffff, #fafbfe); }
+    .next-card p { margin: 0; font-size: 12.8px; line-height: 1.8; color: var(--ink); }
+    .next-card b { color: var(--primary-dark); font-weight: 800; }
+
+    .foot-note { text-align: center; font-size: 11px; color: #98a2b3; margin: 8px 0 0; line-height: 1.7; }
+
+    /* ── 모바일 ───────────────────────────────────────────── */
+    @media (max-width: 420px) {
+      .topbar { padding: 10px 12px 7px; }
+      .brand-title { font-size: 14px; }
+      .brand { gap: 5px; }
+      .badge { font-size: 9.5px; padding: 2px 7px; }
+      .pagenav { gap: 5px; margin-top: 7px; }
+      .nav-badge { font-size: 10px; padding: 3px 8px; }
+      .container { padding: 0 12px; margin-top: 12px; }
+      .card { padding: 15px 14px; border-radius: 16px; }
+      .cover { padding: 17px 15px 15px; }
+      .cover h1 { font-size: 18px; }
+      .cover .lede { font-size: 12.5px; }
+      .player-title { font-size: 14.5px; }
+      .btn-dl { font-size: 14px; padding: 13px 12px; gap: 6px; }
+      .btn-dl .sub { font-size: 10.5px; }
+      .part { padding: 12px 12px; }
+      .part-body { font-size: 12px; }
+      details.q summary { font-size: 12.2px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="brand-title">🎧 소방기술사 라디오</span>
+          <span class="badge">1편 · 2026-11-29</span>
+        </div>
+      </div>
+      <div class="pagenav">
+        <a class="nav-badge" href="./?v=5" title="화재안전기준 50문제로 이동">🔥 화안기 50문제</a>
+        <a class="nav-badge" href="pe.html?v=5" title="소방기술사 50문제 페이지로 이동">📝 기술사 50문제</a>
+        <a class="nav-badge" href="essay.html?v=5" title="서술형 예상문제 페이지로 이동">✍️ 서술형 예상문제</a>
+        <a class="nav-badge" href="calc.html?v=5" title="계산문제 페이지로 이동">🧮 계산문제</a>
+        <a class="nav-badge" href="study.html?v=5" title="오늘의 공부 페이지로 이동">📚 오늘의 공부</a>
+        <a class="nav-badge active" href="radio.html?v=5" aria-current="page" title="라디오 MP3 페이지">🎧 라디오 MP3</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/study-tracker/" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ══ 표지 ═════════════════════════════════════════════ -->
+    <article class="card cover">
+      <span class="eyebrow">소방기술사 라디오 · EP.01</span>
+      <h1>연소·폭발공학 · 소화약제<br/>유체·건축방재 <em>핵심 정리</em></h1>
+      <p class="lede">
+        운전하거나 집안일하시면서 들을 수 있게 만든 <b>21분 오디오 정리</b>입니다.
+        공식은 말로 풀어 읽었고, 중간에 <b>깜짝 문제 3문항</b>을 넣어 귀로 한 번 더 확인하게 했습니다.
+        책을 펴지 않아도 됩니다.
+      </p>
+      <div class="cover-rule"></div>
+      <div class="meta-row">
+        <span class="meta-pill">1편</span>
+        <span class="meta-pill">2026-11-29</span>
+        <span class="meta-pill">21분 08초</span>
+        <span class="meta-pill">7.3 MB · MP3</span>
+        <span class="meta-pill">3부 + 퀴즈 3문항</span>
+      </div>
+    </article>
+
+    <!-- ══ 플레이어 + 다운로드 ══════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 1편 · 2026-11-29</div>
+      <h2 class="player-title">1편. 연소·폭발공학 · 소화약제 · 유체·건축방재 핵심 정리</h2>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/fire-pe-radio-ep01.mp3">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/fire-pe-radio-ep01.mp3">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/fire-pe-radio-ep01.mp3" download="소방기술사_라디오_1편_2026-11-29.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">21:08 · 7.3 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_1편_2026-11-29.mp3</p>
+      </div>
+    </article>
+
+    <!-- ══ 이번 편 구성 ═════════════════════════════════════ -->
+    <article class="card">
+      <h2 class="sec-h"><span class="n">구성</span>이번 편에서 다루는 것</h2>
+
+      <div class="part">
+        <div class="part-head">
+          <div class="part-no">1</div>
+          <div class="part-title">연소·폭발공학</div>
+        </div>
+        <p class="part-body">
+          <b>화학양론비와 공기비</b> — 메탄 1 m³에 공기 약 9.5 m³, 공기비 1.1~1.3이 보일러의 표준인 이유.
+          <b>연소범위</b>는 온도·압력·불활성기체가 여는 창문, 그 끝이 <b>최소산소농도</b>.
+          <b>최소점화에너지</b>와 폭발등급(메탄 &lt; 에틸렌 &lt; 수소·아세틸렌),
+          그리고 <b>플래시오버와 백드래프트</b>의 메커니즘·전조·대응 순서.
+        </p>
+        <div class="kw-row">
+          <span class="kw">화학양론비</span>
+          <span class="kw">공기비</span>
+          <span class="kw">연소범위</span>
+          <span class="kw">MIE</span>
+          <span class="kw">폭발등급</span>
+          <span class="kw">플래시오버</span>
+          <span class="kw">백드래프트</span>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-head">
+          <div class="part-no">2</div>
+          <div class="part-title">소화약제 — 가스계·분말</div>
+        </div>
+        <p class="part-body">
+          이산화탄소의 <b>고압식(약 6 MPa) vs 저압식(−18 ℃ 이하, 약 2 MPa)</b>과
+          <b>충전비</b>가 왜 하한을 갖는지. 할론 1301의 화학적 소화와 오존층,
+          대체 할로겐화합물·불소케톤, <b>불활성기체 IG-541 / IG-55 / IG-100</b>의 조성과 34~40% 충전.
+          분말 <b>1~4종</b>의 성분·색·적응화재, 제3종만 A급인 이유(메타인산 피복),
+          식용유 화재에서 제1종이 유리한 비누화 반응, <b>가압식 vs 축압식</b> 소화기.
+        </p>
+        <div class="kw-row">
+          <span class="kw">CO₂ 고압식·저압식</span>
+          <span class="kw">충전비</span>
+          <span class="kw">할론 1301</span>
+          <span class="kw">IG-541</span>
+          <span class="kw">분말 1~4종</span>
+          <span class="kw">가압식·축압식</span>
+        </div>
+      </div>
+
+      <div class="part">
+        <div class="part-head">
+          <div class="part-no">3</div>
+          <div class="part-title">유체·수리와 건축방재</div>
+        </div>
+        <p class="part-body">
+          <b>Darcy-Weisbach</b>의 세 가지 경향과 마찰계수, 실무 표준인 <b>Hazen-Williams</b>,
+          <b>관경 5승 법칙</b>(관경 2배 → 손실 1/32). 유속 제한과 수격,
+          <b>펌프 전양정</b>. 이어 방화구획 완화 조건, <b>피난계단·특별피난계단</b>과 부속실의 이유,
+          성능위주설계의 <b>ASET &gt; RSET</b>.
+        </p>
+        <div class="kw-row">
+          <span class="kw">Darcy-Weisbach</span>
+          <span class="kw">5승 법칙</span>
+          <span class="kw">수격</span>
+          <span class="kw">전양정</span>
+          <span class="kw">방화구획</span>
+          <span class="kw">특별피난계단</span>
+          <span class="kw">ASET &gt; RSET</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- ══ 중간 퀴즈 ════════════════════════════════════════ -->
+    <article class="card quiz-card">
+      <h2 class="sec-h"><span class="n">퀴즈</span>중간 깜짝 문제 3문항</h2>
+
+      <details class="q">
+        <summary>플래시오버와 백드래프트, 공기 유입이 방아쇠가 되는 쪽은?</summary>
+        <p class="q-ans"><b>백드래프트.</b> 산소가 모자란 방에 연료(가연성 가스)가 가득 찬 상태에서 창·문이 열려 공기가 들어오는 순간 폭발적으로 연소합니다. 플래시오버는 방 안의 열이 스스로 임계점(바닥 복사열 약 20 kW/m², 500~600 ℃)을 넘는 현상입니다. <b>플래시오버는 열이 주인공, 백드래프트는 연료와 산소가 주인공</b>입니다.</p>
+      </details>
+
+      <details class="q">
+        <summary>가정에서 가장 흔히 보는 ABC 분말 소화기는 몇 종?</summary>
+        <p class="q-ans"><b>제3종</b> — 제1인산암모늄이 주성분입니다. 열을 받으면 메타인산이 생겨 타는 물체 표면에 막을 만들어 A급까지 소화합니다. 색은 연한 분홍색입니다.</p>
+      </details>
+
+      <details class="q">
+        <summary>같은 유량에서 관경을 2배로 키우면 마찰손실은 몇 분의 일?</summary>
+        <p class="q-ans"><b>1/32.</b> 단면적 4배 → 유속 1/4 → 손실 1/16, 여기에 지름이 한 번 더 나뉘어 1/32. 유속에서 지름의 4제곱, Darcy 식 앞에서 1제곱, 합쳐서 <b>5승 법칙</b>입니다.</p>
+      </details>
+
+      <p class="quiz-hint">문제를 눌러 정답을 펼쳐 보세요.</p>
+    </article>
+
+    <!-- ══ 다음 편 ══════════════════════════════════════════ -->
+    <article class="card next-card">
+      <h2 class="sec-h"><span class="n">다음</span>2편 예고</h2>
+      <p><b>제연설비와 최근 개정 기준</b>을 다룹니다. 이번 편 3부의 피난·방화구획 내용과 이어지니, 1편을 한 번 들은 뒤 이어 들으면 좋습니다.</p>
+      <p class="foot-note">소방기술사 라디오 · 1편 (2026-11-29) · 진행 인준 / 해설 선희</p>
+    </article>
+
+  </main>
+</body>
+</html>
