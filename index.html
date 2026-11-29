@@ -582,6 +582,126 @@
     }
     .confuse-body { font-size: 12.5px; color: #4b3a12; line-height: 1.58; }
 
+    /* ── 🤔 헷갈림·찍음 토글 ─────────────────────────────── */
+    .confuse-toggle {
+      flex: 0 0 auto;
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 10px;
+      min-height: 28px;
+      border-radius: 999px;
+      border: 1px solid #e4e8f0;
+      background: #f7f9fc;
+      color: #667085;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: -0.005em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.08s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .confuse-toggle:hover { border-color: #fcd34d; color: #8a5207; }
+    .confuse-toggle:active { transform: scale(0.98); }
+    .confuse-toggle.on {
+      background: #fffbeb;
+      border-color: #f5b91d;
+      color: #8a5207;
+      box-shadow: 0 2px 8px -6px rgba(180, 120, 0, 0.8);
+    }
+    .confuse-toggle:focus-visible { outline: 2px solid #f5b91d; outline-offset: 2px; }
+    .card.is-confused { border-color: #f2cf74; }
+    .confuse-slot:empty { display: none; }
+    .confuse-depth {
+      margin: 2px 0 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #fffdf5, #fffbeb);
+      border: 1px solid #fcd34d;
+    }
+    .confuse-depth .cd-title { font-size: 11.5px; font-weight: 800; color: #8a5207; margin-bottom: 6px; }
+    .confuse-depth .cd-answer {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f5132;
+      background: #eafaf2;
+      border: 1px solid #b6ead4;
+      border-radius: 999px;
+      padding: 3px 9px;
+      margin-bottom: 6px;
+    }
+    .confuse-depth .cd-body { font-size: 12.5px; color: #4b3a12; line-height: 1.58; overflow-wrap: anywhere; }
+    .confuse-depth .cd-foot { margin-top: 7px; font-size: 11px; color: #8a6a2a; line-height: 1.5; }
+
+    /* 복습 탭의 헷갈림 목록 */
+    .confused-card { border-color: #f3d98b; background: linear-gradient(180deg, #ffffff 0%, #fffdf6 100%); }
+    .confused-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+    .confused-title { font-size: 13.5px; font-weight: 800; color: #7a4a06; }
+    .confused-cnt {
+      display: inline-block;
+      min-width: 20px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #fde68a;
+      color: #7a4a06;
+      font-size: 11px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .confused-sub { font-size: 11px; color: #9a7b3c; }
+    .confused-list { display: flex; flex-direction: column; gap: 7px; }
+    .confused-item { border: 1px solid #f0e3c2; border-radius: 11px; background: #ffffff; padding: 8px 10px; }
+    .confused-item summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      cursor: pointer;
+      font-size: 12px;
+      list-style: none;
+    }
+    .confused-item summary::-webkit-details-marker { display: none; }
+    .confused-item summary::after { content: "▾"; margin-left: auto; color: #b08a3a; font-size: 11px; }
+    .confused-item[open] summary::after { content: "▴"; }
+    .ci-num { font-size: 10.5px; font-weight: 800; color: #8a5207; background: #fde68a; border-radius: 6px; padding: 2px 6px; }
+    .ci-ref { font-size: 11px; font-weight: 600; color: #4b5563; overflow-wrap: anywhere; }
+    .ci-round { font-size: 10.5px; color: #98a2b3; margin-left: auto; }
+    .ci-body { margin-top: 8px; }
+    .ci-prompt { margin: 0 0 6px; font-size: 12.5px; font-weight: 600; color: #101828; line-height: 1.5; overflow-wrap: anywhere; }
+    .ci-answer {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f5132;
+      background: #eafaf2;
+      border: 1px solid #b6ead4;
+      border-radius: 8px;
+      padding: 5px 9px;
+      margin-bottom: 6px;
+    }
+    .ci-trap {
+      font-size: 12px;
+      color: #4b3a12;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 7px 9px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+    .ci-trap b { color: #8a5207; }
+    .confused-item .btn-sm { margin-top: 8px; }
+
     /* ── 채점 뒤 정답 표시·보기별 해설 ─────────────────────── */
     .ok-line, .miss-line {
       margin-top: 10px;
@@ -809,6 +929,7 @@
     const WRONG_KEY = "fire_quiz_wrong_v1";
     const ROUND_FILTER_KEY = "fire_quiz_round_filter_v1";
     const TODAY_RESULT_KEY = "fire_quiz_today_result_v1";
+    const CONFUSED_KEY = "fire_quiz_confused_v1";
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
     const QUESTIONS =     [
@@ -1771,6 +1892,7 @@
         score,
         total,
         spentSec,
+        confusedIds: confusedIdList(QUIZ_DATE),
         ts: Date.now()
       });
       saveJson(HISTORY_KEY, list);
@@ -1789,6 +1911,143 @@
 
     function updateWrongBadge() {
       document.getElementById("wrongCountBadge").textContent = getWrongBank().length;
+    }
+
+    // ── 🤔 헷갈림(찍음) 표시 ──────────────────────────────
+    // 맞혔더라도 찍었거나 헷갈린 문항은 따로 남겨 복습 목록과 서버 동기화(quiz_sync)에 함께 보낸다.
+    function confusedKeyOf(round, id) { return `${round}::${id}`; }
+
+    function getConfused() {
+      const list = loadJson(CONFUSED_KEY, []);
+      if (!Array.isArray(list)) return [];
+      return list.filter(it => it && typeof it === "object" && it.key);
+    }
+
+    function confusedRoundOf(item) {
+      if (!item) return "";
+      if (item.round) return String(item.round);
+      return String(item.key || "").indexOf("::") > -1 ? String(item.key).split("::")[0] : "";
+    }
+
+    function confusedIdSet(round) {
+      const set = new Set();
+      getConfused().forEach(it => {
+        if (round && confusedRoundOf(it) !== String(round)) return;
+        const id = it.id != null ? it.id : (String(it.key).split("::")[1] || "");
+        set.add(String(id));
+      });
+      return set;
+    }
+
+    function confusedIdList(round) {
+      return Array.from(confusedIdSet(round)).map(x => {
+        const s = String(x).trim();
+        return s !== "" && !isNaN(Number(s)) ? Number(s) : x;
+      });
+    }
+
+    function isConfused(round, id) {
+      return getConfused().some(it => it.key === confusedKeyOf(round, id));
+    }
+
+    function saveConfused(list) {
+      saveJson(CONFUSED_KEY, (list || []).filter(it => it && it.key));
+      if (typeof queueSync === "function") queueSync();
+    }
+
+    function explainOf(q) { return String((q && q.explain) || ""); }
+
+    // 카드에 보여 줄 '정답 한 줄' — 해설 머리의 정답 배지에서 그대로 가져온다.
+    function answerLabelOf(q) {
+      const m = explainOf(q).match(/<span class="ex-answer">([\s\S]*?)<\/span>/);
+      if (m) return m[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      if (q && q.type === "blank" && Array.isArray(q.answers) && q.answers.length) return "정답 · " + q.answers.join(" / ");
+      if (q && q.choices && q.answerIndex != null && q.choices[q.answerIndex]) return "정답 · " + q.choices[q.answerIndex];
+      return "";
+    }
+
+    // 해설 끝의 '함정' 노트(없으면 오답 기본 힌트) — 헷갈린 문항에서 한 번 더 짚어 줄 상세 근거.
+    function trapTextOf(q) {
+      const m = explainOf(q).match(/<div class="ex-note">([\s\S]*?)<\/div>/);
+      if (m) return m[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      return String((q && q.wrongDefaultHint) || "").trim();
+    }
+
+    function confuseToggleHtml(id, on) {
+      const safeId = String(id).replace(/[^0-9A-Za-z_-]/g, "");
+      const label = on ? "🤔 헷갈림 ✓" : "🤔 헷갈림";
+      return `<button type="button" class="confuse-toggle${on ? " on" : ""}" id="cf-${esc(safeId)}" aria-pressed="${on ? "true" : "false"}" aria-label="이 문항을 헷갈림·찍음으로 표시" title="찍었거나 헷갈린 문항이면 표시해 두세요. 복습 목록과 서버 기록에 함께 남아요." onclick="toggleConfused('${safeId}')">${label}</button>`;
+    }
+
+    // 채점 뒤 표시된 문항: 카드 위쪽에 정답·함정을 한 번 더 짚는 깊이 해설을 붙인다.
+    function confuseDepthHtml(id) {
+      const q = QUESTIONS.find(x => String(x.id) === String(id));
+      if (!q) return "";
+      const ans = answerLabelOf(q);
+      const trap = trapTextOf(q);
+      return `<div class="confuse-depth">
+          <div class="cd-title">🤔 헷갈림·찍음으로 표시한 문항 — 깊이 복습</div>
+          ${ans ? `<div class="cd-answer">${esc(ans)}</div>` : ""}
+          ${trap ? `<div class="cd-body">${esc(trap)}</div>` : ""}
+          <div class="cd-foot">[📌 틀린 문제] 탭 맨 위 '헷갈림·찍음' 목록에 남겨 두었어요. 다음 회차 전에 한 번 더 보세요.</div>
+        </div>`;
+    }
+
+    function paintConfuseToggle(id, on) {
+      const btn = document.getElementById(`cf-${id}`);
+      if (btn) {
+        btn.classList.toggle("on", !!on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.textContent = on ? "🤔 헷갈림 ✓" : "🤔 헷갈림";
+      }
+      const card = document.getElementById(`q-card-${id}`);
+      if (card) card.classList.toggle("is-confused", !!on);
+      const slot = document.getElementById(`depth-${id}`);
+      if (slot) slot.innerHTML = on && submitted ? confuseDepthHtml(id) : "";
+    }
+
+    function toggleConfused(id) {
+      const on = !isConfused(QUIZ_DATE, id);
+      setConfusedMark(QUIZ_DATE, id, on);
+      paintConfuseToggle(id, on);
+      return on;
+    }
+
+    // 회차 기록(history)에도 헷갈림 문항 번호를 함께 남긴다.
+    function syncHistoryConfused(round) {
+      try {
+        const list = getHistory();
+        const idx = list.findIndex(it => it.round === round);
+        if (idx < 0) return;
+        const ids = confusedIdList(round);
+        const cur = Array.isArray(list[idx].confusedIds) ? list[idx].confusedIds.map(String) : [];
+        if (cur.join(",") === ids.map(String).join(",")) return;
+        list[idx] = Object.assign({}, list[idx], { confusedIds: ids });
+        saveJson(HISTORY_KEY, list);
+      } catch (e) {}
+    }
+
+    // 표시/해제. 해제는 tombstone을 남겨 다른 기기에서 되살아나지 않게 한다.
+    function setConfusedMark(round, id, on) {
+      const key = confusedKeyOf(round, id);
+      const list = getConfused().filter(it => it.key !== key);
+      if (on) {
+        const q = QUESTIONS.find(x => String(x.id) === String(id));
+        list.unshift({
+          key,
+          round,
+          id,
+          ts: Date.now(),
+          ref: q ? q.ref : "",
+          prompt: q ? q.prompt : "",
+          answer: q ? answerLabelOf(q) : "",
+          trap: q ? trapTextOf(q) : ""
+        });
+      }
+      saveConfused(list);
+      if (!on && typeof markConfusedDeleted === "function") markConfusedDeleted([key]);
+      syncHistoryConfused(round);
+      return on;
     }
 
     function formatTime(sec) {
@@ -1832,7 +2091,9 @@
           <div class="q-head">
             <span class="q-num">Q${idx + 1}.</span>
             <span class="q-ref">${q.ref}</span>
+            ${confuseToggleHtml(q.id, isConfused(QUIZ_DATE, q.id))}
           </div>
+          <div class="confuse-slot" id="depth-${q.id}"></div>
           <p class="q-text">${q.prompt}</p>
           ${inputHtml}
           <div class="explain" id="exp-${q.id}">${q.explain}</div>
@@ -1853,6 +2114,7 @@
       document.querySelectorAll("#questionsWrap .blank-input").forEach(inp => {
         inp.addEventListener("input", updateProgress);
       });
+      QUESTIONS.forEach(q => paintConfuseToggle(q.id, isConfused(QUIZ_DATE, q.id)));
       updateProgress();
     }
 
@@ -2232,6 +2494,9 @@
 
       const spent = TOTAL_SECONDS - Math.max(0, remaining);
       addHistory(score, QUESTIONS.length, spent);
+      syncHistoryConfused(QUIZ_DATE);
+      // 표시해 둔 헷갈림 문항은 채점 직후 카드 위에 깊이 해설을 펼쳐 보여 준다.
+      QUESTIONS.forEach(q => paintConfuseToggle(q.id, isConfused(QUIZ_DATE, q.id)));
 
       saveTodayResult({
         round: QUIZ_DATE,
@@ -2241,7 +2506,8 @@
         total: QUESTIONS.length,
         spentSec: spent,
         remainingSec: Math.max(0, remaining),
-        answers: answerSheet
+        answers: answerSheet,
+        confusedIds: confusedIdList(QUIZ_DATE)
       });
 
       showResultBox({
@@ -2262,11 +2528,15 @@
       document.getElementById("resultTitle").textContent = o.title || "채점 결과";
       document.getElementById("scoreText").textContent = `${o.score} / ${QUESTIONS.length}점`;
       document.getElementById("timeSpentText").textContent = `소요 시간: ${sm}분 ${ss}초`;
-      document.getElementById("wrongSavedNote").textContent = o.note != null
+      const cfCount = confusedIdSet(QUIZ_DATE).size;
+      const baseNote = o.note != null
         ? o.note
         : (o.wrongTodayCount > 0
             ? `📌 틀린 ${o.wrongTodayCount}문제는 [틀린 문제] 탭에 자동 저장되었어요.`
             : "🎉 만점이에요! 오늘 틀린 문제가 없습니다.");
+      document.getElementById("wrongSavedNote").textContent = cfCount > 0
+        ? baseNote + ` 🤔 헷갈림 ${cfCount}문제도 [틀린 문제] 탭 맨 위에 남겨 두었어요.`
+        : baseNote;
       document.getElementById("resultHistoryWrap").innerHTML = renderMonthlySummaryHtml();
       const submitBtnEl = document.getElementById("submitBtn");
       if (submitBtnEl) submitBtnEl.classList.add("hidden");
@@ -2302,6 +2572,13 @@
       submitted = true;
       clearInterval(timerId);
       renderQuestions();
+
+      // 저장된 오늘 회차 기록에 남은 헷갈림 표시도 함께 되살린다.
+      (saved.confusedIds || []).forEach(id => {
+        if (!isConfused(QUIZ_DATE, id) && QUESTIONS.some(x => String(x.id) === String(id))) {
+          setConfusedMark(QUIZ_DATE, id, true);
+        }
+      });
 
       let score = 0;
       let wrongTodayCount = 0;
@@ -2351,6 +2628,7 @@
         card.classList.add(ok ? "correct" : "wrong");
         exp.classList.add("show");
         if (fbSlot) fbSlot.innerHTML = gradedFeedbackHtml(q, ok, mineText, chosenIdx, feedback);
+        paintConfuseToggle(q.id, isConfused(QUIZ_DATE, q.id));
       });
 
       introSection.classList.add("hidden");
@@ -2515,6 +2793,51 @@
       `;
     }
 
+    // 🤔 헷갈림(찍음) 목록: 맞혀서 오답 목록에는 없지만 다시 볼 문항을 복습 탭 맨 위에 모아 둔다.
+    function confusedReviewHtml() {
+      const list = getConfused().slice().sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+      if (!list.length) return "";
+      const items = list.map(it => {
+        const enc = encodeURIComponent(it.key).replace(/'/g, "%27");
+        const idText = it.id != null ? String(it.id) : String(it.key).split("::")[1] || "";
+        return `
+          <details class="confused-item" data-key="${esc(it.key)}">
+            <summary>
+              <span class="ci-num">Q${esc(idText)}</span>
+              <span class="ci-ref">${esc(it.ref || "")}</span>
+              <span class="ci-round">${esc(confusedRoundOf(it))}</span>
+            </summary>
+            <div class="ci-body">
+              ${it.prompt ? `<p class="ci-prompt">${esc(it.prompt)}</p>` : ""}
+              ${it.answer ? `<div class="ci-answer">${esc(it.answer)}</div>` : ""}
+              ${it.trap ? `<div class="ci-trap"><b>🤔 함정·혼동 포인트</b><br/>${esc(it.trap)}</div>` : ""}
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="unmarkConfused('${enc}')">표시 해제</button>
+          </details>
+        `;
+      }).join("");
+      return `
+        <div class="card confused-card">
+          <div class="confused-head">
+            <span class="confused-title">🤔 헷갈림·찍음 <span class="confused-cnt">${list.length}</span></span>
+            <span class="confused-sub">맞혔어도 다시 볼 문항</span>
+          </div>
+          <div class="confused-list">${items}</div>
+        </div>
+      `;
+    }
+
+    function unmarkConfused(encodedKey) {
+      let key = encodedKey;
+      try { key = decodeURIComponent(encodedKey); } catch (e) { key = encodedKey; }
+      const it = getConfused().find(x => x.key === key);
+      if (!it) return;
+      const id = it.id != null ? it.id : String(key).split("::")[1];
+      setConfusedMark(confusedRoundOf(it), id, false);
+      if (document.getElementById(`cf-${id}`)) paintConfuseToggle(id, false);
+      renderReview();
+    }
+
     function renderReview() {
       const wrap = document.getElementById("reviewWrap");
       const chipsWrap = document.getElementById("roundChips");
@@ -2527,7 +2850,7 @@
         activeReviewRound = "all";
         if (chipsWrap) chipsWrap.innerHTML = "";
         if (summaryEl) summaryEl.textContent = "";
-        wrap.innerHTML = `<div class="card empty-state">저장된 틀린 문제가 없어요!<br/>시험에서 틀린 문제가 생기면 여기에 자동으로 쌓입니다.</div>`;
+        wrap.innerHTML = confusedReviewHtml() + `<div class="card empty-state">저장된 틀린 문제가 없어요!<br/>시험에서 틀린 문제가 생기면 여기에 자동으로 쌓입니다.</div>`;
         return;
       }
 
@@ -2558,9 +2881,9 @@
         return head + cards;
       }).join("");
 
-      wrap.innerHTML = reviewVisible.length
+      wrap.innerHTML = confusedReviewHtml() + (reviewVisible.length
         ? body
-        : `<div class="card empty-state">이 회차에 남은 오답이 없어요. 다른 회차를 골라 보세요.</div>`;
+        : `<div class="card empty-state">이 회차에 남은 오답이 없어요. 다른 회차를 골라 보세요.</div>`);
 
       if (summaryEl) {
         summaryEl.textContent = activeReviewRound === "all"
@@ -2726,6 +3049,18 @@
       saveSyncMeta(meta);
     }
 
+    // 헷갈림 표시도 삭제 tombstone을 남겨 다른 기기 로드 때 되살아나지 않게 한다.
+    function markConfusedDeleted(keys) {
+      const list = (keys || []).filter(Boolean);
+      if (!list.length) return;
+      const meta = syncMeta();
+      const del = meta.deleted && typeof meta.deleted === "object" ? meta.deleted : {};
+      const now = Date.now();
+      list.forEach(id => { del[syncTombKey("confused", id)] = now; });
+      meta.deleted = del;
+      saveSyncMeta(meta);
+    }
+
     function syncItemTs(item) {
       if (!item) return 0;
       if (item.ts) return Number(item.ts) || 0;
@@ -2773,16 +3108,44 @@
       ((local && local.wrong) || []).forEach(putWrong);
 
       const histMap = new Map();
+      // 같은 회차 기록이 양쪽에 있으면 최신 항목을 쓰되, 헷갈림 표시는 합집합으로 남긴다.
+      const mergeHistConfusedIds = (round, a, b) => {
+        const ids = [];
+        const push = (v) => {
+          if (v == null || v === "") return;
+          const s = String(v);
+          if (ids.indexOf(s) < 0) ids.push(s);
+        };
+        (Array.isArray(a) ? a : []).forEach(push);
+        (Array.isArray(b) ? b : []).forEach(push);
+        return ids.filter(id => !deleted[syncTombKey("confused", confusedKeyOf(round, id))]);
+      };
       const putHist = (item) => {
         if (!item || !item.round) return;
         const ts = syncItemTs(item);
         if (isTombed("history", item.round, ts)) return;
         dropTomb("history", item.round, ts);
         const cur = histMap.get(item.round);
-        if (!cur || syncItemTs(cur) < ts) histMap.set(item.round, item);
+        if (!cur) { histMap.set(item.round, item); return; }
+        const newer = syncItemTs(cur) < ts ? item : cur;
+        const older = newer === item ? cur : item;
+        const ids = mergeHistConfusedIds(item.round, newer.confusedIds, older.confusedIds);
+        histMap.set(item.round, ids.length ? Object.assign({}, newer, { confusedIds: ids }) : newer);
       };
       ((remote && remote.history) || []).forEach(putHist);
       ((local && local.history) || []).forEach(putHist);
+
+      const cfMap = new Map();
+      const putCf = (item) => {
+        if (!item || !item.key) return;
+        const ts = syncItemTs(item);
+        if (isTombed("confused", item.key, ts)) return;
+        dropTomb("confused", item.key, ts);
+        const cur = cfMap.get(item.key);
+        if (!cur || syncItemTs(cur) < ts) cfMap.set(item.key, item);
+      };
+      ((remote && remote.confused) || []).forEach(putCf);
+      ((local && local.confused) || []).forEach(putCf);
 
       const order = [];
       const pushOrder = (list) => {
@@ -2794,7 +3157,8 @@
       pushOrder((remote && remote.wrong) || []);
 
       const history = Array.from(histMap.values()).sort((a, b) => syncItemTs(b) - syncItemTs(a));
-      return { wrong: order.map(k => wrongMap.get(k)), history: history, deleted: deleted };
+      const confused = Array.from(cfMap.values()).sort((a, b) => syncItemTs(b) - syncItemTs(a));
+      return { wrong: order.map(k => wrongMap.get(k)), history: history, confused: confused, deleted: deleted };
     }
 
     function syncCanon(state) {
@@ -2803,8 +3167,10 @@
         .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
       const history = (s.history || []).map(x => [x.round || "", x.score, x.total, String(syncItemTs(x))])
         .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+      const confused = (s.confused || []).map(x => [x.key || "", String(syncItemTs(x))])
+        .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
       const deleted = Object.keys(s.deleted || {}).sort().map(k => k + "=" + s.deleted[k]);
-      return JSON.stringify({ wrong: wrong, history: history, deleted: deleted });
+      return JSON.stringify({ wrong: wrong, history: history, confused: confused, deleted: deleted });
     }
 
     function localSyncState() {
@@ -2812,6 +3178,7 @@
       return {
         wrong: getWrongBank(),
         history: loadJson(HISTORY_KEY, []),
+        confused: getConfused(),
         deleted: meta.deleted && typeof meta.deleted === "object" ? meta.deleted : {}
       };
     }
@@ -2819,6 +3186,7 @@
     function applySyncState(state) {
       saveJson(WRONG_KEY, state.wrong || []);
       saveJson(HISTORY_KEY, state.history || []);
+      saveJson(CONFUSED_KEY, state.confused || []);
       const meta = syncMeta();
       meta.deleted = state.deleted || {};
       saveSyncMeta(meta);
@@ -2835,6 +3203,10 @@
         const resultEl = document.getElementById("resultBox");
         if (resultWrap && resultEl && resultEl.classList.contains("show")) {
           resultWrap.innerHTML = renderMonthlySummaryHtml();
+        }
+        const quizEl = document.getElementById("quizSection");
+        if (quizEl && !quizEl.classList.contains("hidden")) {
+          QUESTIONS.forEach(q => paintConfuseToggle(q.id, isConfused(QUIZ_DATE, q.id)));
         }
         maybeRestoreToday();
       } catch (e) {}
@@ -2855,6 +3227,7 @@
         payload: {
           wrong: state.wrong || [],
           history: state.history || [],
+          confused: state.confused || [],
           deleted: state.deleted || {}
         }
       }]);
