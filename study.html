@@ -210,8 +210,27 @@
     @media (max-width: 560px) {
       .traps { grid-template-columns: 1fr; gap: 5px; }
       .traps li { font-size: 12.4px; }
-      .tbl-hint { display: block; }
-      table.cmp { min-width: 540px; }
+      .tbl-hint { display: none; }
+      /* 표를 카드 목록으로 — 좌우 스크롤 없이 이유까지 다 보이게 */
+      table.cmp { display: block; min-width: 0; }
+      table.cmp thead { display: none; }
+      table.cmp tbody, table.cmp tr, table.cmp td { display: block; width: auto; }
+      table.cmp tr {
+        border: 1px solid #e4e8f0; border-radius: 9px;
+        padding: 8px 10px; margin: 0 0 6px; background: #fff;
+      }
+      table.cmp tr:nth-child(even) { background: #fbfcff; }
+      table.cmp tbody tr:nth-child(even) td { background: transparent; }
+      table.cmp td { border: none; padding: 0; }
+      table.cmp td:first-child {
+        font-size: 11.5px; font-weight: 800; color: #b42318;
+        letter-spacing: -0.01em; margin-bottom: 2px; white-space: normal;
+      }
+      table.cmp td:nth-child(2) { font-size: 12px; line-height: 1.55; color: #2b3648; }
+      table.cmp td.why {
+        margin-top: 3px; font-size: 11px; line-height: 1.5; color: #5b6472;
+      }
+      table.cmp td.why::before { content: "→ "; color: #98a2b3; font-weight: 800; }
     }
 
     @media (max-width: 420px) {
