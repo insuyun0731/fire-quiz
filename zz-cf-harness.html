@@ -158,7 +158,7 @@
     var d1 = d.querySelector('#depth-' + q1 + ' .confuse-depth') ? d.querySelector('#depth-' + q1 + ' .confuse-depth').innerText : '';
     step(d1.indexOf('깊이 복습') >= 0 && d1.length > 40, file + ': 헷갈림 문항에 깊이 해설 표시 (' + d1.length + '자)');
     step(d.getElementById('q-card-' + q1).classList.contains('is-confused'), file + ': 카드에 헷갈림 표시');
-    var q2 = String(ev(w, 'QUESTIONS[1].id'));
+    var q2 = String(ev(w, "QUESTIONS.filter(function(q){return String(q.id)!=='" + q1 + "'&&String(q.id)!=='" + qw + "';})[0].id"));
     step(d.getElementById('depth-' + q2).innerHTML.trim() === '', file + ': 표시 안 한 문항은 깊이 해설 없음');
     step(d.getElementById('exp-' + q2).classList.contains('show'), file + ': 맞힌 문제 상세 해설 즉시 표시 유지');
     ovf(w, file + ' 채점 직후');
