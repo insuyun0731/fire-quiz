@@ -305,7 +305,7 @@
       .closing { margin-top: 3.2mm; padding: 2.2mm 3mm; font-size: 9.2pt; line-height: 1.55; border-radius: 1.8mm; }
       .closing .b-h { font-size: 7.8pt; margin-bottom: 0.7mm; }
 
-      .foot-note { font-size: 7.2pt; margin-top: 2.2mm; }
+      .foot-note { font-size: 7.2pt; margin-top: 1.4mm; }
       a { color: #000; text-decoration: none; }
     }
   </style>
@@ -335,7 +335,109 @@
 
   <main class="container">
     <!-- 회차 패널 — 새 날짜는 아래에 <section class="round-panel"> 를 추가하고 스크립트의 ROUNDS 배열에도 같은 id 로 한 줄 추가 -->
-    <section class="round-panel" data-round-id="2026-11-30">
+    <section class="round-panel" data-round-id="2026-12-01">
+
+      <article class="card">
+        <!-- ══ 머리 ═════════════════════════════════════════════ -->
+        <header class="sheet-head">
+          <span class="eyebrow">소방기술사 집중특강 · 제 5 회 · A4 1장</span>
+          <h1>연기가 바닥에 닿기 전에 — <em>ASET &gt; RSET</em></h1>
+          <p class="lede">
+            오늘 목표는 둘입니다. ① 화재가 커지는 시간(<b>t² 성장·ISO 834</b>)과 사람이 빠져나오는 시간(<b>RSET</b>)을 한 축에 놓고,
+            설계의 결론이 왜 <b>ASET &gt; RSET</b> 한 줄로 모이는지 계산으로 설명합니다. ② 그 부등식을 실제로 벌려 주는 제연의 두 수단 —
+            <b>배출량과 차압</b> — 을 NFTC 501·501A 숫자로 잡고, 배출을 늘리면 오히려 나빠지는 <b>플러그홀링</b>을 구분합니다.
+          </p>
+          <div class="meta-row">
+            <span class="meta-pill">Ⅰ 원리 · Ⅱ 비교표 · Ⅲ 함정</span>
+            <span class="meta-pill">수식 2개</span>
+            <span class="meta-pill">A4 1장 · 15분</span>
+          </div>
+        </header>
+
+        <!-- ══ Ⅰ. 핵심 원리 ═══════════════════════════════════ -->
+        <section class="part p1" id="p1">
+          <h2 class="part-h"><span class="no">Ⅰ</span>핵심 개념과 공학적 원리</h2>
+
+          <p>
+            <b>① 화재가 커지는 시간은 제곱이다.</b> <span class="eq">Q = α·t<sup>2</sup></span>로 두고, 1,055 ㎾(1 ㎿)에 이르는 시간으로 성장속도를
+            나눕니다 — 느림 <span class="num">600</span> · 보통 <span class="num">300</span> · 급속 <span class="num">150</span> · 초고속 <span class="num">75</span>초.
+            α가 4배가 되면 시간은 √4 = 2배만 짧아지므로, <span class="hl">급속은 느림보다 두 배 빠르고 같은 시각의 열방출률은 네 배</span>입니다.
+            시간을 외우지 말고 α에서 제곱근으로 만드십시오.
+          </p>
+
+          <p>
+            <b>② 내화가 버티는 시간은 로그다.</b> ISO 834 표준온도곡선은 <span class="eq">T = 345·log(8t+1) + 20</span>(t는 분, T는 ℃)이고,
+            30분 <span class="num">842</span> · 60분 <span class="num">945</span> · 120분 <span class="num">1,049</span> · 240분 <span class="num">1,153</span>℃입니다.
+            시간이 두 배가 되어도 온도는 100℃ 안팎만 올라서, <span class="hl b">시험의 기준선인 1시간 945℃ 한 점</span>을 잡으면 나머지는 시간 축에서 따라옵니다.
+            내화구조의 성능은 이 곡선으로 가열한 시험(KS F 2257-1)에서 견딘 시간으로 말합니다.
+          </p>
+
+          <p>
+            <b>③ 사람이 나오는 시간은 더한다.</b> <span class="eq">RSET = 인지(감지+경보) + 피난개시 + 이동</span>입니다.
+            인지가 늦으면 뒤 두 항이 아무리 짧아도 소용이 없습니다. ASET는 연기층이 위험높이(통상 바닥 1.8 m)까지 내려오거나
+            온도·독성이 한계에 이르는 시간이고, 설계 조건은 <span class="hl g">ASET &gt; RSET</span>입니다.
+            피난개시시간은 ‘대피시간’ 전체가 아니라, 재실자가 인지한 뒤 움직이기 시작할 때까지의 <b>RSET 안의 한 항</b>입니다.
+          </p>
+
+          <p>
+            <b>④ 연기의 시간을 벌어 주는 것이 제연.</b> 배출은 연기층이 내려오는 속도를 늦춰 ASET를 늘리고, 차압은 닫힌 문틈으로 새는 연기를 막습니다.
+            그런데 배출량은 클수록 좋은 값이 아닙니다. 배출구 아래 연기층이 얇으면 배출구가 연기층을 뚫고 깨끗한 공기를 함께 빨아들여
+            <b>연기층이 오히려 내려앉습니다</b> — <span class="hl">플러그홀링</span>. 그래서 배출구를 나누고 최소 연기층 두께를 확보합니다.
+          </p>
+        </section>
+
+        <!-- ══ Ⅱ. 비교표 ═════════════════════════════════════ -->
+        <section class="part p2" id="p2">
+          <h2 class="part-h"><span class="no">Ⅱ</span>법령·기술기준 및 설계 적용</h2>
+
+          <div class="tbl-cap">표 1 · 제연 — 숫자마다 ‘무엇을 지키는 값’인지</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp">
+              <thead><tr><th>구분</th><th>기준값 · 근거</th><th>왜 이 값인가</th></tr></thead>
+              <tbody>
+                <tr><td>배출량<br>400 ㎡ 미만</td><td>바닥면적 1 ㎡당 <span class="num">1</span> ㎥/min 이상, 최소 <span class="num">5,000</span> ㎥/h (501 2.3.1.1)</td><td class="why">면적비가 통하는 마지막 구간 — 작은 실은 최소값이 받쳐 준다</td></tr>
+                <tr><td>배출량<br>400 ㎡ 이상</td><td>직경 40 m 원 안 <span class="num">40,000</span> · 원을 넘거나 통로면 <span class="num">45,000</span> ㎥/h (501 2.3.2·2.3.3)</td><td class="why">면적이 아니라 연기 확산 반경 기준 — 40 m를 넘으면 원 하나로 못 덮는다</td></tr>
+                <tr><td>공기유입</td><td>배출량 1 ㎥/min당 <span class="num">35</span> ㎠ 이상, 유입풍속 <span class="num">5</span> ㎧ 이하 (501 2.5.6·2.5.5)</td><td class="why">배출한 만큼 들어와야 연기층이 무너지지 않는다</td></tr>
+                <tr><td>차압</td><td><span class="num">40</span> ㎩, 옥내에 스프링클러설비가 있으면 <span class="num">12.5</span> ㎩ 이상 (501A 2.3.1)</td><td class="why">12.5는 40의 일부가 아니라 별개의 완화값 — 두 값을 짝으로 외운다</td></tr>
+                <tr><td>문·압력</td><td>개방력 <span class="num">110</span> N 이하 · 개방 중 미개방층은 기준의 <span class="num">70</span> % 이상 · 계단실·부속실 동시 제연 시 압력차 <span class="num">5</span> ㎩ 이하 (501A 2.3.2~2.3.4)</td><td class="why">차압을 올리면 문이 안 열린다 — 사람이 지는 쪽에 상한이 붙는다</td></tr>
+                <tr><td>플러그홀링</td><td>배출구별 배출량 한계 이하 · 최소 연기층 두께 확보</td><td class="why">배출량은 클수록 좋은 값이 아니다</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ══ Ⅲ. 실전 함정 ═══════════════════════════════════ -->
+        <section class="part p3" id="p3">
+          <h2 class="part-h"><span class="no">Ⅲ</span>실전 함정 및 핵심 정리</h2>
+          <ul class="traps">
+            <li><span class="t">1,055 ㎾는 1 ㎿</span> — 급속 150초. 75초는 초고속(α 0.1876)이라 α를 하나만 흘려도 정답이 뒤집힙니다.</li>
+            <li><span class="t">60분 945℃</span> — 1,049는 120분, 1,153은 240분. 30분 842℃까지 네 점으로 잡습니다.</li>
+            <li><span class="t">피난개시시간 ≠ 대피시간</span> — RSET의 한 항입니다. ‘대피시간’으로 쓰면 오답.</li>
+            <li><span class="t">12.5 ㎩는 예외값</span> — 스프링클러가 있는 옥내 전용. 기본은 40 ㎩입니다.</li>
+            <li><span class="t">400 ㎡가 전환점</span> — 아래는 면적비, 위는 40·45 m·원 기준으로 계산 방식 자체가 바뀝니다.</li>
+            <li><span class="t">차압은 높을수록 좋은 게 아니다</span> — 110 N 문 개방력이 상한을 만듭니다.</li>
+          </ul>
+
+          <div class="closing">
+            <span class="b-h">오늘의 마지막 한 줄</span>
+            화재 쪽 숫자는 <b>“언제 위험해지는가”</b>, 제연 쪽 숫자는 <b>“그 시간을 얼마나 벌어 주는가”</b>입니다.
+            답안에서는 <b>ASET − RSET = 여유시간</b>으로 쓰고, 그 여유를 만드는 설비를 배출·차압·방화구획 순으로 대십시오.
+          </div>
+        </section>
+
+        <div class="study-bar">
+          <label class="check-label"><input type="checkbox" data-done="2026-12-01::1" onchange="onDone(this)"> 오늘 교안 완료</label>
+          <span class="save-state"></span>
+        </div>
+      </article>
+
+      <p class="foot-note">
+        출처 · 국가법령정보센터 원문 대조 (NFTC 501 2.3.1·2.3.2·2.3.3·2.5.5·2.5.6, NFTC 501A 2.3.1~2.3.4) · ISO 834-1 / KS F 2257-1
+      </p>
+    </section>
+
+    <section class="round-panel hidden" data-round-id="2026-11-30">
 
       <article class="card">
         <!-- ══ 머리 ═════════════════════════════════════════════ -->
@@ -544,6 +646,13 @@
   <script>
     // 회차 목록 — 새 날짜를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
     const ROUNDS = [
+      {
+        id: "2026-12-01",
+        label: "2026-12-01",
+        created: "2026-12-01",
+        order: 1,
+        lectures: 5
+      },
       {
         id: "2026-11-30",
         label: "2026-11-30",
