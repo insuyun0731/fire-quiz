@@ -946,8 +946,9 @@
     }
 
     // ---------- 시작 ----------
-    activeRoundId = loadJson(ACTIVE_ROUND_KEY, "");
-    if (!ROUNDS.some(r => r.id === activeRoundId)) activeRoundId = ROUNDS[0] ? ROUNDS[0].id : "";
+    // 회차를 저장해 두더라도, 새로 열면 항상 최신 회차(오늘 오후·저녁)로 시작한다.
+    activeRoundId = ROUNDS[0] ? ROUNDS[0].id : "";
+    saveJson(ACTIVE_ROUND_KEY, activeRoundId);
     render();
     initSync();
   </script>
