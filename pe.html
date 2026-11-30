@@ -1046,7 +1046,7 @@
     const CONFUSED_KEY = "fire_pe_confused_v1";
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-    const QUESTIONS =         [
+    const QUESTIONS =             [
       {
         "id": 1,
         "ref": "연소공학 · 이상연소(역화) · AI 예상",
@@ -1172,12 +1172,13 @@
         "id": 7,
         "ref": "성능위주설계 · 설계 절차 · AI 예상",
         "type": "blank",
-        "prompt": "성능위주설계는 ① 설계목표 설정 ② 설계화재 시나리오 작성 ③ 시나리오별 화재·피난 시뮬레이션 ④ (   )의 순서로 진행한다.",
+        "prompt": "성능위주설계는 ① 설계목표 설정 → ② 설계화재 시나리오 작성 → ③ 화재·피난 시뮬레이션을 거친다. 이어서 시뮬레이션 결과가 설계목표를 만족하는지 판정하는 마지막 단계를 (   )이라 한다.",
         "answers": [
           "성능평가",
           "성능평가서",
           "평가",
-          "정량적위험도평가"
+          "정량적위험도평가",
+          "성능 평가"
         ],
         "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 성능평가</span><span class=\"ex-src\">성능위주설계 · 절차</span></div><div class=\"ex-sec\"><div class=\"ex-h\">성능위주설계 4단계</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>단계</th><th>하는 일</th></tr></thead><tbody><tr><td>① 설계목표</td><td>화재·피난 목표 수준 정함</td></tr><tr><td>② 설계화재 시나리오</td><td>가혹한 화재 조건 선정</td></tr><tr><td>③ 시뮬레이션</td><td>화재·피난 해석</td></tr><tr class=\"on\"><td>④ 성능평가</td><td>기준 충족 여부 판정</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>설계목표는 '사람이 다치지 않고 빠져나갈 수 있는가'처럼 정성적 목표를 수치 기준으로 바꿔 두는 단계다.</li><li>설계화재 시나리오는 가장 불리한 조건을 골라야 한다. 그래야 그 조건을 통과할 때 다른 조건도 만족한다.</li><li>마지막 성능평가에서 ASET ≥ RSET, 구조 내화시간 ≥ 피난·소화 시간 같은 기준을 충족하는지 확인한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> ①②③④의 마지막은 언제나 '평가'다. 목표를 세우고, 시나리오를 만들고, 계산하고, 판정한다.</div>",
         "wrongHints": {
@@ -1191,17 +1192,19 @@
         "id": 8,
         "ref": "소방법령 · 소방시설등의 정의 · AI 예상",
         "type": "blank",
-        "prompt": "「소방시설 설치 및 관리에 관한 법률」에서 '소방시설등'이란 소방시설과 (   )을 말한다.",
+        "prompt": "「소방시설 설치 및 관리에 관한 법률」 제2조에서 '소방시설등'이란 소방시설과 (   ), 그 밖에 소방 관련 시설로서 대통령령으로 정하는 것을 말한다.",
         "answers": [
-          "소방용품"
+          "비상구",
+          "비상구(非常口)",
+          "비상구 非常口"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 소방용품</span><span class=\"ex-src\">소방법령 · 「소방시설법」 제2조</span></div><div class=\"ex-sec\"><div class=\"ex-h\">법령 용어 구분</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>용어</th><th>범위</th></tr></thead><tbody><tr><td>소방시설</td><td>소화·경보·피난구조·소화용수·소화활동설비</td></tr><tr><td>소방용품</td><td>소화기·감지기 등 기기·기구</td></tr><tr class=\"on\"><td>소방시설등</td><td>소방시설 + 소방용품</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>소방시설은 건축물에 붙어 있는 설비 계통이고, 소방용품은 소화기처럼 따로 놓고 쓰는 기구다.</li><li>법은 이 둘을 묶어 '소방시설등'이라 부르고, 설치·관리 의무와 자체점검 범위를 여기에 걸어 둔다.</li><li>용어 하나가 틀리면 조문 적용이 어긋나므로 시험에서 정의 문제로 자주 나온다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 소방시설(설비) + 소방용품(기구) = 소방시설등. 세 단어의 포함 관계만 잡으면 된다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 비상구</span><span class=\"ex-src\">소방법령 · 「소방시설법」 제2조①2호</span></div><div class=\"ex-sec\"><div class=\"ex-h\">정의 조문의 세 용어</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>용어</th><th>범위</th></tr></thead><tbody><tr><td>소방시설</td><td>소화·경보·피난구조·소화용수·소화활동설비</td></tr><tr class=\"on\"><td>소방시설등</td><td>소방시설 + 비상구 + 대통령령 시설</td></tr><tr><td>소방용품</td><td>소방시설등을 구성하는 제품·기기</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>법 제2조는 소방시설(1호), 소방시설등(2호), 특정소방대상물(3호), 화재안전성능(4호) 순으로 용어를 정의한다.</li><li>소방시설등에 비상구가 들어 있는 것이 핵심이다. 피난에 쓰이는 출구까지 소방시설등의 관리 대상으로 묶어 둔 것이다.</li><li>소방용품은 '소방시설등을 구성하거나 소방용으로 사용되는 제품 또는 기기'로 7호에서 따로 정의한다. 그래서 '소방시설등 = 소방시설 + 소방용품'으로 외우면 틀린다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 소방시설등 = 소방시설 + 비상구. 소방용품은 별개의 정의라는 점이 함정이다.</div>",
         "wrongHints": {
-          "방염대상물품": "방염대상물품은 방염 성능 기준의 대상이 되는 물품입니다. '소방시설등'의 두 축은 소방시설과 다른 하나입니다.",
-          "소방대상물": "소방대상물은 건축물·차량·선박 등 불이 날 수 있는 대상을 말합니다. 법령 용어가 다릅니다.",
-          "소방장비": "소방장비는 소방대가 쓰는 장비입니다. 법에서 '소방시설등'에 묶는 것은 소방용품입니다."
+          "소방용품": "소방용품은 소방시설등을 구성하거나 소방용으로 쓰는 제품·기기로, 같은 조에서 따로 정의합니다. '소방시설등'의 두 번째 축은 비상구입니다.",
+          "소방대상물": "소방대상물은 건축물·차량·선박 등 불이 날 수 있는 대상입니다. 법의 정의 조문이 다릅니다.",
+          "방염대상물품": "방염대상물품은 방염 성능 기준이 적용되는 물품입니다. '소방시설등'의 구성 요소가 아닙니다."
         },
-        "wrongDefaultHint": "소방시설등 = 소방시설 + 소방용품이다."
+        "wrongDefaultHint": "'소방시설등' = 소방시설 + 비상구 + 대통령령으로 정하는 소방 관련 시설이다. 소방용품은 별도 정의다."
       },
       {
         "id": 9,
