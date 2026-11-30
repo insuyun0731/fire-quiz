@@ -365,6 +365,10 @@
     table.cond-table.wrap-cond { min-width: 0; }
     table.cond-table.wrap-cond td, table.cond-table.wrap-cond td.num { white-space: normal; }
     table.cond-table.wrap-cond td:first-child { width: 76px; }
+    /* 2026-11-30 저녁 회차 — 긴 글 표는 400px에서 줄바꿈(가로 스크롤 없이 읽기) */
+    table.ans-table.fit { min-width: 0; }
+    table.ans-table.fit th, table.ans-table.fit td { white-space: normal; }
+    table.ans-table.fit td:first-child { width: 74px; }
   </style>
 </head>
 <body>
@@ -373,7 +377,7 @@
       <div class="topbar-row">
         <div class="brand">
           <span class="brand-title">🧮 계산문제 10분컷</span>
-          <span class="badge" id="roundBadge">2026-11-30 오후 · 1문항 · 25점</span>
+          <span class="badge" id="roundBadge">2026-11-30 저녁 · 1문항 · 25점</span>
         </div>
       </div>
       <div class="pagenav">
@@ -392,7 +396,7 @@
 
   <main class="container">
     <section class="card intro-card" id="introCard">
-      <h1 id="introTitle">🧮 계산문제 · 2026-11-30 오후</h1>
+      <h1 id="introTitle">🧮 계산문제 · 2026-11-30 저녁</h1>
       <p id="introSummary">회차를 불러오는 중입니다.</p>
       <div class="meta-row" id="introMeta"></div>
       <div class="progress-wrap">
@@ -409,6 +413,376 @@
          회차 패널 (새 회차는 아래에 <section class="round-panel"> 를 추가하고
          스크립트의 ROUNDS 배열에도 같은 id 로 한 줄 추가하면 된다)
          ──────────────────────────────────────────────────────── -->
+    <section class="round-panel" data-round-id="2026-11-30 저녁">
+      <article class="card calc-card">
+        <div class="calc-top">
+          <span class="q-no">Q1</span>
+          <span class="badge badge-score">25점</span>
+          <span class="badge badge-time">⏱ 20분</span>
+        </div>
+        <h2 class="calc-topic">포소화설비 고정포방출구 방식 — 포 원액량 3성분에서 원액탱크·수원량·펌프 토출량까지</h2>
+        <div class="tag-row">
+          <span class="tag">포소화설비</span>
+          <span class="tag">약제량 3성분</span>
+          <span class="tag">수원 10분 vs 약제 30분</span>
+          <span class="tag">농도 % 처리</span>
+          <span class="tag">유속 검토</span>
+          <span class="tag">AI 응용</span>
+        </div>
+
+        <div class="prompt">
+          <p class="prompt-lead">석유화학 공장 옥외에 <b>고정지붕 원통형 유류 저장탱크 1기</b>(내경 <b>20 m</b>, 측벽 높이 14 m)가 있다. 이 탱크를 방호대상물로 하는 <b>포소화설비를 고정포방출구 방식</b>으로 설치하려 한다. 사용하는 포 소화약제는 <b>3 %형 수성막포</b>이다. 다음 (1)~(5)에 답하시오. <span class="pts">(25점 · 20분)</span></p>
+          <ol class="subq">
+            <li>산정식 <b>2.5.2.1.1 ~ 2.5.2.1.3</b>을 각각 <b>유도</b>하고, <b>S(사용농도)를 % 그대로 대입하면 안 되는 이유</b>를 포수용액과 원액의 부피 관계로 설명하시오. 세 식의 <b>단위·차원</b>이 모두 L이 되는지도 검증하시오. <span class="sub-pt">(6점)</span></li>
+            <li><b>액표면적 A</b>, <b>방출유량 Q̇[L/min]</b>, 30분간 방출되는 <b>포수용액량</b>, <b>방출구 원액량 Q<sub>방출구</sub></b>를 구하시오. <span class="sub-pt">(5점)</span></li>
+            <li><b>보조포소화전 원액량 Q<sub>보조</sub></b>와 <b>송액관 충전 원액량 Q<sub>관</sub></b>을 구하고, <b>N의 상한</b>과 <b>내경 75 ㎜ 이하 제외</b> 조항의 취지를 쓰시오. <span class="sub-pt">(5점)</span></li>
+            <li><b>총 포 원액량</b>과 <b>상용 원액탱크 용량</b>, <b>수원(저수량)</b>을 구하시오. 수원에서 <b>30분이 아니라 10분</b>을 쓰는 이유를 조항과 함께 쓰시오. <span class="sub-pt">(5점)</span></li>
+            <li><b>주펌프 정격토출량</b>과 <b>송액관 유속</b>(100 A / 65 A)을 검토하고, <b>적용 한계</b>와 <b>실제 적용 사례</b>를 쓰시오. <span class="sub-pt">(4점)</span></li>
+          </ol>
+          <p class="prompt-etc">※ NFTC 105(시행 2024. 7. 1.)를 적용하고, 답에는 단위를 반드시 붙이시오. 설계 방출률·방출시간은 설계도서 값으로 주어집니다.</p>
+        </div>
+
+        <div class="sec-title"><span class="no">①</span>문제 조건</div>
+        <div class="tbl-scroll">
+          <table class="cond-table wrap-cond">
+            <thead>
+              <tr><th>구분</th><th>조건</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>방호대상물</td><td class="num">옥외 유류 저장탱크 1기(고정지붕), 내경 <b>20 m</b> · 측벽 높이 14 m</td></tr>
+              <tr><td>방출방식</td><td class="num">고정포방출구 방식 (포헤드·호스릴 아님)</td></tr>
+              <tr><td>포 소화약제</td><td class="num">3 %형 수성막포 — 포수용액 100 L 중 원액 3 L</td></tr>
+              <tr><td>설계 방출률</td><td class="num">q = <b>4.0 L/(m²·min)</b> <span style="font-weight:400;color:#6b7280">설계압력에서의 포수용액 방출량(설계도서 값)</span></td></tr>
+              <tr><td>방출시간</td><td class="num">T = <b>30분</b> (설계도서 값)</td></tr>
+              <tr><td>보조포소화전</td><td class="num">호스 접결구 <b>4개소</b></td></tr>
+              <tr><td>송액관</td><td class="num">내경 <b>100 mm</b> · 길이 <b>150 m</b>, 포원액탱크 → 가장 먼 탱크 1계통 <span style="font-weight:400;color:#6b7280">(내경 75 ㎜ 이하 제외 규정 확인)</span></td></tr>
+              <tr><td>가압</td><td class="num">전동기 구동 주펌프 1대 — 정격토출량 산정 필요</td></tr>
+              <tr><td>적용 기준</td><td>NFTC 105 포소화설비의 화재안전기술기준 [시행 2024. 7. 1.]</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure">
+          <svg viewBox="0 0 360 436" role="img" aria-label="옥외 유류 저장탱크의 고정포방출구 방식 계통도 — 3퍼센트 원액탱크와 수원 수조, 비례혼합기와 주펌프가 내경 100밀리미터 길이 150미터 송액관으로 탱크 상부 고정포방출구에 연결되고, 탱크는 내경 20미터 고정지붕이며 액표면적·방출유량·원액량·수원량·유속은 물음표로 표시" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="fo-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#334155"></path>
+              </marker>
+              <marker id="fo-arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#1d4ed8"></path>
+              </marker>
+            </defs>
+
+            <!-- 원액 저장탱크 -->
+            <rect x="4" y="6" width="96" height="62" rx="9" fill="#fff7ed" stroke="#fbd5a5" stroke-width="1.2"></rect>
+            <text x="52" y="19" text-anchor="middle" font-size="8.4" font-weight="800" fill="#b45309">포 원액 저장탱크</text>
+            <rect x="26" y="26" width="52" height="24" rx="4" fill="#ffffff" stroke="#fb923c" stroke-width="1.2"></rect>
+            <rect x="28" y="38" width="48" height="10" fill="#fed7aa"></rect>
+            <text x="52" y="58" text-anchor="middle" font-size="7.6" font-weight="800" fill="#b91c1c">원액량 = ? L</text>
+            <text x="52" y="31" text-anchor="middle" font-size="7.2" fill="#7c2d12">3 %형 수성막포</text>
+
+            <!-- 수원 수조 -->
+            <rect x="4" y="76" width="96" height="62" rx="9" fill="#eef6fd" stroke="#bcdcf5" stroke-width="1.2"></rect>
+            <text x="52" y="89" text-anchor="middle" font-size="8.4" font-weight="800" fill="#1d4ed8">수원 (전용수조)</text>
+            <rect x="26" y="95" width="52" height="24" rx="3" fill="#cfe6f5" stroke="#3b82f6" stroke-width="1.2"></rect>
+            <path d="M26 103 H78" stroke="#3b82f6" stroke-width="1.4"></path>
+            <text x="52" y="112" text-anchor="middle" font-size="7.2" fill="#1e40af">10분 방출량</text>
+            <text x="52" y="131" text-anchor="middle" font-size="7.6" font-weight="800" fill="#b91c1c">수원 = ? m³</text>
+
+            <!-- 비례혼합기 -->
+            <rect x="108" y="6" width="60" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"></rect>
+            <text x="138" y="20" text-anchor="middle" font-size="8" font-weight="800" fill="#334155">비례혼합기</text>
+            <path d="M118 32 L138 26 L138 38 Z" fill="#94a3b8"></path>
+            <text x="138" y="43" text-anchor="middle" font-size="7" fill="#6b7280">3 % 혼합</text>
+
+            <!-- 주펌프 -->
+            <circle cx="138" cy="84" r="16" fill="#e2e8f0" stroke="#475467" stroke-width="1.3"></circle>
+            <path d="M132 76 L148 84 L132 92 Z" fill="#475467"></path>
+            <text x="138" y="112" text-anchor="middle" font-size="8" font-weight="800" fill="#334155">주펌프</text>
+            <text x="138" y="124" text-anchor="middle" font-size="7.4" fill="#b45309">토출량 = ? L/min</text>
+
+            <!-- 배관: 원액탱크/수조 → 혼합기·펌프 -->
+            <path d="M100 40 H 108" fill="none" stroke="#b45309" stroke-width="1.4" marker-end="url(#fo-ar)"></path>
+            <path d="M100 103 H 120 V 84" fill="none" stroke="#1d4ed8" stroke-width="1.4" marker-end="url(#fo-arb)"></path>
+            <path d="M138 48 V 68" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#fo-ar)"></path>
+
+            <!-- 옥외 저장탱크 -->
+            <path d="M188 96 L262 66 L336 96" fill="#f1f5f9" stroke="#475467" stroke-width="1.4"></path>
+            <rect x="188" y="96" width="148" height="150" fill="#fbfdff" stroke="#475467" stroke-width="1.4"></rect>
+            <ellipse cx="262" cy="96" rx="74" ry="13" fill="#f8fafc" stroke="#475467" stroke-width="1.2"></ellipse>
+            <path d="M188 246 A 74 13 0 0 0 336 246" fill="none" stroke="#475467" stroke-width="1.4"></path>
+            <rect x="189" y="152" width="146" height="93" fill="#cfe6f5" opacity="0.85"></rect>
+            <ellipse cx="262" cy="152" rx="73" ry="11" fill="#a9d3ef" stroke="#3b82f6" stroke-width="1.2"></ellipse>
+            <text x="262" y="196" text-anchor="middle" font-size="8" font-weight="800" fill="#1e40af">유류 액면</text>
+            <text x="262" y="210" text-anchor="middle" font-size="8.2" font-weight="800" fill="#b91c1c">A = ? m²</text>
+
+            <!-- 고정포방출구 -->
+            <rect x="246" y="48" width="32" height="12" rx="3" fill="#94a3b8" stroke="#475467" stroke-width="1"></rect>
+            <path d="M278 54 H 292" stroke="#94a3b8" stroke-width="2.4"></path>
+            <text x="262" y="42" text-anchor="middle" font-size="7.4" font-weight="800" fill="#334155">고정포방출구</text>
+            <text x="262" y="33" text-anchor="middle" font-size="7.2" fill="#6b7280">q = 4.0 L/(m²·min)</text>
+            <!-- 포 방출 화살표 -->
+            <g stroke="#1d4ed8" stroke-width="1" stroke-dasharray="2.5 2" opacity="0.8">
+              <path d="M262 60 L208 148"></path>
+              <path d="M262 60 L240 148"></path>
+              <path d="M262 60 L284 148"></path>
+              <path d="M262 60 L316 148"></path>
+            </g>
+            <text x="320" y="126" font-size="7" font-weight="700" fill="#1d4ed8">포</text>
+
+            <!-- 탱크 치수 -->
+            <path d="M188 262 H 336" stroke="#98a2b3" stroke-width="0.9" marker-start="url(#fo-ar)" marker-end="url(#fo-ar)"></path>
+            <text x="262" y="274" text-anchor="middle" font-size="7.6" fill="#6b7280">내경 D = 20 m (액표면적 = 탱크 단면적)</text>
+
+            <!-- 송액관 -->
+            <path d="M154 84 H 176 V 200 H 188" fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#fo-ar)"></path>
+            <rect x="4" y="222" width="182" height="36" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"></rect>
+            <text x="95" y="236" text-anchor="middle" font-size="7.6" font-weight="800" fill="#334155">송액관 100 A · 150 m</text>
+            <text x="95" y="250" text-anchor="middle" font-size="7.4" fill="#b45309">Q̇ = ? L/min · v = ? m/s (관경 ? ㎜)</text>
+
+            <!-- 보조포소화전 -->
+            <rect x="4" y="150" width="164" height="66" rx="9" fill="#fffdf5" stroke="#f3e3bf" stroke-width="1.2"></rect>
+            <text x="86" y="164" text-anchor="middle" font-size="8.2" font-weight="800" fill="#b45309">보조포소화전 (호스 접결구 4개소)</text>
+            <g fill="#ffffff" stroke="#b45309" stroke-width="1.2">
+              <circle cx="42" cy="180" r="7"></circle>
+              <circle cx="70" cy="180" r="7"></circle>
+              <circle cx="98" cy="180" r="7"></circle>
+              <circle cx="126" cy="180" r="7"></circle>
+            </g>
+            <g fill="#b45309" font-size="6.6" text-anchor="middle">
+              <text x="42" y="182.5">1</text><text x="70" y="182.5">2</text><text x="98" y="182.5">3</text><text x="126" y="182.5">4</text>
+            </g>
+            <text x="86" y="199" text-anchor="middle" font-size="7.6" font-weight="800" fill="#b91c1c">계산에 쓰는 N = ? 개 (상한 있음)</text>
+            <text x="86" y="210" text-anchor="middle" font-size="7" fill="#6b7280">Q = N × S × 8,000 L</text>
+
+            <!-- 구하는 값 -->
+            <rect x="4" y="286" width="352" height="144" rx="10" fill="#fffdf5" stroke="#f3e3bf" stroke-width="1.2"></rect>
+            <text x="14" y="301" font-size="8.2" font-weight="800" fill="#b45309">구하는 값 — 모두 단위를 붙일 것</text>
+            <text x="14" y="318" font-size="8" fill="#334155">(2) A = ? <tspan font-weight="800" fill="#b45309">m²</tspan> · Q̇ = ? <tspan font-weight="800" fill="#b45309">L/min</tspan> · 30분 용액량 = ? <tspan font-weight="800" fill="#b45309">L</tspan></text>
+            <text x="14" y="334" font-size="8" fill="#334155">(2) Q<tspan font-size="6.4" dy="3">방출구</tspan><tspan dy="-3"> = ? <tspan font-weight="800" fill="#b45309">L</tspan> &nbsp; (3) Q</tspan><tspan font-size="6.4" dy="3">보조</tspan><tspan dy="-3"> = ? · Q</tspan><tspan font-size="6.4" dy="3">관</tspan><tspan dy="-3"> = ? <tspan font-weight="800" fill="#b45309">L</tspan></tspan></text>
+            <text x="14" y="350" font-size="8" fill="#334155">(4) 총 원액량 = ? <tspan font-weight="800" fill="#b45309">L</tspan> · 원액탱크 = ? <tspan font-weight="800" fill="#b45309">L</tspan> · 수원 = ? <tspan font-weight="800" fill="#b45309">m³</tspan></text>
+            <text x="14" y="366" font-size="8" fill="#334155">(5) 펌프 토출량 = ? <tspan font-weight="800" fill="#b45309">L/min</tspan> · 유속 = ? <tspan font-weight="800" fill="#b45309">m/s</tspan> (100 A / 65 A)</text>
+            <text x="14" y="392" font-size="7.6" fill="#6b7280">※ 시간은 셋으로 갈린다 — 약제 ?분 / 수원 ?분 / 비상전원 ?분</text>
+            <text x="14" y="408" font-size="7.6" fill="#6b7280">※ 농도 3 %는 식에 어떻게 넣을까? %를 그대로 넣으면 결과가 몇 배가 될까?</text>
+            <text x="14" y="424" font-size="7.6" fill="#6b7280">※ 액표면적은 탱크의 어느 면인가? (측벽 14 m 높이의 면적은 넣지 않는다)</text>
+          </svg>
+          <figcaption>
+            <b>그림 ①</b> 옥외 유류 저장탱크(내경 <b>20 m</b>, 고정지붕)의 <b>고정포방출구 방식</b> 계통 — 3 % 원액탱크와 수원 수조가 <b>비례혼합기</b>·<b>주펌프</b>를 거쳐 <b>100 A·150 m</b> 송액관으로 탱크 상부 방출구에 이르고, 포가 액면 전체를 덮는다. 보조포소화전은 <b>4개소</b>이다.
+          </figcaption>
+          <div class="fig-legend">
+            <span>원액량 3성분의 합</span>
+            <span>S[%] → 0.03</span>
+            <span>수원은 10분</span>
+          </div>
+        </figure>
+
+        <div class="photo-note">
+          <div class="pn-head"><span class="pn-ico">📷</span>② 노트에 풀어서 사진으로 올려주세요</div>
+          <p style="margin:0">20분 재고, <b>노트에 손으로 풀이 과정을 써서 채팅창에 사진으로 올려주시면</b> AI가 식·단위·계산 과정까지 채점해 드립니다.</p>
+          <ol>
+            <li>먼저 (1)~(5)를 <b>스스로 20분</b> 동안 풀어보세요. (조항 번호와 3성분의 합을 꼭 적기)</li>
+            <li>풀이 전체가 한 장에 담기게 찍어 올리면 <b>부분 점수·감점 사유</b>까지 알려드립니다.</li>
+            <li>채점이 끝난 뒤 아래 <b>③ 모범 풀이</b>를 펼쳐 대조해 보세요.</li>
+          </ol>
+        </div>
+
+        <details class="sec sec-answer">
+          <summary><span class="sec-ico">③</span>모범 풀이 · 공식 유도 · 최종 정답<span class="sec-hint">펼쳐서 확인</span></summary>
+          <div class="sec-body">
+            <div class="score-map">
+              <span>(1) 6점 → 3식 유도·% 처리</span>
+              <span>(2) 5점 → A·Q̇·원액</span>
+              <span>(3) 5점 → Q보조·Q관</span>
+              <span>(4) 5점 → 총량·수원</span>
+              <span>(5) 4점 → 펌프·유속·한계</span>
+            </div>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">1</span>세 산정식의 유도와 % 처리 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(6점)</span></h3>
+
+              <div class="ans-sub">가. 2.5.2.1.1 — 고정포방출구에서 방출하는 양</div>
+              <div class="eq eq-hi">Q = A × Q₁ × T × S</div>
+              <p style="margin:0 0 4px;font-size:12.5px;color:#475467">A 저장탱크의 액표면적[m²] · Q₁ 단위 포소화수용액의 양[L/(m²·min)] · T 방출시간[min] · S 사용농도[%]. 이 문제에서 Q₁ = q = 4.0, T = 30분, S = 3 % → <b>0.03</b>.</p>
+              <div class="eq">① 액면 1 m²에 1분간 뿌리는 포수용액 = Q₁ [L/(m²·min)]</div>
+              <div class="eq">② 액면 전체에 1분간 = Q̇ = A·Q₁ [L/min] &nbsp;← 방출유량</div>
+              <div class="eq">③ T분 동안의 포수용액 = V<sub>sol</sub> = A·Q₁·T [L]</div>
+              <div class="eq eq-hi">④ 원액은 용액의 S % → Q = A·Q₁·T × (S/100) [L]</div>
+              <div class="calc-note"><b>성립 조건</b> — A는 <b>액표면적</b>(탱크 단면적)이지 탱크의 측벽·지붕 면적이 아니다. “고정포방출구 방식”이고 포가 액면을 덮는 구조여야 이 식을 쓴다. 포헤드·압축공기포는 <b>2.5.2.3</b>(방사구역 동시 개방 10분), 옥내포소화전·호스릴은 <b>2.5.2.2</b>(6,000 L)로 식이 다르다.</div>
+
+              <div class="ans-sub">나. S를 % 그대로 넣으면 안 되는 이유</div>
+              <ul class="ans-ul">
+                <li>S = 3은 “포수용액 <b>100 L 속 원액 3 L</b>”라는 뜻이므로 <b>0.03(무차원)</b>이다. 3을 그대로 넣으면 <b>113,097 L</b>가 되어 필요량의 <b>정확히 100배</b>가 된다.</li>
+                <li>차원으로 봐도 [m²]·[L/(m²·min)]·[min]에는 이미 [L]만 남는다. %는 <b>1/100의 뜻을 가진 무차원 인자</b>이므로 0.03으로 바꿔야 결과가 [L]로 닫힌다.</li>
+                <li>포는 <b>포수용액에서 발생</b>한다(1.7.1.10 팽창비 = 최종 포 체적 ÷ 원래 포수용액 체적). 그래서 원액 소비는 언제나 <b>용액 부피 기준</b>이다.</li>
+              </ul>
+
+              <div class="ans-sub">다. 2.5.2.1.2 보조포소화전 · 2.5.2.1.3 송액관 충전</div>
+              <div class="eq">Q = N × S × 8,000 L &nbsp;(N: 호스 접결구 개수, <b>3개 이상이면 3개</b>)</div>
+              <div class="eq">Q = V × S × 1,000 L/m³ &nbsp;(V: 송액관 내부 체적, <b>내경 75 ㎜ 이하 제외</b>)</div>
+              <ul class="ans-ul">
+                <li><b>8,000 L</b> = 보조포소화전 1개소를 <b>400 L/min × 20분</b> 방출하는 양. 화재 중 소방대가 호스를 접결해 쓰는 몫을 원액으로 미리 확보한다.</li>
+                <li><b>6,000 L</b>(2.5.2.2, 옥내포소화전·호스릴) = <b>300 L/min × 20분</b>으로, 2.9.3.1의 포소화전 방사량 300 L/min과 맞는다.</li>
+                <li><b>1,000 L/m³</b>은 배관 체적을 L로 바꾸는 환산계수 — 배관 안을 포수용액으로 채우는 원액까지 저장량에 넣는다.</li>
+                <li>2.5.2.1은 세 가지를 “<b>합한 양 이상</b>”으로 정한다. 하나만 계산하면 답이 아니다.</li>
+              </ul>
+
+              <div class="ans-sub">라. 단위·차원 검증</div>
+              <div class="tbl-scroll">
+                <table class="ans-table fit">
+                  <thead><tr><th>식</th><th>차원 분해</th><th>결과</th></tr></thead>
+                  <tbody>
+                    <tr><td>Q<sub>방출구</sub> = A·Q₁·T·S</td><td>[m²]·[L/(m²·min)]·[min]·[-]</td><td class="num">L</td></tr>
+                    <tr><td>Q<sub>보조</sub> = N·S·8,000 L</td><td>[-]·[-]·[L]</td><td class="num">L</td></tr>
+                    <tr><td>Q<sub>관</sub> = V·S·1,000</td><td>[m³]·[-]·[L/m³]</td><td class="num">L</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">2</span>액표면적·방출유량·30분 용액량·방출구 원액 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(5점)</span></h3>
+              <div class="eq">A = (π/4)D² = (π/4)(20 m)² = <b>314.16 m²</b></div>
+              <div class="eq">Q̇ = A × q = 314.159 × 4.0 = <b>1,256.6 L/min</b> (= 1.257 m³/min = 20.94 L/s)</div>
+              <div class="eq">V<sub>sol</sub> = Q̇ × 30 = 1,256.6 × 30 = <b>37,699 L</b> (≈37.7 m³)</div>
+              <div class="eq eq-hi">Q<sub>방출구</sub> = 37,699 × 0.03 = <b>1,131 L</b></div>
+              <div class="calc-note"><b>주의</b> — 측벽 면적 πDH = 879.6 m²를 더해 A = 1,193.8 m²로 잡으면 총 원액량이 5,053 L까지 부풀어 과대설계가 된다. 포가 덮어야 하는 면은 <b>액면</b> 하나다.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">3</span>보조포소화전·송액관 충전 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(5점)</span></h3>
+              <div class="eq">Q<sub>보조</sub> = N × S × 8,000 = 3 × 0.03 × 8,000 = <b>720 L</b> &nbsp;(접결구 4개 → 상한 3개)</div>
+              <div class="eq">V = (π/4)(0.100 m)² × 150 m = <b>1.1781 m³</b></div>
+              <div class="eq eq-hi">Q<sub>관</sub> = 1.1781 × 0.03 × 1,000 = <b>35.3 L</b></div>
+              <ul class="ans-ul">
+                <li><b>N의 상한</b>: 접결구가 4개여도 3개까지만 계산한다. 4개로 하면 960 L로 <b>240 L 과대</b>.</li>
+                <li><b>75 ㎜ 초과만</b>: 내경 100 ㎜는 포함, 65 ㎜라면 <b>Q<sub>관</sub> = 0</b>(제외). 굵은 관만 채움량을 보정한다는 취지이며, “작은 관을 써도 된다”는 뜻이 아니다.</li>
+              </ul>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">4</span>총 원액량·원액탱크·수원 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(5점)</span></h3>
+              <div class="eq">Q<sub>총</sub> = 1,131.0 + 720 + 35.3 = <b>1,886 L</b> (1.89 m³)</div>
+              <div class="eq">→ 상용 원액탱크 <b>2,000 L</b> 선정 (여유 113.7 L, 약 6 %)</div>
+              <div class="ans-sub">수원 — 2.2.1.1은 “10분”</div>
+              <div class="eq">수원 = A × q × 10분 = 314.159 × 4.0 × 10 = <b>12,566 L = 12.57 m³</b></div>
+              <div class="calc-note"><b>30분이 아니라 10분인 이유</b> — 30분은 <b>원액(약제)을 계속 공급하는 시간</b>(2.5.2.1.1의 T)이고, 10분은 <b>수원·펌프가 보증해야 하는 최소 방수 시간</b>(2.2.1.1)이다. 목적이 달라 서로 바꿔 쓸 수 없다. 같은 기준에서 시간이 셋이다 — <b>약제 30분(설계값) · 수원 10분(2.2.1.1) · 비상전원 20분(2.10.3.2)</b>.</div>
+              <div class="calc-note"><b>포인트</b> — 수원은 <b>포수용액 100 %</b> 기준(농도 무관). 원액은 별도 탱크에서 혼합되므로 10분분 원액 377 L(12,566 × 0.03)는 원액탱크 몫이다. 수원을 수조로 두면 <b>전용수조</b>(2.2.2)에 수위계·동결방지·“포소화설비용 수조” 표지(2.2.4)를 갖춘다.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">5</span>펌프 토출량·유속·한계·사례 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(4점)</span></h3>
+              <div class="eq">펌프 정격토출량 ≥ Q̇ = <b>1,256.6 L/min</b> &nbsp;(2.3.1.4: 설계압력 허용범위 안에서 포수용액을 방출할 수 있는 양 이상)</div>
+              <div class="eq">v = Q̇ / A<sub>관</sub> = 0.020944 m³/s ÷ 0.007854 m² = <b>2.67 m/s</b> (100 A)</div>
+              <div class="eq">65 A이면 0.020944 ÷ 0.003318 = <b>6.31 m/s</b> → 마찰손실·수격·소음 과대 ✗</div>
+              <div class="calc-note"><b>양정</b> — 2.3.1.6: H = h₁ + h₂ + h₃ + h₄ (방출구 설계압력 환산수두 + 배관 마찰손실수두 + 낙차 + 호스 마찰손실수두). 토출량은 방출유량으로, <b>압력은 양정식</b>으로 따로 정한다.</div>
+
+              <div class="ans-sub">가. 적용 범위와 한계</div>
+              <ul class="ans-ul">
+                <li><b>포 종류</b> — 3 % 수성막포는 탄화수소류(휘발유·경유·등유)용. 알코올·케톤 등 <b>극성용매</b>에는 수막이 깨져 내알코올형 포가 필요하다.</li>
+                <li><b>전기화재 부적합</b> — 물을 주성분으로 하므로 통전부에 쓸 수 없다.</li>
+                <li><b>바람·개방 조건</b> — 옥외에서는 바람에 포가 밀려 수막이 끊긴다. 방출구 위치·풍향·재방출 대비가 필요하다.</li>
+                <li><b>환경 규제</b> — 수성막포의 불소계 계면활성제(PFAS) 규제로 불소프리 포 전환·성능 재검증이 진행 중이다.</li>
+                <li><b>약제 변질</b> — 기온·동결·오염으로 농도가 깨지면 설계농도가 무너진다. 정기 농도·팽창비 검사가 필수다.</li>
+                <li><b>배관 잔류액</b> — 2.4.3: 송액관은 기울기를 두고 낮은 곳에 배액밸브를 설치해 방출 후 잔액을 뺀다(동결·부식 방지).</li>
+                <li><b>겸용 시 합산</b> — 다른 소화설비와 수원·펌프를 겸용하면 저수량·토출량을 <b>합산</b>(2.13.1·2.13.2). 방화벽 구획 예외를 확인한다.</li>
+              </ul>
+
+              <div class="ans-sub">나. 실제 적용 사례</div>
+              <ul class="ans-ul">
+                <li>정유·석유화학 <b>탱크팜</b>의 옥외 유류 저장탱크 — 방출구를 탱크 상부 림에 두고 포로 액면 전체를 덮는다.</li>
+                <li><b>항공기 격납고·항공유 저장조</b>, 발전소 연료유 탱크.</li>
+                <li><b>주차장·차고</b>의 포헤드·포워터스프링클러설비(2.1.1.2) — 같은 포 설비라도 방출구가 다르면 산정식이 다르다.</li>
+                <li>유류 취급 <b>공장·창고(특수가연물)</b>의 고정포방출설비(2.1.1.1).</li>
+              </ul>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">6</span>최종 정답</h3>
+              <div class="tbl-scroll">
+                <table class="ans-table fit">
+                  <thead><tr><th>구분</th><th>값</th><th>단위</th></tr></thead>
+                  <tbody>
+                    <tr><td>액표면적 A</td><td class="num">314.16</td><td>m²</td></tr>
+                    <tr><td>방출유량 Q̇</td><td class="num">1,256.6</td><td>L/min</td></tr>
+                    <tr><td>30분 포수용액량</td><td class="num">37,699</td><td>L</td></tr>
+                    <tr><td>방출구 원액량</td><td class="num">1,131</td><td>L</td></tr>
+                    <tr><td>보조포소화전 (N = 3)</td><td class="num">720</td><td>L</td></tr>
+                    <tr><td>송액관 체적 V</td><td class="num">1.178</td><td>m³</td></tr>
+                    <tr><td>송액관 충전 원액량</td><td class="num">35.3</td><td>L</td></tr>
+                    <tr><td>총 포 원액량</td><td class="num">1,886</td><td>L</td></tr>
+                    <tr><td>원액탱크 선정</td><td class="num">2,000</td><td>L</td></tr>
+                    <tr><td>수원 (10분)</td><td class="num">12,566</td><td>L (12.57 m³)</td></tr>
+                    <tr><td>펌프 최소 토출량</td><td class="num">1,256.6</td><td>L/min</td></tr>
+                    <tr><td>유속 (100 A / 65 A)</td><td class="num">2.67 / 6.31</td><td>m/s</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">7</span>확장 — 조건을 바꾸면 (답안 필수 아님)</h3>
+              <div class="calc-note"><b>민감도</b> — ① 6 % 포로 바꾸면 Q<sub>방출구</sub> 2,262 L · 총 3,017 L → 3,200 L 탱크. ② 접결구를 4개로 계산하면 총 2,126 L(240 L 과대). ③ 송액관을 65 A로 하면 Q<sub>관</sub> = 0(제외)이지만 유속이 6.31 m/s로 급증한다. ④ 방출시간을 20분으로 줄이면 총 1,361 L로 줄지만, 소화 완료를 보증하는 시간이 짧아져 위험하다. ⑤ 내부부상지붕탱크라면 액표면적이 <b>림실(환상) 면적</b>로 바뀌어 A가 크게 줄고, 방출구도 림실 전용이 된다.</div>
+            </section>
+          </div>
+        </details>
+
+        <details class="sec sec-warn">
+          <summary><span class="sec-ico">④</span>자주 하는 실수 &amp; 핵심 포인트<span class="sec-hint">감점 방지</span></summary>
+          <div class="sec-body">
+            <div class="ans-sub">가. 오답 유형 5가지와 대표 결과값</div>
+            <div class="tbl-scroll">
+              <table class="ans-table fit">
+                <thead><tr><th>오답 유형</th><th>결과값</th><th>원인</th></tr></thead>
+                <tbody>
+                  <tr><td>공식 암기 부족</td><td>총 원액 1,131 L</td><td>2.5.2.1의 “<b>합한 양 이상</b>”을 놓쳐 보조포소화전·송액관 몫 누락</td></tr>
+                  <tr><td>단위 환산 오류</td><td>113,097 L<br>(S = 3 대입)</td><td>%를 0.03으로 바꾸지 않아 <b>100배</b>. 1,000 L/m³를 빼면 Q<sub>관</sub> = 0.035 L</td></tr>
+                  <tr><td>개념 부족</td><td>A = 1,193.8 m²<br>총 5,053 L</td><td>측벽 면적(879.6 m²)을 액표면적에 합산. 수원에 30분을 적용(37,699 L)해도 같은 유형</td></tr>
+                  <tr><td>계산 실수</td><td>Q<sub>보조</sub> 960 L</td><td>N 상한 3을 무시하고 4개로 계산. L/min → m³/s 환산에서 60·1,000 누락(0.0267 m/s)</td></tr>
+                  <tr><td>문제 해석 오류</td><td>10분 방출 적용<br>Q 2,262 L(6 %)</td><td>포헤드식(2.5.2.3)으로 오적용, 농도 3 % 대신 6 %, 옥내포소화전식(6,000 L) 적용</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="ans-sub">나. 핵심 포인트</div>
+            <div class="kw-wrap">
+              <span class="kw"><i>1</i>원액량 = <b>Q<sub>방출구</sub> + Q<sub>보조</sub> + Q<sub>관</sub></b> 3성분의 합</span>
+              <span class="kw"><i>2</i>S[%]는 <b>0.03</b> — % 그대로면 <b>100배</b></span>
+              <span class="kw"><i>3</i>A는 <b>액표면적</b>(단면적) — 측벽·지붕 면적 금지</span>
+              <span class="kw"><i>4</i>N은 <b>3개 상한</b>, 송액관은 <b>내경 75 ㎜ 초과만</b></span>
+              <span class="kw"><i>5</i>시간 셋 — <b>약제 30분 · 수원 10분 · 비상전원 20분</b></span>
+              <span class="kw"><i>6</i>펌프 토출량 ≥ 방출유량, 관경은 <b>유속 ≈2.7 m/s</b>로 검토</span>
+            </div>
+            <div class="caution-box">⚠️ <b>시험장 주의</b> — “포 소화약제량”은 <b>세 식의 합</b>이라는 한 줄이 이 문제의 절반이다. 답안 첫머리에 2.5.2.1.1~.3을 나열하고, ① 8,000 L ② N 상한 3 ③ 75 ㎜ 초과 ④ 수원 10분을 표시한 뒤 계산에 들어가면 실수를 막을 수 있다. 마지막에 단위(L, m³, m², L/min, m/s)를 반드시 붙인다.</div>
+          </div>
+        </details>
+
+        <details class="sec">
+          <summary><span class="sec-ico">⑤</span>채점 기준<span class="sec-hint">부분 점수</span></summary>
+          <div class="sec-body">
+            <div class="tbl-scroll">
+              <table class="ans-table fit">
+                <thead><tr><th>항목</th><th>배점</th><th>세부 기준</th></tr></thead>
+                <tbody>
+                  <tr><td>(1) 3식 유도</td><td>6</td><td>2.5.2.1.1 유도(A·Q₁ → ×T → ×S) 2 / 2.5.2.1.2·.3 구조와 8,000·1,000 의미 1.5 / S = 0.03 근거(부피비·100배) 1.5 / 차원 검증 1</td></tr>
+                  <tr><td>(2) A·Q̇·원액</td><td>5</td><td>A 314.16 m²(단면적만) 1.5 / Q̇ 1,256.6 L/min 1.5 / 30분 용액 37,699 L 1 / Q<sub>방출구</sub> 1,131 L 1</td></tr>
+                  <tr><td>(3) Q<sub>보조</sub>·Q<sub>관</sub></td><td>5</td><td>N = 3 적용 720 L 2 / V 1.178 m³ 1.5 / Q<sub>관</sub> 35.3 L 1 / 75 ㎜ 취지 0.5</td></tr>
+                  <tr><td>(4) 총량·수원</td><td>5</td><td>합 1,886 L 2 / 탱크 2,000 L 1 / 수원 12,566 L = 12.57 m³ 1.5 / 10분 근거 0.5</td></tr>
+                  <tr><td>(5) 펌프·유속·한계</td><td>4</td><td>펌프 ≥1,256.6 L/min 1 / 유속 2.67 vs 6.31 m/s 1 / 한계 1가지 1 / 사례 1</td></tr>
+                  <tr><td>합계</td><td>25</td><td>단위 미기재 항목당 −0.5 / N=4 계산 −1 / S=3 대입 −2</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="calc-note">허용 오차 — <b>A 314~314.2 m², Q̇ 1,256~1,257 L/min, Q<sub>방출구</sub> 1,130~1,132 L, 총 1,885~1,888 L, 수원 12,560~12,570 L(12.56~12.57 m³), 유속 2.66~2.67 m/s</b> 이면 정답.</div>
+          </div>
+        </details>
+
+        <div class="study-bar">
+          <label class="check-label"><input type="checkbox" data-done="2026-11-30 저녁::1" onchange="onDone(this)"> 학습 완료</label>
+          <input class="memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 3성분 합, S는 0.03, 수원 10분)" data-memo="2026-11-30 저녁::1" oninput="onMemo(this)">
+          <span class="save-state"></span>
+        </div>
+      </article>
+    </section>
+
     <section class="round-panel" data-round-id="2026-11-30 오후">
       <article class="card calc-card">
         <div class="calc-top">
@@ -1665,6 +2039,16 @@
     // 회차 목록 — 새 회차를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
     // order: 오전 1 · 오후 2 · 저녁 3 (같은 날짜 안에서의 순서)
     const ROUNDS = [
+      {
+        id: "2026-11-30 저녁",
+        label: "2026-11-30 저녁",
+        created: "2026-11-30",
+        order: 3,
+        points: 25,
+        minutes: 20,
+        tag: "포소화설비 · 약제량·수원량",
+        summary: "포소화설비 — 옥외 유류 저장탱크 고정포방출구 방식의 원액량 3성분·원액탱크 용량·수원(10분)·펌프 토출량·송액관 유속 (NFTC 105)"
+      },
       {
         id: "2026-11-30 오후",
         label: "2026-11-30 오후",
