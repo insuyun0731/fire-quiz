@@ -188,8 +188,6 @@
     }
     details.sec > summary .sec-hint { font-size: 11px; font-weight: 600; color: #98a2b3; margin-left: 2px; }
     details.sec > summary:hover { background: #fafbfd; }
-    details.sec-answer > summary { color: var(--primary-dark); }
-    details.sec-answer > summary .sec-ico { background: var(--primary-soft); color: var(--primary-dark); }
     details.sec-sources > summary { color: #334155; }
     details.sec-sources > summary .sec-ico { background: #eef3ff; color: #1d4ed8; }
     .sec-body { padding: 2px 14px 14px; font-size: 13.5px; line-height: 1.72; color: #22262e; }
@@ -580,7 +578,6 @@
     const SYNC_META_KEY = "fire_essay_sync_meta_v1";
 
     let activeRoundId = "";
-    let allOpen = false;
     let memoTimers = {};
 
     function loadJson(key, fallback) {
@@ -731,7 +728,6 @@
 
       renderRoundChips();
       updateProgress();
-      allOpen = false;
     }
 
     function updateProgress() {
@@ -775,18 +771,6 @@
         if (st) { st.textContent = "메모 저장됨"; st.className = "save-state on"; }
         queueSync();
       }, 400);
-    }
-
-    function setAllOpen(open) {
-      const list = document.querySelectorAll("details.sec");
-      for (let i = 0; i < list.length; i++) list[i].open = !!open;
-    }
-    function openAnswer() { setAllOpen(false); const a = document.querySelectorAll("details.sec-answer"); for (let i = 0; i < a.length; i++) a[i].open = true; }
-    function toggleAll() {
-      allOpen = !allOpen;
-      setAllOpen(allOpen);
-      const btn = document.getElementById("toggleAllBtn");
-      if (btn) btn.textContent = allOpen ? "전체 접기" : "전체 펼치기";
     }
 
     // ---------- ☁️ Supabase 동기화 (fire_essay_*) ----------
