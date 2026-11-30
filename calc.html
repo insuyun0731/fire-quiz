@@ -361,6 +361,10 @@
       .figure { padding: 8px 6px 6px; }
       .photo-note { font-size: 12.5px; }
     }
+    /* 2026-11-30 오후 회차 — 조건 표는 줄바꿈 허용(400px 무넘침) */
+    table.cond-table.wrap-cond { min-width: 0; }
+    table.cond-table.wrap-cond td, table.cond-table.wrap-cond td.num { white-space: normal; }
+    table.cond-table.wrap-cond td:first-child { width: 76px; }
   </style>
 </head>
 <body>
@@ -369,7 +373,7 @@
       <div class="topbar-row">
         <div class="brand">
           <span class="brand-title">🧮 계산문제 10분컷</span>
-          <span class="badge" id="roundBadge">2026-11-30 오전 · 1문항 · 10점</span>
+          <span class="badge" id="roundBadge">2026-11-30 오후 · 1문항 · 25점</span>
         </div>
       </div>
       <div class="pagenav">
@@ -388,7 +392,7 @@
 
   <main class="container">
     <section class="card intro-card" id="introCard">
-      <h1 id="introTitle">🧮 계산문제 · 2026-11-30 오전</h1>
+      <h1 id="introTitle">🧮 계산문제 · 2026-11-30 오후</h1>
       <p id="introSummary">회차를 불러오는 중입니다.</p>
       <div class="meta-row" id="introMeta"></div>
       <div class="progress-wrap">
@@ -405,7 +409,355 @@
          회차 패널 (새 회차는 아래에 <section class="round-panel"> 를 추가하고
          스크립트의 ROUNDS 배열에도 같은 id 로 한 줄 추가하면 된다)
          ──────────────────────────────────────────────────────── -->
-    <section class="round-panel" data-round-id="2026-11-30 오전">
+    <section class="round-panel" data-round-id="2026-11-30 오후">
+      <article class="card calc-card">
+        <div class="calc-top">
+          <span class="q-no">Q1</span>
+          <span class="badge badge-score">25점</span>
+          <span class="badge badge-time">⏱ 10분</span>
+        </div>
+        <h2 class="calc-topic">이산화탄소 국소방출방식의 소화약제량 — 윗면 개방 도료조에서 용기 본수·분사헤드 수까지</h2>
+        <div class="tag-row">
+          <span class="tag">가스계 소화설비</span>
+          <span class="tag">CO₂ 약제량</span>
+          <span class="tag">충전비</span>
+          <span class="tag">방출유량</span>
+          <span class="tag">AI 응용</span>
+        </div>
+
+        <div class="prompt">
+          <p class="prompt-lead">도장공장 바닥에 <b>윗면이 개방된 도료 침지조</b>가 있다. 조의 내부 치수는 <b>3.0 m × 1.6 m</b>이고 액면은 조 내부 단면 전체를 차지한다. 이 조를 방호대상물로 하는 <b>고압식 이산화탄소소화설비</b>를 <b>국소방출방식</b>으로 설치하려 한다. 다음 (1)~(5)에 답하시오. <span class="pts">(25점)</span></p>
+          <ol class="subq">
+            <li>적용할 <b>조항 번호</b>와 판정 이유를 쓰고, 소화약제량 산정 <b>기준량 q<sub>A</sub> 의 값[kg/m²]과 단위</b>를 제시하시오. <span class="sub-pt">(5점)</span></li>
+            <li><b>기본 소화약제량 W<sub>0</sub></b> 를 구하시오. <span class="sub-pt">(5점)</span></li>
+            <li><b>고압식 소요 저장량 W</b> 를 구하고, <b>저압식(1.1)</b> 으로 설치할 때와 비교해 차이를 한 줄로 설명하시오. <span class="sub-pt">(5점)</span></li>
+            <li>① <b>병당 충전량</b> ② <b>필요한 저장용기 본수</b> ③ <b>실제 총 충전량</b> ④ <b>30초 이내 방출을 만족하는 최소 분사헤드 수</b>와 그때의 <b>방출시간</b>을 구하시오. <span class="sub-pt">(7점)</span></li>
+            <li>계산에 쓴 값들의 <b>단위·차원을 검증</b>하고, 이 방식의 <b>적용 한계(안전 포함)</b>와 <b>실제 적용 사례</b>를 쓰시오. <span class="sub-pt">(3점)</span></li>
+          </ol>
+          <p class="prompt-etc">※ NFTC 106(시행 2024. 8. 1.)을 적용하고, 답에는 단위를 반드시 붙이시오.</p>
+        </div>
+
+        <div class="sec-title"><span class="no">①</span>문제 조건</div>
+        <div class="tbl-scroll">
+          <table class="cond-table wrap-cond">
+            <thead>
+              <tr><th>구분</th><th>조건</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>방호대상물</td><td class="num">도료 침지조(윗면 개방), 내부 3.0 m × 1.6 m</td></tr>
+              <tr><td>연소면</td><td class="num">액면 전체 = 4.8 m² <span style="font-weight:400;color:#6b7280">(연소면 한정, 가연물 비산 우려 없음)</span></td></tr>
+              <tr><td>방출방식</td><td class="num">국소방출방식 · 고압식</td></tr>
+              <tr><td>저장용기</td><td class="num">내용적 68 L/본, 충전비 1.5 L/kg</td></tr>
+              <tr><td>분사헤드</td><td class="num">제조사 성능표 — 방출압력 2.1 MPa에서 1개당 <b>35 kg/min</b></td></tr>
+              <tr><td>적용 기준</td><td>NFTC 106 이산화탄소소화설비의 화재안전기술기준 [시행 2024. 8. 1.]</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure">
+          <svg viewBox="0 0 360 340" role="img" aria-label="고압식 이산화탄소 국소방출방식 계통도 — 윗면이 개방된 도료 침지조(내부 3.0 곱하기 1.6 미터, 액면 4.8 제곱미터)에 분사헤드로 직접 방출하고, 저장용기는 내용적 68 리터 충전비 1.5 리터퍼킬로그램이며, 구하는 값은 기준량·기본약제량·소요저장량·병수·총충전량·방출유량·헤드수·방출시간" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="pm-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#334155"></path>
+              </marker>
+              <marker id="pm-arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#1d4ed8"></path>
+              </marker>
+            </defs>
+
+            <!-- 저장용기실 -->
+            <rect x="6" y="8" width="146" height="104" rx="10" fill="#eef3ff" stroke="#cfdcff" stroke-width="1.2"></rect>
+            <text x="79" y="23" text-anchor="middle" font-size="9" font-weight="800" fill="#1d4ed8">고압식 CO₂ 저장용기실</text>
+            <g stroke="#7aa2f7" stroke-width="1.2" fill="#ffffff" stroke-dasharray="3 2">
+              <rect x="28" y="34" width="24" height="42" rx="6"></rect>
+              <rect x="67" y="34" width="24" height="42" rx="6"></rect>
+              <rect x="106" y="34" width="24" height="42" rx="6"></rect>
+            </g>
+            <g fill="#94a3b8">
+              <rect x="36" y="29" width="8" height="6" rx="1.5"></rect>
+              <rect x="75" y="29" width="8" height="6" rx="1.5"></rect>
+              <rect x="114" y="29" width="8" height="6" rx="1.5"></rect>
+            </g>
+            <text x="79" y="66" text-anchor="middle" font-size="11" font-weight="800" fill="#1e40af">…</text>
+            <text x="79" y="88" text-anchor="middle" font-size="7.8" fill="#334155">병당 68 L · 충전비 1.5 L/kg</text>
+            <text x="79" y="101" text-anchor="middle" font-size="8.6" font-weight="800" fill="#b45309">필요 병 수 = ?</text>
+
+            <!-- 방출 조건 -->
+            <rect x="176" y="8" width="178" height="56" rx="10" fill="#fffdf5" stroke="#f3e3bf" stroke-width="1.2"></rect>
+            <text x="265" y="23" text-anchor="middle" font-size="8.6" font-weight="800" fill="#b45309">방출 조건 · 국소방출방식</text>
+            <text x="265" y="38" text-anchor="middle" font-size="8" fill="#334155">소화약제량은 <tspan font-weight="800">30초 이내</tspan> 방출</text>
+            <text x="265" y="53" text-anchor="middle" font-size="7.4" fill="#94a3b8">분사헤드 방출압력 2.1 MPa 이상</text>
+
+            <!-- 배관 -->
+            <path d="M152 60 H 176 V 150" fill="none" stroke="#334155" stroke-width="1.6" marker-end="url(#pm-ar)"></path>
+            <path d="M138 150 H 222" fill="none" stroke="#334155" stroke-width="1.6"></path>
+            <path d="M140 150 V 162" fill="none" stroke="#334155" stroke-width="1.6"></path>
+            <path d="M220 150 V 162" fill="none" stroke="#334155" stroke-width="1.6"></path>
+
+            <!-- 분사헤드 -->
+            <path d="M132 162 H 148 L 144 173 H 136 Z" fill="#94a3b8" stroke="#475467" stroke-width="0.8"></path>
+            <path d="M212 162 H 228 L 224 173 H 216 Z" fill="#94a3b8" stroke="#475467" stroke-width="0.8"></path>
+            <g stroke="#1d4ed8" stroke-width="0.9" stroke-dasharray="2 2" opacity="0.75">
+              <path d="M137 173 L 122 202"></path>
+              <path d="M143 173 L 158 202"></path>
+              <path d="M217 173 L 202 202"></path>
+              <path d="M223 173 L 238 202"></path>
+            </g>
+            <text x="252" y="150" font-size="7.8" font-weight="800" fill="#334155">분사헤드 ? 개</text>
+            <text x="252" y="161" font-size="7.4" fill="#6b7280">1개당 35 kg/min</text>
+
+            <!-- 도료조 단면 -->
+            <path d="M60 182 V 242 H 300 V 182" fill="none" stroke="#475467" stroke-width="1.6"></path>
+            <rect x="61.5" y="205" width="237" height="36" fill="#cfe6f5" opacity="0.85"></rect>
+            <path d="M61.5 205 H 298.5" stroke="#3b82f6" stroke-width="1.6"></path>
+            <path d="M180 197 c4 6 7 9 7 13 a7 7 0 0 1 -14 0 c0 -4 3 -7 7 -13 z" fill="#f97316" opacity="0.9"></path>
+            <text x="196" y="212" font-size="7.6" font-weight="800" fill="#b91c1c">연소면</text>
+            <text x="120" y="228" text-anchor="middle" font-size="7.8" fill="#1e40af" font-weight="700">도료 액면</text>
+            <text x="232" y="228" text-anchor="middle" font-size="7.6" fill="#334155">A = 4.8 m²</text>
+            <text x="66" y="176" font-size="7.6" font-weight="700" fill="#6b7280">윗면 개방</text>
+            <text x="304" y="200" font-size="7.2" fill="#6b7280">깊이</text>
+            <text x="304" y="210" font-size="7.2" fill="#6b7280">1.6 m</text>
+
+            <!-- 기준량 -->
+            <rect x="98" y="244" width="164" height="20" rx="9" fill="#fff6f4" stroke="#ffd9d5" stroke-width="1"></rect>
+            <text x="180" y="258" text-anchor="middle" font-size="8" font-weight="800" fill="#b91c1c">표면적 기준량 q<tspan font-size="6.5" dy="3">A</tspan><tspan dy="-3"> = ? kg/m²</tspan></text>
+
+            <!-- 치수 -->
+            <path d="M60 272 H 300" stroke="#98a2b3" stroke-width="0.9" marker-start="url(#pm-ar)" marker-end="url(#pm-ar)"></path>
+            <text x="180" y="269" text-anchor="middle" font-size="7.6" fill="#6b7280">내부 3.0 m</text>
+
+            <!-- 구하는 값 -->
+            <rect x="6" y="280" width="348" height="52" rx="10" fill="#fffdf5" stroke="#f3e3bf" stroke-width="1.2"></rect>
+            <text x="16" y="294" font-size="7.8" font-weight="800" fill="#b45309">구하는 값 — 모두 단위를 붙여 답할 것</text>
+            <text x="16" y="309" font-size="8.2" fill="#334155">기본약제량 W<tspan font-size="6.4" dy="3">0</tspan><tspan dy="-3"> = ?</tspan> <tspan font-weight="800" fill="#b45309">kg</tspan></text>
+            <text x="16" y="323" font-size="8.2" fill="#334155">소요 저장량 W = ? <tspan font-weight="800" fill="#b45309">kg</tspan></text>
+            <text x="150" y="309" font-size="8.2" fill="#334155">병당 충전량 = ?</text>
+            <text x="150" y="323" font-size="8.2" fill="#334155">총 충전량 = ?</text>
+            <text x="244" y="309" font-size="8.2" fill="#334155">유량 = ? kg/s</text>
+            <text x="244" y="323" font-size="8.2" fill="#334155">헤드 = ? · t = ?</text>
+          </svg>
+          <figcaption>
+            <b>그림 ①</b> 고압식 CO₂ <b>국소방출방식</b> 계통 — 윗면 개방 도료조(내부 <b>3.0 m × 1.6 m</b>, 액면 <b>4.8 m²</b>)의 연소면에 분사헤드로 직접 방출하고, 약제는 68 L 용기(충전비 1.5 L/kg)에 저장한다. <b>30초 이내</b> 방출이 조건이다.
+          </figcaption>
+          <div class="fig-legend">
+            <span>국소방출 = 화점에 직접</span>
+            <span>기준 = 연소면 표면적</span>
+            <span>충전비 [L/kg]</span>
+          </div>
+        </figure>
+
+        <div class="photo-note">
+          <div class="pn-head"><span class="pn-ico">📷</span>② 노트에 풀어서 사진으로 올려주세요</div>
+          <p style="margin:0">10분 재고, <b>노트에 손으로 풀이 과정을 써서 채팅창에 사진으로 올려주시면</b> AI가 식·단위·계산 과정까지 채점해 드립니다.</p>
+          <ol>
+            <li>먼저 (1)~(5)를 <b>스스로 10분</b> 동안 풀어보세요. (조항 번호와 곱셈·나눗셈의 방향을 꼭 적기)</li>
+            <li>풀이 전체가 한 장에 담기게 찍어 올리면 <b>부분 점수·감점 사유</b>까지 알려드립니다.</li>
+            <li>채점이 끝난 뒤 아래 <b>③ 모범 풀이</b>를 펼쳐 대조해 보세요.</li>
+          </ol>
+        </div>
+
+        <details class="sec sec-answer">
+          <summary><span class="sec-ico">③</span>모범 풀이 · 공식 유도 · 최종 정답<span class="sec-hint">펼쳐서 확인</span></summary>
+          <div class="sec-body">
+            <div class="score-map">
+              <span>(1) 5점 → 조항·기준량</span>
+              <span>(2) 5점 → W₀</span>
+              <span>(3) 5점 → W·저압식 비교</span>
+              <span>(4) 7점 → 용기·헤드·시간</span>
+              <span>(5) 3점 → 단위·한계·사례</span>
+            </div>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">1</span>적용 조항과 기준량 q<sub>A</sub> <span style="font-size:11.5px;font-weight:700;color:#6b7280">(5점)</span></h3>
+
+              <div class="ans-sub">가. 방식 판정 — 왜 국소방출인가</div>
+              <p>NFTC 106 1.7.1.2에서 <b>국소방출방식</b>은 “소화약제 공급장치에 배관 및 분사헤드 등을 설치하여 <b>직접 화점에</b> 소화약제를 방출하는 방식”이다. 방호구역 전체를 약제로 채우는 전역방출과 달리, 이 설비는 <b>도료 액면(화점)에만</b> 분사하므로 국소방출방식이다.</p>
+              <div class="eq eq-hi">적용 : NFTC 106 <b>2.2.1.3</b> → 세부 <b>2.2.1.3.1</b></div>
+
+              <div class="ans-sub">나. 2.2.1.3.1이 적용되는 이유</div>
+              <p>2.2.1.3.1은 “<b>윗면이 개방된 용기에 저장하는 경우</b>와 화재 시 연소면이 한정되고 가연물이 비산할 우려가 없는 경우에는 방호대상물의 <b>표면적 1 ㎡에 대하여 13 ㎏</b>”으로 정한다. 이 조의 <b>두 경우 중 '윗면이 개방된 용기'에 그대로 해당</b>하고, 액면이 일정해 <b>연소면이 한정</b>되며 도료는 비산하지 않는다.</p>
+              <div class="eq eq-hi">q<sub>A</sub> = <b>13 kg/m²</b> &nbsp;(약제 질량 kg ÷ 연소면 면적 m²)</div>
+
+              <div class="ans-sub">다. 왜 '체적'이 아니라 '표면적'인가</div>
+              <ul class="ans-ul">
+                <li><b>전역방출</b>은 방호구역 안의 공기를 설계농도까지 <b>희석</b>해야 하므로 2.2.1.1.1에 따라 <b>방호구역 체적 1 m³당</b> 약제량을 쓴다.</li>
+                <li><b>국소방출</b>은 화염면에 약제를 덮어 <b>산소를 차단</b>하는 방식이므로 필요한 양은 희석할 체적이 아니라 <b>덮어야 할 연소면의 넓이</b>에 비례한다. 그래서 기준 축이 m²다.</li>
+                <li>표면적은 <b>조의 옆면·바닥이 아니라 액면(연소면)</b>만이다. 3.0 × 1.6 = <b>4.8 m²</b>.</li>
+              </ul>
+              <div class="calc-note"><b>성립 조건</b> — ① 윗면 개방 용기이거나, 연소면이 한정되고 가연물이 비산하지 않을 것 ② 고압식·저압식 구분 ③ 국소방출은 <b>30초 이내</b> 방출(2.5.2.3·2.7.2.2) ④ 분사헤드 방출압력 2.1 MPa(저압식 1.05 MPa) 이상(2.7.1.2). 이 조건이 깨지면 2.2.1.3.1이 아니라 <b>2.2.1.3.2(방호공간 체적 기준)</b>를 써야 한다.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">2</span>기본 소화약제량 W<sub>0</sub> <span style="font-size:11.5px;font-weight:700;color:#6b7280">(5점)</span></h3>
+              <div class="eq">A = 3.0 m × 1.6 m = 4.8 m²</div>
+              <div class="eq">W<sub>0</sub> = q<sub>A</sub> × A = 13 kg/m² × 4.8 m²</div>
+              <div class="eq eq-hi">W<sub>0</sub> = <b>62.4 kg</b></div>
+              <div class="calc-note"><b>성립 조건</b> — 13 kg/m²는 이론식이 아니라 <b>윗면 개방 용기의 소화시험에서 얻은 실험 계수</b>다. 그러므로 이 값을 쓰려면 ‘윗면 개방 + 연소면 한정 + 비산 없음’이라는 <b>시험 조건과 같은 상황</b>이어야 한다. 조건이 다르면 같은 13 kg/m²를 그대로 쓸 수 없다.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">3</span>고압식 소요 저장량 W 와 저압식 비교 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(5점)</span></h3>
+              <div class="ans-sub">가. 고압식 — 2.2.1.3의 보정계수 1.4</div>
+              <p>2.2.1.3은 “국소방출방식은 다음의 기준에 따라 산출한 양에 <b>고압식은 1.4, 저압식은 1.1</b>을 각각 곱하여 계산하여 나온 양 이상”으로 정한다. 즉 2.2.1.3.1의 13 kg/m²로 구한 양은 <b>기본량</b>이고, 여기에 방식별 보정을 곱해야 실제 저장량이 된다.</p>
+              <div class="eq">W = 1.4 × W<sub>0</sub> = 1.4 × 62.4 = 87.36</div>
+              <div class="eq eq-hi">W ≒ <b>87.4 kg</b> (고압식)</div>
+
+              <div class="ans-sub">나. 저압식과의 비교</div>
+              <div class="eq">저압식 W = 1.1 × 62.4 = <b>68.6 kg</b> &nbsp;(고압식보다 18.8 kg, 약 21 % 적다)</div>
+              <ul class="ans-ul">
+                <li>보정계수가 1.4 → 1.1로 작아지는 것은 <b>저압식이 낮은 압력에서 액체로 저장·기화</b>되어 방출 시 기화·확산 거동이 달라, 같은 소화효과를 얻는 데 약제가 덜 들기 때문이다.</li>
+                <li>다만 저압식은 2.1.2.4에 따라 <b>−18 ℃ 이하에서 2.1 MPa를 유지하는 자동냉동장치</b>와 단열 저장용기, 액면계·압력계(2.1.2.3)를 갖춰야 하므로 <b>약제량만으로 우열을 말할 수 없다</b>.</li>
+              </ul>
+              <div class="calc-note"><b>단위·차원</b> — 1.4와 1.1은 <b>무차원 보정계수</b>이므로 곱해도 단위는 [kg] 그대로다. 계수를 약제량이 아니라 <b>용기 본수</b>에 곱하는 식으로 순서를 바꾸면 안 된다.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">4</span>저장용기 본수와 분사헤드 수 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(7점)</span></h3>
+
+              <div class="ans-sub">① 병당 충전량 — 충전비는 '나눗셈'</div>
+              <p>1.7.1.4에서 <b>충전비</b>는 “저장용기의 <b>내부 용적</b>과 소화약제의 <b>중량</b>과의 비(<b>용적/중량</b>)”다. 단위가 L/kg이므로 병당 충전량은 <b>용적 ÷ 충전비</b>다.</p>
+              <div class="eq">W<sub>병</sub> = 68 L ÷ 1.5 L/kg = 45.33 kg/병</div>
+
+              <div class="ans-sub">② 저장용기 본수 — 반드시 올림</div>
+              <div class="eq">N = W ÷ W<sub>병</sub> = 87.36 ÷ 45.33 = 1.93 → <b>2본</b></div>
+              <p style="margin:0 0 4px;font-size:12.5px;color:#475467">1본(45.33 kg)으로는 87.4 kg에 못 미치므로 <b>올림</b>한다. ‘1.93본’으로 답하면 감점이다.</p>
+
+              <div class="ans-sub">③ 실제 총 충전량</div>
+              <div class="eq">2본 × 45.33 kg = <b>90.7 kg</b> &nbsp;(≥ 87.4 kg ✓)</div>
+
+              <div class="ans-sub">④ 30초 이내 방출 — 유량으로 헤드 수 결정</div>
+              <div class="eq">필요 평균 방출유량 q = W ÷ t = 87.36 kg ÷ 30 s = <b>2.912 kg/s</b> = 174.7 kg/min</div>
+              <div class="eq">n = q ÷ q<sub>헤드</sub> = 174.72 ÷ 35 = 4.99 → <b>5개</b></div>
+              <div class="eq">검증 : 5 × 35 = 175 kg/min = 2.917 kg/s → t = 87.36 ÷ 2.917 = <b>29.95 s ≤ 30 s</b> ✓</div>
+              <div class="calc-note"><b>역검산</b> — 헤드를 4개로 줄이면 140 kg/min = 2.333 kg/s → t = 87.36 ÷ 2.333 = <b>37.4 s</b>로 30초를 넘어 부적합하다. 즉 5개가 <b>최소</b>다. 문제에서 주어진 헤드 성능(1개당 35 kg/min)은 2.7.2.3의 “제조업체가 정한 값”이며, 실제 설계에서는 인정받은 성능표를 써야 한다.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">5</span>단위·차원 검증, 적용 한계, 실제 사례 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(3점)</span></h3>
+
+              <div class="ans-sub">가. 단위·차원 검증</div>
+              <div class="tbl-scroll">
+                <table class="ans-table">
+                  <thead><tr><th>계산</th><th>차원</th><th>결과 단위</th></tr></thead>
+                  <tbody>
+                    <tr><td>W<sub>0</sub> = 13 kg/m² × 4.8 m²</td><td>[kg/m²]·[m²]</td><td class="num">kg</td></tr>
+                    <tr><td>W = 1.4 × W<sub>0</sub></td><td>무차원 × [kg]</td><td class="num">kg</td></tr>
+                    <tr><td>W<sub>병</sub> = 68 L ÷ 1.5 L/kg</td><td>[L] ÷ [L/kg]</td><td class="num">kg</td></tr>
+                    <tr><td>N = 87.36 kg ÷ 45.33 kg</td><td>[kg]/[kg]</td><td class="num">본(무차원)</td></tr>
+                    <tr><td>q = 87.36 kg ÷ 30 s</td><td>[kg]/[s]</td><td class="num">kg/s</td></tr>
+                    <tr><td>n = 174.7 kg/min ÷ 35 kg/min</td><td>[kg/min]/[kg/min]</td><td class="num">개(무차원)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="calc-note"><b>포인트</b> — 충전비를 <b>곱하면</b> L²/kg이 되어 차원이 무너진다. 68 × 1.5 = 102 kg/본으로 계산하면 1본이 되어 <b>87.4 kg에 미달</b>하는 설비가 만들어진다. kg/s와 kg/min은 60으로 환산해야 한다.</div>
+
+              <div class="ans-sub">나. 적용 범위와 한계(안전 포함)</div>
+              <ul class="ans-ul">
+                <li><b>조건 의존</b> — 2.2.1.3.1은 ‘윗면 개방’ 또는 ‘연소면 한정·비산 우려 없음’일 때만 쓴다. 가연물이 비산하거나 연소면이 계속 바뀌면 2.2.1.3.2(방호공간 체적 기준)로 바꿔야 한다.</li>
+                <li><b>체류성 없음</b> — 국소방출은 개방 공간에서 CO₂가 머물지 못해 바람·환기에 취약하고 <b>재점화</b> 위험이 크다. 초기 소화용으로 보고, 필요하면 전역방출·물계통과 조합한다.</li>
+                <li><b>심부화재 부적합</b> — 종이·목재·섬유류 같은 심부화재는 표면을 덮는 국소방출로는 내부까지 소화되지 않는다.</li>
+                <li><b>질식</b> — 설계농도 34 % 이상이면 산소가 8 % 이하가 되어 들어가는 사람이 즉시 위험하다. 2.13 배출설비, 2.16.1 시각경보·경고표지, 2.16.2 부취발생기, 방출 지연·피난 확인이 필수다.</li>
+                <li><b>동결</b> — 방출 시 −78.5 ℃의 드라이아이스가 생겨 <b>동상</b> 위험이 있으므로 노즐 근처 작업을 금지한다.</li>
+                <li><b>충전비 선택</b> — 2.1.2.1의 범위(고압식 1.5~1.9 L/kg) 안에서 <b>어떤 값으로 시방하느냐에 따라 병 수가 달라진다</b>. 충전비 1.9로 잡으면 68 ÷ 1.9 = 35.8 kg/병 → 2.44 → <b>3본</b>. 설계도서에 충전비를 명시해야 한다.</li>
+              </ul>
+
+              <div class="ans-sub">다. 실제 적용 사례</div>
+              <ul class="ans-ul">
+                <li><b>도장·인쇄공장의 도료·잉크 침지조</b> — 윗면이 열린 액면 화재로 2.2.1.3.1의 대표 적용 대상이다.</li>
+                <li><b>주물·금형공장의 이형제·세척액조</b>, 부동액·윤활유의 소형 개방조.</li>
+                <li><b>산업용 후드·덕트 내부, 소규모 전기설비 국소부</b> — 노즐을 화점에 직접 향하게 설치한다.</li>
+                <li>참고로 <b>호스릴방식</b>은 노즐 1개당 <b>90 kg 이상</b>(2.2.1.4)으로, 같은 CO₂라도 방식이 다르면 기준이 전혀 다르다.</li>
+              </ul>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">6</span>최종 정답</h3>
+              <div class="tbl-scroll">
+                <table class="ans-table">
+                  <thead><tr><th>구분</th><th>값</th><th>단위</th></tr></thead>
+                  <tbody>
+                    <tr><td>(1) 적용 조항</td><td>2.2.1.3 → 2.2.1.3.1</td><td>—</td></tr>
+                    <tr><td>(1) 기준량 q<sub>A</sub></td><td class="num">13</td><td>kg/m²</td></tr>
+                    <tr><td>(2) 기본 소화약제량 W<sub>0</sub></td><td class="num">62.4</td><td>kg</td></tr>
+                    <tr><td>(3) 고압식 소요 저장량 W</td><td class="num">87.4</td><td>kg</td></tr>
+                    <tr><td>(3) 저압식 저장량 (비교)</td><td class="num">68.6</td><td>kg</td></tr>
+                    <tr><td>(4) 병당 충전량</td><td class="num">45.3</td><td>kg/본</td></tr>
+                    <tr><td>(4) 저장용기 본수</td><td class="num">2</td><td>본</td></tr>
+                    <tr><td>(4) 실제 총 충전량</td><td class="num">90.7</td><td>kg</td></tr>
+                    <tr><td>(4) 필요 방출유량</td><td class="num">2.91</td><td>kg/s</td></tr>
+                    <tr><td>(4) 최소 분사헤드 수</td><td class="num">5</td><td>개</td></tr>
+                    <tr><td>(4) 실제 방출시간</td><td class="num">29.95</td><td>s</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">7</span>확장 — 충전비·헤드 수를 바꾸면 (답안 필수 아님)</h3>
+              <div class="calc-note"><b>민감도</b> — ① 충전비 1.9(최소 충전) → 35.8 kg/본 → 2.44 → 3본(총 107.4 kg). ② 헤드 4개 → 37.4초로 30초 초과, 6개면 25.0초로 여유가 생기지만 배관·노즐 비용이 늘어난다. ③ 표면적에 조 옆면까지 넣으면 12.16 m² → W₀ 158.1 kg → W 221.3 kg → 5본으로 과대설계가 된다.</div>
+            </section>
+          </div>
+        </details>
+
+        <details class="sec sec-warn">
+          <summary><span class="sec-ico">④</span>자주 하는 실수 &amp; 핵심 포인트<span class="sec-hint">감점 방지</span></summary>
+          <div class="sec-body">
+            <div class="ans-sub">가. 오답 유형 5가지와 대표 결과값</div>
+            <div class="tbl-scroll">
+              <table class="ans-table">
+                <thead><tr><th>오답 유형</th><th>결과값</th><th>원인</th></tr></thead>
+                <tbody>
+                  <tr><td>공식 암기 부족</td><td>W 68.6 kg<br>(1.1 × 62.4)</td><td>고압식인데 <b>저압식 계수 1.1</b>을 적용. 1.4를 아예 빼면 62.4 kg</td></tr>
+                  <tr><td>단위 환산 오류</td><td>102 kg/본<br>(68 × 1.5)</td><td>충전비를 <b>곱함</b>. 충전비는 용적/중량이므로 <b>나눠야</b> 한다 → 1본이 되어 약제 부족</td></tr>
+                  <tr><td>개념 부족</td><td>W 221.3 kg<br>(=1.4×158.1)</td><td>표면적에 <b>조 옆면(7.36 m²)까지 합산</b>(12.16 m²). 기준은 <b>연소면(액면)</b>만</td></tr>
+                  <tr><td>계산 실수</td><td>헤드 4개<br>(29.95 → 4.99 내림)</td><td>올림해야 하는데 버림 → 37.4초로 <b>30초 초과</b></td></tr>
+                  <tr><td>문제 해석 오류</td><td>q 1.456 kg/s<br>헤드 3개</td><td>국소방출 <b>30초</b> 대신 전역 표면화재의 <b>1분</b> 적용 → 실제 49.9초</td></tr>
+                  <tr><td>문제 해석 오류</td><td>W₀ 57.6 kg · 52.4 kg</td><td>13 × 4.8 의 곱셈 실수. 4.8 = 3.0 × 1.6 임을 먼저 확인</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="ans-sub">나. 핵심 포인트</div>
+            <div class="kw-wrap">
+              <span class="kw"><i>1</i>국소방출 = <b>연소면 1 m²당 13 kg</b>(2.2.1.3.1), 전역방출 = 체적 기준(2.2.1.1.1)</span>
+              <span class="kw"><i>2</i>보정은 <b>고압식 1.4 · 저압식 1.1</b> — 약제량에 곱한다</span>
+              <span class="kw"><i>3</i>충전비 = <b>용적 ÷ 중량</b> → 병당 충전량은 나눗셈</span>
+              <span class="kw"><i>4</i>병 수·헤드 수는 모두 <b>올림</b> — 모자라면 기준 위반</span>
+              <span class="kw"><i>5</i>국소방출은 <b>30초</b>(전역 표면화재 1분·심부화재 7분과 구분)</span>
+              <span class="kw"><i>6</i>방출압력 2.1 MPa(저압식 1.05 MPa)·충전비 1.5~1.9</span>
+            </div>
+            <div class="caution-box">⚠️ <b>시험장 주의</b> — “윗면이 개방된 용기”라는 한 줄이 13 kg/m²(표면적)와 방호공간 체적식(2.2.1.3.2)을 가른다. 답안 첫머리에 <b>적용 조항 번호</b>를 적고, 마지막에 <b>단위(kg, kg/m², kg/s, 본, 개)</b>를 반드시 붙인다.</div>
+          </div>
+        </details>
+
+        <details class="sec">
+          <summary><span class="sec-ico">⑤</span>채점 기준<span class="sec-hint">부분 점수</span></summary>
+          <div class="sec-body">
+            <div class="tbl-scroll">
+              <table class="ans-table">
+                <thead><tr><th>항목</th><th>배점</th><th>세부 기준</th></tr></thead>
+                <tbody>
+                  <tr><td>(1) 조항·기준량</td><td>5</td><td>국소방출방식 판정 1 / 2.2.1.3.1 근거(윗면 개방·비산 우려 없음) 2 / q<sub>A</sub> = 13 kg/m² 와 단위 2</td></tr>
+                  <tr><td>(2) W<sub>0</sub></td><td>5</td><td>식 13 × 4.8 2 / 값 62.4 kg 3 (62.0~62.8 허용)</td></tr>
+                  <tr><td>(3) W·저압식 비교</td><td>5</td><td>×1.4 식 2 / 값 87.4 kg(86~88 허용) 2 / 저압식 68.6 kg 또는 계수 차이 설명 1</td></tr>
+                  <tr><td>(4) 용기·헤드</td><td>7</td><td>45.3 kg/본 1.5 / 2본(올림 근거) 1.5 / 총 90.7 kg 1 / 30초 조건 유량 2.91 kg/s 1.5 / 헤드 5개·29.95초 검증 1.5</td></tr>
+                  <tr><td>(5) 단위·한계·사례</td><td>3</td><td>차원 검증 3개 이상 1 / 한계 1가지 이상 1 / 실제 사례 1</td></tr>
+                  <tr><td>합계</td><td>25</td><td>단위 미기재 항목당 −0.5, ‘1.93본’처럼 올림하지 않은 답 −1</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="calc-note">허용 오차 — <b>W₀ 62.0~62.8, W 86~88 kg, W<sub>병</sub> 45.2~45.4 kg, q 2.90~2.92 kg/s</b> 이면 정답. 유효숫자 3자리 권장(62.4 / 87.4 / 45.3 / 90.7 / 2.91).</div>
+          </div>
+        </details>
+
+        <div class="study-bar">
+          <label class="check-label"><input type="checkbox" data-done="2026-11-30 오후::1" onchange="onDone(this)"> 학습 완료</label>
+          <input class="memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 충전비는 나눗셈, 병 수는 올림)" data-memo="2026-11-30 오후::1" oninput="onMemo(this)">
+          <span class="save-state"></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="round-panel hidden" data-round-id="2026-11-30 오전">
       <article class="card calc-card">
         <div class="calc-top">
           <span class="q-no">Q1</span>
@@ -713,7 +1065,7 @@
       </article>
     </section>
 
-    <section class="round-panel" data-round-id="2026-11-29 저녁">
+    <section class="round-panel hidden" data-round-id="2026-11-29 저녁">
       <article class="card calc-card">
         <div class="calc-top">
           <span class="q-no">Q1</span>
@@ -1313,6 +1665,16 @@
     // 회차 목록 — 새 회차를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
     // order: 오전 1 · 오후 2 · 저녁 3 (같은 날짜 안에서의 순서)
     const ROUNDS = [
+      {
+        id: "2026-11-30 오후",
+        label: "2026-11-30 오후",
+        created: "2026-11-30",
+        order: 2,
+        points: 25,
+        minutes: 10,
+        tag: "가스계 소화설비 · CO₂ 약제량",
+        summary: "가스계 소화설비 — 이산화탄소 국소방출방식의 소화약제량·충전비·저장용기 본수·분사헤드 수 (NFTC 106)"
+      },
       {
         id: "2026-11-30 오전",
         label: "2026-11-30 오전",
