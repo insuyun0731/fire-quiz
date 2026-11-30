@@ -1,0 +1,2916 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🔥 화재안전기준 20문제 · 10분 (2026-11-30 오후)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #16181d;
+      --muted: #6b7280;
+      --primary: #d92d20;
+      --primary-dark: #b42318;
+      --primary-soft: #fff2f1;
+      --primary-line: #ffd9d5;
+      --accent: #2f6fed;
+      --accent-soft: #eef3ff;
+      --ok: #15803d;
+      --ok-bg: #ecfdf5;
+      --ok-line: #16a34a;
+      --ok-ink: #14532d;
+      --ok-bar: #16a34a;
+      --bad: #b91c1c;
+      --bad-bg: #fef2f2;
+      --bad-line: #dc2626;
+      --bad-ink: #7f1d1d;
+      --bad-bar: #dc2626;
+      --border: #e6e9f0;
+      --border-strong: #d8dee9;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 8px 24px -12px rgba(16, 24, 40, 0.22), 0 2px 6px rgba(16, 24, 40, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(900px 300px at 50% -150px, #ffe7e4 0%, rgba(255, 255, 255, 0) 72%);
+      background-repeat: no-repeat;
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 56px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── 상단 바 ───────────────────────────────────────────── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 10px 24px -22px rgba(16, 24, 40, 0.5);
+      padding: 13px 16px 11px;
+    }
+    .topbar::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #ff8a7a 0%, #d92d20 45%, #f59e0b 100%);
+    }
+    .topbar-inner { max-width: 680px; margin: 0 auto; }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 15.5px;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary-line);
+      white-space: nowrap;
+    }
+    .badge-sync {
+      background: #f4f6fa;
+      color: #5b6472;
+      border-color: #e3e8f1;
+      font-weight: 600;
+    }
+    .timer {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 0.01em;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #2b3444, #111827);
+      color: #ffffff;
+      min-width: 84px;
+      text-align: center;
+      box-shadow: 0 4px 12px -6px rgba(17, 24, 39, 0.7);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .timer.warn { background: linear-gradient(180deg, #f59e0b, #d97706); box-shadow: 0 4px 12px -6px rgba(217, 119, 6, 0.8); }
+    .timer.danger { background: linear-gradient(180deg, #ef4444, #b91c1c); box-shadow: 0 4px 12px -6px rgba(185, 28, 28, 0.85); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.74; } }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 11px;
+    }
+    .progress-track {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: #e9edf4;
+      overflow: hidden;
+    }
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff9d8f, #d92d20 70%, #b42318);
+      transition: width 0.25s ease;
+    }
+    .progress-text {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 50px;
+      text-align: right;
+      letter-spacing: 0.02em;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-top: 10px;
+      padding: 4px;
+      background: #eef1f7;
+      border-radius: 15px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #5b6472;
+      padding: 9px 5px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #111827;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pagenav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #5b6472;
+      text-decoration: none;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .nav-badge:hover, .nav-badge:active {
+      color: var(--primary-dark);
+      border-color: var(--primary-line);
+      background: var(--primary-soft);
+    }
+    .nav-badge.active {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      border-color: var(--primary-line);
+      cursor: default;
+    }
+
+    /* ── 회차 칩 ───────────────────────────────────────────── */
+    .round-tabs {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 1px 1px 6px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+    .round-tabs::-webkit-scrollbar { height: 4px; }
+    .round-tabs::-webkit-scrollbar-thumb { background: #d3d9e4; border-radius: 999px; }
+    .round-chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: #454e5c;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .round-chip .cnt {
+      display: inline-block;
+      margin-left: 5px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .round-chip.active {
+      background: #111827;
+      color: #ffffff;
+      border-color: #111827;
+    }
+    .round-chip.active .cnt { color: #fde68a; }
+    .review-round-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 18px 4px 8px;
+    }
+    .review-round-title { font-size: 13px; font-weight: 800; color: #111827; letter-spacing: -0.01em; }
+    .review-round-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── 카드 ─────────────────────────────────────────────── */
+    .container { max-width: 680px; margin: 18px auto 0; padding: 0 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .intro-card {
+      text-align: center;
+      padding: 30px 20px 26px;
+      background: linear-gradient(180deg, #ffffff 0%, #ffffff 58%, #fff7f6 100%);
+    }
+    .intro-card h1 {
+      margin: 0 0 10px;
+      font-size: 21px;
+      letter-spacing: -0.025em;
+      line-height: 1.35;
+    }
+    .intro-card p { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+    .meta-row {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .meta-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #f4f6fa;
+      color: #4b5563;
+      border: 1px solid #e8ecf3;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, opacity 0.15s, box-shadow 0.15s;
+      width: 100%;
+      letter-spacing: -0.01em;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-primary {
+      background: linear-gradient(180deg, #e63b2e, #c4261a);
+      color: #ffffff;
+      box-shadow: 0 8px 18px -10px rgba(196, 38, 26, 0.9);
+    }
+    .btn-dark { background: #111827; color: #ffffff; box-shadow: 0 8px 18px -12px rgba(17, 24, 39, 0.8); }
+    .btn-outline { background: #ffffff; color: #111827; border: 1px solid var(--border-strong); }
+    .btn-sm { padding: 7px 11px; font-size: 11.5px; border-radius: 9px; width: auto; }
+
+    /* ── 문항 ─────────────────────────────────────────────── */
+    .q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .q-num {
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex: none;
+      color: #ffffff;
+      background: linear-gradient(180deg, #ef5b4e, #d92d20);
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+    .q-ref {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #6b7280;
+      background: #f4f6fa;
+      border: 1px solid #eaeef5;
+      padding: 3px 8px;
+      border-radius: 7px;
+      letter-spacing: 0.005em;
+    }
+    .q-text {
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.55;
+      letter-spacing: -0.005em;
+      margin: 0 0 13px;
+      color: #101828;
+    }
+    .prev-wrong {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #7f1d1d;
+      background: #fee9e6;
+      border: 1px solid #f3b5ae;
+      border-left: 4px solid var(--bad-bar);
+      border-radius: 9px;
+      padding: 6px 10px;
+      margin-bottom: 11px;
+    }
+
+    /* ── 보기 ─────────────────────────────────────────────── */
+    .options { display: flex; flex-direction: column; gap: 8px; }
+    .opt-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.45;
+      background: #ffffff;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .opt-label:hover { border-color: var(--border-strong); }
+    .opt-label input {
+      accent-color: var(--accent);
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+      margin: 0;
+    }
+    .opt-label.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.1);
+      font-weight: 600;
+    }
+    /* 채점 뒤 보기: 실제 정답은 진초록, 내가 고른 오답은 진빨강으로 확실히 갈린다. */
+    .opt-label.is-correct {
+      border: 2px solid var(--ok-bar);
+      border-left: 5px solid var(--ok-bar);
+      background: #eafcf1;
+      font-weight: 800;
+      color: var(--ok-ink);
+      box-shadow: 0 3px 12px -10px rgba(22, 163, 74, 0.95);
+    }
+    .opt-label.is-wrong {
+      border: 2px solid var(--bad-bar);
+      border-left: 5px solid var(--bad-bar);
+      background: #fee9e6;
+      font-weight: 700;
+      color: var(--bad-ink);
+      box-shadow: 0 3px 12px -10px rgba(220, 38, 38, 0.95);
+    }
+    .opt-label.is-correct::after,
+    .opt-label.is-wrong::after {
+      flex: 0 0 auto;
+      margin-left: auto;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      color: #ffffff;
+    }
+    .opt-label.is-correct::after {
+      content: "✔ 정답";
+      background: var(--ok);
+      border: 1px solid #14532d;
+    }
+    .opt-label.is-wrong::after {
+      content: "✕ 내 답";
+      background: var(--bad);
+      border: 1px solid #991b1b;
+    }
+    .opt-label.locked { cursor: default; }
+    .opt-label.locked:hover { cursor: default; }
+    .opt-label.locked:not(.is-correct):not(.is-wrong):hover { border-color: var(--border); }
+
+    .blank-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #101828;
+      background: #fcfdff;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .blank-input::placeholder { color: #a2abb8; font-weight: 500; }
+    .blank-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.12);
+    }
+    .blank-input:disabled { background: #f5f7fb; color: #475467; }
+    /* 단답형 채점 결과: 입력창 자체가 초록/빨강으로 정답 여부를 알려 준다. */
+    .card.correct .blank-input:disabled {
+      background: #eafcf1;
+      border: 2px solid var(--ok-bar);
+      border-left: 5px solid var(--ok-bar);
+      color: var(--ok-ink);
+      font-weight: 800;
+      opacity: 1;
+      -webkit-text-fill-color: var(--ok-ink);
+    }
+    .card.wrong .blank-input:disabled {
+      background: #fee9e6;
+      border: 2px solid var(--bad-bar);
+      border-left: 5px solid var(--bad-bar);
+      color: var(--bad-ink);
+      font-weight: 800;
+      opacity: 1;
+      -webkit-text-fill-color: var(--bad-ink);
+    }
+
+    /* 채점된 카드: 테두리·왼쪽 액센트 바·배경 틴트를 함께 써서 스크롤 중에도 바로 구분된다. */
+    .card.correct {
+      border: 2px solid var(--ok-bar);
+      border-left: 6px solid var(--ok-bar);
+      background: linear-gradient(180deg, #f7fffb 0%, #e4faee 100%);
+      box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.12), 0 10px 24px -20px rgba(22, 163, 74, 0.95);
+    }
+    .card.wrong {
+      border: 2px solid var(--bad-bar);
+      border-left: 6px solid var(--bad-bar);
+      background: linear-gradient(180deg, #fff6f4 0%, #ffe3de 100%);
+      box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.14), 0 10px 24px -20px rgba(220, 38, 38, 0.95);
+    }
+    /* 카드 맨 위 상태 도장: 해설이 길어도 카드에 들어서는 순간 정답/오답이 먼저 보인다. */
+    .card.correct::before,
+    .card.wrong::before {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 9px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+    .card.correct::before { content: "✅ 정답"; background: var(--ok); }
+    .card.wrong::before { content: "❌ 오답"; background: var(--bad); }
+
+    /* ── 해설 ─────────────────────────────────────────────── */
+    .explain {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 14px 10px;
+      border-top: 1px dashed rgba(16, 24, 40, 0.1);
+      font-size: 13px;
+      color: #344054;
+      line-height: 1.62;
+    }
+    .explain.show { display: block; animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+    .explain .ex-lead {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 0 0 10px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #edf0f6;
+    }
+    .explain .ex-answer {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f5132;
+      background: #eafaf2;
+      border: 1px solid #b6ead4;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: -0.005em;
+    }
+    .explain .ex-src {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #7a8494;
+      letter-spacing: 0.01em;
+    }
+    .explain .ex-sec { margin-top: 12px; }
+    .explain .ex-h {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1d2939;
+      letter-spacing: -0.005em;
+      margin-bottom: 6px;
+    }
+    .explain .ex-h::before {
+      content: "";
+      width: 3px;
+      height: 12px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #ef5b4e, #d92d20);
+      flex: 0 0 auto;
+    }
+    .explain .ex-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid #e8edf4;
+      border-radius: 11px;
+      background: #ffffff;
+    }
+    .explain .ex-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      line-height: 1.5;
+      min-width: 100%;
+    }
+    .explain .ex-table th {
+      background: #f4f7fb;
+      color: #55607a;
+      font-weight: 700;
+      font-size: 11px;
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid #e6ebf3;
+      white-space: nowrap;
+    }
+    .explain .ex-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #f0f3f8;
+      vertical-align: top;
+      color: #344054;
+    }
+    .explain .ex-table tbody tr:last-child td { border-bottom: none; }
+    .explain .ex-table tr.on td {
+      background: #fff7f6;
+      color: #8a1c13;
+      font-weight: 700;
+    }
+    .explain .ex-list { margin: 0; padding: 0; list-style: none; }
+    .explain .ex-list li {
+      position: relative;
+      padding-left: 12px;
+      margin: 4px 0;
+    }
+    .explain .ex-list li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 0.62em;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #b6bfcd;
+    }
+    .explain .ex-note {
+      margin-top: 12px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #7a4a06;
+      font-size: 12px;
+      line-height: 1.58;
+    }
+    .explain .ex-note b { color: #8a5207; }
+
+    .confuse-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+    }
+    .confuse-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #8a5207;
+      margin-bottom: 4px;
+    }
+    .confuse-body { font-size: 12.5px; color: #4b3a12; line-height: 1.58; }
+
+    /* ── 🤔 헷갈림·찍음 토글 ─────────────────────────────── */
+    .confuse-toggle {
+      flex: 0 0 auto;
+      margin-left: auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 10px;
+      min-height: 28px;
+      border-radius: 999px;
+      border: 1px solid #e4e8f0;
+      background: #f7f9fc;
+      color: #667085;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: -0.005em;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.08s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .confuse-toggle:hover { border-color: #fcd34d; color: #8a5207; }
+    .confuse-toggle:active { transform: scale(0.98); }
+    .confuse-toggle.on {
+      background: #fffbeb;
+      border-color: #f5b91d;
+      color: #8a5207;
+      box-shadow: 0 2px 8px -6px rgba(180, 120, 0, 0.8);
+    }
+    .confuse-toggle:focus-visible { outline: 2px solid #f5b91d; outline-offset: 2px; }
+    /* 헷갈림 표시는 노란 링·배지로 덧대되, 채점된 카드의 초록/빨강은 그대로 우선 읽힌다. */
+    .card.is-confused:not(.correct):not(.wrong) {
+      border-color: #f2cf74;
+      background: linear-gradient(180deg, #ffffff 0%, #fffdf5 100%);
+    }
+    .card.correct.is-confused {
+      border-color: var(--ok-bar);
+      border-left-color: var(--ok-bar);
+      box-shadow: 0 0 0 2.5px rgba(245, 185, 29, 0.6), 0 10px 24px -20px rgba(22, 163, 74, 0.95);
+    }
+    .card.wrong.is-confused {
+      border-color: var(--bad-bar);
+      border-left-color: var(--bad-bar);
+      box-shadow: 0 0 0 2.5px rgba(245, 185, 29, 0.6), 0 10px 24px -20px rgba(220, 38, 38, 0.95);
+    }
+    .confuse-slot:empty { display: none; }
+    .confuse-depth {
+      margin: 2px 0 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #fffdf5, #fffbeb);
+      border: 1px solid #fcd34d;
+    }
+    .confuse-depth .cd-title { font-size: 11.5px; font-weight: 800; color: #8a5207; margin-bottom: 6px; }
+    .confuse-depth .cd-answer {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f5132;
+      background: #eafaf2;
+      border: 1px solid #b6ead4;
+      border-radius: 999px;
+      padding: 3px 9px;
+      margin-bottom: 6px;
+    }
+    .confuse-depth .cd-body { font-size: 12.5px; color: #4b3a12; line-height: 1.58; overflow-wrap: anywhere; }
+    .confuse-depth .cd-foot { margin-top: 7px; font-size: 11px; color: #8a6a2a; line-height: 1.5; }
+
+    /* 복습 탭의 헷갈림 목록 */
+    .confused-card { border-color: #f3d98b; background: linear-gradient(180deg, #ffffff 0%, #fffdf6 100%); }
+    .confused-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+    .confused-title { font-size: 13.5px; font-weight: 800; color: #7a4a06; }
+    .confused-cnt {
+      display: inline-block;
+      min-width: 20px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #fde68a;
+      color: #7a4a06;
+      font-size: 11px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .confused-sub { font-size: 11px; color: #9a7b3c; }
+    .confused-list { display: flex; flex-direction: column; gap: 7px; }
+    .confused-item { border: 1px solid #f0e3c2; border-radius: 11px; background: #ffffff; padding: 8px 10px; }
+    .confused-item summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      cursor: pointer;
+      font-size: 12px;
+      list-style: none;
+    }
+    .confused-item summary::-webkit-details-marker { display: none; }
+    .confused-item summary::after { content: "▾"; margin-left: auto; color: #b08a3a; font-size: 11px; }
+    .confused-item[open] summary::after { content: "▴"; }
+    .ci-num { font-size: 10.5px; font-weight: 800; color: #8a5207; background: #fde68a; border-radius: 6px; padding: 2px 6px; }
+    .ci-ref { font-size: 11px; font-weight: 600; color: #4b5563; overflow-wrap: anywhere; }
+    .ci-round { font-size: 10.5px; color: #98a2b3; margin-left: auto; }
+    .ci-body { margin-top: 8px; }
+    .ci-prompt { margin: 0 0 6px; font-size: 12.5px; font-weight: 600; color: #101828; line-height: 1.5; overflow-wrap: anywhere; }
+    .ci-answer {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f5132;
+      background: #eafaf2;
+      border: 1px solid #b6ead4;
+      border-radius: 8px;
+      padding: 5px 9px;
+      margin-bottom: 6px;
+    }
+    .ci-trap {
+      font-size: 12px;
+      color: #4b3a12;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 7px 9px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+    .ci-trap b { color: #8a5207; }
+    .confused-item .btn-sm { margin-top: 8px; }
+
+    /* ── 채점 뒤 정답 표시·보기별 해설 ─────────────────────── */
+    .ok-line, .miss-line {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.45;
+      letter-spacing: -0.005em;
+      color: #ffffff;
+    }
+    /* 결과 배지: 진한 바탕 + 흰 글씨라 카드 어디에 있어도 한 줄로 확실히 읽힌다. */
+    .ok-line {
+      background: linear-gradient(180deg, #15803d 0%, #166534 100%);
+      border: 1px solid #14532d;
+      box-shadow: 0 6px 16px -13px rgba(21, 128, 61, 1);
+    }
+    .miss-line {
+      background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+      border: 1px solid #991b1b;
+      box-shadow: 0 6px 16px -13px rgba(185, 28, 28, 1);
+    }
+    .notes-box {
+      margin-top: 8px;
+      padding: 11px 12px 6px;
+      border-radius: 11px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+    .notes-title { font-size: 12px; font-weight: 800; color: #344054; margin-bottom: 6px; }
+    .notes-list { margin: 0; padding: 0; list-style: none; }
+    .notes-list li {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #475467;
+      padding: 5px 7px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+    }
+    .notes-list li.on {
+      background: #dcfce7;
+      color: var(--ok-ink);
+      font-weight: 800;
+      box-shadow: inset 4px 0 0 var(--ok-bar);
+    }
+    .notes-list li.picked:not(.on) {
+      background: #fee9e6;
+      color: var(--bad-ink);
+      font-weight: 700;
+      box-shadow: inset 4px 0 0 var(--bad-bar);
+    }
+    .notes-list li.on.picked { box-shadow: inset 4px 0 0 var(--ok-bar), inset 0 0 0 1.5px var(--ok-bar); }
+    .pick-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #ffffff;
+      background: #334155;
+      border-radius: 6px;
+      padding: 1px 5px;
+      margin-right: 4px;
+    }
+    .timer.done {
+      font-size: 14px;
+      background: #e4e7ec;
+      color: #475467;
+      box-shadow: none;
+    }
+
+    /* ── 결과 ─────────────────────────────────────────────── */
+    .result-box {
+      display: none;
+      text-align: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      box-shadow: var(--shadow-md);
+    }
+    .result-box.show { display: block; }
+    .score-big {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin: 8px 0;
+      color: #101828;
+    }
+    .hidden { display: none; }
+    .btn-row { display: flex; gap: 8px; margin-top: 16px; }
+
+    .history-wrap {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      text-align: left;
+    }
+    .history-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      margin: 0 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .history-stats {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: #f8fafc;
+      border: 1px solid #edf0f6;
+      font-size: 12.5px;
+    }
+    .history-score { font-weight: 800; color: #101828; font-variant-numeric: tabular-nums; }
+    .empty-state {
+      text-align: center;
+      padding: 30px 16px;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    /* ── 작은 화면 ─────────────────────────────────────────── */
+    @media (max-width: 420px) {
+      .topbar { padding: 12px 12px 10px; }
+      .brand-title { font-size: 14.5px; }
+      .badge { font-size: 10px; padding: 2px 8px; }
+      .timer { font-size: 15.5px; padding: 6px 10px; min-width: 76px; }
+      .tab-btn { font-size: 12px; padding: 8px 3px; }
+      .container { padding: 0 12px; margin-top: 14px; }
+      .card { padding: 15px; border-radius: 16px; }
+      .q-text { font-size: 14px; }
+      .opt-label { padding: 11px; font-size: 13px; }
+      .opt-label.is-correct, .opt-label.is-wrong { padding-left: 9px; }
+      .opt-label.is-correct::after, .opt-label.is-wrong::after { padding: 2px 7px; font-size: 10px; }
+      .card.correct, .card.wrong { border-left-width: 5px; }
+      .ok-line, .miss-line { font-size: 12px; padding: 8px 11px; }
+      .explain { padding: 12px 11px 8px; }
+      .explain .ex-table { font-size: 11px; }
+      .explain .ex-table th, .explain .ex-table td { padding: 6px 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="brand-title">🔥 화재안전기준 20문제</span>
+          <span class="badge" id="roundBadge">2026-11-30 오후 · 20문제 · 10분</span>
+          <span class="badge badge-sync" id="syncStatus" title="">☁️ 연결 중…</span>
+        </div>
+        <div class="timer" id="timer">10:00</div>
+      </div>
+      <div class="progress-row">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <span class="progress-text" id="progressText">0 / 20</span>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" id="tabToday" onclick="switchTab('today')">🔥 오늘 시험</button>
+        <button class="tab-btn" id="tabReview" onclick="switchTab('review')">📌 틀린 문제 (<span id="wrongCountBadge">0</span>)</button>
+        <button class="tab-btn" id="tabHistory" onclick="switchTab('history')">📊 한 달 기록</button>
+      </div>
+      <div class="pagenav">
+        <a class="nav-badge active" aria-current="page" href="./?v=6" title="화재안전기준 20문제로 이동">🔥 화안기 20문제</a>
+        <a class="nav-badge" href="pe.html?v=6" title="소방기술사 20문제 페이지로 이동">📝 기술사 20문제</a>
+        <a class="nav-badge" href="essay.html?v=6" title="서술형 예상문제 페이지로 이동">✍️ 서술형 예상문제</a>
+        <a class="nav-badge" href="calc.html?v=6" title="계산문제 페이지로 이동">🧮 계산문제</a>
+        <a class="nav-badge" href="study.html?v=6" title="오늘의 공부 페이지로 이동">📚 오늘의 공부</a>
+        <a class="nav-badge" href="preview.html?v=6" title="내일 예습 페이지로 이동">🌙 내일 예습</a>
+        <a class="nav-badge" href="radio.html?v=6" title="라디오 MP3 페이지로 이동">🎧 라디오 MP3</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/study-tracker/" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. 오늘 시험 탭 -->
+    <section id="viewToday">
+      <section class="card intro-card" id="introSection">
+        <h1>🔥 화재안전기준 20문제 · 10분 (2026-11-30 오후)</h1>
+        <p>화재안전성능기준(NFPC)·화재안전기술기준(NFTC) 전 범위 핵심 20문제입니다.<br/>시작 버튼을 누르면 <strong>10분 타이머</strong>가 바로 작동합니다.</p>
+        <div class="meta-row">
+          <span class="meta-pill">⏱ 제한시간 10분</span>
+          <span class="meta-pill">📝 빈칸 + 객관식 20문항</span>
+          <span class="meta-pill">💾 오답·한 달 점수 자동 저장</span>
+        </div>
+        <button class="btn btn-primary" id="startBtn">10분 시험 시작하기</button>
+      </section>
+
+      <section class="card result-box" id="resultBox">
+        <div id="resultTitle" style="font-weight:800; font-size:15px;">채점 결과</div>
+        <div class="score-big" id="scoreText">0 / 20점</div>
+        <div id="timeSpentText" style="color:var(--muted); font-size:13px;"></div>
+        <div id="wrongSavedNote" style="color:#b91c1c; font-size:12px; font-weight:600; margin-top:4px;"></div>
+        <div class="btn-row">
+          <button class="btn btn-dark" id="copyBtn">📋 결과 복사해서 인증하기</button>
+          <button class="btn btn-outline" id="retryBtn">🔄 다시 풀기</button>
+        </div>
+        <div class="history-wrap" id="resultHistoryWrap"></div>
+      </section>
+
+      <section id="quizSection" class="hidden">
+        <div id="questionsWrap"></div>
+        <button class="btn btn-primary" id="submitBtn">제출하고 채점하기</button>
+      </section>
+    </section>
+
+    <!-- 2. 틀린 문제 복습 탭 -->
+    <section id="viewReview" class="hidden">
+      <div class="card">
+        <div class="q-head" style="margin-bottom:4px;">
+          <span style="font-weight:800; font-size:16px;">📌 틀린 문제 오답 복습</span>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="clearSolvedReview()">맞힌 문제 비우기</button>
+            <button class="btn btn-primary btn-sm" onclick="gradeReview()">복습 채점하기</button>
+          </div>
+        </div>
+        <div style="font-size:13px; color:var(--muted);">어제와 그동안 틀린 문제가 날짜가 지나도 그대로 남아요. 아래 회차를 고르면 그 회차 오답만 모아 볼 수 있어요. 다시 풀어서 맞힌 뒤 정리해 보세요!</div>
+        <div class="round-tabs" id="roundChips"></div>
+        <div class="review-round-sub" id="roundSummary"></div>
+      </div>
+      <div id="reviewWrap"></div>
+    </section>
+
+    <!-- 3. 한 달 점수 기록 탭 -->
+    <section id="viewHistory" class="hidden">
+      <div class="card" id="historyFullCard"></div>
+    </section>
+  </main>
+
+  <script>
+    const QUIZ_DATE = "2026-11-30 오후";
+    const TOTAL_SECONDS = 600;
+    const HISTORY_KEY = "fire_quiz_history_v1";
+    const WRONG_KEY = "fire_quiz_wrong_v1";
+    const ROUND_FILTER_KEY = "fire_quiz_round_filter_v1";
+    const TODAY_RESULT_KEY = "fire_quiz_today_result_v1";
+    const CONFUSED_KEY = "fire_quiz_confused_v1";
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+
+    const QUESTIONS =                                     [
+      {
+        "id": 1,
+        "ref": "NFTC 102 · 옥내소화전 방수구 설치 높이",
+        "type": "blank",
+        "prompt": "옥내소화전설비의 방수구는 바닥으로부터의 높이가 (   ) m 이하가 되도록 설치해야 한다. (숫자만 입력)",
+        "answers": [
+          "1.5"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1.5 m 이하</span><span class=\"ex-src\">NFTC 102 2.4.2.2 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">옥내소화전 방수구의 네 가지 기준(102 2.4.2)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>비고</th></tr></thead><tbody><tr><td>설치 층</td><td>특정소방대상물의 층마다</td><td>복층형 공동주택은 세대 출입구가 있는 층만</td></tr><tr><td>수평거리</td><td>각 부분에서 25 m 이하</td><td>호스릴옥내소화전설비 포함</td></tr><tr class=\"on\"><td>높이</td><td>바닥으로부터 1.5 m 이하</td><td>2.4.2.2</td></tr><tr><td>호스 구경</td><td>40 ㎜ 이상(호스릴 25 ㎜ 이상)</td><td>2.4.2.3</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>방수구 높이 1.5 m는 서 있는 사람이 호스를 잡고 방수하기 좋은 높이로, 발신기·조작스위치의 0.8~1.5 m 상한과 같은 값이다.</li><li>수평거리 25 m는 20 m 호스 두 자루를 이어 각 부분에 물을 뿌릴 수 있는 거리에서 나온 숫자다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 1.5 m(높이)·25 m(수평거리)·40 ㎜(호스)는 한 조항에 같이 있다. 묻는 대상이 무엇인지 먼저 확인한다.</div>",
+        "wrongHints": {
+          "0.8": "0.8 m는 발신기·조작스위치 높이의 '0.8 m 이상' 하한값입니다. 방수구는 1.5 m 이하입니다. (NFTC 102 2.4.2.2)",
+          "1": "1 m는 옥외소화전 방수구·호스접결구의 0.5~1 m 범위에 나오는 값입니다. 옥내소화전 방수구는 1.5 m 이하입니다. (NFTC 109 2.3.2)",
+          "0.5": "0.5 m는 옥외소화전 호스접결구의 하한입니다. 옥내소화전 방수구 높이와 다른 설비입니다. (NFTC 109 2.3.2)",
+          "2.1": "2.1 m는 스프링클러헤드 수평거리의 원칙값입니다. 방수구 높이는 1.5 m입니다. (NFTC 103 2.7.3)"
+        },
+        "wrongDefaultHint": "옥내소화전 방수구는 바닥으로부터 1.5 m 이하에 설치합니다. (NFTC 102 2.4.2.2)"
+      },
+      {
+        "id": 2,
+        "ref": "NFTC 103 · 스프링클러헤드 선단 방수압력",
+        "type": "blank",
+        "prompt": "스프링클러설비의 가압송수장치는 하나의 헤드 선단에 (   ) ㎫ 이상 1.2 ㎫ 이하의 방수압력이 될 수 있는 크기인 것으로 해야 한다. (숫자만 입력)",
+        "answers": [
+          "0.1"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 0.1 ㎫</span><span class=\"ex-src\">NFTC 103 2.2.1.10 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">설비별 '선단' 방수압력과 방수량</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>설비</th><th>방수압력</th><th>방수량</th><th>근거</th></tr></thead><tbody><tr class=\"on\"><td>스프링클러헤드</td><td>0.1 ㎫ 이상(상한 1.2 ㎫)</td><td>80 L/min 이상</td><td>103 2.2.1.10</td></tr><tr><td>간이스프링클러헤드</td><td>0.1 ㎫ 이상</td><td>50 L/min 이상</td><td>103A 2.2.1</td></tr><tr><td>옥내소화전 노즐</td><td>0.17 ㎫ 이상</td><td>130 L/min 이상</td><td>102 2.2.1.3</td></tr><tr><td>옥외소화전 노즐</td><td>0.25 ㎫ 이상</td><td>350 L/min 이상</td><td>109 2.2.1.3</td></tr><tr><td>도로터널 옥내소화전 노즐</td><td>0.35 ㎫ 이상</td><td>190 L/min 이상</td><td>603 2.2.1.3</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>스프링클러는 물을 넓게 흩뿌리는 헤드이고 소화전은 호스로 조준해 쏘는 노즐이라, 필요한 선단 압력이 다르다.</li><li>상한 1.2 ㎫은 헤드가 압력으로 파손되거나 물방울이 안개처럼 흩어져 살수 효과가 떨어지는 것을 막는 값이다.</li><li>방수량 80 L/min은 '기준개수' 헤드 하나가 내야 하는 양이고, 수원 계산의 1.6 ㎥는 이 양에 시간을 곱해 나온 값이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 스프링클러 0.1 · 옥내 0.17 · 옥외 0.25 · 터널 0.35 — 네 값을 세트로 외우고, 스프링클러만 '상한 1.2 ㎫'가 붙는다.</div>",
+        "wrongHints": {
+          "0.17": "0.17 ㎫은 옥내소화전설비 노즐 선단 기준입니다. 스프링클러헤드 선단은 0.1 ㎫입니다. (NFTC 102 2.2.1.3)",
+          "0.25": "0.25 ㎫은 옥외소화전설비 노즐 선단 기준입니다. (NFTC 109 2.2.1.3)",
+          "0.35": "0.35 ㎫은 도로터널 옥내소화전설비 노즐 선단 기준입니다. (NFTC 603 2.2.1.3)",
+          "1.2": "1.2 ㎫은 문제에 제시된 상한값입니다. 묻는 것은 하한 0.1 ㎫입니다."
+        },
+        "wrongDefaultHint": "스프링클러헤드 선단 방수압력은 0.1 ㎫ 이상(방수량 80 L/min)입니다. (NFTC 103 2.2.1.10)"
+      },
+      {
+        "id": 3,
+        "ref": "NFTC 501A · 부속실 출입문 개방력",
+        "type": "blank",
+        "prompt": "특별피난계단의 부속실 제연설비가 가동되었을 때, 제연구역 출입문의 개방에 필요한 힘은 (   ) N 이하가 되도록 해야 한다. (숫자만 입력)",
+        "answers": [
+          "110"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 110 N 이하</span><span class=\"ex-src\">NFTC 501A 2.3.2 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">부속실 제연설비의 압력·힘 기준(501A)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody><tr><td>제연구역과 옥내 사이 최소 차압</td><td>40 ㎩ 이상(옥내에 스프링클러가 있으면 12.5 ㎩)</td><td>2.3.1</td></tr><tr class=\"on\"><td>출입문 개방력</td><td>110 N 이하</td><td>2.3.2</td></tr><tr><td>문을 열었을 때 닫힌 층의 차압</td><td>기준 차압의 70 % 이상</td><td>2.3.3</td></tr><tr><td>계단실·부속실 동시 제연 시 두 구역 압력차</td><td>5 ㎩ 이하</td><td>2.3.4</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>제연은 차압으로 연기를 밀어내므로 차압이 높을수록 성능은 좋아지지만, 피난자가 문을 못 여는 문제가 생긴다. 110 N은 그 상한이다.</li><li>그래서 기준은 '차압을 최소 40 ㎩로 유지하되, 문을 여는 힘은 110 N을 넘지 않게'라는 두 조건을 함께 건다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 40 ㎩(차압)·110 N(개방력)·70 %(잔여 차압)·5 ㎩(두 구역 압력차)가 한 세트다. 단위가 ㎩과 N으로 갈리는 점을 주의한다.</div>",
+        "wrongHints": {
+          "40": "40 ㎩은 제연구역과 옥내 사이 '최소 차압'입니다. 개방력의 단위는 N입니다. (NFTC 501A 2.3.1)",
+          "70": "70 %는 문을 열었을 때 닫힌 층의 차압 유지 비율입니다. (NFTC 501A 2.3.3)",
+          "5": "5 ㎩은 계단실과 부속실을 동시에 제연할 때 두 구역 사이 압력차 한계입니다. (NFTC 501A 2.3.4)",
+          "50": "50 N은 고체에어로졸소화설비 방출용 스위치의 조작력 기준입니다. 출입문 개방력은 110 N입니다. (NFTC 110)"
+        },
+        "wrongDefaultHint": "제연설비 가동 시 제연구역 출입문 개방력은 110 N 이하입니다. (NFTC 501A 2.3.2)"
+      },
+      {
+        "id": 4,
+        "ref": "NFTC 502 · 연결송수관설비 방수구 기준",
+        "type": "choice",
+        "prompt": "연결송수관설비 방수구의 설치 기준으로 옳지 않은 것은?",
+        "choices": [
+          "특정소방대상물의 층마다 설치하되, 계단으로부터 보행거리 5 m 이내에 설치한다",
+          "그 층의 각 부분으로부터 방수구까지의 수평거리는 50 m 이하가 되도록 한다",
+          "방수구의 높이는 바닥으로부터 0.5 m 이상 1 m 이하로 한다",
+          "지상 11층 이상의 부분에 설치하는 방수구는 단구형으로 한다"
+        ],
+        "answerIndex": 3,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · ④ '지상 11층 이상은 단구형'이 틀린 기준</span><span class=\"ex-src\">NFTC 502 2.3.1 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">연결송수관설비 방수구·송수구(502)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>방수구</th><th>송수구</th></tr></thead><tbody><tr><td>설치 위치</td><td>층마다(제외 층 있음), 계단에서 보행거리 5 m 이내</td><td>수직배관마다 1개 이상</td></tr><tr><td>높이</td><td>바닥에서 0.5~1 m</td><td>0.5~1 m</td></tr><tr><td>구경</td><td>65 ㎜</td><td>65 ㎜</td></tr><tr class=\"on\"><td>형식</td><td>11층 이상은 쌍구형(아파트 층 등 예외)</td><td>쌍구형</td></tr><tr><td>수평거리</td><td>각 부분에서 50 m 이하(지하 3,000 ㎡ 이상 25 m)</td><td>－</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>쌍구형은 소방차 펌프에서 두 갈래로 물을 보내 송수량을 확보하려는 형식이라 고층(11층 이상)에 요구한다.</li><li>단구형 예외는 아파트 용도 층처럼 층마다 방수구가 많아 배관 부담이 큰 경우를 배려한 것이다.</li><li>단구형이 원칙인 설비는 연결살수설비다. 하나의 송수구역에 붙는 살수헤드가 10개 이하면 단구형으로 할 수 있다(503 2.1.1.3).</li></ul></div><div class=\"ex-note\"><b>함정</b> '11층 이상 = 쌍구형'이 연결송수관의 원칙이고, 연결살수는 '기본 쌍구형, 헤드 10개 이하 단구형'이라 조건이 반대로 붙는다.</div>",
+        "optionNotes": [
+          "층마다 설치하고 계단에서 보행거리 5 m 이내에 둡니다. 다만 아파트 1·2층 등 설치 제외 층이 있습니다. (502 2.3.1, 2.3.1.1)",
+          "수평거리는 원칙 50 m 이하이고, 지하가·지하층 바닥면적 합계 3,000 ㎡ 이상이면 25 m 이하로 줄어듭니다. (502 2.3.1.2)",
+          "방수구 높이는 바닥에서 0.5~1 m입니다. 송수구 높이도 같은 0.5~1 m입니다. (502 2.3.1, 2.1.1)",
+          "✅ 틀린 기준입니다. 11층 이상 부분의 방수구는 쌍구형이 원칙이고, 아파트 용도 층 등 일부 층만 단구형으로 할 수 있습니다. (502 2.3.1.3)"
+        ]
+      },
+      {
+        "id": 5,
+        "ref": "NFTC 303 · 유도표지 설치 보행거리",
+        "type": "blank",
+        "prompt": "유도표지는 계단에 설치하는 것을 제외하고 각 층마다 복도 및 통로의 각 부분으로부터 하나의 유도표지까지의 보행거리가 (   ) m 이하가 되는 곳과 구부러진 모퉁이의 벽에 설치해야 한다. (숫자만 입력)",
+        "answers": [
+          "15"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 15 m 이하</span><span class=\"ex-src\">NFTC 303 2.5.1.1 · 시행 2024.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">유도등·유도표지의 거리와 높이(303)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>대상</th><th>기준</th><th>근거</th></tr></thead><tbody><tr class=\"on\"><td>유도표지</td><td>각 부분에서 보행거리 15 m 이하</td><td>2.5.1.1</td></tr><tr><td>복도·거실통로유도등</td><td>보행거리 20 m마다, 구부러진 모퉁이</td><td>2.3.1.1</td></tr><tr><td>피난구유도등</td><td>바닥에서 1.5 m 이상, 출입구에 인접</td><td>2.2.2</td></tr><tr><td>통로유도표지</td><td>바닥에서 1 m 이하</td><td>2.5.1.2</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>유도표지는 전원이 필요 없는 인광·축광식 표지이고, 유도등은 전원이 들어오는 등기구다. 그래서 설치 간격 기준이 서로 다르다.</li><li>15 m는 연기가 옅은 상태에서 사람이 표지를 알아보고 다음 판단을 내릴 수 있는 거리로 잡은 값이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 유도표지 15 m(보행) · 통로유도등 20 m(보행) · 피난구유도등 높이 1.5 m 이상 · 통로유도표지 높이 1 m 이하.</div>",
+        "wrongHints": {
+          "20": "20 m는 복도·거실통로유도등의 설치 간격입니다. 유도표지는 보행거리 15 m입니다. (NFTC 303 2.3.1)",
+          "25": "25 m는 발신기나 지구음향장치의 수평거리 기준입니다. 유도표지는 15 m입니다. (NFTC 201)",
+          "1.5": "1.5 m는 피난구유도등의 설치 높이 하한입니다. 문제는 보행거리를 묻습니다. (NFTC 303 2.2.2)"
+        },
+        "wrongDefaultHint": "유도표지는 각 부분에서 보행거리 15 m 이하가 되는 곳에 설치합니다. (NFTC 303 2.5.1.1)"
+      },
+      {
+        "id": 6,
+        "ref": "NFTC 304 · 비상조명등 조도",
+        "type": "blank",
+        "prompt": "비상조명등의 조도는 비상조명등이 설치된 장소의 각 부분의 바닥에서 (   ) ㏓ 이상이 되도록 해야 한다. (숫자만 입력)",
+        "answers": [
+          "1"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1 ㏓ 이상</span><span class=\"ex-src\">NFTC 304 2.1.1.2 · 시행 2022.12.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">비상조명등의 조도와 작동시간(304)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody><tr class=\"on\"><td>조도</td><td>설치 장소 각 부분의 바닥에서 1 ㏓ 이상</td><td>2.1.1.2</td></tr><tr><td>예비전원 작동시간</td><td>20분 이상</td><td>2.1.1.5</td></tr><tr><td>11층 이상 층·지하 무창층 시장·터미널·지하역사·지하상가</td><td>피난층에 이르는 부분 60분 이상</td><td>2.1.1.5.1, 2.1.1.5.2</td></tr><tr><td>휴대용비상조명등 높이</td><td>바닥에서 0.8~1.5 m</td><td>2.1.2</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>1 ㏓은 달빛이 비치는 정도보다 약간 밝은 수준으로, 바닥의 장애물을 식별해 걸어 나갈 수 있는 최소한의 밝기다.</li><li>전원이 끊긴 상태에서 축전지로 버티는 시간이 곧 조도의 실효 시간이라, 조도와 작동시간을 함께 본다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 조도 1 ㏓ · 예비전원 20분(예외 60분) · 휴대용 높이 0.8~1.5 m. 세 숫자를 서로 다른 문제로 바꿔 낸다.</div>",
+        "wrongHints": {
+          "20": "20분은 비상조명등 예비전원의 작동시간입니다. 조도 기준은 1 ㏓입니다. (NFTC 304 2.1.1.5)",
+          "60": "60분은 11층 이상 층 등에서 요구하는 작동시간입니다. 조도는 1 ㏓입니다. (NFTC 304 2.1.1.5)",
+          "1.5": "1.5 m는 유도등·휴대용비상조명등의 설치 높이에 나오는 값입니다. 조도는 1 ㏓입니다. (NFTC 304 2.1.2)"
+        },
+        "wrongDefaultHint": "비상조명등의 조도는 바닥에서 1 ㏓ 이상입니다. (NFTC 304 2.1.1.2)"
+      },
+      {
+        "id": 7,
+        "ref": "NFTC 504 · 전용회로당 비상콘센트 수",
+        "type": "blank",
+        "prompt": "비상콘센트설비의 전원회로는 각 층에 2회로 이상으로 설치하되, 하나의 전용회로에 딸리는 비상콘센트 수는 (   )개를 넘지 않아야 한다. (숫자만 입력)",
+        "answers": [
+          "10"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 10개 이하</span><span class=\"ex-src\">NFTC 504 2.1.2.8 · 시행 2024.1.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">비상콘센트설비 전원회로 기준(504 2.1.2)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th></tr></thead><tbody><tr><td>전원</td><td>단상교류 220 V, 공급용량 1.5 ㎸A 이상</td></tr><tr><td>회로 수</td><td>각 층에 2회로 이상</td></tr><tr class=\"on\"><td>전용회로당 비상콘센트</td><td>10개 이하</td></tr><tr><td>전선 용량</td><td>각 비상콘센트(3개 이상이면 3개)의 공급용량을 합한 용량 이상</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>10개 한도와 '3개분 합산' 규정은 소방대가 동시에 여러 콘센트를 쓰더라도 회로가 감당하도록 잡은 전기적 안전장치다.</li><li>회로가 2개 이상이어야 하는 이유도 같다. 한 회로가 고장 나도 다른 회로로 소방활동 전원이 남는다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 2회로(층) · 10개(회로) · 3개(전선 용량 합산) · 20 ㏁(절연저항). 숫자마다 붙는 대상이 다르다.</div>",
+        "wrongHints": {
+          "2": "2는 '각 층에 2회로 이상'의 회로 수입니다. 전용회로당 비상콘센트는 10개 이하입니다. (NFTC 504 2.1.2.2)",
+          "3": "3은 전선 용량을 계산할 때 공급용량을 합산하는 비상콘센트 수입니다. (NFTC 504 2.1.2.8)",
+          "20": "20 ㏁은 전원부와 외함 사이의 절연저항 기준입니다. 콘센트 개수와 다릅니다. (NFTC 504 2.1.6)"
+        },
+        "wrongDefaultHint": "하나의 전용회로에 설치하는 비상콘센트는 10개 이하입니다. (NFTC 504 2.1.2.8)"
+      },
+      {
+        "id": 8,
+        "ref": "NFTC 205 · 누전경보기 등급 구분",
+        "type": "choice",
+        "prompt": "누전경보기의 설치 기준으로 옳은 것은?",
+        "choices": [
+          "경계전로의 정격전류가 60 A 이하인 경우에도 1급 누전경보기만 설치해야 한다",
+          "경계전로의 정격전류가 60 A를 초과하는 경우에는 1급 누전경보기를 설치한다",
+          "60 A를 초과하는 경계전로가 분기되어 각 분기회로가 60 A 이하가 되면 각 분기회로마다 1급을 설치해야 한다",
+          "변류기는 옥내 인입구에만 설치할 수 있다"
+        ],
+        "answerIndex": 1,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · ② 60 A 초과는 1급</span><span class=\"ex-src\">NFTC 205 2.1.1.1 · 시행 2022.12.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">정격전류에 따른 누전경보기 등급(205 2.1.1.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>경계전로 정격전류</th><th>설치 등급</th><th>비고</th></tr></thead><tbody><tr class=\"on\"><td>60 A 초과</td><td>1급</td><td>원칙</td></tr><tr><td>60 A 이하</td><td>1급 또는 2급</td><td>선택 가능</td></tr><tr><td>60 A 초과 전로를 분기해 각 분기 60 A 이하</td><td>분기마다 2급이면 경계전로 1급 설치로 간주</td><td>단서 규정</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>1급은 변류기 1차 전류가 크고 검출 감도가 높은 등급이라 큰 전류가 흐르는 수전 설비에 쓴다.</li><li>분기 단서는 실제 현장에서 수전반 1급 1대 대신 분전반마다 2급을 두는 방식으로 비용과 점검 편의성을 살린 것이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 60 A가 기준선이고, 초과는 1급 '만', 이하는 1급 '또는' 2급이다. '만'과 '또는'이 갈리는 지점이 함정이다.</div>",
+        "optionNotes": [
+          "60 A 이하 전로에는 1급 또는 2급을 설치할 수 있습니다. 1급만 고집할 필요가 없습니다. (205 2.1.1.1)",
+          "✅ 60 A 초과는 1급 누전경보기입니다. 전로가 굵고 누설전류가 크므로 정밀도가 높은 1급이 필요합니다. (205 2.1.1.1)",
+          "분기회로마다 2급을 설치하면 경계전로에 1급을 설치한 것으로 봅니다. 분기에 1급을 요구하는 규정이 아닙니다. (205 2.1.1.1 단서)",
+          "변류기는 옥외 인입선의 제1지점 부하 측 또는 제2종 접지선 측의 점검이 쉬운 위치에 둡니다. 부득이하면 인입구에 근접한 옥내에 둘 수 있습니다. (205 2.1.1.2)"
+        ]
+      },
+      {
+        "id": 9,
+        "ref": "NFTC 401 · 상수도소화용수 소화전 설치 거리",
+        "type": "blank",
+        "prompt": "상수도소화용수설비의 소화전은 특정소방대상물의 수평투영면의 각 부분으로부터 (   ) m 이하가 되도록 설치해야 한다. (숫자만 입력)",
+        "answers": [
+          "140"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 140 m 이하</span><span class=\"ex-src\">NFTC 401 2.1.1.3 · 시행 2024.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">상수도소화용수설비의 기준(401 2.1.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody><tr><td>수도배관 호칭지름</td><td>75 ㎜ 이상</td><td>2.1.1.1</td></tr><tr><td>소화전 호칭지름</td><td>100 ㎜ 이상</td><td>2.1.1.1</td></tr><tr class=\"on\"><td>소화전 설치 거리</td><td>수평투영면의 각 부분에서 140 m 이하</td><td>2.1.1.3</td></tr><tr><td>지상식 소화전 호스접결구 높이</td><td>지면에서 0.5~1 m (2024.7.1 신설)</td><td>2.1.1.4</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>상수도소화용수설비의 소화전은 소방차가 직접 호스를 연결해 물을 받는 급수전이라, 건물이 아니라 '도로변'에서의 접근 거리로 본다.</li><li>배관 75 ㎜·소화전 100 ㎜는 소방차 펌프의 흡입·토출에 필요한 최소 구경이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 140 m는 상수도소화용수, 40 m는 옥외소화전, 25 m는 옥내소화전. 세 설비의 '거리'를 서로 바꿔 낸다.</div>",
+        "wrongHints": {
+          "100": "100 ㎜는 소화전의 호칭지름입니다. 설치 거리는 140 m입니다. (NFTC 401 2.1.1.1)",
+          "75": "75 ㎜는 수도배관의 호칭지름입니다. 거리 기준이 아닙니다. (NFTC 401 2.1.1.1)",
+          "50": "50 m는 연결송수관·비상콘센트의 수평거리입니다. 상수도소화용수 소화전은 140 m입니다. (NFTC 502 2.3.1)"
+        },
+        "wrongDefaultHint": "상수도소화용수설비 소화전은 수평투영면 각 부분에서 140 m 이하입니다. (NFTC 401 2.1.1.3)"
+      },
+      {
+        "id": 10,
+        "ref": "NFTC 204 · 자동화재속보설비 연동",
+        "type": "blank",
+        "prompt": "자동화재속보설비는 자동화재탐지설비와 (   )으로 작동하여 자동적으로 화재신호를 소방관서에 전달하는 것으로 해야 한다. (두 글자)",
+        "answers": [
+          "연동",
+          "연동으로",
+          "연동방식"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 연동</span><span class=\"ex-src\">NFTC 204 2.1.1.1 · 시행 2022.12.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">자동화재속보설비 설치 기준(204 2.1.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th></tr></thead><tbody><tr class=\"on\"><td>작동</td><td>자동화재탐지설비와 연동해 소방관서에 자동 전달</td></tr><tr><td>조작스위치</td><td>바닥에서 0.8 m 이상 1.5 m 이하</td></tr><tr><td>속보 방식</td><td>통신망으로 통보, 데이터·코드전송은 부가 방식</td></tr><tr><td>문화재 예외</td><td>자탐 1개 경계구역에 한해 속보기에 감지기 직접 연결 가능</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>속보기가 자탐 수신기의 화재신호를 받아 소방관서로 넘기므로, 자탐이 작동하지 않으면 속보도 되지 않는다. 그래서 '연동'이 성립 조건이다.</li><li>부가적으로 관계인에게도 화재신호를 보낼 수 있지만, 법이 요구하는 본래 목적은 소방관서 통보다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 속보기는 '자탐과 연동 → 소방관서'가 원칙, '감지기 직접 연결'은 문화재에 한한 예외다.</div>",
+        "wrongHints": {
+          "독립": "독립은 다른 설비와 신호를 주고받지 않는 방식입니다. 자동화재속보설비는 자탐 수신기의 신호를 받아 작동합니다. (NFTC 204 2.1.1.1)",
+          "교차": "교차회로는 감지기 2개 이상이 동시에 작동해야 설비가 기동하는 방식입니다. 속보기는 자탐과 연동합니다. (NFTC 204 2.1.1.1)",
+          "직렬": "직렬은 감지기 배선을 한 줄로 잇는 방식입니다. 문제가 묻는 것은 자탐과의 작동 관계입니다. (NFTC 204 2.1.1.1)"
+        },
+        "wrongDefaultHint": "자동화재속보설비는 자동화재탐지설비와 연동으로 작동해야 합니다. (NFTC 204 2.1.1.1)"
+      },
+      {
+        "id": 11,
+        "ref": "NFTC 102 · 호스릴옥내소화전설비 배관 구경",
+        "type": "blank",
+        "prompt": "호스릴옥내소화전설비에서 옥내소화전방수구와 연결되는 가지배관의 구경은 25 ㎜ 이상이고, 주배관 중 수직배관의 구경은 (   ) ㎜ 이상으로 해야 한다. (숫자만 입력)",
+        "answers": [
+          "32"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 32 ㎜ 이상</span><span class=\"ex-src\">NFTC 102 2.3.5 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">배관 구경 — 일반형과 호스릴(102 2.3.5)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>배관</th><th>일반형</th><th>호스릴</th></tr></thead><tbody><tr><td>방수구와 연결되는 가지배관</td><td>40 ㎜ 이상</td><td>25 ㎜ 이상</td></tr><tr class=\"on\"><td>주배관 중 수직배관</td><td>50 ㎜ 이상</td><td>32 ㎜ 이상</td></tr><tr><td>펌프 토출 측 주배관</td><td>유속 4 ㎧ 이하가 되는 크기</td><td>좌동</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>이 문항은 11-29 오전·11-28 저녁에 연달아 틀린 호스릴 배관 구경을 역방향(수직배관)으로 바꿔 낸 복습 문항이다.</li><li>호스릴은 호스가 25 ㎜로 가늘어 방수구 연결 배관도 25 ㎜이고, 수직배관만 32 ㎜로 한 단계 올린다.</li><li>일반형(40·50)은 10 ㎜ 차이지만 호스릴(25·32)은 7 ㎜ 차이다. 두 값을 같은 폭으로 외우면 틀린다.</li><li>연결송수관설비와 배관을 겸용하면 주배관 100 ㎜, 방수구로 연결되는 배관 65 ㎜로 커진다(102 2.3.6).</li></ul></div><div class=\"ex-note\"><b>함정</b> 25(가지)·32(수직)는 호스릴, 40(가지)·50(수직)은 일반형. 32를 25로 낮춰 쓰는 오답이 가장 많다.</div>",
+        "wrongHints": {
+          "25": "25 ㎜는 호스릴 가지배관(방수구 연결) 구경입니다. 수직배관은 32 ㎜입니다. (NFTC 102 2.3.5)",
+          "40": "40 ㎜는 일반형 가지배관 구경입니다. 문제는 호스릴 수직배관을 묻습니다. (NFTC 102 2.3.5)",
+          "50": "50 ㎜는 일반형 수직배관 구경입니다. 호스릴은 32 ㎜입니다. (NFTC 102 2.3.5)"
+        },
+        "wrongDefaultHint": "호스릴옥내소화전설비의 수직배관 구경은 32 ㎜ 이상입니다. (NFTC 102 2.3.5)"
+      },
+      {
+        "id": 12,
+        "ref": "NFTC 106 · CO2 저압식 분사헤드 방출압력",
+        "type": "blank",
+        "prompt": "이산화탄소소화설비 전역방출방식의 분사헤드 방출압력은 2.1 ㎫ 이상이고, 저압식의 경우에는 (   ) ㎫ 이상으로 해야 한다. (숫자만 입력)",
+        "answers": [
+          "1.05"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1.05 ㎫</span><span class=\"ex-src\">NFTC 106 2.7.1.2 · 시행 2024.8.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">이산화탄소 저장방식에 따른 헤드 방출압력(106 2.7.1.2)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>방식</th><th>저장 상태</th><th>분사헤드 방출압력</th></tr></thead><tbody><tr class=\"on\"><td>고압식</td><td>상온에서 액화 저장</td><td>2.1 ㎫ 이상</td></tr><tr><td>저압식</td><td>약 -18 ℃로 냉동 저장</td><td>1.05 ㎫ 이상</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>이 문항은 11-29 오전에 고압식 2.1 ㎫을 틀린 기록을 '저압식'으로 뒤집어 낸 복습 문항이다.</li><li>저압식은 냉동기로 낮은 온도를 유지해 저장압력 자체가 낮으므로, 방출 때 필요한 최소 압력도 고압식의 절반 수준(1.05 ㎫)이다.</li><li>방출압력과 방출시간은 별개다. 전역방출은 1분 이내, 심부화재는 7분, 표면화재는 30초, 호스릴은 30초 이내로 정해져 있다(106 2.5.2, 2.7.2).</li><li>1.05 ㎫을 '1.1 ㎫'로 반올림해 외우면 감점·오답이 된다. 문제에 1.1 ㎫은 없다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 고압 2.1 ㎫ / 저압 1.05 ㎫. 같은 CO2라도 저장방식이 압력 기준을 두 갈래로 만든다.</div>",
+        "wrongHints": {
+          "1.2": "1.2 ㎫은 스프링클러헤드 방수압력의 상한입니다. CO2 저압식 방출압력은 1.05 ㎫입니다. (NFTC 103 2.2.1.10)",
+          "2.1": "2.1 ㎫은 고압식 기준으로 문제에 이미 제시되어 있습니다. 저압식은 1.05 ㎫입니다.",
+          "0.7": "0.7 ㎫은 옥내소화전 방수압이 이 값을 넘으면 감압장치를 다는 기준입니다. (NFTC 102 2.2.1.3)"
+        },
+        "wrongDefaultHint": "CO2 저압식 분사헤드 방출압력은 1.05 ㎫ 이상입니다. (NFTC 106 2.7.1.2)"
+      },
+      {
+        "id": 13,
+        "ref": "NFTC 607 · 전기저장시설 설치 높이",
+        "type": "blank",
+        "prompt": "전기저장장치는 관할 소방대의 원활한 소방활동을 위해 지면으로부터 지상 (   ) m 이내, 지하 9 m 이내에 설치해야 한다. (숫자만 입력)",
+        "answers": [
+          "22"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 지상 22 m 이내</span><span class=\"ex-src\">NFTC 607 2.7.1 · 시행 2024.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">전기저장시설의 설치장소·설비 수치(607)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody><tr class=\"on\"><td>설치 높이·깊이</td><td>지상 22 m 이내, 지하 9 m 이내</td><td>2.7.1</td></tr><tr><td>스프링클러 방수밀도</td><td>1 ㎡당 12.2 L/min 이상, 30분 이상</td><td>2.2.1.2</td></tr><tr><td>스프링클러헤드 간격</td><td>1.8 m 이상</td><td>2.2.1.3</td></tr><tr><td>방수면적 상한</td><td>바닥면적 230 ㎡ 이상이면 230 ㎡로 계산</td><td>2.2.1.2</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>이 문항은 11-28 저녁에 '지하 9 m'를 틀린 기록을 '지상 22 m'로 바꿔 낸 복습 문항이다. 두 값을 한 문장에 넣고 높이 쪽을 비웠다.</li><li>22 m는 소방차의 사다리·고가사다리로 닿을 수 있는 높이를 기준으로 잡은 값이고, 9 m는 소방대원이 방화복·공기호흡기로 접근할 수 있는 지하 깊이다.</li><li>배터리는 열폭주로 재발화하므로 물을 오래 뿌리도록 방수밀도(12.2 L/min·㎡)와 방수시간(30분)이 일반 스프링클러보다 높다.</li><li>헤드 간격 1.8 m는 한 헤드의 물이 옆 헤드를 식혀 조기 작동시키는 것을 막으려는 간격이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 지상 22 · 지하 9 · 방수밀도 12.2 · 헤드 1.8 · 계산면적 상한 230 ㎡. 607은 숫자가 다섯 개뿐이라 통째로 묶어 외운다.</div>",
+        "wrongHints": {
+          "9": "9 m는 '지하' 깊이 한계입니다. 문제가 비운 것은 지상 높이입니다. (NFTC 607 2.7.1)",
+          "18": "18은 배출설비의 배출량(18 ㎥/h·㎡)에 나오는 값입니다. 높이 기준이 아닙니다. (NFTC 607)",
+          "12.2": "12.2 L/min·㎡는 스프링클러 방수밀도입니다. 높이와 단위가 다릅니다. (NFTC 607 2.2.1.2)"
+        },
+        "wrongDefaultHint": "전기저장장치는 지상 22 m 이내, 지하 9 m 이내에 설치합니다. (NFTC 607 2.7.1)"
+      },
+      {
+        "id": 14,
+        "ref": "NFTC 103A · 간이헤드와 천장 사이 거리",
+        "type": "blank",
+        "prompt": "상향식·하향식 간이스프링클러헤드의 디플렉터에서 천장 또는 반자까지의 거리는 (   ) ㎜에서 102 ㎜ 이내가 되도록 설치해야 한다. (숫자만 입력)",
+        "answers": [
+          "25"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 25 ㎜</span><span class=\"ex-src\">NFTC 103A 2.6.1.4 · 시행 2024.12.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">간이헤드 형식별 천장과의 거리(103A 2.6.1.4)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>헤드 형식</th><th>디플렉터~천장 거리</th></tr></thead><tbody><tr class=\"on\"><td>상향식·하향식</td><td>25 ㎜ 이상 102 ㎜ 이하</td></tr><tr><td>측벽형</td><td>102 ㎜ 이상 152 ㎜ 이하</td></tr><tr><td>플러쉬형</td><td>102 ㎜ 이하</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>이 문항은 11-29 오후에 상한 102 ㎜를 틀린 기록을 하한(25 ㎜)으로 뒤집어 낸 복습 문항이다.</li><li>디플렉터가 천장에 너무 붙으면 물이 천장면을 타고 흘러 살수 범위가 좁아지고, 너무 떨어지면 연기층이 두꺼워져 헤드 주변 열기류가 약해진다. 그래서 아래·위 양쪽에 한계가 있다.</li><li>측벽형은 벽에 붙어 옆으로 뿌리므로 천장과의 거리 범위가 102~152 ㎜로 위로 밀린다.</li><li>간이헤드 수평거리는 2.3 m 이하이고(2.6.1.3), 이 천장 거리와는 다른 값이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 상향·하향 25~102 ㎜, 측벽형 102~152 ㎜, 플러쉬형 102 ㎜ 이하. '25'는 하한, '102'는 상한 겸 측벽형 하한이다.</div>",
+        "wrongHints": {
+          "102": "102 ㎜는 상한으로 문제에 제시되어 있습니다. 하한은 25 ㎜입니다.",
+          "152": "152 ㎜는 측벽형 간이헤드의 상한입니다. 상향·하향식 하한은 25 ㎜입니다. (NFTC 103A 2.6.1.4)",
+          "50": "50 L/min은 간이헤드의 방수량 기준입니다. 거리와 단위가 다릅니다. (NFTC 103A 2.2.1)"
+        },
+        "wrongDefaultHint": "상향·하향식 간이헤드의 디플렉터와 천장 사이는 25~102 ㎜입니다. (NFTC 103A 2.6.1.4)"
+      },
+      {
+        "id": 15,
+        "ref": "NFTC 608 · 공동주택 소화기 설치 기준",
+        "type": "choice",
+        "prompt": "공동주택(아파트등)의 소화기 설치 기준으로 옳은 것은?",
+        "choices": [
+          "바닥면적 100 ㎡마다 1단위 이상의 능력단위를 기준으로, 각 세대 및 공용부마다 설치한다",
+          "바닥면적 150 ㎡마다 1단위 이상의 능력단위를 기준으로 설치한다",
+          "공용부에만 설치하고 세대 내에는 두지 않는다",
+          "일반 기준의 소화기 감소 규정을 그대로 적용한다"
+        ],
+        "answerIndex": 0,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · ① 100 ㎡마다 1단위, 세대·공용부마다</span><span class=\"ex-src\">NFTC 608 2.1.1 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">공동주택 소화기 기준(608 2.1.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th></tr></thead><tbody><tr class=\"on\"><td>능력단위 산정</td><td>바닥면적 100 ㎡마다 1단위 이상</td></tr><tr><td>설치 장소</td><td>아파트등은 각 세대 및 공용부마다</td></tr><tr><td>감소 규정</td><td>적용하지 않음</td></tr><tr><td>옥내소화전</td><td>호스릴 방식</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>이 문항은 11-29 오전에 '공동주택 소화기 100 ㎡'를 틀린 기록을 4지선다 비교형으로 바꿔 낸 복습 문항이다.</li><li>일반 건축물은 소화기 설치개수를 3분의 2(대형소화기는 2분의 1)로 줄일 수 있지만, 공동주택은 세대별 대응이 필요해 감소를 인정하지 않는다.</li><li>100 ㎡는 세대 하나의 전용면적 규모와 겹치는 값이라 '세대마다 1단위 이상'이 결과적으로 나온다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 공동주택 소화기는 '100 ㎡·세대와 공용부·감소 없음' 세 가지가 한 묶음이다.</div>",
+        "optionNotes": [
+          "✅ 공동주택은 100 ㎡마다 1단위를 기준으로 하고, 아파트등은 각 세대와 공용부(승강장·복도)마다 설치합니다. (608 2.1.1.1, 2.1.1.2)",
+          "150 ㎡는 단독경보형감지기의 설치 면적 기준입니다. 소화기는 100 ㎡마다입니다. (NFTC 201)",
+          "세대 내부에도 설치해야 합니다. 세대 안에서 불이 나면 공용부 소화기로는 늦습니다. (NFTC 608 2.1.1.2)",
+          "공동주택 소화기에는 일반 기준의 감소 규정을 적용하지 않습니다. 오히려 세대마다 두게 합니다. (NFTC 608 2.1.1)"
+        ]
+      },
+      {
+        "id": 16,
+        "ref": "NFTC 107 · 할론 2402 축압식 충전비 상한",
+        "type": "blank",
+        "prompt": "할론소화설비에서 할론 2402를 저장하는 축압식 저장용기의 충전비는 0.67 이상 (   ) 이하로 해야 한다. (숫자만 입력)",
+        "answers": [
+          "2.75"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 2.75</span><span class=\"ex-src\">NFTC 107 2.1.2.2 · 시행 2023.2.10</span></div><div class=\"ex-sec\"><div class=\"ex-h\">할론 저장용기 충전비(107 2.1.2.2)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>약제·방식</th><th>충전비</th></tr></thead><tbody><tr><td>2402 가압식</td><td>0.51 이상 0.67 미만</td></tr><tr class=\"on\"><td>2402 축압식</td><td>0.67 이상 2.75 이하</td></tr><tr><td>1211</td><td>0.7 이상 1.4 이하</td></tr><tr><td>1301</td><td>0.9 이상 1.6 이하</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>이 문항은 11-29 오후에 2402 축압식 하한(0.67)을 틀린 기록을 상한(2.75)으로 바꿔 낸 복습 문항이다.</li><li>충전비는 '용기 내용적 ÷ 약제 중량'이다. 값이 작을수록 용기에 약제를 꽉 채운 것이고, 축압식은 용기에 질소를 함께 넣어 두므로 충전비가 크게 허용된다.</li><li>가압식은 별도 가압용기에 질소를 두므로 저장용기에 여유를 두어야 해 상한이 0.67 미만으로 낮다.</li><li>2402만 '0.51 / 0.67 / 2.75'라는 세 숫자를 쓰고, 1211·1301은 다른 구간을 쓴다는 점을 구분해 외운다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 2402 가압식 0.51~0.67 미만, 2402 축압식 0.67~2.75. 경계값 0.67은 가압식에서는 '미만', 축압식에서는 '이상'이다.</div>",
+        "wrongHints": {
+          "1.6": "1.6은 할론 1301 충전비의 상한입니다. 2402 축압식은 2.75입니다. (NFTC 107 2.1.2.2)",
+          "0.67": "0.67은 2402 축압식의 하한으로 문제에 제시되어 있습니다. 상한은 2.75입니다.",
+          "1.4": "1.4는 할론 1211 충전비의 상한입니다. (NFTC 107 2.1.2.2)"
+        },
+        "wrongDefaultHint": "할론 2402 축압식 충전비는 0.67 이상 2.75 이하입니다. (NFTC 107 2.1.2.2)"
+      },
+      {
+        "id": 17,
+        "ref": "NFTC 207 · 화재알림설비(제정 신기준)",
+        "type": "choice",
+        "prompt": "화재알림설비(NFTC 207)에 대한 설명으로 옳은 것은?",
+        "choices": [
+          "화재정보값은 6개월 이상 저장할 수 있는 용량이면 된다",
+          "화재알림형 감지기의 음압은 중심에서 1 m 떨어진 위치에서 70 dB 이상이면 된다",
+          "원격감시서버의 비상전원은 1시간 이상 공급되면 된다",
+          "화재알림형 수신기에 속보기능을 내장해, 별도의 자동화재속보설비 없이도 소방관서에 음성 등으로 통보할 수 있다"
+        ],
+        "answerIndex": 3,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · ④ 수신기에 속보기능 내장, 자동화재속보설비 없이 소방관서 통보</span><span class=\"ex-src\">NFTC 207 2.1.1.4 · 시행 2023.12.12</span></div><div class=\"ex-sec\"><div class=\"ex-h\">화재알림설비(NFTC 207)의 구성과 수치</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody><tr class=\"on\"><td>수신기 내장 속보기능</td><td>소방관서는 음성 등, 관계인은 문자로 통보</td><td>2.1.1.4</td></tr><tr><td>화재정보 저장</td><td>1년 이상</td><td>2.1.1.3</td></tr><tr><td>화재알림형 감지기 음압</td><td>1 m 위치에서 85 dB 이상</td><td>2.3.3</td></tr><tr><td>화재알림형 비상경보장치 음압</td><td>1 m 위치에서 90 dB 이상</td><td>2.5.2.2</td></tr><tr><td>원격감시서버 비상전원</td><td>24시간 이상</td><td>2.6.2</td></tr><tr><td>경보 방식(11층·공동주택 16층 이상)</td><td>발화층 + 직상 4개 층</td><td>2.5.1.1</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>화재알림설비는 2023. 12. 12. 제정된 기준으로, 자동화재탐지설비(203)와 역할이 겹치지만 '감지기 자체가 소리로 경보하고, 수신기가 곧바로 소방관서에 알린다'는 점이 다르다.</li><li>그래서 이 기준에서 정하지 않은 사항은 NFTC 203을 따른다(207 1.6.1). 두 기준이 경쟁이 아니라 보완 관계다.</li><li>감지기 음압 85 dB와 비상경보장치 90 dB를 바꿔 외우면 오답이 된다. '감지기 < 경보장치'로 기억한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 207은 '수신기=속보기 내장', '감지기 85 dB', '경보장치 90 dB', '정보 1년', '원격서버 24시간' 다섯 숫자로 정리된다.</div>",
+        "optionNotes": [
+          "화재정보·신호는 1년 이상 저장할 수 있어야 합니다. 6개월은 부족합니다. (207 2.1.1.3)",
+          "화재알림형 감지기의 음압은 1 m 위치에서 85 dB 이상입니다. 70 dB은 가스누설경보기 경보음 기준에 가까운 값입니다. (207 2.3.3)",
+          "원격감시서버의 비상전원은 상용전원이 끊겨도 24시간 이상 공급되어야 합니다. (207 2.6.2)",
+          "✅ 수신기에 내장된 속보기능이 소방관서에는 음성 등으로, 관계인에게는 문자로 화재신호를 전달합니다. 그래서 자동화재속보설비를 따로 두지 않아도 됩니다. (207 2.1.1.4)"
+        ]
+      },
+      {
+        "id": 18,
+        "ref": "NFTC 109 · 옥외소화전 수평거리(2026.3.1 신설)",
+        "type": "blank",
+        "prompt": "옥외소화전설비에서 옥외소화전은 특정소방대상물의 각 부분으로부터 하나의 옥외소화전까지의 수평거리가 (   ) m 이하가 되도록 설치해야 한다. (2026. 3. 1. 신설) (숫자만 입력)",
+        "answers": [
+          "40"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 40 m 이하</span><span class=\"ex-src\">NFTC 109 2.3.1 · 시행 2026.3.1(수평거리·높이 기준 신설)</span></div><div class=\"ex-sec\"><div class=\"ex-h\">옥외소화전 배치 기준(109 2.3.1, 2026.3.1 신설)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th></tr></thead><tbody><tr class=\"on\"><td>각 부분에서 소화전까지 수평거리</td><td>40 m 이하</td></tr><tr><td>호스접결구 높이</td><td>지면에서 0.5 m 이상 1 m 이하</td></tr><tr><td>호스 구경</td><td>65 ㎜</td></tr><tr><td>수원</td><td>설치개수(최대 2개) × 7 ㎥ 이상</td></tr><tr><td>소화전함</td><td>옥외소화전마다 5 m 이내</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>2026. 3. 1. 개정으로 옥외소화전의 수평거리와 호스접결구 높이가 처음으로 명문화됐다. 그 전에는 해석에 맡겨져 현장마다 판단이 갈렸다.</li><li>40 m는 65 ㎜ 호스를 두 자루 이어 옥외에서 건물 각 부분까지 물을 뿌릴 수 있는 거리이고, 옥내소화전 25 m보다 넓다. 옥외는 소방대가 호스를 끌고 이동하는 거리를 감안하기 때문이다.</li><li>같은 109 기준에서 수원은 7 ㎥, 방수압은 0.25 ㎫·350 L/min이다. 거리만 바뀐 개정이 아니므로 함께 확인한다.</li><li>옥외소화전은 소방자동차가 진입하기 쉬운 도로변에 두고, 소화전함은 소화전마다 5 m 이내에 둔다(109 2.4.1).</li></ul></div><div class=\"ex-note\"><b>함정</b> 옥내 25 m · 옥외 40 m · 상수도소화용수 140 m. 2026.3.1. 개정으로 40 m가 새로 들어온 점이 출제 포인트다.</div>",
+        "wrongHints": {
+          "25": "25 m는 옥내소화전 방수구의 수평거리입니다. 옥외소화전은 40 m입니다. (NFTC 102 2.4.2.1)",
+          "50": "50 m는 연결송수관 방수구나 비상콘센트의 수평거리입니다. 옥외소화전은 40 m입니다. (NFTC 502 2.3.1)",
+          "30": "30 m는 대형소화기의 보행거리입니다. 옥외소화전 수평거리는 40 m입니다. (NFTC 101)"
+        },
+        "wrongDefaultHint": "옥외소화전 수평거리는 40 m 이하입니다. (NFTC 109 2.3.1, 2026.3.1 신설)"
+      },
+      {
+        "id": 19,
+        "ref": "NFTC 501A · 스프링클러가 있는 옥내의 최소 차압",
+        "type": "blank",
+        "prompt": "부속실 제연설비에서 제연구역과 면하는 옥내에 스프링클러설비가 설치된 경우, 제연구역과 옥내 사이에 유지해야 하는 최소 차압은 (   ) ㎩이다. (숫자와 소수점만 입력)",
+        "answers": [
+          "12.5"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 12.5 ㎩</span><span class=\"ex-src\">NFTC 501A 2.3.1 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">옥내 조건에 따른 최소 차압(501A 2.3.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>옥내 조건</th><th>최소 차압</th></tr></thead><tbody><tr><td>스프링클러설비가 없는 옥내</td><td>40 ㎩ 이상</td></tr><tr class=\"on\"><td>스프링클러설비가 설치된 옥내</td><td>12.5 ㎩ 이상</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>이 문항은 오늘 오전에 40 ㎩을 맞힌 것을 '조건을 바꿔' 다시 묻는 응용 문항이다. 조건 한 줄(스프링클러 유무)이 답을 바꾼다.</li><li>원리: 스프링클러가 있으면 화재 초기에 살수가 시작되어 화재실의 온도와 연기 발생량이 줄어든다. 제연 부담이 작아지므로 차압을 낮춰도 되고, 낮춘 차압은 문 개방력을 110 N 이하로 지키는 데 도움이 된다.</li><li>12.5 ㎩은 40 ㎩의 약 3분의 1 수준이다. '스프링클러가 있으면 3분의 1'로 기억하면 계산 문제에서도 흔들리지 않는다.</li><li>차압을 낮춰도 개방력 110 N, 닫힌 층 잔여 차압 70 %, 계단실·부속실 동시 제연 시 5 ㎩ 이하 기준은 그대로 적용된다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 40 ㎩(원칙) → 12.5 ㎩(옥내에 스프링클러). 숫자를 반올림해 12 ㎩로 외우면 안 된다.</div>",
+        "wrongHints": {
+          "40": "40 ㎩은 옥내에 스프링클러설비가 '없는' 경우의 최소 차압입니다. 문제는 스프링클러가 있는 경우입니다. (NFTC 501A 2.3.1)",
+          "12": "12.5 ㎩이 정확한 값입니다. 12 ㎩로 반올림하지 않습니다.",
+          "70": "70 %는 문을 열었을 때의 잔여 차압 비율입니다. 차압 값이 아닙니다. (NFTC 501A 2.3.3)"
+        },
+        "wrongDefaultHint": "옥내에 스프링클러가 있으면 부속실 최소 차압은 12.5 ㎩입니다. (NFTC 501A 2.3.1)"
+      },
+      {
+        "id": 20,
+        "ref": "NFTC 204 · 문화재 자동화재속보설비 적용",
+        "type": "choice",
+        "prompt": "문화재에 자동화재속보설비를 설치하려고 한다. 다음 중 옳은 것은?",
+        "choices": [
+          "문화재는 자동화재속보설비 설치 대상에서 제외된다",
+          "감지기를 속보기에 직접 연결하는 방식은 경계구역 수에 제한이 없다",
+          "자동화재탐지설비 1개의 경계구역에 한해 속보기에 감지기를 직접 연결하는 방식으로 할 수 있다",
+          "문화재라도 반드시 자동화재탐지설비 수신기를 거쳐야 한다"
+        ],
+        "answerIndex": 2,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · ③ 자탐 1개 경계구역에 한해 감지기를 속보기에 직접 연결</span><span class=\"ex-src\">NFTC 204 2.1.1.4 · 시행 2022.12.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">자동화재속보설비 적용 방식(204)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>대상</th><th>방식</th></tr></thead><tbody><tr><td>일반 건축물</td><td>자동화재탐지설비와 연동해 소방관서로 전송</td></tr><tr class=\"on\"><td>문화재</td><td>자탐 1개 경계구역에 한해 감지기를 속보기에 직접 연결 가능</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>이 문항은 10번에서 익힌 '연동 원칙'을 조건이 다른 현장에 적용해 보는 응용 문항이다.</li><li>문화재 건물은 목조·전통구조가 많아 배선 공사가 어렵고 손상 위험이 커서, 수신기를 거치지 않고 속보기가 감지 신호를 직접 받도록 허용한 것이다.</li><li>대신 신뢰성을 지키기 위해 '자탐 1개 경계구역'이라는 범위 제한을 붙였다. 구역이 넓어지면 화재 위치 판별이 어려워지기 때문이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 문화재 예외는 '1개 경계구역'이라는 울타리 안에서만 인정된다. 범위 제한을 빼고 외우면 오답이 된다.</div>",
+        "optionNotes": [
+          "문화재도 설치 대상입니다. 다만 배선·공사가 어려운 점을 고려해 적용 방식을 달리 봅니다. (204 2.1.1.4)",
+          "직접 연결은 자동화재탐지설비 1개의 경계구역에 한합니다. 여러 경계구역을 묶어 직접 연결할 수 없습니다. (204 2.1.1.4)",
+          "✅ 문화재는 수신기를 거치지 않고 감지기를 속보기에 직접 연결할 수 있습니다. 단, 자탐 1개 경계구역에 한합니다. (204 2.1.1.4)",
+          "원칙은 자탐과 연동(2.1.1.1)이고, 문화재는 그 원칙의 예외를 인정받는 경우입니다. 반드시 수신기를 거쳐야 하는 것은 아닙니다."
+        ]
+      }
+    ];
+
+    let remaining = TOTAL_SECONDS;
+    let timerId = null;
+    let submitted = false;
+    let solvedKeysInReview = new Set();
+    let activeReviewRound = loadJson(ROUND_FILTER_KEY, "all");
+    if (typeof activeReviewRound !== "string" || !activeReviewRound) activeReviewRound = "all";
+    let reviewVisible = [];
+    let attemptActive = false;   // 오늘 회차를 새로 푸는 중인지(이때는 저장된 기록을 덮어 보여 주지 않는다)
+
+    const timerEl = document.getElementById("timer");
+    const introSection = document.getElementById("introSection");
+    const quizSection = document.getElementById("quizSection");
+    const questionsWrap = document.getElementById("questionsWrap");
+    const resultBox = document.getElementById("resultBox");
+
+    function loadJson(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveJson(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch {}
+    }
+
+    function getHistory() {
+      const now = Date.now();
+      const list = loadJson(HISTORY_KEY, []).filter(item => (now - (item.ts || 0)) <= THIRTY_DAYS_MS);
+      saveJson(HISTORY_KEY, list);
+      return list;
+    }
+
+    function addHistory(score, total, spentSec) {
+      const list = getHistory().filter(item => item.round !== QUIZ_DATE);
+      list.unshift({
+        round: QUIZ_DATE,
+        score,
+        total,
+        spentSec,
+        confusedIds: confusedIdList(QUIZ_DATE),
+        ts: Date.now()
+      });
+      saveJson(HISTORY_KEY, list);
+      if (typeof queueSync === "function") queueSync();
+    }
+
+    function getWrongBank() {
+      return loadJson(WRONG_KEY, []);
+    }
+
+    function saveWrongBank(list) {
+      saveJson(WRONG_KEY, list);
+      updateWrongBadge();
+      if (typeof queueSync === "function") queueSync();
+    }
+
+    function updateWrongBadge() {
+      document.getElementById("wrongCountBadge").textContent = getWrongBank().length;
+    }
+
+    // ── 🤔 헷갈림(찍음) 표시 ──────────────────────────────
+    // 맞혔더라도 찍었거나 헷갈린 문항은 따로 남겨 복습 목록과 서버 동기화(quiz_sync)에 함께 보낸다.
+    function confusedKeyOf(round, id) { return `${round}::${id}`; }
+
+    function getConfused() {
+      const list = loadJson(CONFUSED_KEY, []);
+      if (!Array.isArray(list)) return [];
+      return list.filter(it => it && typeof it === "object" && it.key);
+    }
+
+    function confusedRoundOf(item) {
+      if (!item) return "";
+      if (item.round) return String(item.round);
+      return String(item.key || "").indexOf("::") > -1 ? String(item.key).split("::")[0] : "";
+    }
+
+    function confusedIdSet(round) {
+      const set = new Set();
+      getConfused().forEach(it => {
+        if (round && confusedRoundOf(it) !== String(round)) return;
+        const id = it.id != null ? it.id : (String(it.key).split("::")[1] || "");
+        set.add(String(id));
+      });
+      return set;
+    }
+
+    function confusedIdList(round) {
+      return Array.from(confusedIdSet(round)).map(x => {
+        const s = String(x).trim();
+        return s !== "" && !isNaN(Number(s)) ? Number(s) : x;
+      });
+    }
+
+    function isConfused(round, id) {
+      return getConfused().some(it => it.key === confusedKeyOf(round, id));
+    }
+
+    function saveConfused(list) {
+      saveJson(CONFUSED_KEY, (list || []).filter(it => it && it.key));
+      if (typeof queueSync === "function") queueSync();
+    }
+
+    function explainOf(q) { return String((q && q.explain) || ""); }
+
+    // 카드에 보여 줄 '정답 한 줄' — 해설 머리의 정답 배지에서 그대로 가져온다.
+    function answerLabelOf(q) {
+      const m = explainOf(q).match(/<span class="ex-answer">([\s\S]*?)<\/span>/);
+      if (m) return m[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      if (q && q.type === "blank" && Array.isArray(q.answers) && q.answers.length) return "정답 · " + q.answers.join(" / ");
+      if (q && q.choices && q.answerIndex != null && q.choices[q.answerIndex]) return "정답 · " + q.choices[q.answerIndex];
+      return "";
+    }
+
+    // 해설 끝의 '함정' 노트(없으면 오답 기본 힌트) — 헷갈린 문항에서 한 번 더 짚어 줄 상세 근거.
+    function trapTextOf(q) {
+      const m = explainOf(q).match(/<div class="ex-note">([\s\S]*?)<\/div>/);
+      if (m) return m[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+      return String((q && q.wrongDefaultHint) || "").trim();
+    }
+
+    function confuseToggleHtml(id, on) {
+      const safeId = String(id).replace(/[^0-9A-Za-z_-]/g, "");
+      const label = on ? "🤔 헷갈림 ✓" : "🤔 헷갈림";
+      return `<button type="button" class="confuse-toggle${on ? " on" : ""}" id="cf-${esc(safeId)}" aria-pressed="${on ? "true" : "false"}" aria-label="이 문항을 헷갈림·찍음으로 표시" title="찍었거나 헷갈린 문항이면 표시해 두세요. 복습 목록과 서버 기록에 함께 남아요." onclick="toggleConfused('${safeId}')">${label}</button>`;
+    }
+
+    // 채점 뒤 표시된 문항: 카드 위쪽에 정답·함정을 한 번 더 짚는 깊이 해설을 붙인다.
+    function confuseDepthHtml(id) {
+      const q = QUESTIONS.find(x => String(x.id) === String(id));
+      if (!q) return "";
+      const ans = answerLabelOf(q);
+      const trap = trapTextOf(q);
+      return `<div class="confuse-depth">
+          <div class="cd-title">🤔 헷갈림·찍음으로 표시한 문항 — 깊이 복습</div>
+          ${ans ? `<div class="cd-answer">${esc(ans)}</div>` : ""}
+          ${trap ? `<div class="cd-body">${esc(trap)}</div>` : ""}
+          <div class="cd-foot">[📌 틀린 문제] 탭 맨 위 '헷갈림·찍음' 목록에 남겨 두었어요. 다음 회차 전에 한 번 더 보세요.</div>
+        </div>`;
+    }
+
+    function paintConfuseToggle(id, on) {
+      const btn = document.getElementById(`cf-${id}`);
+      if (btn) {
+        btn.classList.toggle("on", !!on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.textContent = on ? "🤔 헷갈림 ✓" : "🤔 헷갈림";
+      }
+      const card = document.getElementById(`q-card-${id}`);
+      if (card) card.classList.toggle("is-confused", !!on);
+      const slot = document.getElementById(`depth-${id}`);
+      if (slot) slot.innerHTML = on && submitted ? confuseDepthHtml(id) : "";
+    }
+
+    function toggleConfused(id) {
+      const on = !isConfused(QUIZ_DATE, id);
+      setConfusedMark(QUIZ_DATE, id, on);
+      paintConfuseToggle(id, on);
+      return on;
+    }
+
+    // 회차 기록(history)에도 헷갈림 문항 번호를 함께 남긴다.
+    function syncHistoryConfused(round) {
+      try {
+        const list = getHistory();
+        const idx = list.findIndex(it => it.round === round);
+        if (idx < 0) return;
+        const ids = confusedIdList(round);
+        const cur = Array.isArray(list[idx].confusedIds) ? list[idx].confusedIds.map(String) : [];
+        if (cur.join(",") === ids.map(String).join(",")) return;
+        list[idx] = Object.assign({}, list[idx], { confusedIds: ids });
+        saveJson(HISTORY_KEY, list);
+      } catch (e) {}
+    }
+
+    // 표시/해제. 해제는 tombstone을 남겨 다른 기기에서 되살아나지 않게 한다.
+    function setConfusedMark(round, id, on) {
+      const key = confusedKeyOf(round, id);
+      const list = getConfused().filter(it => it.key !== key);
+      if (on) {
+        const q = QUESTIONS.find(x => String(x.id) === String(id));
+        list.unshift({
+          key,
+          round,
+          id,
+          ts: Date.now(),
+          ref: q ? q.ref : "",
+          prompt: q ? q.prompt : "",
+          answer: q ? answerLabelOf(q) : "",
+          trap: q ? trapTextOf(q) : ""
+        });
+      }
+      saveConfused(list);
+      if (!on && typeof markConfusedDeleted === "function") markConfusedDeleted([key]);
+      // 오늘 회차 기록에도 표시를 함께 맞춰 둔다 — 새로고침·재진입 때 그대로 되살아나게.
+      try {
+        const rec = loadJson(TODAY_RESULT_KEY, null);
+        if (rec && typeof rec === "object" && rec.round === round) {
+          const ids = new Set(Array.isArray(rec.confusedIds) ? rec.confusedIds.map(String) : []);
+          if (on) ids.add(String(id)); else ids.delete(String(id));
+          rec.confusedIds = Array.from(ids).map(x => {
+            const s = String(x).trim();
+            return s !== "" && !isNaN(Number(s)) ? Number(s) : x;
+          });
+          saveTodayResult(rec);
+        }
+      } catch (e) {}
+      syncHistoryConfused(round);
+      return on;
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function switchTab(tab) {
+      document.getElementById("viewToday").classList.toggle("hidden", tab !== "today");
+      document.getElementById("viewReview").classList.toggle("hidden", tab !== "review");
+      document.getElementById("viewHistory").classList.toggle("hidden", tab !== "history");
+      document.getElementById("tabToday").classList.toggle("active", tab === "today");
+      document.getElementById("tabReview").classList.toggle("active", tab === "review");
+      document.getElementById("tabHistory").classList.toggle("active", tab === "history");
+      if (tab === "review") renderReview();
+      if (tab === "history") renderHistoryFull();
+      if (tab === "today") maybeRestoreToday();
+    }
+
+    function renderQuestions() {
+      questionsWrap.innerHTML = "";
+      QUESTIONS.forEach((q, idx) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.id = `q-card-${q.id}`;
+
+        let inputHtml = "";
+        if (q.type === "blank") {
+          inputHtml = `<input type="text" class="blank-input" id="ans-${q.id}" placeholder="정답 입력" autocomplete="off" />`;
+        } else {
+          inputHtml = `<div class="options">` + q.choices.map((c, ci) => `
+            <label class="opt-label" data-q="${q.id}">
+              <input type="radio" name="ans-${q.id}" value="${ci}" />
+              <span>${c}</span>
+            </label>
+          `).join("") + `</div>`;
+        }
+
+        card.innerHTML = `
+          <div class="q-head">
+            <span class="q-num">Q${idx + 1}.</span>
+            <span class="q-ref">${q.ref}</span>
+            ${confuseToggleHtml(q.id, isConfused(QUIZ_DATE, q.id))}
+          </div>
+          <div class="confuse-slot" id="depth-${q.id}"></div>
+          <p class="q-text">${q.prompt}</p>
+          ${inputHtml}
+          <div class="explain" id="exp-${q.id}">${q.explain}</div>
+          <div id="fb-${q.id}"></div>
+        `;
+        questionsWrap.appendChild(card);
+      });
+
+      document.querySelectorAll("#questionsWrap .opt-label input").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          const name = e.target.name;
+          document.querySelectorAll(`#questionsWrap input[name="${name}"]`).forEach(el => {
+            el.closest(".opt-label").classList.toggle("selected", el.checked);
+          });
+          updateProgress();
+        });
+      });
+      document.querySelectorAll("#questionsWrap .blank-input").forEach(inp => {
+        inp.addEventListener("input", updateProgress);
+      });
+      QUESTIONS.forEach(q => paintConfuseToggle(q.id, isConfused(QUIZ_DATE, q.id)));
+      updateProgress();
+    }
+
+    // 진행률: 지금까지 답한 문항 수를 상단 바에 표시한다.
+    function updateProgress() {
+      const total = QUESTIONS.length || 1;
+      let answered = 0;
+      QUESTIONS.forEach(q => {
+        if (q.type === "blank") {
+          const el = document.getElementById(`ans-${q.id}`);
+          if (el && String(el.value || "").trim()) answered++;
+        } else if (document.querySelector(`#questionsWrap input[name="ans-${q.id}"]:checked`)) {
+          answered++;
+        }
+      });
+      const fill = document.getElementById("progressFill");
+      const txt = document.getElementById("progressText");
+      const pct = Math.round((answered / total) * 100);
+      if (fill) fill.style.width = pct + "%";
+      if (txt) txt.textContent = `${answered} / ${total}`;
+    }
+
+    // 채점 뒤 보기마다 정답은 초록, 내가 고른 오답은 빨강으로 남긴다.
+    function markChoiceStates(scope, q, chosenIdx) {
+      if (!scope || q.type === "blank" || !scope.querySelectorAll) return;
+      scope.querySelectorAll(".opt-label").forEach((lab, i) => {
+        if (!lab || !lab.classList) return;
+        lab.classList.remove("selected");
+        if (i === q.answerIndex) lab.classList.add("is-correct");
+        else if (i === chosenIdx) lab.classList.add("is-wrong");
+        lab.classList.add("locked");
+      });
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      remaining = TOTAL_SECONDS;
+      timerEl.textContent = formatTime(remaining);
+      timerEl.className = "timer";
+      timerId = setInterval(() => {
+        remaining--;
+        timerEl.textContent = formatTime(Math.max(0, remaining));
+        if (remaining <= 180 && remaining > 60) timerEl.className = "timer warn";
+        if (remaining <= 60) timerEl.className = "timer danger";
+        if (remaining <= 0) {
+          clearInterval(timerId);
+          gradeQuiz(true);
+        }
+      }, 1000);
+    }
+
+    function normalize(str) {
+      return String(str || "").trim().toLowerCase().replace(/\s+/g, "");
+    }
+
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // 단위·공백·쉼표를 지운 숫자만 비교해 "350"과 "350 L/min"을 같은 값으로 잡는다.
+    function digitsOnly(str) {
+      return String(str || "").replace(/,/g, "").replace(/[^0-9.]/g, "").replace(/\.+$/, "");
+    }
+
+    // ── 단답·빈칸 채점 (접미어 유연 인정) ─────────────────
+    // 지문 빈칸 뒤에 붙는 말(방식·설비·회로 등)을 붙여 쓰거나 빼고 써도 같은 답으로 본다.
+    const BLANK_SUFFIXES = ["방식", "회로", "설비", "장치", "계통", "현상", "법칙", "원리", "기준", "구조", "방법", "기능", "성능", "수량", "식", "형", "용"];
+
+    function hasHangul(str) {
+      return /[가-힣]/.test(String(str == null ? "" : str));
+    }
+
+    // 공백·문장부호를 모두 지운 비교용 문자열(숫자만 있는 답은 이 경로를 쓰지 않는다).
+    function blankLoose(str) {
+      return String(str == null ? "" : str)
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "")
+        .replace(/[.,·ㆍ\/\\'"`“”‘’~!@#$%^&*_+=:;<>?|()[\]{}\-–—]/g, "");
+    }
+
+    function stripBlankSuffix(str) {
+      let out = String(str == null ? "" : str);
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (const suf of BLANK_SUFFIXES) {
+          if (out.length > suf.length && out.slice(-suf.length) === suf) {
+            out = out.slice(0, -suf.length);
+            changed = true;
+            break;
+          }
+        }
+      }
+      return out;
+    }
+
+    function blankAnswerPool(q) {
+      const pool = [];
+      ["answers", "accept", "aliases"].forEach(k => {
+        const v = q && q[k];
+        if (Array.isArray(v)) v.forEach(x => pool.push(x));
+        else if (typeof v === "string" && v) pool.push(v);
+      });
+      return pool.map(x => String(x == null ? "" : x).trim()).filter(Boolean);
+    }
+
+    // 숫자·단위만 남긴 비교 키: '40 ㎜'·'40mm'·'40'은 같은 값, '1.8'과 '18', '1/100'과 '1100'은 다른 값.
+    function numberKey(str) {
+      return String(str == null ? "" : str)
+        .replace(/[０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
+        .replace(/[^0-9./:\-]/g, "");
+    }
+
+    // 정답 인정 규칙
+    //  1) 공백·문장부호만 다른 답(기존 기준 유지)
+    //  2) 숫자·단위만 다른 답: '20' ↔ '20분', '40' ↔ '40 ㎜'
+    //  3) 접미어만 다른 답: '교차' ↔ '교차회로' ↔ '교차회로방식'
+    // 단, 숫자만 다른 답이나 한 글자 답이 통과하지 않도록 길이·숫자를 함께 본다.
+    function isBlankAnswer(q, rawVal) {
+      const raw = String(rawVal == null ? "" : rawVal).trim();
+      if (!raw) return false;
+      const pool = blankAnswerPool(q);
+      if (!pool.length) return false;
+
+      const uText = normalize(raw);
+      const uLoose = blankLoose(raw);
+      const uNumber = numberKey(raw);
+      const uNumericOnly = !hasHangul(uLoose);
+
+      for (const a of pool) {
+        if (uText && normalize(a) === uText) return true;
+        // '1.8'과 '18'이 같아지지 않도록, 숫자만으로 된 답은 문장부호 제거 비교를 하지 않는다.
+        if (!uNumericOnly && uLoose && blankLoose(a) === uLoose) return true;
+      }
+
+      // 숫자·단위만 다른 답: '20' ↔ '20분', '40' ↔ '40 ㎜'
+      if (uNumber) {
+        for (const a of pool) {
+          const aNumber = numberKey(a);
+          if (!aNumber || aNumber !== uNumber) continue;
+          if (blankLoose(a).replace(/[0-9.,/:]/g, "").length <= 3) return true;
+        }
+      }
+
+      if (hasHangul(raw) && uLoose.length >= 2) {
+        const uStem = stripBlankSuffix(uLoose);
+        for (const a of pool) {
+          if (!hasHangul(a)) continue;
+          const aLoose = blankLoose(a);
+          const aStem = stripBlankSuffix(aLoose);
+          if (aStem.length < 2) continue;
+          if (uStem === aStem || uLoose === aStem || uStem === aLoose) return true;
+        }
+      }
+      return false;
+    }
+
+    function findWrongHint(q, rawVal) {
+      const hints = q.wrongHints || {};
+      const keys = Object.keys(hints);
+      if (!keys.length) return null;
+      const nAns = normalize(rawVal);
+      const dAns = digitsOnly(rawVal);
+      for (const k of keys) {
+        if (nAns && normalize(k) === nAns) return hints[k];
+      }
+      if (dAns) {
+        for (const k of keys) {
+          if (digitsOnly(k) === dAns) return hints[k];
+        }
+      }
+      return null;
+    }
+
+    // 회차가 다른 오답을 복습할 때 같은 번호의 오늘 문제를 끌어오면 해설·혼동 포인트가 어긋난다.
+    // 번호와 문제 본문이 모두 같을 때만 오늘 문항의 보기별 힌트를 쓰고, 아니면 저장된 오답 항목을 그대로 쓴다.
+    function sourceQuestion(q) {
+      const hit = QUESTIONS.find(x => x.id === q.id && (!q.prompt || x.prompt === q.prompt));
+      return hit || q;
+    }
+
+    function feedbackForBlank(q, rawVal) {
+      const raw = String(rawVal || "").trim();
+      const wrongDefault = q.wrongDefaultHint ||
+        "이 문항과 인접한 기준 수치와 단위를 다시 확인해 보세요.";
+      if (!raw) {
+        return {
+          label: "미입력",
+          title: "🔍 미입력 혼동 포인트",
+          body: "답을 입력하지 않았어요. " + wrongDefault
+        };
+      }
+      const hit = findWrongHint(q, raw);
+      return {
+        label: raw,
+        title: `🔍 내가 입력한 답 '${esc(raw)}' 혼동 포인트`,
+        body: hit || `입력하신 '${esc(raw)}'은(는) 이 문항의 기준이 아니에요. ` + wrongDefault
+      };
+    }
+
+    function feedbackForChoice(q, idx) {
+      const notes = q.optionNotes || [];
+      if (idx === null || idx === undefined) {
+        const answerNote = notes.find(n => n.indexOf("✅") === 0) || q.explain || "";
+        return {
+          label: "미선택",
+          title: "🔍 보기를 선택하지 않았어요",
+          body: "보기를 고르지 않아 오답 처리됐어요. " + answerNote
+        };
+      }
+      const label = q.choices && q.choices[idx] ? q.choices[idx] : `보기 ${idx + 1}`;
+      const note = notes[idx];
+      return {
+        label,
+        title: `🔍 내가 고른 답 '${esc(label)}' 혼동 포인트`,
+        body: note || `선택한 보기 '${esc(label)}'는 이 문항의 기준이 아니에요. 보기별 수치를 다시 비교해 보세요.`
+      };
+    }
+
+    function fbHtml(fb, isPrevious) {
+      if (!fb || !fb.body) return "";
+      const title = isPrevious
+        ? `🔍 지난번 답(${esc(fb.label || "미입력")}) 혼동 포인트`
+        : fb.title;
+      return `<div class="confuse-box"><div class="confuse-title">${title}</div><div class="confuse-body">${fb.body}</div></div>`;
+    }
+    function answerLineHtml(ok, mineText, emptyText) {
+      const mine = mineText ? esc(mineText) : esc(emptyText || "(미입력)");
+      return ok
+        ? `<div class="ok-line">✅ 정답입니다 · 내 답: ${mine}</div>`
+        : `<div class="miss-line">❌ 오답입니다 · 내 답: ${mine}</div>`;
+    }
+
+    // 맞힌 문제도 보기별 설명을 접지 않고 그대로 펼쳐 보여 준다.
+    function optionNotesHtml(q, chosenIdx) {
+      const notes = (q && q.optionNotes) || [];
+      if (!notes.length) return "";
+      const items = notes.map((n, i) => {
+        const cls = [];
+        if (i === q.answerIndex) cls.push("on");
+        if (i === chosenIdx) cls.push("picked");
+        const tag = i === chosenIdx ? `<span class="pick-tag">내 선택</span>` : "";
+        return `<li${cls.length ? ` class="${cls.join(" ")}"` : ""}>${tag}${n}</li>`;
+      }).join("");
+      return `<div class="notes-box"><div class="notes-title">📖 보기별 해설</div><ul class="notes-list">${items}</ul></div>`;
+    }
+
+    // 채점 직후 카드 아래에 붙는 설명: 정답 여부 → (빈칸)혼동 포인트 / (객관식)보기별 해설
+    function gradedFeedbackHtml(q, ok, mineText, chosenIdx, feedback) {
+      const emptyText = q.type === "choice" ? "(선택 안 함)" : "(미입력)";
+      const line = answerLineHtml(ok, mineText, emptyText);
+      if (q.type === "choice") {
+        const extra = chosenIdx === null || chosenIdx === undefined ? fbHtml(feedback) : "";
+        return line + extra + optionNotesHtml(q, chosenIdx);
+      }
+      return line + (ok ? "" : fbHtml(feedback));
+    }
+
+    function renderMonthlySummaryHtml() {
+      const list = getHistory();
+      if (!list.length) {
+        return `<div class="empty-state">아직 저장된 한 달 점수 기록이 없어요.</div>`;
+      }
+      const avgPct = Math.round(
+        list.reduce((acc, it) => acc + (it.total ? (it.score / it.total) * 100 : 0), 0) / list.length
+      );
+      const rows = list.map(it => {
+        const sm = Math.floor((it.spentSec || 0) / 60);
+        const ss = (it.spentSec || 0) % 60;
+        return `
+          <div class="history-item">
+            <div>
+              <div style="font-weight:700;">${it.round}</div>
+              <div style="font-size:11px; color:var(--muted);">소요 ${sm}분 ${ss}초</div>
+            </div>
+            <div class="history-score">${it.score} / ${it.total}점</div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="history-title">
+          <span>📅 최근 한 달 점수 기록</span>
+          <span class="history-stats">총 ${list.length}회 · 평균 ${avgPct}%</span>
+        </div>
+        <div class="history-list">${rows}</div>
+      `;
+    }
+
+    function renderHistoryFull() {
+      document.getElementById("historyFullCard").innerHTML = renderMonthlySummaryHtml();
+    }
+
+    function gradeQuiz(isTimeout = false) {
+      if (submitted) return;
+      submitted = true;
+      attemptActive = false;
+      clearInterval(timerId);
+
+      let score = 0;
+      const bankMap = new Map(getWrongBank().map(item => [item.key, item]));
+      const answerSheet = {};
+      let wrongTodayCount = 0;
+
+      QUESTIONS.forEach(q => {
+        const card = document.getElementById(`q-card-${q.id}`);
+        const exp = document.getElementById(`exp-${q.id}`);
+        const fbSlot = document.getElementById(`fb-${q.id}`);
+        let ok = false;
+        let userAnswerText = "(미입력)";
+        let userAns = "";
+        let feedback = null;
+        let chosenIdx = null;
+
+        if (q.type === "blank") {
+          const rawVal = document.getElementById(`ans-${q.id}`).value;
+          userAns = String(rawVal || "").trim();
+          if (userAns) userAnswerText = userAns;
+          ok = isBlankAnswer(q, userAns);
+          if (!ok) feedback = feedbackForBlank(q, userAns);
+          document.getElementById(`ans-${q.id}`).disabled = true;
+        } else {
+          const checked = document.querySelector(`#questionsWrap input[name="ans-${q.id}"]:checked`);
+          chosenIdx = checked ? Number(checked.value) : null;
+          if (chosenIdx !== null) {
+            userAnswerText = q.choices[chosenIdx];
+            userAns = String(chosenIdx);
+          }
+          ok = chosenIdx !== null && chosenIdx === q.answerIndex;
+          if (!ok) feedback = feedbackForChoice(q, chosenIdx);
+          document.querySelectorAll(`#questionsWrap input[name="ans-${q.id}"]`).forEach(el => el.disabled = true);
+          markChoiceStates(card, q, chosenIdx);
+        }
+
+        answerSheet[q.id] = {
+          v: q.type === "blank" ? userAns : (chosenIdx === null ? "" : String(chosenIdx)),
+          ok
+        };
+
+        const key = `${QUIZ_DATE}::${q.id}`;
+        if (ok) {
+          score++;
+        } else {
+          wrongTodayCount++;
+          bankMap.set(key, {
+            key,
+            ts: Date.now(),
+            round: QUIZ_DATE,
+            id: q.id,
+            ref: q.ref,
+            type: q.type,
+            prompt: q.prompt,
+            choices: q.choices || null,
+            answerIndex: q.answerIndex ?? null,
+            answers: q.answers || null,
+            explain: q.explain,
+            userAnswerText,
+            userAns,
+            optionNotes: q.optionNotes || null,
+            wrongHints: q.wrongHints || null,
+            wrongDefaultHint: q.wrongDefaultHint || null,
+            wrongFeedback: feedback ? { label: feedback.label, body: feedback.body } : null
+          });
+        }
+
+        card.classList.add(ok ? "correct" : "wrong");
+        exp.classList.add("show");
+        if (fbSlot) fbSlot.innerHTML = gradedFeedbackHtml(q, ok, userAnswerText, chosenIdx, feedback);
+      });
+
+      saveWrongBank(Array.from(bankMap.values()));
+
+      const spent = TOTAL_SECONDS - Math.max(0, remaining);
+      addHistory(score, QUESTIONS.length, spent);
+      syncHistoryConfused(QUIZ_DATE);
+      // 표시해 둔 헷갈림 문항은 채점 직후 카드 위에 깊이 해설을 펼쳐 보여 준다.
+      QUESTIONS.forEach(q => paintConfuseToggle(q.id, isConfused(QUIZ_DATE, q.id)));
+
+      saveTodayResult({
+        round: QUIZ_DATE,
+        sig: questionSignature(),
+        ts: Date.now(),
+        score,
+        total: QUESTIONS.length,
+        spentSec: spent,
+        remainingSec: Math.max(0, remaining),
+        answers: answerSheet,
+        confusedIds: confusedIdList(QUIZ_DATE)
+      });
+
+      showResultBox({
+        title: isTimeout ? "⏰ 시간 종료 · 자동 채점" : "✅ 채점 완료",
+        score,
+        spent,
+        wrongTodayCount
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showResultBox(opt) {
+      const o = opt || {};
+      const spent = Math.max(0, Number(o.spent) || 0);
+      const sm = Math.floor(spent / 60);
+      const ss = spent % 60;
+      document.getElementById("resultTitle").textContent = o.title || "채점 결과";
+      document.getElementById("scoreText").textContent = `${o.score} / ${QUESTIONS.length}점`;
+      document.getElementById("timeSpentText").textContent = `소요 시간: ${sm}분 ${ss}초`;
+      const cfCount = confusedIdSet(QUIZ_DATE).size;
+      const baseNote = o.note != null
+        ? o.note
+        : (o.wrongTodayCount > 0
+            ? `📌 틀린 ${o.wrongTodayCount}문제는 [틀린 문제] 탭에 자동 저장되었어요.`
+            : "🎉 만점이에요! 오늘 틀린 문제가 없습니다.");
+      document.getElementById("wrongSavedNote").textContent = cfCount > 0
+        ? baseNote + ` 🤔 헷갈림 ${cfCount}문제도 [틀린 문제] 탭 맨 위에 남겨 두었어요.`
+        : baseNote;
+      document.getElementById("resultHistoryWrap").innerHTML = renderMonthlySummaryHtml();
+      const submitBtnEl = document.getElementById("submitBtn");
+      if (submitBtnEl) submitBtnEl.classList.add("hidden");
+      resultBox.classList.add("show");
+    }
+
+    // ── 오늘 회차 기록(내 답·점수·해설) 보존 ───────────────
+    // 한 번 채점한 오늘 회차는 저장해 두고, 다시 열거나 탭을 다시 눌러도 비우지 않고 되살린다.
+    function saveTodayResult(rec) {
+      try {
+        saveJson(TODAY_RESULT_KEY, rec);
+      } catch (e) {}
+    }
+
+    // 같은 회차 이름으로 문제가 바뀌어 다시 배포된 경우, 예전 답안을 잘못 복원하지 않도록 서명을 함께 본다.
+    function questionSignature() {
+      return QUESTIONS.map(q => q.id + "|" + String(q.prompt || "").length).join(";");
+    }
+
+    function getTodayResult() {
+      const rec = loadJson(TODAY_RESULT_KEY, null);
+      if (!rec || typeof rec !== "object" || rec.round !== QUIZ_DATE) return null;
+      if (!rec.answers || typeof rec.answers !== "object") return null;
+      if (rec.sig && rec.sig !== questionSignature()) return null;
+      return rec;
+    }
+
+    function restoreTodayResult(rec) {
+      if (attemptActive) return false;
+      const saved = rec || getTodayResult();
+      if (!saved) return false;
+
+      submitted = true;
+      clearInterval(timerId);
+      renderQuestions();
+
+      // 저장된 오늘 회차 기록에 남은 헷갈림 표시도 함께 되살린다.
+      (saved.confusedIds || []).forEach(id => {
+        if (!isConfused(QUIZ_DATE, id) && QUESTIONS.some(x => String(x.id) === String(id))) {
+          setConfusedMark(QUIZ_DATE, id, true);
+        }
+      });
+
+      let score = 0;
+      let wrongTodayCount = 0;
+
+      QUESTIONS.forEach(q => {
+        const card = document.getElementById(`q-card-${q.id}`);
+        const exp = document.getElementById(`exp-${q.id}`);
+        const fbSlot = document.getElementById(`fb-${q.id}`);
+        const savedAns = saved.answers ? saved.answers[q.id] : null;
+        const raw = savedAns && savedAns.v != null ? String(savedAns.v) : "";
+        let ok = false;
+        let mineText = "";
+        let chosenIdx = null;
+        let feedback = null;
+
+        if (q.type === "blank") {
+          const input = document.getElementById(`ans-${q.id}`);
+          if (input) {
+            input.value = raw;
+            input.disabled = true;
+          }
+          mineText = raw;
+          ok = isBlankAnswer(q, raw);
+          if (!ok) feedback = feedbackForBlank(q, raw);
+        } else {
+          const parsed = raw === "" ? null : Number(raw);
+          chosenIdx = parsed !== null && !isNaN(parsed) && parsed >= 0 ? parsed : null;
+          if (chosenIdx !== null) {
+            const label = q.choices && q.choices[chosenIdx] ? q.choices[chosenIdx] : "";
+            mineText = label;
+            const radio = document.querySelector(`#questionsWrap input[name="ans-${q.id}"][value="${chosenIdx}"]`);
+            if (radio) {
+              radio.checked = true;
+              const lab = radio.closest(".opt-label");
+              if (lab) lab.classList.add("selected");
+            }
+          }
+          ok = chosenIdx !== null && chosenIdx === q.answerIndex;
+          if (!ok && chosenIdx === null) feedback = feedbackForChoice(q, chosenIdx);
+          document.querySelectorAll(`#questionsWrap input[name="ans-${q.id}"]`).forEach(el => el.disabled = true);
+          markChoiceStates(card, q, chosenIdx);
+        }
+
+        if (ok) score++;
+        else wrongTodayCount++;
+
+        card.classList.add(ok ? "correct" : "wrong");
+        exp.classList.add("show");
+        if (fbSlot) fbSlot.innerHTML = gradedFeedbackHtml(q, ok, mineText, chosenIdx, feedback);
+        paintConfuseToggle(q.id, isConfused(QUIZ_DATE, q.id));
+      });
+
+      introSection.classList.add("hidden");
+      quizSection.classList.remove("hidden");
+      document.getElementById("submitBtn").classList.add("hidden");
+      timerEl.textContent = "완료";
+      timerEl.className = "timer done";
+      updateProgress();
+
+      showResultBox({
+        title: "✅ 오늘 회차 기록 · 내가 푼 답 그대로",
+        score,
+        spent: saved.spentSec,
+        wrongTodayCount
+      });
+
+      syncHistoryScore(score);
+      window.scrollTo({ top: 0 });
+      return true;
+    }
+
+    // 채점 규칙이 개선되어 점수가 달라졌다면 오늘 회차 점수 기록도 함께 맞춰 둔다.
+    function syncHistoryScore(score) {
+      try {
+        const list = getHistory();
+        const idx = list.findIndex(it => it.round === QUIZ_DATE);
+        if (idx < 0) return;
+        if (list[idx].score === score && list[idx].total === QUESTIONS.length) return;
+        list[idx] = Object.assign({}, list[idx], { score, total: QUESTIONS.length });
+        saveJson(HISTORY_KEY, list);
+        if (typeof queueSync === "function") queueSync();
+      } catch (e) {}
+    }
+
+    // 이 기기에 답안 저장은 없지만 오늘 회차 점수 기록이 있으면(다른 기기에서 풀었을 때) 결과만 보여 준다.
+    function showTodaySummaryOnly() {
+      if (attemptActive || submitted) return false;
+      let hit = null;
+      try {
+        hit = getHistory().find(it => it.round === QUIZ_DATE) || null;
+      } catch (e) {}
+      if (!hit) return false;
+      introSection.classList.add("hidden");
+      quizSection.classList.add("hidden");
+      document.getElementById("submitBtn").classList.add("hidden");
+      timerEl.textContent = "완료";
+      timerEl.className = "timer done";
+      showResultBox({
+        title: "✅ 오늘 회차 기록",
+        score: Number(hit.score) || 0,
+        spent: hit.spentSec,
+        note: "다른 기기에서 푼 오늘 회차 기록이에요. 이 기기에는 답안이 없어 해설은 볼 수 없고, [🔄 다시 풀기]를 누르면 새로 풀 수 있어요."
+      });
+      return true;
+    }
+
+    // 오늘 시험 탭을 다시 눌렀을 때: 새로 푸는 중이 아니면 저장된 오늘 회차 기록을 그대로 보여 준다.
+    function maybeRestoreToday() {
+      if (attemptActive) return false;
+      const rec = getTodayResult();
+      if (rec) {
+        if (submitted && quizSection && !quizSection.classList.contains("hidden")) return true;
+        return restoreTodayResult(rec);
+      }
+      return showTodaySummaryOnly();
+    }
+
+    function reviewRoundOf(item) {
+      if (!item) return "이전 회차";
+      if (item.round) return String(item.round);
+      if (item.key && String(item.key).indexOf("::") > -1) return String(item.key).split("::")[0];
+      return "이전 회차";
+    }
+
+    function reviewRoundDateKey(round) {
+      const m = String(round).match(/\d{4}-\d{2}-\d{2}/);
+      return m ? m[0] : "";
+    }
+
+    // 같은 날짜 안에서는 오전 → 오후 → 저녁 순서로, 그 밖의 회차는 저장된 순서(나중이 위)를 따른다.
+    function reviewRoundSlot(round) {
+      const m = String(round).match(/(오전|오후|저녁)\s*$/);
+      if (!m) return 0;
+      return { "오전": 1, "오후": 2, "저녁": 3 }[m[1]] || 0;
+    }
+
+    function reviewRoundsOf(list) {
+      const map = new Map();
+      list.forEach((item, idx) => {
+        const round = reviewRoundOf(item);
+        const cur = map.get(round);
+        if (cur) {
+          cur.count++;
+          cur.last = idx;
+        } else {
+          map.set(round, { round, count: 1, last: idx });
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => {
+        const da = reviewRoundDateKey(a.round);
+        const db = reviewRoundDateKey(b.round);
+        if (da !== db) return da < db ? 1 : -1;
+        const sa = reviewRoundSlot(a.round);
+        const sb = reviewRoundSlot(b.round);
+        if (sa !== sb) return sb - sa;
+        return b.last - a.last;
+      });
+    }
+
+    function setReviewRound(encodedRound) {
+      let round = "all";
+      try {
+        round = decodeURIComponent(encodedRound || "all");
+      } catch {
+        round = "all";
+      }
+      activeReviewRound = round;
+      saveJson(ROUND_FILTER_KEY, round);
+      renderReview();
+    }
+
+    function reviewChipsHtml(rounds, total) {
+      const chip = (label, value, count, active) => {
+        const enc = encodeURIComponent(value).replace(/'/g, "%27");
+        const cur = active ? ' aria-current="true"' : "";
+        return `<button class="round-chip${active ? " active" : ""}"${cur} onclick="setReviewRound('${enc}')">${label}<span class="cnt">${count}</span></button>`;
+      };
+      const parts = [chip("전체", "all", total, activeReviewRound === "all")];
+      rounds.forEach(r => parts.push(chip(esc(r.round), r.round, r.count, activeReviewRound === r.round)));
+      return parts.join("");
+    }
+
+    function reviewCardHtml(q, idx, num) {
+      const safeKey = encodeURIComponent(q.key);
+      let inputHtml = "";
+      if (q.type === "blank") {
+        inputHtml = `<input type="text" class="blank-input" id="rev-ans-${idx}" placeholder="정답 다시 입력" autocomplete="off" />`;
+      } else {
+        inputHtml = `<div class="options">` + (q.choices || []).map((c, ci) => `
+          <label class="opt-label">
+            <input type="radio" name="rev-ans-${idx}" value="${ci}" />
+            <span>${c}</span>
+          </label>
+        `).join("") + `</div>`;
+      }
+
+      return `
+        <div class="card" id="rev-card-${idx}" data-key="${safeKey}">
+          <div class="q-head">
+            <span class="q-num">오답 ${num}. (${esc(reviewRoundOf(q))})</span>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <span class="q-ref">${q.ref}</span>
+              <button class="btn btn-outline btn-sm" onclick="removeWrongItem('${safeKey}')">삭제</button>
+            </div>
+          </div>
+          <div class="prev-wrong">이전 입력: ${q.userAnswerText || "(미입력)"}</div>
+          <p class="q-text">${q.prompt}</p>
+          ${inputHtml}
+          <div class="explain" id="rev-exp-${idx}">${sourceQuestion(q).explain || q.explain}</div>
+          <div id="rev-fb-${idx}">${q.wrongFeedback && q.wrongFeedback.body ? fbHtml({ label: q.wrongFeedback.label || q.userAnswerText, body: q.wrongFeedback.body }, true) : ""}</div>
+        </div>
+      `;
+    }
+
+    // 🤔 헷갈림(찍음) 목록: 맞혀서 오답 목록에는 없지만 다시 볼 문항을 복습 탭 맨 위에 모아 둔다.
+    function confusedReviewHtml() {
+      const list = getConfused().slice().sort((a, b) => (Number(b.ts) || 0) - (Number(a.ts) || 0));
+      if (!list.length) return "";
+      const items = list.map(it => {
+        const enc = encodeURIComponent(it.key).replace(/'/g, "%27");
+        const idText = it.id != null ? String(it.id) : String(it.key).split("::")[1] || "";
+        return `
+          <details class="confused-item" data-key="${esc(it.key)}">
+            <summary>
+              <span class="ci-num">Q${esc(idText)}</span>
+              <span class="ci-ref">${esc(it.ref || "")}</span>
+              <span class="ci-round">${esc(confusedRoundOf(it))}</span>
+            </summary>
+            <div class="ci-body">
+              ${it.prompt ? `<p class="ci-prompt">${esc(it.prompt)}</p>` : ""}
+              ${it.answer ? `<div class="ci-answer">${esc(it.answer)}</div>` : ""}
+              ${it.trap ? `<div class="ci-trap"><b>🤔 함정·혼동 포인트</b><br/>${esc(it.trap)}</div>` : ""}
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="unmarkConfused('${enc}')">표시 해제</button>
+          </details>
+        `;
+      }).join("");
+      return `
+        <div class="card confused-card">
+          <div class="confused-head">
+            <span class="confused-title">🤔 헷갈림·찍음 <span class="confused-cnt">${list.length}</span></span>
+            <span class="confused-sub">맞혔어도 다시 볼 문항</span>
+          </div>
+          <div class="confused-list">${items}</div>
+        </div>
+      `;
+    }
+
+    function unmarkConfused(encodedKey) {
+      let key = encodedKey;
+      try { key = decodeURIComponent(encodedKey); } catch (e) { key = encodedKey; }
+      const it = getConfused().find(x => x.key === key);
+      if (!it) return;
+      const id = it.id != null ? it.id : String(key).split("::")[1];
+      setConfusedMark(confusedRoundOf(it), id, false);
+      if (document.getElementById(`cf-${id}`)) paintConfuseToggle(id, false);
+      renderReview();
+    }
+
+    function renderReview() {
+      const wrap = document.getElementById("reviewWrap");
+      const chipsWrap = document.getElementById("roundChips");
+      const summaryEl = document.getElementById("roundSummary");
+      const list = getWrongBank();
+      solvedKeysInReview = new Set();
+      reviewVisible = [];
+
+      if (!list.length) {
+        activeReviewRound = "all";
+        if (chipsWrap) chipsWrap.innerHTML = "";
+        if (summaryEl) summaryEl.textContent = "";
+        wrap.innerHTML = confusedReviewHtml() + `<div class="card empty-state">저장된 틀린 문제가 없어요!<br/>시험에서 틀린 문제가 생기면 여기에 자동으로 쌓입니다.</div>`;
+        return;
+      }
+
+      const rounds = reviewRoundsOf(list);
+      if (activeReviewRound !== "all" && !rounds.some(r => r.round === activeReviewRound)) {
+        activeReviewRound = "all";
+        saveJson(ROUND_FILTER_KEY, "all");
+      }
+
+      if (chipsWrap) chipsWrap.innerHTML = reviewChipsHtml(rounds, list.length);
+
+      const groups = activeReviewRound === "all"
+        ? rounds.map(r => ({ round: r.round, items: list.filter(item => reviewRoundOf(item) === r.round) }))
+        : [{ round: activeReviewRound, items: list.filter(item => reviewRoundOf(item) === activeReviewRound) }];
+
+      const body = groups.map(g => {
+        const head = `
+          <div class="review-round-head">
+            <span class="review-round-title">${esc(g.round)}</span>
+            <span class="review-round-sub">오답 ${g.items.length}문제</span>
+          </div>
+        `;
+        const cards = g.items.map((q, gi) => {
+          const idx = reviewVisible.length;
+          reviewVisible.push(q);
+          return reviewCardHtml(q, idx, gi + 1);
+        }).join("");
+        return head + cards;
+      }).join("");
+
+      wrap.innerHTML = confusedReviewHtml() + (reviewVisible.length
+        ? body
+        : `<div class="card empty-state">이 회차에 남은 오답이 없어요. 다른 회차를 골라 보세요.</div>`);
+
+      if (summaryEl) {
+        summaryEl.textContent = activeReviewRound === "all"
+          ? `전체 ${rounds.length}개 회차 · 오답 ${list.length}문제`
+          : `${activeReviewRound} · 오답 ${reviewVisible.length}문제`;
+      }
+
+      wrap.querySelectorAll(".opt-label input").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          const name = e.target.name;
+          wrap.querySelectorAll(`input[name="${name}"]`).forEach(el => {
+            el.closest(".opt-label").classList.toggle("selected", el.checked);
+          });
+        });
+      });
+    }
+
+    function gradeReview() {
+      const list = reviewVisible;
+      if (!list.length) return;
+      solvedKeysInReview = new Set();
+
+      list.forEach((q, idx) => {
+        const card = document.getElementById(`rev-card-${idx}`);
+        const exp = document.getElementById(`rev-exp-${idx}`);
+        const fbSlot = document.getElementById(`rev-fb-${idx}`);
+        const sq = sourceQuestion(q);
+        let ok = false;
+        let mineText = "";
+        let chosenIdx = null;
+        let feedback = null;
+        let html = "";
+
+        if (q.type === "blank") {
+          const rawVal = document.getElementById(`rev-ans-${idx}`).value;
+          mineText = String(rawVal || "").trim();
+          ok = isBlankAnswer(q, rawVal);
+          if (!ok) feedback = feedbackForBlank(sq, rawVal);
+          html = ok ? answerLineHtml(true, mineText) : answerLineHtml(false, mineText) + fbHtml(feedback);
+        } else {
+          const checked = document.querySelector(`#reviewWrap input[name="rev-ans-${idx}"]:checked`);
+          chosenIdx = checked ? Number(checked.value) : null;
+          if (chosenIdx !== null && q.choices) mineText = q.choices[chosenIdx] || "";
+          ok = chosenIdx !== null && chosenIdx === q.answerIndex;
+          if (!ok) feedback = feedbackForChoice(sq, chosenIdx);
+          markChoiceStates(card, q, chosenIdx);
+          html = answerLineHtml(ok, mineText, "(선택 안 함)")
+            + (chosenIdx === null ? fbHtml(feedback) : "")
+            + optionNotesHtml(q, chosenIdx);
+        }
+
+        card.classList.remove("correct", "wrong");
+        card.classList.add(ok ? "correct" : "wrong");
+        exp.classList.add("show");
+        if (fbSlot) fbSlot.innerHTML = html;
+        if (ok) solvedKeysInReview.add(q.key);
+      });
+    }
+
+    function removeWrongItem(encodedKey) {
+      const key = decodeURIComponent(encodedKey);
+      if (typeof markWrongDeleted === "function") markWrongDeleted([key]);
+      const next = getWrongBank().filter(item => item.key !== key);
+      saveWrongBank(next);
+      renderReview();
+    }
+
+    function clearSolvedReview() {
+      if (!solvedKeysInReview.size) {
+        alert("먼저 [복습 채점하기]를 눌러 맞힌 문제를 확인해 주세요!");
+        return;
+      }
+      if (typeof markWrongDeleted === "function") markWrongDeleted(Array.from(solvedKeysInReview));
+      const next = getWrongBank().filter(item => !solvedKeysInReview.has(item.key));
+      saveWrongBank(next);
+      renderReview();
+    }
+
+    // 새로 풀기: 소개 카드가 보이든 결과 카드가 보이든 항상 문제 화면부터 다시 연다.
+    function beginAttempt() {
+      submitted = false;
+      attemptActive = true;
+      renderQuestions();
+      introSection.classList.add("hidden");
+      quizSection.classList.remove("hidden");
+      resultBox.classList.remove("show");
+      document.getElementById("submitBtn").classList.remove("hidden");
+      updateProgress();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("startBtn").addEventListener("click", beginAttempt);
+
+    document.getElementById("submitBtn").addEventListener("click", () => gradeQuiz(false));
+
+    // 명시적으로 [다시 풀기]를 눌렀을 때만 풀이를 초기화한다.
+    document.getElementById("retryBtn").addEventListener("click", beginAttempt);
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const score = document.getElementById("scoreText").textContent;
+      const spent = document.getElementById("timeSpentText").textContent;
+      const text = `🔥 화재안전기준 20문제·10분 (${QUIZ_DATE})\n결과: ${score} (${spent})`;
+      try {
+        await navigator.clipboard.writeText(text);
+        document.getElementById("copyBtn").textContent = "✅ 복사 완료!";
+        setTimeout(() => { document.getElementById("copyBtn").textContent = "📋 결과 복사해서 인증하기"; }, 2000);
+      } catch {
+        alert(text);
+      }
+    });
+
+    updateWrongBadge();
+    maybeRestoreToday();   // 오늘 회차를 이미 풀었다면 비우지 않고 그 기록을 그대로 보여 준다
+
+    // ---------- ☁️ Supabase 서버 동기화 (폰 ↔ PC 오답·기록 공유) ----------
+    const SYNC_URL = "https://offline-probe.invalid";
+    const SYNC_ANON_KEY = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
+    const SYNC_KEY = "yooninsu1_fire_quiz_v1";
+    const SYNC_META_KEY = "fire_quiz_sync_meta_v1";
+    const SYNC_TOMBSTONE_DAYS = 60;
+    const SYNC_PULL_MIN_INTERVAL_MS = 20000;
+    const SYNC_ENDPOINT = SYNC_URL + "/rest/v1/quiz_sync";
+
+    let syncBaseReady = false;   // 최초 pull(병합)이 끝났는지
+    let syncDirty = false;       // pull 전에 로컬이 바뀌었는지
+    let syncQueued = false;
+    let syncLastPullAt = 0;
+
+    function syncMeta() {
+      const m = loadJson(SYNC_META_KEY, {});
+      return m && typeof m === "object" && !Array.isArray(m) ? m : {};
+    }
+
+    function saveSyncMeta(meta) {
+      saveJson(SYNC_META_KEY, meta || {});
+    }
+
+    function setSyncStatus(kind, detail) {
+      const el = document.getElementById("syncStatus");
+      if (!el) return;
+      const label = {
+        syncing: "☁️ 동기화 중...",
+        ok: "☁️ 동기화됨",
+        error: "☁️ 오프라인",
+        off: "☁️ 로컬 저장"
+      }[kind] || "☁️ 동기화됨";
+      el.textContent = label;
+      try { el.title = detail || ""; } catch (e) {}
+    }
+
+    function syncTombKey(kind, id) { return kind + ":" + id; }
+
+    // 삭제한 항목이 다른 기기 로드 때 되살아나지 않도록 tombstone을 남긴다.
+    function markWrongDeleted(ids) {
+      const list = (ids || []).filter(Boolean);
+      if (!list.length) return;
+      const meta = syncMeta();
+      const del = meta.deleted && typeof meta.deleted === "object" ? meta.deleted : {};
+      const now = Date.now();
+      list.forEach(id => { del[syncTombKey("wrong", id)] = now; });
+      meta.deleted = del;
+      saveSyncMeta(meta);
+    }
+
+    // 헷갈림 표시도 삭제 tombstone을 남겨 다른 기기 로드 때 되살아나지 않게 한다.
+    function markConfusedDeleted(keys) {
+      const list = (keys || []).filter(Boolean);
+      if (!list.length) return;
+      const meta = syncMeta();
+      const del = meta.deleted && typeof meta.deleted === "object" ? meta.deleted : {};
+      const now = Date.now();
+      list.forEach(id => { del[syncTombKey("confused", id)] = now; });
+      meta.deleted = del;
+      saveSyncMeta(meta);
+    }
+
+    function syncItemTs(item) {
+      if (!item) return 0;
+      if (item.ts) return Number(item.ts) || 0;
+      let round = item.round || "";
+      if (!round && item.key) round = String(item.key).split("::")[0];
+      const m = String(round).match(/\d{4}-\d{2}-\d{2}/);
+      if (!m) return 0;
+      const t = Date.parse(m[0] + "T00:00:00+09:00");
+      return isNaN(t) ? 0 : t;
+    }
+
+    function mergeSyncState(local, remote) {
+      const now = Date.now();
+      const cutoff = now - SYNC_TOMBSTONE_DAYS * 24 * 60 * 60 * 1000;
+      const deleted = {};
+      const addTomb = (map) => {
+        Object.keys(map || {}).forEach(k => {
+          const ts = Number(map[k]) || 0;
+          if (!ts || ts < cutoff) return;
+          if (!deleted[k] || ts > deleted[k]) deleted[k] = ts;
+        });
+      };
+      addTomb(remote && remote.deleted);
+      addTomb(local && local.deleted);
+
+      const isTombed = (kind, id, ts) => {
+        const k = syncTombKey(kind, id);
+        return !!deleted[k] && !(ts > deleted[k]);
+      };
+      const dropTomb = (kind, id, ts) => {
+        const k = syncTombKey(kind, id);
+        if (deleted[k] && ts > deleted[k]) delete deleted[k];
+      };
+
+      const wrongMap = new Map();
+      const putWrong = (item) => {
+        if (!item || !item.key) return;
+        const ts = syncItemTs(item);
+        if (isTombed("wrong", item.key, ts)) return;
+        dropTomb("wrong", item.key, ts);
+        const cur = wrongMap.get(item.key);
+        if (!cur || syncItemTs(cur) < ts) wrongMap.set(item.key, item);
+      };
+      ((remote && remote.wrong) || []).forEach(putWrong);
+      ((local && local.wrong) || []).forEach(putWrong);
+
+      const histMap = new Map();
+      // 같은 회차 기록이 양쪽에 있으면 최신 항목을 쓰되, 헷갈림 표시는 합집합으로 남긴다.
+      const mergeHistConfusedIds = (round, a, b) => {
+        const ids = [];
+        const push = (v) => {
+          if (v == null || v === "") return;
+          const s = String(v);
+          if (ids.indexOf(s) < 0) ids.push(s);
+        };
+        (Array.isArray(a) ? a : []).forEach(push);
+        (Array.isArray(b) ? b : []).forEach(push);
+        return ids.filter(id => !deleted[syncTombKey("confused", confusedKeyOf(round, id))]);
+      };
+      const putHist = (item) => {
+        if (!item || !item.round) return;
+        const ts = syncItemTs(item);
+        if (isTombed("history", item.round, ts)) return;
+        dropTomb("history", item.round, ts);
+        const cur = histMap.get(item.round);
+        if (!cur) { histMap.set(item.round, item); return; }
+        const newer = syncItemTs(cur) < ts ? item : cur;
+        const older = newer === item ? cur : item;
+        const ids = mergeHistConfusedIds(item.round, newer.confusedIds, older.confusedIds);
+        histMap.set(item.round, ids.length ? Object.assign({}, newer, { confusedIds: ids }) : newer);
+      };
+      ((remote && remote.history) || []).forEach(putHist);
+      ((local && local.history) || []).forEach(putHist);
+
+      const cfMap = new Map();
+      const putCf = (item) => {
+        if (!item || !item.key) return;
+        const ts = syncItemTs(item);
+        if (isTombed("confused", item.key, ts)) return;
+        dropTomb("confused", item.key, ts);
+        const cur = cfMap.get(item.key);
+        if (!cur || syncItemTs(cur) < ts) cfMap.set(item.key, item);
+      };
+      ((remote && remote.confused) || []).forEach(putCf);
+      ((local && local.confused) || []).forEach(putCf);
+
+      const order = [];
+      const pushOrder = (list) => {
+        (list || []).forEach(it => {
+          if (it && it.key && wrongMap.has(it.key) && order.indexOf(it.key) < 0) order.push(it.key);
+        });
+      };
+      pushOrder((local && local.wrong) || []);
+      pushOrder((remote && remote.wrong) || []);
+
+      const history = Array.from(histMap.values()).sort((a, b) => syncItemTs(b) - syncItemTs(a));
+      const confused = Array.from(cfMap.values()).sort((a, b) => syncItemTs(b) - syncItemTs(a));
+      return { wrong: order.map(k => wrongMap.get(k)), history: history, confused: confused, deleted: deleted };
+    }
+
+    function syncCanon(state) {
+      const s = state || {};
+      const wrong = (s.wrong || []).map(x => [x.key || "", String(syncItemTs(x)), x.userAnswerText || ""])
+        .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+      const history = (s.history || []).map(x => [x.round || "", x.score, x.total, String(syncItemTs(x))])
+        .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+      const confused = (s.confused || []).map(x => [x.key || "", String(syncItemTs(x))])
+        .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+      const deleted = Object.keys(s.deleted || {}).sort().map(k => k + "=" + s.deleted[k]);
+      return JSON.stringify({ wrong: wrong, history: history, confused: confused, deleted: deleted });
+    }
+
+    function localSyncState() {
+      const meta = syncMeta();
+      return {
+        wrong: getWrongBank(),
+        history: loadJson(HISTORY_KEY, []),
+        confused: getConfused(),
+        deleted: meta.deleted && typeof meta.deleted === "object" ? meta.deleted : {}
+      };
+    }
+
+    function applySyncState(state) {
+      saveJson(WRONG_KEY, state.wrong || []);
+      saveJson(HISTORY_KEY, state.history || []);
+      saveJson(CONFUSED_KEY, state.confused || []);
+      const meta = syncMeta();
+      meta.deleted = state.deleted || {};
+      saveSyncMeta(meta);
+    }
+
+    function refreshSyncUI() {
+      try { updateWrongBadge(); } catch (e) {}
+      try {
+        const reviewView = document.getElementById("viewReview");
+        if (reviewView && !reviewView.classList.contains("hidden")) renderReview();
+        const historyView = document.getElementById("viewHistory");
+        if (historyView && !historyView.classList.contains("hidden")) renderHistoryFull();
+        const resultWrap = document.getElementById("resultHistoryWrap");
+        const resultEl = document.getElementById("resultBox");
+        if (resultWrap && resultEl && resultEl.classList.contains("show")) {
+          resultWrap.innerHTML = renderMonthlySummaryHtml();
+        }
+        const quizEl = document.getElementById("quizSection");
+        if (quizEl && !quizEl.classList.contains("hidden")) {
+          QUESTIONS.forEach(q => paintConfuseToggle(q.id, isConfused(QUIZ_DATE, q.id)));
+        }
+        maybeRestoreToday();
+      } catch (e) {}
+    }
+
+    function syncHeaders() {
+      return {
+        "apikey": SYNC_ANON_KEY,
+        "Authorization": "Bearer " + SYNC_ANON_KEY,
+        "Content-Type": "application/json"
+      };
+    }
+
+    function syncPush(state) {
+      if (typeof fetch !== "function") return Promise.resolve(false);
+      const body = JSON.stringify([{
+        sync_key: SYNC_KEY,
+        payload: {
+          wrong: state.wrong || [],
+          history: state.history || [],
+          confused: state.confused || [],
+          deleted: state.deleted || {}
+        }
+      }]);
+      setSyncStatus("syncing");
+      return fetch(SYNC_ENDPOINT + "?on_conflict=sync_key", {
+        method: "POST",
+        headers: Object.assign(syncHeaders(), { "Prefer": "resolution=merge-duplicates,return=representation" }),
+        body: body
+      })
+        .then(r => {
+          if (!r.ok) return r.text().then(t => { throw new Error("POST " + r.status + " " + String(t).slice(0, 120)); });
+          return r.json();
+        })
+        .then(rows => {
+          const row = Array.isArray(rows) && rows.length ? rows[0] : null;
+          if (row && row.updated_at) {
+            const meta = syncMeta();
+            meta.last_sync_at = row.updated_at;
+            saveSyncMeta(meta);
+          }
+          setSyncStatus("ok", "마지막 동기화 " + new Date().toLocaleTimeString("ko-KR"));
+          return true;
+        })
+        .catch(err => {
+          setSyncStatus("error", String((err && err.message) || err));
+          return false;
+        });
+    }
+
+    function syncPull(force) {
+      if (typeof fetch !== "function") {
+        syncBaseReady = true;
+        setSyncStatus("off", "이 브라우저에서는 서버 동기화를 쓸 수 없어 폰에만 저장돼요");
+        return Promise.resolve();
+      }
+      const now = Date.now();
+      if (!force && syncLastPullAt && now - syncLastPullAt < SYNC_PULL_MIN_INTERVAL_MS) return Promise.resolve();
+      syncLastPullAt = now;
+      setSyncStatus("syncing");
+
+      const url = SYNC_ENDPOINT + "?sync_key=eq." + encodeURIComponent(SYNC_KEY) + "&select=sync_key,payload,updated_at";
+      return fetch(url, { headers: syncHeaders(), cache: "no-store" })
+        .then(r => {
+          if (!r.ok) return r.text().then(t => { throw new Error("GET " + r.status + " " + String(t).slice(0, 120)); });
+          return r.json();
+        })
+        .then(rows => {
+          const row = Array.isArray(rows) && rows.length ? rows[0] : null;
+          const meta = syncMeta();
+          const serverTs = row && row.updated_at ? Date.parse(row.updated_at) : 0;
+          const lastTs = meta.last_sync_at ? Date.parse(meta.last_sync_at) : 0;
+          const remote = (row && row.payload) || { wrong: [], history: [], deleted: {} };
+          const local = localSyncState();
+
+          let next = local;
+          let needPush = false;
+
+          if (!row) {
+            next = local;                       // 서버가 비어 있으면 폰 기록을 그대로 올린다
+            needPush = true;
+          } else if (!meta.last_sync_at || serverTs > lastTs) {
+            next = mergeSyncState(local, remote);   // 다른 기기 기록과 안전하게 합친다
+            needPush = syncCanon(next) !== syncCanon(remote);
+          } else {
+            next = local;                       // 서버에 새 변경 없음 → 이 기기가 최신
+            needPush = syncDirty;
+          }
+
+          syncBaseReady = true;
+          syncDirty = false;
+
+          const changed = syncCanon(next) !== syncCanon(local);
+          if (changed) {
+            applySyncState(next);
+            refreshSyncUI();
+          }
+
+          if (!needPush) {
+            const freshMeta = syncMeta();
+            if (row && row.updated_at && !freshMeta.last_sync_at) {
+              freshMeta.last_sync_at = row.updated_at;
+              saveSyncMeta(freshMeta);
+            }
+            setSyncStatus("ok", "마지막 동기화 " + new Date().toLocaleTimeString("ko-KR"));
+            return;
+          }
+          return syncPush(next);
+        })
+        .catch(err => {
+          syncBaseReady = true;
+          setSyncStatus("error", String((err && err.message) || err));
+        });
+    }
+
+    // 로컬이 바뀔 때마다(채점·복습·삭제·비우기) 서버로 현재 상태를 올린다.
+    function queueSync() {
+      if (typeof fetch !== "function") return;
+      if (!syncBaseReady) { syncDirty = true; return; }
+      if (syncQueued) return;
+      syncQueued = true;
+      const run = () => {
+        syncQueued = false;
+        syncPush(localSyncState());
+      };
+      try { setTimeout(run, 350); } catch (e) { run(); }
+    }
+
+    function initSync() {
+      setSyncStatus("syncing");
+      syncPull(true);
+      try {
+        if (typeof window !== "undefined" && window.addEventListener) {
+          window.addEventListener("online", () => { syncLastPullAt = 0; syncPull(); });
+        }
+        if (typeof document.addEventListener === "function") {
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") syncPull();
+          });
+        }
+      } catch (e) {}
+    }
+
+    initSync();
+  </script>
+</body>
+</html>
