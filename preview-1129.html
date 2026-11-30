@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌙 내일 예습 · 2026-11-30 쪽지시험 (A4 1장)</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #16181d;
+      --muted: #6b7280;
+      --primary: #d92d20;
+      --primary-dark: #b42318;
+      --primary-soft: #fff2f1;
+      --primary-line: #ffd9d5;
+      --accent: #2f6fed;
+      --accent-soft: #eef3ff;
+      --accent-line: #cfdcff;
+      --ok: #12805c;
+      --border: #e6e9f0;
+      --ink: #2b3648;
+      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.05);
+      --shadow-md: 0 8px 24px -12px rgba(16, 24, 40, 0.22), 0 2px 6px rgba(16, 24, 40, 0.04);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(900px 300px at 50% -150px, #dbe6ff 0%, rgba(255, 255, 255, 0) 72%);
+      background-repeat: no-repeat;
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 56px;
+      -webkit-font-smoothing: antialiased;
+      word-break: keep-all;
+    }
+
+    /* ── 상단 바 ───────────────────────────────────────────── */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: saturate(180%) blur(14px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 10px 24px -22px rgba(16, 24, 40, 0.5);
+      padding: 13px 16px 10px;
+    }
+    .topbar::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+      background: linear-gradient(90deg, #8fb4ff 0%, #2f6fed 45%, #7c5cff 100%);
+    }
+    .topbar-inner { max-width: 760px; margin: 0 auto; }
+    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
+    .brand-title { font-weight: 800; font-size: 15.5px; letter-spacing: -0.015em; white-space: nowrap; }
+    .badge {
+      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: var(--accent-soft); color: #1d4ed8;
+      border: 1px solid var(--accent-line); white-space: nowrap;
+    }
+
+    .pagenav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .nav-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 700; color: #5b6472; text-decoration: none;
+      background: #ffffff; border: 1px solid var(--border);
+      padding: 4px 10px; border-radius: 999px;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .nav-badge:hover, .nav-badge:active {
+      color: var(--primary-dark); border-color: var(--primary-line); background: var(--primary-soft);
+    }
+    .nav-badge.active {
+      background: var(--accent-soft); color: #1d4ed8;
+      border-color: var(--accent-line); cursor: default;
+    }
+
+    /* ── 본문 ─────────────────────────────────────────────── */
+    .container { max-width: 760px; margin: 18px auto 0; padding: 0 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 20px 20px 18px; box-shadow: var(--shadow-md); margin-bottom: 14px;
+    }
+
+    /* 표지 */
+    .cover { border-top: 4px solid var(--accent); padding: 22px 20px 18px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em;
+      color: #1d4ed8; background: var(--accent-soft);
+      border: 1px solid var(--accent-line); border-radius: 999px; padding: 3px 10px;
+    }
+    .cover h1 {
+      margin: 11px 0 0; font-size: 21px; line-height: 1.38; letter-spacing: -0.035em; font-weight: 800;
+    }
+    .cover h1 em { font-style: normal; color: #1d4ed8; }
+    .cover .lede { margin: 9px 0 0; font-size: 13px; line-height: 1.8; color: #3d4757; }
+    .cover .lede b { color: #1f2937; font-weight: 800; }
+    .cover-rule { height: 1px; background: var(--border); margin: 14px 0 12px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .meta-pill {
+      font-size: 11px; font-weight: 700; color: #475467; background: #f6f8fb;
+      border: 1px solid var(--border); padding: 4px 9px; border-radius: 999px;
+    }
+
+    /* 섹션 머리 */
+    .sec-h {
+      display: flex; align-items: baseline; gap: 7px;
+      margin: 0 0 10px; font-size: 14px; font-weight: 800; letter-spacing: -0.025em; color: #1f2937;
+    }
+    .sec-h .n {
+      flex: 0 0 auto; font-size: 10px; font-weight: 800; color: #1d4ed8;
+      background: var(--accent-soft); border: 1px solid var(--accent-line);
+      border-radius: 6px; padding: 2px 6px; letter-spacing: 0;
+    }
+
+    /* 결산 */
+    table.tally { border-collapse: collapse; width: 100%; font-size: 12px; }
+    table.tally th, table.tally td {
+      border: 1px solid #e4e8f0; padding: 6px 8px; text-align: left; line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    table.tally th { background: #f6f8fc; font-weight: 800; color: #334155; font-size: 11px; }
+    table.tally td.r, table.tally th.r { text-align: right; white-space: nowrap; }
+    table.tally td:first-child { white-space: nowrap; font-weight: 700; color: #334155; }
+    table.tally .num { font-weight: 800; color: #b42318; }
+    table.tally .up { font-weight: 800; color: var(--ok); }
+    .tally-sum {
+      margin: 9px 0 0; padding: 8px 11px; border-radius: 10px;
+      background: #f6f8fc; border: 1px solid #dde3ee;
+      font-size: 11.5px; line-height: 1.7; color: #3d4757;
+    }
+    .tally-sum b { color: #16181d; }
+    .tally-sum .ok { color: var(--ok); font-weight: 800; }
+
+    /* Ⅰ·Ⅱ·Ⅲ */
+    .part { margin-top: 17px; }
+    .part-h {
+      display: flex; align-items: center; gap: 8px; margin: 0 0 8px;
+      font-size: 14.5px; font-weight: 800; letter-spacing: -0.03em; color: #16181d;
+    }
+    .part-h .no {
+      flex: 0 0 auto; display: inline-grid; place-items: center;
+      width: 21px; height: 21px; border-radius: 6px;
+      background: #16181d; color: #fff; font-size: 11.5px; font-weight: 800;
+    }
+    .part.p1 .part-h .no { background: #b42318; }
+    .part.p2 .part-h .no { background: #2f6fed; }
+    .part.p3 .part-h .no { background: #12805c; }
+
+    .part p {
+      margin: 0 0 7px; font-size: 13px; line-height: 1.78; color: var(--ink);
+      letter-spacing: -0.003em;
+    }
+    .part p:last-child { margin-bottom: 0; }
+    .part p b { color: #16181d; font-weight: 800; }
+    .part p .hl { background: linear-gradient(180deg, rgba(255,255,255,0) 58%, #ffe9e6 58%); font-weight: 800; color: #16181d; }
+    .part p .hl.b { background: linear-gradient(180deg, rgba(255,255,255,0) 58%, #e3ecff 58%); }
+    .part p .hl.g { background: linear-gradient(180deg, rgba(255,255,255,0) 58%, #dcf6ea 58%); }
+    .eq {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.2px;
+      font-weight: 700; letter-spacing: -0.02em; color: #1f2937;
+      background: #f4f6fb; border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+      white-space: nowrap;
+    }
+
+    /* 표 */
+    .tbl-cap {
+      display: flex; align-items: center; gap: 6px; margin: 15px 0 6px;
+      font-size: 11px; font-weight: 800; color: #2f6fed; letter-spacing: -0.01em;
+    }
+    .tbl-cap::before { content: ""; width: 3px; height: 11px; border-radius: 2px; background: #2f6fed; }
+    .tbl-hint { display: none; font-size: 10.5px; font-weight: 700; color: #98a2b3; margin: 0 0 5px; }
+    .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.cmp { border-collapse: collapse; width: 100%; font-size: 11.8px; }
+    table.cmp th, table.cmp td {
+      border: 1px solid #e4e8f0; padding: 6px 8px; text-align: left;
+      vertical-align: top; line-height: 1.5;
+    }
+    table.cmp th { background: #f6f8fc; font-weight: 800; color: #334155; font-size: 11px; }
+    table.cmp td:first-child { font-weight: 800; color: #334155; white-space: nowrap; }
+    table.cmp tbody tr:nth-child(even) td { background: #fcfdff; }
+    table.cmp .num { font-weight: 800; color: #b42318; font-variant-numeric: tabular-nums; }
+    table.cmp td.why { color: #5b6472; font-size: 11px; }
+    .tbl-note { margin: 6px 0 0; font-size: 10.5px; line-height: 1.6; color: #98a2b3; }
+
+    /* Ⅲ 함정 */
+    .traps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+    .traps li {
+      position: relative; padding-left: 15px; font-size: 12.2px; line-height: 1.6; color: #334155;
+    }
+    .traps li::before {
+      content: "!"; position: absolute; left: 0; top: 1px;
+      width: 12px; height: 12px; border-radius: 50%; background: #12805c; color: #fff;
+      font-size: 9px; font-weight: 800; line-height: 12px; text-align: center;
+    }
+    .traps li b { color: #0b5f45; font-weight: 800; }
+    .traps li .t { color: #16181d; font-weight: 800; }
+
+    .closing {
+      margin: 14px 0 0; padding: 9px 12px; border-radius: 10px;
+      background: #f6f8fc; border: 1px solid #dde3ee;
+      font-size: 12px; line-height: 1.7; color: #3d4757;
+    }
+    .closing b { color: #16181d; }
+    .closing .b-h { display: block; font-size: 10.5px; font-weight: 800; color: #475467; margin-bottom: 3px; }
+
+    .next-line {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin: 12px 0 0; padding: 8px 11px; border-radius: 10px;
+      background: var(--accent-soft); border: 1px solid var(--accent-line);
+      font-size: 11.5px; font-weight: 700; color: #1e3a8a;
+    }
+    .foot-note { text-align: center; font-size: 10.5px; color: #98a2b3; margin: 12px 0 0; line-height: 1.65; }
+
+    @media (max-width: 560px) {
+      .traps { grid-template-columns: 1fr; gap: 5px; }
+      .traps li { font-size: 12.4px; }
+    }
+
+    @media (max-width: 420px) {
+      .topbar { padding: 10px 12px 7px; }
+      .brand-title { font-size: 14px; }
+      .brand { gap: 5px; }
+      .badge { font-size: 9.5px; padding: 2px 7px; }
+      .pagenav { gap: 5px; margin-top: 7px; }
+      .nav-badge { font-size: 10px; padding: 3px 8px; }
+      .container { padding: 0 12px; margin-top: 12px; }
+      .card { padding: 17px 14px 15px; border-radius: 16px; margin-bottom: 12px; }
+      .cover { padding: 18px 15px 15px; }
+      .cover h1 { font-size: 18.5px; }
+      .cover .lede { font-size: 12.4px; }
+      .part-h { font-size: 14px; }
+      .part p { font-size: 12.8px; line-height: 1.76; }
+      .tbl-hint { display: block; }
+      table.tally { font-size: 11.2px; }
+      table.tally th, table.tally td { padding: 5px 6px; }
+      table.tally td:first-child { white-space: normal; }
+      table.tally td.r { white-space: normal; }
+      table.cmp { font-size: 11.2px; }
+      table.cmp th, table.cmp td { padding: 5px 6px; }
+      table.cmp td:first-child { white-space: normal; }
+      .tally-sum { font-size: 11.2px; }
+      .closing { font-size: 12px; }
+    }
+
+    /* ── A4 1장 인쇄 ───────────────────────────────────────── */
+    @page { size: A4; margin: 9mm 10mm; }
+    @media print {
+      html, body {
+        background: #fff !important; background-image: none !important;
+        padding: 0 !important; margin: 0 !important;
+        font-size: 8.1pt; color: #000;
+        -webkit-print-color-adjust: exact; print-color-adjust: exact;
+      }
+      .topbar, .tbl-hint, .tbl-note, .next-line { display: none !important; }
+      .container { max-width: none; margin: 0; padding: 0; }
+      .card {
+        border: none; border-radius: 0; box-shadow: none;
+        padding: 0; margin: 0 0 2.2mm;
+      }
+      .cover { border-top: none; padding: 0; }
+      .eyebrow, .tag-now { font-size: 6.7pt; padding: 0.5pt 4pt; }
+      .cover h1 { font-size: 13pt; margin-top: 1.2mm; line-height: 1.28; }
+      .cover .lede { font-size: 7.9pt; margin-top: 1mm; line-height: 1.48; }
+      .cover-rule { margin: 1.6mm 0 1.4mm; }
+      .meta-row { gap: 2.4pt; }
+      .meta-pill { font-size: 6.8pt; padding: 0.4pt 3.6pt; }
+
+      .sec-h { font-size: 9.4pt; margin: 0 0 1.2mm; }
+      .sec-h .n { font-size: 6.6pt; padding: 0.3pt 3pt; }
+
+      table.tally { font-size: 6.9pt; }
+      table.tally th, table.tally td { padding: 0.5mm 1.1mm; line-height: 1.28; }
+      table.tally th { font-size: 6.7pt; }
+      table.tally td.r { white-space: nowrap; }
+      .tally-sum { margin-top: 1.4mm; padding: 1.2mm 2mm; font-size: 7.3pt; line-height: 1.4; }
+
+      .part { margin-top: 2.2mm; }
+      .part-h { font-size: 9.4pt; margin: 0 0 0.9mm; gap: 1.5mm; }
+      .part-h .no { width: 4.2mm; height: 4.2mm; border-radius: 1.1mm; font-size: 7.4pt; }
+      .part p { font-size: 7.9pt; line-height: 1.44; margin: 0 0 0.8mm; }
+      .eq { font-size: 7.2pt; padding: 0 2pt; }
+
+      .tbl-cap { margin: 2mm 0 0.7mm; font-size: 7.8pt; }
+      .tbl-cap::before { width: 2pt; height: 7.5pt; }
+      .tbl-scroll { overflow: visible !important; }
+      table.cmp { font-size: 6.75pt; }
+      table.cmp th, table.cmp td { padding: 0.5mm 1.1mm; line-height: 1.28; }
+      table.cmp th { font-size: 6.7pt; }
+      table.cmp td.why { font-size: 6.5pt; }
+      table.cmp td:first-child { white-space: nowrap; }
+      table.cmp tr, tr, td, th { break-inside: avoid; page-break-inside: avoid; }
+
+      .traps { gap: 0.5mm 3.6mm; }
+      .traps li { font-size: 7.5pt; line-height: 1.4; padding-left: 3.2mm; }
+      .traps li::before { width: 2.4mm; height: 2.4mm; font-size: 5.4pt; line-height: 2.4mm; }
+
+      .closing { margin-top: 1.8mm; padding: 1.2mm 2mm; font-size: 7.4pt; line-height: 1.4; border-radius: 1.4mm; }
+      .closing .b-h { font-size: 6.8pt; margin-bottom: 0.4mm; }
+      .foot-note { font-size: 6.4pt; margin-top: 1.2mm; }
+      a { color: #000; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="brand-title">🌙 내일 예습</span>
+          <span class="badge">11-30(월) 쪽지시험 대비 · 지난 호</span>
+        </div>
+      </div>
+      <div class="pagenav">
+        <a class="nav-badge" href="./?v=6" title="화재안전기준 20문제로 이동">🔥 화안기 20문제</a>
+        <a class="nav-badge" href="pe.html?v=6" title="소방기술사 20문제 페이지로 이동">📝 기술사 20문제</a>
+        <a class="nav-badge" href="essay.html?v=6" title="서술형 예상문제 페이지로 이동">✍️ 서술형 예상문제</a>
+        <a class="nav-badge" href="calc.html?v=6" title="계산문제 페이지로 이동">🧮 계산문제</a>
+        <a class="nav-badge" href="study.html?v=6" title="오늘의 공부 페이지로 이동">📚 오늘의 공부</a>
+        <a class="nav-badge active" href="preview.html?v=6" aria-current="page" title="내일 예습 페이지">🌙 내일 예습</a>
+        <a class="nav-badge" href="radio.html?v=6" title="라디오 MP3 페이지로 이동">🎧 라디오 MP3</a>
+        <a class="nav-badge" href="https://insuyun0731.github.io/study-tracker/" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <p class="foot-note" style="margin:0 0 10px;text-align:left;">
+      🗂 지난 호 · 11-29 발행(11-30 쪽지시험 대비). 최신 호는 <a href="preview.html">🌙 내일 예습</a>.
+    </p>
+
+    <!-- ══ 표지 ═════════════════════════════════════════════ -->
+    <article class="card cover">
+      <span class="eyebrow">소방기술사 · 내일 예습 · 제 1 회</span>
+      <h1>오늘의 결산, 내일의 한 장 — <em>틀린 세 축</em>만 다시</h1>
+      <p class="lede">
+        오늘 두 탭에서 푼 네 회차를 그대로 세었습니다. 점수는 올랐고 시간은 줄었지만, 틀린 자리는
+        <b>연소공학 · 소화약제 · 건축방재</b> 세 곳에 계속 겹칩니다. 내일 쪽지시험 전 15분, 그 세 축만 다시 봅니다.
+        화재안전기준(NFPC·NFTC)과 계산문제는 각자 탭에서 다루므로 이 교안에서 제외했습니다.
+      </p>
+      <div class="cover-rule"></div>
+      <div class="meta-row">
+        <span class="meta-pill">2026-11-29(일) 발행</span>
+        <span class="meta-pill">내일 11-30(월) 대비</span>
+        <span class="meta-pill">A4 1장 · 15분</span>
+        <span class="meta-pill">오답 30건 중 16건 → 3테마</span>
+      </div>
+    </article>
+
+    <!-- ══ 오늘 결산 ═══════════════════════════════════════ -->
+    <article class="card">
+      <h2 class="sec-h"><span class="n">결산</span>오늘(11-29) 푼 기록 — 실제 저장된 값</h2>
+
+      <div class="tbl-scroll">
+        <table class="tally">
+          <thead>
+            <tr><th>탭 · 회차</th><th class="r">점수</th><th class="r">소요</th><th class="r">오답</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>🔥 화안기 · 오전</td><td class="r">38 / 50</td><td class="r">8분 18초</td><td class="r num">12</td></tr>
+            <tr><td>🔥 화안기 · 오후</td><td class="r"><span class="up">43 / 50</span></td><td class="r">5분 51초</td><td class="r num">7</td></tr>
+            <tr><td>📝 기술사 · 오전</td><td class="r">36 / 50</td><td class="r">9분 52초</td><td class="r num">14</td></tr>
+            <tr><td>📝 기술사 · 저녁</td><td class="r"><span class="up">42 / 50</span></td><td class="r">7분 41초</td><td class="r num">8</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tally-sum">
+        <b>오늘 합계 159 / 200 (79.5%)</b> · 두 탭 모두 오전보다 저녁이 <span class="ok">+5점 · +6점</span>,
+        시간은 <span class="ok">2분 27초 · 2분 11초</span> 줄었습니다. 속도와 정확도가 같이 올라간 날입니다.
+        남은 누적 오답은 화안기 <b>27건</b>, 기술사 <b>30건</b> — 그중 오늘 새로 틀린 기술사 22건이 내일의 교재입니다.
+      </div>
+    </article>
+
+    <!-- ══ 교안 ═══════════════════════════════════════════ -->
+    <article class="card">
+      <h2 class="sec-h"><span class="n">교안</span>내일 아침 15분 — 세 축만 다시</h2>
+
+      <!-- ── Ⅰ. 연소공학 ─────────────────────────────────── -->
+      <section class="part p1">
+        <h2 class="part-h"><span class="no">Ⅰ</span>연소공학 — 연소범위를 흔드는 세 변수 <span style="font-size:10.5px;color:#98a2b3;font-weight:700;">오답 4건</span></h2>
+
+        <p>
+          프로판 연소범위(2.1~9.5 vol%)는 외웠는데, <b>무엇이 이 창을 넓히는가</b>에서 네 번 걸렸습니다.
+          <span class="hl">압력을 올리면 하한계는 거의 그대로, 상한계만 위로 올라갑니다.</span>
+          반대로 <b>온도</b>를 올리면 양쪽이 함께 벌어지고, <b>불활성가스</b>를 섞으면 양쪽이 함께 좁혀져 결국 질식소화로 끝납니다.
+          “압력이면 상한계만”이라는 한 줄이 O/X 네 문항을 한꺼번에 정리합니다.
+        </p>
+
+        <p>
+          <b>최소점화에너지(MIE)</b>는 <span class="hl.b">혼합기가 화학양론농도 부근일 때 가장 작습니다</span> —
+          연료와 산소가 과부족 없이 만나 연쇄반응이 가장 활발하기 때문입니다. 하한계 쪽으로 묽어질수록 불꽃이 유지되지 않아
+          필요한 에너지는 오히려 커집니다. “묽으면 점화가 쉽다”가 함정이고, 정답은 언제나 <b>양론비</b>입니다.
+        </p>
+      </section>
+
+      <!-- ── Ⅱ. 소화약제·건축방재 표 ─────────────────────── -->
+      <section class="part p2">
+        <h2 class="part-h"><span class="no">Ⅱ</span>오늘 틀린 3축 — 한 표로 붙이기 <span style="font-size:10.5px;color:#98a2b3;font-weight:700;">오답 12건</span></h2>
+
+        <p>
+          약제는 <b>주성분 → 적응 화재</b> 순서로, 건축은 <b>층수 → 면적</b> 순서로 읽으면 섞이지 않습니다.
+          분말은 <b>제1종 중탄산나트륨 · 제2종 중탄산칼륨 · 제3종 제1인산암모늄 · 제4종 탄산수소칼륨+요소</b>,
+          이 중 A급까지 잡는 것은 <b>제3종 하나</b>입니다.
+        </p>
+
+        <div class="tbl-cap">표 1 · 오늘 틀린 자리 — 주성분과 기준 숫자</div>
+        <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead><tr><th>항목</th><th>기준값</th><th>왜 이 값인가</th></tr></thead>
+            <tbody>
+              <tr><td>분말 제1·2종</td><td>중탄산나트륨 · 중탄산칼륨 / <span class="num">B·C급</span></td><td class="why">탄산염 계열 — A급 잔불을 못 덮는다</td></tr>
+              <tr><td>분말 제3·4종</td><td>제1인산암모늄 <span class="num">A·B·C급</span> / 탄산수소칼륨+요소 B·C급</td><td class="why">부촉매 피막이 생겨 A급까지</td></tr>
+              <tr><td>강화액</td><td>탄산칼륨 수용액 · <span class="num">A·B·C급</span></td><td class="why">부촉매 + 동결점 낮음(주방 K급)</td></tr>
+              <tr><td>포 팽창비</td><td>저발포 <span class="num">20 이하</span> / 고발포 <span class="num">80 이상</span>(1,000 미만)</td><td class="why">사이 20~80은 방출구가 없다</td></tr>
+              <tr><td>피난계단</td><td><span class="num">5층</span> 이상 · 지하 <span class="num">2층</span> 이하 (200 ㎡)</td><td class="why">특별피난계단은 11층·지하 3층(400 ㎡)</td></tr>
+              <tr><td>계단 유효너비</td><td><span class="num">120</span> ㎝ — 지상 200 ㎡ · 지하 <span class="num">100</span> ㎡</td><td class="why">지하가 더 엄격, 계단참도 3 m마다</td></tr>
+              <tr><td>방화구획</td><td><span class="num">1,000→3,000</span> · <span class="num">200→600</span> ㎡</td><td class="why">스프링클러가 들어오면 3배</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="tbl-note">
+          위험물은 유별 성질로 다시 — 제2류는 <b>가연성 고체</b>(적린·유황·마그네슘), 제조소 설치 허가는
+          <b>시·도지사</b>입니다(소방서장은 완공검사·경미한 변경 신고).
+        </p>
+      </section>
+
+      <!-- ── Ⅲ. 함정 ─────────────────────────────────────── -->
+      <section class="part p3">
+        <h2 class="part-h"><span class="no">Ⅲ</span>내일 아침 답이 뒤집히는 지점</h2>
+        <ul class="traps">
+          <li><span class="t">압력 ↑ → 상한계만 ↑</span> — 하한계가 “크게 낮아진다”는 보기는 오답.</li>
+          <li><span class="t">MIE 최소는 양론농도</span> — 하한계·상한계 부근은 오히려 큽니다.</li>
+          <li><span class="t">A급까지 잡는 분말은 제3종</span> — 제1·2·4종은 B·C급입니다.</li>
+          <li><span class="t">포 20~80 구간은 공백</span> — 저발포 20 이하, 고발포 80 이상뿐.</li>
+          <li><span class="t">피난계단 200 ㎡ vs 특별피난계단 400 ㎡</span> — 층수와 면적을 같이 봅니다.</li>
+          <li><span class="t">지하 100 ㎡ · 지상 200 ㎡</span> — 계단 유효너비 120 ㎝ 기준.</li>
+        </ul>
+
+        <div class="closing">
+          <span class="b-h">내일 아침 3분 루틴</span>
+          표 1의 세 번째 열(왜 이 값인가)만 소리 내어 읽고, <b>📝 기술사 50문제</b>로 확인합니다.
+          틀린 문제는 자동으로 <b>📌 틀린 문제</b> 탭에 쌓이니, 오답 노트를 따로 만들 필요는 없습니다.
+        </div>
+      </section>
+
+      <div class="next-line">
+        🌙 다음 교안 · <b>2026-11-30(월) 21:00</b> — 12-01 쪽지시험 대비, 오늘 표에서 또 틀린 축을 다시 가져옵니다.
+      </div>
+    </article>
+
+    <p class="foot-note">
+      출처 · 사용자 풀이 기록(Supabase quiz_sync, 2026-11-29 조회) · NFTC 105 표 2.9.1(포 팽창비) · 건축법 시행령 제35조 · 건축물방화구조규칙 제14·15조 · 위험물안전관리법 제6조<br/>
+      화재안전기준(NFPC·NFTC)과 계산문제는 이 교안에서 제외 — 🔥 화안기·🧮 계산문제 탭에서 다룹니다.
+    </p>
+  </main>
+</body>
+</html>
