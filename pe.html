@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>📝 소방기술사 20문제 · 10분 (2026-11-30 오후)</title>
+  <title>📝 소방기술사 20문제 · 10분 (2026-11-30 저녁)</title>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -954,7 +954,7 @@
       <div class="topbar-row">
         <div class="brand">
           <span class="brand-title">📝 소방기술사 20문제</span>
-          <span class="badge" id="roundBadge">2026-11-30 오후 · 20문제 · 10분</span>
+          <span class="badge" id="roundBadge">2026-11-30 저녁 · 20문제 · 10분</span>
           <span class="badge badge-sync" id="syncStatus" title="">☁️ 연결 중…</span>
         </div>
         <div class="timer" id="timer">10:00</div>
@@ -985,11 +985,11 @@
     <!-- 1. 오늘 시험 탭 -->
     <section id="viewToday">
       <section class="card intro-card" id="introSection">
-        <h1>📝 소방기술사 20문제 · 10분 (2026-11-30 오후)</h1>
-        <p>연소·화재역학, 소화약제, 유체·제연, 건축방재·피난, 위험물·법령 핵심 <strong>20문제</strong>입니다 (단답·빈칸 14 · 객관식 3 · O/X 3).<br/>서술형·계산문제와 화재안전기준 단순 암기는 뺐습니다. Q11~Q16은 지난 회차 오답·헷갈림을 각도를 바꿔 다시 낸 복습입니다(오늘 오전 오답은 제외). 확인된 기출 회차가 없어 모든 문항에 <strong>[AI 예상]</strong> 표기를 달았습니다. 시작하면 <strong>10분 타이머</strong>가 바로 작동합니다.</p>
+        <h1>📝 소방기술사 20문제 · 10분 (2026-11-30 저녁)</h1>
+        <p>연소·화재역학, 소화약제, 유체·제연, 건축방재·피난, 위험물·법령 핵심 <strong>20문제</strong>입니다 (단답·빈칸 13 · 객관식 4 · O/X 3).<br/>서술형·계산문제와 화재안전기준 단순 암기는 뺐습니다. Q11~Q16은 지난 회차 오답을 각도를 바꿔 다시 낸 복습입니다(오늘 오전·오후 오답은 제외). 확인된 기출 회차가 없어 모든 문항에 <strong>[AI 예상]</strong> 표기를 달았습니다. 시작하면 <strong>10분 타이머</strong>가 바로 작동합니다.</p>
         <div class="meta-row">
           <span class="meta-pill">⏱ 제한시간 10분</span>
-          <span class="meta-pill">📝 단답 14 · 객관식 3 · O/X 3</span>
+          <span class="meta-pill">📝 단답 13 · 객관식 4 · O/X 3</span>
           <span class="meta-pill">💾 오답·한 달 점수 자동 저장</span>
         </div>
         <button class="btn btn-primary" id="startBtn">10분 쪽지시험 시작하기</button>
@@ -1037,7 +1037,7 @@
   </main>
 
   <script>
-    const QUIZ_DATE = "2026-11-30 오후";
+    const QUIZ_DATE = "2026-11-30 저녁";
     const TOTAL_SECONDS = 600;
     const HISTORY_KEY = "fire_pe_history_v1";
     const WRONG_KEY = "fire_pe_wrong_v1";
@@ -1046,388 +1046,388 @@
     const CONFUSED_KEY = "fire_pe_confused_v1";
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-    const QUESTIONS =             [
+    const QUESTIONS =                 [
       {
         "id": 1,
-        "ref": "연소공학 · 이상연소(역화) · AI 예상",
-        "type": "blank",
-        "prompt": "가스버너의 화염이 염공(화구)에서 연소하지 않고 버너 내부나 가스관 쪽으로 거꾸로 타고 들어가는 현상을 (   )이라 한다.",
-        "answers": [
-          "역화",
-          "逆火",
-          "flashback",
-          "플래시백"
-        ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 역화(逆火)</span><span class=\"ex-src\">연소공학 · 예혼합 연소의 이상현상</span></div><div class=\"ex-sec\"><div class=\"ex-h\">예혼합 가스의 이상연소</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>현상</th><th>화염의 거동</th><th>발생 조건</th></tr></thead><tbody><tr class=\"on\"><td>역화</td><td>염공 안쪽으로 역류</td><td>유출속도 < 연소속도</td></tr><tr><td>선화(리프팅)</td><td>염공에서 떨어져 뜸</td><td>유출속도 > 연소속도</td></tr><tr><td>블로우오프</td><td>화염이 완전히 날아감</td><td>유출속도가 훨씬 큼</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>가스의 유출속도와 화염의 연소속도가 균형을 이룰 때 염공에 붙어 안정적으로 탄다. 이 균형이 깨지면 이상연소가 된다.</li><li>가스압력이 낮아지거나 염공이 커지면 유출속도가 연소속도보다 작아져 역화가 일어난다. 역화는 버너 내부에서 연소가 이어져 기기 손상과 가스 누출로 이어진다.</li><li>반대로 가스압력이 너무 높으면 화염이 염공에서 떨어지는 선화가 되고, 더 높아지면 블로우오프로 소화된다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '화염이 안으로 들어가면 역화, 위로 뜨면 선화'로 방향만 잡아 두면 헷갈리지 않는다.</div>",
-        "wrongHints": {
-          "선화": "선화는 화염이 염공에서 떨어져 뜨거나 꺼지는 현상입니다. 거꾸로 타고 들어가는 쪽이 역화입니다.",
-          "리프팅": "리프팅(lift-off)은 화염이 염공에서 떨어져 상승하는 선화의 다른 이름입니다.",
-          "폭발": "폭발은 압력이 급격히 커지는 현상이고, 묻는 것은 화염이 흐르는 방향에 따른 이상연소입니다."
-        },
-        "wrongDefaultHint": "화염이 버너 안쪽으로 역류하면 역화, 염공에서 떨어져 뜨면 선화(리프팅)다."
-      },
-      {
-        "id": 2,
-        "ref": "화재역학 · 화재성장곡선(t²) · AI 예상",
-        "type": "blank",
-        "prompt": "화재 성장을 t² 곡선으로 볼 때, 열방출률이 1,055 kW(1 MW)에 이르는 시간으로 성장속도를 구분한다. '급속(fast)' 성장은 약 (   )초이다. (숫자만)",
-        "answers": [
-          "150",
-          "150초",
-          "150s",
-          "150sec"
-        ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 약 150초</span><span class=\"ex-src\">화재역학 · 화재 성장속도</span></div><div class=\"ex-sec\"><div class=\"ex-h\">t² 화재 성장 4구분</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>유형</th><th>1 MW 도달</th><th>성장계수 α</th></tr></thead><tbody><tr><td>완만(slow)</td><td>600초</td><td>0.00293</td></tr><tr><td>보통(medium)</td><td>300초</td><td>0.01172</td></tr><tr class=\"on\"><td>급속(fast)</td><td>150초</td><td>0.0469</td></tr><tr><td>초급속(ultrafast)</td><td>75초</td><td>0.1876</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>t² 화재 모델은 열방출률을 Q = αt²로 본다. α가 클수록 같은 시간에 더 큰 열을 낸다.</li><li>성장계수는 한 단계 빨라질 때마다 4배가 된다. 시간은 절반으로 줄고 α는 4배로 커지는 짝이다.</li><li>설계에서는 대상 용도가 어느 성장속도에 해당하는지 정하고, 그 곡선으로 스프링클러 작동시간과 피난 가능시간을 검토한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 600·300·150·75는 절반씩 줄어드는 수열이다. '급속=150초'만 정확히 기억하면 나머지는 따라온다.</div>",
-        "wrongHints": {
-          "75": "75초는 초급속(ultrafast) 성장입니다. 급속은 그 두 배인 150초입니다.",
-          "300": "300초는 보통(medium) 성장입니다. 급속은 150초입니다.",
-          "600": "600초는 완만(slow) 성장입니다. 급속은 150초입니다."
-        },
-        "wrongDefaultHint": "완만 600초 · 보통 300초 · 급속 150초 · 초급속 75초다."
-      },
-      {
-        "id": 3,
-        "ref": "소화약제 · 물의 증발잠열 · AI 예상",
-        "type": "blank",
-        "prompt": "물 1 kg이 100℃에서 모두 수증기로 변할 때 흡수하는 열량은 약 (   ) kJ이다. (숫자만, 정수)",
-        "answers": [
-          "2257",
-          "2260",
-          "2258",
-          "2,257",
-          "2,260",
-          "2256",
-          "2257kJ/kg",
-          "2257 kJ/kg",
-          "2257kj/kg",
-          "2,257kJ/kg",
-          "2257kJ",
-          "2257 kJ"
-        ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 약 2,257 kJ/kg</span><span class=\"ex-src\">소화약제 · 물의 소화작용</span></div><div class=\"ex-sec\"><div class=\"ex-h\">물의 열 특성값</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>값</th><th>의미</th></tr></thead><tbody><tr><td>비열</td><td>4.18 kJ/(kg·K)</td><td>1℃ 올리는 열</td></tr><tr class=\"on\"><td>증발잠열</td><td>2,257 kJ/kg</td><td>끓여서 기화</td></tr><tr><td>팽창비</td><td>약 1,700배</td><td>부피가 커짐</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>물의 주된 소화작용은 냉각이다. 가연물의 열을 빼앗아 온도를 발화점 아래로 떨어뜨린다.</li><li>증발잠열이 큰 것이 물이 냉각 약제로 강한 이유다. 1 kg이 모두 기화하면 100℃ 물 1 kg을 0℃로 식히는 열의 다섯 배가 넘는 열을 흡수한다.</li><li>기화한 수증기는 부피가 1,700배로 늘어 산소를 밀어내는 질식 효과도 함께 낸다.</li></ul></div><div class=\"ex-note\"><b>함정</b> kcal로 물으면 539, kJ로 물으면 2,257이다. 단위를 먼저 확인하는 습관이 필요하다.</div>",
-        "wrongHints": {
-          "4.18": "4.18은 물 1 kg을 1℃ 올리는 비열(kJ/kg·K)입니다. 상태를 바꾸는 데 드는 열은 그보다 훨씬 큽니다.",
-          "539": "539는 kcal로 나타낸 증발잠열입니다. kJ로 환산하면 약 2,257입니다.",
-          "1700": "1,700은 물 1 L가 수증기로 될 때의 부피 팽창 배수입니다. 열량이 아닙니다."
-        },
-        "wrongDefaultHint": "물의 증발잠열은 약 2,257 kJ/kg(539 kcal/kg)이다."
-      },
-      {
-        "id": 4,
-        "ref": "유체역학 · 펌프의 병렬 연결 · AI 예상",
+        "ref": "연소공학 · 자연발화 · AI 예상",
         "type": "choice",
-        "prompt": "같은 성능의 원심펌프 2대를 병렬로 연결할 때의 설명으로 옳은 것은? (관로 특성은 같다고 본다)",
+        "prompt": "자연발화를 촉진하는 조건으로 <strong>옳지 않은</strong> 것은?",
         "choices": [
-          "양정은 2배가 되고 유량은 그대로다",
-          "유량은 약 2배가 되고 양정은 거의 그대로다",
-          "유량과 양정이 모두 2배가 된다",
-          "유량은 그대로이고 양정은 1/2로 줄어든다"
+          "주위 온도가 높아 물질의 산화 반응이 빨라질 것",
+          "열이 잘 빠져나가지 않도록 단열되어 열이 축적될 것",
+          "가연물이 산소와 접촉하는 표면적이 넓고 수분이 있을 것",
+          "직사광선을 피해 통풍이 잘 되는 서늘한 곳에 얇게 펼쳐 둘 것"
         ],
-        "answerIndex": 1,
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 유량 2배 · 양정 불변</span><span class=\"ex-src\">유체역학 · 펌프 운전</span></div><div class=\"ex-sec\"><div class=\"ex-h\">직렬과 병렬</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>유량</th><th>양정</th></tr></thead><tbody><tr><td>직렬 연결</td><td>그대로</td><td>2배</td></tr><tr class=\"on\"><td>병렬 연결</td><td>약 2배</td><td>그대로</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>직렬은 앞 펌프의 토출을 뒤 펌프가 다시 받아 압력을 쌓는다. 높은 곳으로 밀어 올릴 때 쓴다.</li><li>병렬은 같은 흡입관에서 물을 나눠 받아 각자 토출한다. 같은 양정으로 많은 양을 보낼 때 쓴다.</li><li>실제 병렬 운전에서는 관로 손실이 커지면 운전점이 이동해 유량이 정확히 2배가 되지 않는다. 그래서 '약 2배'로 본다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '직렬은 양정, 병렬은 유량'만 뒤집히지 않게 붙잡으면 된다.</div>",
+        "answerIndex": 3,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 통풍이 잘 되는 서늘한 곳에 펼쳐 두는 것</span><span class=\"ex-src\">연소공학 · 자연발화의 발생 조건</span></div><div class=\"ex-sec\"><div class=\"ex-h\">자연발화 대표 사례</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>물질</th><th>발열 원인</th><th>특징</th></tr></thead><tbody><tr><td>건초·퇴비</td><td>미생물 발효열</td><td>수분 20% 이상에서 위험</td></tr><tr class=\"on\"><td>석탄·목재 분진</td><td>산화열</td><td>더미 내부에 열 축적</td></tr><tr><td>기름걸레</td><td>불포화지방산 산화</td><td>자연발화 화재 단골</td></tr><tr><td>셀룰로이드</td><td>분해열(자기분해)</td><td>질산에스터 계열</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>자연발화는 외부 점화원 없이 물질 자체의 화학적·생물학적 발열이 방열보다 커져 열이 축적되며 스스로 발화하는 현상이다. 발열·축적·산소가 함께 갖춰져야 한다.</li><li>그래서 방지 대책은 반대 방향이다. 통풍·분산 보관으로 열을 빼고, 더미 높이를 낮추고, 주위 온도를 관리하고, 기름걸레는 밀폐 용기에 담아 둔다.</li><li>인화점·발화점과 구분해야 한다. 인화점과 발화점은 모두 외부 점화원이 있어야 하지만, 자연발화는 점화원 없이 발열 축적만으로 시작된다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '통풍을 막으면 잘 탄다'가 아니라 <b>통풍을 막으면 열이 쌓여 저절로 탄다.</b> 조건과 대책을 뒤집어 외우면 이 문제에서 걸린다.</div>",
         "optionNotes": [
-          "❌ 양정 2배는 직렬 연결의 결과입니다. 병렬은 같은 양정에서 유량을 더합니다.",
-          "✅ 정답 — 병렬은 두 펌프가 같은 양정으로 각자의 유량을 내보내 총유량이 약 2배가 됩니다.",
-          "❌ 유량과 양정이 함께 2배가 되지는 않습니다. 병렬은 유량, 직렬은 양정입니다.",
-          "❌ 병렬에서 양정이 줄지 않습니다. 두 펌프의 토출압이 같아 서로 밀어내지 않습니다."
+          "❌ 주위 온도가 높으면 화학 반응속도가 커져 발열이 늘어납니다. 촉진 조건입니다.",
+          "❌ 자연발화는 '발열량 > 방열량'이 되어 열이 쌓여야 일어납니다. 단열은 대표적인 촉진 조건입니다.",
+          "❌ 표면적이 넓으면 산소 접촉이 늘고, 수분은 미생물 발효열·금속 부식열을 만들어 발열을 돕습니다.",
+          "✅ 정답 — 통풍이 잘 되면 발생한 열이 빠져나가 축적되지 않습니다. 촉진이 아니라 <b>방지</b> 조건입니다."
         ]
       },
       {
-        "id": 5,
-        "ref": "피난공학 · 피난개시시간 · AI 예상",
+        "id": 2,
+        "ref": "화재역학 · ISO 834 표준온도곡선 · AI 예상",
         "type": "blank",
-        "prompt": "재실자가 화재를 인지한 뒤 실제로 피난을 시작할 때까지 걸리는 시간을 (   )이라 하며, 필요피난시간(RSET)에 포함된다.",
+        "prompt": "ISO 834 표준시간-가열온도곡선에서 가열을 시작한 지 60분이 지난 시점의 가열온도는 약 (   )℃이다. (숫자만)",
         "answers": [
-          "피난개시시간",
-          "피난개시",
-          "피난전시간",
-          "pre-movementtime",
-          "pmt"
+          "945",
+          "945도",
+          "945℃",
+          "945c",
+          "945C"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 피난개시시간</span><span class=\"ex-src\">피난공학 · 피난시간 구성</span></div><div class=\"ex-sec\"><div class=\"ex-h\">피난시간의 두 축</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>내용</th><th>줄이는 방법</th></tr></thead><tbody><tr class=\"on\"><td>피난개시시간</td><td>인지·확인·반응</td><td>경보·안내·훈련</td></tr><tr><td>이동시간</td><td>출구까지 실제 이동</td><td>통로 폭·거리·문</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>사람은 화재를 알아차린 뒤 곧바로 달아나지 않는다. 확인하고 판단하고 행동을 결정하는 시간이 실제로 더 길 때가 많다.</li><li>그래서 비상방송과 경보설비의 역할이 크다. 자동화재탐지설비가 일찍 울리고 안내방송이 상황을 알려 주면 피난개시시간이 줄어든다.</li><li>성능위주설계에서는 ASET가 RSET보다 길도록 두 시간을 각각 산정해 비교한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> ASET는 '연기가 버티는 시간', RSET은 '사람이 빠져나가는 시간'이다. 방향이 반대라서 자꾸 뒤집힌다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 약 945℃</span><span class=\"ex-src\">화재역학 · 표준시간-가열온도곡선</span></div><div class=\"ex-sec\"><div class=\"ex-h\">ISO 834 곡선의 온도</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>시간</th><th>가열온도</th></tr></thead><tbody><tr><td>5분</td><td>576℃</td></tr><tr><td>30분</td><td>842℃</td></tr><tr class=\"on\"><td>60분</td><td>945℃</td></tr><tr><td>120분</td><td>1,049℃</td></tr><tr><td>240분</td><td>1,153℃</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>곡선은 T = 20 + 345·log₁₀(8t+1)로 정의된다(t는 분). 대수 함수라 초기에 급히 오르고 뒤로 갈수록 완만해진다.</li><li>이 곡선은 실제 화재를 재현한 것이 아니라 내화시험의 비교 기준이다. 화재하중·환기조건이 들어 있지 않고, 냉각(감쇠) 단계도 없다.</li><li>내화구조의 내화시간은 이 곡선으로 가열했을 때 성능을 유지하는 시간으로 정해지므로, 30분·60분·120분 값은 설계와 시험의 공용 언어다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 30분 842 · 60분 945 · 120분 1,049 · 240분 1,153. 네 숫자 중 60분만 정확히 기억하면 나머지는 '시간이 두 배면 온도는 100℃ 안팎씩'으로 따라온다.</div>",
         "wrongHints": {
-          "가용피난시간": "가용피난시간(ASET)은 연기가 한계에 이르기까지 주어지는 시간입니다. 묻는 것은 사람이 움직이기 시작할 때까지의 시간입니다.",
-          "피난완료시간": "피난완료시간은 RSET 전체를 뜻합니다. 그 안의 첫 구간이 피난개시시간입니다.",
-          "반응시간": "반응시간은 인지 뒤 행동을 결정하는 구간으로, 피난개시시간의 일부로 봅니다."
+          "842": "842℃는 30분 시점의 온도입니다. 1시간은 그보다 100℃ 정도 높습니다.",
+          "1049": "1,049℃는 120분(2시간) 시점입니다. 60분은 945℃입니다.",
+          "1153": "1,153℃는 240분(4시간) 시점입니다.",
+          "576": "576℃는 5분 시점입니다. 초기에 급격히 오른 뒤 완만해집니다."
         },
-        "wrongDefaultHint": "RSET = 피난개시시간(인지·확인·반응) + 이동시간이다."
+        "wrongDefaultHint": "5분 576℃ · 30분 842℃ · 60분 945℃ · 120분 1,049℃ · 240분 1,153℃다."
+      },
+      {
+        "id": 3,
+        "ref": "소화약제 · 미분무수의 소화원리 · AI 예상",
+        "type": "choice",
+        "prompt": "미분무수 소화설비의 소화 효과에 대한 설명으로 <strong>옳지 않은</strong> 것은?",
+        "choices": [
+          "물입자가 미세해 표면적이 커지고, 증발잠열로 주변을 빠르게 냉각한다.",
+          "증발한 수증기가 팽창해 산소 농도를 낮추는 질식 효과가 있다.",
+          "다량의 물을 뿌려 가연물을 물에 잠기게 하는 침수 냉각이 주된 원리다.",
+          "미세 물입자가 복사열을 흡수·차단해 주변 가연물의 착화를 늦춘다."
+        ],
+        "answerIndex": 2,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 다량의 물로 침수시키는 것이 주된 원리라는 설명</span><span class=\"ex-src\">소화약제 · 미분무수 소화설비</span></div><div class=\"ex-sec\"><div class=\"ex-h\">미분무수의 세 가지 효과</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>효과</th><th>기구</th></tr></thead><tbody><tr class=\"on\"><td>냉각</td><td>미세 입자 증발·증발잠열</td></tr><tr><td>질식</td><td>수증기 팽창·산소 희석</td></tr><tr><td>복사 차단</td><td>물안개가 열을 흡수</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>미분무수는 물 사용량이 적어 수손 피해가 작고, 물안개가 전기설비에 직접 닿지 않게 설계하면 전기화재에도 적용한다. 기름 화재에도 유막을 흐트러뜨리지 않게 뿌리는 방식으로 쓴다.</li><li>다만 물방울이 작아 깊은 곳까지 스며들기 어려워, 깊숙한 심부 화재에는 한계가 있다. 그래서 적용 대상이 전산실·기계실·터빈실처럼 개방 공간이 많은 곳에 몰린다.</li><li>물의 소화 작용은 크게 냉각·질식·유화·희석으로 나뉜다. 미분무수는 이 가운데 냉각과 질식, 복사 차단을 증폭한 형태다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 미분무수의 핵심은 <b>'적은 물'</b>. '많은 물로 잠그기'가 보이면 그 선택지가 오답이다.</div>",
+        "optionNotes": [
+          "❌ 맞는 설명입니다. 입자가 작을수록 같은 물로 표면적이 커져 증발이 빨라지고 냉각 효과가 커집니다.",
+          "❌ 맞는 설명입니다. 증발한 수증기가 부피를 크게 늘려 산소 농도를 희석합니다.",
+          "✅ 정답 — 미분무수는 <b>적은 양의 물</b>을 미세 입자로 뿌리는 설비입니다. 다량 방수·침수는 스프링클러나 워터모니터의 설명입니다.",
+          "❌ 맞는 설명입니다. 물안개가 복사열을 흡수·산란시켜 주변 가연물의 착화를 늦춥니다."
+        ]
+      },
+      {
+        "id": 4,
+        "ref": "유체역학 · 펌프 상사법칙 · AI 예상",
+        "type": "blank",
+        "prompt": "원심펌프의 상사법칙에서 유량은 회전수에, 양정은 회전수의 제곱에 비례한다. 축동력은 회전수의 (   )승에 비례한다. (숫자만)",
+        "answers": [
+          "3",
+          "3승",
+          "삼",
+          "세제곱"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 3승</span><span class=\"ex-src\">유체역학 · 원심펌프 상사법칙</span></div><div class=\"ex-sec\"><div class=\"ex-h\">상사법칙 지수</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>성능</th><th>비례식</th></tr></thead><tbody><tr><td>유량 Q</td><td>N¹</td></tr><tr><td>양정 H</td><td>N²</td></tr><tr class=\"on\"><td>축동력 P</td><td>N³</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>같은 펌프에서 임펠러 지름을 그대로 두고 회전수만 바꾸면 위 관계가 성립한다. 동력은 P = ρgQH/η이므로 유량에 한 번, 양정에 한 번씩 붙어 3승이 된다.</li><li>현장에서는 회전수를 10% 낮추면 유량은 10% 줄지만 동력은 약 27% 줄어든다는 점을 쓴다(0.9³ ≒ 0.729). 과잉 성능 펌프를 회전수로 다듬는 이유다.</li><li>임펠러 지름을 깎는 경우도 유량 D¹, 양정 D², 동력 D³의 같은 지수를 쓴다. 다만 절단량이 크면 상사가 깨져 보정이 필요하다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 유량 1 · 양정 2 · 동력 3. 외울 때는 '동력이 제일 급하다'만 잡으면 순서가 풀린다.</div>",
+        "wrongHints": {
+          "1": "1승은 유량입니다. 동력은 유량과 양정을 함께 곱하므로 지수가 더 큽니다.",
+          "2": "2승은 양정입니다. 동력에는 양정뿐 아니라 유량도 함께 들어가 한 번 더 곱해집니다.",
+          "4": "4승은 아닙니다. 유량(N)×양정(N²)이므로 3승입니다."
+        },
+        "wrongDefaultHint": "유량 ∝ N, 양정 ∝ N², 축동력 ∝ N³. 동력이 회전수에 가장 민감하다."
+      },
+      {
+        "id": 5,
+        "ref": "제연 · 플러그홀링 · AI 예상",
+        "type": "blank",
+        "prompt": "제연구역의 배출량이 과도해 배출구가 연기층을 뚫고 그 아래의 깨끗한 공기를 함께 빨아들이면, 연기 배출량이 오히려 줄고 연기층이 내려앉는다. 이 현상을 (   )이라 한다.",
+        "answers": [
+          "플러그홀링",
+          "플러그 홀링",
+          "plugholing",
+          "plug holing",
+          "플러그홀링현상",
+          "플러그 홀링 현상"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 플러그홀링(Plugholing)</span><span class=\"ex-src\">제연 · 배출구와 연기층의 상호작용</span></div><div class=\"ex-sec\"><div class=\"ex-h\">발생 조건과 방지</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>내용</th></tr></thead><tbody><tr class=\"on\"><td>발생 조건</td><td>배출량 과다·연기층 얕음</td></tr><tr><td>발생 조건</td><td>연기와 공기의 밀도차 부족</td></tr><tr><td>방지</td><td>배출구 분산·배출속도 제한</td></tr><tr><td>방지</td><td>제연경계로 연기층 깊이 확보</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>배출구 하나가 감당할 수 있는 배연량에는 한계가 있다. 그 한계를 넘기면 연기 대신 아래쪽 공기가 빨려 올라가고, 실제 연기 배출량은 설계값보다 줄어든다.</li><li>연기층이 얕을수록, 연기 온도가 낮아 밀도차가 작을수록 잘 생긴다. 발생하지 않는 최대 배연량은 연기층 깊이의 2.5승에 비례하므로, 연기층을 깊게 유지하는 것이 가장 강력한 대책이다.</li><li>그래서 성능위주설계에서는 배출구를 여러 개로 분산하고, 개별 배출구의 배연량을 한계 이하로 두며, 제연경계로 연기층을 두껍게 유지하는 세 가지를 함께 검토한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> <b>연기층이 얕고 배출량이 많으면 생긴다.</b> 방지책은 언제나 '분산·속도 제한·연기층 깊게' 세 가지다.</div>",
+        "wrongHints": {
+          "연돌효과": "연돌효과는 실내외 온도차로 생기는 부력에 의한 압력차입니다. 배출구가 연기층을 뚫는 현상이 아닙니다.",
+          "백드래프트": "백드래프트는 산소가 모자라던 실에 공기가 들어오며 미연가스가 폭발하는 현상입니다.",
+          "와류": "배출구 주변에 소용돌이가 생기는 것은 맞지만, 이 현상의 이름은 따로 있습니다."
+        },
+        "wrongDefaultHint": "배출량 과다 → 배출구가 연기층을 관통 → 공기만 배출 → 제연효율 급락. 방지는 배출구 분산·연기층 깊이 확보."
       },
       {
         "id": 6,
-        "ref": "건축방재 · 특별피난계단의 구조 · AI 예상",
+        "ref": "위험물 · 제1류의 성질 · AI 예상",
+        "type": "blank",
+        "prompt": "「위험물안전관리법 시행령」 별표 1에서 제1류 위험물의 성질은 (   )이다.",
+        "answers": [
+          "산화성 고체",
+          "산화성고체",
+          "산화성 고체(고체)"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 산화성 고체</span><span class=\"ex-src\">위험물안전관리법 시행령 별표 1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">위험물 6류의 성질</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>유별</th><th>성질</th></tr></thead><tbody><tr class=\"on\"><td>제1류</td><td>산화성 고체</td></tr><tr><td>제2류</td><td>가연성 고체</td></tr><tr><td>제3류</td><td>자연발화성·금수성</td></tr><tr><td>제4류</td><td>인화성 액체</td></tr><tr><td>제5류</td><td>자기반응성 물질</td></tr><tr><td>제6류</td><td>산화성 액체</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>제1류는 산화력이 강한 고체다. 염소산염류·과염소산염류·아염소산염류·무기과산화물은 지정수량이 50kg, 브롬산염류·질산염류·요오드산염류는 300kg, 과망간산염류·중크롬산염류는 1,000kg이다.</li><li>가연물과 섞이면 마찰·충격만으로 격렬히 타오르거나 폭발한다. 그래서 유기물·목재·기름과 섞어 보관하지 않고, 가연물·산·환원성 물질과 분리해 둔다.</li><li>물과 만나면 발열하며 분해되는 품명도 있고, 가열·충격에 민감한 것도 있다. 소화는 다량의 물이 원칙이나 분해가스의 독성과 비산에 주의한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 1류 산화성 <b>고체</b> / 6류 산화성 <b>액체</b>. 고체와 액체 한 글자만 바꿔 내는 문제가 많다.</div>",
+        "wrongHints": {
+          "가연성 고체": "가연성 고체는 제2류(황화인·적린·황·철분 등)입니다.",
+          "자기반응성": "자기반응성 물질은 제5류입니다. 제1류는 다른 물질을 산화시키는 쪽입니다.",
+          "인화성 액체": "인화성 액체는 제4류입니다.",
+          "산화성 액체": "산화성 액체는 제6류(과염소산·과산화수소·질산)입니다."
+        },
+        "wrongDefaultHint": "제1류는 산화성 고체다. 스스로 타기보다 다른 가연물의 연소를 격렬하게 만든다."
+      },
+      {
+        "id": 7,
+        "ref": "전기 · 피뢰설비 보호범위 · AI 예상",
+        "type": "blank",
+        "prompt": "피뢰침의 보호범위를 '구(球)를 굴려 닿지 않는 영역'으로 산정하는 방법을 (   )법이라 한다.",
+        "answers": [
+          "회전구체",
+          "회전구체법",
+          "회전구법",
+          "rolling sphere",
+          "롤링스피어",
+          "회전구체법(rolling sphere)"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 회전구체</span><span class=\"ex-src\">전기 · 피뢰설비의 보호범위</span></div><div class=\"ex-sec\"><div class=\"ex-h\">보호범위 산정법</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>방법</th><th>특징</th></tr></thead><tbody><tr><td>보호각법</td><td>단순 형상·낮은 구조물</td></tr><tr class=\"on\"><td>회전구체법</td><td>고층·돌출부 많은 구조</td></tr><tr><td>메시법</td><td>도체망으로 면 보호</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>회전구체법은 피뢰레벨에 따라 정해진 반경의 구를 건물 표면에 굴리면서, 구가 닿지 않는 공간을 보호범위로 본다. 돌출부·옥탑·파라펫이 많은 현대 건축물의 실제 뇌격 취약부를 잘 잡아낸다.</li><li>피뢰설비는 수뢰부(피뢰침·메시)·도전부(인하도선)·접지부의 세 부분으로 이루어진다. 어느 하나만 좋아도 뇌전류를 땅으로 흘려보내지 못하면 효과가 없다.</li><li>보호범위는 어디까지나 뇌격을 '받아서 흘려보내는' 범위다. 그 안에서도 전자기 유도·과전압은 생기므로 서지보호기와 등전위본딩이 함께 필요하다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 고층·복잡한 형상에 보호각법을 쓰면 구석이 비어 버린다. 현대 건물의 기본은 회전구체법이다.</div>",
+        "wrongHints": {
+          "보호각": "보호각법은 피뢰침 끝에서 수직선과 이루는 각도로 범위를 잡는 방법입니다. 고층·복잡한 형상에는 부족합니다.",
+          "메시": "메시법은 도체를 그물처럼 깔아 보호하는 방법입니다.",
+          "등가": "등가거리법은 접지·이격거리를 다루는 개념입니다."
+        },
+        "wrongDefaultHint": "회전구체법 = 반경이 정해진 구를 건물 위로 굴려, 구가 닿지 않는 공간을 보호범위로 본다."
+      },
+      {
+        "id": 8,
+        "ref": "건축방재 · 방화구조와 내화구조 · AI 예상",
+        "type": "blank",
+        "prompt": "화염의 확산을 막을 수 있는 성능을 가진 구조를 (   )라 하고, 화재에 견딜 수 있는 성능을 가진 구조를 내화구조라 한다.",
+        "answers": [
+          "방화구조",
+          "방화 구조"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 방화구조</span><span class=\"ex-src\">건축법 시행령 제2조 · 건축물방화구조규칙</span></div><div class=\"ex-sec\"><div class=\"ex-h\">방화구조와 내화구조</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>성능</th></tr></thead><tbody><tr class=\"on\"><td>방화구조</td><td>화염 확산을 막는 성능</td></tr><tr><td>내화구조</td><td>화재에 견디는 성능</td></tr><tr><td>방화구획</td><td>내화 바닥·벽+방화문</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>건축법 시행령 제2조는 내화구조를 '화재에 견딜 수 있는 성능을 가진 구조로서 국토교통부령으로 정하는 기준에 적합한 구조', 방화구조를 '화염의 확산을 막을 수 있는 성능을 가진 구조'로 각각 정의한다.</li><li>방화구조의 기준은 건축물방화구조규칙 제4조에 석고판·철망모르타르 등의 두께로 규정되고, 내화구조는 같은 규칙 제3조에 부재별 재료·두께와 성능시험 기준으로 규정된다.</li><li>방화구획은 이 둘을 조합한 것이다. 내화구조로 된 바닥과 벽, 그리고 방화문·자동방화셔터로 건물 내부를 나눠 화염과 연기의 확산을 늦춘다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '확산을 막으면 방화, 버티면 내화.' 방화구획은 둘을 합쳐 만든 칸막이다.</div>",
+        "wrongHints": {
+          "내화구조": "내화구조는 '화재에 견디는' 구조입니다. 문제에서 묻는 것은 화염의 확산을 막는 쪽입니다.",
+          "불연재료": "불연재료는 재료의 성질이고, 구조의 성능 이름이 아닙니다.",
+          "방화구획": "방화구획은 내화구조의 바닥·벽과 방화문으로 공간을 나누는 '구획'입니다."
+        },
+        "wrongDefaultHint": "확산을 막으면 방화구조, 견디면 내화구조. 방화구획은 이 둘로 공간을 나누는 것이다."
+      },
+      {
+        "id": 9,
+        "ref": "소방법령 · 소방용수시설 · AI 예상",
+        "type": "blank",
+        "prompt": "「소방기본법」 제10조에서 시·도지사가 설치·유지·관리해야 하는 소방용수시설은 소화전, 급수탑 및 (   )이다.",
+        "answers": [
+          "저수조",
+          "저수조(貯水槽)",
+          "저 수 조"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 저수조</span><span class=\"ex-src\">소방기본법 제10조</span></div><div class=\"ex-sec\"><div class=\"ex-h\">소방용수시설과 비상소화장치</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>내용</th></tr></thead><tbody><tr class=\"on\"><td>소방용수시설</td><td>소화전·급수탑·저수조</td></tr><tr><td>비상소화장치</td><td>호스·호스릴 연결 장치</td></tr><tr><td>설치 의무자</td><td>시·도지사</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>소방기본법 제10조 제1항은 소방활동에 필요한 소화전·급수탑·저수조를 '소방용수시설'로 묶어 시·도지사가 설치·유지·관리하도록 한다. 수도법에 따라 소화전을 설치하는 일반수도사업자는 관할 소방서장과 협의하고 설치 사실을 통지해야 한다.</li><li>제2항의 비상소화장치는 소방자동차 진입이 어려운 지역에 두는 시설로, 소방호스나 호스릴을 소방용수시설에 연결해 화재를 진압하는 장치다. 소방용수시설과 이름이 비슷하지만 법에서 따로 정의한다.</li><li>소방용수시설과 비상소화장치는 정당한 사유 없이 사용하거나 효용을 해치면 안 된다(같은 법 제28조). 소방용수 확보는 소화활동 시간을 좌우하는 가장 기본 조건이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 소화전·급수탑·저수조 <b>셋</b>, 비상소화장치는 따로. 이 구분이 함정이다.</div>",
+        "wrongHints": {
+          "비상소화장치": "비상소화장치는 소방용수시설과 구분되는 별도 시설입니다. 소방호스·호스릴을 소방용수시설에 연결해 쓰는 장치로 같은 조 제2항에 따로 규정됩니다.",
+          "소방호스": "소방호스는 소방용수시설이 아니라 소방장비입니다.",
+          "급수탑": "급수탑은 이미 문제에 나와 있습니다."
+        },
+        "wrongDefaultHint": "소방용수시설은 소화전·급수탑·저수조 세 가지다. 비상소화장치는 별도다."
+      },
+      {
+        "id": 10,
+        "ref": "피난공학 · 초고층 피난안전구역 · AI 예상",
+        "type": "blank",
+        "prompt": "「건축법 시행령」 제34조에 따라 초고층 건축물에는 피난층 또는 지상으로 통하는 직통계단과 직접 연결되는 피난안전구역을 지상층으로부터 최대 (   )개 층마다 1개소 이상 설치해야 한다. (숫자만)",
+        "answers": [
+          "30",
+          "30개",
+          "30층",
+          "삼십"
+        ],
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 30개 층</span><span class=\"ex-src\">건축법 시행령 제34조③ · 건축물방화구조규칙 제8조의2</span></div><div class=\"ex-sec\"><div class=\"ex-h\">피난안전구역 설치 기준</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>설치 위치</th></tr></thead><tbody><tr class=\"on\"><td>초고층</td><td>지상층부터 30개 층마다</td></tr><tr><td>준초고층</td><td>전체 층수 1/2 지점 상하 5개층</td></tr><tr><td>지하연계복합</td><td>특별법 시행령 기준</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>초고층 건축물은 층수가 50층 이상이거나 높이가 200m 이상인 건축물이고, 준초고층은 30층 이상 50층 미만이거나 높이 120m 이상 200m 미만인 건축물이다. 두 경우 모두 피난안전구역 설치 대상이지만 위치 기준이 다르다.</li><li>피난안전구역은 1개 층을 통째로 쓰는 대피공간으로, 높이 2.1m 이상, 배연설비, 예비전원 조명, 식수 급수전, 관리사무소와의 통신설비를 갖춘다. 피난안전구역에 연결되는 특별피난계단은 이 구역을 거쳐 상·하층으로 갈 수 있는 구조여야 한다.</li><li>계단으로 30개 층 이상을 내려오는 것은 현실적으로 어렵다. 그래서 '지상까지 한 번에'가 아니라 '중간에 반드시 쉬어 갈 곳'을 두는 것이 이 제도의 취지다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 초고층 50층·200m, 피난안전구역 30개 층마다, 준초고층은 1/2 지점 상하 5개층. 세 숫자를 세트로 묶어 둔다.</div>",
+        "wrongHints": {
+          "50": "50층은 초고층 건축물의 정의(50층 이상 또는 높이 200m 이상)에 나오는 수입니다. 설치 간격은 30개 층입니다.",
+          "10": "10개 층은 너무 촘촘합니다. 계단으로 오르내릴 수 있는 한계를 기준으로 30개 층입니다.",
+          "15": "15개 층이 아니라 30개 층입니다."
+        },
+        "wrongDefaultHint": "초고층은 50층 이상 또는 200m 이상. 피난안전구역은 지상층부터 최대 30개 층마다 1개소."
+      },
+      {
+        "id": 11,
+        "ref": "복습 · 연소범위 폭 비교(11-28 저녁 오답) · 유사비교 변형 · AI 예상",
+        "type": "choice",
+        "prompt": "상온·1기압의 공기 중에서 다음 가연성 기체 가운데 연소범위(연소하한계~연소상한계)의 폭이 가장 넓은 것은?",
+        "choices": [
+          "메탄 5.0 ~ 15.0 vol%",
+          "수소 4.0 ~ 75.0 vol%",
+          "프로판 2.1 ~ 9.5 vol%",
+          "부탄 1.8 ~ 8.4 vol%"
+        ],
+        "answerIndex": 1,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 수소 4.0 ~ 75.0 vol%</span><span class=\"ex-src\">연소공학 · 가연성 기체의 연소범위 비교</span></div><div class=\"ex-sec\"><div class=\"ex-h\">네 기체의 연소범위</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>기체</th><th>범위</th><th>폭</th></tr></thead><tbody><tr class=\"on\"><td>수소</td><td>4.0~75.0</td><td>71.0</td></tr><tr><td>메탄</td><td>5.0~15.0</td><td>10.0</td></tr><tr><td>프로판</td><td>2.1~9.5</td><td>7.4</td></tr><tr><td>부탄</td><td>1.8~8.4</td><td>6.6</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>위험도는 범위의 폭만으로 정해지지 않는다. 하한계가 낮으면 적은 누출로도 위험역에 들어가고, 폭이 넓으면 환기로 희석되는 도중에도 위험역을 오래 지난다. 두 가지를 함께 본다.</li><li>프로판과 부탄은 하한계가 2 vol% 안팎으로 낮아 소량 누출에도 위험하지만, 범위 폭은 7 vol%포인트 안팎으로 좁다. 반대로 수소는 하한계 4 vol%에 상한계가 75 vol%로, 희석 중에도 오랫동안 폭발역에 머문다.</li><li>탄소수가 늘면 연소범위가 좁아지는 경향이 있다(메탄 → 프로판 → 부탄). 같은 LPG라도 프로판과 부탄의 범위를 바꿔 내는 문제가 많으니 숫자를 붙여 외운다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 프로판 2.1~9.5, 부탄 1.8~8.4. 하한계는 부탄이 낮고, 폭은 프로판이 넓다. 이 두 줄만 정확히 기억하면 흔들리지 않는다.</div>",
+        "optionNotes": [
+          "❌ 메탄은 5.0~15.0 vol%로 폭이 10 vol%포인트입니다. 네 기체 중 가장 좁은 축입니다.",
+          "✅ 정답 — 수소는 4.0~75.0 vol%로 폭이 약 71 vol%포인트입니다. 네 기체 중 압도적으로 넓습니다.",
+          "❌ 프로판은 2.1~9.5 vol%로 폭이 7.4 vol%포인트입니다. 하한계가 낮아 위험하지만 범위 폭은 좁습니다.",
+          "❌ 부탄은 1.8~8.4 vol%로 폭이 6.6 vol%포인트입니다. 하한계가 가장 낮을 뿐 범위는 가장 좁습니다."
+        ]
+      },
+      {
+        "id": 12,
+        "ref": "복습 · 온도와 연소범위(11-28 저녁 오답) · 원리 변형 · AI 예상",
         "type": "ox",
-        "prompt": "특별피난계단은 각 층의 거실에서 곧바로 계단실로 들어가지 않고 부속실을 거쳐 계단실로 이르는 구조로 하며, 그 부속실에는 배연설비 또는 제연설비를 설치한다.",
+        "prompt": "혼합기의 온도가 높아지면 연소범위는 넓어지며, 그 가운데 연소상한계가 크게 높아진다.",
         "choices": [
           "O",
           "X"
         ],
         "answerIndex": 0,
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · O</span><span class=\"ex-src\">건축방재 · 「건축법 시행령」 제35조②</span></div><div class=\"ex-sec\"><div class=\"ex-h\">피난계단과 특별피난계단</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>설치 대상</th><th>구조</th></tr></thead><tbody><tr><td>피난계단</td><td>5층 이상·지하 2층 이하</td><td>계단실만 구획</td></tr><tr class=\"on\"><td>특별피난계단</td><td>11층 이상·지하 3층 이하</td><td>부속실 + 배연·제연</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>피난계단은 계단실 벽을 방화구획으로 막아 연기가 스며들지 않게 한 계단이다.</li><li>특별피난계단은 여기에 부속실을 하나 더 둔다. 거실에서 부속실 문을 열고, 부속실에서 다시 계단실 문을 열어 들어가는 이중문 구조다.</li><li>부속실은 그 자체가 완충 공간이다. 여기에 배연설비나 제연설비를 두어 계단실로 연기가 따라 들어오지 않게 한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '부속실'과 '배연·제연설비'가 특별피난계단을 피난계단과 가르는 두 가지다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · O — 온도 상승은 연소범위를 넓힌다</span><span class=\"ex-src\">연소공학 · 연소범위의 영향 인자</span></div><div class=\"ex-sec\"><div class=\"ex-h\">연소범위를 바꾸는 인자</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>인자</th><th>변화</th></tr></thead><tbody><tr class=\"on\"><td>온도 ↑</td><td>양쪽 확대(상한계 ↑↑)</td></tr><tr><td>압력 ↑</td><td>상한계 ↑, 하한계 거의 불변</td></tr><tr><td>불활성가스 ↑</td><td>범위 축소·소멸</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>연소범위는 '그 농도에서 화염이 스스로 전파될 수 있는가'의 문제다. 온도가 높으면 반응속도와 화염 온도가 올라가 더 묽은 혼합기와 더 진한 혼합기에서도 전파가 유지된다.</li><li>압력의 영향과 방향이 다르다. 압력을 높이면 하한계는 거의 그대로이고 상한계가 올라가 범위가 넓어진다. 온도는 양쪽을 넓히지만 상한계 쪽 변화가 두드러진다.</li><li>반대로 불활성가스(질소·이산화탄소)를 넣으면 열을 빼앗고 산소 농도를 낮춰 범위가 좁아지다가 결국 소멸한다. 그 한계가 최소산소농도(MOC)이고, 불활성가스 소화설비의 설계 근거다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 온도 ↑ 양쪽 확대 / 압력 ↑ 상한계만 / 불활성가스 ↑ 축소. 세 줄을 나란히 세워 두면 뒤집히지 않는다.</div>",
         "optionNotes": [
-          "✅ 정답 — 「건축법 시행령」 제35조②의 구조입니다. 부속실은 방화구획으로 구획하고 배연·제연설비를 둡니다.",
-          "❌ 부속실을 두지 않거나 배연·제연설비를 빼면 특별피난계단의 요건을 갖추지 못합니다."
+          "✅ 정답 O — 온도가 오르면 분자의 열운동과 반응속도가 커져 연소범위가 양쪽으로 넓어지고, 특히 상한계가 크게 올라간다.",
+          "❌ 온도가 높아지면 범위가 넓어집니다. 좁아지는 것은 불활성가스를 넣거나 산소 농도가 낮아질 때입니다."
         ]
       },
       {
-        "id": 7,
-        "ref": "성능위주설계 · 설계 절차 · AI 예상",
-        "type": "blank",
-        "prompt": "성능위주설계는 ① 설계목표 설정 → ② 설계화재 시나리오 작성 → ③ 화재·피난 시뮬레이션을 거친다. 이어서 시뮬레이션 결과가 설계목표를 만족하는지 판정하는 마지막 단계를 (   )이라 한다.",
-        "answers": [
-          "성능평가",
-          "성능평가서",
-          "평가",
-          "정량적위험도평가",
-          "성능 평가"
-        ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 성능평가</span><span class=\"ex-src\">성능위주설계 · 절차</span></div><div class=\"ex-sec\"><div class=\"ex-h\">성능위주설계 4단계</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>단계</th><th>하는 일</th></tr></thead><tbody><tr><td>① 설계목표</td><td>화재·피난 목표 수준 정함</td></tr><tr><td>② 설계화재 시나리오</td><td>가혹한 화재 조건 선정</td></tr><tr><td>③ 시뮬레이션</td><td>화재·피난 해석</td></tr><tr class=\"on\"><td>④ 성능평가</td><td>기준 충족 여부 판정</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>설계목표는 '사람이 다치지 않고 빠져나갈 수 있는가'처럼 정성적 목표를 수치 기준으로 바꿔 두는 단계다.</li><li>설계화재 시나리오는 가장 불리한 조건을 골라야 한다. 그래야 그 조건을 통과할 때 다른 조건도 만족한다.</li><li>마지막 성능평가에서 ASET ≥ RSET, 구조 내화시간 ≥ 피난·소화 시간 같은 기준을 충족하는지 확인한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> ①②③④의 마지막은 언제나 '평가'다. 목표를 세우고, 시나리오를 만들고, 계산하고, 판정한다.</div>",
-        "wrongHints": {
-          "설계목표": "설계목표 설정은 ①단계입니다. 마지막에 하는 것은 해석 결과를 기준과 비교하는 일입니다.",
-          "시나리오": "시나리오 작성은 ②단계입니다. 마지막 단계는 결과를 판정하는 일입니다.",
-          "완공검사": "완공검사는 시공이 끝난 뒤의 행정 절차입니다. 설계 절차의 마지막 단계가 아닙니다."
-        },
-        "wrongDefaultHint": "설계목표 → 설계화재 시나리오 → 시뮬레이션 → 성능평가 순이다."
-      },
-      {
-        "id": 8,
-        "ref": "소방법령 · 소방시설등의 정의 · AI 예상",
-        "type": "blank",
-        "prompt": "「소방시설 설치 및 관리에 관한 법률」 제2조에서 '소방시설등'이란 소방시설과 (   ), 그 밖에 소방 관련 시설로서 대통령령으로 정하는 것을 말한다.",
-        "answers": [
-          "비상구",
-          "비상구(非常口)",
-          "비상구 非常口"
-        ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 비상구</span><span class=\"ex-src\">소방법령 · 「소방시설법」 제2조①2호</span></div><div class=\"ex-sec\"><div class=\"ex-h\">정의 조문의 세 용어</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>용어</th><th>범위</th></tr></thead><tbody><tr><td>소방시설</td><td>소화·경보·피난구조·소화용수·소화활동설비</td></tr><tr class=\"on\"><td>소방시설등</td><td>소방시설 + 비상구 + 대통령령 시설</td></tr><tr><td>소방용품</td><td>소방시설등을 구성하는 제품·기기</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>법 제2조는 소방시설(1호), 소방시설등(2호), 특정소방대상물(3호), 화재안전성능(4호) 순으로 용어를 정의한다.</li><li>소방시설등에 비상구가 들어 있는 것이 핵심이다. 피난에 쓰이는 출구까지 소방시설등의 관리 대상으로 묶어 둔 것이다.</li><li>소방용품은 '소방시설등을 구성하거나 소방용으로 사용되는 제품 또는 기기'로 7호에서 따로 정의한다. 그래서 '소방시설등 = 소방시설 + 소방용품'으로 외우면 틀린다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 소방시설등 = 소방시설 + 비상구. 소방용품은 별개의 정의라는 점이 함정이다.</div>",
-        "wrongHints": {
-          "소방용품": "소방용품은 소방시설등을 구성하거나 소방용으로 쓰는 제품·기기로, 같은 조에서 따로 정의합니다. '소방시설등'의 두 번째 축은 비상구입니다.",
-          "소방대상물": "소방대상물은 건축물·차량·선박 등 불이 날 수 있는 대상입니다. 법의 정의 조문이 다릅니다.",
-          "방염대상물품": "방염대상물품은 방염 성능 기준이 적용되는 물품입니다. '소방시설등'의 구성 요소가 아닙니다."
-        },
-        "wrongDefaultHint": "'소방시설등' = 소방시설 + 비상구 + 대통령령으로 정하는 소방 관련 시설이다. 소방용품은 별도 정의다."
-      },
-      {
-        "id": 9,
-        "ref": "위험물 · 제5류 위험물의 성질 · AI 예상",
-        "type": "blank",
-        "prompt": "위험물을 유별로 구분할 때 제5류 위험물은 (   ) 물질이다.",
-        "answers": [
-          "자기반응성",
-          "자기반응성물질"
-        ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 자기반응성</span><span class=\"ex-src\">위험물 · 「위험물안전관리법」 유별 구분</span></div><div class=\"ex-sec\"><div class=\"ex-h\">위험물 6류의 성질</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>유별</th><th>성질</th></tr></thead><tbody><tr><td>제1류</td><td>산화성 고체</td></tr><tr><td>제2류</td><td>가연성 고체</td></tr><tr><td>제3류</td><td>자연발화성·금수성</td></tr><tr><td>제4류</td><td>인화성 액체</td></tr><tr class=\"on\"><td>제5류</td><td>자기반응성</td></tr><tr><td>제6류</td><td>산화성 액체</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>제5류는 외부 산소가 없어도 스스로 분해하며 열과 가스를 낸다. 충격·마찰·가열이 방아쇠가 된다.</li><li>대표 품명은 유기과산화물과 질산에스테르류, 히드라진 유도체 등이다. 니트로글리세린이 질산에스테르류에 든다.</li><li>소화는 다량의 물로 냉각하되, 밀폐 용기 안에서 반응이 진행되면 압력이 커져 파열될 수 있어 주의한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 1류 산화성 고체와 6류 산화성 액체, 5류 자기반응성. '산화'와 '자기반응'을 섞지 않는 것이 핵심이다.</div>",
-        "wrongHints": {
-          "가연성": "가연성 고체는 제2류 위험물입니다. 제5류는 스스로 반응하는 성질로 묶입니다.",
-          "산화성": "산화성 고체는 제1류, 산화성 액체는 제6류입니다. 제5류는 산소를 내주는 것이 아니라 스스로 분해·반응합니다.",
-          "자연발화성": "자연발화성 및 금수성 물질은 제3류입니다. 제5류는 충격·마찰로도 반응합니다."
-        },
-        "wrongDefaultHint": "제5류는 자기반응성 물질이다(유기과산화물·질산에스테르류 등)."
-      },
-      {
-        "id": 10,
-        "ref": "전기 · 누전차단기 정격감도전류 · AI 예상",
-        "type": "blank",
-        "prompt": "인체 감전을 막기 위해 주택 등에 설치하는 누전차단기는 정격감도전류 (   ) mA 이하, 동작시간 0.03초 이내의 성능을 가진 것을 쓴다. (숫자만)",
-        "answers": [
-          "30",
-          "30mA"
-        ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 30 mA</span><span class=\"ex-src\">전기 · 감전 방지 대책</span></div><div class=\"ex-sec\"><div class=\"ex-h\">인체 영향과 보호 기준</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>전류</th><th>인체 반응</th></tr></thead><tbody><tr><td>1 mA</td><td>느낌이 오는 정도</td></tr><tr><td>10 mA</td><td>스스로 떼어내기 어려움</td></tr><tr><td>50 mA</td><td>심실세동 위험</td></tr><tr class=\"on\"><td>30 mA</td><td>누전차단기 감도 기준</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>감전 위험은 전류의 크기와 통전시간이 함께 만든다. 전압이 같아도 피부 저항이 낮으면 전류가 커진다.</li><li>30 mA·0.03초는 사람이 스스로 전선에서 손을 떼기 어려워지는 영역에 들어가기 전에 끊는 기준이다.</li><li>누전차단기는 전로에서 빠져나간 전류를 영상변류기로 감지해 작동한다. 그래서 감전과 누전을 함께 잡는다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '30 mA · 0.03초'는 세트로 외운다. 숫자 하나만 바꿔 오답을 만드는 문제가 많다.</div>",
-        "wrongHints": {
-          "15": "15 mA는 의료용 등 특수한 곳에서 쓰는 값입니다. 주택용 누전차단기 기준은 30 mA입니다.",
-          "100": "100 mA는 인체에 치명적일 수 있는 전류입니다. 차단기 기준은 그보다 낮은 30 mA입니다.",
-          "500": "500 mA는 심실세동을 일으키는 영역입니다. 누전차단기 감도 기준과 다릅니다."
-        },
-        "wrongDefaultHint": "주택용 누전차단기는 정격감도전류 30 mA, 동작시간 0.03초 이내다."
-      },
-      {
-        "id": 11,
-        "ref": "복습 · 건축방재 피난계단 설치층(11-28 저녁 오답) · AI 예상",
-        "type": "blank",
-        "prompt": "「건축법 시행령」 제35조에 따라 직통계단을 피난계단 또는 특별피난계단으로 설치해야 하는 층은 5층 이상인 층 또는 지하 (   )층 이하인 층이다. (숫자만)",
-        "answers": [
-          "2",
-          "2층"
-        ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 지하 2층</span><span class=\"ex-src\">건축방재 · 「건축법 시행령」 제35조</span></div><div class=\"ex-sec\"><div class=\"ex-h\">피난계단 대상의 두 기준</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>지상</th><th>지하</th></tr></thead><tbody><tr class=\"on\"><td>피난계단</td><td>5층 이상</td><td>지하 2층 이하</td></tr><tr><td>특별피난계단</td><td>11층 이상</td><td>지하 3층 이하</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>지상 기준은 5층, 지하 기준은 2층이다. 지하는 지상보다 한 층 일찍 걸린다고 기억하면 쉽다.</li><li>대상이 되는 층의 직통계단을 그대로 두지 않고 피난계단으로 바꿔 설치한다는 뜻이다.</li><li>11층 이상이거나 지하 3층 이하이면 한 단계 강한 특별피난계단을 설치한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 5층·지하 2층(피난계단), 11층·지하 3층(특별피난계단). 두 세트를 나란히 놓고 외운다.</div>",
-        "wrongHints": {
-          "3": "지하 3층 이하는 특별피난계단 기준(11층 이상)과 짝을 이루는 층입니다. 피난계단 대상은 지하 2층 이하입니다.",
-          "1": "지하 1층은 피난계단 설치 대상이 아닙니다. 기준은 지하 2층 이하입니다.",
-          "4": "지하 4층은 이미 지하 2층 이하에 포함됩니다. 조문에 적힌 기준 숫자는 2입니다."
-        },
-        "wrongDefaultHint": "5층 이상 또는 지하 2층 이하인 층이 피난계단 설치 대상이고, 11층 이상 또는 지하 3층 이하는 특별피난계단이다."
-      },
-      {
-        "id": 12,
-        "ref": "복습 · 소방법령 관계인의 범위(11-29 오전 미응답) · AI 예상",
-        "type": "blank",
-        "prompt": "특정소방대상물을 임차하여 사실상 지배하고 있는 자는 「소방시설법」상 관계인 중 (   )에 해당한다.",
-        "answers": [
-          "점유자",
-          "점유"
-        ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 점유자</span><span class=\"ex-src\">소방법령 · 「소방시설법」 제2조</span></div><div class=\"ex-sec\"><div class=\"ex-h\">관계인의 세 주체</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>지위</th><th>해당하는 자</th></tr></thead><tbody><tr><td>소유자</td><td>건물·시설을 소유</td></tr><tr class=\"on\"><td>점유자</td><td>임차해 사실상 지배</td></tr><tr><td>관리자</td><td>관리 업무를 위임받음</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>관계인은 소방시설의 설치·유지·관리 의무를 지는 사람이다. 소유자만이 아니라 실제로 그 공간을 쓰는 사람도 포함된다.</li><li>임차인은 건물 주인은 아니지만 그 공간을 지배하므로 점유자로서 의무를 진다.</li><li>관리인을 따로 둔 경우에는 관리자가 관리자로서의 의무를 진다. 세 주체가 겹치면 각자 지위에 맞는 의무를 진다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 소유·점유·관리 세 단어를 지위 이름으로 그대로 쓴다. '임차인=점유자'만 연결해 두면 된다.</div>",
-        "wrongHints": {
-          "소유자": "소유자는 그 대상물을 소유한 자입니다. 임차인은 소유자가 아닙니다.",
-          "관계인": "관계인은 소유자·점유자·관리자를 묶은 상위 개념입니다. 묻는 것은 그중 어느 지위인지입니다.",
-          "관리자": "관리자는 대상물의 관리 업무를 맡은 자입니다. 임차해 직접 쓰는 자는 점유자로 봅니다."
-        },
-        "wrongDefaultHint": "관계인 = 소유자·점유자·관리자이고, 임차해 쓰는 자는 점유자다."
-      },
-      {
         "id": 13,
-        "ref": "복습 · 위험물 제조소 설치 허가권자(11-29 오전 오답) · AI 예상",
+        "ref": "복습 · 제2석유류 지정수량(11-28 저녁 오답) · 유사비교 변형 · AI 예상",
         "type": "blank",
-        "prompt": "「위험물안전관리법」상 위험물 제조소를 설치하려는 자는 (   )의 허가를 받아야 한다.",
+        "prompt": "등유(제2석유류, 비수용성 액체)의 지정수량은 (   )L이다. (숫자만)",
         "answers": [
-          "시·도지사",
-          "시도지사",
-          "시ㆍ도지사",
-          "광역시장·도지사",
-          "시장·도지사",
-          "도지사"
+          "1000",
+          "1,000",
+          "1000L",
+          "1,000L",
+          "1000리터"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 시·도지사</span><span class=\"ex-src\">위험물 · 「위험물안전관리법」 제6조①</span></div><div class=\"ex-sec\"><div class=\"ex-h\">제조소등 허가 구조</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>주체</th></tr></thead><tbody><tr class=\"on\"><td>허가권자</td><td>시·도지사</td></tr><tr><td>허가 사무 처리</td><td>소방서장(위임)</td></tr><tr><td>변경 허가</td><td>설치 허가와 같은 권한</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>법은 제조소·저장소·취급소의 설치와 변경에 시·도지사의 허가를 받도록 정한다.</li><li>시행령이 이 사무를 소방서장에게 위임해, 실제 신청은 관할 소방서에서 처리한다.</li><li>시험에서는 '권한은 누구에게 있는가'와 '실제로 어디에 신청하는가'를 갈라서 묻는다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 권한은 시·도지사, 창구는 소방서장. 두 층으로 나눠 기억한다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1,000 L</span><span class=\"ex-src\">위험물안전관리법 시행령 별표 1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">제4류 인화성 액체 지정수량</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>품명</th><th>지정수량</th></tr></thead><tbody><tr><td>특수인화물</td><td>50 L</td></tr><tr><td>제1석유류</td><td>200 / 400 L</td></tr><tr class=\"on\"><td>제2석유류</td><td>1,000 / 2,000 L</td></tr><tr><td>제3석유류</td><td>2,000 / 4,000 L</td></tr><tr><td>제4석유류</td><td>6,000 L</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>제4류는 인화성 액체이며 인화점이 낮을수록 위험이 커 지정수량이 작다. 특수인화물 50L, 제1석유류 200L(수용성 400L), 제2석유류 1,000L(수용성 2,000L), 제3석유류 2,000L(4,000L), 제4석유류 6,000L, 동식물유류 10,000L 순이다.</li><li>휘발유·등유·경유는 모두 제4류지만 품명이 다르다. 휘발유는 제1석유류(200L), 등유와 경유는 제2석유류(1,000L)다. 같은 기름이라도 지정수량이 다르니 품명을 먼저 확인한다.</li><li>지정수량은 규제의 기준량이다. 지정수량 이상을 저장·취급하려면 저장소·제조소 설치 허가가 필요하고, 지정수량의 일정 배수를 넘으면 위험물안전관리자 선임 등 의무가 붙는다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 인화점이 낮을수록 지정수량이 작다. 휘발유 200 · 등유·경유 1,000 · 중유 6,000으로 세 줄만 잡아 두면 대부분의 함정을 피한다.</div>",
         "wrongHints": {
-          "소방서장": "허가 사무는 시행령으로 소방서장에게 위임되어 있지만, 법이 정한 허가권자 자체는 시·도지사입니다.",
-          "소방청장": "소방청장은 법령·기준을 만들고 지도하는 쪽입니다. 설치 허가권자가 아닙니다.",
-          "시장·군수·구청장": "건축 인허가와는 다른 절차입니다. 위험물 제조소 허가는 시·도지사 권한입니다."
+          "200": "200L는 휘발유(제1석유류 비수용성)의 지정수량입니다. 인화점이 낮을수록 지정수량이 작아집니다.",
+          "400": "400L는 수용성 제1석유류와 알코올류의 지정수량입니다.",
+          "6000": "6,000L는 제4석유류의 지정수량입니다.",
+          "2000": "2,000L는 수용성 제2석유류의 지정수량입니다. 등유는 비수용성이라 1,000L입니다."
         },
-        "wrongDefaultHint": "허가권자는 시·도지사이고, 허가 사무만 소방서장에게 위임되어 있다."
+        "wrongDefaultHint": "제1석유류 200(수용성 400) · 제2석유류 1,000(2,000) · 제3석유류 2,000(4,000) · 제4석유류 6,000 · 동식물유류 10,000L."
       },
       {
         "id": 14,
-        "ref": "복습 · 유체 관 마찰손실의 유속 의존성(11-28 저녁 오답) · AI 예상",
+        "ref": "복습 · 방화구획 면적(11-29 오전 오답) · 조건변경 변형 · AI 예상",
         "type": "blank",
-        "prompt": "Darcy-Weisbach 식 h_f = f · (L/D) · (V²/2g)에서 관 마찰손실수두는 유속의 (   )승에 비례한다.",
+        "prompt": "11층 이상의 층에서 벽 및 반자의 실내에 접하는 부분의 마감을 불연재료로 하고 스프링클러설비를 설치한 경우, 방화구획은 바닥면적 (   )㎡ 이내마다 구획한다. (숫자만)",
         "answers": [
-          "2",
-          "제곱",
-          "2승",
-          "이승",
-          "두제곱",
-          "둘"
+          "1500",
+          "1,500",
+          "1500㎡"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 2승(제곱)</span><span class=\"ex-src\">유체역학 · Darcy-Weisbach 식</span></div><div class=\"ex-sec\"><div class=\"ex-h\">유속과 손실의 관계</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>유속 변화</th><th>마찰손실수두</th></tr></thead><tbody><tr class=\"on\"><td>2배</td><td>4배</td></tr><tr><td>1/2</td><td>1/4</td></tr><tr><td>3배</td><td>9배</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>식에 V²이 그대로 들어 있어 손실수두는 유속의 제곱에 비례한다. 이 하나로 유량·관경 문제가 대부분 풀린다.</li><li>관경이 1/2로 줄면 단면적이 1/4, 유속이 4배가 되므로 손실수두는 16배가 된다. 여기에 관경 감소까지 겹쳐 실제로는 32배가 된다.</li><li>그래서 소화설비 배관은 관경을 줄여 배관을 아끼려다 펌프 양정을 크게 잃는 경우가 많다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '2배 유량 → 4배 손실'을 기본으로 잡고, 관경이 바뀌면 연속방정식까지 두 번 곱한다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1,500 ㎡</span><span class=\"ex-src\">건축물방화구조규칙 제14조①</span></div><div class=\"ex-sec\"><div class=\"ex-h\">층별 방화구획 면적</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>조건</th><th>기준</th></tr></thead><tbody><tr><td>10층 이하</td><td>1,000㎡</td></tr><tr><td>10층 이하+스프링클러</td><td>3,000㎡</td></tr><tr><td>11층 이상</td><td>200㎡</td></tr><tr class=\"on\"><td>11층 이상+불연+스프링클러</td><td>1,500㎡</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>방화구획은 내화구조로 된 바닥 및 벽과 방화문·자동방화셔터로 건물 내부를 나누는 것이다. 화염과 연기가 옆 구획으로 넘어가는 시간을 벌어 피난과 소화활동의 여유를 만든다.</li><li>면적 기준은 층과 설비에 따라 네 가지로 갈린다. 10층 이하는 1,000㎡(스프링클러 시 3,000㎡), 11층 이상은 200㎡(스프링클러 시 600㎡, 불연마감 시 500㎡, 둘 다 갖추면 1,500㎡)다.</li><li>면적과 별개로 매층마다 구획해야 한다(지하 1층에서 지상으로 직접 연결되는 경사로 부분은 제외). 또 방화구획을 관통하는 배관·전선·풍도는 내화채움·방화댐퍼로 막아야 구획이 실제로 성립한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 11층 이상은 200에서 시작해 스프링클러 600, 불연 500, 둘 다 1,500. '둘 다면 세 배'로 기억하면 1,500이 나온다(500×3).</div>",
         "wrongHints": {
-          "1": "유속의 1승에 비례하는 것은 층류의 Hagen-Poiseuille 관계입니다. 난류 관 마찰은 유속의 제곱에 비례합니다.",
-          "3": "3승은 관 마찰손실의 지수가 아닙니다. 식의 V² 항을 보면 2승입니다.",
-          "0.5": "0.5승은 마찰손실이 유속의 제곱근에 비례한다는 뜻이 되어 식과 맞지 않습니다."
+          "500": "500㎡는 불연재료 마감만 하고 자동식 소화설비가 없을 때의 기준입니다.",
+          "600": "600㎡는 11층 이상에서 스프링클러만 설치하고 불연마감은 하지 않은 경우입니다.",
+          "200": "200㎡는 11층 이상의 원칙 기준입니다. 불연마감과 스프링클러를 모두 갖추면 1,500㎡까지 완화됩니다.",
+          "3000": "3,000㎡는 10층 이하에 스프링클러를 설치한 경우입니다."
         },
-        "wrongDefaultHint": "난류 관 마찰손실은 유속의 제곱에 비례한다. 유량이 2배면 손실수두는 4배다."
+        "wrongDefaultHint": "11층 이상: 원칙 200 · 스프링클러 600 · 불연마감 500 · 불연마감+스프링클러 1,500㎡."
       },
       {
         "id": 15,
-        "ref": "복습 · 전기 인체저항과 젖은 피부(11-29 저녁 오답) · AI 예상",
+        "ref": "복습 · 감전 전류 경로(11-29 오전 오답) · 역방향 변형 · AI 예상",
         "type": "ox",
-        "prompt": "감전 시 인체의 전기저항은 피부가 젖은 상태에서 마른 상태보다 커지므로, 인체에 흐르는 전류도 작아진다.",
+        "prompt": "감전 시 전류가 발에서 발로 흐르는 경로는 손을 거쳐 몸통을 통과하는 경로보다 위험하다.",
         "choices": [
           "O",
           "X"
         ],
         "answerIndex": 1,
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · X — 젖으면 저항이 작아져 전류가 커진다</span><span class=\"ex-src\">전기 · 인체 저항과 감전 전류</span></div><div class=\"ex-sec\"><div class=\"ex-h\">피부 상태와 인체 저항</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>상태</th><th>저항</th><th>감전 위험</th></tr></thead><tbody><tr><td>마른 피부</td><td>수만 Ω</td><td>상대적으로 낮음</td></tr><tr class=\"on\"><td>젖은 피부</td><td>수백~1천 Ω</td><td>크게 높음</td></tr><tr><td>물속·땀</td><td>더 낮음</td><td>매우 높음</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>인체 저항의 대부분은 피부 각질층에서 생긴다. 이 층이 물에 젖으면 전기가 그대로 통한다.</li><li>저항이 1/100로 떨어지면 같은 전압에서 전류는 100배가 된다. 그래서 목욕탕·주방처럼 물이 있는 곳의 감전이 위험하다.</li><li>감전 위험은 전압만이 아니라 저항과 통전시간이 함께 만든다. 같은 220 V라도 젖은 손에서는 치명적이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '젖으면 저항↓ 전류↑ 위험↑'로 세 칸이 같은 방향이다. 하나만 뒤집으면 오답이 된다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · X — 몸통을 가로지르는 경로가 위험하다</span><span class=\"ex-src\">전기 · 감전 위험도</span></div><div class=\"ex-sec\"><div class=\"ex-h\">전류 경로별 위험도</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>경로</th><th>위험도</th></tr></thead><tbody><tr class=\"on\"><td>왼손 → 오른발</td><td>가장 위험(심장 관통)</td></tr><tr><td>손 → 손</td><td>매우 위험(가슴 통과)</td></tr><tr><td>발 → 발</td><td>상대적으로 낮음</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>감전의 치명성은 전류가 심장을 지나가는지로 크게 갈린다. 심장을 통과하면 작은 전류로도 심실세동이 일어나고, 다리 사이로만 흐르면 같은 전류에서도 위험이 크게 줄어든다.</li><li>경로만이 기준은 아니다. 통전전류의 크기와 통전시간, 직류·교류와 주파수, 접촉면적과 피부 상태(습윤·상처), 인체저항이 함께 작용한다. 그래서 '심장 통과 경로 + 긴 통전시간 + 젖은 손'이 가장 나쁜 조합이다.</li><li>현장에서는 한 손으로 작업하고 다른 손을 대지 않는 이유가 여기에 있다. 전류가 몸통을 가로지르지 않게 하는 것이 가장 간단한 예방이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '다리 사이는 안전, 몸통 가로지르면 위험.' 전류가 심장을 지나느냐만 봐도 절반은 맞힌다.</div>",
         "optionNotes": [
-          "❌ 반대입니다. 젖은 피부는 저항이 크게 떨어져 같은 전압에서 전류가 훨씬 커집니다.",
-          "✅ 정답 — 물은 피부의 절연을 무너뜨립니다. 저항이 작아지면 I = V/R에 따라 전류가 커지고 감전 위험이 커집니다."
+          "❌ 반대입니다. 다리 사이로 흐르는 전류는 심장을 지나지 않아 상대적으로 위험도가 낮습니다.",
+          "✅ 정답 X — 손을 거쳐 몸통을 가로지르는 경로가 심장을 통과하므로 훨씬 위험합니다. 특히 왼손에서 오른발로 흐르는 경로가 가장 위험합니다."
         ]
       },
       {
         "id": 16,
-        "ref": "복습 · 연소 MIE가 최소가 되는 조성(11-28·11-29 저녁 오답) · AI 예상",
+        "ref": "복습 · 감전과 주파수(11-29 오전 오답) · 역방향 변형 · AI 예상",
         "type": "blank",
-        "prompt": "가연성 혼합기의 최소점화에너지(MIE)는 연료와 산소가 과부족 없이 정확히 반응하는 (   ) 부근에서 가장 작아진다.",
+        "prompt": "감전 위험은 주파수가 높아질수록 계속 커지는 것이 아니라, 우리나라 상용주파수인 (   )Hz 부근에서 최대가 되고 그보다 높아지면 표피효과로 오히려 줄어든다. (숫자만)",
         "answers": [
-          "화학양론비",
-          "화학양론조성",
-          "화학양론조성비",
-          "이론혼합비",
-          "완전연소조성",
-          "화학양론"
+          "60",
+          "50",
+          "50~60",
+          "50-60",
+          "60Hz",
+          "55"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 화학양론비</span><span class=\"ex-src\">연소공학 · 최소점화에너지</span></div><div class=\"ex-sec\"><div class=\"ex-h\">MIE와 혼합비</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>조성</th><th>MIE</th></tr></thead><tbody><tr><td>묽은 쪽(하한계 근처)</td><td>커짐</td></tr><tr class=\"on\"><td>화학양론비 부근</td><td>최소</td></tr><tr><td>진한 쪽(상한계 근처)</td><td>커짐</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>연료와 산소가 정확히 만나는 조성에서는 반응에 필요한 분자가 서로 가까이 있어 적은 에너지로도 연쇄반응이 시작된다.</li><li>너무 묽으면 연료 분자가 드물고, 너무 진하면 산소가 모자라 점화에 더 큰 에너지가 든다.</li><li>MIE가 작은 물질일수록 정전기 같은 미약한 불꽃에도 착화한다. 수소·아세틸렌이 0.02 mJ 수준으로 대표적이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '화학양론비'와 '화학양론조성비'는 같은 뜻으로 본다. 정확한 단어보다 '과부족 없이 섞인 비'라는 개념이 답이다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 50~60 Hz</span><span class=\"ex-src\">전기 · 감전 영향 인자(주파수)</span></div><div class=\"ex-sec\"><div class=\"ex-h\">주파수와 감전 위험</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>주파수</th><th>위험도</th></tr></thead><tbody><tr><td>직류(0Hz)</td><td>상용주파수보다 낮음</td></tr><tr class=\"on\"><td>50~60Hz</td><td>최대(심실세동 문턱 최소)</td></tr><tr><td>고주파</td><td>표피효과로 감소</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>심실세동을 일으키는 문턱전류는 상용주파수 부근에서 가장 낮다. 그래서 같은 전류라도 50~60Hz가 직류보다 위험하다.</li><li>주파수가 아주 높아지면 전류가 도체 표면으로 몰리는 표피효과 때문에 체내 깊은 곳까지 흐르지 못해 위험이 줄어든다. 고주파 치료기가 인체에 쓰일 수 있는 이유이기도 하다.</li><li>주파수는 감전 위험을 정하는 여러 인자 중 하나다. 전류 크기·통전시간·경로·접촉 상태가 함께 작용하므로, 주파수만으로 안전을 판단하지 않는다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 위험 최대는 50~60Hz. '높을수록 위험'이 아니라 '상용주파수가 최고, 그 위로는 표피효과로 감소'다.</div>",
         "wrongHints": {
-          "연소하한계": "연소하한계는 연소가 가능한 가장 묽은 농도입니다. 점화에너지가 최소가 되는 지점은 그보다 진한 쪽입니다.",
-          "연소상한계": "연소상한계는 연소가 가능한 가장 진한 농도입니다. 점화에너지 최소점은 그보다 묽은 쪽입니다.",
-          "발화점": "발화점은 점화원 없이 스스로 타기 시작하는 온도입니다. 묻는 것은 농도(조성)입니다."
+          "1000": "1,000Hz 이상의 고주파에서는 표피효과로 전류가 피부 표면으로 몰려 체내 통전이 줄어 위험이 작아집니다.",
+          "0": "직류(0Hz)는 같은 전류에서 상용주파수보다 위험이 작습니다. 심실세동 문턱전류가 상용주파수에서 가장 낮습니다.",
+          "100": "100Hz보다 50~60Hz가 더 위험합니다. 위험은 상용주파수 부근에서 최대입니다."
         },
-        "wrongDefaultHint": "MIE는 화학양론비(이론혼합비) 부근에서 최소다."
+        "wrongDefaultHint": "감전 위험은 상용주파수(50~60Hz)에서 최대, 직류는 그보다 작고 고주파는 표피효과로 더 작다."
       },
       {
         "id": 17,
-        "ref": "신기술 · PFAS 규제와 소화약제 전환 · AI 예상",
-        "type": "choice",
-        "prompt": "잔류성과 생물축적성 때문에 유럽연합 등에서 규제 논의가 진행 중이며, 소방 분야에서도 대체가 추진되는 과불화화합물(PFAS)을 함유한 소화약제는?",
-        "choices": [
-          "불화포(AFFF)와 할론 계열",
-          "이산화탄소 소화약제",
-          "분말소화약제",
-          "미분무수 소화설비"
+        "ref": "신기술 · 태양광발전설비 화재 · AI 예상",
+        "type": "blank",
+        "prompt": "태양광발전설비의 모듈에서 인버터에 이르는 구간은 (   ) 회로이므로, 인버터를 정지시켜도 모듈에 빛이 비치면 전압이 살아 있다. (직류/교류 중)",
+        "answers": [
+          "직류",
+          "DC",
+          "직류(DC)",
+          "직류 회로",
+          "직류회로"
         ],
-        "answerIndex": 0,
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 불화포(AFFF)·할론 계열</span><span class=\"ex-src\">신기술 · 소화약제 규제 동향</span></div><div class=\"ex-sec\"><div class=\"ex-h\">PFAS 규제와 대체 흐름</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>대상</th><th>현황</th></tr></thead><tbody><tr class=\"on\"><td>불화포(AFFF)</td><td>불소계 계면활성제 함유, 사용 축소</td></tr><tr><td>할론 계열</td><td>오존층 파괴·온실가스로 이미 단계적 감축</td></tr><tr><td>대체</td><td>불소 없는 포, 물·미분무, 청정약제</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>PFAS는 잘 분해되지 않고 몸속에 쌓이는 성질 때문에 물과 토양 오염 문제로 규제 논의가 이어지고 있다.</li><li>소방에서는 유류화재에 쓰는 수성막포가 대표적이다. 불소 성분이 기름 위에 막을 만들어 질식시키는 원리라 대체가 쉽지 않다.</li><li>국제적으로는 불소 없는 포 제품과 물·미분무 중심 대응으로 옮겨 가는 중이며, 소방기준도 이 흐름을 반영해 개정되고 있다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '불소 = PFAS = 포와 할론'으로 연결한다. 이산화탄소·분말·물은 불소와 무관하다.</div>",
-        "optionNotes": [
-          "✅ 정답 — 수성막포(AFFF)와 할론 계열은 불소 화합물을 원료로 씁니다. PFAS 규제의 직접 대상입니다.",
-          "❌ 이산화탄소는 불소를 쓰지 않습니다. PFAS와 무관합니다.",
-          "❌ 분말소화약제의 주성분은 탄산수소나트륨·제1인산암모늄 등으로 불소 화합물이 주성분이 아닙니다.",
-          "❌ 미분무수는 물을 미세 입자로 뿌리는 방식이라 PFAS와 관계가 없습니다."
-        ]
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 직류(DC)</span><span class=\"ex-src\">신기술 · 태양광발전설비의 화재 위험</span></div><div class=\"ex-sec\"><div class=\"ex-h\">태양광 구간별 전원</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구간</th><th>전원</th></tr></thead><tbody><tr class=\"on\"><td>모듈~인버터</td><td>직류(DC)</td></tr><tr><td>인버터~계통</td><td>교류(AC)</td></tr><tr><td>야간·차광 시</td><td>직류측 전압 소멸</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>태양광 모듈은 빛을 받는 한 스스로 전기를 만든다. 인버터를 정지시키거나 교류측 차단기를 내려도 모듈과 접속함 사이의 직류 구간은 전압이 남아 있어, 화재 진압 중 감전 위험이 사라지지 않는다.</li><li>그래서 소방활동에서는 해당 설비의 범위를 확인하고, 가능하면 모듈을 차광하거나 이격거리를 두고 방수하며, 절연 장비를 사용한다. 낮 시간대의 태양광 화재는 '전원을 끌 수 없는 화재'로 다룬다.</li><li>설계·유지관리 단계에서는 직류측에 차단·이격 수단과 경고 표지를 두고, 소방대가 접근할 수 있는 위치에 설비 현황을 안내한다. 2020년대 들어 ESS·태양광 화재 대응 절차가 소방기관 지침으로 정비된 배경이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 태양광은 <b>빛을 끊어야</b> 전원이 죽는다. 차단기로는 죽지 않는다는 것이 이 문제의 핵심이다.</div>",
+        "wrongHints": {
+          "교류": "교류는 인버터 뒤(계통측) 구간입니다. 모듈에서 인버터까지는 직류입니다.",
+          "상용": "상용 교류가 아니라 모듈이 만든 직류가 흐르는 구간입니다.",
+          "저압": "전압의 높낮이가 아니라 전원의 종류를 묻는 문제입니다."
+        },
+        "wrongDefaultHint": "모듈~인버터는 직류, 인버터 이후는 교류. 빛이 있으면 직류측은 계속 살아 있다."
       },
       {
         "id": 18,
-        "ref": "신기술 · 수소 화염의 특성 · AI 예상",
-        "type": "ox",
-        "prompt": "수소 화염은 육안으로 거의 보이지 않고 복사열이 작아, 화재 감지와 접근 거리 판단이 어렵다.",
-        "choices": [
-          "O",
-          "X"
+        "ref": "신기술 · 청정소화약제 FK-5-1-12 · AI 예상",
+        "type": "blank",
+        "prompt": "플루오로케톤계 청정소화약제 FK-5-1-12(노벡 1230)는 할론 1301의 지구온난화지수(GWP) 수천 배와 달리 GWP가 약 (   )이다. (숫자만)",
+        "answers": [
+          "1",
+          "1.0",
+          "1정도"
         ],
-        "answerIndex": 0,
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · O</span><span class=\"ex-src\">신기술 · 수소 안전</span></div><div class=\"ex-sec\"><div class=\"ex-h\">수소와 일반 탄화수소 화재</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>수소</th><th>유류</th></tr></thead><tbody><tr class=\"on\"><td>불꽃</td><td>거의 무색</td><td>밝은 주황</td></tr><tr><td>복사열</td><td>작음</td><td>큼</td></tr><tr><td>감지</td><td>불꽃·가스 감지 필요</td><td>열·연기로 감지</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>수소는 탄소가 없어 연소해도 그을음이 생기지 않는다. 불꽃 색이 옅어 낮에는 보이지 않을 수 있다.</li><li>복사열이 작아 멀리서는 열로도 알아채기 어렵다. 그래서 수소 설비에는 불꽃감지기와 가스누출감지기를 함께 둔다.</li><li>수소는 밀도가 작아 위로 빨리 퍼지고 연소범위가 4~75 vol%로 매우 넓다. 누출 자체를 조기에 잡는 설계가 중요하다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '수소 불꽃은 안 보이고 안 뜨겁게 느껴진다'가 핵심이다. 그을음이 없어 연기로도 못 찾는다.</div>",
-        "optionNotes": [
-          "✅ 정답 — 수소는 연소해도 물만 남기고 그을음이 없어 불꽃이 옅고, 복사열이 작아 열로도 잘 느껴지지 않습니다.",
-          "❌ 복사열이 크고 불꽃이 잘 보인다는 것은 유류·목재 화재의 특징입니다. 수소는 반대입니다."
-        ]
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1</span><span class=\"ex-src\">신기술 · 청정소화약제</span></div><div class=\"ex-sec\"><div class=\"ex-h\">청정소화약제 환경 지표</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>약제</th><th>GWP</th><th>대기수명</th></tr></thead><tbody><tr class=\"on\"><td>FK-5-1-12</td><td>1</td><td>약 5일</td></tr><tr><td>HFC-227ea</td><td>3,500</td><td>33년</td></tr><tr><td>할론 1301</td><td>6,900</td><td>65년</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>FK-5-1-12는 상온에서 액체(끓는점 약 49℃)로 저장되고 방출되면 빠르게 기화한다. 잔류물이 남지 않고 비전도성이라 전산실·통신실·전기실처럼 수손을 허용하지 않는 곳에 쓴다.</li><li>오존층파괴지수는 0, 지구온난화지수는 1, 대기수명은 약 5일이다. 할론 1301(GWP 6,900·대기수명 65년)과 비교하면 기후 영향이 사실상 CO₂ 수준이라는 점이 설계 선택의 근거가 된다.</li><li>다만 불소를 포함한 물질이라 최근 PFAS 규제 논의에서 함께 거론된다. 성능과 환경성만 보면 최선이지만, 규제 동향은 설계 단계에서 확인해야 하는 변수다.</li></ul></div><div class=\"ex-note\"><b>함정</b> ODP 0 · GWP 1 · 대기수명 5일. 세 숫자가 세트로 나오고, 비교 대상은 늘 할론 1301(6,900)이다.</div>",
+        "wrongHints": {
+          "0": "0은 오존층파괴지수(ODP)입니다. 묻는 것은 지구온난화지수입니다.",
+          "6900": "6,900은 할론 1301의 GWP입니다. 문제에서 비교 대상으로 든 값입니다.",
+          "3500": "3,500은 HFC-227ea의 GWP입니다. FK-5-1-12는 이보다 훨씬 낮습니다."
+        },
+        "wrongDefaultHint": "FK-5-1-12는 ODP 0, GWP 1, 대기수명 약 5일. 할론 1301은 GWP 6,900, 대기수명 65년이다."
       },
       {
         "id": 19,
-        "ref": "응용 · 전기화재 발화원 판별 · AI 예상",
+        "ref": "응용 · 도로터널 제연방식 · AI 예상",
         "type": "choice",
-        "prompt": "전기화재의 발화원을 판별할 때, 전선에 생긴 용융흔 중 '화재가 발생하기 전에 이미 단락이 있었다'는 사실을 보여주는 것은?",
+        "prompt": "도로터널 제연방식 중 신선한 공기는 터널 입구와 차량의 피스톤 작용으로 자연 유입시키고, 연기는 상부에 설치한 덕트와 배출구로 뽑아내는 방식은?",
         "choices": [
-          "1차 단락흔(발화 전 단락)",
-          "2차 단락흔(소손 중 단락)",
-          "트래킹흔(절연 열화)",
-          "과부하에 의한 피복 변색"
+          "반횡류식",
+          "횡류식",
+          "종류식(세로류식)",
+          "자연제연식"
         ],
         "answerIndex": 0,
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1차 단락흔</span><span class=\"ex-src\">응용 · 화재조사와 전기화재</span></div><div class=\"ex-sec\"><div class=\"ex-h\">단락흔 두 가지</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>생기는 시점</th><th>의미</th></tr></thead><tbody><tr class=\"on\"><td>1차 단락흔</td><td>화재 전</td><td>발화원 후보</td></tr><tr><td>2차 단락흔</td><td>화재 중</td><td>화재의 결과</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>전선이 단락되면 그 자리에서 아크가 생겨 도체가 녹아 둥근 흔적이 남는다. 이 흔적이 화재 전에 생겼는지가 판별의 갈림길이다.</li><li>1차 단락흔은 주변에 열에 의한 그을음이 덜하고, 2차 단락흔은 주변 피복이 이미 타 있는 상태에서 생긴다.</li><li>발화원 판정은 흔의 모양 하나로 끝내지 않고, 주변 소손 상태·전원 상태·목격 진술을 함께 본다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '1차=원인, 2차=결과'. 숫자가 커질수록 화재 뒤에 생긴 것이라고 잡으면 헷갈리지 않는다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 반횡류식</span><span class=\"ex-src\">응용 · 터널 제연방식</span></div><div class=\"ex-sec\"><div class=\"ex-h\">터널 제연 3방식</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>방식</th><th>급기 / 배기</th></tr></thead><tbody><tr><td>종류식</td><td>덕트 없음 / 종방향</td></tr><tr class=\"on\"><td>반횡류식</td><td>자연 유입 / 덕트 배기</td></tr><tr><td>횡류식</td><td>덕트 급기 / 덕트 배기</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>종류식은 터널 단면 전체를 하나의 유로로 보고 제트팬으로 기류를 만들어 연기를 밀어낸다. 시공이 단순하고 공사비가 낮지만, 화재 위치 뒤쪽(상류)에 연기가 퍼지고 대피 환경이 나빠지기 쉽다.</li><li>반횡류식은 상부 덕트로 연기만 흡입하고 신선공기는 입구와 차량 피스톤 작용으로 채운다. 화재 지점 상부에서 연기를 직접 뽑아내므로 피난로 확보에 유리하고, 급기 덕트가 없어 횡류식보다 경제적이다.</li><li>횡류식은 급기·배기 덕트를 모두 두어 터널 전단면에 균일한 종방향 흐름을 만든다. 성능은 가장 좋지만 단면이 커지고 공사비가 높아 장대터널·혼잡 터널에 제한적으로 쓴다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '덕트가 배기만 하면 반횡류, 급기까지 하면 횡류, 덕트가 없으면 종류.' 세 단어로 갈라 놓으면 헷갈리지 않는다.</div>",
         "optionNotes": [
-          "✅ 정답 — 1차 단락흔은 화재 전 단락으로 생긴 흔적입니다. 발화원 후보가 됩니다.",
-          "❌ 2차 단락흔은 화재로 피복이 타 없어진 뒤 도체가 맞닿아 생긴 흔적입니다. 발화원이 아니라 결과입니다.",
-          "❌ 트래킹흔은 절연 표면을 따라 불꽃이 지나간 자국으로, 단락흔과 구분해 판정합니다.",
-          "❌ 피복 변색은 과열의 정황일 뿐 단락 시점을 가르는 근거가 되지 않습니다."
+          "✅ 정답 — 반횡류식은 배기만 덕트로 하고 급기는 터널 입구와 차량 피스톤 작용에 맡깁니다.",
+          "❌ 횡류식은 급기와 배기를 <b>모두</b> 덕트로 합니다. 신선공기도 송풍기로 보내는 방식입니다.",
+          "❌ 종류식(세로류식)은 덕트 없이 제트팬 등으로 터널 안 기류를 한 방향으로 밀어 연기를 종방향으로 배출합니다.",
+          "❌ 자연제연식은 기계 설비 없이 자연 환기와 개구부에 의존하는 방식입니다. 상부 덕트로 배출하지 않습니다."
         ]
       },
       {
         "id": 20,
-        "ref": "응용 · 환기지배 화재 · AI 예상",
-        "type": "blank",
-        "prompt": "화재실의 개구부가 작아 산소 공급이 부족하면, 연소속도가 연료량이 아니라 개구부의 크기에 지배된다. 이런 화재를 (   ) 화재라 한다.",
-        "answers": [
-          "환기지배",
-          "환기지배형",
-          "환기제어",
-          "ventilationcontrolled",
-          "ventilation-controlled"
+        "ref": "응용 · 전기차 배터리 화재 진압 · AI 예상",
+        "type": "ox",
+        "prompt": "전기차 배터리 화재는 산소를 차단하면 진압되므로 소량의 물이나 분말소화기로 충분하다.",
+        "choices": [
+          "O",
+          "X"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 환기지배</span><span class=\"ex-src\">화재역학 · 연소속도의 지배 인자</span></div><div class=\"ex-sec\"><div class=\"ex-h\">연료지배와 환기지배</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>지배 인자</th><th>화재 거동</th></tr></thead><tbody><tr><td>연료지배</td><td>가연물의 양</td><td>연료가 탈 때까지 성장</td></tr><tr class=\"on\"><td>환기지배</td><td>개구부 크기</td><td>산소 부족으로 억제</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>밀폐된 방에서 불이 나면 산소가 떨어져 연소가 스스로 눌린다. 이때는 창을 얼마나 열었는지가 화재 크기를 정한다.</li><li>환기지배 화재는 산소가 모자라 불완전연소가 늘고 일산화탄소와 그을음이 많이 생긴다. 백드래프트의 조건이 여기서 만들어진다.</li><li>문을 열어 산소가 들어오면 억눌려 있던 가연성 가스가 한꺼번에 타오를 수 있어, 소방대는 개구부 개방에 주의한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '연료가 정하면 연료지배, 개구부가 정하면 환기지배'. 무엇이 화재 크기를 정하는지로 갈라 기억한다.</div>",
-        "wrongHints": {
-          "연료지배": "연료지배는 개구부가 충분해 산소가 넉넉할 때입니다. 산소가 모자라 개구부가 연소를 좌우하는 쪽이 묻는 개념입니다.",
-          "표면연소": "표면연소는 고체 표면에서 타는 연소 형태입니다. 공기 공급과 연소속도의 관계를 말하는 용어가 아닙니다.",
-          "훈소": "훈소는 불꽃 없이 타는 연소입니다. 환기 조건에 따른 지배 관계와는 다른 개념입니다."
-        },
-        "wrongDefaultHint": "개구부가 충분하면 연료지배, 부족하면 환기지배 화재다."
+        "answerIndex": 1,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · X — 산소 차단이 아니라 냉각이 답이다</span><span class=\"ex-src\">응용 · 리튬이온 배터리 화재</span></div><div class=\"ex-sec\"><div class=\"ex-h\">열폭주의 특성과 대응</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>내용</th></tr></thead><tbody><tr class=\"on\"><td>발열</td><td>셀 내부 반응이 산소 생성</td></tr><tr><td>확산</td><td>인접 셀로 연쇄 전이</td></tr><tr><td>진압</td><td>다량의 물로 지속 냉각</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>열폭주는 셀 내부에서 양극·음극·전해질이 분해되며 열과 가연성 가스를 스스로 만들어 내는 연쇄 반응이다. 외부 산소가 없어도 진행되므로 질식 소화의 전제가 성립하지 않는다.</li><li>그래서 진압의 핵심은 냉각이다. 다량의 물을 오래 뿌려 셀 온도를 반응 정지 온도 아래로 떨어뜨리고, 인접 셀로 번지는 것을 막는다. 소량의 물이나 분말소화기는 겉불만 끄고 내부는 계속 타 재발화한다.</li><li>진압 후에도 재발화 위험이 커서 장시간 감시가 필요하다. 차량을 수조에 침수시키거나 전용 진압 장비로 물을 주입하는 방식이 쓰이고, 지하주차장처럼 밀폐된 곳은 환기와 대피가 함께 문제된다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 배터리 화재는 '산소를 끊는' 화재가 아니라 '열을 빼앗는' 화재다. 물의 양과 시간이 성패를 가른다.</div>",
+        "optionNotes": [
+          "❌ 리튬이온 배터리의 열폭주는 셀 내부의 산화·분해 반응이 스스로 산소를 만들어 내며 진행됩니다. 산소 차단만으로 멈추지 않습니다.",
+          "✅ 정답 X — 열폭주를 멈추려면 <b>다량의 물로 계속 냉각</b>해 반응 온도를 떨어뜨려야 합니다. 소량의 물이나 분말소화기는 겉불만 끄고 재발화합니다."
+        ]
       }
     ];
 
