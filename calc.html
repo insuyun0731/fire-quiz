@@ -369,6 +369,8 @@
     table.ans-table.fit { min-width: 0; }
     table.ans-table.fit th, table.ans-table.fit td { white-space: normal; }
     table.ans-table.fit td:first-child { width: 74px; }
+    /* 2026-12-01 오전 회차 — 조건 표 첫 열 폭 확보(라벨이 한 글자씩 쪼개지지 않게) */
+    table.cond-table.wrap-cond.c12 td:first-child { width: 94px; }
   </style>
 </head>
 <body>
@@ -377,7 +379,7 @@
       <div class="topbar-row">
         <div class="brand">
           <span class="brand-title">🧮 계산문제 10분컷</span>
-          <span class="badge" id="roundBadge">2026-11-30 저녁 · 1문항 · 25점</span>
+          <span class="badge" id="roundBadge">2026-12-01 오전 · 1문항 · 10점</span>
         </div>
       </div>
       <div class="pagenav">
@@ -396,7 +398,7 @@
 
   <main class="container">
     <section class="card intro-card" id="introCard">
-      <h1 id="introTitle">🧮 계산문제 · 2026-11-30 저녁</h1>
+      <h1 id="introTitle">🧮 계산문제 · 2026-12-01 오전</h1>
       <p id="introSummary">회차를 불러오는 중입니다.</p>
       <div class="meta-row" id="introMeta"></div>
       <div class="progress-wrap">
@@ -413,7 +415,357 @@
          회차 패널 (새 회차는 아래에 <section class="round-panel"> 를 추가하고
          스크립트의 ROUNDS 배열에도 같은 id 로 한 줄 추가하면 된다)
          ──────────────────────────────────────────────────────── -->
-    <section class="round-panel" data-round-id="2026-11-30 저녁">
+    <section class="round-panel" data-round-id="2026-12-01 오전">
+      <article class="card calc-card">
+        <div class="calc-top">
+          <span class="q-no">Q1</span>
+          <span class="badge badge-score">10점</span>
+          <span class="badge badge-time">⏱ 5분</span>
+        </div>
+        <h2 class="calc-topic">혼합가스의 폭발범위 — 르샤틀리에 법칙 유도에서 L·U·위험도 H·판정까지</h2>
+        <div class="tag-row">
+          <span class="tag">연소·폭발공학</span>
+          <span class="tag">르샤틀리에 법칙</span>
+          <span class="tag">공식 유도</span>
+          <span class="tag">위험도 H</span>
+          <span class="tag">단위 검증</span>
+          <span class="tag">AI 응용</span>
+        </div>
+
+        <div class="prompt">
+          <p class="prompt-lead">석유화학 공정의 폐가스(합성가스 계열)를 대기로 방출하는 배출관이 있다. 이 폐가스의 <b>가연성분 조성</b>은 <b>H₂ 40 vol % · CO 40 vol % · CH₄ 20 vol %</b> 이고, 배출관 중간 흡입구에서 측정한 <b>가스농도는 8 vol %</b> 이었다. 다음 (1)~(4)에 답하시오. <span class="pts">(10점 · 5분)</span></p>
+          <ol class="subq">
+            <li>혼합가스 폭발하한계를 구하는 <b>르샤틀리에(Le Chatelier) 법칙</b> <b>L = 1 / Σ(y<sub>i</sub>/L<sub>i</sub>)</b> 을 <b>열적 착화(화염전파) 조건</b>으로부터 <b>유도</b>하고, 식이 성립하기 위한 <b>조건</b>과 각 변수 <b>y<sub>i</sub>·L<sub>i</sub>·L 의 물리적 의미</b>를 쓰시오. <span class="sub-pt">(3점)</span></li>
+            <li>이 폐가스의 <b>폭발하한계 L</b> 과 <b>폭발상한계 U</b> 를 구하고 <b>단위·차원을 검증</b>하시오. <span class="sub-pt">(3점)</span></li>
+            <li><b>폭발위험도 H = (U − L)/L</b> 을 구하고, 측정점의 <b>8 vol %</b> 가 <b>폭발성 혼합기인지 판정</b>하시오. <span class="sub-pt">(2점)</span></li>
+            <li>이 식의 <b>적용 범위와 한계</b>, 실제 소방설비·안전설비에서의 <b>적용 사례</b>를 쓰시오. <span class="sub-pt">(2점)</span></li>
+          </ol>
+          <p class="prompt-etc">※ 농도는 모두 vol %(부피분율)로 표기하고, 답에는 단위를 반드시 붙이시오.</p>
+        </div>
+
+        <div class="sec-title"><span class="no">①</span>문제 조건</div>
+        <div class="tbl-scroll">
+          <table class="cond-table wrap-cond c12">
+            <thead>
+              <tr><th>구분</th><th>조건</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>폐가스 조성</td><td class="num">H₂ <b>40</b> · CO <b>40</b> · CH₄ <b>20</b> vol % <span style="font-weight:400;color:#6b7280">(가연성분만, 합 100 %) — 불활성가스·수증기 없음</span></td></tr>
+              <tr><td>H₂ 폭발범위</td><td class="num"><b>4.0 ~ 75.0</b> vol % <span style="font-weight:400;color:#6b7280">(공기 중, 상온·상압 실측값)</span></td></tr>
+              <tr><td>CO 폭발범위</td><td class="num"><b>12.5 ~ 74.0</b> vol % <span style="font-weight:400;color:#6b7280">(문헌에 따라 상한계 74.2)</span></td></tr>
+              <tr><td>CH₄ 폭발범위</td><td class="num"><b>5.0 ~ 15.0</b> vol %</td></tr>
+              <tr><td>측정농도</td><td class="num">배출관 흡입구 <b>8 vol %</b> <span style="font-weight:400;color:#6b7280">(폐가스 자체의 공기 중 농도)</span></td></tr>
+              <tr><td>상태</td><td>상온·상압, 이상기체(부피분율 = 몰분율), 공기 중</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure">
+          <svg viewBox="0 0 360 480" role="img" aria-label="혼합 폐가스의 폭발범위 산정 도식 — 상단은 수소 40·일산화탄소 40·메탄 20 vol퍼센트가 혼합 폐가스가 되어 배출관에서 측정농도 8 vol퍼센트로 희석되는 흐름, 하단은 0에서 100 vol퍼센트 축 위에 수소 4.0~75.0, 일산화탄소 12.5~74.0, 메탄 5.0~15.0 의 폭발범위 띠와 혼합가스의 폭발하한계·상한계를 물음표로 둔 점선 띠, 측정점 8 vol퍼센트 표시" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="fl-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#334155"></path>
+              </marker>
+            </defs>
+
+            <!-- 폐가스 성분 -->
+            <rect x="4" y="8" width="96" height="90" rx="9" fill="#f0f9ff" stroke="#cfe8ff" stroke-width="1.2"></rect>
+            <text x="52" y="22" text-anchor="middle" font-size="9" font-weight="800" fill="#1d4ed8">폐가스 성분</text>
+            <line x1="12" y1="28" x2="92" y2="28" stroke="#cfe8ff" stroke-width="1"></line>
+            <text x="14" y="44" font-size="8.4" font-weight="700" fill="#334155">H₂</text>
+            <text x="88" y="44" text-anchor="end" font-size="8.4" font-weight="800" fill="#b45309">40 vol %</text>
+            <text x="14" y="62" font-size="8.4" font-weight="700" fill="#334155">CO</text>
+            <text x="88" y="62" text-anchor="end" font-size="8.4" font-weight="800" fill="#b45309">40 vol %</text>
+            <text x="14" y="80" font-size="8.4" font-weight="700" fill="#334155">CH₄</text>
+            <text x="88" y="80" text-anchor="end" font-size="8.4" font-weight="800" fill="#b45309">20 vol %</text>
+            <text x="52" y="93" text-anchor="middle" font-size="7.2" fill="#94a3b8">가연성분만 · 합 100 %</text>
+
+            <path d="M100 52 H 118" stroke="#334155" stroke-width="1.8" marker-end="url(#fl-ar)"></path>
+
+            <!-- 혼합 -->
+            <rect x="122" y="26" width="98" height="54" rx="9" fill="#fff7ed" stroke="#fbd5a5" stroke-width="1.2"></rect>
+            <text x="171" y="44" text-anchor="middle" font-size="8.8" font-weight="800" fill="#b45309">혼합 폐가스</text>
+            <text x="171" y="58" text-anchor="middle" font-size="7.4" fill="#334155">y(조성비) 로 합쳐짐</text>
+            <text x="171" y="71" text-anchor="middle" font-size="7.4" fill="#94a3b8">불활성 0 %</text>
+
+            <path d="M220 52 H 238" stroke="#334155" stroke-width="1.8" marker-end="url(#fl-ar)"></path>
+
+            <!-- 배출관 · 측정점 -->
+            <rect x="242" y="26" width="114" height="54" rx="9" fill="#f7f9fc" stroke="#d8dee9" stroke-width="1.2"></rect>
+            <text x="299" y="42" text-anchor="middle" font-size="8.8" font-weight="800" fill="#334155">배출관 · 대기</text>
+            <text x="299" y="56" text-anchor="middle" font-size="8.2" font-weight="800" fill="#b91c1c">측정 8 vol %</text>
+            <text x="299" y="70" text-anchor="middle" font-size="7.6" fill="#334155">폭발성 혼합기? <tspan font-weight="800" fill="#b91c1c">?</tspan></text>
+
+            <!-- 띠그래프 제목 -->
+            <text x="6" y="122" font-size="9" font-weight="800" fill="#334155">공기 중 폭발범위 [vol %]</text>
+
+            <!-- 축 배경 격자 -->
+            <line x1="100" y1="132" x2="100" y2="340" stroke="#eef2f7" stroke-width="1"></line>
+            <line x1="160" y1="132" x2="160" y2="340" stroke="#eef2f7" stroke-width="1"></line>
+            <line x1="220" y1="132" x2="220" y2="340" stroke="#eef2f7" stroke-width="1"></line>
+            <line x1="280" y1="132" x2="280" y2="340" stroke="#eef2f7" stroke-width="1"></line>
+
+            <!-- H2 : 4.0 ~ 75.0 -->
+            <text x="36" y="171" text-anchor="end" font-size="8" font-weight="800" fill="#334155">H₂</text>
+            <text x="52" y="154" font-size="7.8" font-weight="800" fill="#b91c1c">4.0 ~ 75.0</text>
+            <rect x="52" y="158" width="213" height="16" rx="4" fill="#fee2e2" stroke="#f87171" stroke-width="1.1"></rect>
+
+            <!-- CO : 12.5 ~ 74.0 -->
+            <text x="36" y="203" text-anchor="end" font-size="8" font-weight="800" fill="#334155">CO</text>
+            <text x="78" y="186" font-size="7.8" font-weight="800" fill="#15803d">12.5 ~ 74.0</text>
+            <rect x="77.5" y="190" width="184.5" height="16" rx="4" fill="#dcfce7" stroke="#4ade80" stroke-width="1.1"></rect>
+
+            <!-- CH4 : 5.0 ~ 15.0 -->
+            <text x="36" y="235" text-anchor="end" font-size="8" font-weight="800" fill="#334155">CH₄</text>
+            <text x="55" y="218" font-size="7.8" font-weight="800" fill="#1d4ed8">5.0 ~ 15.0</text>
+            <rect x="55" y="222" width="30" height="16" rx="4" fill="#dbeafe" stroke="#60a5fa" stroke-width="1.1"></rect>
+
+            <!-- 혼합가스 : ? -->
+            <text x="36" y="285" text-anchor="end" font-size="8" font-weight="800" fill="#b45309">혼합</text>
+            <rect x="40" y="272" width="300" height="18" rx="5" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="5 4"></rect>
+            <text x="60" y="285" font-size="8.6" font-weight="800" fill="#b45309">L = ?</text>
+            <text x="320" y="285" text-anchor="end" font-size="8.6" font-weight="800" fill="#b45309">U = ?</text>
+            <text x="190" y="285" text-anchor="middle" font-size="7.6" fill="#94a3b8">가연성분 3성분 혼합 → ?</text>
+
+            <!-- 측정점 8 vol % -->
+            <line x1="64" y1="290" x2="64" y2="340" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="4 3"></line>
+            <path d="M64 296 l5 6 -5 6 -5 -6 z" fill="#b91c1c"></path>
+            <text x="74" y="310" font-size="7.8" font-weight="800" fill="#b91c1c">측정 8 vol %</text>
+            <text x="74" y="320" font-size="7.2" fill="#94a3b8">→ L ≤ 8 ≤ U 인가?</text>
+
+            <!-- 축 -->
+            <line x1="40" y1="340" x2="340" y2="340" stroke="#cbd5e1" stroke-width="1.2"></line>
+            <text x="40" y="352" text-anchor="middle" font-size="7.4" fill="#94a3b8">0</text>
+            <text x="100" y="352" text-anchor="middle" font-size="7.4" fill="#94a3b8">20</text>
+            <text x="160" y="352" text-anchor="middle" font-size="7.4" fill="#94a3b8">40</text>
+            <text x="220" y="352" text-anchor="middle" font-size="7.4" fill="#94a3b8">60</text>
+            <text x="280" y="352" text-anchor="middle" font-size="7.4" fill="#94a3b8">80</text>
+            <text x="340" y="352" text-anchor="middle" font-size="7.4" fill="#94a3b8">100</text>
+
+            <!-- 구하는 값 -->
+            <rect x="4" y="364" width="352" height="110" rx="10" fill="#fffdf5" stroke="#f3e3bf" stroke-width="1.2"></rect>
+            <text x="14" y="380" font-size="8" font-weight="800" fill="#b45309">구하는 값 · 1/L = Σ(yᵢ/Lᵢ) 의 역수</text>
+            <text x="14" y="398" font-size="8.6" fill="#334155">폭발하한계 <tspan font-weight="800" fill="#b45309">L = ? vol %</tspan></text>
+            <text x="14" y="414" font-size="8.6" fill="#334155">폭발상한계 <tspan font-weight="800" fill="#b45309">U = ? vol %</tspan></text>
+            <text x="14" y="430" font-size="8.6" fill="#334155">위험도 <tspan font-weight="800" fill="#b45309">H = (U−L)/L = ?</tspan></text>
+            <text x="14" y="446" font-size="8.6" fill="#334155">8 vol % 판정 <tspan font-weight="800" fill="#b91c1c">= ?</tspan></text>
+            <text x="14" y="464" font-size="7.4" fill="#94a3b8">하한계 지배 성분 · 상한계 지배 성분도 함께 쓰세요</text>
+          </svg>
+          <figcaption>
+            <b>그림 ①</b> 3성분 폐가스(H₂ 40·CO 40·CH₄ 20 vol %)를 공기로 희석할 때의 <b>폭발범위</b> — 성분 3개의 띠는 주어진 값, <b>혼합가스 띠</b>의 양 끝이 구하는 <b>L·U</b> 이다.
+          </figcaption>
+          <div class="fig-legend">
+            <span>공기 중·상온·상압</span>
+            <span>농도 = vol %</span>
+            <span>불활성 0 %</span>
+          </div>
+        </figure>
+
+        <div class="photo-note">
+          <div class="pn-head"><span class="pn-ico">📷</span>② 노트에 풀어서 사진으로 올려주세요</div>
+          <p style="margin:0">5분 재고, <b>노트에 손으로 풀이 과정을 써서 채팅창에 사진으로 올려주시면</b> AI가 식·단위·계산 과정까지 채점해 드립니다.</p>
+          <ol>
+            <li>먼저 (1)~(4)를 <b>스스로 5분</b> 동안 풀어보세요. (유도에서 <b>열적 착화 조건 식</b>을 꼭 적기)</li>
+            <li>풀이 전체가 한 장에 담기게 찍어 올리면 <b>부분 점수·감점 사유</b>까지 알려드립니다.</li>
+            <li>채점이 끝난 뒤 아래 <b>③ 모범 풀이</b>를 펼쳐 대조해 보세요.</li>
+          </ol>
+        </div>
+
+        <details class="sec sec-answer">
+          <summary><span class="sec-ico">③</span>모범 풀이 · 공식 유도 · 최종 정답<span class="sec-hint">펼쳐서 확인</span></summary>
+          <div class="sec-body">
+            <div class="score-map">
+              <span>(1) 3점 → 유도·성립조건·변수 의미</span>
+              <span>(2) 3점 → L·U·단위 검증</span>
+              <span>(3) 2점 → H·8 vol % 판정</span>
+              <span>(4) 2점 → 한계·사례</span>
+            </div>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">1</span>르샤틀리에 법칙의 유도 — 열적 착화 조건 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(3점)</span></h3>
+
+              <div class="ans-sub">가. 출발점 — 화염이 전파하려면 열수지가 맞아야 한다</div>
+              <p>폭발범위는 공기와 혼합한 가연성가스에 점화원이 주어졌을 때 <b>화염이 스스로 전파</b>할 수 있는 농도 범위이고, 그 최소·최대가 <b>하한계 L(LFL)</b>·<b>상한계 U(UFL)</b> 다. 전파 조건은 단위 부피 기준 열수지로 쓴다.</p>
+              <div class="eq eq-hi">C · H ≥ q<sub>cr</sub> &nbsp;&nbsp;(C : 연료 농도 [vol %], H : 단위부피당 연소열 [MJ/Nm³], q<sub>cr</sub> : 전파 임계 발열량)</div>
+
+              <div class="ans-sub">나. 단일 성분의 하한계에서는 등호</div>
+              <div class="eq">q<sub>cr</sub> = (L<sub>i</sub>/100) · H<sub>i</sub> &nbsp;&nbsp;→&nbsp;&nbsp; H<sub>i</sub> = 100 · q<sub>cr</sub> / L<sub>i</sub></div>
+
+              <div class="ans-sub">다. 혼합물 — 연소열은 조성가중으로 더해진다</div>
+              <p>이상기체에서 <b>부피분율 = 몰분율</b>이므로 혼합물의 단위부피당 연소열은 성분 연소열의 조성가중 합이다.</p>
+              <div class="eq">H<sub>mix</sub> = Σ y<sub>i</sub> H<sub>i</sub> &nbsp;&nbsp;(y<sub>i</sub> : 가연성분만 1로 본 몰분율, Σy<sub>i</sub> = 1)</div>
+              <p style="margin:0 0 4px">혼합물도 <b>같은 임계값 q<sub>cr</sub></b> 에서 전파가 시작된다고 보면, 혼합물의 하한계 C = L 에서</p>
+              <div class="eq">(L/100) · Σ y<sub>i</sub> H<sub>i</sub> = q<sub>cr</sub></div>
+              <div class="eq">(L/100) · Σ y<sub>i</sub> (100 q<sub>cr</sub>/L<sub>i</sub>) = q<sub>cr</sub> &nbsp;→&nbsp; L · Σ (y<sub>i</sub>/L<sub>i</sub>) = 1</div>
+              <div class="eq eq-hi"><b>L = 1 / Σ (y<sub>i</sub>/L<sub>i</sub>)</b></div>
+              <div class="calc-note"><b>의미</b> — 1/L<sub>i</sub> 는 “성분 i 가 하한계에 얼마나 쉽게 도달하는가”의 척도다. 1/L<sub>i</sub> 가 큰(하한계가 낮은) 성분이 혼합물의 하한계를 지배한다. 그래서 <b>농도를 더하는 것이 아니라 역수를 더한 뒤 역수를 취한다.</b></div>
+
+              <div class="ans-sub">라. 상한계는 같은 방식으로 유도되지 않는다</div>
+              <p>과농 영역에서는 열발생이 아니라 <b>산소 공급</b>이 율속이 된다(지배 조건이 “연소열 ≥ q<sub>cr</sub>” → “산소 ≥ 최소산소요구량”). 그래서 위 유도가 그대로 성립하지 않으며, 실무에서는 같은 식을 관용적으로 쓰지만 <b>상한계 쪽 정확도가 낮다.</b></p>
+
+              <div class="ans-sub">마. 성립 조건</div>
+              <ul class="ans-ul">
+                <li><b>가연성분만</b>으로 조성을 잡는다 — 불활성가스(CO₂·N₂)·산소는 y<sub>i</sub> 에 넣지 않는다.</li>
+                <li>각 성분이 <b>서로 반응·촉매 간섭 없이 독립 연소</b>한다.</li>
+                <li><b>상온·상압, 이상기체</b> — 부피분율 = 몰분율이어야 조성가중이 성립한다.</li>
+                <li><b>전파 임계 발열량 q<sub>cr</sub> 이 성분에 무관</b>하다는 1차 근사.</li>
+                <li>L<sub>i</sub> 는 <b>공기 중 실측값</b>을 쓴다(산소 중 값은 범위가 훨씬 넓어 대입 불가).</li>
+              </ul>
+
+              <div class="ans-sub">바. 변수의 물리적 의미</div>
+              <div class="tbl-scroll">
+                <table class="ans-table">
+                  <thead><tr><th>기호</th><th>물리적 의미</th><th>단위</th></tr></thead>
+                  <tbody>
+                    <tr><td>y<sub>i</sub></td><td>혼합물 중 성분 i 의 <b>몰(부피)분율</b>. 가연성분 합을 1로 정규화</td><td>무차원</td></tr>
+                    <tr><td>L<sub>i</sub></td><td>성분 i 단독의 <b>공기 중 폭발하한계</b>(실측 물성값)</td><td>vol %</td></tr>
+                    <tr><td>L</td><td>혼합물 전체의 <b>공기 중 폭발하한계</b></td><td>vol %</td></tr>
+                    <tr><td>1/L<sub>i</sub></td><td>성분 i 의 <b>위험 기여도</b> — 클수록 하한계가 낮아 위험</td><td>1/vol %</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">2</span>L·U 계산과 단위 검증 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(3점)</span></h3>
+
+              <div class="ans-sub">ⓐ 폭발하한계</div>
+              <div class="eq">1/L = 0.40/4.0 + 0.40/12.5 + 0.20/5.0</div>
+              <div class="eq">= 0.1000 + 0.0320 + 0.0400 = <b>0.1720</b> [1/vol %]</div>
+              <div class="eq eq-hi">L = 1 / 0.1720 = <b>5.81 vol %</b></div>
+
+              <div class="ans-sub">ⓑ 폭발상한계</div>
+              <div class="eq">1/U = 0.40/75.0 + 0.40/74.0 + 0.20/15.0</div>
+              <div class="eq">= 0.005333 + 0.005405 + 0.013333 = <b>0.024072</b> [1/vol %]</div>
+              <div class="eq eq-hi">U = 1 / 0.024072 = <b>41.5 vol %</b></div>
+
+              <div class="ans-sub">ⓒ 기여도 분해 — 누가 L·U 를 결정하는가</div>
+              <div class="tbl-scroll">
+                <table class="ans-table fit">
+                  <thead><tr><th>성분</th><th>1/L<sub>i</sub> 기여</th><th>1/U<sub>i</sub> 기여</th></tr></thead>
+                  <tbody>
+                    <tr><td>H₂ (0.40)</td><td class="num">0.1000 → <b>58.1 %</b></td><td class="num">0.005333 → 22.2 %</td></tr>
+                    <tr><td>CO (0.40)</td><td class="num">0.0320 → 18.6 %</td><td class="num">0.005405 → 22.5 %</td></tr>
+                    <tr><td>CH₄ (0.20)</td><td class="num">0.0400 → 23.3 %</td><td class="num">0.013333 → <b>55.4 %</b></td></tr>
+                    <tr><td>합</td><td class="num">0.1720 → 100 %</td><td class="num">0.024072 → 100 %</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style="margin:6px 0 0;font-size:12.5px;color:#475467">하한계는 <b>H₂</b>(하한계 4 % 로 가장 낮음)가, 상한계는 <b>CH₄</b>(상한계 15 % 로 가장 낮음)가 지배한다. <b>같은 조성인데 L 과 U 의 지배 성분이 다르다</b>는 것이 이 문제의 핵심이다.</p>
+
+              <div class="ans-sub">ⓓ 단위·차원 검증</div>
+              <div class="eq">[y<sub>i</sub>] = 무차원, [1/L<sub>i</sub>] = 1/vol % → [Σ y<sub>i</sub>/L<sub>i</sub>] = 1/vol % → [L] = vol % ✓</div>
+              <div class="calc-note"><b>주의</b> — ① L<sub>i</sub> 를 <b>분율(0.04)</b> 로 넣으면 L 이 분율(0.0581)로, <b>vol %(4.0)</b> 로 넣으면 vol %(5.81)로 나온다. 단위계를 섞지 말 것. ② y<sub>i</sub> 는 비율이므로 조성합 100 을 <b>1로 정규화</b>해야 한다. 40/4.0 + 40/12.5 + 20/5.0 = 17.2 처럼 % 그대로 넣으면 L = 0.0581 로 <b>100배 작은 값</b>이 된다. ③ 역수를 취한 뒤 <b>L × Σ(y/L) = 1</b> 로 반드시 검산한다.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">3</span>폭발위험도 H 와 8 vol % 판정 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(2점)</span></h3>
+              <div class="eq">H = (U − L)/L = (41.5419 − 5.8140)/5.8140 = 35.7279/5.8140 = <b>6.15</b></div>
+              <div class="eq">범위 폭 U − L = <b>35.7 vol %</b> &nbsp;·&nbsp; 비 U/L = <b>7.15</b></div>
+              <p><b>의미</b> — 위험도는 “하한계에 대한 폭발범위의 상대적 넓이”다. H 가 클수록 묽은 농도에서도 폭발하고 넓은 농도에서도 폭발하므로 위험하다. 다만 같은 H 라도 <b>L 이 낮은 가스가 더 위험</b>하므로 H 와 L 을 함께 본다.</p>
+              <p><b>판정</b> — 5.81 vol % ≤ 8 vol % ≤ 41.5 vol % 이므로 측정점의 가스는 <b>폭발범위 안 → 폭발성 혼합기</b>다. 정전기·열점·용접 불티 등 점화원이 있으면 폭발한다. %LEL 로는 8/5.814×100 = <b>137.6 %LEL</b> 이며, 가스검지기 통상 경보설정 <b>25 %LEL(= 1.45 vol %)</b> 을 크게 넘은 상태다(상한계 41.5 % 를 넘으면 산소 부족으로 연소 불가한 과농 상태).</p>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">4</span>적용 범위·한계와 실제 사례 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(2점)</span></h3>
+
+              <div class="ans-sub">가. 적용 범위</div>
+              <p>공기 중 <b>가연성가스 혼합물의 하한계</b> 산정. LPG·수성가스·합성가스·코크스로가스·용제증기 등 <b>조성을 아는 모든 혼합가스</b>에 적용한다. 상한계에도 관용적으로 쓰지만 정확도가 낮다.</p>
+
+              <div class="ans-sub">나. 한계</div>
+              <ul class="ans-ul">
+                <li><b>불활성가스 효과를 반영하지 못한다</b> — CO₂·N₂·수증기가 섞이면 실제로는 하한계가 <b>상승</b>하고 상한계가 <b>하강</b>해 범위가 좁아진다. 불활성화 설계는 이 식이 아니라 <b>최소산소농도(LOC)</b> 로 판단한다.</li>
+                <li><b>q<sub>cr</sub> 공유 가정이 성분마다 어긋난다</b> — 단위부피당 연소열 기준 임계값은 H₂ 0.43 · CO 1.58 · CH₄ 1.79 MJ/Nm³ 로 4배 차이다. 즉 이 식은 순수한 열적 이론의 결과가 아니라 <b>실측 한계값을 조합하는 준경험식</b>이다. 그런데도 실용 정확도가 높은 이유는 L<sub>i</sub>·U<sub>i</sub> 가 <b>실측값</b>이기 때문이다.</li>
+                <li><b>온도·압력 의존</b> — 온도 상승 시 범위가 넓어지고(하한계 하강), 압력 상승 시 <b>상한계만</b> 상승하며 하한계는 거의 불변이다. 고온·고압 공정에는 상온·상압 실측값을 그대로 쓸 수 없다.</li>
+                <li><b>분진·미스트(mist)·할로겐화합물</b>에는 적용 불가 — 분진폭발은 입경·함수율·퇴적 상태가 지배한다.</li>
+                <li><b>산소 중 폭발범위</b>는 공기 중보다 훨씬 넓다 — 산소 부화 설비에는 공기 중 값을 쓸 수 없다.</li>
+              </ul>
+
+              <div class="ans-sub">다. 실제 소방설비·안전설비 적용 사례</div>
+              <ul class="ans-ul">
+                <li><b>가연성가스 검지기·경보설정</b> — 하한계의 10·25 %를 경보 농도로 잡고 %LEL 로 표시. 혼합가스는 르샤틀리에 식으로 L 을 먼저 구해야 설정값이 나온다.</li>
+                <li><b>불활성가스 봉입(퍼지) 설비</b> — 저장탱크·반응기 증기공간의 산소농도를 LOC 이하로 낮춰 폭발성 혼합기 형성을 원천 차단(질소·CO₂ 퍼지).</li>
+                <li><b>환기·국소배기 설계</b> — 배출가스 농도가 하한계의 1/4 이하가 되도록 환기량을 산정.</li>
+                <li><b>방폭전기기기 선정·배관 퍼지</b> — 폭발범위와 발화온도로 방폭 등급(Zone)을 정한다.</li>
+                <li><b>가스계 소화설비 설계</b> — CO₂·IG 설계농도는 연소 억제와 함께 <b>재점화·폭발범위 회피</b>를 고려한다.</li>
+              </ul>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">5</span>최종 정답</h3>
+              <div class="tbl-scroll">
+                <table class="ans-table fit">
+                  <thead><tr><th>구분</th><th>값</th><th>단위</th></tr></thead>
+                  <tbody>
+                    <tr><td>(1) 식</td><td>L = 1 / Σ(y<sub>i</sub>/L<sub>i</sub>)</td><td>—</td></tr>
+                    <tr><td>(2) 폭발하한계 L</td><td class="num">5.81</td><td>vol %</td></tr>
+                    <tr><td>(2) 폭발상한계 U</td><td class="num">41.5</td><td>vol %</td></tr>
+                    <tr><td>(3) 위험도 H</td><td class="num">6.15</td><td>무차원</td></tr>
+                    <tr><td>(3) 8 vol % 판정</td><td>폭발범위 안 → 폭발성 혼합기</td><td>137.6 %LEL</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </details>
+
+        <details class="sec sec-warn">
+          <summary><span class="sec-ico">④</span>자주 하는 실수 &amp; 핵심 포인트<span class="sec-hint">감점 방지</span></summary>
+          <div class="sec-body">
+            <div class="ans-sub">가. 오답 유형 5가지와 대표 결과값</div>
+            <div class="tbl-scroll">
+              <table class="ans-table fit">
+                <thead><tr><th>오답 유형</th><th>결과값</th><th>원인</th></tr></thead>
+                <tbody>
+                  <tr><td>공식 암기 부족</td><td>L = 7.6 vol %<br>(=0.4×4.0+0.4×12.5+0.2×5.0)<br>단순평균이면 7.17</td><td>조성가중 <b>산술평균</b>으로 계산. 르샤틀리에 식은 <b>역수 합의 역수</b> — 농도는 더해지지 않는다</td></tr>
+                  <tr><td>단위 환산 오류</td><td>L = 0.0581 vol %<br>(1/L = 17.2)</td><td>조성 합 100 을 1로 <b>정규화하지 않음</b>(100배 오류). 또는 L<sub>i</sub> 는 분율, y<sub>i</sub> 는 % 로 섞어 씀</td></tr>
+                  <tr><td>개념 부족</td><td>L = 41.5 · U = 5.81<br>→ H = −0.86</td><td>상한계에 하한계 식을 적용해 <b>L·U 를 뒤바꿈</b>. 하한계는 연료 지배, 상한계는 산소 지배임을 놓침</td></tr>
+                  <tr><td>계산 실수</td><td>L = 2.17 vol %<br>(1/L = 0.46)</td><td>0.40/12.5 = <b>0.32</b> 로 자릿수 실수(0.032 가 맞음). 역산 검산(L×Σ=1)으로 잡힌다</td></tr>
+                  <tr><td>문제 해석 오류</td><td>“8 &gt; 5.81 이므로 폭발 아님”<br>또는 8 %LEL</td><td>폭발범위는 <b>L 과 U 사이 전 구간</b>이 위험. 판정은 L ≤ C ≤ U, %LEL 은 C/L×100</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="ans-sub">나. 핵심 포인트</div>
+            <div class="kw-wrap">
+              <span class="kw"><i>1</i><b>1/L = Σ(y<sub>i</sub>/L<sub>i</sub>)</b> — 역수 합의 역수. 산술평균 금지</span>
+              <span class="kw"><i>2</i>y<sub>i</sub> 는 <b>가연성분만 1로 정규화</b>하고 불활성가스는 넣지 않는다</span>
+              <span class="kw"><i>3</i>하한계는 <b>H₂</b>(58.1 %), 상한계는 <b>CH₄</b>(55.4 %)가 지배</span>
+              <span class="kw"><i>4</i>유도의 핵심은 <b>C·H ≥ q<sub>cr</sub></b> + <b>H<sub>mix</sub> = Σy<sub>i</sub>H<sub>i</sub></b> 결합</span>
+              <span class="kw"><i>5</i>위험도 <b>H = (U−L)/L</b> — 범위의 상대적 넓이, L 과 함께 판단</span>
+              <span class="kw"><i>6</i>판정은 <b>L ≤ C ≤ U</b>, %LEL 은 <b>C/L × 100</b></span>
+            </div>
+            <div class="caution-box">⚠️ <b>시험장 주의</b> — 폭발범위 수치는 <b>법령·화재안전기준 수치가 아니라 물질의 물성값</b>이다. 문제에서 주지 않으면 LPG·수소·CO·메탄·아세틸렌 정도만 외워 두고, 답안에는 “공기 중, 상온·상압” 조건을 반드시 적는다. 상한계는 문헌에 따라 74.0~74.2 처럼 소수점이 갈리므로 <b>문제에 준 값</b>을 쓰면 된다.</div>
+          </div>
+        </details>
+
+        <details class="sec">
+          <summary><span class="sec-ico">⑤</span>채점 기준<span class="sec-hint">부분 점수</span></summary>
+          <div class="sec-body">
+            <div class="tbl-scroll">
+              <table class="ans-table fit">
+                <thead><tr><th>항목</th><th>배점</th><th>세부 기준</th></tr></thead>
+                <tbody>
+                  <tr><td>(1) 유도</td><td>3</td><td>열적 착화 조건 C·H ≥ q<sub>cr</sub> 제시 1 / q<sub>cr</sub>=(L<sub>i</sub>/100)H<sub>i</sub> 와 H<sub>mix</sub>=Σy<sub>i</sub>H<sub>i</sub> 를 결합해 L=1/Σ(y<sub>i</sub>/L<sub>i</sub>) 도출 1 / 성립 조건 3가지 이상 + y<sub>i</sub>·L<sub>i</sub>·L 의미 1</td></tr>
+                  <tr><td>(2) L·U</td><td>3</td><td>1/L 합 0.1720 과 L = 5.81(허용 5.75~5.88) 1 / 1/U 합 0.02407 과 U = 41.5(허용 41.2~41.9) 1 / 단위·차원 검증 1</td></tr>
+                  <tr><td>(3) H·판정</td><td>2</td><td>H = 6.15(허용 6.05~6.25) 1 / 8 vol % 가 L 과 U 사이임을 밝혀 “폭발성” 판정 1</td></tr>
+                  <tr><td>(4) 한계·사례</td><td>2</td><td>한계 2가지 이상(불활성 미반영·상한계 부정확·온압력 의존 등) 1 / 실제 적용 사례 1가지 이상 1</td></tr>
+                  <tr><td>합계</td><td>10</td><td>단위(vol %) 미기재 항목당 −0.5점</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="calc-note">감점 — <b>L·U 를 뒤바꾼 답안</b>은 (2)(3) 합계 0점(H 가 음수), <b>판정 부등호를 반대로 쓴 답안</b>은 (3) 판정 0점, <b>유도 없이 결과만 쓴 답안</b>은 (1) 1점 이하. 허용 오차 <b>L 5.75~5.88 · U 41.2~41.9 · H 6.05~6.25 vol %</b>.</div>
+          </div>
+        </details>
+
+        <div class="study-bar">
+          <label class="check-label"><input type="checkbox" data-done="2026-12-01 오전::1" onchange="onDone(this)"> 학습 완료</label>
+          <input class="memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 폭발범위는 역수 합의 역수)" data-memo="2026-12-01 오전::1" oninput="onMemo(this)">
+          <span class="save-state"></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="round-panel hidden" data-round-id="2026-11-30 저녁">
       <article class="card calc-card">
         <div class="calc-top">
           <span class="q-no">Q1</span>
@@ -2039,6 +2391,16 @@
     // 회차 목록 — 새 회차를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
     // order: 오전 1 · 오후 2 · 저녁 3 (같은 날짜 안에서의 순서)
     const ROUNDS = [
+      {
+        id: "2026-12-01 오전",
+        label: "2026-12-01 오전",
+        created: "2026-12-01",
+        order: 1,
+        points: 10,
+        minutes: 5,
+        tag: "연소·폭발공학 · 르샤틀리에",
+        summary: "연소·폭발공학 — 3성분 혼합 폐가스(H₂ 40·CO 40·CH₄ 20 vol %)의 폭발범위. 르샤틀리에 법칙 L = 1/Σ(yᵢ/Lᵢ) 을 열적 착화 조건에서 유도하고 L·U·위험도 H·8 vol % 판정까지"
+      },
       {
         id: "2026-11-30 저녁",
         label: "2026-11-30 저녁",
