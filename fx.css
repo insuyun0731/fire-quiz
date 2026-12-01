@@ -248,6 +248,31 @@ html[data-theme="dark"] .tile .timer.danger { color: #F87171 !important; }
   box-shadow: 0 3px 0 var(--blue-d), 0 8px 14px -8px rgba(37, 99, 235, .9) !important;
 }
 
+/* ⏱️ 공부시간 — 별도 앱(공부시간 트래커)으로 가는 탭이라 탭바 맨 앞에서 눈에 띄게 */
+.nav-badge--study {
+  color: #4A2B00 !important;
+  background: linear-gradient(180deg, #FFE49B 0%, #FBBF24 100%) !important;
+  border: 1.5px solid #F59E0B !important;
+  box-shadow: 0 2px 0 #D97706, 0 6px 12px -8px rgba(245, 158, 11, .95) !important;
+  font-weight: 800 !important;
+}
+.nav-badge--study:hover, .nav-badge--study:active {
+  color: #3B2300 !important;
+  background: linear-gradient(180deg, #FFEEBC 0%, #FCD34D 100%) !important;
+  border-color: #D97706 !important;
+}
+html[data-theme="dark"] .nav-badge--study {
+  color: #1C1917 !important;
+  background: linear-gradient(180deg, #FDE68A 0%, #FBBF24 100%) !important;
+  border-color: #FCD34D !important;
+  box-shadow: 0 0 0 1.5px rgba(251, 191, 36, .3), 0 2px 0 #B45309, 0 8px 16px -10px rgba(251, 191, 36, .9) !important;
+}
+html[data-theme="dark"] .nav-badge--study:hover,
+html[data-theme="dark"] .nav-badge--study:active {
+  background: linear-gradient(180deg, #FEF3C7 0%, #FCD34D 100%) !important;
+  border-color: #FDE047 !important;
+}
+
 /* 페이지 안쪽 탭 (오늘 시험 / 틀린 문제 / 한 달 기록) */
 .topbar .tabs {
   display: flex !important; gap: 4px !important; margin: 8px 0 0 !important;
@@ -583,7 +608,6 @@ html[data-theme="dark"] .eq,
 html[data-theme="dark"] .lede b,
 html[data-theme="dark"] .part-h,
 html[data-theme="dark"] .part p b,
-html[data-theme="dark"] .part p .hl,
 html[data-theme="dark"] .traps li .t,
 html[data-theme="dark"] .closing b,
 html[data-theme="dark"] table.cmp td:nth-child(2),
@@ -604,6 +628,60 @@ html[data-theme="dark"] .sec-title-line,
 html[data-theme="dark"] .ci-ref,
 html[data-theme="dark"] .notes-list li,
 html[data-theme="dark"] .blank-input:disabled { color: var(--ink-2) !important; }
+
+/* ── 14. 형광펜 — 다크 모드에서도 배경과 글자가 함께 또렷하게 ────────────
+   낮에는 아래쪽 58%만 칠하는 부드러운 형광펜이지만, 어두운 배경에서는
+   반투명 노랑이 배경에 묻혀 글자가 사라진다. 다크에서는 글자 높이 전체를
+   채우는 진한 형광 바탕 + 그 위에 검정에 가까운 글자로 뒤집어 쓴다. */
+html[data-theme="dark"] .hl,
+html[data-theme="dark"] .part p .hl,
+html[data-theme="dark"] .part-body .hl {
+  background: linear-gradient(180deg, #FDE047 0%, #FACC15 100%) !important;
+  color: #1C1917 !important;
+  border-radius: 3px;
+  padding: 0 3px;
+  box-shadow: 0 0 0 1px rgba(250, 204, 21, .55);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+html[data-theme="dark"] .hl.b,
+html[data-theme="dark"] .part p .hl.b {
+  background: linear-gradient(180deg, #BFDBFE 0%, #93C5FD 100%) !important;
+  color: #0B1220 !important;
+  box-shadow: 0 0 0 1px rgba(147, 197, 253, .55);
+}
+html[data-theme="dark"] .hl.g,
+html[data-theme="dark"] .part p .hl.g {
+  background: linear-gradient(180deg, #BBF7D0 0%, #86EFAC 100%) !important;
+  color: #052E16 !important;
+  box-shadow: 0 0 0 1px rgba(134, 239, 172, .55);
+}
+/* 앞으로 <mark> 로 형광펜을 칠해도 다크에서 같이 읽히게 */
+html[data-theme="dark"] mark {
+  background: #FDE047;
+  color: #1C1917;
+}
+
+/* ── 15. 다크 모드에서 어두운 글자색이 배경에 묻히던 곳 ────────────────── */
+html[data-theme="dark"] table.cmp .num,
+html[data-theme="dark"] table.ans-table .num,
+html[data-theme="dark"] table.cond-table .num,
+html[data-theme="dark"] table.tally .num,
+html[data-theme="dark"] .cmp .num { color: #FDA4AF !important; }
+html[data-theme="dark"] table.cmp td:first-child,
+html[data-theme="dark"] table.ans-table td:first-child,
+html[data-theme="dark"] table.cond-table td:first-child { color: #CBD5E1 !important; }
+html[data-theme="dark"] table.cmp td.why,
+html[data-theme="dark"] table.cmp .why { color: var(--ink-3) !important; }
+html[data-theme="dark"] .tbl-cap,
+html[data-theme="dark"] .sheet-head h1 em { color: #93C5FD !important; }
+html[data-theme="dark"] .eyebrow {
+  color: #BFDBFE !important; background: var(--blue-l) !important; border-color: var(--blue-l2) !important;
+}
+html[data-theme="dark"] .check-label,
+html[data-theme="dark"] .study-bar .check-label { color: var(--ink-2) !important; }
+html[data-theme="dark"] .traps li b { color: #86EFAC !important; }
+html[data-theme="dark"] .sec-ico { color: #FCD34D !important; }
 
 /* ── 11. 태블릿 세로 (≥760px): 여유 있는 1열 · 탭 1줄 ────── */
 @media (min-width: 760px) {
