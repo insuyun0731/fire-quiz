@@ -415,6 +415,364 @@
          회차 패널 (새 회차는 아래에 <section class="round-panel"> 를 추가하고
          스크립트의 ROUNDS 배열에도 같은 id 로 한 줄 추가하면 된다)
          ──────────────────────────────────────────────────────── -->
+    <section class="round-panel" data-round-id="2026-12-01 오후">
+      <article class="card calc-card">
+        <div class="calc-top">
+          <span class="q-no">Q1</span>
+          <span class="badge badge-score">10점</span>
+          <span class="badge badge-time">⏱ 10분</span>
+        </div>
+        <h2 class="calc-topic">도로터널 물분무소화설비 — 열수지로 유도하는 냉각 방수량과 겸용 수원량</h2>
+        <div class="tag-row">
+          <span class="tag">물분무소화설비</span>
+          <span class="tag">터널 NFTC 603</span>
+          <span class="tag">열수지 유도</span>
+          <span class="tag">kW ↔ L/min 환산</span>
+          <span class="tag">겸용 수원</span>
+          <span class="tag">AI 응용</span>
+        </div>
+
+        <div class="prompt">
+          <p class="prompt-lead">일방향 <b>4차로 도로터널</b>(터널 내 도로면 폭 <b>14.0 m</b>, 연장 1,200 m)이 있다. 이 터널에 NFTC 603에 따른 <b>물분무소화설비</b>와 <b>옥내소화전설비</b>를 설치하고, 두 설비가 <b>같은 수조를 겸용</b>하도록 하려 한다. 설계화재강도는 기준값 <b>20 MW</b>, 물분무 1개 방수구역 길이는 최소값 <b>25 m</b>, 물의 초기온도는 <b>20 ℃</b> 로 한다. 다음 (1)~(4)에 답하시오. <span class="pts">(10점 · 10분)</span></p>
+          <ol class="subq">
+            <li>물분무의 소화 원리 중 <b>냉각</b>을 택해, 열방출률 <b>Q<sub>f</sub></b> 인 화재의 열을 <b>물의 가열·기화</b>로 흡수한다는 <b>열수지</b>로부터 필요한 물의 질량유량 <b>m<sub>w</sub>[kg/s]</b> 를 <b>유도</b>하고, <b>「물 1 L/min 이 흡수하는 열속」[kW/(L/min)]</b> 을 구하시오. 이 관계가 성립하기 위한 <b>조건 3가지 이상</b>과 <b>현열·잠열</b> 값의 <b>물리적 의미</b>를 함께 쓰시오. <span class="sub-pt">(3점)</span></li>
+            <li>1개 방수구역(폭 14.0 m × 길이 25 m)에 대하여 ① NFTC 603 2.3.1.1 의 <b>법정 방수량 q<sub>A</sub>[L/min]</b>, ② 설계화재강도 20 MW 를 냉각으로 흡수하는 <b>이론 필요 방수량 q<sub>th</sub>[L/min]</b>, ③ <b>단위면적당 이론 필요량[L/(min·m²)]</b> 을 구하고 <b>법정 기준의 여유를 판정</b>하시오. <span class="sub-pt">(3점)</span></li>
+            <li><b>3개 방수구역을 40분간</b> 방수하는 물분무설비 <b>수원량 V<sub>물분무</sub>[m³]</b> 와, <b>4차로 터널 옥내소화전설비</b>의 <b>수원량 V<sub>옥내</sub>[m³]</b> 을 각각 구하고, 두 설비가 <b>수조를 겸용</b>할 때의 <b>저수량 V[m³]</b> 을 <b>조항과 함께</b> 산정하시오. <span class="sub-pt">(2점)</span></li>
+            <li>위 계산의 <b>단위·차원을 검증</b>하고, 이 산정이 실제 화재에서 갖는 <b>적용 한계</b>와 <b>설비 적용 사례</b>를 쓰시오. <span class="sub-pt">(2점)</span></li>
+          </ol>
+          <p class="prompt-etc">※ NFTC 603 [시행 2026. 7. 1.] · NFTC 102 [시행 2026. 7. 1.] 적용. 답에는 단위를 반드시 붙이시오.</p>
+        </div>
+
+        <div class="sec-title"><span class="no">①</span>문제 조건</div>
+        <div class="tbl-scroll">
+          <table class="cond-table wrap-cond c12">
+            <thead>
+              <tr><th>구분</th><th>조건</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>터널</td><td class="num">일방향 <b>4차로</b> · 도로면 폭 <b>14.0 m</b>(3.5 m × 4) · 연장 1,200 m</td></tr>
+              <tr><td>물분무 방수구역</td><td class="num">1개 구역 = 폭 14.0 m × <b>25 m</b>(2.3.1.2 최소값) → <b>A = ? m²</b></td></tr>
+              <tr><td>법정 방수량</td><td class="num">도로면 <b>1 m² 당 6 L/min 이상</b>, 균일 방수 <span style="font-weight:400;color:#6b7280">(NFTC 603 2.3.1.1)</span></td></tr>
+              <tr><td>동시 방수</td><td class="num"><b>3개 방수구역 동시 40분 이상</b> (2.3.1.2) · 비상전원 40분 (2.3.1.3)</td></tr>
+              <tr><td>설계화재강도</td><td class="num"><b>20 MW = 20,000 kW</b> <span style="font-weight:400;color:#6b7280">(2.7.1.1, 이때 연기발생률 80 m³/s)</span></td></tr>
+              <tr><td>옥내소화전</td><td class="num">4차로 이상 → <b>3개 동시</b>, 노즐 <b>0.35 MPa 이상</b> · <b>190 L/min 이상</b>, 수원 <b>40분</b> (2.2.1.2·2.2.1.3·2.2.1.7)</td></tr>
+              <tr><td>물의 물성</td><td class="num">c<sub>w</sub> = <b>4.18</b> kJ/(kg·K), 20 → 100 ℃, h<sub>fg</sub> = <b>2,257</b> kJ/kg, ρ = 1 kg/L</td></tr>
+              <tr><td>적용 기준</td><td>도로터널의 화재안전기술기준(NFTC 603) · 옥내소화전설비의 화재안전기술기준(NFTC 102) — 각 [시행 2026. 7. 1.]</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure">
+          <svg viewBox="0 0 360 486" role="img" aria-label="도로터널 물분무소화설비의 냉각 방수량과 수원량 산정 도식 — 상단은 4차로 터널 단면에 물분무 헤드가 물을 뿌리고 20메가와트 화물차 화재가 있는 모습과 도로면 폭 14미터, 중단은 물의 현열과 잠열로 흡수하는 열수지, 하단은 겸용 수조에서 물분무 3개 방수구역과 옥내소화전 3개로 급수되는 계통도이며 수치는 모두 물음표로 표시" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="pm-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#334155"></path>
+              </marker>
+              <marker id="pm-ar-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#1d4ed8"></path>
+              </marker>
+            </defs>
+
+            <!-- ① 터널 단면 -->
+            <rect x="3" y="5" width="354" height="158" rx="10" fill="#f7f9fc" stroke="#d8dee9" stroke-width="1.1"></rect>
+            <text x="13" y="21" font-size="8.6" font-weight="800" fill="#334155">① 4차로 터널 단면 — 물분무 헤드 · 도로면 1 m² 당 6 L/min</text>
+
+            <path d="M30 128 V72 A150 44 0 0 1 330 72 V128" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"></path>
+            <line x1="30" y1="128" x2="330" y2="128" stroke="#334155" stroke-width="2.4"></line>
+
+
+            <!-- 물 분무 cone -->
+            <g fill="#dbeafe" opacity="0.75">
+              <path d="M58 92 L44 126 L74 126 Z"></path>
+              <path d="M108 92 L94 126 L124 126 Z"></path>
+              <path d="M158 92 L144 126 L174 126 Z"></path>
+              <path d="M258 92 L244 126 L274 126 Z"></path>
+              <path d="M308 92 L294 126 L324 126 Z"></path>
+            </g>
+            <g fill="#1d4ed8">
+              <circle cx="58" cy="92" r="2.4"></circle><circle cx="108" cy="92" r="2.4"></circle>
+              <circle cx="158" cy="92" r="2.4"></circle><circle cx="258" cy="92" r="2.4"></circle>
+              <circle cx="308" cy="92" r="2.4"></circle>
+            </g>
+
+            <!-- 화물차 화재 -->
+            <path d="M196 104 l4 -10 3 6 4 -12 3 10 3 -5 3 11 z" fill="#f59e0b"></path>
+            <rect x="178" y="106" width="62" height="20" rx="3" fill="#fee2e2" stroke="#f87171" stroke-width="1.1"></rect>
+            <circle cx="192" cy="128" r="3" fill="#475467"></circle>
+            <circle cx="228" cy="128" r="3" fill="#475467"></circle>
+            <text x="209" y="120" text-anchor="middle" font-size="6.6" font-weight="700" fill="#b91c1c">화물차</text>
+            <text x="207" y="90" text-anchor="middle" font-size="8.4" font-weight="800" fill="#b91c1c">20 MW</text>
+
+            <!-- 폭 치수 -->
+            <line x1="30" y1="144" x2="330" y2="144" stroke="#94a3b8" stroke-width="1" marker-start="url(#pm-ar)" marker-end="url(#pm-ar)"></line>
+            <text x="180" y="140" text-anchor="middle" font-size="7.2" font-weight="700" fill="#475467">도로면 폭 14.0 m</text>
+            <text x="13" y="158" font-size="7.4" font-weight="800" fill="#b45309">A = 14.0 × 25 = ? m²　·　q<tspan font-size="6">A</tspan> = 6 × A = ? L/min</text>
+
+            <!-- ② 열수지 -->
+            <rect x="3" y="170" width="354" height="130" rx="10" fill="#fffdf5" stroke="#f3e3bf" stroke-width="1.1"></rect>
+            <text x="13" y="186" font-size="8.6" font-weight="800" fill="#b45309">② 냉각 열수지 — 물 1 L/min 은 몇 kW 를 흡수하나</text>
+
+            <rect x="12" y="194" width="336" height="54" rx="7" fill="#ffffff" stroke="#f3e3bf" stroke-width="1"></rect>
+            <text x="20" y="210" font-size="7.6" fill="#334155"><tspan font-weight="800" fill="#1d4ed8">현열</tspan>　물 20 ℃ → 100 ℃　c·ΔT = 4.18 × 80 = <tspan font-weight="800" fill="#b45309">? kJ/kg</tspan></text>
+            <text x="20" y="226" font-size="7.6" fill="#334155"><tspan font-weight="800" fill="#1d4ed8">잠열</tspan>　100 ℃ 물 → 100 ℃ 증기　h<tspan font-size="5.6">fg</tspan> = <tspan font-weight="800" fill="#b45309">? kJ/kg</tspan></text>
+            <text x="20" y="242" font-size="7.6" fill="#334155"><tspan font-weight="800" fill="#1d4ed8">합계</tspan>　물 1 kg 이 흡수하는 열 = ? + ? = <tspan font-weight="800" fill="#b91c1c">? kJ/kg</tspan></text>
+
+            <text x="13" y="266" font-size="7.6" font-weight="800" fill="#334155">Q<tspan font-size="6">f</tspan> = m<tspan font-size="6">w</tspan> · (c·ΔT + h<tspan font-size="5.4">fg</tspan>)　→　m<tspan font-size="6">w</tspan> = Q<tspan font-size="6">f</tspan> ÷ (c·ΔT + h<tspan font-size="5.4">fg</tspan>)　[kg/s]</text>
+            <text x="13" y="283" font-size="8.2" font-weight="800" fill="#b45309">물 1 L/min ≒ ? kW　→　q = 20,000 kW ÷ ? = ? L/min</text>
+            <text x="13" y="295" font-size="6.8" fill="#94a3b8">조건: 기화율 100 % · 열손실 0 · 화재면 도달 100 % · 상압 · 정상상태</text>
+
+            <!-- ③ 수원 계통 -->
+            <rect x="3" y="307" width="354" height="174" rx="10" fill="#f5f8ff" stroke="#dfe8f8" stroke-width="1.1"></rect>
+            <text x="13" y="323" font-size="8.6" font-weight="800" fill="#1d4ed8">③ 수원 계통 — 3개 구역 40분 + 옥내소화전 3개 40분</text>
+
+            <rect x="12" y="332" width="74" height="56" rx="7" fill="#ffffff" stroke="#cfe8ff" stroke-width="1.2"></rect>
+            <text x="49" y="348" text-anchor="middle" font-size="7.2" font-weight="800" fill="#1d4ed8">겸용 수조</text>
+            <text x="49" y="361" text-anchor="middle" font-size="6.4" fill="#94a3b8">물분무 + 옥내</text>
+            <text x="49" y="377" text-anchor="middle" font-size="8.2" font-weight="800" fill="#b45309">V = ? m³</text>
+
+            <path d="M86 349 H 104" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#pm-ar-b)"></path>
+            <path d="M86 372 H 104" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#pm-ar-b)"></path>
+
+            <rect x="107" y="332" width="112" height="56" rx="7" fill="#ffffff" stroke="#cfe8ff" stroke-width="1.2"></rect>
+            <text x="163" y="347" text-anchor="middle" font-size="7" font-weight="800" fill="#1d4ed8">물분무 3개 구역 동시</text>
+            <text x="163" y="359" text-anchor="middle" font-size="6.4" fill="#334155">폭 14.0 × 25 m × 3구역</text>
+            <text x="163" y="371" text-anchor="middle" font-size="6.4" fill="#334155">q<tspan font-size="5.4">A</tspan> × 3 = ? L/min · 40분</text>
+            <text x="163" y="382" text-anchor="middle" font-size="6.2" fill="#94a3b8">NFTC 603 2.3.1.2</text>
+
+            <rect x="226" y="332" width="120" height="56" rx="7" fill="#ffffff" stroke="#fbd5a5" stroke-width="1.2"></rect>
+            <text x="286" y="347" text-anchor="middle" font-size="7" font-weight="800" fill="#b45309">옥내소화전 3개 동시</text>
+            <text x="286" y="359" text-anchor="middle" font-size="6.4" fill="#334155">190 L/min × 3 × 40분</text>
+            <text x="286" y="371" text-anchor="middle" font-size="6.4" fill="#334155">4차로 → 3개 (2.2.1.2)</text>
+            <text x="286" y="382" text-anchor="middle" font-size="6.2" fill="#94a3b8">일반 130 L/min·20분 아님</text>
+
+            <line x1="13" y1="395" x2="347" y2="395" stroke="#dfe8f8" stroke-width="1"></line>
+            <text x="13" y="409" font-size="7.6" fill="#334155">물분무 V = q<tspan font-size="6">A</tspan> × 3구역 × 40분 = ? L = ? m³</text>
+            <text x="13" y="423" font-size="7.6" fill="#334155">옥내 V = 190 × 3 × 40분 = ? L = ? m³</text>
+            <text x="13" y="439" font-size="8.2" font-weight="800" fill="#b45309">겸용 V = 합산 (NFTC 102 2.9.1) = ? m³</text>
+            <text x="13" y="454" font-size="6.8" fill="#94a3b8">터널은 연속 공간 → 방화벽·방화문 구획 예외를 쓸 수 없어 합산</text>
+            <text x="13" y="468" font-size="6.8" fill="#94a3b8">참고: 펌프 겸용 시 토출량도 합산 (6,300 + 570 = 6,870 L/min)</text>
+          </svg>
+          <figcaption>
+            <b>그림 ①</b> 4차로 터널의 물분무소화설비 — <b>도로면 1 m² 당 6 L/min</b> 을 <b>폭 14.0 m × 25 m</b> 구역에 적용하고, 20 MW 설계화재를 <b>물의 현열·잠열</b>로 흡수하는 데 필요한 수량과 비교한다. 수원은 <b>3개 구역 40분</b>과 <b>옥내소화전 3개 40분</b>을 합산한다.
+          </figcaption>
+          <div class="fig-legend">
+            <span>NFTC 603 · NFTC 102 [시행 2026. 7. 1.]</span>
+            <span>설계화재강도 20 MW</span>
+            <span>물 1 kg = 1 L</span>
+          </div>
+        </figure>
+
+        <div class="photo-note">
+          <div class="pn-head"><span class="pn-ico">📷</span>② 노트에 풀어서 사진으로 올려주세요</div>
+          <p style="margin:0">10분 재고, <b>노트에 손으로 풀이 과정을 써서 채팅창에 사진으로 올려주시면</b> AI가 식·단위·계산 과정까지 채점해 드립니다.</p>
+          <ol>
+            <li>먼저 (1)~(4)를 <b>스스로 10분</b> 동안 풀어보세요. (열수지 식과 <b>kW ↔ L/min 환산</b>을 꼭 적기)</li>
+            <li>풀이 전체가 한 장에 담기게 찍어 올리면 <b>부분 점수·감점 사유</b>까지 알려드립니다.</li>
+            <li>채점이 끝난 뒤 아래 <b>③ 모범 풀이</b>를 펼쳐 대조해 보세요.</li>
+          </ol>
+        </div>
+
+        <details class="sec sec-answer">
+          <summary><span class="sec-ico">③</span>모범 풀이 · 열수지 유도 · 최종 정답<span class="sec-hint">펼쳐서 확인</span></summary>
+          <div class="sec-body">
+            <div class="score-map">
+              <span>(1) 3점 → 열수지 유도·43.2 kW 환산·성립조건</span>
+              <span>(2) 3점 → q<sub>A</sub>·q<sub>th</sub>·여유 판정</span>
+              <span>(3) 2점 → 수원 2종·겸용 합산</span>
+              <span>(4) 2점 → 차원·한계·사례</span>
+            </div>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">1</span>냉각 열수지의 유도 — 물 1 L/min 은 몇 kW 인가 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(3점)</span></h3>
+
+              <div class="ans-sub">가. 소화 원리 중 계산으로 닫히는 것</div>
+              <p>물분무는 ① <b>냉각</b>(비열 + 기화잠열) ② <b>질식</b>(물 1 L → 증기 약 1,700 L 팽창에 의한 산소 희석) ③ <b>복사열 차단</b> ④ <b>유화</b> 로 소화한다. 이 가운데 <b>수량과 직접 연결되어 정량화되는 것은 냉각</b>이므로, 열수지로 필요 방수량을 유도한다.</p>
+
+              <div class="ans-sub">나. 열수지 — 화재 열 = 물이 흡수한 열</div>
+              <div class="eq eq-hi">Q<sub>f</sub> · t = m<sub>w</sub> · [ c<sub>w</sub>(T<sub>b</sub> − T<sub>0</sub>) + h<sub>fg</sub> ] &nbsp;&nbsp;→&nbsp;&nbsp; m<sub>w</sub> = Q<sub>f</sub> / (c<sub>w</sub>ΔT + h<sub>fg</sub>)</div>
+
+              <div class="ans-sub">다. 물 1 kg 이 흡수하는 열 (20 ℃ → 100 ℃ 포화수 → 100 ℃ 증기)</div>
+              <div class="eq">c<sub>w</sub>ΔT = 4.18 × (100 − 20) = <b>334.4 kJ/kg</b> &nbsp;(현열: 온도 상승)</div>
+              <div class="eq">h<sub>fg</sub> = <b>2,257 kJ/kg</b> &nbsp;(잠열: 상변화)</div>
+              <div class="eq eq-hi">합계 = <b>2,591.4 kJ/kg ≒ 2.59 MJ/kg</b></div>
+
+              <div class="ans-sub">라. 열방출률 → 질량유량 → L/min (이 회차의 핵심 환산)</div>
+              <div class="eq">m<sub>w</sub> = 20,000 kJ/s ÷ 2,591.4 kJ/kg = <b>7.718 kg/s</b> = 463.1 kg/min</div>
+              <div class="eq">물 1 L/min = 1 kg/min = (1/60) kg/s → 흡수 열속 = 2,591.4 ÷ 60 = <b>43.19 kW</b></div>
+              <div class="eq eq-hi"><b>물 1 L/min ≒ 43.2 kW</b> → &nbsp;q [L/min] = Q<sub>f</sub> [kW] ÷ 43.2</div>
+              <div class="calc-note"><b>의미</b> — 이 한 줄이면 어떤 화재든 최소 방수량이 즉시 나온다. 20 MW 화물차 화재 → 20,000 ÷ 43.2 = <b>463 L/min</b>. 승용차 화재(2~5 MW) → 46~116 L/min. 6 L/(min·m²) 는 1 m² 에 <b>259 kW</b> 의 냉각능을 주는 셈이다.</div>
+
+              <div class="ans-sub">마. 성립 조건</div>
+              <ul class="ans-ul">
+                <li>물이 <b>100 ℃까지 전량 가열된 뒤 전량 기화</b>한다(기화율 100 %). 미기화 배수분은 냉각에 기여하지 않는다.</li>
+                <li>화재 발생열이 <b>전부 물로 흡수</b>된다 — 벽체·연기 가열, 복사·대류 손실, 연료 재가열을 무시.</li>
+                <li>물이 <b>화염·연료 표면에 실제로 도달</b>한다(분무 도달률 100 %).</li>
+                <li><b>상압</b>, 초기수온 20 ℃, 물의 밀도 1 kg/L.</li>
+                <li>화재가 <b>정상상태</b>(열방출률 일정)이거나, 성장기에는 순간 열방출률로 적용.</li>
+                <li>질식·복사 차단·유화는 <b>별도 기여분</b>이며 열수지에 넣지 않는다.</li>
+              </ul>
+
+              <div class="ans-sub">바. 현열·잠열의 물리적 의미</div>
+              <p><b>현열 334.4 kJ/kg</b> 은 온도를 올리는 데만 쓰이는 열이다. 물의 비열 4.18 kJ/(kg·K)은 공기(약 1.0)의 4배, 철(0.45)의 9배로 커서 <b>물 1 kg 은 같은 질량의 철 9 kg 과 맞먹는 열을 저장</b>한다. <b>잠열 2,257 kJ/kg</b> 은 상태를 바꾸는 열로 현열의 <b>6.7배</b>다. 그래서 물 소화의 핵심은 <b>“데우는 것”이 아니라 “기화시키는 것”</b>이며, 분무로 표면적을 넓혀 기화를 촉진하는 것이 성능의 관건이다. 두 항의 합 2,591 kJ/kg 은 <b>물 1 kg 이 흡수할 수 있는 냉각능의 상한</b>이다.</p>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">2</span>법정 방수량과 이론 필요 방수량의 비교 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(3점)</span></h3>
+
+              <div class="ans-sub">ⓐ 방수구역 면적과 법정 방수량</div>
+              <div class="eq">A = 14.0 m × 25 m = <b>350 m²</b></div>
+              <div class="eq eq-hi">q<sub>A</sub> = 6 L/(min·m²) × 350 m² = <b>2,100 L/min</b> &nbsp;(= 35 L/s = 2.1 m³/min)</div>
+
+              <div class="ans-sub">ⓑ 이론 필요 방수량 — 20 MW 를 냉각으로 흡수</div>
+              <div class="eq">q<sub>th</sub> = Q<sub>f</sub> / 43.19 = 20,000 / 43.19 = <b>463.1 L/min</b> &nbsp;(= 7.718 kg/s)</div>
+
+              <div class="ans-sub">ⓒ 단위면적당 이론 필요량</div>
+              <div class="eq">q<sub>th</sub> / A = 463.1 / 350 = <b>1.32 L/(min·m²)</b></div>
+
+              <div class="ans-sub">ⓓ 판정</div>
+              <div class="tbl-scroll">
+                <table class="ans-table fit">
+                  <thead><tr><th>비교</th><th>값</th><th>의미</th></tr></thead>
+                  <tbody>
+                    <tr><td>법정 q<sub>A</sub></td><td class="num">2,100 L/min</td><td>6 L/(min·m²) 기준</td></tr>
+                    <tr><td>이론 q<sub>th</sub></td><td class="num">463.1 L/min</td><td>20 MW 전량 냉각</td></tr>
+                    <tr><td>여유율</td><td class="num"><b>4.53배</b></td><td>2,100 ÷ 463.1</td></tr>
+                    <tr><td>냉각능</td><td class="num"><b>90.7 MW</b></td><td>2,100 × 43.19 (설계화재의 4.5배)</td></tr>
+                    <tr><td>기화율 50 % 가정</td><td class="num">45.4 MW</td><td>여전히 20 MW 의 2.3배</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style="margin:6px 0 0"><b>판정</b> — 법정 최소 기준 <b>6 L/(min·m²)</b> 는 설계화재강도 20 MW 를 <b>냉각만으로 처리하고도 4.5배 여유</b>가 있다. 즉 이 기준은 “이론 최소량”이 아니라 <b>분무 불균일·도달률·복사 차단·진압 여유까지 포함한 설계 최소치</b>로 읽어야 한다(단위면적당 이론 필요량 <b>1.32 ≪ 6</b> 이 그 증거).</p>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">3</span>수원량 두 종과 겸용 저수량 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(2점)</span></h3>
+
+              <div class="ans-sub">가. 물분무설비 수원 — 1개 구역이 아니라 <b>3개 구역 × 40분</b></div>
+              <div class="eq">q<sub>3구역</sub> = 2,100 × 3 = <b>6,300 L/min</b> &nbsp;(= 105 L/s = 6.3 m³/min)</div>
+              <div class="eq eq-hi">V<sub>물분무</sub> = 6,300 L/min × 40 min = <b>252,000 L = 252 m³</b></div>
+              <p style="margin:0 0 4px">근거 — NFTC 603 <b>2.3.1.2</b> “하나의 방수구역은 25 m 이상, <b>3개 방수구역을 동시에 40분 이상</b> 방수할 수 있는 수량을 확보”. 40분은 <b>2.3.1.3 비상전원 40분</b>과 같은 시간 개념(약제·수원·전원의 시간 통일)이다.</p>
+
+              <div class="ans-sub">나. 옥내소화전설비 수원 — 터널 전용 수치를 쓴다</div>
+              <div class="eq eq-hi">V<sub>옥내</sub> = 190 L/min × 3개 × 40 min = <b>22,800 L = 22.8 m³</b></div>
+              <p style="margin:0 0 4px">근거 — NFTC 603 <b>2.2.1.2</b>(4차로 이상 → <b>3개</b> 동시, <b>40분</b>) · <b>2.2.1.3</b>(3개 동시 사용 시 노즐 0.35 MPa · <b>190 L/min</b>). 일반 건축물의 <b>130 L/min · 20분</b>이 아니다.</p>
+
+              <div class="ans-sub">다. 겸용수조 저수량</div>
+              <div class="eq eq-hi">V = V<sub>물분무</sub> + V<sub>옥내</sub> = 252 + 22.8 = <b>274.8 m³ ≒ 275 m³</b></div>
+              <p style="margin:0 0 4px">근거 — NFTC 603 <b>1.6.2</b>(이 기준에 없는 사항은 개별 기술기준에 따른다) → NFTC 102 <b>2.9.1</b> “수원을 물분무소화설비 등의 수원과 겸용하는 경우 저수량은 <b>각 소화설비에 필요한 저수량을 합한 양 이상</b>”. 동조 단서의 “방화벽·방화문으로 구획된 경우 최대값” 예외는 <b>하나의 연속 공간인 터널에서는 성립하지 않으므로 합산</b>이 맞다.</p>
+              <div class="calc-note"><b>연계</b> — 펌프도 겸용하면 토출량을 합산한다(NFTC 102 <b>2.9.2</b>): 6,300 + 570(= 190 × 3) = <b>6,870 L/min ≒ 412 m³/h</b>. 수원·펌프·전원의 용량이 모두 “<b>동시 사용 개수 × 1개당 유량 × 방수시간</b>” 이라는 같은 골격에서 나온다.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">4</span>단위·차원 검증, 적용 한계, 설비 사례 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(2점)</span></h3>
+
+              <div class="ans-sub">가. 단위·차원 검증</div>
+              <div class="eq">① [kW] ÷ [kJ/kg] = [kJ/s] ÷ [kJ/kg] = kg/s → m<sub>w</sub> = 7.718 kg/s ✓</div>
+              <div class="eq">② kg/s × 60 = kg/min , ÷ (1 kg/L) = L/min → 463.1 L/min ✓</div>
+              <div class="eq">③ [L/(min·m²)] × [m²] = L/min → 2,100 L/min ✓ &nbsp; ④ L/min × min = L , ÷ 1,000 = m³ ✓</div>
+              <div class="eq">⑤ 역검산: m<sub>w</sub> × 2,591.4 = 7.718 × 2,591.4 = 20,000 kW ✓</div>
+
+              <div class="ans-sub">나. 적용 한계</div>
+              <ul class="ans-ul">
+                <li><b>기화율 100 % 는 성립하지 않는다</b> — 실제 분무는 입경·체류시간·표면온도에 따라 30~60 % 만 기화하고 나머지는 배수·비산된다. 실효 냉각능은 <b>13~26 kW/(L/min)</b> 이므로 필요 수량은 이론값의 <b>1.7~3배</b>(η = 50 % → 926 L/min).</li>
+                <li><b>화재의 국부성</b> — 20 MW 는 차량 1대(수 m²)에서 발생한다. 구역 전체에 균일 방수해도 <b>화재면에 떨어지는 물만 유효</b>하며, 제트팬 기류·분무각·차량 그림자에 따라 도달률이 급락한다.</li>
+                <li><b>질식·복사 차단 효과를 반영하지 못한다</b> — 물 1 L → 증기 약 1,700 L 팽창에 의한 산소 희석, 수막·미립자의 복사 차단은 열수지 밖의 기여다.</li>
+                <li><b>열방출률이 시간에 따라 커진다</b> — 화재는 보통 T² 성장하므로 정상상태 가정은 진압 초기 단계에서만 타당하고, 성장기에는 순간 열방출률로 반복 계산해야 한다.</li>
+                <li><b>B급 액체 화재</b> — 물분무가 연료를 비산·유출시키면 화재가 확대될 수 있고, 유화 효과는 연료의 점도·비중에 의존한다.</li>
+                <li><b>전기화재·금속분말·물반응성 물질</b>에는 부적합(감전·반응열·수소 발생).</li>
+              </ul>
+
+              <div class="ans-sub">다. 실제 설비 적용 사례</div>
+              <ul class="ans-ul">
+                <li><b>터널 물분무 + 제연의 역할 분담</b> — NFTC 603 2.7.1.1 은 설계화재강도 <b>20 MW</b>, 이때 <b>연기발생률 80 m³/s</b> 를 함께 규정한다. 20 MW ÷ 80 m³/s = <b>0.25 MJ/m³</b>(연기 1 m³ 당 250 kJ) 로, 소화는 “물로 열을 빼앗고” 제연은 “열을 실은 연기를 내보내는” 분업이다.</li>
+                <li><b>미분무수(water mist) 설비</b> — 입경을 수십 ㎛ 로 줄이면 표면적/체적비가 커져 기화율이 올라가고, <b>같은 냉각능을 1/5~1/10 수량</b>으로 얻는다(선박 기관실·기계실·문화재).</li>
+                <li><b>스프링클러설비</b> — 살수밀도[mm/min] 설계가 같은 열수지 원리이며, 냉각으로 <b>플래시오버를 지연</b>시키는 것이 목적이다.</li>
+                <li><b>유류탱크 냉각수막·방수총</b> — 복사열 차단 + 표면 냉각(비중 1 이상 유류는 물이 가라앉으므로 <b>표면 살수</b>만 유효).</li>
+                <li><b>수원·펌프 용량 산정</b> — q<sub>A</sub> × 동시 방수구역 수 × 방수시간이 수조 용량과 펌프 토출량의 직접 근거가 된다.</li>
+                <li><b>가스계(CO₂·IG)와의 비교</b> — 산소 치환만으로 소화하는 가스계는 <b>재점화</b>에 취약하고, 물은 열용량으로 재점화를 억제한다.</li>
+              </ul>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">5</span>최종 정답</h3>
+              <div class="tbl-scroll">
+                <table class="ans-table fit">
+                  <thead><tr><th>구분</th><th>값</th><th>단위</th></tr></thead>
+                  <tbody>
+                    <tr><td>(1) 물 1 kg 흡수열</td><td class="num">2,591.4 (현열 334.4 + 잠열 2,257)</td><td>kJ/kg</td></tr>
+                    <tr><td>(1) 물 1 L/min 냉각능</td><td class="num">43.2</td><td>kW/(L/min)</td></tr>
+                    <tr><td>(1) 20 MW 질량유량</td><td class="num">7.718 (463.1 L/min)</td><td>kg/s</td></tr>
+                    <tr><td>(2) 방수구역 면적 A</td><td class="num">350</td><td>m²</td></tr>
+                    <tr><td>(2) 법정 방수량 q<sub>A</sub></td><td class="num">2,100 (35 L/s, 2.1 m³/min)</td><td>L/min</td></tr>
+                    <tr><td>(2) 이론 필요량 q<sub>th</sub></td><td class="num">463.1</td><td>L/min</td></tr>
+                    <tr><td>(2) 단위면적당 이론량</td><td class="num">1.32</td><td>L/(min·m²)</td></tr>
+                    <tr><td>(2) 판정</td><td>여유 <b>4.53배</b> (냉각능 90.7 MW) → 기준 충분</td><td>—</td></tr>
+                    <tr><td>(3) V<sub>물분무</sub></td><td class="num">252 (6,300 × 40분)</td><td>m³</td></tr>
+                    <tr><td>(3) V<sub>옥내</sub></td><td class="num">22.8 (190 × 3 × 40분)</td><td>m³</td></tr>
+                    <tr><td>(3) 겸용 V</td><td class="num"><b>274.8 ≒ 275</b></td><td>m³</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </details>
+
+        <details class="sec sec-warn">
+          <summary><span class="sec-ico">④</span>자주 하는 실수 &amp; 핵심 포인트<span class="sec-hint">감점 방지</span></summary>
+          <div class="sec-body">
+            <div class="ans-sub">가. 오답 유형 5가지와 대표 결과값</div>
+            <div class="tbl-scroll">
+              <table class="ans-table fit">
+                <thead><tr><th>오답 유형</th><th>결과값</th><th>원인</th></tr></thead>
+                <tbody>
+                  <tr><td>열수지 미완성</td><td>잠열만 531.7<br>현열만 3,588 L/min</td><td>물은 <b>가열(현열) 뒤 기화(잠열)</b> 한다. 두 항을 더해야 2,591.4 kJ/kg 이다</td></tr>
+                  <tr><td>단위 환산 오류</td><td>2,000 kW → 46.3<br>2,591.4 를 kW 로 → 7.7 L/min</td><td>MW = 1,000 kW. kJ/kg 은 kg/s 를 곱해야 kW, L/min 은 <b>÷60</b> 이 필요</td></tr>
+                  <tr><td>조항 적용 오류</td><td>130 L/min·20분 → 합계 <b>259.8 m³</b><br>40분을 20분으로 → <b>126 m³</b></td><td>터널은 <b>190 L/min · 40분</b>(2.2.1.2·2.2.1.3·2.2.1.7). 일반 건축물 수치를 쓰면 안 된다</td></tr>
+                  <tr><td>산정 범위 오류</td><td>1개 구역 → <b>84 m³</b><br>연장 1,200 m 전체 → <b>4,032 m³</b></td><td>2.3.1.2 는 <b>3개 구역 동시</b> 40분. 방수구역은 <b>폭 × 25 m = 350 m²</b> 이며 터널 전체 연장이 아니다</td></tr>
+                  <tr><td>판정·해석 오류</td><td>“2,100 ≫ 463 → <b>기준 과다</b>”<br>“1.32 vs 6 비교 없이 여유 없음”</td><td>4.5배 여유는 <b>의도된 설계 여유</b>(분무 불균일·도달률·복사 차단). 기준 초과가 아니라 <b>기준 충족</b>이다</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="ans-sub">나. 핵심 포인트</div>
+            <div class="kw-wrap">
+              <span class="kw"><i>1</i><b>물 1 L/min ≒ 43.2 kW</b> — 이 환산 하나로 q = Q<sub>f</sub> ÷ 43.2</span>
+              <span class="kw"><i>2</i>물 1 kg 흡수열 = 현열 <b>334</b> + 잠열 <b>2,257</b> = <b>2,591 kJ/kg</b></span>
+              <span class="kw"><i>3</i>6 L/(min·m²) = <b>259 kW/m²</b> 냉각능 → 20 MW 필요량(463 L/min)의 <b>4.5배</b></span>
+              <span class="kw"><i>4</i>방수구역은 <b>폭 × 25 m = 350 m²</b>. 터널 연장 전체가 아니다</span>
+              <span class="kw"><i>5</i>터널 수원은 <b>3개 구역 × 40분(252 m³)</b> + 옥내 <b>3개 × 190 × 40분(22.8 m³)</b></span>
+              <span class="kw"><i>6</i>겸용수조는 <b>합산 274.8 m³</b>(NFTC 102 2.9.1) — 터널은 구획 예외 불가</span>
+            </div>
+            <div class="caution-box">⚠️ <b>시험장 주의</b> — ① 터널 옥내소화전은 일반 건축물의 <b>130 L/min · 20분</b>이 아니라 <b>190 L/min · 40분 · 3개</b>(4차로 이상)이다. ② 물분무 6 L/min·m² 의 기준면은 <b>“도로면 1 m²”</b> 이지 터널 단면 전체가 아니다. ③ 물분무 수원은 <b>1개 구역이 아니라 3개 구역 동시</b> 기준으로 잡는다. ④ NFTC 603 은 <b>제2026-38호(시행 2026. 7. 1.)</b>가 현행이며, 같은 번호 NFPC 603(2022. 12. 1.)과 혼용하지 않는다.</div>
+          </div>
+        </details>
+
+        <details class="sec">
+          <summary><span class="sec-ico">⑤</span>채점 기준<span class="sec-hint">부분 점수</span></summary>
+          <div class="sec-body">
+            <div class="tbl-scroll">
+              <table class="ans-table fit">
+                <thead><tr><th>항목</th><th>배점</th><th>세부 기준</th></tr></thead>
+                <tbody>
+                  <tr><td>(1) 열수지 유도</td><td>3</td><td>Q<sub>f</sub> = m<sub>w</sub>(c<sub>w</sub>ΔT + h<sub>fg</sub>) 식과 m<sub>w</sub> 유도 1 / 2,591.4 kJ/kg 과 <b>43.2 kW/(L/min)</b> 환산 1 / 성립 조건 3가지 이상 + 현열·잠열 의미 1</td></tr>
+                  <tr><td>(2) q<sub>A</sub>·q<sub>th</sub>·판정</td><td>3</td><td>q<sub>A</sub> = 2,100 L/min(허용 2,050~2,150) 1 / q<sub>th</sub> = 463 L/min(허용 450~476) 1 / 단위면적당 1.32 + 여유 4.5배 판정 1</td></tr>
+                  <tr><td>(3) 수원·겸용</td><td>2</td><td>물분무 252 m³(3구역 × 40분) 1 / 옥내 22.8 m³ + 겸용 합산 274.8 m³ 와 조항(NFTC 102 2.9.1) 1</td></tr>
+                  <tr><td>(4) 차원·한계·사례</td><td>2</td><td>차원 검증 1 / 한계 2가지 이상 + 사례 1가지 이상 1</td></tr>
+                  <tr><td>합계</td><td>10</td><td>단위 미기재 항목당 −0.5점</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="calc-note">감점 — 물분무 수원을 <b>1개 구역(84 m³)</b> 으로 낸 답안은 (3) 1점 이하, 옥내소화전에 <b>일반 수치(130 L/min·20분)</b> 를 쓴 답안은 (3) 0.5점, <b>열수지 없이 잠열만·현열만</b> 쓴 답안은 (1) 1점 이하·(2) 오답 처리, <b>20 MW 를 2,000 kW</b> 로 계산한 답안은 (2) 전점 0.</div>
+          </div>
+        </details>
+
+        <div class="study-bar">
+          <label class="check-label"><input type="checkbox" data-done="2026-12-01 오후::1" onchange="onDone(this)"> 학습 완료</label>
+          <input class="memo" type="text" maxlength="80" placeholder="한줄 메모 (예: 물 1 L/min ≒ 43.2 kW)" data-memo="2026-12-01 오후::1" oninput="onMemo(this)">
+          <span class="save-state"></span>
+        </div>
+      </article>
+    </section>
+
     <section class="round-panel" data-round-id="2026-12-01 오전">
       <article class="card calc-card">
         <div class="calc-top">
@@ -2391,6 +2749,16 @@
     // 회차 목록 — 새 회차를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
     // order: 오전 1 · 오후 2 · 저녁 3 (같은 날짜 안에서의 순서)
     const ROUNDS = [
+      {
+        id: "2026-12-01 오후",
+        label: "2026-12-01 오후",
+        created: "2026-12-01",
+        order: 2,
+        points: 10,
+        minutes: 10,
+        tag: "물분무소화설비 · 터널",
+        summary: "물분무소화설비 — 도로터널(4차로·도로면 폭 14.0 m) 물분무의 냉각 방수량을 열수지로 유도하고(물 1 L/min ≒ 43.2 kW) 법정 6 L/(min·m²)와 비교, 3개 구역 40분 수원·옥내소화전 40분 수원·겸용 저수량까지 (NFTC 603·102)"
+      },
       {
         id: "2026-12-01 오전",
         label: "2026-12-01 오전",
