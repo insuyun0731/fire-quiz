@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>📚 오늘의 공부 (2026-11-29)</title>
+  <title>📚 오늘의 공부 (2026-12-02)</title>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -183,6 +183,8 @@
     }
     .traps li b { color: #0b5f45; font-weight: 800; }
     .traps li .t { color: #16181d; font-weight: 800; }
+    /* 다크 모드에서 본문 색(#334155)이 배경에 묻히던 것 교정 — .t·b 만 토큰화되어 있었음 */
+    html[data-theme="dark"] .traps li { color: var(--ink-2); }
 
     .closing {
       margin: 14px 0 0; padding: 9px 12px; border-radius: 10px;
@@ -319,7 +321,7 @@
         <span class="hub-logo" aria-hidden="true">📚</span>
         <div class="hub-brand">
           <b data-nq>오늘의 공부</b>
-          <em id="roundBadge" data-nq>2026-11-30 · 집중특강</em>
+          <em id="roundBadge" data-nq>2026-12-02 · 집중특강</em>
         </div>
         <span class="badge badge-sync" id="syncStatus" title="">☁️ 연결 중…</span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
@@ -340,7 +342,107 @@
 
   <main class="container">
     <!-- 회차 패널 — 새 날짜는 아래에 <section class="round-panel"> 를 추가하고 스크립트의 ROUNDS 배열에도 같은 id 로 한 줄 추가 -->
-    <section class="round-panel" data-round-id="2026-12-01">
+    <section class="round-panel" data-round-id="2026-12-02">
+
+      <article class="card">
+        <!-- ══ 머리 ═════════════════════════════════════════════ -->
+        <header class="sheet-head">
+          <span class="eyebrow">소방기술사 집중특강 · 제 6 회 · A4 1장</span>
+          <h1>피난안전성은 <em>ASET − RSET</em>의 부호다</h1>
+          <p class="lede">
+            오늘 18:00 서술형은 <b>136회 2교시 3번(25점)</b> 정면 대응 — ASET·RSET을 정의·산정까지 갈라 쓰고, 상관관계를 <b>판정식과 시간축 도해</b>로,
+            개선방안을 <b>ASET 증대 / RSET 감소</b> 두 칸으로 맞춥니다. 13:00 쪽지·18:00 R2용 <b>방화구획</b>은 표 1로 압축했습니다.
+          </p>
+          <div class="meta-row">
+            <span class="meta-pill">Ⅰ 원리·기준 · Ⅱ 답안 목차 · Ⅲ 함정</span>
+            <span class="meta-pill">표 1 · 방화구획</span>
+            <span class="meta-pill">A4 1장 · 25분</span>
+          </div>
+        </header>
+
+        <!-- ══ Ⅰ. 핵심 원리 ═══════════════════════════════════ -->
+        <section class="part p1" id="p1">
+          <h2 class="part-h"><span class="no">Ⅰ</span>핵심 개념과 공학적 원리 · 법령 기준</h2>
+
+          <p>
+            <b>① ASET — 건물이 버티는 시간.</b> 착화에서 <b>위험한계(tenability limit)</b>까지입니다. 한계를 정하는 값은 여섯 —
+            호흡한계선 <b>1.8 m</b>, 열 <b>60 ℃</b>, 가시거리 <b>집회·판매 10 m · 그 밖 5 m</b>, CO <b>1,400 ppm</b>, CO₂ <b>5 %</b>, O₂ <b>15 %</b>.
+            <span class="hl">여섯 중 <b>가장 먼저</b> 닿는 값이 ASET</span>이고 평균이 아닙니다. 산정은 화재시뮬레이션(FDS·PyroSim)이고
+            입력은 HRR·가연물·천장고·개구부·제연·스프링클러 작동 여부입니다.
+          </p>
+
+          <p>
+            <b>② RSET — 사람이 나오는 시간.</b> <span class="eq">RSET = 감지·경보 + 피난개시 + 이동</span>.
+            감지·경보를 빼면 곧바로 오답이고, <span class="hl b">피난개시는 노유자·불특정 다수에서 크게 늘어나는 항</span>입니다.
+            산정은 피난시뮬레이션(Pathfinder·Simulex), 수계산은 보행속도·유효폭·병목 유량·거리로 합니다.
+          </p>
+
+          <p>
+            <b>③ 판정은 부등식 하나, 개선은 두 방향뿐.</b> <span class="eq">ASET − RSET = Safety Margin &gt; 0</span>.
+            부호가 뒤집히면 위험이 먼저 오므로 선택은 <b>ASET 증대</b>(스프링클러·제연·방화구획·불연마감·가연물 제한)
+            또는 <b>RSET 감소</b>(조기감지·경보·유도등·유효폭·훈련·피난용 EV) 둘입니다. 근거는 <b>소방시설법 §8①·시행규칙 §9①2호</b>.
+          </p>
+        </section>
+
+        <!-- ══ Ⅱ. 답안 목차 ═══════════════════════════════════ -->
+        <section class="part p2" id="p2">
+          <h2 class="part-h"><span class="no">Ⅱ</span>18:00 서술형 답안 목차 — 136회 2교시 3번(25점)</h2>
+
+          <p>
+            <b>목차 — 서론 / ASET / RSET / 상관관계 / 개선방안 / 결론.</b> 문제가 세 덩어리이므로 목차도 셋, 서론에 피난안전성 검증(§9①2호)을
+            근거로 밝히고 <span class="hl g">“결론은 ASET &gt; RSET”</span>을 미리 박은 뒤, 본론은 두 절 모두 ⑴ 정의 ⑵ 6값·3구성 ⑶ 산정으로 항목을 맞춥니다.
+          </p>
+
+          <p>
+            <b>상관관계는 그림 한 장과 식 한 줄.</b> 시간축에 <b>위험도 상승곡선(ASET)</b>과 <b>RSET 막대</b>를 겹쳐 막대 끝이 곡선 왼쪽이면 합격 —
+            식은 <span class="eq">ASET − RSET = 여유시간</span>, 방향은 ‘A가 큰 쪽이 안전’(<b>NPSHa &gt; NPSHr</b>).
+            개선은 <b>ASET 증대</b>(소화설비·제연·방화구획) ↔ <b>RSET 감소</b>(조기감지·경보·유도등·유효폭) 두 칸.
+          </p>
+
+          <div class="tbl-cap">표 1 · 방화구획 — 대상·단위·관통부·개구부·완화 (138회 2교시 2번)</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp">
+              <thead><tr><th>구분</th><th>기준값 · 근거</th><th>왜 이 값인가</th></tr></thead>
+              <tbody>
+                <tr><td>대상</td><td>주요구조부 내화·불연 + <b>연면적 1,000 ㎡ 초과</b> → 내화구조 바닥·벽 + <span class="num">60분+</span>/<span class="num">60분</span> 방화문·자동방화셔터 (영 §46①)</td><td class="why">능동설비가 멈춘 뒤의 마지막 방어선</td></tr>
+                <tr><td>구획 단위</td><td>10층 이하 <span class="num">1,000</span>(스프링클러 <span class="num">3,000</span>) · 11층 이상 <span class="num">200</span>(<span class="num">600</span>) · 불연마감 <span class="num">500</span>(<span class="num">1,500</span>) ㎡ · <b>매층</b>(지하→지상 직접 경사로 제외) · 필로티 주차장 (규칙 §14①)</td><td class="why">높을수록 소방대 접근·피난거리가 길어 잘게 — 500은 완화값</td></tr>
+                <tr><td>관통·개구부</td><td><b>내화채움 4곳</b> — 배관·전선 관통 / 벽·바닥 접합 / 외벽 접합 / 그 밖의 틈 · 풍도는 자동 닫힘 + <b>비차열·방연</b> 댐퍼 · 셔터는 방화문에서 <span class="num">3 m</span> 이내(복합 셔터는 면제) (규칙 §14②)</td><td class="why">구획은 벽이 아니라 구멍에서 뚫린다 — 댐퍼는 차열이 아니다</td></tr>
+                <tr><td>완화·추가</td><td>반도체공장 수직통로(§46②9호 — §8⑤ 평가단+스프링클러+구획) · §46③ 완화·내화 부분은 반드시 구획 / 전기저장시설 NFTC 607 §2.8 · 지하구 방화벽 NFTC 605 §2.6</td><td class="why">완화는 면제가 아니라 ‘대신 구획’</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ══ Ⅲ. 실전 함정 ═══════════════════════════════════ -->
+        <section class="part p3" id="p3">
+          <h2 class="part-h"><span class="no">Ⅲ</span>고득점 포인트 및 감점 함정</h2>
+          <ul class="traps">
+            <li><span class="t">ASET에 피난개시를 넣으면 정의부터 틀린 답</span> — 그 항은 RSET.</li>
+            <li><span class="t">판정식은 ASET &gt; RSET</span> — 뒤집으면 뒤가 다 맞아도 0점.</li>
+            <li><span class="t">폐지 고시 별표 1 인용 금지</span> — 현행 근거는 시행규칙 §9①.</li>
+            <li><span class="t">11층 이상 기본 200 ㎡</span> — 500은 불연마감값 · 3 m 방화문 면제는 복합 셔터만.</li>
+          </ul>
+
+          <div class="closing">
+            <span class="b-h">오늘의 마지막 한 줄</span>
+            두 시간의 뺄셈이 0보다 크면 합격, 작으면 설비를 더하거나 동선을 줄입니다 —
+            답안은 <b>ASET 정의 → RSET 정의 → 빼서 여유 → 여유를 만드는 설비</b> 순서로.
+          </div>
+        </section>
+
+        <div class="study-bar">
+          <label class="check-label"><input type="checkbox" data-done="2026-12-02::1" onchange="onDone(this)"> 오늘 교안 완료</label>
+          <span class="save-state"></span>
+        </div>
+      </article>
+
+      <p class="foot-note">
+        출처 · 법령 원문 대조 (소방시설법 §8①·시행규칙 §9① / 건축법 시행령 §46·§64 / 방화구조규칙 §14 / NFTC 607·605) · 기출 136회 2교시 3번·138회 2교시 2번
+      </p>
+    </section>
+
+    <section class="round-panel hidden" data-round-id="2026-12-01">
 
       <article class="card">
         <!-- ══ 머리 ═════════════════════════════════════════════ -->
@@ -651,6 +753,13 @@
   <script>
     // 회차 목록 — 새 날짜를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
     const ROUNDS = [
+      {
+        id: "2026-12-02",
+        label: "2026-12-02",
+        created: "2026-12-02",
+        order: 1,
+        lectures: 6
+      },
       {
         id: "2026-12-01",
         label: "2026-12-01",
