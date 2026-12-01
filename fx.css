@@ -673,6 +673,12 @@ html[data-theme="dark"] .cmp .num { color: #FDA4AF !important; }
 html[data-theme="dark"] table.cmp td:first-child,
 html[data-theme="dark"] table.ans-table td:first-child,
 html[data-theme="dark"] table.cond-table td:first-child { color: #CBD5E1 !important; }
+/* 폰(≤560px)은 표를 카드 목록으로 바꾸는데, 그 카드가 흰색으로 남아 다크에서 혼자 빛났다 */
+html[data-theme="dark"] table.cmp tr,
+html[data-theme="dark"] table.cmp tr:nth-child(even) {
+  background: var(--card-soft) !important; border-color: var(--line) !important;
+}
+html[data-theme="dark"] table.cmp td:nth-child(2) { color: var(--ink-2) !important; }
 html[data-theme="dark"] table.cmp td.why,
 html[data-theme="dark"] table.cmp .why { color: var(--ink-3) !important; }
 html[data-theme="dark"] .tbl-cap,
