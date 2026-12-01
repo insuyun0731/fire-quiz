@@ -415,7 +415,431 @@
          회차 패널 (새 회차는 아래에 <section class="round-panel"> 를 추가하고
          스크립트의 ROUNDS 배열에도 같은 id 로 한 줄 추가하면 된다)
          ──────────────────────────────────────────────────────── -->
-    <section class="round-panel" data-round-id="2026-12-01 오후">
+    <section class="round-panel" data-round-id="2026-12-01 저녁">
+      <article class="card calc-card">
+        <div class="calc-top">
+          <span class="q-no">Q1</span>
+          <span class="badge badge-score">25점</span>
+          <span class="badge badge-time">⏱ 20분</span>
+        </div>
+        <h2 class="calc-topic">전산실 전역방출 가스계 소화설비 — 할로겐화합물과 불활성기체, 두 산정식의 유도와 약제량·병수</h2>
+        <div class="tag-row">
+          <span class="tag">가스계 소화설비</span>
+          <span class="tag">NFTC 107A</span>
+          <span class="tag">설계농도·안전계수</span>
+          <span class="tag">선형 vs 로그</span>
+          <span class="tag">비체적 환산</span>
+          <span class="tag">AI 예상</span>
+        </div>
+
+        <div class="prompt">
+          <p class="prompt-lead">지상 3층 <b>전산실(사람 상주)</b> 이 있다. 실내 치수는 <b>가로 12.0 m × 세로 9.0 m × 높이 3.0 m</b> 이고, 실내에는 <b>전기·전자설비(서버랙)</b> 가 설치되어 있다. 이 실을 <b>하나의 방호구역</b>으로 하는 <b>전역방출방식 가스계 소화설비</b>를 설치하려 한다. 방호구역의 <b>최소예상온도는 10 ℃</b> 로 하고, 개구부는 방출 전 <b>자동폐쇄장치</b>로 폐쇄되는 것으로 한다. 제조업체 성능인증서상 <b>A급 소화농도</b>는 <b>HFC-227ea(할로겐화합물) 6.0 vol%</b>, <b>IG-541(불활성기체) 28.2 vol%</b> 이다. 다음 (1)~(4)에 답하시오. <span class="pts">(25점 · 20분)</span></p>
+          <ol class="subq">
+            <li><b>두 산정식을 유도</b>하시오. ① 할로겐화합물 <b>W = V/S × C/(100−C)</b>, ② 불활성기체 <b>X = 2.303(V<sub>s</sub>/S) × log<sub>10</sub>[100/(100−C)]</b> 를 각각 <b>체적·농도 관계</b>에서 유도하고, 두 식의 구조가 <b>선형과 로그로 갈라지는 물리적 이유</b>를 쓰시오. 또 <b>S = K<sub>1</sub> + K<sub>2</sub>t</b> 의 <b>t 에 상온(20 ℃)이 아니라 최소예상온도를 쓰는 이유</b>와, <b>S·V<sub>s</sub> 의 단위[m³/kg]가 뜻하는 것</b>을 함께 쓰시오. <span class="sub-pt">(7점)</span></li>
+            <li><b>HFC-227ea 안</b>의 <b>설계농도 C[vol%]</b>, <b>선형상수 S[m³/kg]</b>, <b>저장량 W[kg]</b>, <b>단위체적당 약제량[kg/m³]</b>, <b>최대허용 설계농도 판정</b>을 구하고, <b>10초 방출</b> 기준의 <b>최소 방출유량[kg/s]</b> 을 산출하시오. <span class="sub-pt">(7점)</span></li>
+            <li><b>IG-541 안</b>의 <b>설계농도 C[vol%]</b>, <b>S[m³/kg]</b>, <b>X[m³/m³]</b>, <b>총 약제부피[m³]</b>, <b>저장량 W[kg]</b>, <b>저장용기 본수</b>(1본당 내용적 80 L·충전압력 20 MPa·<b>1본당 약제량 22.4 kg</b>)를 구하고, 방출 후 <b>산소농도[vol%]</b> 와 <b>인체 영향</b>을 판정하시오. <span class="sub-pt">(8점)</span></li>
+            <li>두 안의 <b>저장량은 거의 같은데 필요한 농도는 5배 가까이 차이나는 이유</b>를 <b>비체적</b> 개념으로 설명하고, <b>방출시간 기준(할로겐화합물 10초 / 불활성기체 A·C급 2분)</b> 이 다른 이유를 쓰시오. 끝으로 <b>단위·차원을 검증</b>하고 <b>적용 한계</b>를 2가지 이상 쓰시오. <span class="sub-pt">(3점)</span></li>
+          </ol>
+          <p class="prompt-etc">※ NFTC 107A [국립소방연구원공고 제2024-47호, 시행 2024. 8. 1.] 적용. 답에는 단위를 반드시 붙이시오.</p>
+        </div>
+
+        <div class="sec-title"><span class="no">①</span>문제 조건</div>
+        <div class="tbl-scroll">
+          <table class="cond-table wrap-cond c12">
+            <thead>
+              <tr><th>구분</th><th>조건</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>방호구역</td><td class="num">전산실(사람 상주) <b>12.0 m × 9.0 m × 3.0 m</b> → <b>V = ? m³</b></td></tr>
+              <tr><td>화재 등급</td><td class="num">전기·전자설비 → <b>C급</b> (설계농도는 <b>A급 소화농도</b>에 1.35를 곱한다)</td></tr>
+              <tr><td>최소예상온도</td><td class="num"><b>t = 10 ℃</b> <span style="font-weight:400;color:#6b7280">(2.4.1.1 · 2.4.1.2)</span></td></tr>
+              <tr><td>HFC-227ea</td><td class="num">A급 소화농도 <b>6.0 vol%</b> · K<sub>1</sub> = <b>0.1269</b>, K<sub>2</sub> = <b>0.0005</b> m³/(kg·℃)</td></tr>
+              <tr><td>IG-541</td><td class="num">A급 소화농도 <b>28.2 vol%</b> · K<sub>1</sub> = <b>0.65799</b>, K<sub>2</sub> = <b>0.00239</b> · V<sub>s</sub>(20 ℃) = <b>0.706 m³/kg</b></td></tr>
+              <tr><td>안전계수</td><td class="num">A급 <b>1.2</b> / B급 <b>1.3</b> / <b>C급 1.35</b>(A급 소화농도 기준) <span style="font-weight:400;color:#6b7280">(표 2.4.1.3)</span></td></tr>
+              <tr><td>최대허용 설계농도</td><td class="num">HFC-227ea <b>10.5 vol%</b> · IG-541 <b>43 vol%</b> <span style="font-weight:400;color:#6b7280">(표 2.4.2, 2.4.2)</span></td></tr>
+              <tr><td>저장용기</td><td class="num">1본 내용적 <b>80 L</b> · 충전압력 <b>20 MPa</b> · <b>1본당 약제량 22.4 kg</b></td></tr>
+              <tr><td>방출시간</td><td class="num">할로겐화합물 <b>10초</b> 이내 · 불활성기체 <b>A·C급 2분</b>, B급 1분 이내 (2.7.3, 최소설계농도의 95 % 이상)</td></tr>
+              <tr><td>적용 기준</td><td>할로겐화합물 및 불활성기체소화설비의 화재안전기술기준(NFTC 107A) [시행 2024. 8. 1.]</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure">
+          <svg viewBox="0 0 360 512" role="img" aria-label="전산실 전역방출 가스계 소화설비의 약제량 산정 도식 — 상단은 가로 12미터 세로 9미터 높이 3미터 전산실 단면에 서버랙과 천장 방출헤드가 있고, 중단은 할로겐화합물의 부피분율 선형식과 불활성기체의 누설 동반 로그식을 나란히 비교하며, 하단은 저장용기 뱅크에서 집합관과 선택밸브를 거쳐 방출헤드로 이어지는 계통도이며 수치는 모두 물음표로 표시" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="cs-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#334155"></path>
+              </marker>
+              <marker id="cs-ar-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#1d4ed8"></path>
+              </marker>
+              <marker id="cs-ar-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 Z" fill="#b45309"></path>
+              </marker>
+            </defs>
+
+            <!-- ① 전산실 단면 -->
+            <rect x="3" y="5" width="354" height="163" rx="10" fill="#f7f9fc" stroke="#d8dee9" stroke-width="1.1"></rect>
+            <text x="13" y="21" font-size="8.6" font-weight="800" fill="#334155">① 전산실 단면 — 12.0 × 9.0 × 3.0 m, C급(전기·전자설비)</text>
+
+            <rect x="30" y="34" width="288" height="98" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"></rect>
+            <line x1="30" y1="132" x2="318" y2="132" stroke="#334155" stroke-width="2.2"></line>
+
+            <!-- 서버랙 -->
+            <g fill="#eef2f7" stroke="#94a3b8" stroke-width="1">
+              <rect x="44" y="86" width="34" height="44" rx="2"></rect>
+              <rect x="86" y="86" width="34" height="44" rx="2"></rect>
+              <rect x="128" y="86" width="34" height="44" rx="2"></rect>
+              <rect x="170" y="86" width="34" height="44" rx="2"></rect>
+            </g>
+            <text x="129" y="128" text-anchor="middle" font-size="6.4" fill="#475467">서버랙</text>
+
+            <!-- 방출헤드 -->
+            <g fill="#1d4ed8">
+              <circle cx="100" cy="38" r="2.6"></circle><circle cx="174" cy="38" r="2.6"></circle><circle cx="248" cy="38" r="2.6"></circle>
+            </g>
+            <g fill="#dbeafe" opacity="0.85">
+              <path d="M100 41 L84 78 L116 78 Z"></path>
+              <path d="M174 41 L158 78 L190 78 Z"></path>
+              <path d="M248 41 L232 78 L264 78 Z"></path>
+            </g>
+            <text x="262" y="46" font-size="6.6" font-weight="700" fill="#1d4ed8">방출헤드 3개</text>
+            <text x="262" y="57" font-size="6.2" fill="#94a3b8">10초 / 2분</text>
+
+            <!-- 개구부 + 과압배출구 -->
+            <rect x="296" y="96" width="22" height="36" fill="#fff7ed" stroke="#f59e0b" stroke-width="1.1" stroke-dasharray="3 2"></rect>
+            <text x="307" y="90" text-anchor="middle" font-size="6" font-weight="700" fill="#b45309">과압</text>
+            <text x="307" y="143" text-anchor="middle" font-size="6" fill="#b45309">자동폐쇄</text>
+
+            <!-- 치수 -->
+            <line x1="30" y1="146" x2="318" y2="146" stroke="#94a3b8" stroke-width="1" marker-start="url(#cs-ar)" marker-end="url(#cs-ar)"></line>
+            <text x="174" y="143" text-anchor="middle" font-size="7.2" font-weight="700" fill="#475467">가로 12.0 m · 세로 9.0 m</text>
+            <line x1="20" y1="34" x2="20" y2="132" stroke="#94a3b8" stroke-width="1" marker-start="url(#cs-ar)" marker-end="url(#cs-ar)"></line>
+            <text x="16" y="86" text-anchor="middle" font-size="7" font-weight="700" fill="#475467" transform="rotate(-90 16 86)">3.0 m</text>
+            <text x="13" y="162" font-size="7.6" font-weight="800" fill="#b45309">V = 12.0 × 9.0 × 3.0 = ? m³　·　t = 10 ℃　·　C = 6.0 × 1.35 = ? vol%</text>
+
+            <!-- ② 두 식 -->
+            <rect x="3" y="175" width="354" height="176" rx="10" fill="#fffdf5" stroke="#f3e3bf" stroke-width="1.1"></rect>
+            <text x="13" y="191" font-size="8.6" font-weight="800" fill="#b45309">② 두 산정식 — 왜 하나는 선형, 하나는 로그인가</text>
+
+            <rect x="11" y="199" width="170" height="140" rx="7" fill="#ffffff" stroke="#cfe8ff" stroke-width="1.1"></rect>
+            <text x="19" y="214" font-size="7.6" font-weight="800" fill="#1d4ed8">할로겐화합물 — 부피분율(선형)</text>
+            <text x="19" y="230" font-size="6.8" fill="#334155">개구부 폐쇄 → 약제 손실 0</text>
+            <text x="19" y="250" font-size="7.2" font-weight="700" fill="#334155">C/100 = V<tspan font-size="5.6">a</tspan> / (V + V<tspan font-size="5.6">a</tspan>)</text>
+            <text x="19" y="270" font-size="7.2" font-weight="700" fill="#334155">→ V<tspan font-size="5.6">a</tspan> = V · C/(100 − C)</text>
+            <text x="19" y="292" font-size="7.2" font-weight="700" fill="#334155">→ W = V/S · C/(100 − C)</text>
+            <text x="19" y="312" font-size="6.4" fill="#94a3b8">분모 V + V<tspan font-size="5">a</tspan> : 밀폐 → 부피 팽창</text>
+            <text x="19" y="326" font-size="6.8" font-weight="800" fill="#b45309">W = ? kg</text>
+
+            <rect x="189" y="199" width="160" height="140" rx="7" fill="#ffffff" stroke="#fbd5a5" stroke-width="1.1"></rect>
+            <text x="197" y="214" font-size="7.6" font-weight="800" fill="#b45309">불활성기체 — 누설 동반(로그)</text>
+            <text x="197" y="230" font-size="6.8" fill="#334155">약제 부피가 커서 혼합기가</text>
+            <text x="197" y="240" font-size="6.8" fill="#334155">개구부로 배출 → 희석</text>
+            <text x="197" y="258" font-size="7.2" font-weight="700" fill="#334155">V·dx = (1 − x) dV<tspan font-size="5.6">a</tspan></text>
+            <text x="197" y="276" font-size="7.2" font-weight="700" fill="#334155">→ X = ln[100/(100 − C)]</text>
+            <text x="197" y="294" font-size="7" font-weight="700" fill="#334155">X = 2.303(V<tspan font-size="5.4">s</tspan>/S)·log₁₀[100/(100−C)]</text>
+            <text x="197" y="312" font-size="6.4" fill="#94a3b8">분모 V : 압력 유지 → 혼합기 배출</text>
+            <text x="197" y="326" font-size="6.8" font-weight="800" fill="#b45309">X = ? m³/m³　W = ? kg</text>
+
+            <text x="13" y="347" font-size="6.8" fill="#94a3b8">S = K₁ + K₂·t [m³/kg] : 1 kg 이 차지하는 부피 → 분모 → t 는 최소예상온도</text>
+
+            <!-- ③ 계통도 -->
+            <rect x="3" y="359" width="354" height="147" rx="10" fill="#f5f8ff" stroke="#dfe8f8" stroke-width="1.1"></rect>
+            <text x="13" y="375" font-size="8.6" font-weight="800" fill="#1d4ed8">③ 계통도 — 저장용기 뱅크 → 집합관 → 선택밸브 → 방출헤드</text>
+
+            <rect x="12" y="387" width="86" height="58" rx="7" fill="#ffffff" stroke="#cfe8ff" stroke-width="1.2"></rect>
+            <text x="55" y="402" text-anchor="middle" font-size="7" font-weight="800" fill="#1d4ed8">저장용기 뱅크</text>
+            <text x="55" y="414" text-anchor="middle" font-size="6.2" fill="#334155">80 L · 20 MPa</text>
+            <text x="55" y="425" text-anchor="middle" font-size="6.2" fill="#334155">1본 22.4 kg</text>
+            <text x="55" y="438" text-anchor="middle" font-size="7.6" font-weight="800" fill="#b45309">? 본</text>
+
+            <path d="M98 416 H 120" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#cs-ar-b)"></path>
+            <text x="109" y="410" text-anchor="middle" font-size="5.6" fill="#1d4ed8">집합관</text>
+
+            <rect x="123" y="387" width="70" height="58" rx="7" fill="#ffffff" stroke="#cfe8ff" stroke-width="1.2"></rect>
+            <text x="158" y="405" text-anchor="middle" font-size="7" font-weight="800" fill="#1d4ed8">선택밸브</text>
+            <text x="158" y="418" text-anchor="middle" font-size="6" fill="#94a3b8">방호구역 1개</text>
+            <text x="158" y="430" text-anchor="middle" font-size="6" fill="#334155">7본↑ → 전자</text>
+            <text x="158" y="439" text-anchor="middle" font-size="6" fill="#334155">개방밸브 2본↑</text>
+
+            <path d="M193 416 H 215" stroke="#1d4ed8" stroke-width="1.5" marker-end="url(#cs-ar-b)"></path>
+
+            <rect x="218" y="387" width="128" height="58" rx="7" fill="#ffffff" stroke="#fbd5a5" stroke-width="1.2"></rect>
+            <text x="282" y="402" text-anchor="middle" font-size="7" font-weight="800" fill="#b45309">방출헤드 3개</text>
+            <text x="282" y="414" text-anchor="middle" font-size="6.2" fill="#334155">할로겐 10초 이내</text>
+            <text x="282" y="425" text-anchor="middle" font-size="6.2" fill="#334155">불활성 A·C급 2분 이내</text>
+            <text x="282" y="438" text-anchor="middle" font-size="6" fill="#94a3b8">최소설계농도 95 % 이상</text>
+
+            <line x1="13" y1="455" x2="347" y2="455" stroke="#dfe8f8" stroke-width="1"></line>
+            <text x="13" y="469" font-size="7.6" fill="#334155">HFC-227ea : C = <tspan font-weight="800" fill="#b45309">?</tspan> vol% (≤ 10.5) · W = <tspan font-weight="800" fill="#b45309">?</tspan> kg · <tspan font-weight="800">?</tspan> kg/s</text>
+            <text x="13" y="483" font-size="7.6" fill="#334155">IG-541 : C = <tspan font-weight="800" fill="#b45309">?</tspan> vol% (≤ 43) · X = <tspan font-weight="800">?</tspan> · W = <tspan font-weight="800">?</tspan> kg · <tspan font-weight="800">?</tspan> 본</text>
+            <text x="13" y="497" font-size="7.6" font-weight="800" fill="#b45309">O₂ = 21 × (1 − C/100) = ? vol%　(12 % 이상이면 인명 유지 가능)</text>
+          </svg>
+          <figcaption>
+            <b>그림 ①</b> 전산실 한 방호구역(<b>12.0 × 9.0 × 3.0 m</b> · <b>t = 10 ℃</b>)에 <b>HFC-227ea</b> 와 <b>IG-541</b> 을 각각 적용해 본다. <b>할로겐화합물은 부피분율(선형)</b>, <b>불활성기체는 방출 중 혼합기 유출을 반영한 로그식</b>으로 약제량이 정해지고, 같은 질량이라도 <b>비체적</b>이 달라 <b>부피·병수·방출시간</b>이 크게 갈린다.
+          </figcaption>
+          <div class="fig-legend">
+            <span>NFTC 107A [시행 2024. 8. 1.]</span>
+            <span>C급 안전계수 1.35</span>
+            <span>C = 소화농도 × 안전계수</span>
+          </div>
+        </figure>
+
+        <div class="photo-note">
+          <div class="pn-head"><span class="pn-ico">📷</span>② 노트에 풀어서 사진으로 올려주세요</div>
+          <p style="margin:0">20분 재고, <b>노트에 손으로 풀이 과정을 써서 채팅창에 사진으로 올려주시면</b> AI가 식·단위·계산 과정까지 채점해 드립니다.</p>
+          <ol>
+            <li>먼저 (1)~(4)를 <b>스스로 20분</b> 동안 풀어보세요. 두 산정식의 <b>유도 과정</b>을 반드시 적기</li>
+            <li>풀이 전체가 한 장에 담기게 찍어 올리면 <b>부분 점수·감점 사유</b>까지 알려드립니다.</li>
+            <li>채점이 끝난 뒤 아래 <b>③ 모범 풀이</b>를 펼쳐 대조해 보세요.</li>
+          </ol>
+        </div>
+
+        <details class="sec sec-answer">
+          <summary><span class="sec-ico">③</span>모범 풀이 · 두 산정식 유도 · 최종 정답<span class="sec-hint">펼쳐서 확인</span></summary>
+          <div class="sec-body">
+            <div class="score-map">
+              <span>(1) 7점 → 두 식 유도·구조 차이·S 의 의미</span>
+              <span>(2) 7점 → C·S·W·판정·방출유량</span>
+              <span>(3) 8점 → X·W·병수·O₂</span>
+              <span>(4) 3점 → 비교·시간·차원·한계</span>
+            </div>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">1</span>두 산정식의 유도 — 선형과 로그는 왜 갈라지는가 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(7점)</span></h3>
+
+              <div class="ans-sub">가. 두 식이 답하는 질문이 다르다</div>
+              <div class="tbl-scroll">
+                <table class="ans-table fit">
+                  <thead><tr><th>구분</th><th>구하는 것</th><th>단위</th><th>식의 모양</th></tr></thead>
+                  <tbody>
+                    <tr><td>할로겐화합물</td><td>방호구역에 남아야 하는 약제의 <b>질량</b></td><td>kg (W)</td><td>선형</td></tr>
+                    <tr><td>불활성기체</td><td>방 1 m³ 당 <b>더해야 하는 약제 부피</b></td><td>m³/m³ (X)</td><td>로그</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="ans-sub">나. 할로겐화합물 — 부피분율의 단순 이항(선형)</div>
+              <p>설계농도 C[vol%]는 <b>방출 완료 후</b> 방호구역 기체 중 약제가 차지하는 <b>체적분율</b>이다. 액화 저장된 약제가 전량 기화하고 <b>개구부가 자동폐쇄되어 약제가 빠져나가지 않는다</b>고 보면,</p>
+              <div class="eq">C/100 = V<sub>a</sub> / (V + V<sub>a</sub>) &nbsp;→&nbsp; V<sub>a</sub> = V · C/(100 − C) &nbsp;[m³]</div>
+              <div class="eq eq-hi">W = V<sub>a</sub> / S = (V / S) · C/(100 − C) &nbsp;&nbsp;··· NFTC 107A 2.4.1.1</div>
+
+              <div class="ans-sub">다. 불활성기체 — 방출 중 혼합기가 빠져나가는 미분모형(로그)</div>
+              <p>불활성기체는 필요한 <b>부피가 방의 30~50 %</b> 규모다. 방출 중 실내 압력이 올라가고, 그 압력으로 <b>공기-약제 혼합기가 개구부로 배출</b>된다. 즉 <b>들어온 부피만큼 혼합기가 나가므로</b> 순간 농도 x 가 계속 희석된다. 약제 미소부피 dV<sub>a</sub> 가 들어올 때의 물질수지:</p>
+              <div class="eq">V · dx = dV<sub>a</sub> − x · dV<sub>a</sub> = (1 − x) dV<sub>a</sub> &nbsp;&nbsp;(나간 혼합기 부피 = 들어온 약제 부피)</div>
+              <div class="eq">∫ dx/(1 − x) = ∫ dV<sub>a</sub>/V &nbsp;→&nbsp; −ln(1 − C/100) = V<sub>a</sub>/V = X</div>
+              <div class="eq">X = ln[100/(100 − C)] = 2.303 · log<sub>10</sub>[100/(100 − C)]</div>
+              <p>여기에 <b>온도 보정</b>을 넣으면 기준식이 된다. X 는 <b>20 ℃ 기준 부피비</b>, S 는 <b>최소예상온도 t 에서 1 kg 이 차지하는 부피</b>이므로 질량은</p>
+              <div class="eq eq-hi">W = X · V / V<sub>s</sub> = V · ln[100/(100−C)] / S &nbsp;→&nbsp; X = 2.303 (V<sub>s</sub>/S) · log<sub>10</sub>[100/(100−C)] &nbsp;&nbsp;··· 2.4.1.2</div>
+
+              <div class="ans-sub">라. 선형과 로그로 갈라지는 물리적 이유</div>
+              <ul class="ans-ul">
+                <li><b>할로겐화합물</b> — 약제 부피가 작고(방의 몇 %) 개구부 폐쇄로 <b>손실이 없다</b>. 농도 = 단순 체적분율 → <b>1차식</b>.</li>
+                <li><b>불활성기체</b> — 약제 부피가 방의 절반에 가까워 <b>혼합기 유출이 불가피</b>하다. 넣은 부피의 일부가 함께 빠져나가 농도가 <b>지수적으로 접근</b>한다 → <code>1 − C = e<sup>−X</sup></code> → <b>로그식</b>.</li>
+                <li><b>확인 ①</b> C → 0 이면 두 식 모두 <code>C/100</code> 로 수렴(로그식은 테일러 전개 <code>ln(1/(1−C)) ≈ C</code>).</li>
+                <li><b>확인 ②</b> C = 38.07 % 이면 <code>ln(1/0.6193) = 0.4792</code> — <b>0.4792 V 를 넣어야 0.3807 V 가 남는다</b>(주입량의 <b>20.5 %</b> 가 혼합기와 함께 유출).</li>
+                <li><b>확인 ③</b> 선형식은 분모가 <code>V + V<sub>a</sub></code>(밀폐 → 부피 팽창), 로그식은 <code>V</code>(압력 유지 → 혼합기 배출)이다. 그래서 같은 C 에서 두 <b>계수</b>(0.6147 vs 0.4792)는 같을 수 없고, <b>계수끼리 직접 비교하면 안 된다</b> — 반드시 비체적으로 <b>질량까지 환산한 뒤</b> 비교한다(→ (4)).</li>
+              </ul>
+
+              <div class="ans-sub">마. S 와 V<sub>s</sub> — 단위가 말해 주는 것</div>
+              <ul class="ans-ul">
+                <li><code>S = K<sub>1</sub> + K<sub>2</sub>t [m³/kg]</code> — <b>1 kg 의 약제가 기체로 팽창했을 때 차지하는 부피</b>(비체적). 온도가 낮을수록 작아진다(이상기체 <code>V = RT/P</code>).</li>
+                <li>S 가 <b>분모</b>에 있으므로 <b>t 를 낮게 잡을수록 W 가 커진다</b>. 그래서 <b>최소예상온도</b>(겨울 비난방·옥외 접촉면)를 쓴다. 상온 20 ℃ 로 계산하면 <b>과소 산정</b>되어, 실제 최저온도에서 농도가 설계농도에 미달한다.</li>
+                <li><code>V<sub>s</sub></code> — <b>20 ℃ 고정</b> 비체적. 불활성기체 식에서만 쓰이며, X(20 ℃ 부피비)를 질량으로 바꾸는 기준이다.</li>
+                <li><b>검산</b> — IG-541 의 S(20 ℃) = 0.65799 + 0.00239×20 = <b>0.7058</b> ≒ V<sub>s</sub> <b>0.706</b>. 20 ℃ 에서 두 값이 만나야 정상이다(이상기체: 24.055 L/mol ÷ 34.07 g/mol = 0.706 m³/kg, 오차 0.02 %).</li>
+              </ul>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">2</span>HFC-227ea 안 — 설계농도·저장량·방출유량 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(7점)</span></h3>
+
+              <div class="ans-sub">가. 설계농도 — C급은 A급 소화농도 × 1.35</div>
+              <div class="eq">C = 6.0 vol% × <b>1.35</b> = <b>8.10 vol%</b> &nbsp;(표 2.4.1.3, C급)</div>
+              <div class="eq">최대허용 설계농도 <b>10.5 vol%</b> 와 비교 → 8.10 ≤ 10.5 &nbsp;<b>✓ 사람 상주 가능</b></div>
+              <p style="margin:6px 0 0"><b>C급 소화농도는 따로 두지 않는다.</b> 전기설비 화재는 “전원을 차단하면 A급과 같아진다”는 전제로 <b>A급 소화농도에 가장 큰 안전계수 1.35</b> 를 곱한다. B급 소화농도를 쓰면 과대, A급에 1.2 를 쓰면 <b>과소</b> 설계가 된다.</p>
+
+              <div class="ans-sub">나. 방호구역 체적과 선형상수</div>
+              <div class="eq">V = 12.0 × 9.0 × 3.0 = <b>324 m³</b></div>
+              <div class="eq">S = 0.1269 + 0.0005 × 10 = <b>0.1319 m³/kg</b></div>
+
+              <div class="ans-sub">다. 저장량 W</div>
+              <div class="eq">V/S = 324 / 0.1319 = <b>2,456.4 kg</b> &nbsp;(방을 약제로 채웠을 때의 질량)</div>
+              <div class="eq">C/(100−C) = 8.10 / 91.90 = 0.088139</div>
+              <div class="eq eq-hi">W = 2,456.4 × 0.088139 = <b>216.5 kg ≒ 217 kg</b></div>
+
+              <div class="ans-sub">라. 단위체적당 약제량 · 최소 방출유량(10초)</div>
+              <div class="eq">216.5 / 324 = <b>0.668 kg/m³</b></div>
+              <div class="eq eq-hi">216.5 kg ÷ 10 s = <b>21.65 kg/s</b> (&asymp; 1,299 kg/min)</div>
+              <p style="margin:6px 0 0">2.7.3 은 “<b>최소설계농도의 95 % 이상</b>에 해당하는 약제량이 10초 이내에 방출”을 요구한다. 95 % 기준이면 205.7 kg → 20.6 kg/s 이며, 설계는 10초에 전량 방출이 원칙이다. 이 유량이 <b>분사헤드 수·배관 구경</b>을 지배하고, 액화가스의 급격한 기화로 <b>압력강하·결빙</b>을 함께 검토한다.</p>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">3</span>IG-541 안 — 로그식 저장량·병수·산소농도 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(8점)</span></h3>
+
+              <div class="ans-sub">가. 설계농도와 최대허용 판정</div>
+              <div class="eq">C = 28.2 vol% × 1.35 = <b>38.07 vol%</b> &nbsp;/&nbsp; 최대허용 <b>43 vol%</b> → 38.07 ≤ 43 <b>✓</b></div>
+              <p style="margin:6px 0 0">여유가 <b>4.9 %p</b> 뿐이다. 소화농도가 조금만 높은 제품이면 C급 적용 자체가 불가하다(2.2.1.1 — 최대허용 설계농도를 초과하는 <b>사람 상주 장소에는 설치 금지</b>). 같은 실에 IG-100(질소)을 쓰면 소화농도가 더 높아 더 불리하다.</p>
+
+              <div class="ans-sub">나. S 와 X</div>
+              <div class="eq">S = 0.65799 + 0.00239 × 10 = <b>0.68189 m³/kg</b> &nbsp;·&nbsp; V<sub>s</sub> = 0.706 m³/kg</div>
+              <div class="eq">V<sub>s</sub>/S = 0.706 / 0.68189 = 1.03536 &nbsp;(10 ℃ 에서 1 kg 은 20 ℃ 보다 3.5 % 작은 부피)</div>
+              <div class="eq">log<sub>10</sub>[100/(100−38.07)] = log<sub>10</sub>(1.61473) = 0.20808 &nbsp;(= ln 1.61473 ÷ 2.303)</div>
+              <div class="eq eq-hi">X = 2.303 × 1.03536 × 0.20808 = <b>0.4962 m³/m³</b></div>
+
+              <div class="ans-sub">다. 총 약제부피와 저장량</div>
+              <div class="eq">V<sub>a</sub> = X · V = 0.4962 × 324 = <b>160.8 m³</b> &nbsp;(방 체적의 <b>49.6 %</b> 를 약제가 차지)</div>
+              <div class="eq eq-hi">W = 160.8 / 0.706 = <b>227.7 kg ≒ 228 kg</b> &nbsp;(= 324 × 0.47927 / 0.68189 = 227.7 ✓)</div>
+              <div class="eq">단위체적당 227.7 / 324 = <b>0.703 kg/m³</b></div>
+
+              <div class="ans-sub">라. 저장용기 본수 (1본당 22.4 kg)</div>
+              <div class="eq">227.7 / 22.4 = 10.17 &nbsp;→&nbsp; <b>11본</b>(올림) &nbsp;·&nbsp; 11 × 22.4 = 246.4 kg ≥ 227.7 kg ✓</div>
+              <p style="margin:6px 0 0"><b>내림(10본 = 224.0 kg)은 규정 미달</b>이다(3.7 kg, 1.6 % 부족). 11본은 <b>7본 이상</b>이므로 전기식 기동장치라면 <b>2본 이상에 전자 개방밸브</b>를 붙인다(2.5.2.2). 기동용가스용기는 5 L 이상·6.0 MPa 이상(2.5.2.3.3). 참고로 33본을 넘으면 「고압가스 안전관리법」상 저장소 허가 대상이므로, 80 L·30 MPa(1본당 약 33.5 kg)로 올려 <b>7본</b>으로 줄이는 검토를 한다.</p>
+
+              <div class="ans-sub">마. 방출유량(A·C급 2분)과 방출 후 산소농도</div>
+              <div class="eq">227.7 kg ÷ 120 s = <b>1.90 kg/s</b> (&asymp; 113.9 kg/min)</div>
+              <div class="eq eq-hi">O<sub>2</sub> = 21 × (1 − 38.07/100) = <b>13.0 vol%</b></div>
+              <p style="margin:6px 0 0"><b>13.0 vol%</b> 는 대부분의 가연물이 연소를 유지하지 못하는 농도(15 % 이하)이면서 <b>의식 유지가 가능한 하한(약 12 %)</b> 보다 높다. IG-541 이 사람 상주 구역에 쓰이는 이유가 여기에 있다 — 소화는 산소 희석으로, 안전은 <b>12 % 이상</b>으로 동시에 만족시킨다.</p>
+              <div class="calc-note"><b>대조</b> — 같은 실의 HFC-227ea 안은 O<sub>2</sub> = 21 × (1 − 0.081) = <b>19.3 vol%</b> 로 산소가 거의 줄지 않는다(화학적 억제). 즉 <b>“산소가 안 떨어진다 ≠ 안전하다”</b> — HFC 는 분해 생성물(HF)·심장 감작이 문제라 <b>최대허용 설계농도 10.5 %</b> 라는 별도 상한을 둔다.</div>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">4</span>비체적의 상쇄 · 방출시간 · 차원 검증 · 한계 <span style="font-size:11.5px;font-weight:700;color:#6b7280">(3점)</span></h3>
+
+              <div class="ans-sub">가. 농도는 5배 차이인데 질량은 5 % 차이</div>
+              <div class="tbl-scroll">
+                <table class="ans-table fit">
+                  <thead><tr><th>구분</th><th>설계농도</th><th>비체적 S(10 ℃)</th><th>kg/m³</th><th>약제부피</th></tr></thead>
+                  <tbody>
+                    <tr><td>HFC-227ea</td><td class="num">8.10 vol%</td><td class="num">0.1319</td><td class="num">0.668</td><td class="num">28.6 m³</td></tr>
+                    <tr><td>IG-541</td><td class="num">38.07 vol%</td><td class="num">0.68189</td><td class="num">0.703</td><td class="num">160.8 m³</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="eq">질량비 = (0.4792 / 0.68189) ÷ (0.08814 / 0.1319) = 0.70286 / 0.66837 = <b>1.05배</b></div>
+              <div class="eq">① 농도 인자비 = 0.4792 / 0.08814 = <b>5.44배</b> &nbsp; ② 비체적 인자비 = 0.1319 / 0.68189 = <b>0.193</b></div>
+              <div class="eq eq-hi">5.44 × 0.193 = <b>1.05</b> → 두 효과가 거의 상쇄된다</div>
+              <ul class="ans-ul">
+                <li><b>농도 인자</b>가 5.44배 : IG 는 같은 농도비를 얻는 데 5.4배의 “농도 인자”가 필요하다.</li>
+                <li><b>비체적 인자</b>가 0.193 : IG 1 kg 은 HFC 1 kg 의 <b>5.2배 부피</b>를 차지하므로, 질량으로는 1/5.2 로 환산된다.</li>
+                <li><b>결론</b> — 가스계 약제량은 “농도”만으로 비교할 수 없고 <b>농도 인자 × 비체적</b>의 곱으로 봐야 한다. 질량은 비슷해도 <b>부피(28.6 vs 160.8 m³, 5.6배)</b> 와 <b>방출시간(10초 vs 2분)</b> 이 달라 저장공간·배관 구경·과압배출구·비용이 전혀 달라진다.</li>
+                <li><b>주의</b> — IG 의 농도 인자는 <code>C/(100−C) = 0.6147</code> 이 아니라 <b>로그식 계수 0.4792</b> 다. 여기에 <code>C/(100−C)</code> 를 쓰면 비율이 6.97배로 부풀어 “질량 1.35배” 라는 엉뚱한 결론이 나온다.</li>
+              </ul>
+
+              <div class="ans-sub">나. 방출시간이 다른 이유</div>
+              <ul class="ans-ul">
+                <li><b>할로겐화합물 10초</b> — <b>화학적 억제</b>라 농도가 임계값을 넘는 순간 소화된다. 빨리 채워 <b>연소 지속·재점화</b>를 막는 것이 유리하다.</li>
+                <li><b>불활성기체 A·C급 2분(B급 1분)</b> — <b>산소 희석</b>이라 짧은 시간에 밀어 넣으면 <b>과압·용기 결빙·배관 파손</b> 위험이 크고, 사람이 <b>대피할 시간</b>도 필요하다.</li>
+                <li>두 경우 모두 <b>최소설계농도의 95 % 이상</b>이 방출되어야 한다(2.7.3).</li>
+              </ul>
+
+              <div class="ans-sub">다. 단위·차원 검증</div>
+              <div class="eq">① [m³ ÷ (m³/kg)] × [-] = kg → W = 216.5 kg ✓</div>
+              <div class="eq">② [m³/m³] × [m³] = m³, ÷ [m³/kg] = kg → W<sub>IG</sub> = 227.7 kg ✓</div>
+              <div class="eq">③ 2.303 = ln10 (상용로그↔자연로그 환산, 무차원) &nbsp;④ V<sub>s</sub>/S 는 무차원 ✓</div>
+              <div class="eq">⑤ [kg] ÷ [s] = kg/s, × 60 = kg/min ✓</div>
+              <div class="eq">⑥ 역검산 C = W·S/(V + W·S) = 216.5×0.1319 / (324 + 28.56) = 8.10 % ✓</div>
+
+              <div class="ans-sub">라. 적용 한계</div>
+              <ul class="ans-ul">
+                <li><b>최소예상온도 가정</b> — 20 ℃ 로 잡으면 208.6 kg(HFC)·220.0 kg(IG)로 3~4 % 과소. 겨울 비난방·옥외 접촉면·야간 냉방 정지까지 반영.</li>
+                <li><b>개구부·누설</b> — 자동폐쇄(2.12.1.2)·환기 정지(2.12.1.1)가 전제. 폐쇄되지 않으면 <b>소화농도 유지시간</b>이 무너져 2.4.1 계산이 성립하지 않는다.</li>
+                <li><b>과압배출구(2.14)</b> — IG 는 방의 49.6 % 를 채우므로 누설면적·구조물 최대허용압력·방출 최고압력·소화농도 유지시간으로 검토. 유리·경량벽이 파손되면 농도가 즉시 무너진다.</li>
+                <li><b>균일 혼합 가정</b> — 분사헤드 배치·장애물(서버랙)에 따라 사각지대가 생긴다.</li>
+                <li><b>재점화·심부화재</b> — 냉각능이 없어 잔불·고온 표면이 남으면 재점화. C급은 <b>전원 차단</b>이 선행 조건.</li>
+                <li><b>판본</b> — 107A <b>제2024-47호(시행 2024. 8. 1.)</b> 기준. <b>C급 1.35 와 표 2.4.1.3 은 2024. 8. 1. 신설</b>이라, 그 이전 판본(1.2·1.3 만 존재)으로 계산하면 설계농도가 틀린다.</li>
+              </ul>
+            </section>
+
+            <section class="ans-part">
+              <h3><span class="ans-no">5</span>최종 정답</h3>
+              <div class="tbl-scroll">
+                <table class="ans-table fit">
+                  <thead><tr><th>구분</th><th>값</th><th>단위</th></tr></thead>
+                  <tbody>
+                    <tr><td>(1) 할로겐화합물식</td><td>W = V/S × C/(100−C) — 부피분율(밀폐 → 선형)</td><td>kg</td></tr>
+                    <tr><td>(1) 불활성기체식</td><td>X = 2.303(V<sub>s</sub>/S)·log<sub>10</sub>[100/(100−C)] — 혼합기 유출(지수)</td><td>m³/m³</td></tr>
+                    <tr><td>(1) S·V<sub>s</sub> 의 의미</td><td>1 kg 이 차지하는 <b>부피(비체적)</b>. S 는 최소예상온도, V<sub>s</sub> 는 20 ℃ 고정</td><td>m³/kg</td></tr>
+                    <tr><td>(2) HFC-227ea 설계농도</td><td class="num"><b>8.10</b> (6.0 × 1.35, ≤ 10.5 ✓)</td><td>vol%</td></tr>
+                    <tr><td>(2) S</td><td class="num">0.1319</td><td>m³/kg</td></tr>
+                    <tr><td>(2) W</td><td class="num"><b>216.5 (≒217)</b></td><td>kg</td></tr>
+                    <tr><td>(2) 단위체적당</td><td class="num">0.668</td><td>kg/m³</td></tr>
+                    <tr><td>(2) 방출유량(10초)</td><td class="num">21.65 (1,299 kg/min)</td><td>kg/s</td></tr>
+                    <tr><td>(3) IG-541 설계농도</td><td class="num"><b>38.07</b> (28.2 × 1.35, ≤ 43 ✓)</td><td>vol%</td></tr>
+                    <tr><td>(3) S</td><td class="num">0.68189</td><td>m³/kg</td></tr>
+                    <tr><td>(3) X</td><td class="num"><b>0.4962</b></td><td>m³/m³</td></tr>
+                    <tr><td>(3) 총 약제부피</td><td class="num">160.8</td><td>m³</td></tr>
+                    <tr><td>(3) W</td><td class="num"><b>227.7 (≒228)</b></td><td>kg</td></tr>
+                    <tr><td>(3) 병수</td><td class="num"><b>11본</b> (10.17 → 올림, 246.4 kg)</td><td>본</td></tr>
+                    <tr><td>(3) 방출유량(2분)</td><td class="num">1.90 (113.9 kg/min)</td><td>kg/s</td></tr>
+                    <tr><td>(3) 방출 후 산소농도</td><td class="num"><b>13.0</b> (12 % 이상 → 인명 유지)</td><td>vol%</td></tr>
+                    <tr><td>(4) 질량비 / 부피비</td><td class="num">1.05배 / 5.6배 (농도 인자 5.44 × 비체적 0.193)</td><td>—</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </details>
+
+        <details class="sec sec-warn">
+          <summary><span class="sec-ico">④</span>자주 하는 실수 &amp; 핵심 포인트<span class="sec-hint">감점 방지</span></summary>
+          <div class="sec-body">
+            <div class="ans-sub">가. 오답 유형 6가지와 대표 결과값</div>
+            <div class="tbl-scroll">
+              <table class="ans-table fit">
+                <thead><tr><th>오답 유형</th><th>결과값</th><th>원인</th></tr></thead>
+                <tbody>
+                  <tr><td>안전계수 미적용·오적용</td><td>6.0 % 그대로 → <b>156.8 kg</b><br>1.2 적용 → <b>190.6 kg</b></td><td>C급은 <b>A급 소화농도 × 1.35</b>. 최대허용(10.5 %)과의 비교도 필수</td></tr>
+                  <tr><td>S 를 상온으로</td><td>HFC <b>208.6</b> · IG <b>220.0 kg</b></td><td>S 는 <b>최소예상온도</b>. 20 ℃ 로 잡으면 3~4 % 과소</td></tr>
+                  <tr><td>불활성기체에 선형식</td><td><b>292.1 kg</b></td><td><code>C/(1−C)</code> 는 할로겐화합물식. 불활성은 <b>로그식</b></td></tr>
+                  <tr><td>로그식 무시 (X = C/100)</td><td><b>174.7 kg</b></td><td>38 % 를 0.38 m³/m³ 로 오해. 실제 X = 0.4962</td></tr>
+                  <tr><td>V<sub>s</sub>·S 혼동 / V<sub>s</sub> 생략</td><td><b>220.0 kg</b> (S 자리에 V<sub>s</sub>)</td><td>X 는 20 ℃ 부피비 → 질량 환산에 <b>V<sub>s</sub></b> 필요</td></tr>
+                  <tr><td>병수 내림 · 방출시간 혼동</td><td><b>10본(224.0 kg)</b><br>IG 1분 → <b>3.79 kg/s</b></td><td>병수는 <b>올림</b>. 할로겐 <b>10초</b>, 불활성 <b>A·C급 2분</b></td></tr>
+                  <tr><td>산소농도 오해</td><td>38.07 을 그대로 빼서 <b>7.9 vol%</b></td><td><code>O<sub>2</sub> = 21 × (1 − C/100)</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="ans-sub">나. 핵심 포인트</div>
+            <div class="kw-wrap">
+              <span class="kw"><i>1</i><b>설계농도 = 소화농도 × 안전계수</b> — A 1.2 / B 1.3 / <b>C 1.35</b>(A급 소화농도 기준)</span>
+              <span class="kw"><i>2</i><b>최대허용 설계농도는 별개 상한</b> — HFC 10.5 %, IG 43 %. 넘으면 사람 상주 장소에 <b>설치 금지</b></span>
+              <span class="kw"><i>3</i><b>S 는 최소예상온도</b>에서. 분모라서 낮을수록 약제량이 는다</span>
+              <span class="kw"><i>4</i><b>할로겐 = 선형, 불활성 = 로그</b> — 방출 중 혼합기 유출(부피가 크기 때문)</span>
+              <span class="kw"><i>5</i>불활성 X 는 부피비 → <b>W = X·V/V<sub>s</sub></b>, 병수는 <b>올림</b>, 7본↑ → 전자 개방밸브 2본↑</span>
+              <span class="kw"><i>6</i><b>질량은 비슷, 부피는 5.6배</b> — 차이는 저장공간·배관·과압배출구·방출시간에서</span>
+              <span class="kw"><i>7</i><b>O<sub>2</sub> = 21(1 − C/100)</b> — IG 38.07 % → 13.0 %(12 % 이상 = 인명 유지)</span>
+            </div>
+            <div class="caution-box">⚠️ <b>시험장 주의</b> — ① <b>C급에 C급 소화농도를 찾지 말 것</b>. 기준에 없고 <b>A급 소화농도 × 1.35</b> 가 답이다. ② <b>2.303 은 ln10</b> 이다. 계산기에 log 를 넣었는지 ln 을 넣었는지 확인(2.303 을 빼먹으면 X = 0.2155 → W = 98.9 kg). ③ 병수는 반드시 <b>올림</b>. ④ 카탈로그의 “설계농도”를 쓰면 안전계수가 이미 곱해져 <b>이중 적용</b>이 된다. ⑤ 판본은 <b>제2024-47호(시행 2024. 8. 1.)</b> — C급 1.35 는 이 판본의 신설 사항이다.</div>
+          </div>
+        </details>
+
+        <details class="sec">
+          <summary><span class="sec-ico">⑤</span>채점 기준<span class="sec-hint">부분 점수</span></summary>
+          <div class="sec-body">
+            <div class="tbl-scroll">
+              <table class="ans-table fit">
+                <thead><tr><th>항목</th><th>배점</th><th>세부 기준</th></tr></thead>
+                <tbody>
+                  <tr><td>(1) 두 산정식 유도</td><td>7</td><td>할로겐 유도(체적분율) 2 / 불활성 유도(미분·적분 → 로그) 3 / 선형·로그로 갈라지는 이유 1 / 최소예상온도 이유 + S·V<sub>s</sub> 단위 의미 1</td></tr>
+                  <tr><td>(2) HFC-227ea</td><td>7</td><td>C = 8.10 % 2 / S = 0.1319 1 / W = 216.5 kg(허용 211~222) 2 / 0.668 + 최대허용 판정 1 / 21.65 kg/s 1</td></tr>
+                  <tr><td>(3) IG-541</td><td>8</td><td>38.07 % 1 / S = 0.68189 1 / X = 0.4962 2 / 160.8 m³ + W = 227.7 kg(허용 222~233) 2 / 11본 1 / O<sub>2</sub> 13.0 % 와 판정 1</td></tr>
+                  <tr><td>(4) 비교·시간·차원·한계</td><td>3</td><td>질량비 1.05 / 부피비 5.6(비체적 상쇄) 1 / 방출시간 이유 0.5 / 차원 검증 0.5 / 한계 2가지 이상 1</td></tr>
+                  <tr><td>합계</td><td>25</td><td>단위 미기재 항목당 −0.5점</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="calc-note">감점 — 안전계수 1.2 적용은 (2) 2점 이하, 6.0 % 그대로는 (2) 1점. 불활성기체에 선형식은 (3) 2점 이하, X = C/100 은 (3) 2점 이하, V<sub>s</sub> 생략은 (3) 3점 이하. 병수 내림 −1점. 방출시간을 뒤바꾸면 (2)·(3) 각 −0.5점. 2.303 누락은 (3) 2점 이하.</div>
+          </div>
+        </details>
+
+        <div class="study-bar">
+          <label class="check-label"><input type="checkbox" data-done="2026-12-01 저녁::1" onchange="onDone(this)"> 학습 완료</label>
+          <input class="memo" type="text" maxlength="80" placeholder="한줄 메모 (예: C급 = A급 소화농도 × 1.35)" data-memo="2026-12-01 저녁::1" oninput="onMemo(this)">
+          <span class="save-state"></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="round-panel hidden" data-round-id="2026-12-01 오후">
       <article class="card calc-card">
         <div class="calc-top">
           <span class="q-no">Q1</span>
@@ -2749,6 +3173,16 @@
     // 회차 목록 — 새 회차를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
     // order: 오전 1 · 오후 2 · 저녁 3 (같은 날짜 안에서의 순서)
     const ROUNDS = [
+      {
+        id: "2026-12-01 저녁",
+        label: "2026-12-01 저녁",
+        created: "2026-12-01",
+        order: 3,
+        points: 25,
+        minutes: 20,
+        tag: "가스계 소화설비 · 청정약제",
+        summary: "가스계 소화설비 — 전산실(324 m³, 10 ℃) 한 방호구역에 HFC-227ea와 IG-541 두 안. 할로겐화합물 W = V/S·C/(100−C)(선형)와 불활성기체 X = 2.303(Vs/S)·log₁₀[100/(100−C)](로그)를 유도·비교하고, C급 설계농도·최대허용 판정·저장량·병수·방출유량·산소농도까지 (NFTC 107A)"
+      },
       {
         id: "2026-12-01 오후",
         label: "2026-12-01 오후",
