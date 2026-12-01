@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>🔥 화재안전기준 20문제 · 10분 (2026-12-01 오전)</title>
+  <title>🔥 화재안전기준 20문제 · 10분 (2026-12-01 오후)</title>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -955,7 +955,7 @@
       <div class="topbar-row">
         <div class="brand">
           <span class="brand-title">🔥 화재안전기준 20문제</span>
-          <span class="badge" id="roundBadge">2026-12-01 오전 · 20문제 · 10분</span>
+          <span class="badge" id="roundBadge">2026-12-01 오후 · 20문제 · 10분</span>
           <span class="badge badge-sync" id="syncStatus" title="">☁️ 연결 중…</span>
         </div>
         <div class="timer" id="timer">10:00</div>
@@ -986,7 +986,7 @@
     <!-- 1. 오늘 시험 탭 -->
     <section id="viewToday">
       <section class="card intro-card" id="introSection">
-        <h1>🔥 화재안전기준 20문제 · 10분 (2026-12-01 오전)</h1>
+        <h1>🔥 화재안전기준 20문제 · 10분 (2026-12-01 오후)</h1>
         <p>화재안전성능기준(NFPC)·화재안전기술기준(NFTC) 전 범위 핵심 20문제입니다.<br/>시작 버튼을 누르면 <strong>10분 타이머</strong>가 바로 작동합니다.</p>
         <div class="meta-row">
           <span class="meta-pill">⏱ 제한시간 10분</span>
@@ -1038,7 +1038,7 @@
   </main>
 
   <script>
-    const QUIZ_DATE = "2026-12-01 오전";
+    const QUIZ_DATE = "2026-12-01 오후";
     const TOTAL_SECONDS = 600;
     const HISTORY_KEY = "fire_quiz_history_v1";
     const WRONG_KEY = "fire_quiz_wrong_v1";
@@ -1047,348 +1047,380 @@
     const CONFUSED_KEY = "fire_quiz_confused_v1";
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
-    const QUESTIONS =                                                     [
+    const QUESTIONS =                                                                                     [
       {
         "id": 1,
-        "ref": "NFTC 102 · 옥내소화전 방수량",
+        "ref": "NFTC 202 · 비상방송 확성기 수평거리",
         "type": "blank",
-        "prompt": "옥내소화전설비는 특정소방대상물의 어느 층에서도 옥내소화전 2개를 동시에 사용할 때 각 소화전 노즐선단의 방수압력이 0.17 ㎫ 이상이고, 방수량이 (   ) L/min 이상이 되는 성능이어야 한다. (숫자만 입력)",
+        "prompt": "비상방송설비의 확성기는 각 층마다 설치하되, 그 층의 각 부분으로부터 하나의 확성기까지의 수평거리가 (   ) m 이하가 되도록 하고, 해당 층의 각 부분에 유효하게 경보를 발할 수 있도록 설치해야 한다. (숫자만 입력)",
         "answers": [
-          "130",
-          "130 L/min",
-          "130L/min"
+          "25",
+          "25 m",
+          "25m"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 130 L/min 이상</span><span class=\"ex-src\">NFTC 102 2.2.1.3 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">옥내소화전과 옥외소화전의 성능 기준</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>노즐선단 압력</th><th>방수량</th><th>동시 사용</th></tr></thead><tbody><tr class=\"on\"><td>옥내소화전</td><td>0.17 ㎫ 이상</td><td>130 L/min 이상</td><td>2개</td></tr><tr><td>옥외소화전</td><td>0.25 ㎫ 이상</td><td>350 L/min 이상</td><td>2개</td></tr><tr><td>감압장치</td><td>0.7 ㎫ 초과 시</td><td>호스접결구 인입 측</td><td>둘 다 같음</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>0.17 ㎫·130 L/min·2개는 한 묶음이다. 펌프 토출량도 이 2개를 기준으로 잡는다(2.2.1.4).</li><li>호스릴옥내소화전설비도 같은 0.17 ㎫·130 L/min을 적용한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 옥내 0.17 ㎫·130 L/min, 옥외 0.25 ㎫·350 L/min. 압력이 높은 쪽이 유량도 크다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 25 m 이하</span><span class=\"ex-src\">NFTC 202 2.1.1.2 · 시행 2023.2.10</span></div><div class=\"ex-sec\"><div class=\"ex-h\">비상방송설비 확성기 기준(202 2.1.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>조항</th></tr></thead><tbody><tr><td>음성입력</td><td>3 W 이상 (실내는 1 W 이상)</td><td>2.1.1.1</td></tr><tr class=\"on\"><td>수평거리</td><td>층의 각 부분에서 25 m 이하</td><td>2.1.1.2</td></tr><tr><td>음량조정기</td><td>배선은 3선식</td><td>2.1.1.3</td></tr><tr><td>조작스위치</td><td>바닥 0.8~1.5 m</td><td>2.1.1.4</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>확성기(202)·발신기(201)·지구음향장치(201)는 모두 '층의 각 부분에서 25 m 이하'로 같은 숫자다.</li><li>음성입력은 실외 3 W, 실내 1 W로만 갈린다. 둘을 뒤집는 보기가 단골이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 25 m는 경보를 내는 세 설비의 공통 수평거리다. 40 m는 발신기를 추가 설치하는 '보행거리' 조건이라 결이 다르다.</div>",
         "wrongHints": {
-          "350": "350 L/min은 옥외소화전설비의 방수량입니다. 옥내소화전은 130 L/min입니다. (NFTC 102 2.2.1.3 / 109 2.2.1.3)",
-          "0.17": "0.17은 압력(㎫) 값입니다. 묻는 것은 방수량입니다. (NFTC 102 2.2.1.3)",
-          "1300": "1,300은 이 기준에 없는 값입니다. 옥내소화전 방수량은 130 L/min입니다."
+          "40": "40 m는 복도·별도로 구획된 실의 보행거리가 40 m 이상일 때 발신기를 추가 설치하는 조건입니다. 확성기까지의 수평거리는 25 m입니다. (202 2.1.1.2 / 201 2.1.5.2)",
+          "30": "30 m는 연기감지기(2종)의 복도 보행거리 간격입니다. 확성기는 25 m입니다. (203 2.4.3.10.2)",
+          "50": "50 m는 연결송수관설비 방수구의 수평거리입니다. 확성기는 25 m입니다. (502 2.3.1)"
         },
-        "wrongDefaultHint": "옥내소화전설비는 2개 동시 사용 시 노즐선단 0.17 ㎫·130 L/min 이상이어야 합니다. (NFTC 102 2.2.1.3)"
+        "wrongDefaultHint": "확성기는 각 층마다, 그 층의 각 부분에서 확성기까지 수평거리 25 m 이하가 되도록 설치합니다. (NFTC 202 2.1.1.2)"
       },
       {
         "id": 2,
-        "ref": "NFTC 103 · 무대부 헤드 수평거리",
+        "ref": "NFTC 402 · 소화수조 저수량",
         "type": "blank",
-        "prompt": "스프링클러헤드의 수평거리는 원칙적으로 2.1 m 이하이나, 무대부와 특수가연물을 저장·취급하는 장소에서는 (   ) m 이하로 해야 한다. (숫자와 소수점만 입력)",
+        "prompt": "소화수조 또는 저수조의 저수량은 소방대상물의 연면적을 표 2.1.2에 따른 기준면적으로 나누어 얻은 수(소수점 이하는 1로 본다)에 (   ) ㎥를 곱한 양 이상이 되도록 해야 한다. (숫자만 입력)",
         "answers": [
-          "1.7"
+          "20",
+          "20 ㎥",
+          "20㎥"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1.7 m 이하</span><span class=\"ex-src\">NFTC 103 2.7.3.1 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">스프링클러헤드 수평거리 3단(103 2.7.3)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>장소</th><th>수평거리</th><th>근거</th></tr></thead><tbody><tr class=\"on\"><td>무대부·특수가연물 저장·취급 장소</td><td>1.7 m 이하</td><td>2.7.3.1</td></tr><tr><td>일반(원칙)</td><td>2.1 m 이하</td><td>2.7.3</td></tr><tr><td>내화구조(전기차 충전구역 제외)</td><td>2.3 m 이하</td><td>2.7.3.2</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>무대부·특수가연물은 화재하중이 커서 헤드를 촘촘히 건다. 2.1 m 원칙에서 0.4 m 줄어든 값이 1.7 m다.</li><li>내화구조는 천장이 불연이라 살수 반경을 2.3 m까지 넓혀 준다. 다만 전기차 충전구역만은 제외한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 무대부 1.7 · 원칙 2.1 · 내화구조 2.3 m. 무대부가 가장 촘촘하다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 20 ㎥</span><span class=\"ex-src\">NFTC 402 2.1.2 · 시행 2022.12.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">소화수조·저수조의 숫자(402)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>조항</th></tr></thead><tbody><tr class=\"on\"><td>저수량</td><td>연면적 ÷ 기준면적(소수점은 1로) × 20 ㎥</td><td>2.1.2</td></tr><tr><td>흡수관투입구</td><td>한 변·지름 0.6 m 이상, 80 ㎥ 미만 1개 / 이상 2개</td><td>2.1.3.1</td></tr><tr><td>소방차 접근</td><td>채수구·흡수관투입구 2 m 이내</td><td>2.1.1</td></tr><tr><td>옥상 수조 채수구</td><td>지상 채수구에서 0.15 ㎫ 이상</td><td>2.2.2</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>기준면적은 용도별 표 2.1.2에서 찾고, 나눈 값의 소수점 이하는 버리지 않고 1로 올린다.</li><li>흡수관투입구 개수의 경계는 소요수량 80 ㎥다. 80 ㎥ 미만 1개, 80 ㎥ 이상 2개.</li></ul></div><div class=\"ex-note\"><b>함정</b> 20 ㎥는 '기준면적 1개당' 값이다. 연면적이 기준면적의 몇 배인지 먼저 세고 곱한다.</div>",
         "wrongHints": {
-          "2.1": "2.1 m는 일반 장소의 원칙값입니다. 무대부·특수가연물은 1.7 m입니다. (NFTC 103 2.7.3)",
-          "2.3": "2.3 m는 내화구조의 완화값입니다. 무대부는 1.7 m로 더 촘촘합니다. (NFTC 103 2.7.3.2)",
-          "3.2": "3.2는 개방형헤드를 쓰는 연소 우려 개구부 쪽 기준으로 쓰이는 값입니다. 무대부는 1.7 m입니다."
+          "10": "10은 물분무설비 수원의 단위방수량(특수가연물 10 L/min·㎡)에 나오는 값입니다. 소화수조 저수량의 곱수는 20 ㎥입니다. (402 2.1.2)",
+          "40": "40 ㎥는 이 기준에 없는 값입니다. 기준면적 1개당 20 ㎥를 곱합니다. (402 2.1.2)",
+          "80": "80 ㎥는 흡수관투입구를 2개 설치해야 하는 소요수량 경계값입니다. 저수량 계산에 곱하는 값은 20 ㎥입니다. (402 2.1.3.1)"
         },
-        "wrongDefaultHint": "무대부·특수가연물 저장·취급 장소의 스프링클러헤드 수평거리는 1.7 m 이하입니다. (NFTC 103 2.7.3.1)"
+        "wrongDefaultHint": "소화수조·저수조 저수량은 (연면적 ÷ 기준면적)에 20 ㎥를 곱한 양 이상입니다. (NFTC 402 2.1.2)"
       },
       {
         "id": 3,
-        "ref": "NFTC 103 · 헤드 주변 공간",
+        "ref": "NFTC 109 · 옥외소화전 소화전함",
         "type": "blank",
-        "prompt": "스프링클러헤드는 살수가 방해되지 않도록 헤드로부터 반경 (   ) ㎝ 이상의 공간을 보유해야 한다. 다만, 벽과 헤드 사이의 공간은 10 ㎝ 이상으로 한다. (숫자만 입력)",
+        "prompt": "옥외소화전설비에는 옥외소화전마다 그로부터 (   ) m 이내의 장소에 소화전함을 설치해야 한다. (숫자만 입력)",
         "answers": [
-          "60"
+          "5",
+          "5 m",
+          "5m"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 60 ㎝ 이상</span><span class=\"ex-src\">NFTC 103 2.7.7.1 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">헤드 주변의 세 가지 거리(103 2.7.7)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody><tr class=\"on\"><td>헤드로부터의 공간</td><td>반경 60 ㎝ 이상</td><td>2.7.7.1</td></tr><tr><td>벽과 헤드 사이</td><td>10 ㎝ 이상</td><td>2.7.7.1 단서</td></tr><tr><td>헤드와 부착면(반사판) 사이</td><td>30 ㎝ 이하</td><td>2.7.7.2</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>60 ㎝는 살수 원뿔이 장애물에 막히지 않을 최소 반경이다. 벽은 고정 구조라 10 ㎝까지만 띄운다.</li><li>배관·행거·조명기구가 있으면 그 아래로 헤드를 내리되, 장애물 폭의 3배 이상 띄우면 예외다(2.7.7.3).</li></ul></div><div class=\"ex-note\"><b>함정</b> 60(반경) · 10(벽) · 30(부착면 이하) ㎝. 세 숫자를 자리와 함께 외운다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 5 m 이내</span><span class=\"ex-src\">NFTC 109 2.4.1 · 시행 2026.3.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">옥외소화전 소화전함의 개수와 거리(109 2.4.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>옥외소화전 수</th><th>소화전함</th><th>조항</th></tr></thead><tbody><tr class=\"on\"><td>10개 이하</td><td>소화전마다 1개 이상</td><td>2.4.1.1</td></tr><tr><td>11개 이상 30개 이하</td><td>11개 이상을 분산 설치</td><td>2.4.1.2</td></tr><tr><td>31개 이상</td><td>3개마다 1개 이상</td><td>2.4.1.3</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>거리는 5 m 하나로 고정이고, 개수만 소화전 수에 따라 1:1 → 분산 11개 → 3:1로 바뀐다.</li><li>같은 조항 묶음의 숫자: 호스 구경 65 ㎜, 호스접결구 높이 0.5~1 m, 노즐선단 0.25 ㎫·350 L/min.</li></ul></div><div class=\"ex-note\"><b>함정</b> 5 m는 '설치 위치' 계열 숫자다(계단 방수구 5 m, 비상콘센트 계단 5 m). 40 m는 옥외소화전 자체의 수평거리다.</div>",
         "wrongHints": {
-          "30": "30 ㎝는 헤드와 부착면(반사판) 사이의 상한입니다. 묻는 것은 살수 공간의 반경입니다. (NFTC 103 2.7.7.2)",
-          "10": "10 ㎝는 벽과 헤드 사이의 최소값입니다. 반경 공간은 60 ㎝입니다. (NFTC 103 2.7.7.1)",
-          "3.7": "3.7 m는 가스계 분사헤드의 설치 높이 상한입니다. 스프링클러헤드 주변 공간은 60 ㎝입니다. (NFTC 107A 2.9.1.1)"
+          "40": "40 m는 옥외소화전 자체의 수평거리입니다. 소화전함은 소화전에서 5 m 이내입니다. (109 2.3.1.1 / 2.4.1)",
+          "3": "3은 옥외소화전이 31개 이상일 때 '3개마다 1개' 설치하는 개수 기준입니다. 거리는 5 m입니다. (109 2.4.1.3)",
+          "1": "1은 소화전함의 최소 개수 기준입니다. 묻는 것은 거리이고 5 m입니다. (109 2.4.1.1)"
         },
-        "wrongDefaultHint": "스프링클러헤드로부터 반경 60 ㎝ 이상의 공간을 비워야 합니다. (NFTC 103 2.7.7.1)"
+        "wrongDefaultHint": "소화전함은 옥외소화전마다 그로부터 5 m 이내에 설치합니다. (NFTC 109 2.4.1)"
       },
       {
         "id": 4,
-        "ref": "NFTC 103 · 가지배관 헤드 수",
+        "ref": "NFTC 504 · 비상콘센트 공급용량",
         "type": "blank",
-        "prompt": "스프링클러설비에서 교차배관에서 분기되는 지점을 기점으로 한쪽 가지배관에 설치하는 헤드의 개수는 (   )개 이하로 해야 한다. (숫자만 입력)",
+        "prompt": "비상콘센트설비의 전원회로는 단상교류 220 V인 것으로서, 그 공급용량은 (   ) ㎸A 이상인 것으로 해야 한다. (숫자와 소수점만 입력)",
         "answers": [
-          "8"
+          "1.5",
+          "1.5 ㎸A",
+          "1.5kVA",
+          "1.5 kVA"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 8개 이하</span><span class=\"ex-src\">NFTC 103 2.5.9.2 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">가지배관 배열 기준(103 2.5.9)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody><tr><td>배관 방식</td><td>토너먼트 방식이 아닐 것</td><td>2.5.9.1</td></tr><tr class=\"on\"><td>한쪽 가지배관의 헤드 수</td><td>8개 이하</td><td>2.5.9.2</td></tr><tr><td>예외 ①</td><td>기존 방호구역에 칸막이로 헤드 1개 증설</td><td>2.5.9.2.1</td></tr><tr><td>예외 ②</td><td>습식·부압식의 격자형 배관 + 수리계산</td><td>2.5.9.2.2</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>8개 제한은 가지배관 끝에서도 헤드 선단 압력·방수량을 유지하기 위한 것이다. 길어질수록 마찰손실이 커진다.</li><li>배관 숫자는 교차배관 40 ㎜·수직배수배관 50 ㎜와 함께 묶어 외운다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 한쪽 가지배관 8개 · 교차배관 40 ㎜ · 수직배수배관 50 ㎜.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1.5 ㎸A 이상</span><span class=\"ex-src\">NFTC 504 2.1.2.1 · 시행 2024.1.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">비상콘센트설비의 숫자(504)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>조항</th></tr></thead><tbody><tr class=\"on\"><td>전원회로</td><td>단상교류 220 V · 1.5 ㎸A 이상</td><td>2.1.2.1</td></tr><tr><td>층별 전원회로</td><td>2 이상 (그 층 콘센트가 1개면 1회로)</td><td>2.1.2.2</td></tr><tr><td>전용회로당 콘센트</td><td>10개 이하</td><td>2.1.2.8</td></tr><tr><td>설치 높이</td><td>바닥 0.8~1.5 m</td><td>2.1.5.1</td></tr><tr><td>수평거리</td><td>50 m (지하 3,000 ㎡ 이상·지하상가 25 m)</td><td>2.1.5.2</td></tr><tr><td>절연저항</td><td>500 V 절연저항계로 20 ㏁ 이상</td><td>2.1.6.1</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>용량은 ㎸A, 절연저항은 ㏁. 단위가 다르니 숫자만 보고 고르면 틀린다.</li><li>수평거리는 지하 3,000 ㎡ 이상·지하상가에서만 25 m로 절반이 된다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 공급용량 1.5 ㎸A · 절연저항 20 ㏁ · 전용회로당 10개. 세 숫자를 한 묶음으로 외운다.</div>",
         "wrongHints": {
-          "10": "10개는 비상콘센트 전용회로당 콘센트 수(504)나 간이헤드 10개 이하일 때 3개 층 허용(103A)에 나오는 값입니다. 가지배관은 8개입니다. (NFTC 103 2.5.9.2)",
-          "4": "4개는 화재조기진압용 설비의 가지배관 1개당 동시 개방 헤드 수입니다. 일반 스프링클러 가지배관은 8개입니다. (NFTC 103B 2.2.1)",
-          "6": "6개는 이 기준에 없는 값입니다. 한쪽 가지배관의 헤드는 8개 이하입니다."
+          "2.5": "2.5 ㎸A는 이 기준에 없는 값입니다. 비상콘센트 전원회로는 1.5 ㎸A 이상입니다. (504 2.1.2.1)",
+          "20": "20 ㏁은 절연저항 기준입니다. 묻는 것은 공급용량(㎸A)입니다. (504 2.1.6.1)",
+          "220": "220은 전압(V) 값입니다. 묻는 것은 공급용량입니다. (504 2.1.2.1)"
         },
-        "wrongDefaultHint": "한쪽 가지배관에 설치하는 스프링클러헤드는 8개 이하입니다. (NFTC 103 2.5.9.2)"
+        "wrongDefaultHint": "비상콘센트설비 전원회로는 단상교류 220 V, 공급용량 1.5 ㎸A 이상입니다. (NFTC 504 2.1.2.1)"
       },
       {
         "id": 5,
-        "ref": "NFTC 203 · 연기감지기 설치 간격",
-        "type": "choice",
-        "prompt": "자동화재탐지설비 연기감지기(2종)의 설치 간격 기준으로 옳은 것은?",
-        "choices": [
-          "복도·통로는 보행거리 20 m마다, 계단·경사로는 수직거리 10 m마다 1개 이상",
-          "복도·통로는 보행거리 40 m마다, 계단·경사로는 수직거리 20 m마다 1개 이상",
-          "복도·통로는 보행거리 30 m마다, 계단·경사로는 수직거리 15 m마다 1개 이상",
-          "복도·통로는 보행거리 15 m마다, 계단·경사로는 수직거리 30 m마다 1개 이상"
+        "ref": "NFTC 501A · 방연풍속",
+        "type": "blank",
+        "prompt": "부속실을 단독으로 제연하는 경우, 부속실이 면하는 옥내가 거실이면 방연풍속은 (   ) ㎧ 이상이어야 한다. (숫자와 소수점만 입력)",
+        "answers": [
+          "0.7",
+          "0.7 ㎧",
+          "0.7m/s",
+          "0.7 m/s"
         ],
-        "optionNotes": [
-          "20 m·10 m는 3종 연기감지기 기준입니다. 2종은 30 m·15 m입니다.",
-          "40 m는 발신기 추가 설치 조건(보행거리 40 m 이상)에 나오는 값입니다. 감지기 간격이 아닙니다.",
-          "✅ 복도 30 m·계단 15 m가 2종 기준입니다. 계단은 수직으로 이어져 보행거리 대신 수직거리로 잡습니다. (203 2.4.3.10.2)",
-          "두 값을 뒤바꾼 보기입니다. 계단·경사로는 15 m, 복도·통로는 30 m입니다."
-        ],
-        "answerIndex": 2,
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 복도 30 m · 계단 15 m</span><span class=\"ex-src\">NFTC 203 2.4.3.10.2 · 시행 2026.3.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">감지기 설치 간격(203 2.4.3.10.2)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>2종</th><th>3종</th></tr></thead><tbody><tr class=\"on\"><td>복도·통로(보행거리)</td><td>30 m</td><td>20 m</td></tr><tr><td>계단·경사로(수직거리)</td><td>15 m</td><td>10 m</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>3종은 감도가 좋아 간격이 짧다. 시험에서는 2종 값(30·15)이 먼저 나온다.</li><li>감지기는 벽·보로부터 0.6 m 이상 떨어뜨리고(2.4.3.10.5), 부착 높이별 바닥면적표(2.4.3.10.1)도 함께 본다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 2종 30·15, 3종 20·10. 복도는 보행거리, 계단은 수직거리.</div>"
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 0.7 ㎧ 이상</span><span class=\"ex-src\">NFTC 501A 2.7.1(표 2.7.1) · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">제연구역 선정방식별 방연풍속(501A 표 2.7.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>제연 방식</th><th>방연풍속</th></tr></thead><tbody><tr><td>계단실+부속실 동시 제연 / 계단실 단독</td><td>0.5 ㎧ 이상</td></tr><tr class=\"on\"><td>부속실 단독 — 옥내가 거실</td><td>0.7 ㎧ 이상</td></tr><tr><td>부속실 단독 — 옥내가 방화구조 복도(내화 30분 이상)</td><td>0.5 ㎧ 이상</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>부속실 단독 제연에서 옥내가 '거실'일 때만 0.7 ㎧. 방화구조 복도면 0.5 ㎧로 떨어진다.</li><li>방연풍속은 출입문 개구부를 대칭으로 나눈 10개 이상 지점의 측정 평균으로 본다(2.22.2.5.1).</li></ul></div><div class=\"ex-note\"><b>함정</b> 거실 0.7, 복도·계단실 0.5. 연기가 직접 들어오는 거실 쪽에 더 큰 풍속을 요구한다.</div>",
+        "wrongHints": {
+          "0.5": "0.5 ㎧는 계단실 제연과 방화구조 복도 쪽 기준입니다. 부속실이 거실에 면하면 0.7 ㎧입니다. (501A 표 2.7.1)",
+          "0.3": "0.3 ㎧는 이 표에 없는 값입니다. 거실 0.7 ㎧, 복도·계단실 0.5 ㎧입니다. (501A 표 2.7.1)",
+          "1.5": "1.5는 비상콘센트 설치 높이 상한(504 2.1.5.1)에 나오는 값입니다. 방연풍속은 거실 0.7 ㎧입니다."
+        },
+        "wrongDefaultHint": "부속실 단독 제연에서 옥내가 거실이면 방연풍속 0.7 ㎧ 이상입니다. (NFTC 501A 표 2.7.1)"
       },
       {
         "id": 6,
-        "ref": "NFTC 303 · 피난구유도등 설치 높이",
+        "ref": "NFTC 303 · 유도등 비상전원",
         "type": "blank",
-        "prompt": "피난구유도등은 피난구의 바닥으로부터 높이 (   ) m 이상으로서 출입구에 인접하도록 설치해야 한다. (숫자와 소수점만 입력)",
+        "prompt": "지하층을 제외한 층수가 11층 이상인 건물에서는 정전 시 그 층에서 피난층에 이르는 부분의 유도등과 비상조명등이 각각 (   )분 이상 유효하게 켜져 있어야 한다. 그 밖의 건물은 20분이다. (숫자만 입력)",
         "answers": [
-          "1.5"
+          "60",
+          "60분"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1.5 m 이상</span><span class=\"ex-src\">NFTC 303 2.2.2 · 시행 2024.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">유도등의 설치 높이(303)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>종류</th><th>높이</th><th>근거</th></tr></thead><tbody><tr class=\"on\"><td>피난구유도등</td><td>바닥에서 1.5 m 이상</td><td>2.2.2</td></tr><tr><td>복도·계단 통로유도등</td><td>1 m 이하</td><td>2.3.1</td></tr><tr><td>거실통로유도등</td><td>1.5 m 이상</td><td>2.3.1</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>피난구유도등은 출입구 위쪽 눈높이보다 높게 달아 문을 찾기 쉽게 한다. 복도·계단 통로유도등은 걸으면서 내려다보는 위치인 1 m 이하에 단다.</li><li>피난구유도등은 출입구에 인접해 설치하고, 통로유도등은 구부러진 모퉁이와 보행거리 20 m마다 설치한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 피난구 1.5 m 이상 · 복도·계단 1 m 이하 · 거실통로 1.5 m 이상.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 60분 이상</span><span class=\"ex-src\">NFTC 303 2.7.2.2.1 / NFTC 304 2.1.1.5 · 시행 2024.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">비상전원 작동시간 비교</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>설비</th><th>기본</th><th>연장 기준</th></tr></thead><tbody><tr class=\"on\"><td>유도등(303)</td><td>20분</td><td>11층 이상 층, 지하·무창층의 도매·소매시장·터미널·지하역사·지하상가 60분</td></tr><tr><td>비상조명등(304)</td><td>20분</td><td>같은 대상 60분</td></tr><tr><td>옥내소화전설비(102)</td><td>20분</td><td>도로터널 옥내소화전 40분</td></tr><tr><td>분말·포·할로겐 소화설비</td><td>20분</td><td>—</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>60분은 '11층 이상'과 '지하·무창층의 특정 용도' 두 갈래에만 붙는다. 나머지는 20분.</li><li>비상조명등(304 2.1.1.5)도 20분/60분 구조가 같아 함께 외운다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 20분이 기본, 60분은 고층·지하 대형시설. 40분은 도로터널 옥내소화전 하나뿐이다.</div>",
         "wrongHints": {
-          "1": "1 m 이하는 복도·계단에 설치하는 통로유도등의 상한입니다. 피난구유도등은 1.5 m 이상입니다. (NFTC 303 2.3.1)",
-          "0.8": "0.8 m는 수신기·발신기 조작 스위치 높이의 하한입니다. 피난구유도등은 1.5 m 이상입니다.",
-          "2": "2 m는 이 기준에 없는 값입니다. 피난구유도등은 바닥에서 1.5 m 이상입니다."
+          "40": "40분은 도로터널 옥내소화전설비의 비상전원 기준입니다. 유도등 11층 이상은 60분입니다. (603 2.2.1.7)",
+          "20": "20분은 기본값입니다. 11층 이상 층에서는 피난층까지 60분이 필요합니다. (303 2.7.2.2)",
+          "30": "30분은 이 기준에 없는 값입니다. 유도등은 20분, 11층 이상 등은 60분입니다. (303 2.7.2.2)"
         },
-        "wrongDefaultHint": "피난구유도등은 피난구 바닥에서 1.5 m 이상 높이에 출입구에 인접해 설치합니다. (NFTC 303 2.2.2)"
+        "wrongDefaultHint": "유도등 비상전원은 20분, 11층 이상 층·지하 무창층의 특정 용도는 60분입니다. (NFTC 303 2.7.2.2)"
       },
       {
         "id": 7,
-        "ref": "NFTC 502 · 연결송수관 송수구 구경",
+        "ref": "NFTC 104 · 물분무 수원 단위방수량",
         "type": "blank",
-        "prompt": "연결송수관설비의 송수구는 구경 (   ) ㎜의 쌍구형으로 해야 한다. (숫자만 입력)",
+        "prompt": "물분무소화설비의 수원은 차고 또는 주차장의 바닥면적(최대 방수구역의 바닥면적, 50 ㎡ 이하인 경우에는 50 ㎡) 1 ㎡에 대하여 (   ) L/min로 방수할 수 있는 양 이상으로 해야 한다. (숫자만 입력)",
         "answers": [
-          "65"
+          "20",
+          "20 L/min",
+          "20L/min"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 65 ㎜ 쌍구형</span><span class=\"ex-src\">NFTC 502 2.1.1.5 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">연결송수관설비 송수구(502 2.1.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody><tr class=\"on\"><td>구경·형태</td><td>65 ㎜ 쌍구형</td><td>2.1.1.5</td></tr><tr><td>설치 높이</td><td>지면에서 0.5 m 이상 1 m 이하</td><td>2.1.1.2</td></tr><tr><td>표지</td><td>송수압력범위를 표시한 표지</td><td>2.1.1.6</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>소방차가 물을 넣는 송수구는 65 ㎜ 쌍구형이 표준이다. 소방차 호스 구경에 맞춘 값이다.</li><li>같은 65 ㎜가 연결송수관설비의 방수구 구경에도 쓰인다. 송수구는 들어오는 곳, 방수구는 층에서 물을 내는 곳이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 송수구·방수구 65 ㎜, 높이 0.5~1 m. 상수도소화용수 소화전 100 ㎜와 구분한다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 20 L/min·㎡</span><span class=\"ex-src\">NFTC 104 2.1.1.2 · 시행 2024.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">물분무 수원의 단위방수량(104 2.1.1, 20분 기준)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>대상</th><th>단위방수량</th></tr></thead><tbody><tr><td>특수가연물 저장·취급</td><td>10 L/min·㎡</td></tr><tr class=\"on\"><td>차고·주차장</td><td>20 L/min·㎡</td></tr><tr><td>절연유 봉입 변압기(바닥 제외 표면적)</td><td>10 L/min·㎡</td></tr><tr><td>케이블트레이·케이블덕트(투영 바닥면적)</td><td>12 L/min·㎡</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>네 값 중 차고만 20. 케이블트레이 12, 특수가연물·변압기 10.</li><li>방수시간은 모두 20분이다. 단위방수량 × 면적 × 20분이 저수량 계산의 뼈대다(20번 문항).</li></ul></div><div class=\"ex-note\"><b>함정</b> 단위는 L/min·㎡. 차고 20, 트레이 12, 나머지 10. 20분은 네 대상 모두 같다.</div>",
         "wrongHints": {
-          "100": "100 ㎜는 상수도소화용수설비의 소화전 구경입니다. 연결송수관 송수구는 65 ㎜입니다. (NFTC 401 2.1.1.1)",
-          "50": "50 ㎜는 스프링클러 수직배수배관의 최소구경입니다. 송수구는 65 ㎜입니다. (NFTC 103 2.5.14)",
-          "75": "75 ㎜는 상수도소화용수설비의 수도배관 하한입니다. 송수구는 65 ㎜입니다. (NFTC 401 2.1.1.1)"
+          "10": "10 L/min·㎡는 특수가연물·절연유 변압기 기준입니다. 차고·주차장은 20 L/min·㎡입니다. (104 2.1.1)",
+          "12": "12 L/min·㎡는 케이블트레이·케이블덕트 기준입니다. 차고는 20입니다. (104 2.1.1.4)",
+          "6": "6 L/min·㎡는 도로터널 물분무헤드 기준입니다. 차고는 20입니다. (603 2.3.1.1)"
         },
-        "wrongDefaultHint": "연결송수관설비의 송수구는 구경 65 ㎜의 쌍구형입니다. (NFTC 502 2.1.1.5)"
+        "wrongDefaultHint": "물분무설비 수원은 차고·주차장 1 ㎡당 20 L/min로 20분 방수할 수 있는 양 이상입니다. (NFTC 104 2.1.1.2)"
       },
       {
         "id": 8,
-        "ref": "NFTC 206 · 가스누설경보기 탐지부 높이",
-        "type": "blank",
-        "prompt": "가스누설경보기 분리형 경보기의 탐지부는 천장으로부터 탐지부 하단까지의 거리가 (   ) m 이하가 되도록 설치한다. 다만, 공기보다 무거운 가스를 사용하는 경우에는 바닥면으로부터 탐지부 상단까지의 거리로 기준을 바꿔 적용한다. (숫자와 소수점만 입력)",
-        "answers": [
-          "0.3"
+        "ref": "NFTC 304 · 휴대용비상조명등 설치",
+        "type": "choice",
+        "prompt": "휴대용비상조명등의 설치기준으로 옳은 것은?",
+        "choices": [
+          "숙박시설·다중이용업소는 구획된 실마다 3개 이상, 지하상가·지하역사는 보행거리 25 m 이내마다 1개 이상",
+          "숙박시설·다중이용업소는 구획된 실마다 1개 이상, 대규모점포·영화상영관은 보행거리 50 m 이내마다 3개 이상, 지하상가·지하역사는 보행거리 25 m 이내마다 3개 이상",
+          "숙박시설·다중이용업소는 구획된 실마다 1개 이상, 대규모점포·영화상영관은 보행거리 25 m 이내마다 3개 이상, 지하상가·지하역사는 보행거리 50 m 이내마다 3개 이상",
+          "대규모점포·영화상영관은 보행거리 50 m 이내마다 1개 이상, 지하상가·지하역사는 보행거리 25 m 이내마다 1개 이상"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 0.3 m 이하</span><span class=\"ex-src\">NFTC 206 2.1.3.2 · 시행 2022.12.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">가스누설경보기 설치 기준(206)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody><tr><td>탐지부와 가스연소기 거리</td><td>직선거리 8 m 이내(무거운 가스 4 m)</td><td>2.1.3.1</td></tr><tr class=\"on\"><td>탐지부 높이</td><td>천장(무거운 가스는 바닥)에서 0.3 m 이하</td><td>2.1.3.2</td></tr><tr><td>수신부 조작 스위치</td><td>바닥에서 0.8 m 이상 1.5 m 이하</td><td>2.1.2.4</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>가벼운 가스(도시가스·수소)는 새면 위로 올라가 천장 쪽, 무거운 가스(LPG)는 바닥 쪽에 탐지부를 둔다. 양쪽 모두 0.3 m 이하로 붙인다.</li><li>거리도 같은 원리다. 무거운 가스는 확산이 느려 가스연소기에서 4 m 안쪽으로 더 좁힌다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 가벼운 가스 8 m·천장 0.3 m / 무거운 가스 4 m·바닥 0.3 m.</div>",
-        "wrongHints": {
-          "0.8": "0.8 m는 수신부 조작 스위치 높이의 하한입니다. 탐지부는 천장에서 0.3 m 이하입니다. (NFTC 206 2.1.2.4)",
-          "1.5": "1.5 m는 조작 스위치 상한이나 유도등 높이에 쓰는 값입니다. 탐지부는 0.3 m 이하입니다.",
-          "8": "8 m는 탐지부와 가스연소기 사이의 직선거리입니다. 묻는 것은 높이입니다. (NFTC 206 2.1.3.1)"
-        },
-        "wrongDefaultHint": "가스누설경보기 탐지부는 천장(무거운 가스는 바닥)에서 0.3 m 이하에 설치합니다. (NFTC 206 2.1.3.2)"
+        "optionNotes": [
+          "❌ 숙박시설은 실마다 1개 이상입니다. 3개는 대규모점포·영화상영관·지하상가 쪽 숫자입니다. (304 2.1.2.1.1)",
+          "✅ 대규모점포·영화상영관 50 m마다 3개, 지하상가·지하역사 25 m마다 3개가 맞습니다. 지하가 두 배 촘촘합니다. (304 2.1.2.1)",
+          "❌ 두 거리를 바꿔 놓았습니다. 지하상가·지하역사가 25 m로 더 촘촘합니다. (304 2.1.2.1.3)",
+          "❌ 개수를 1개로 줄였습니다. 대규모점포·지하상가 모두 3개 이상입니다. (304 2.1.2.1)"
+        ],
+        "answerIndex": 1,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 대규모점포 50 m·지하상가 25 m마다 3개 이상</span><span class=\"ex-src\">NFTC 304 2.1.2.1 · 시행 2022.12.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">휴대용비상조명등 설치기준(304 2.1.2)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>장소</th><th>기준</th></tr></thead><tbody><tr><td>숙박시설·다중이용업소</td><td>구획된 실마다 1개 이상 (외부는 손잡이에서 1 m 이내)</td></tr><tr class=\"on\"><td>대규모점포·영화상영관</td><td>보행거리 50 m 이내마다 3개 이상</td></tr><tr><td>지하상가·지하역사</td><td>보행거리 25 m 이내마다 3개 이상</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>지하가 가장 촘촘하다(25 m마다 3개). 대규모점포는 그 두 배 거리(50 m마다 3개).</li><li>높이 0.8~1.5 m, 배터리 20분 이상은 비상조명등과 공통이다(304 2.1.2.2·2.1.2.7).</li></ul></div><div class=\"ex-note\"><b>함정</b> '3개'는 대규모점포·지하상가 공통이고, 거리만 50 m와 25 m로 갈린다. 숙박시설만 '실마다 1개'다.</div>"
       },
       {
         "id": 9,
-        "ref": "NFTC 504 · 비상콘센트 배치 수평거리",
-        "type": "choice",
-        "prompt": "비상콘센트설비의 배치 기준으로 옳은 것은?",
-        "choices": [
-          "지하상가 또는 지하층 바닥면적 합계가 3,000 ㎡ 이상인 곳은 수평거리 25 m 이하, 그 밖은 50 m 이하",
-          "지하상가 또는 지하층 바닥면적 합계가 3,000 ㎡ 이상인 곳은 수평거리 50 m 이하, 그 밖은 25 m 이하",
-          "층의 종류와 관계없이 모든 층에서 수평거리 25 m 이하",
-          "층의 종류와 관계없이 모든 층에서 수평거리 50 m 이하"
+        "ref": "NFTC 201 · 발신기 조작스위치 높이",
+        "type": "blank",
+        "prompt": "비상경보설비의 발신기는 조작이 쉬운 장소에 설치하고, 조작스위치는 바닥으로부터 0.8 m 이상 (   ) m 이하의 높이에 설치해야 한다. (숫자와 소수점만 입력)",
+        "answers": [
+          "1.5",
+          "1.5 m"
         ],
-        "optionNotes": [
-          "✅ 지하 3,000 ㎡ 이상은 25 m, 그 밖은 50 m입니다. (504 2.1.5.2.1·2.1.5.2.2)",
-          "두 조건의 값을 뒤바꾼 보기입니다. 지하 대형이 더 짧은 25 m입니다.",
-          "25 m는 지하 대형에만 적용되는 값입니다. 지상 층은 50 m까지 허용됩니다.",
-          "지하 대형에는 25 m가 적용됩니다. 50 m만 외우면 지하 대형에서 틀립니다."
-        ],
-        "answerIndex": 0,
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 지하 25 m · 그 밖 50 m</span><span class=\"ex-src\">NFTC 504 2.1.5.2.1 · 시행 2024.1.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">비상콘센트설비 기준(504 2.1.5)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody><tr><td>설치 높이</td><td>바닥에서 0.8 m 이상 1.5 m 이하</td><td>2.1.5.1</td></tr><tr><td>계단 출입구에서</td><td>5 m 이내</td><td>2.1.5.2</td></tr><tr class=\"on\"><td>지하상가·지하층 3,000 ㎡ 이상</td><td>수평거리 25 m</td><td>2.1.5.2.1</td></tr><tr><td>그 밖</td><td>수평거리 50 m</td><td>2.1.5.2.2</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>지하는 연기가 차고 피난 동선이 길어 소방대가 전원을 끌어오는 거리를 절반으로 줄인다.</li><li>바닥면적 1,000 ㎡ 미만 층은 계단 1개, 1,000 ㎡ 이상 층은 계단 2개 출입구에서 5 m 이내에 둔다(2.1.5.2).</li></ul></div><div class=\"ex-note\"><b>함정</b> 높이 0.8~1.5 m · 계단 5 m 이내 · 지하 3,000 ㎡ 이상 25 m · 그 밖 50 m.</div>"
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1.5 m 이하</span><span class=\"ex-src\">NFTC 201 2.1.5.1 · 시행 2022.12.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">바닥에서 0.8~1.5 m 계열</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>설비</th><th>조항</th></tr></thead><tbody><tr class=\"on\"><td>발신기 조작스위치</td><td>201 2.1.5.1</td></tr><tr><td>비상방송 조작부 스위치</td><td>202 2.1.1.4</td></tr><tr><td>휴대용비상조명등 설치 높이</td><td>304 2.1.2.2</td></tr><tr><td>비상콘센트</td><td>504 2.1.5.1</td></tr><tr><td>간이스프링클러 유수검지장치</td><td>103A 2.3.1.4</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>'사람 손이 닿는 높이' 계열은 전부 0.8~1.5 m로 통일돼 있다. 상한만 물으면 1.5.</li><li>발신기 자체는 층마다 수평거리 25 m 이하, 복도 보행거리가 40 m 이상이면 추가 설치한다(201 2.1.5.2).</li></ul></div><div class=\"ex-note\"><b>함정</b> 0.8~1.5 m는 다섯 설비가 공유하는 값이다. 하한 0.8과 상한 1.5를 짝으로 기억한다.</div>",
+        "wrongHints": {
+          "1.8": "1.8 m는 이 기준에 없는 높이입니다. 발신기 조작스위치는 0.8~1.5 m입니다. (201 2.1.5.1)",
+          "0.8": "0.8 m은 하한입니다. 묻는 것은 상한으로 1.5 m입니다. (201 2.1.5.1)",
+          "2": "2 m는 소방차 접근거리(402 2.1.1)에 나오는 값입니다. 발신기 상한은 1.5 m입니다."
+        },
+        "wrongDefaultHint": "발신기 조작스위치는 바닥으로부터 0.8~1.5 m 높이에 설치합니다. (NFTC 201 2.1.5.1)"
       },
       {
         "id": 10,
-        "ref": "NFTC 101 · 대형소화기 정의",
+        "ref": "NFTC 608 · 공동주택 스프링클러 수원",
         "type": "choice",
-        "prompt": "NFTC 101에서 정한 '대형소화기'의 정의로 옳은 것은?",
+        "prompt": "공동주택(아파트등)의 스프링클러설비 수원 기준으로 옳은 것은?",
         "choices": [
-          "소형소화기 중 능력단위가 5단위 이상인 소화기",
-          "화재 시 사람이 운반할 수 있도록 운반대와 바퀴가 설치되어 있고, 능력단위가 A급 10단위 이상·B급 20단위 이상인 소화기",
-          "운반대와 바퀴가 설치되어 있고, 능력단위가 A급 20단위 이상·B급 10단위 이상인 소화기",
-          "능력단위가 3단위 이상이고 운반대만 설치된 소화기"
+          "기준개수 10개에 1.6 ㎥를 곱한 양 이상. 다만 각 동이 주차장으로 서로 연결된 구조이면 그 주차장 부분의 기준개수는 30개로 본다",
+          "기준개수 10개에 1.6 ㎥를 곱한 양 이상. 주차장 부분도 언제나 기준개수 10개로 본다",
+          "기준개수 20개에 1.6 ㎥를 곱한 양 이상",
+          "기준개수 10개에 3.2 ㎥를 곱한 양 이상"
         ],
         "optionNotes": [
-          "소형소화기는 1단위 이상이면서 대형 기준 미만인 소화기입니다. 5단위는 대형 기준이 아닙니다.",
-          "✅ A급 10단위 이상, B급 20단위 이상에 운반대와 바퀴까지 갖춘 것이 대형소화기입니다. (101 1.7.1.2(2))",
-          "A급과 B급 단위를 뒤바꾼 보기입니다. A급 10, B급 20입니다.",
-          "운반대만으로는 안 되고 바퀴가 있어야 하며, 단위 기준도 A 10·B 20입니다."
+          "✅ 아파트등은 기준개수 10개에 1.6 ㎥를 곱하고, 각 동이 주차장으로 연결된 구조면 주차장 부분만 30개로 봅니다. (608 2.3.1.1)",
+          "❌ 주차장으로 연결된 구조의 주차장 부분은 기준개수를 30개로 올려 잡습니다. (608 2.3.1.1)",
+          "❌ 기준개수는 10개입니다. 20개는 이 기준에 없습니다. (608 2.3.1.1)",
+          "❌ 곱하는 값은 1.6 ㎥입니다. 3.2 ㎥는 스프링클러 수원(103)의 1.6 ㎥를 두 배로 만든 값입니다. (103 2.1.1.1)"
         ],
-        "answerIndex": 1,
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · A급 10단위·B급 20단위 + 운반대·바퀴</span><span class=\"ex-src\">NFTC 101 1.7.1.2(2) · 시행 2024.7.25</span></div><div class=\"ex-sec\"><div class=\"ex-h\">소화기의 구분(101 1.7.1.2)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>능력단위</th><th>구조</th></tr></thead><tbody><tr><td>소형소화기</td><td>1단위 이상 ~ 대형 미만</td><td>사람이 손으로 운반</td></tr><tr class=\"on\"><td>대형소화기</td><td>A급 10단위 이상, B급 20단위 이상</td><td>운반대와 바퀴 설치</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>A급(일반화재)은 10, B급(유류·가스 화재)은 20단위로 B급 기준이 두 배다. 기름불이 더 큰 단위를 요구한다.</li><li>대형소화기는 바퀴로 끌고 다니는 크기라 위험물 저장소·옥외에 둔다.</li></ul></div><div class=\"ex-note\"><b>함정</b> A급 10 · B급 20, 바퀴 필수. 소형은 1단위 이상(대형 미만).</div>"
+        "answerIndex": 0,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 기준개수 10개 × 1.6 ㎥ (주차장 연결 부분은 30개)</span><span class=\"ex-src\">NFTC 608 2.3.1.1 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">공동주택 스프링클러 수원(608 2.3.1.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>기준</th></tr></thead><tbody><tr><td>기준개수</td><td>10개 (설치개수가 더 적은 세대는 그 설치개수)</td></tr><tr><td>수원</td><td>기준개수 × 1.6 ㎥ 이상</td></tr><tr class=\"on\"><td>각 동이 주차장으로 연결</td><td>그 주차장 부분의 기준개수 30개</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>1.6 ㎥는 103의 스프링클러 수원과 같은 값이다. 아파트등은 기준개수만 10개로 못 박아 준다.</li><li>608은 공동주택의 완화·특례만 모은 기준이다. 헤드 수평거리 2.6 m, 창문 0.6 m도 여기 있다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '주차장으로 연결되면 30개'가 608의 유일한 함정이다. 연결되지 않은 주차장은 10개 그대로다.</div>"
       },
       {
         "id": 11,
-        "ref": "NFTC 203 · 계단 경계구역 높이(재출제)",
+        "ref": "NFTC 108 · 기동용가스용기",
         "type": "blank",
-        "prompt": "자동화재탐지설비의 경계구역은 면적 600 ㎡ 이하로 나누는 것이 원칙이나, 계단·경사로·엘리베이터 승강로·린넨슈트·파이프피트·덕트 등은 별도 경계구역으로 설정한다. 이때 계단·경사로의 하나의 경계구역은 높이 (   ) m 이하로 한다. (숫자만 입력)",
+        "prompt": "분말소화설비의 가스압력식 기동장치에서 기동용가스용기의 체적은 (   ) L 이상으로 하고, 해당 용기에 저장하는 질소 등의 비활성기체는 6.0 ㎫ 이상(21 ℃ 기준)의 압력으로 충전해야 한다. (숫자만 입력)",
         "answers": [
-          "45"
+          "5",
+          "5 L",
+          "5L"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 45 m 이하</span><span class=\"ex-src\">NFTC 203 2.1.2 · 시행 2026.3.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">경계구역의 크기 네 가지(203 2.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>대상</th><th>기준</th><th>근거</th></tr></thead><tbody><tr><td>일반 경계구역</td><td>600 ㎡ 이하, 한 변 50 m 이하</td><td>2.1.1.3</td></tr><tr><td>출입구에서 내부 전체가 보이는 경우</td><td>1,000 ㎡ 이하</td><td>2.1.1.3 단서</td></tr><tr><td>2개 층을 한 구역으로</td><td>500 ㎡ 이하 범위</td><td>2.1.1.2</td></tr><tr class=\"on\"><td>계단·경사로 경계구역</td><td>높이 45 m 이하</td><td>2.1.2</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>11-30 저녁 회차에서 이 값을 40으로 적어 틀렸다. 계단은 층마다 막히지 않은 수직 통로라 600 ㎡ 면적 기준을 쓸 수 없고, 그래서 높이로 자른다.</li><li>45 m는 층고 3 m로 15층 높이다. 초고층 건물의 계단은 45 m마다 경계구역을 하나 더 잡아야 한다.</li><li>지하층의 계단·경사로는 지하층이 한 개 층인 경우를 빼고 별도 경계구역으로 한다(같은 2.1.2). 엘리베이터 승강로·덕트도 별도 구역이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 면적 600 ㎡ · 한 변 50 m · 2개 층 500 ㎡ · 계단 높이 45 m. 서로 다른 네 숫자다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 5 L 이상</span><span class=\"ex-src\">NFTC 108 2.4.2.3.3 · 시행 2023.2.10</span></div><div class=\"ex-sec\"><div class=\"ex-h\">기동용가스용기(108 2.4.2.3)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>조항</th></tr></thead><tbody><tr><td>내압</td><td>25 ㎫ 이상의 압력에 견딤</td><td>2.4.2.3.1</td></tr><tr><td>안전장치</td><td>내압시험압력의 0.8배 ~ 내압시험압력</td><td>2.4.2.3.2</td></tr><tr class=\"on\"><td>체적·충전압</td><td>5 L 이상 · 6.0 ㎫ 이상(21 ℃)</td><td>2.4.2.3.3</td></tr><tr><td>이산화탄소 예외</td><td>1 L 이상 · 0.6 ㎏ 이상 · 충전비 1.5~1.9</td><td>2.4.2.3.3 단서</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>108은 저장용기(안전밸브·충전비·압력조정기)와 기동용가스용기를 나눠서 외워야 한다. 여기는 기동 쪽이다.</li><li>기동장치 쪽 숫자: 7병 이상이면 2병 이상에 전자개방밸브(2.4.2.2), 가스용기 5 L·6.0 ㎫.</li></ul></div><div class=\"ex-note\"><b>함정</b> 5 L·6.0 ㎫가 원칙이고, 이산화탄소만 1 L·0.6 ㎏로 작게 쓸 수 있다. 두 짝을 바꿔 놓는 보기가 단골이다.</div>",
         "wrongHints": {
-          "50": "50 m는 경계구역 한 변의 길이 상한입니다. 계단·경사로 경계구역의 높이는 45 m입니다. (NFTC 203 2.1.1.3)",
-          "40": "40은 예상제연구역을 직경 40 m 원으로 잡는 제연 기준에 나오는 값입니다. 계단 경계구역은 45 m입니다. (NFTC 501 2.3.2)",
-          "30": "30 m는 감지기 복도 보행거리 기준입니다. 계단 경계구역 높이는 45 m입니다. (NFTC 203 2.4.3.10.2)"
+          "1": "1 L는 이산화탄소를 쓰는 예외의 최소 체적입니다. 질소 등 비활성기체는 5 L 이상입니다. (108 2.4.2.3.3)",
+          "6": "6.0은 충전압력(㎫) 값입니다. 묻는 것은 체적(L)입니다. (108 2.4.2.3.3)",
+          "25": "25 ㎫는 용기가 견뎌야 하는 내압 기준입니다. 체적은 5 L 이상입니다. (108 2.4.2.3.1)"
         },
-        "wrongDefaultHint": "계단·경사로의 하나의 경계구역은 높이 45 m 이하로 합니다. (NFTC 203 2.1.2)"
+        "wrongDefaultHint": "기동용가스용기는 5 L 이상, 질소 등 비활성기체를 6.0 ㎫ 이상으로 충전합니다. (NFTC 108 2.4.2.3.3)"
       },
       {
         "id": 12,
-        "ref": "NFTC 605 · 지하구 환기구 간격(재출제)",
-        "type": "blank",
-        "prompt": "지하구의 연소방지설비는 소방대원의 출입이 가능한 환기구·작업구마다 지하구의 양쪽 방향으로 살수헤드를 설정한다. 환기구 사이의 간격이 (   ) m를 초과할 경우에는 그 이내마다 살수구역을 설정해야 한다. (숫자만 입력)",
-        "answers": [
-          "700"
+        "ref": "NFTC 103 · 개방형 방수구역과 일제개방밸브",
+        "type": "choice",
+        "prompt": "개방형스프링클러설비의 방수구역과 일제개방밸브 기준으로 옳지 않은 것은?",
+        "choices": [
+          "하나의 방수구역은 2개 층에 미치지 않아야 한다",
+          "방수구역마다 일제개방밸브를 설치해야 한다",
+          "2개 이상의 방수구역으로 나누는 경우 하나의 방수구역을 담당하는 헤드는 25개 이상으로 한다",
+          "하나의 방수구역을 담당하는 헤드의 개수는 100개 이하로 한다"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 700 m</span><span class=\"ex-src\">NFTC 605 2.4.2.3 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">지하구 연소방지설비의 숫자(605)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody><tr><td>한쪽 방향 살수구역 길이</td><td>3 m 이상</td><td>2.4.2.3</td></tr><tr class=\"on\"><td>환기구 사이 간격이 클 때</td><td>700 m 이내마다 살수구역</td><td>2.4.2.3 단서</td></tr><tr><td>소화기</td><td>출입구 부근에 5개 이상</td><td>2.1.1.3</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>11-30 저녁에 한쪽 살수구역 3 m를 틀렸다. 그 조항 뒷부분에 이 700 m가 붙어 있으니 두 숫자를 한 문장으로 외운다 — '한쪽 3 m, 환기구 700 m'.</li><li>방화벽을 설치해 지하구를 나눈 경우에는 700 m마다 살수구역을 두지 않아도 된다.</li><li>소화기는 환기구·작업구 부근에 5개 이상, 바닥에서 1.5 m 이하에 둔다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 지하구 — 살수구역 한쪽 3 m · 환기구 700 m · 소화기 5개.</div>",
-        "wrongHints": {
-          "3": "3 m는 한쪽 방향 살수구역의 최소 길이입니다. 묻는 것은 환기구 간격 기준입니다. (NFTC 605 2.4.2.3)",
-          "500": "500 ㎡는 경계구역 2개 층 기준입니다. 지하구 환기구 간격은 700 m입니다. (NFTC 203 2.1.1.2)",
-          "1000": "1,000 m는 이 기준에 없는 값입니다. 환기구 간격이 700 m를 넘으면 700 m 이내마다 살수구역을 둡니다."
-        },
-        "wrongDefaultHint": "환기구 사이 간격이 700 m를 초과하면 700 m 이내마다 살수구역을 설정합니다. (NFTC 605 2.4.2.3)"
+        "optionNotes": [
+          "옳은 기준입니다. 하나의 방수구역은 2개 층에 미치지 않아야 합니다. (103 2.4.1.1)",
+          "옳은 기준입니다. 방수구역마다 일제개방밸브를 설치합니다. (103 2.4.1.2)",
+          "옳은 기준입니다. 나눌 때 최소 헤드 수가 25개여야 구역이 너무 잘게 쪼개지지 않습니다. (103 2.4.1.3)",
+          "✅ 옳지 않은 보기입니다. 헤드는 50개 이하이고, 방수구역을 나눌 때는 25개 이상으로 맞춥니다. (103 2.4.1.3)"
+        ],
+        "answerIndex": 3,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · '헤드 100개 이하'가 틀렸다 (50개 이하)</span><span class=\"ex-src\">NFTC 103 2.4.1 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">개방형스프링클러설비 방수구역(103 2.4.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th></tr></thead><tbody><tr><td>방수구역 층수</td><td>2개 층에 미치지 않음</td></tr><tr><td>일제개방밸브</td><td>방수구역마다 설치</td></tr><tr class=\"on\"><td>헤드 수</td><td>한 구역 50개 이하</td></tr><tr><td>구역을 나눌 때</td><td>한 구역 헤드 25개 이상</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>폐쇄형은 '방호구역 3,000 ㎡·가지배관 8개', 개방형은 '방수구역·일제개방밸브·헤드 50개'로 축이 다르다.</li><li>50과 25는 '최대 50, 나눌 때 최소 25'로 짝을 이룬다. 둘 다 25의 배수라 기억하기 쉽다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 50개 상한, 25개 하한. 100은 이 조항에 없는 숫자다.</div>"
       },
       {
         "id": 13,
-        "ref": "NFTC 103 · 지하주차장 스프링클러 방식(재출제)",
+        "ref": "NFTC 107 · 독립방식 배관 내용적",
         "type": "blank",
-        "prompt": "지하주차장에 설치하는 스프링클러설비는 (   )식으로 해야 한다. 다만, 일정 기준에 적합한 경우에는 헤드 작동에 따라 유수검지장치가 개방되는 방식도 쓸 수 있다. (빈칸에 방식 이름만 입력)",
+        "prompt": "할론소화설비에서 하나의 방호구역을 담당하는 소화약제 저장용기의 약제량 체적합계보다, 방출경로가 되는 배관(집합관을 포함한다)의 내용적 비율이 (   )배 이상일 경우에는 해당 방호구역에 대한 설비를 별도 독립방식으로 해야 한다. (숫자와 소수점만 입력)",
         "answers": [
-          "습식"
+          "1.5",
+          "1.5배"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 습식</span><span class=\"ex-src\">NFTC 103 2.5.15 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">스프링클러 방식의 선택(103)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>방식</th><th>쓰는 곳</th><th>비고</th></tr></thead><tbody><tr class=\"on\"><td>습식</td><td>지하주차장·일반 옥내</td><td>배관에 항상 물이 차 있음</td></tr><tr><td>건식</td><td>동결 우려가 있는 장소</td><td>물은 헤드 작동 후 유입</td></tr><tr><td>습식 + 헤드 작동 연동 개방</td><td>지하주차장의 예외</td><td>2.5.15 단서</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>11-29 저녁과 11-30 저녁에 같은 개념을 두 번 틀렸다. '지하는 춥다'는 이유로 건식을 고르면 안 된다 — 지하주차장은 연중 온도가 유지되어 습식이 원칙이다.</li><li>예외는 헤드가 열리면 유수검지장치가 그 흐름을 받아 개방되는 방식이다. 화재감지기 연동 없이도 동작한다는 점이 조건이다(2.5.15).</li><li>동결 우려가 실제로 있는 옥외·비가열 창고가 건식·준비작동식의 자리다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 지하주차장 = 습식 원칙. 건식은 '동결 우려' 장소.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1.5배 이상</span><span class=\"ex-src\">NFTC 107 2.1.6 · 시행 2023.2.10</span></div><div class=\"ex-sec\"><div class=\"ex-h\">할론소화설비의 저장·방출 숫자(107)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>조항</th></tr></thead><tbody><tr><td>가압용 가스 충전압</td><td>2.5 ㎫ 또는 4.2 ㎫ (21 ℃)</td><td>2.1.3</td></tr><tr><td>가압식 압력조정장치</td><td>2.0 ㎫ 이하로 조정</td><td>2.1.5</td></tr><tr class=\"on\"><td>독립방식 판단</td><td>배관 내용적이 약제 체적의 1.5배 이상</td><td>2.1.6</td></tr><tr><td>약제 방출시간</td><td>10초 이내(전역방출방식)</td><td>2.7.1.4</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>배관이 길면 방출 초기에 약제가 배관을 채우는 데 쓰여 실제 방출량이 줄어든다. 그래서 1.5배를 넘으면 그 구역만 독립된 설비로 뺀다.</li><li>체적 비교라서 단위는 배(무차원)다. ㎫·초와 섞이지 않게 구분한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 독립방식은 '배관 내용적 ≥ 약제 체적 × 1.5'. 배관이 약제보다 크면 다른 구역과 설비를 공유할 수 없다.</div>",
         "wrongHints": {
-          "건식": "건식은 동결 우려가 있는 장소에 씁니다. 지하주차장은 온도가 유지되어 습식이 원칙입니다. (NFTC 103 2.5.15)",
-          "준비작동식": "준비작동식은 배관 내 공기로 대기하다 감지기 신호로 물을 채우는 방식입니다. 지하주차장 원칙은 습식입니다. (NFTC 103 2.5.15)",
-          "부압식": "부압식은 배관 내를 부압으로 유지하는 방식입니다. 지하주차장은 습식이 원칙입니다."
+          "2": "2배는 이 기준에 없는 값입니다. 배관 내용적이 약제 체적의 1.5배 이상이면 독립방식입니다. (107 2.1.6)",
+          "1.2": "1.2는 이 기준에 없는 값입니다. 독립방식 판단 기준은 1.5배입니다. (107 2.1.6)",
+          "2.5": "2.5 ㎫는 가압용 가스의 충전압력입니다. 묻는 것은 내용적 비율(배)입니다. (107 2.1.3)"
         },
-        "wrongDefaultHint": "지하주차장의 스프링클러설비는 습식으로 해야 합니다. (NFTC 103 2.5.15)"
+        "wrongDefaultHint": "배관 내용적이 약제 체적의 1.5배 이상이면 해당 방호구역은 별도 독립방식으로 해야 합니다. (NFTC 107 2.1.6)"
       },
       {
         "id": 14,
-        "ref": "NFTC 501A · 스프링클러 없는 옥내 차압(재출제)",
-        "type": "blank",
-        "prompt": "부속실 제연설비에서 제연구역과 옥내 사이에 유지해야 하는 최소 차압은 옥내에 스프링클러설비가 설치된 경우 12.5 ㎩이다. 스프링클러설비가 설치되지 않은 옥내에서는 (   ) ㎩ 이상으로 해야 한다. (숫자만 입력)",
-        "answers": [
-          "40"
+        "ref": "NFTC 101 · 캐비닛형자동소화장치 감지기 회로",
+        "type": "choice",
+        "prompt": "캐비닛형자동소화장치의 화재감지기 회로 기준으로 옳은 것은?",
+        "choices": [
+          "화재감지기는 방호구역 밖 복도에 설치하여 조기 경보만 하도록 한다",
+          "감지기 1개가 담당하는 바닥면적은 NFTC 203 기준과 관계없이 100 ㎡로 한다",
+          "화재감지기 회로는 교차회로방식으로 설치한다. 다만 NFTC 203 2.4.1 단서의 감지기로 설치하는 경우에는 그렇지 않다",
+          "화재감지기 회로는 단독회로로 설치하고, 감지기 1개가 담당하는 면적은 제한하지 않는다"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 40 ㎩ 이상</span><span class=\"ex-src\">NFTC 501A 2.3.1 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">부속실 제연설비의 차압(501A 2.3)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>옥내 조건</th><th>최소 차압</th><th>근거</th></tr></thead><tbody><tr class=\"on\"><td>스프링클러설비가 없는 옥내</td><td>40 ㎩</td><td>2.3.1</td></tr><tr><td>스프링클러설비가 있는 옥내</td><td>12.5 ㎩</td><td>2.3.1</td></tr><tr><td>출입문 개방력</td><td>110 N 이하</td><td>2.3.2</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>11-30 오후 회차에서 12.5를 물었을 때 40으로 적어 틀렸다. 이번에는 반대쪽을 묻는다 — 스프링클러가 없으면 더 큰 40 ㎩가 필요하다.</li><li>스프링클러가 있으면 차압이 헤드를 열거나 물을 흘리게 할 수 있어 기준을 12.5 ㎩로 낮춘다. 반대로 없으면 연기가 새지 않도록 40 ㎩를 유지한다.</li><li>출입문이 열리는 동안에는 2.3.3에 따라 열리지 않은 제연구역과 옥내 사이 차압을 따로 본다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 스프링클러 없음 40 ㎩ · 있음 12.5 ㎩ · 출입문 110 N.</div>",
-        "wrongHints": {
-          "12.5": "12.5 ㎩는 스프링클러설비가 설치된 옥내의 값입니다. 묻는 것은 설치되지 않은 경우입니다. (NFTC 501A 2.3.1)",
-          "110": "110은 출입문 개방력(N)입니다. 차압은 40 ㎩입니다. (NFTC 501A 2.3.2)",
-          "25": "25 ㎩는 이 기준에 없는 값입니다. 스프링클러가 없는 옥내는 40 ㎩입니다."
-        },
-        "wrongDefaultHint": "제연구역과 옥내 사이 최소 차압은 40 ㎩(스프링클러가 있으면 12.5 ㎩)입니다. (NFTC 501A 2.3.1)"
+        "optionNotes": [
+          "❌ 감지기는 방호구역 내의 천장 또는 옥내에 면하는 부분에 설치합니다. (101 2.1.2.3.2)",
+          "❌ 담당 면적은 NFTC 203 2.4.3.5에 따릅니다. 100 ㎡로 고정되지 않습니다. (101 2.1.2.3.5)",
+          "✅ 교차회로방식이 원칙이고, 203 2.4.1 단서의 감지기(아날로그식 등)를 쓰면 예외입니다. (101 2.1.2.3.4)",
+          "❌ 교차회로방식이 원칙입니다. 감지기 1개가 담당하는 면적도 203 2.4.3.5를 따릅니다. (101 2.1.2.3.5)"
+        ],
+        "answerIndex": 2,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 교차회로방식 (203 2.4.1 단서 감지기는 예외)</span><span class=\"ex-src\">NFTC 101 2.1.2.3.4 · 시행 2024.7.25</span></div><div class=\"ex-sec\"><div class=\"ex-h\">캐비닛형자동소화장치 감지기(101 2.1.2.3)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th></tr></thead><tbody><tr><td>감지기 설치 위치</td><td>방호구역 내 천장 또는 옥내에 면하는 부분</td></tr><tr class=\"on\"><td>회로 방식</td><td>교차회로방식 (203 2.4.1 단서 감지기는 예외)</td></tr><tr><td>감지기 1개 담당면적</td><td>203 2.4.3.5에 따름</td></tr><tr><td>작동</td><td>감지기의 감지에 따라 작동</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>교차회로 = 두 회로가 모두 감지해야 방출. 오작동으로 약제를 쏟는 것을 막는 장치다.</li><li>예외는 203 2.4.1 단서의 감지기(아날로그식·공기흡입형 등)를 쓸 때만이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> '교차회로'라는 말과 '203 2.4.1 단서 예외'를 한 세트로 기억한다. 담당면적은 203 기준을 그대로 빌려 쓴다.</div>"
       },
       {
         "id": 15,
-        "ref": "NFTC 103A · 간이스프링클러 수원 원칙(재출제)",
+        "ref": "NFTC 103A · 간이스프링클러 방호구역",
         "type": "blank",
-        "prompt": "영 별표 4 제1호마목 2)가) 또는 6)·8)에 해당하지 않는 간이스프링클러설비의 수조는 간이헤드 (   )개에서 최소 10분 이상 방수할 수 있는 양을 확보해야 한다. (숫자만 입력)",
+        "prompt": "간이스프링클러설비에서 유수검지장치 하나가 담당하는 방호구역의 바닥면적은 (   ) ㎡를 넘지 않아야 한다. 이때 하나의 방호구역은 2개 층에 미치지 않아야 한다. (숫자와 쉼표만 입력)",
         "answers": [
-          "2"
+          "1000",
+          "1,000",
+          "1,000 ㎡",
+          "1000 ㎡"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 2개</span><span class=\"ex-src\">NFTC 103A 2.1.1 · 시행 2024.12.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">간이스프링클러의 수원·시간(103A)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>헤드 수</th><th>방수시간</th><th>근거</th></tr></thead><tbody><tr class=\"on\"><td>원칙</td><td>2개</td><td>10분</td><td>2.1.1</td></tr><tr><td>영 별표 4 제1호마목 2)가)·6)·8) 해당</td><td>5개</td><td>20분</td><td>2.1.1</td></tr><tr><td>비상전원 작동시간</td><td>같은 짝</td><td>10분 / 20분</td><td>2.9.1</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>11-29 오후·저녁과 11-30 저녁까지 세 번 헷갈린 값이다. 원칙은 2개·10분, 예외가 5개·20분이며 개수와 시간이 함께 커진다.</li><li>방수압력도 같은 짝을 쓴다 — 2개(또는 5개)를 동시에 열었을 때 헤드 선단 0.1 ㎫·50 L/min 이상(2.2.1.2).</li><li>비상전원 작동시간에도 10분/20분이 그대로 나온다(2.9.1.1). 수원과 전원을 한 묶음으로 외운다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 원칙 2개·10분, 예외 5개·20분. 개수와 시간이 같이 움직인다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1,000 ㎡ 이하</span><span class=\"ex-src\">NFTC 103A 2.3.1.1 · 시행 2024.12.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">간이스프링클러설비 방호구역(103A 2.3.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>조항</th></tr></thead><tbody><tr class=\"on\"><td>바닥면적</td><td>1,000 ㎡ 이하</td><td>2.3.1.1</td></tr><tr><td>층수</td><td>2개 층에 미치지 않음 (간이헤드 10개 이하 층은 3개 층 이내)</td><td>2.3.1.3</td></tr><tr><td>유수검지장치</td><td>방호구역마다 1개 이상</td><td>2.3.1.2</td></tr><tr><td>유수검지장치 높이</td><td>바닥 0.8~1.5 m</td><td>2.3.1.4</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>스프링클러 3,000 ㎡ · 간이 1,000 ㎡ · 화재조기진압용은 면적 대신 층 높이로 규정한다. 간이는 스프링클러의 3분의 1이다.</li><li>간이는 '2개 층 이내'가 원칙이고, 한 층 간이헤드가 10개 이하면 3개 층까지 늘어난다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 1,000 ㎡는 간이. 3,000 ㎡는 정식 스프링클러. 두 값을 바꿔 놓는 보기가 단골이다.</div>",
         "wrongHints": {
-          "5": "5개는 영 별표 4 제1호마목 2)가) 또는 6)·8)에 해당하는 경우의 값입니다. 이 문항은 해당하지 않는 경우를 묻습니다. (NFTC 103A 2.1.1)",
-          "10": "10은 방수 시간(분)입니다. 묻는 것은 헤드 개수입니다.",
-          "20": "20은 예외의 방수 시간(분)입니다. 원칙은 2개·10분입니다. (NFTC 103A 2.1.1)"
+          "3000": "3,000 ㎡는 스프링클러설비(103)의 방호구역입니다. 간이스프링클러는 1,000 ㎡입니다. (103 2.3.1.1 / 103A 2.3.1.1)",
+          "500": "500 ㎡는 피난기구 설치 개수(301)의 기준 면적입니다. 간이 방호구역은 1,000 ㎡입니다. (301 2.1.2.1)",
+          "2000": "2,000 ㎡는 옥내소화전 비상전원 대상(7층 이상·연면적 2,000 ㎡)에 나오는 값입니다. 간이 방호구역은 1,000 ㎡입니다. (102 2.5.2.1)"
         },
-        "wrongDefaultHint": "원칙은 간이헤드 2개에서 10분, 영 별표 4 해당 시 5개에서 20분입니다. (NFTC 103A 2.1.1)"
+        "wrongDefaultHint": "간이스프링클러설비의 한 방호구역 바닥면적은 1,000 ㎡ 이하입니다. (NFTC 103A 2.3.1.1)"
       },
       {
         "id": 16,
-        "ref": "NFTC 503 · 연결살수설비 배관 기울기(재출제)",
+        "ref": "NFTC 603 · 터널 물분무헤드 방수량",
         "type": "blank",
-        "prompt": "개방형헤드를 사용하는 연결살수설비의 수평주행배관은 헤드를 향하여 상향으로 (   ) 이상의 기울기로 설치하고, 주배관 중 낮은 부분에는 자동배수밸브를 설치해야 한다. (예: 1/N 분수 형식으로 입력)",
+        "prompt": "도로터널의 물분무소화설비에서 물분무헤드는 도로면 1 ㎡당 (   ) L/min 이상의 수량을 균일하게 방수할 수 있도록 해야 한다. (숫자만 입력)",
         "answers": [
-          "1/100",
-          "1/100 이상",
-          "1/100이상"
+          "6",
+          "6 L/min",
+          "6L/min"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1/100 이상</span><span class=\"ex-src\">NFTC 503 2.2.5 · 시행 2024.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">배관 배수 기울기 비교</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>설비·배관</th><th>기울기</th><th>근거</th></tr></thead><tbody><tr class=\"on\"><td>연결살수설비(개방형) 수평주행배관</td><td>1/100 이상</td><td>503 2.2.5</td></tr><tr><td>스프링클러(습식·부압식 외) 수평주행배관</td><td>1/500 이상</td><td>103 2.5.17.2</td></tr><tr><td>스프링클러(습식·부압식 외) 가지배관</td><td>1/250 이상</td><td>103 2.5.17.2</td></tr><tr><td>스프링클러(습식·부압식)</td><td>수평(남는 곳 배수밸브)</td><td>103 2.5.17.1</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>11-28 저녁과 11-29 오전에 두 번 틀렸다. 1/100을 1/500·1/250과 섞었는데, 연결살수설비가 가장 급한 기울기다.</li><li>개방형헤드는 평소 배관이 비어 있고 물이 고이면 부식·동결로 막힌다. 그래서 스프링클러보다 5배 급하게 기울인다.</li><li>슬래시 형식이 헷갈리면 '100분의 1'로 읽는다. 스프링클러는 '500분의 1(주행)·250분의 1(가지)'이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 연결살수 1/100 · 스프링클러 주행 1/500·가지 1/250. 연결살수가 가장 급하다.</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 6 L/min·㎡</span><span class=\"ex-src\">NFTC 603 2.3.1.1 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">도로터널 설비 숫자(603)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>조항</th></tr></thead><tbody><tr class=\"on\"><td>물분무헤드 방수량</td><td>도로면 1 ㎡당 6 L/min 이상</td><td>2.3.1.1</td></tr><tr><td>방수구역</td><td>25 m 이상, 3개 구역 동시 40분</td><td>2.3.1.2</td></tr><tr><td>옥내소화전</td><td>0.35 ㎫·190 L/min (4차로 이상은 3개 동시)</td><td>2.2.1.3</td></tr><tr><td>경계구역 길이</td><td>100 m 이하</td><td>2.5.2</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>물분무 계열을 헷갈리지 않게 정리: 터널 도로면 6, 케이블트레이 12, 차고·주차장 20 L/min·㎡.</li><li>터널 옥내소화전은 압력 0.35 ㎫·유량 190 L/min로 일반 옥내소화전(0.17 ㎫·130 L/min)의 두 배 수준이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 터널 물분무는 6. 차고 20·트레이 12와 뒤섞이면 603과 104를 구분해 다시 확인한다.</div>",
         "wrongHints": {
-          "1/250": "1/250은 스프링클러(습식 외) 가지배관의 기울기입니다. 연결살수설비 수평주행배관은 1/100입니다. (NFTC 103 2.5.17.2)",
-          "1/500": "1/500은 스프링클러(습식 외) 수평주행배관의 기울기입니다. 연결살수설비는 1/100입니다. (NFTC 103 2.5.17.2)",
-          "1/200": "1/200은 이 기준에 없는 값입니다. 연결살수설비 수평주행배관은 1/100 이상입니다. (NFTC 503 2.2.5)"
+          "20": "20 L/min·㎡는 물분무설비의 차고·주차장 기준(104)입니다. 도로터널 헤드는 6 L/min·㎡입니다. (104 2.1.1.2 / 603 2.3.1.1)",
+          "12": "12 L/min·㎡는 케이블트레이 기준(104)입니다. 터널 도로면은 6 L/min·㎡입니다. (104 2.1.1.4)",
+          "10": "10 L/min·㎡는 특수가연물·절연유 변압기 기준(104)입니다. 터널 도로면은 6 L/min·㎡입니다. (104 2.1.1.1)"
         },
-        "wrongDefaultHint": "개방형헤드 연결살수설비의 수평주행배관은 헤드를 향해 상향 1/100 이상으로 기울입니다. (NFTC 503 2.2.5)"
+        "wrongDefaultHint": "도로터널 물분무헤드는 도로면 1 ㎡당 6 L/min 이상을 균일하게 방수해야 합니다. (NFTC 603 2.3.1.1)"
       },
       {
         "id": 17,
-        "ref": "NFTC 102 · 펌프 토출량 계산(응용)",
-        "type": "blank",
-        "prompt": "한 건물에서 옥내소화전이 가장 많이 설치된 층에 옥내소화전이 6개 있다. 이 옥내소화전설비 펌프의 최소 토출량은 (   ) L/min 이상이어야 한다. (숫자만 입력)",
-        "answers": [
-          "260",
-          "260 L/min",
-          "260L/min"
+        "ref": "NFTC 102 · 송수구 겸용 기준(2026.7.1 개정)",
+        "type": "choice",
+        "prompt": "옥내소화전설비의 송수구를 다른 설비의 송수구와 겸용으로 설치할 때 적용 기준으로 옳은 것은? (NFTC 102 2.9.4, 2026. 6. 29. 개정)",
+        "choices": [
+          "스프링클러·간이스프링클러·물분무·포소화설비와 겸용하면 스프링클러설비 송수구 기준, 연결송수관설비와 겸용하면 연결송수관설비 송수구 기준, 연결살수설비와 겸용하면 옥내소화전설비 송수구 기준에 따른다",
+          "어떤 설비와 겸용하든 옥내소화전설비 송수구 기준에 따른다",
+          "어떤 설비와 겸용하든 연결송수관설비 송수구 기준에 따른다",
+          "스프링클러설비와 겸용하면 연결살수설비 기준, 연결살수설비와 겸용하면 스프링클러설비 기준에 따른다"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 260 L/min</span><span class=\"ex-src\">NFTC 102 2.2.1.4 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">펌프 토출량 산정(102 2.2.1.4)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>설치 개수</th><th>계산에 쓰는 개수</th><th>토출량</th></tr></thead><tbody><tr><td>1개</td><td>1개</td><td>130 L/min</td></tr><tr><td>2개</td><td>2개</td><td>260 L/min</td></tr><tr class=\"on\"><td>6개</td><td>2개(2개 초과분은 세지 않음)</td><td>260 L/min</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>설치 개수가 2개를 넘어도 2개까지만 센다. 동시에 사용하는 소화전은 2개라는 전제(2.2.1.3)와 같은 논리다.</li><li>계산식은 '130 × min(설치 개수, 2)' 하나다. 가장 많이 설치된 층을 기준으로 한다는 점도 함께 기억한다.</li><li>고층 건물에서 옥상수조·가압수조로 보강하는 것은 압력 확보이고, 토출량 산정은 이 식으로 끝난다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 토출량 = 130 × min(최다 설치층 개수, 2).</div>",
-        "wrongHints": {
-          "780": "6개를 모두 곱한 값입니다. 동시에 쓰는 소화전은 2개로 보므로 6개여도 2×130 = 260 L/min입니다. (NFTC 102 2.2.1.4)",
-          "130": "130은 1개 기준입니다. 2개 이상 설치된 층은 2개로 계산해 260 L/min입니다. (NFTC 102 2.2.1.4)",
-          "520": "4개로 계산한 값입니다. 기준은 2개이므로 260 L/min입니다."
-        },
-        "wrongDefaultHint": "펌프 토출량은 최다 설치층의 개수(2개 이상이면 2개)×130 L/min입니다. (NFTC 102 2.2.1.4)"
+        "optionNotes": [
+          "✅ 겸용 상대에 따라 기준이 셋으로 갈립니다. 스프링클러 계열 → 스프링클러, 연결송수관 → 연결송수관, 연결살수 → 옥내소화전. (102 2.9.4)",
+          "❌ 옥내소화전 기준을 따르는 것은 연결살수설비와 겸용할 때뿐입니다. (102 2.9.4)",
+          "❌ 연결송수관 기준을 따르는 것은 연결송수관설비와 겸용할 때뿐입니다. (102 2.9.4)",
+          "❌ 두 설비의 기준을 서로 바꿔 놓았습니다. 스프링클러와 겸용하면 스프링클러 기준을 따릅니다. (102 2.9.4)"
+        ],
+        "answerIndex": 0,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 상대 설비에 따라 스프링클러/연결송수관/옥내소화전 기준으로 갈린다</span><span class=\"ex-src\">NFTC 102 2.9.4 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">송수구 겸용 시 적용 기준(102 2.9.4)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>겸용 상대</th><th>적용 기준</th></tr></thead><tbody><tr><td>스프링클러·간이·화재조기진압용·물분무·포소화설비</td><td>스프링클러설비 송수구 기준</td></tr><tr><td>연결송수관설비</td><td>연결송수관설비 송수구 기준</td></tr><tr class=\"on\"><td>연결살수설비</td><td>옥내소화전설비 송수구 기준</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>왜 이렇게 꼬였나: 송수구 구경과 압력범위를 실제로 물을 받는 설비 쪽 기준에 맞춰야 방수 성능이 나오기 때문이다.</li><li>가장 많이 틀리는 칸은 마지막 '연결살수 ↔ 옥내소화전'이다. 살수설비는 옥내소화전 기준을 빌려 쓴다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 겸용 상대 중 스프링클러 계열이면 스프링클러, 연결송수관이면 연결송수관, 연결살수만 옥내소화전. 이 순서로 외운다.</div>"
       },
       {
         "id": 18,
-        "ref": "NFTC 501 · 유량 조절 장치(2024.10.1 신설)",
+        "ref": "NFTC 605 · 지하구 감지기 설치방법(2026.7.1 개정)",
         "type": "choice",
-        "prompt": "제연설비에서 송풍기(또는 공기조화기) 토출 측에 설치하여 유입풍도로 공급되는 공기의 유량을 조절하는 장치의 명칭은?",
+        "prompt": "지하구 자동화재탐지설비 감지기의 설치방법에 관한 2026. 6. 29. 개정 내용으로 옳은 것은? (NFTC 605 2.2.1.2)",
         "choices": [
-          "댐퍼",
-          "유입풍도",
-          "배출구",
-          "풍량조절댐퍼"
+          "감지기는 천장 중심부에서 1 m 이상 떨어뜨려 설치하고, 제조사 시방서는 인정하지 않는다",
+          "감지기는 벽면 상단에 설치하고, 설치 높이는 바닥에서 0.8~1.5 m로 한다",
+          "감지기 대신 지하구 입구에 CCTV를 설치하면 감지기를 생략할 수 있다",
+          "감지기는 천장의 중심부에 설치하고, 감지기와 천장 중심부 하단과의 수직거리는 30 ㎝ 이내로 한다. 형식승인 내용이나 중앙소방기술심의위원회 심의를 거친 제조사 시방서에 설치방법이 있으면 그에 따를 수 있다"
         ],
         "optionNotes": [
-          "댐퍼는 풍도 내부의 연기·공기 흐름을 조절하는 장치의 일반 명칭입니다(1.7.1.16). 유량 조절이라는 기능이 특정된 명칭은 아닙니다.",
-          "유입풍도는 공기를 들여보내는 풍도 자체입니다. 장치가 아닙니다.",
-          "배출구는 연기를 내보내는 구멍입니다. 유입 측 유량 조절 장치가 아닙니다.",
-          "✅ 2024.10.1 신설된 1.7.1.17의 정의 그대로입니다. 송풍기 토출 측에서 유입풍도로 가는 공기량을 조절합니다."
+          "❌ 개정은 반대 방향입니다. 제조사 시방서에 따른 설치를 새로 인정했습니다. 천장 중심부·30 ㎝ 원칙은 그대로입니다. (605 2.2.1.2)",
+          "❌ 지하구 감지기는 벽면이 아니라 천장 중심부에 설치합니다. 0.8~1.5 m는 발신기·비상콘센트 같은 조작 기구의 높이입니다. (605 2.2.1.2)",
+          "❌ 감지기를 CCTV로 대체할 수 없습니다. 지하구는 발화지점(1 m 단위)과 온도를 확인할 수 있는 감지기를 설치합니다. (605 2.2.1.1)",
+          "✅ 천장 중심부·수직거리 30 ㎝ 이내가 원칙이고, 2026. 6. 29. 개정으로 형식승인 내용이나 심의를 거친 제조사 시방서에 따른 설치도 인정됩니다. (605 2.2.1.2)"
         ],
         "answerIndex": 3,
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 풍량조절댐퍼</span><span class=\"ex-src\">NFTC 501 1.7.1.17 · 시행 2024.10.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">제연설비의 댐퍼 용어(501 1.7.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>용어</th><th>정의</th><th>비고</th></tr></thead><tbody><tr><td>댐퍼</td><td>풍도 내부의 연기·공기 흐름을 조절하는 장치</td><td>1.7.1.16 신설</td></tr><tr class=\"on\"><td>풍량조절댐퍼</td><td>송풍기·공기조화기 토출 측에서 유입풍도 공급 유량을 조절</td><td>1.7.1.17 신설</td></tr><tr><td>유입풍도</td><td>예상제연구역으로 공기를 유입하도록 하는 풍도</td><td>1.7.1.11</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>2024.10.1 개정에서 '댐퍼'와 '풍량조절댐퍼'를 나눠 정의했다. 유입량을 계산·조정하는 설계가 늘면서 용어를 구분한 것이다.</li><li>제연설비는 배출량과 유입량의 균형이 핵심이라, 유입 측 유량을 조절하는 이 댐퍼가 실무에서 자주 문제 된다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 좁은 의미의 댐퍼(흐름 조절) vs 풍량조절댐퍼(송풍기 토출 측·유입량).</div>"
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 천장 중심부 30 ㎝ 원칙 + 형식승인·심의 제조사 시방서 허용</span><span class=\"ex-src\">NFTC 605 2.2.1.2 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">지하구 감지기(605 2.2)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>조항</th></tr></thead><tbody><tr><td>감지기 종류</td><td>발화지점(1 m 단위)과 온도를 확인할 수 있는 것</td><td>2.2.1.1</td></tr><tr><td>설치 위치</td><td>지하구 천장의 중심부</td><td>2.2.1.2</td></tr><tr><td>수직거리</td><td>천장 중심부 하단과 30 ㎝ 이내</td><td>2.2.1.2</td></tr><tr class=\"on\"><td>2026. 6. 29. 개정</td><td>형식승인 내용·중앙소방기술심의 제조사 시방서에 따른 설치 허용</td><td>2.2.1.2 단서</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>지하구는 길고 어두워 연기가 천장에 층을 이룬다. 그래서 감지부를 천장 가까이(30 ㎝ 이내) 둔다.</li><li>개정의 취지는 '현장마다 다른 구조를 제조사 설치법으로 반영하되, 형식승인·심의라는 검증을 거치게 한 것'이다. 아무 시방서나 인정되는 것은 아니다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 30 ㎝ 원칙은 그대로다. 달라진 것은 '형식승인·심의를 거친 제조사 시방서'라는 예외가 생긴 점이다.</div>"
       },
       {
         "id": 19,
-        "ref": "NFTC 103B · 화재조기진압용 수원(신기술)",
-        "type": "blank",
-        "prompt": "화재조기진압용 스프링클러설비의 수원은 수리학적으로 가장 먼 가지배관 (   )개에 각각 4개의 헤드가 동시에 개방되었을 때의 방수량을 60분간 확보하는 양 이상이어야 한다. (숫자만 입력)",
-        "answers": [
-          "3"
+        "ref": "NFTC 502 · 방수구와 계단(2026.7.1 개정)",
+        "type": "choice",
+        "prompt": "바닥면적 1,000 ㎡ 이상인 층(아파트 제외)에 연결송수관설비 방수구를 설치할 때, 계단이 3개 이상 있는 층에서는 그중 몇 개의 계단으로부터 보행거리 5 m 이내에 방수구를 설치해야 하는가? (NFTC 502 2.3.1.2.2, 2026. 6. 29. 개정)",
+        "choices": [
+          "계단 수와 관계없이 층마다 1개소",
+          "그중 1개의 계단",
+          "그중 2개의 계단",
+          "3개의 계단 모두"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 3개</span><span class=\"ex-src\">NFTC 103B 2.2.1 · 시행 2024.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">화재조기진압용(ESFR) 설비의 수원(103B 2.2)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody><tr class=\"on\"><td>동시 개방</td><td>가장 먼 가지배관 3개 × 각 4개 헤드</td><td>2.2.1</td></tr><tr><td>방수시간</td><td>60분</td><td>2.2.1</td></tr><tr><td>옥상 추가 수량</td><td>유효수량의 1/3 이상</td><td>2.2.2</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>화재조기진압용(ESFR)은 창고처럼 화재하중이 큰 곳에서 헤드가 직접 불길을 눌러 진압하는 설비다. 그래서 일반 스프링클러와 수원 산정이 다르다.</li><li>가장 먼 가지배관 3개를 동시에 보는 이유는 천장이 높은 창고에서 불길이 넓게 번지기 때문이다. 3×4=12개 헤드분을 60분 확보한다.</li><li>일반 스프링클러(개방형 30개 이하 1.6 ㎥, 옥내소화전 2.6 ㎥)와 숫자를 섞지 않도록 'ESFR 3·4·60'으로 묶어 외운다.</li></ul></div><div class=\"ex-note\"><b>함정</b> ESFR — 가지배관 3개 × 헤드 4개 · 60분 · 옥상 1/3.</div>",
-        "wrongHints": {
-          "4": "4개는 가지배관 1개당 동시 개방 헤드 수입니다. 묻는 것은 가지배관 개수입니다. (NFTC 103B 2.2.1)",
-          "2": "2개는 옥내소화전 동시 사용 개수입니다. ESFR 수원은 가지배관 3개를 봅니다. (NFTC 102 2.2.1.3)",
-          "30": "30개는 개방형 스프링클러헤드의 수원 산정 기준(1.6 ㎥)에 나오는 값입니다. ESFR은 3개 가지배관입니다. (NFTC 103 2.1.1.2)"
-        },
-        "wrongDefaultHint": "화재조기진압용 설비의 수원은 가장 먼 가지배관 3개에 각 4개 헤드가 열린 양을 60분 확보합니다. (NFTC 103B 2.2.1)"
+        "optionNotes": [
+          "❌ 방수구는 계단 출입구에서 보행거리 5 m 이내에 두는 것이 원칙입니다. (502 2.3.1.2)",
+          "❌ 1개의 계단만 기준이 되는 것은 바닥면적 1,000 ㎡ 미만인 층입니다. (502 2.3.1.2.1)",
+          "✅ 1,000 ㎡ 이상인 층은 각 계단으로부터 5 m 이내이고, 계단이 3개 이상이면 그중 2개를 기준으로 잡습니다. (502 2.3.1.2.2)",
+          "❌ 3개 모두는 아닙니다. 계단이 3개 이상인 층에서는 2개 계단만 기준입니다. (502 2.3.1.2.2)"
+        ],
+        "answerIndex": 2,
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 계단이 3개 이상이면 그중 2개 계단</span><span class=\"ex-src\">NFTC 502 2.3.1.2.2 · 시행 2026.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">층별 방수구 설치 위치(502 2.3.1.2)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>구분</th><th>기준</th></tr></thead><tbody><tr><td>아파트 또는 1,000 ㎡ 미만 층</td><td>계단 1개(2개 이상이면 그중 1개)로부터 보행거리 5 m 이내</td></tr><tr><td>1,000 ㎡ 이상 층(아파트 제외)</td><td>각 계단으로부터 보행거리 5 m 이내</td></tr><tr class=\"on\"><td>계단이 3개 이상인 층</td><td>그중 2개의 계단으로부터 보행거리 5 m 이내</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>부속실이 있는 계단은 부속실의 옥내 출입구로부터 5 m 이내로 봐도 된다(2026. 6. 29. 개정).</li><li>방수구는 층마다 설치하고, 그 층 각 부분까지의 수평거리는 50 m 이하다(2.3.1.2).</li></ul></div><div class=\"ex-note\"><b>함정</b> '3개 이상이면 2개'가 개정으로 명확해진 부분이다. 미만 층은 1개, 1,000 ㎡ 이상은 각 계단.</div>"
       },
       {
         "id": 20,
-        "ref": "NFTC 110 · 고체에어로졸 안전계수(신기술)",
+        "ref": "NFTC 104 · 물분무 수원 계산(응용)",
         "type": "blank",
-        "prompt": "고체에어로졸소화설비의 설계밀도는 제조사 설계 매뉴얼의 소화밀도에 안전계수 (   )를 곱해 산정한다. (숫자와 소수점만 입력)",
+        "prompt": "차고의 최대 방수구역 바닥면적이 300 ㎡인 물분무소화설비에서, 수원은 최소 몇 ㎥ 이상이어야 하는가? (차고는 1 ㎡당 20 L/min로 20분간 방수하는 기준, 숫자만 입력)",
         "answers": [
-          "1.3"
+          "120",
+          "120 ㎥",
+          "120㎥"
         ],
-        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 1.3</span><span class=\"ex-src\">NFTC 110 2.4.1 · 시행 2022.12.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">고체에어로졸소화설비의 약제량(110 2.4.1)</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody><tr><td>약제량</td><td>m = d × V (필수소화약제량 = 설계밀도 × 방호체적)</td><td>2.4.1</td></tr><tr class=\"on\"><td>설계밀도</td><td>소화밀도 × 1.3(안전계수)</td><td>2.4.1</td></tr><tr><td>인체 이격</td><td>방출 시 75 ℃ 초과 온도가 영향 없게</td><td>2.3.1.4.1</td></tr><tr><td>가연물 이격</td><td>방출 시 200 ℃ 초과 온도가 영향 없게</td><td>2.3.1.4.2</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>고체에어로졸소화설비는 저장용기 없이 발생기에서 에어로졸을 만들어 방출하는 설비로, 2022.12.1 제정된 NFTC 110이 기준이다.</li><li>1.3은 방호체적 산정 오차·누설을 보정하는 안전계수다. 같은 식의 다른 설비에서도 '여유율'은 이렇게 곱한다.</li><li>방출 온도가 높아 인체 75 ℃·가연물 200 ℃ 이격거리를 반드시 지킨다. 약제량만 맞추고 이격을 놓치면 감점이다.</li></ul></div><div class=\"ex-note\"><b>함정</b> m = d×V, d = 소화밀도×1.3. 이격 75 ℃(인체)·200 ℃(가연물).</div>",
+        "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">정답 · 120 ㎥ (120,000 L)</span><span class=\"ex-src\">NFTC 104 2.1.1.2 · 시행 2024.7.1</span></div><div class=\"ex-sec\"><div class=\"ex-h\">계산 과정</div><div class=\"ex-scroll\"><table class=\"ex-table\"><thead><tr><th>단계</th><th>계산</th></tr></thead><tbody><tr><td>1 ㎡당 방수량</td><td>20 L/min·㎡</td></tr><tr class=\"on\"><td>면적 곱</td><td>20 × 300 = 6,000 L/min</td></tr><tr><td>20분분</td><td>6,000 × 20 = 120,000 L</td></tr><tr><td>단위 환산</td><td>120,000 L = 120 ㎥</td></tr></tbody></table></div></div><div class=\"ex-sec\"><div class=\"ex-h\">정리</div><ul class=\"ex-list\"><li>단위가 L/min·㎡라서 '면적 × 단위방수량 × 시간'이면 L가 나온다. 1,000 L = 1 ㎥로 마지막에 나눈다.</li><li>같은 방식으로 특수가연물 10·트레이 12를 넣으면 그 값이 바로 저수량이 된다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 20분을 초로 바꾸지 않는다. L/min에 분을 곱하면 L다. 마지막에만 1,000으로 나눈다.</div>",
         "wrongHints": {
-          "1.5": "1.5는 CO₂ 저장용기 충전비 하한 등에 나오는 값입니다. 에어로졸 안전계수는 1.3입니다. (NFTC 110 2.4.1)",
-          "1.2": "1.2는 이 기준에 없는 값입니다. 설계밀도 = 소화밀도 × 1.3입니다. (NFTC 110 2.4.1)",
-          "0.3": "0.3은 가스누설경보기 탐지부 높이(m)입니다. 안전계수는 1.3입니다."
+          "6": "6은 1분당 6,000 L의 앞자리(또는 터널 물분무 6 L/min·㎡)입니다. 20분을 곱해 L로 만든 뒤 1,000으로 나눠 ㎥로 바꿔야 합니다. (104 2.1.1.2)",
+          "120000": "120,000은 L 단위 값입니다. 문항은 ㎥를 묻습니다. 1,000 L = 1 ㎥이므로 120입니다.",
+          "6000": "6,000은 1분당 방수량(L/min)입니다. 여기에 20분을 곱하고 1,000으로 나눠야 ㎥가 됩니다."
         },
-        "wrongDefaultHint": "고체에어로졸의 설계밀도는 소화밀도에 안전계수 1.3을 곱합니다. (NFTC 110 2.4.1)"
+        "wrongDefaultHint": "300 ㎡ × 20 L/min·㎡ × 20분 = 120,000 L = 120 ㎥입니다. (NFTC 104 2.1.1.2)"
       }
     ];
 
