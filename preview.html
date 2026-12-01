@@ -245,6 +245,20 @@
       .closing { font-size: 12px; }
     }
 
+    /* ── 다크 모드: 이 페이지 고유 하드코딩 색 보정 ─────────── */
+    html[data-theme="dark"] .part p .hl { background: linear-gradient(180deg, rgba(255,255,255,0) 58%, rgba(248,113,113,0.30) 58%); }
+    html[data-theme="dark"] .part p .hl.b { background: linear-gradient(180deg, rgba(255,255,255,0) 58%, rgba(96,165,250,0.32) 58%); }
+    html[data-theme="dark"] .part p .hl.g { background: linear-gradient(180deg, rgba(255,255,255,0) 58%, rgba(74,222,128,0.28) 58%); }
+    html[data-theme="dark"] table.cmp td:first-child { color: #E8EEF7; }
+    html[data-theme="dark"] table.cmp td.why { color: #A9B8CC; }
+    html[data-theme="dark"] table.cmp .num { color: #FCA5A5; }
+    html[data-theme="dark"] .tbl-cap { color: #60A5FA; }
+    html[data-theme="dark"] .tbl-cap::before { background: #60A5FA; }
+    html[data-theme="dark"] .traps li { color: #CBD5E1; }
+    html[data-theme="dark"] .traps li b { color: #86EFAC; }
+    html[data-theme="dark"] .next-line { background: #1B2E4D; border-color: #2A4570; color: #BFDBFE; }
+    html[data-theme="dark"] .next-line b { color: #DBEAFE; }
+
     /* ── A4 1장 인쇄 ───────────────────────────────────────── */
     @page { size: A4; margin: 5.5mm 8mm; }
     @media print {
@@ -335,19 +349,18 @@
 
     <!-- ══ 표지 ═════════════════════════════════════════════ -->
     <article class="card cover">
-      <span class="eyebrow">소방기술사 · 내일 예습 · 21시 결산판</span>
-      <h1>두 회차로 지나간 날 — 내일은 <em>하루</em>로</h1>
+      <span class="eyebrow">소방기술사 · 내일 예습 · 실제 기출 기준</span>
+      <h1>내일 저녁은 <em>136회 2교시 3번</em> — ASET·RSET, 그리고 방화구획</h1>
       <p class="lede">
-        오늘 저장된 기록은 두 건입니다. 10:55 화안기 <b>13 / 20</b>(3분 38초), 11:01 기술사 <b>15 / 20</b>(4분 21초) — 합쳐 <b>28 / 40</b>, 게시된 여섯 회차 중 둘입니다.
-        13시·18시 회차는 12:37·12:39·17:37·17:38에 게시됐고 <b>20:35 조회</b>까지 기록이 없습니다.
-        내일은 07:00 라디오·교안 → 13:00 화안기·기술사 각 <b>30문제(15분)</b> → 18:00 서술형·백지목차. 이 장은 그 하루에 걸어 둡니다.
+        오늘(12-01) 저장된 기록은 두 건 — 화안기 <b>13 / 20</b>(3분 38초), 기술사 <b>15 / 20</b>(4분 21초), 합계 <b>28 / 40</b>. 오후·저녁 네 회차는 <b>20:35 조회</b>까지 미응시입니다.
+        내일 <b>18:00 서술형 25점</b>은 실제 기출 <b>136회 2교시 3번</b> 그대로, <b>13:00 쪽지</b>와 재현 둘째는 <b>138회 2교시 2번</b> 방화구획으로 받칩니다.
       </p>
       <div class="cover-rule"></div>
       <div class="meta-row">
-        <span class="meta-pill">2026-12-01(화) 21:00 발행</span>
+        <span class="meta-pill">2026-12-01(화) 21:40 갱신</span>
         <span class="meta-pill">내일 12-02(수) 07 · 13 · 18시</span>
         <span class="meta-pill">A4 1장 · 15분</span>
-        <span class="meta-pill">기술사 오답 4 + 헷갈림 1 → 3테마 + 신규 1</span>
+        <span class="meta-pill">실제 기출 2문제 · 25점형</span>
       </div>
     </article>
 
@@ -358,155 +371,110 @@
       <span class="nav-badge active" aria-current="page" title="이번 호">12-01 <span style="color:#98a2b3;font-weight:700;">지금</span></span>
     </div>
 
-    <!-- ══ 오늘 결산 ═══════════════════════════════════════ -->
+    <!-- ══ 실제 기출 근거 ═══════════════════════════════════ -->
     <article class="card">
-      <h2 class="sec-h"><span class="n">결산</span>오늘(12-01) 저장된 기록 — 실제 값만</h2>
+      <h2 class="sec-h"><span class="n">근거</span>실제 기출 — 회차·교시까지 확인한 것만</h2>
 
       <div class="tbl-scroll">
-        <table class="tally">
-          <thead>
-            <tr><th>탭 · 회차</th><th class="r">점수</th><th class="r">소요</th><th class="r">오답</th></tr>
-          </thead>
+        <table class="cmp">
+          <thead><tr><th>주제</th><th>회차 · 교시 (시행)</th><th>문제 요지</th><th>배점</th></tr></thead>
           <tbody>
-            <tr><td>🔥 화안기 · 오전</td><td class="r">13 / 20</td><td class="r">3분 38초</td><td class="r num">7</td></tr>
-            <tr><td>📝 기술사 · 오전</td><td class="r">15 / 20</td><td class="r">4분 21초</td><td class="r num">5</td></tr>
-            <tr><td>🔥 화안기 · 오후</td><td class="r">미응시</td><td class="r">—</td><td class="r">—</td></tr>
-            <tr><td>📝 기술사 · 오후</td><td class="r">미응시</td><td class="r">—</td><td class="r">—</td></tr>
-            <tr><td>🔥 화안기 · 저녁</td><td class="r">미응시</td><td class="r">—</td><td class="r">—</td></tr>
-            <tr><td>📝 기술사 · 저녁</td><td class="r">미응시</td><td class="r">—</td><td class="r">—</td></tr>
+            <tr><td>① ASET·RSET</td><td><b>136회 2교시 3번</b><br>2025. 05. 17</td><td>ASET·RSET의 개념 + 상관관계 + 건물의 피난계획 수립 시 개선방안</td><td class="num">25</td></tr>
+            <tr><td>① 원형</td><td>126회 1교시 1번<br>2022. 01. 29</td><td>피난안전성 평가에 사용되는 RSET와 ASET을 설명</td><td class="num">10</td></tr>
+            <tr><td>① 계열</td><td>114회 1교시 · 124회 4교시<br>125회 1교시 · 130회 4교시</td><td>시나리오 인명안전기준 · 피난가능시간 기준 · 인명안전성평가 시뮬레이션 수행방식</td><td class="num">10~25</td></tr>
+            <tr><td>② 방화구획</td><td><b>138회 2교시 2번</b><br>2026. 02. 07</td><td>건축법령상 방화구획 대상·설치기준 / 완화·적용제외 / 소방 기술기준에 따른 추가 구획</td><td class="num">25</td></tr>
+            <tr><td>② 계열</td><td>126회 3교시 1번 · 121회 3교시 · 124회 4교시<br>114회 3교시 · 116회 1교시 · 120회 1교시 · 127회 1교시</td><td>소방·건축법령 각각의 방화구획 장소 / 방화구획과 내화구조 비교 / 방화구획·방연구획의 구성</td><td class="num">10~25</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="tbl-note">오후 12:37·12:39, 저녁 17:37·17:38 게시 — 20:35 조회까지 응시는 위 두 건뿐입니다.</p>
-
-      <div class="tally-sum">
-        <b>오늘 합계 28 / 40 (70.0%) · 응시 2 / 6회차</b> — 어제 같은 두 회차(37 / 40)보다 9점 낮고, 풀이도 07시가 아니라 <b>10:55 · 11:01</b>이었습니다.
-        누적 미해결 오답은 화안기 <b>46건</b>, 기술사 <b>54건</b>(점수 기록 12 · 7 — 기술사 11-29 저녁 49/50·0초는 테스트 흔적).
-      </div>
-
-      <div class="tally-sum" style="margin-top:8px;">
-        <b>① 단순 암기 8건</b> — 화안기 옥내소화전 130(<b>140</b>) · 무대부 1.7(<b>2.3</b>) / 기술사 H₀ 4,500(<b>2,450</b>) · α 0.0469(<b>미입력</b>)<br/>
-        <b>② 개념 이해 4건</b> — 화안기 펌프 260(<b>5×130 = 650</b>) / 기술사 소방시설등(<b>보기 미선택</b>) · RSET 구성 · 냉동창고(<b>‘팽창’</b>)<br/>
-        <b>③ 계산 · ④ 답안 표현</b> — 계산·서술 답안이 없어 <b>근거가 아직 없습니다</b>. ‘헷갈림’ 5건 중 <b>4건이 오답</b>.
-      </div>
+      <p class="tbl-note">①은 확인된 6회차(114·124·125·126·130·136), ②는 8회차(114·116·120·121·124·126·127·138)에서 출제됐습니다. 137회(2025.08.23)·140회(2026.08.22) 전 문항에는 두 주제가 독립 문항으로 없습니다. 확인하지 못한 회차는 적지 않았습니다.</p>
     </article>
 
     <!-- ══ 교안 ═══════════════════════════════════════════ -->
     <article class="card">
-      <h2 class="sec-h"><span class="n">교안</span>내일 세 회차를 관통하는 네 자리</h2>
+      <h2 class="sec-h"><span class="n">교안</span>내일 18:00 두 문제로 들어갈 두 축</h2>
 
-      <!-- ── Ⅰ. 화재역학 ──────────────────────────────────── -->
+      <!-- ── Ⅰ. ASET·RSET ──────────────────────────────────── -->
       <section class="part p1">
-        <h2 class="part-h"><span class="no">Ⅰ</span>열량이 시간이 되는 자리 <span style="font-size:10.5px;color:#98a2b3;font-weight:700;">오답 2건</span></h2>
+        <h2 class="part-h"><span class="no">Ⅰ</span>방향이 반대인 두 시간 · 136회 2교시 3번 <span style="font-size:10.5px;color:#98a2b3;font-weight:700;">25점 · 25분</span></h2>
 
         <p>
-          어제 ‘물의 증발잠열 2,257’에서 넘어진 숫자가 오늘은 <b>2,450</b>으로 돌아왔습니다. 화재하중의 분모에 들어가는 것은 물의 열량이 아니라
-          <span class="hl">목재의 단위발열량 H₀ = 4,500 kcal/kg(약 18.8 MJ/kg)</span>입니다.
-          <span class="eq">Q = Σ(Gₜ·Hₜ) / (H₀·A)</span> — A는 <b>화재실 바닥면적</b>(㎡), 답의 단위는 <b>kg/㎡</b>. 연면적도 실 높이도 쓰지 않습니다.
+          136회는 세 가지를 한 번에 물었습니다 — 개념, 상관관계, 그리고 <b>건물의 피난계획 수립 시 개선방안</b>. 개념만 채우고 개선방안을 대책 나열로 끝내면 25점의 절반에서 멈춥니다.
+          <span class="hl">ASET는 건물·환경이 버티는 시간</span>, <span class="hl b">RSET은 사람이 다 나오는 시간</span> — 방향이 반대라서 개선방안도 두 갈래로만 갈라집니다.
         </p>
         <p>
-          그 열량은 다음 칸에서 시간이 됩니다. t² 성장곡선은 열방출률이 <b>1,055 kW(1 MW)</b>에 이르는 시간으로 등급을 나눕니다 —
-          완만 <b>600</b> · 보통 <b>300</b> · 급속 <b>150</b> · 초급속 <b>75초</b>. 성장계수는 외우는 값이 아니라 <span class="eq">α = 1,055 / t²</span>로 따라옵니다:
-          0.00293 · 0.01172 · <b>0.0469</b> · 0.1876 kW/s² — 0.0469를 못 꺼낸 이유입니다.
+          RSET은 세 칸입니다 — 감지·경보 → <b>피난개시</b>(인지·반응·피난 전 행동) → 이동. ASET는 착화부터 <b>위험한계</b>까지이고, 한계는 여섯 값으로 판정합니다 —
+          호흡한계선 바닥 <b>1.8 m</b>, 열 <b>60 ℃</b>, 가시거리 <b>5 m</b>(기타·<b>10 m</b> 집회·판매), CO <b>1,400 ppm</b>, CO₂ <b>5 %</b>, O₂ <b>15 %</b>. 판정은 <span class="eq">ASET &gt; RSET</span>이고, 등호가 아니라 <b>여유(Safety Margin)</b>까지 얹어야 합격 판정입니다.
         </p>
 
-        <div class="tbl-cap">표 1 · 열량에서 시간으로</div>
+        <div class="tbl-cap">표 1 · 두 시간의 칸과 산정 도구</div>
         <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
         <div class="tbl-scroll">
           <table class="cmp">
-            <thead><tr><th>개념</th><th>값</th><th>함정</th></tr></thead>
+            <thead><tr><th>구분</th><th>무엇인가</th><th>산정 · 칸</th></tr></thead>
             <tbody>
-              <tr><td>화재하중 Q</td><td>Σ(Gₜ·Hₜ) ÷ (4,500 × A) <span class="num">kg/㎡</span></td><td class="why">분모는 목재 발열량 × 화재실 바닥면적</td></tr>
-              <tr><td>H₀ 목재</td><td><span class="num">4,500</span> kcal/kg ≈ 18.8 MJ/kg</td><td class="why">물 증발잠열 2,257과 섞지 않는다</td></tr>
-              <tr><td>t² 등급</td><td>완만 600 · 보통 300 · <b>급속 150</b> · 초급속 75초</td><td class="why">1 MW 도달 시간이다</td></tr>
-              <tr><td>성장계수 α</td><td>1,055 ÷ t² → <span class="num">0.0469</span>(150초)</td><td class="why">α를 따로 외우면 인출이 막힌다</td></tr>
+              <tr><td>ASET</td><td><b>건물·환경</b>이 버티는 시간</td><td class="why">화재시뮬레이션(FDS·PyroSim) — 착화 → 위험한계 6값</td></tr>
+              <tr><td>RSET</td><td><b>사람</b>이 다 나오는 시간</td><td class="why">피난시뮬레이션(Pathfinder·Simulex) — 감지·경보 + 피난개시 + 이동</td></tr>
+              <tr><td>판정</td><td>ASET &gt; RSET + 여유</td><td class="why">미달이면 <b>ASET 증대</b> 또는 <b>RSET 감소</b>로 설계 변경</td></tr>
+              <tr><td>함정</td><td>피난개시는 <b>RSET 둘째 칸</b></td><td class="why">ASET 구성으로 쓰면 그 문항은 끝납니다</td></tr>
             </tbody>
           </table>
         </div>
+
+        <p>
+          <b>답안 목차(5대목)</b> — ① 서론: 성능위주설계(「소방시설법」 §8, 시행규칙 §9) 안에서 “화재·피난 모의실험을 통한 화재위험성 및 피난안전성 검증”의 위치
+          ② ASET: 정의 · 화재시뮬레이션 · 인명안전기준 6값(표로) ③ RSET: 정의 · 3구성 · 피난시뮬레이션 · 재실자 특성(수면·이동약자)에 따른 피난개시시간
+          ④ 상관관계: ASET &gt; RSET, 여유, 미달 시 조치 ⑤ 개선방안: <span class="hl g">ASET 증대</span>(자동식소화·제연·불연마감·방화구획·화재하중 감소) / <span class="hl g">RSET 감소</span>(조기감지·경보 전달·피난동선 단축·유효폭 확대·유도등·훈련) — 표나 대구로 나란히.
+        </p>
       </section>
 
-      <!-- ── Ⅱ. 피난공학 ──────────────────────────────────── -->
+      <!-- ── Ⅱ. 방화구획 ──────────────────────────────────── -->
       <section class="part p2">
-        <h2 class="part-h"><span class="no">Ⅱ</span>두 시간의 방향 — ASET와 RSET <span style="font-size:10.5px;color:#98a2b3;font-weight:700;">오답 2건</span></h2>
+        <h2 class="part-h"><span class="no">Ⅱ</span>방화구획 세 갈래 · 138회 2교시 2번 <span style="font-size:10.5px;color:#98a2b3;font-weight:700;">25점 · 13:00 쪽지 + 재현</span></h2>
 
         <p>
-          RSET의 구성요소로 <b>‘감지와 경보에 걸리는 시간’</b>을 고르면 오답입니다. 빼야 할 것이 아니라
-          <span class="hl">RSET의 첫째 칸</span>입니다. <b>RSET</b> = 감지·경보 + <b>피난개시</b>(인지 뒤 실제로 움직이기까지) + 이동.
-          <b>ASET</b>는 착화부터 연기·온도·독성이 위험한계에 닿기까지, 사람이 아니라 <b>건물</b>이 버티는 시간입니다.
+          138회는 건축법령 기준을 셋으로 쪼개 물었습니다 — 대상·설치기준, 완화·적용제외, 그리고 <b>화재안전기술기준 등 소방 법령이 따로 요구하는 구획</b>. 셋째를 ESS 하나로만 쓰면 25점이 15점이 됩니다.
+          대상은 「건축법 시행령」 §46① — <span class="hl">주요구조부가 내화구조·불연재료이고 연면적 1,000 ㎡ 초과</span>, 구획은 <b>내화구조 바닥·벽 + 60분+ 방화문 또는 자동방화셔터</b>입니다.
         </p>
         <p>
-          Ⅰ과 만납니다. t²가 급속이면 ASET가 짧아지니 조기 감지로 <b>RSET를 줄이는</b> 설비가 답이 됩니다. 내일 13:00은 뒤집은 보기로, 18:00은 목차로 확인합니다.
+          면적은 「건축물방화구조규칙」 §14① — 10층 이하 <b>1,000</b>(스프링클러 3,000) ㎡, <b>매층</b>(지하 1층↔지상 경사로만 제외), 11층 이상 <b>200</b>(스프링클러 600) ㎡, 벽·반자를 불연마감하면 <b>500</b>(1,500) ㎡가 기본값, 필로티 주차장은 다른 부분과 구획.
+          구조는 §14② — 방화문 상시 닫힘·자동 닫힘, <b>관통부·접합부·외벽 틈의 내화채움</b>(별표 1 내화시간 이상), 풍도 관통부 방화댐퍼(비차열·방연), 셔터는 <b>60분+ 방화문에서 3 m 이내</b> — 다만 <span class="hl g">복합 방화셔터는 별도 방화문을 빼도 됩니다</span>(2026. 10. 6. 신설, 시행 전 허가·신고분에도 적용).
         </p>
 
-        <div class="tbl-cap">표 2 · 두 시간의 칸</div>
+        <div class="tbl-cap">표 2 · 방화구획 세 갈래</div>
         <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
         <div class="tbl-scroll">
           <table class="cmp">
-            <thead><tr><th>시간</th><th>무엇인가</th><th>칸 · 값</th></tr></thead>
+            <thead><tr><th>갈래</th><th>기준</th><th>함정</th></tr></thead>
             <tbody>
-              <tr><td>ASET</td><td><b>건물</b>이 버티는 시간</td><td class="why">착화 → 위험한계(연기층 높이·온도·독성) 도달</td></tr>
-              <tr><td>RSET</td><td><b>사람</b>이 나오는 시간</td><td class="why">감지·경보 + 피난개시 + 이동</td></tr>
-              <tr><td>피난개시시간</td><td>인지 뒤 움직이기 시작까지</td><td class="why">ASET가 아니라 <b>RSET의 둘째 칸</b></td></tr>
-              <tr><td>판정</td><td>ASET &gt; RSET</td><td class="why">반대면 성능 미달 — 제연·불연마감 또는 조기 감지</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- ── Ⅲ. 정의의 경계 ─────────────────────────────── -->
-      <section class="part p3">
-        <h2 class="part-h"><span class="no">Ⅲ</span>이름의 경계 — 소방시설등, 그리고 내화구조 <span style="font-size:10.5px;color:#98a2b3;font-weight:700;">오답 1 · 헷갈림 1</span></h2>
-
-        <p>
-          어제 ‘소방시설등’으로 한 번 틀렸는데 오늘은 <b>보기를 고르지도 못했습니다</b>.
-          <span class="hl">소방시설등 = 소방시설 + 비상구</span>(「소방시설법」 §2①2) <span class="hl">+ 방화문·자동방화셔터</span>(시행령 §4), 소방용품은 그것을 구성하는 <b>제품·기기</b> — 물건이라 한 층 아래입니다.
-          <b>내화구조</b>는 “화재에 견딜 수 있는 성능”(영 §2⑦), <b>방화구조</b>는 “화염의 확산을 막는 성능”(영 §2⑧). 내화 성능의 두 축 —
-          <b>차열은 온도</b>(비가열면 평균 +<b>140 K</b>·최고 +<b>180 K</b> 초과 금지), <b>비차열(차염)은 화염·균열</b>(10초 지속 화염·6 ㎜ 게이지 150 ㎜ 관통 이동·25 ㎜ 게이지 관통 없음).
-        </p>
-      </section>
-
-      <!-- ── Ⅳ. 신규 ─────────────────────────────────────── -->
-      <section class="part p2">
-        <h2 class="part-h"><span class="no">Ⅳ</span>같은 ‘물’이라도 법이 다르다 <span style="font-size:10.5px;color:#98a2b3;font-weight:700;">신규 · 미해결 오답 1</span></h2>
-
-        <p>
-          <span class="hl">소방용수시설은 소화전·급수탑·저수조 <b>세 가지로 닫혀</b></span> 있고 「소방기본법」 §10①에 따라 <b>시·도지사</b>가 설치·유지합니다(소화전은 「수도법」 §45의 일반수도사업자가 소방서장과 협의해 설치·통지).
-          <b>소화용수설비</b>는 반대로 「소방시설법」 시행령 별표 1의 <b>소방시설</b>로, 건축물에 <b>관계인</b>이 갖추는 상수도소화용수설비·소화수조 등입니다.
-          그래서 <b>상수도소화용수설비는 소방용수시설이 아닙니다</b> — 어제 틀린 자리입니다. 설치기준(시행규칙 별표 3)은 수평거리 <b>100 m 이하</b>(주거·상업·공업지역)·그 밖 <b>140 m 이하</b>, 연결금속구 <b>65 ㎜</b>, 급수탑 배관 100 ㎜ 이상·개폐밸브 1.5~1.7 m, 저수조 낙차 4.5 m 이하·수심 0.5 m 이상·투입구 60 ㎝ 이상.
-          냉동창고는 배관 속 물이 <b>동결</b>하므로 건식·준비작동식 — ‘팽창’이 아닙니다.
-        </p>
-
-        <div class="tbl-cap">표 3 · 경계 네 쌍</div>
-        <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
-        <div class="tbl-scroll">
-          <table class="cmp">
-            <thead><tr><th>구분</th><th>이쪽</th><th>저쪽</th></tr></thead>
-            <tbody>
-              <tr><td>소방시설 / 소방시설등</td><td>소화·경보·피난구조·소화용수·소화활동</td><td class="why">+ 비상구 + 방화문·자동방화셔터</td></tr>
-              <tr><td>내화구조 / 방화구조</td><td>화재에 견딤</td><td class="why">화염의 확산을 막음</td></tr>
-              <tr><td>차열 / 비차열</td><td>온도 <span class="num">140 K · 180 K</span></td><td class="why">화염·균열(차염성)</td></tr>
-              <tr><td>소방용수시설 / 소화용수설비</td><td>기본법 · 시·도지사 · <b>3종</b></td><td class="why">시설법 · 관계인 · 건축물</td></tr>
+              <tr><td>면적·층</td><td>1,000·3,000 / 매층 / 200·600 / 500·1,500 ㎡</td><td class="why">11층 이상의 <b>기본은 200</b> — 500은 불연마감 완화값</td></tr>
+              <tr><td>완화·제외<br>영 §46②</td><td>집회·종교·운동·장례 거실 / 대형기기 / 계단실·승강로 / 최상층·피난층 / 복층 세대 / 내화구조 주차장 / 단독주택 등 / 1·2층 500 ㎡ / <b>반도체공장 수직통로(신설)</b></td><td class="why">완화한 부분은 §46③에 따라 다른 부분과 <b>반드시 구획</b></td></tr>
+              <tr><td>소방 추가 구획</td><td>전기저장시설 배터리실(NFPC 607 §12) / 지하구 방화벽(NFTC 605) / 가스계 방호구역 기밀 / 특별피난계단 부속실·제연구역</td><td class="why">건축법 면적과 무관 — 이유는 <b>성능 확보</b></td></tr>
             </tbody>
           </table>
         </div>
 
+        <p>
+          <b>답안 목차</b> — ① 서론: 능동설비가 멈춘 뒤의 최후 방어선 ② 대상·설치기준: 영 §46① + 규칙 §14①(면적·층·필로티) ③ 완화·적용제외: 영 §46② 9호 + §46③ ④ 소방 기술기준에 따른 추가 구획: 위 표 ④행 ⑤ 결론: 관통부 내화채움의 시공 품질과 성능위주설계로의 이행.
+          ②에는 층별·수직관통부를 표시한 <b>단면 스케치</b>를 붙이면 목차·그림 배점 10 %를 확보합니다.
+        </p>
       </section>
 
       <!-- ── 함정 ─────────────────────────────────────────── -->
       <section class="part p3">
-        <h2 class="part-h"><span class="no">?</span>내일 답이 뒤집히는 지점</h2>
+        <h2 class="part-h"><span class="no">?</span>내일 답이 뒤집히는 여섯 지점</h2>
         <ul class="traps">
-          <li><span class="t">4,500은 목재 발열량, 2,257은 물</span> — 둘이 자리를 바꿔 앉습니다.</li>
-          <li><span class="t">α는 1,055 ÷ t²</span> — 150초면 0.0469.</li>
-          <li><span class="t">RSET 첫 칸은 감지·경보</span> — 피난개시는 둘째 칸.</li>
-          <li><span class="t">소방시설등 ≠ 소방용품</span> — 비상구·방화문은 설비 쪽.</li>
-          <li><span class="t">차열은 온도, 비차열은 화염</span> — 140 K·180 K는 차열.</li>
-          <li><span class="t">소방용수시설은 3종</span> — 상수도소화용수설비는 그 안에 없습니다.</li>
+          <li><span class="t">ASET는 건물, RSET은 사람</span> — 피난개시는 RSET의 칸.</li>
+          <li><span class="t">판정은 ASET &gt; RSET</span> — 등호가 아니라 여유까지.</li>
+          <li><span class="t">폐지된 고시 별표 1 인용 금지</span> — 현행은 시행규칙 §9 + 소방청 표준 가이드라인.</li>
+          <li><span class="t">11층 이상 기본은 200 ㎡</span> — 500·1,500은 불연마감 완화.</li>
+          <li><span class="t">복합 방화셔터는 3 m 방화문 면제</span> — 2026.10.6 개정.</li>
+          <li><span class="t">완화한 부분은 다른 부분과 구획</span> — 영 §46③.</li>
         </ul>
 
         <div class="closing">
           <span class="b-h">내일 하루 3분 루틴</span>
-          07:00 표 1의 시간 넷(600·300·150·75)을 소리 내어 외우고 → 13:00 <b>🔥·📝 각 30문제(15분)</b>로 확인(틀린 것은 <b>📌 틀린 문제</b>) → 18:00 <b>백지목차</b> ① 내화구조 성능기준 ② ASET·RSET 피난안전성 평가. 표 보지 말고 4~5개 목차로.
+          07:00 라디오로 두 시간의 방향과 6값을 귀로 → 13:00 <b>🔥·📝 각 30문제(15분)</b>로 수치 확인(틀린 것은 <b>📌 틀린 문제</b>) → 18:00 <b>25점 서술</b>은 136회 2교시 3번, 재현 둘은 <b>ASET·RSET 시간축 도해</b>와 <b>방화구획 단면</b>. 표 보지 말고 4~5개 목차로.
         </div>
       </section>
 
@@ -516,7 +484,7 @@
     </article>
 
     <p class="foot-note">
-      출처 · quiz_sync(12-01 20:35) · 소방시설법 §2①2·영 §4·별표 1 · 건축법 시행령 §2⑦⑧ · 건축물방화구조규칙 §3·별표 1 · KS F 2257-1 · 소방기본법 §10①·시행규칙 별표 3 — NFPC·NFTC·계산 제외
+      출처 · quiz_sync(12-01 20:35) · 기출 문항: 한국산업인력공단 문제지 전재 공개본(136회 2025.05.17 · 138회 2026.02.07 · 126회 2022.01.29) · 「건축법 시행령」 §46[시행 2026.11.12] · 「건축물의 피난·방화구조 등의 기준에 관한 규칙」 §14[시행 2026.10.6] · 「소방시설법」 §8·시행규칙 §9 · NFPC 607 §12 · NFTC 605 — 확인하지 못한 회차는 적지 않았습니다
     </p>
   </main>
   <script src="fx.js?v=8"></script>
