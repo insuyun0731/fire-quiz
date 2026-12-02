@@ -1,6 +1,7 @@
 /* ============================================================
    fx.js — 공통 UI 스크립트 (다크 모드 · 진행 링 · 문항 수 표기
-           · 상단 고정 탭바 · 🎧 라디오 이어듣기/반복 재생)
+           · 상단 고정 탭바 · 🎧 라디오 이어듣기/반복 재생
+           · 🧮 팝업 계산기 · 💡 추가 AI 해설 요청 버튼)
    모든 학습 페이지에서 fx.css 와 함께 로드한다.
    페이지 고유 로직(퀴즈·채점·동기화)은 건드리지 않는다.
    ============================================================ */
@@ -1090,6 +1091,300 @@
     });
   }
 
+  /* ── 💡 추가 AI 해설 요청 버튼 ────────────────────────────
+     2026-12-02 · ?v=19
+     · 문제·모범답안 영역 아래 [💡 추가 AI 해설 요청] 버튼을 붙인다.
+       (페이지가 .ai-explain-slot[data-ai-q] 자리를 비워 두면 여기서 채운다)
+     · 누르면 Supabase quiz_sync 의 전용 행(sync_key =
+       yooninsu1_ai_explain_requests_v1)에 요청을 하나 더해 올린다.
+       GET → payload.requests 에 append → PATCH, 행이 없으면 POST.
+     · 한 번 보낸 문항은 localStorage 에 남겨 버튼이
+       [✅ 추가 해설 요청됨 (라디오 피클 확인 중)] 으로 바뀌고 다시 눌리지 않는다.
+     · 보내는 값: 문제 지문·보기·내 답·정답·해설 본문(페이지 DOM·QUESTIONS 에서 읽음). */
+  var AI_SUPABASE = "https://rodxhpayhngqnovhkvdu.supabase.co";
+  var AI_ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
+  var AI_SYNC = "yooninsu1_ai_explain_requests_v1";
+  var AI_REST = AI_SUPABASE + "/rest/v1/quiz_sync";
+  var AI_STORE = "fx_ai_explain_req_v1";
+  var AI_LABEL = "💡 추가 AI 해설 요청";
+  var AI_DONE = "✅ 추가 해설 요청됨 (라디오 피클 확인 중)";
+  var aiUi = { bound: false, timer: 0 };
+
+  function aiStore() {
+    try {
+      var o = JSON.parse(localStorage.getItem(AI_STORE) || "{}");
+      return o && typeof o === "object" && !Array.isArray(o) ? o : {};
+    } catch (e) { return {}; }
+  }
+  function aiStoreSave(o) {
+    try { localStorage.setItem(AI_STORE, JSON.stringify(o)); } catch (e) {}
+  }
+  function aiKeyOf(page, round, qid) { return page + "|" + round + "|" + qid; }
+
+  /** 어느 페이지인지 — index | pe | essay */
+  function aiPage() {
+    var p = String((window.location && window.location.pathname) || "").toLowerCase();
+    if (/pe\.html?$/.test(p)) return "pe";
+    if (/essay/.test(p)) return "essay";
+    return "index";
+  }
+
+  /** 회차 이름 — 상단 배지 "2026-12-02 오후 · 30문제 · 15분" 에서 앞부분만 */
+  function aiRound() {
+    var el = document.querySelector("[data-round], #roundBadge");
+    var t = el ? String(el.textContent || "") : "";
+    var m = t.match(/\d{4}-\d{2}-\d{2}(?:\s*(?:오전|오후|저녁))?/);
+    return m ? m[0].replace(/\s+/g, " ").trim() : "";
+  }
+
+  function aiStrip(html) {
+    var d = document.createElement("div");
+    d.innerHTML = String(html == null ? "" : html);
+    return String(d.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  function aiQuestion(qid) {
+    var list = window.QUESTIONS;
+    if (!Array.isArray(list)) return null;
+    for (var i = 0; i < list.length; i++) {
+      if (String(list[i].id) === String(qid)) return list[i];
+    }
+    return null;
+  }
+
+  function aiMineOf(q) {
+    if (!q) return "";
+    if (q.type === "blank") {
+      var inp = document.getElementById("ans-" + q.id);
+      return inp ? String(inp.value || "").trim() : "";
+    }
+    var checked = document.querySelector('#questionsWrap input[name="ans-' + q.id + '"]:checked');
+    if (!checked) return "";
+    var idx = Number(checked.value);
+    return (q.choices && q.choices[idx]) || String(idx);
+  }
+
+  /* 페이지가 window.fxAIPayload(qid) 를 정의해 두면 그 값을 먼저 쓴다(서술형). */
+  function aiBuild(qid) {
+    if (typeof window.fxAIPayload === "function") {
+      try {
+        var hook = window.fxAIPayload(qid);
+        if (hook && hook.question) {
+          hook.page = hook.page || aiPage();
+          hook.round = hook.round || aiRound();
+          if (hook.q_num == null) hook.q_num = qid;
+          return hook;
+        }
+      } catch (e) {}
+    }
+    var q = aiQuestion(qid);
+    if (!q) return null;
+    var ans = "";
+    var m = String(q.explain || "").match(/<span class="ex-answer">([\s\S]*?)<\/span>/);
+    if (m) ans = aiStrip(m[1]);
+    else if (q.type === "blank" && Array.isArray(q.answers) && q.answers.length) ans = "정답 · " + q.answers.join(" / ");
+    else if (Array.isArray(q.choices) && q.answerIndex != null && q.choices[q.answerIndex]) ans = "정답 · " + q.choices[q.answerIndex];
+    var expEl = document.getElementById("exp-" + q.id);
+    var expText = expEl ? String(expEl.textContent || "").replace(/\s+/g, " ").trim() : aiStrip(q.explain);
+    return {
+      page: aiPage(),
+      round: aiRound(),
+      q_num: q.id,
+      question: String(q.prompt || ""),
+      choices: Array.isArray(q.choices) ? q.choices : null,
+      my_answer: aiMineOf(q),
+      correct_answer: ans,
+      explain_text: expText
+    };
+  }
+
+  function aiHeaders() {
+    return {
+      "apikey": AI_ANON,
+      "Authorization": "Bearer " + AI_ANON,
+      "Content-Type": "application/json"
+    };
+  }
+
+  function aiListOf(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (payload && typeof payload === "object" && Array.isArray(payload.requests)) return payload.requests;
+    return [];
+  }
+
+  /* 서버 행을 읽어 요청을 하나 더하고 되돌려 쓴다. 응답이 없으면 12초에 끊는다. */
+  function aiSend(req) {
+    if (typeof fetch !== "function") return Promise.resolve({ ok: false, off: true });
+    var ctrl = null;
+    var watchdog = 0;
+    try {
+      if (typeof AbortController === "function") {
+        ctrl = new AbortController();
+        watchdog = window.setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000);
+      }
+    } catch (e) { ctrl = null; }
+    var sig = ctrl ? ctrl.signal : undefined;
+    var url = AI_REST + "?sync_key=eq." + encodeURIComponent(AI_SYNC) + "&select=sync_key,payload";
+
+    return window.fetch(url, { headers: aiHeaders(), cache: "no-store", signal: sig })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error("GET " + (res ? res.status : 0));
+        return res.json();
+      })
+      .then(function (rows) {
+        var row = (Array.isArray(rows) && rows.length) ? rows[0] : null;
+        var list = aiListOf(row && row.payload);
+        var dup = false;
+        for (var i = 0; i < list.length; i++) {
+          var it = list[i];
+          if (!it) continue;
+          if (it.page === req.page && String(it.round) === String(req.round) &&
+              String(it.q_num) === String(req.q_num) && it.status !== "done") { dup = true; break; }
+        }
+        if (dup) return { ok: true, dup: true };
+        list.push(req);
+        var payload = { requests: list, updatedAt: new Date().toISOString() };
+        if (row) {
+          return window.fetch(AI_REST + "?sync_key=eq." + encodeURIComponent(AI_SYNC), {
+            method: "PATCH",
+            headers: Object.assign(aiHeaders(), { "Prefer": "return=minimal" }),
+            body: JSON.stringify({ payload: payload }),
+            signal: sig
+          }).then(function (r) {
+            if (!r || !r.ok) throw new Error("PATCH " + (r ? r.status : 0));
+            return { ok: true };
+          });
+        }
+        return window.fetch(AI_REST + "?on_conflict=sync_key", {
+          method: "POST",
+          headers: Object.assign(aiHeaders(), { "Prefer": "resolution=merge-duplicates,return=minimal" }),
+          body: JSON.stringify([{ sync_key: AI_SYNC, payload: payload }]),
+          signal: sig
+        }).then(function (r) {
+          if (!r || !r.ok) throw new Error("POST " + (r ? r.status : 0));
+          return { ok: true };
+        });
+      })
+      .then(function (out) {
+        if (watchdog) window.clearTimeout(watchdog);
+        return out || { ok: false };
+      })
+      .catch(function () {
+        if (watchdog) window.clearTimeout(watchdog);
+        return { ok: false };
+      });
+  }
+
+  function aiPaint(btn, note, done) {
+    if (!btn) return;
+    btn.classList.toggle("is-done", !!done);
+    btn.disabled = !!done;
+    if (btn.textContent !== (done ? AI_DONE : AI_LABEL)) {
+      btn.textContent = done ? AI_DONE : AI_LABEL;
+    }
+    if (note && done) note.textContent = "요청이 서버에 저장됐어요 · 다음 라디오·해설에 반영됩니다.";
+  }
+
+  function aiRequest(btn) {
+    if (!btn || aiUi.timer) return;
+    var qid = btn.getAttribute("data-ai-q") || "";
+    var key = btn.getAttribute("data-ai-key") || aiKeyOf(aiPage(), aiRound(), qid);
+    var slot = btn.parentNode;
+    var note = slot ? slot.querySelector("[data-ai-note]") : null;
+    if (aiStore()[key]) { aiPaint(btn, note, true); return; }
+
+    var data = aiBuild(qid);
+    if (!data) {
+      if (note) note.textContent = "문제 정보를 읽지 못했어요. 새로고침한 뒤 다시 눌러 주세요.";
+      return;
+    }
+    var req = {
+      id: "req_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      page: data.page || aiPage(),
+      round: data.round || aiRound(),
+      q_num: data.q_num != null ? data.q_num : qid,
+      question: String(data.question || "").slice(0, 2000),
+      choices: Array.isArray(data.choices) ? data.choices : null,
+      my_answer: String(data.my_answer || ""),
+      correct_answer: String(data.correct_answer || ""),
+      explain_text: String(data.explain_text || "").slice(0, 6000),
+      requested_at: new Date().toISOString(),
+      status: "pending"
+    };
+
+    btn.disabled = true;
+    btn.textContent = "⏳ 요청 보내는 중…";
+    if (note) note.textContent = "";
+    aiUi.timer = window.setTimeout(function () { aiUi.timer = 0; }, 15000);
+
+    aiSend(req).then(function (res) {
+      if (aiUi.timer) { window.clearTimeout(aiUi.timer); aiUi.timer = 0; }
+      if (!res || !res.ok) {
+        btn.disabled = false;
+        btn.textContent = AI_LABEL;
+        if (note) note.textContent = "⚠️ 요청을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.";
+        return;
+      }
+      var store = aiStore();
+      store[key] = { id: req.id, at: req.requested_at, round: req.round, q_num: req.q_num };
+      aiStoreSave(store);
+      aiPaint(btn, note, true);
+    });
+  }
+
+  /* .ai-explain-slot[data-ai-q] 마다 버튼을 한 번만 채운다(페이지가 다시 그려도 재사용). */
+  function aiPaintSlots() {
+    var slots = document.querySelectorAll(".ai-explain-slot[data-ai-q]");
+    for (var i = 0; i < slots.length; i++) {
+      var slot = slots[i];
+      if (slot.getAttribute("data-ai-ready") === "1") continue;
+      var qid = slot.getAttribute("data-ai-q") || "";
+      if (!qid) continue;
+      slot.setAttribute("data-ai-ready", "1");
+
+      var key = aiKeyOf(aiPage(), aiRound(), qid);
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ai-req-btn";
+      btn.setAttribute("data-ai-q", qid);
+      btn.setAttribute("data-ai-key", key);
+      btn.setAttribute("aria-label", "이 문제를 한 번 더 해설해 달라고 요청");
+      btn.title = "이 문제를 라디오 피클(윤인수 님 비서)에게 한 번 더 해설해 달라고 요청합니다. 문제·내 답·정답·해설이 함께 전달돼요.";
+      btn.textContent = AI_LABEL;
+
+      var note = document.createElement("span");
+      note.className = "ai-req-note";
+      note.setAttribute("data-ai-note", "");
+
+      slot.appendChild(btn);
+      slot.appendChild(note);
+      aiPaint(btn, note, !!aiStore()[key]);
+    }
+  }
+
+  function initAIExplain() {
+    aiPaintSlots();
+    if (aiUi.bound) return;
+    aiUi.bound = true;
+
+    document.addEventListener("click", function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest(".ai-req-btn") : null;
+      if (!btn) return;
+      ev.preventDefault();
+      aiRequest(btn);
+    });
+
+    if (window.MutationObserver && document.body) {
+      var queued = false;
+      var mo = new MutationObserver(function () {
+        if (queued) return;
+        queued = true;
+        window.setTimeout(function () { queued = false; aiPaintSlots(); }, 80);
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
   function boot() {
     initTheme();
     initModelToggle();
@@ -1097,6 +1392,7 @@
     watchProgress();
     initStudyTimer();   // 탭바의 초소형 공부 타이머 — 복제(initStickyNav) 전에 넣어야 고정 탭바에도 함께 복사된다
     initCalc();         // 🧮 계산기 버튼도 같은 이유로 복제 전에 넣는다
+    initAIExplain();    // 💡 추가 AI 해설 요청 버튼 (문제가 그려진 뒤 MutationObserver 가 채운다)
     initStickyNav();
     initRadio();
     // 폰트·이미지 로드 후 한 번 더(진행 바 초기값)

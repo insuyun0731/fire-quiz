@@ -334,7 +334,7 @@
     .repro-card .essay-topic { font-size: 14.5px; }
     .essay-top { flex-wrap: wrap; }
   </style>
-  <link rel="stylesheet" href="fx.css?v=18" />
+  <link rel="stylesheet" href="fx.css?v=19" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
@@ -367,13 +367,13 @@
       </div>
       </div>
     <nav class="pagenav" aria-label="학습 페이지 이동">
-      <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=17" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
-      <a class="nav-badge" href="./?v=17">🔥 화안기 30문제</a>
-      <a class="nav-badge" href="pe.html?v=17">📝 기술사 30문제</a>
-      <a class="nav-badge on" href="essay.html?v=17" aria-current="page">✍️ 서술형</a>
-      <a class="nav-badge" href="study.html?v=17">📚 오늘의 공부</a>
-      <a class="nav-badge" href="radio.html?v=17">🎧 라디오 MP3</a>
-      <a class="nav-badge" href="preview.html?v=17">🎨 예습 웹툰</a>
+      <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=19" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+      <a class="nav-badge" href="./?v=19">🔥 화안기 30문제</a>
+      <a class="nav-badge" href="pe.html?v=19">📝 기술사 30문제</a>
+      <a class="nav-badge on" href="essay.html?v=19" aria-current="page">✍️ 서술형</a>
+      <a class="nav-badge" href="study.html?v=19">📚 오늘의 공부</a>
+      <a class="nav-badge" href="radio.html?v=19">🎧 라디오 MP3</a>
+      <a class="nav-badge" href="preview.html?v=19">🎨 예습 웹툰</a>
     </nav>
       <div class="progress-row" style="margin-top:8px;">
         <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
@@ -1018,8 +1018,9 @@
     }
 
     function modelToggle(round, item) {
+      const slot = '<div class="ai-explain-slot" data-ai-q="' + esc(round.id) + '::' + esc(item.id) + '"></div>';
       if (!item.modelHtml) {
-        return '<div class="model-wrap"><div class="model-none">이 회차 모범답안은 채팅으로 받은 자료에만 있습니다.</div></div>';
+        return '<div class="model-wrap"><div class="model-none">이 회차 모범답안은 채팅으로 받은 자료에만 있습니다.</div>' + slot + "</div>";
       }
       const id = 'mb-' + esc(round.id).replace(/[^a-zA-Z0-9]/g, '') + '-' + esc(item.id);
       return '<div class="model-wrap">' +
@@ -1029,8 +1030,34 @@
           '<span class="mb-arrow">▾</span>' +
         '</button>' +
         '<div class="model-body" id="' + id + '" hidden>' + item.modelHtml + '</div>' +
+        slot +
       '</div>';
     }
+
+    // 💡 추가 AI 해설 요청(fx.js) — 이 회차·문항의 지문과 모범답안 본문을 넘긴다.
+    function stripHtmlText(html) {
+      const d = document.createElement('div');
+      d.innerHTML = String(html == null ? '' : html);
+      return String(d.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+    window.fxAIPayload = function (key) {
+      const parts = String(key || '').split('::');
+      const round = ROUNDS.find(r => String(r.id) === String(parts[0]));
+      const item = round && (round.items || []).find(it => String(it.id) === String(parts[1]));
+      if (!round || !item) return null;
+      const parts2 = [String(item.topic || ''), stripHtmlText(item.prompt || ''), stripHtmlText(item.guide || '')]
+        .filter(Boolean);
+      return {
+        page: 'essay',
+        round: String(round.id),
+        q_num: item.no != null ? item.no : item.id,
+        question: parts2.join('\n'),
+        choices: null,
+        my_answer: '',
+        correct_answer: '',
+        explain_text: stripHtmlText(item.modelHtml || '').slice(0, 6000)
+      };
+    };
 
     function itemHtml(round, item) {
       const o = originLabel(item.origin);
@@ -1318,6 +1345,6 @@
     render();
     initSync();
   </script>
-  <script src="fx.js?v=18"></script>
+  <script src="fx.js?v=19"></script>
 </body>
 </html>

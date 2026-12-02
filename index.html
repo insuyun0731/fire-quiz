@@ -948,7 +948,7 @@
       .explain .ex-table th, .explain .ex-table td { padding: 6px 6px; }
     }
   </style>
-  <link rel="stylesheet" href="fx.css?v=18" />
+  <link rel="stylesheet" href="fx.css?v=19" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
@@ -982,13 +982,13 @@
       </div>
       </div>
     <nav class="pagenav" aria-label="학습 페이지 이동">
-      <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=17" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
-      <a class="nav-badge on" href="./?v=17" aria-current="page">🔥 화안기 30문제</a>
-      <a class="nav-badge" href="pe.html?v=17">📝 기술사 30문제</a>
-      <a class="nav-badge" href="essay.html?v=17">✍️ 서술형</a>
-      <a class="nav-badge" href="study.html?v=17">📚 오늘의 공부</a>
-      <a class="nav-badge" href="radio.html?v=17">🎧 라디오 MP3</a>
-      <a class="nav-badge" href="preview.html?v=17">🎨 예습 웹툰</a>
+      <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=19" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+      <a class="nav-badge on" href="./?v=19" aria-current="page">🔥 화안기 30문제</a>
+      <a class="nav-badge" href="pe.html?v=19">📝 기술사 30문제</a>
+      <a class="nav-badge" href="essay.html?v=19">✍️ 서술형</a>
+      <a class="nav-badge" href="study.html?v=19">📚 오늘의 공부</a>
+      <a class="nav-badge" href="radio.html?v=19">🎧 라디오 MP3</a>
+      <a class="nav-badge" href="preview.html?v=19">🎨 예습 웹툰</a>
     </nav>
       <div class="tabs">
         <button class="tab-btn active" id="tabToday" onclick="switchTab('today')">🔥 오늘 시험</button>
@@ -1665,16 +1665,22 @@
       return list;
     }
 
-    function addHistory(score, total, spentSec) {
+    // 채점 기록에는 내 답안(answers)·문항 서명(sig)까지 함께 남긴다.
+    // 이 기록이 서버(quiz_sync)로 올라가므로, 다른 브라우저·기기에서도
+    // 30문제 전체의 O/X·내 답·정답·해설을 그대로 복원할 수 있다.
+    function addHistory(score, total, spentSec, answers, sig) {
       const list = getHistory().filter(item => item.round !== QUIZ_DATE);
-      list.unshift({
+      const rec = {
         round: QUIZ_DATE,
         score,
         total,
         spentSec,
         confusedIds: confusedIdList(QUIZ_DATE),
         ts: Date.now()
-      });
+      };
+      if (answers && typeof answers === "object") rec.answers = answers;
+      if (sig) rec.sig = sig;
+      list.unshift(rec);
       saveJson(HISTORY_KEY, list);
       if (typeof queueSync === "function") queueSync();
     }
@@ -1840,6 +1846,19 @@
         }
       } catch (e) {}
       syncHistoryConfused(round);
+      // 오늘 회차 서버 기록(answers)의 헷갈림 여부(c)도 함께 맞춰 둔다.
+      try {
+        if (round === QUIZ_DATE) {
+          const list = getHistory();
+          const i = list.findIndex(it => it.round === round);
+          if (i >= 0 && list[i].answers && list[i].answers[id]) {
+            const next = Object.assign({}, list[i].answers);
+            next[id] = Object.assign({}, next[id], { c: on ? 1 : 0 });
+            list[i] = Object.assign({}, list[i], { answers: next });
+            saveJson(HISTORY_KEY, list);
+          }
+        }
+      } catch (e) {}
       return on;
     }
 
@@ -1891,6 +1910,7 @@
           ${inputHtml}
           <div class="explain" id="exp-${q.id}">${q.explain}</div>
           <div id="fb-${q.id}"></div>
+          <div class="ai-explain-slot" data-ai-q="${q.id}"></div>
         `;
         questionsWrap.appendChild(card);
       });
@@ -2161,9 +2181,9 @@
     }
 
     // 채점 직후 카드 아래에 붙는 설명: 정답 여부 → (빈칸)혼동 포인트 / (객관식)보기별 해설
-    function gradedFeedbackHtml(q, ok, mineText, chosenIdx, feedback) {
-      const emptyText = q.type === "choice" ? "(선택 안 함)" : "(미입력)";
-      const line = answerLineHtml(ok, mineText, emptyText);
+    function gradedFeedbackHtml(q, ok, mineText, chosenIdx, feedback, emptyText) {
+      const empty = emptyText || (q.type === "choice" ? "(선택 안 함)" : "(미입력)");
+      const line = answerLineHtml(ok, mineText, empty);
       if (q.type === "choice") {
         const extra = chosenIdx === null || chosenIdx === undefined ? fbHtml(feedback) : "";
         return line + extra + optionNotesHtml(q, chosenIdx);
@@ -2249,7 +2269,8 @@
 
         answerSheet[q.id] = {
           v: q.type === "blank" ? userAns : (chosenIdx === null ? "" : String(chosenIdx)),
-          ok
+          ok,
+          c: isConfused(QUIZ_DATE, q.id) ? 1 : 0
         };
 
         const key = `${QUIZ_DATE}::${q.id}`;
@@ -2286,7 +2307,7 @@
       saveWrongBank(Array.from(bankMap.values()));
 
       const spent = TOTAL_SECONDS - Math.max(0, remaining);
-      addHistory(score, QUESTIONS.length, spent);
+      addHistory(score, QUESTIONS.length, spent, answerSheet, questionSignature());
       syncHistoryConfused(QUIZ_DATE);
       // 표시해 둔 헷갈림 문항은 채점 직후 카드 위에 깊이 해설을 펼쳐 보여 준다.
       QUESTIONS.forEach(q => paintConfuseToggle(q.id, isConfused(QUIZ_DATE, q.id)));
@@ -2382,7 +2403,11 @@
         const fbSlot = document.getElementById(`fb-${q.id}`);
         const savedAns = saved.answers ? saved.answers[q.id] : null;
         const raw = savedAns && savedAns.v != null ? String(savedAns.v) : "";
-        let ok = false;
+        // 서버의 레거시 기록은 '맞힘/틀림'만 있고 내가 쓴 답이 없을 수 있다(u === 1).
+        const savedOk = savedAns && typeof savedAns.ok === "boolean" ? savedAns.ok : null;
+        const unknown = !!(savedAns && savedAns.u);
+        const noMine = unknown && !raw;
+        let ok = savedOk === true;
         let mineText = "";
         let chosenIdx = null;
         let feedback = null;
@@ -2394,8 +2419,8 @@
             input.disabled = true;
           }
           mineText = raw;
-          ok = isBlankAnswer(q, raw);
-          if (!ok) feedback = feedbackForBlank(q, raw);
+          ok = unknown ? savedOk === true : (raw ? isBlankAnswer(q, raw) : false);
+          if (!ok && !noMine && raw) feedback = feedbackForBlank(q, raw);
         } else {
           const parsed = raw === "" ? null : Number(raw);
           chosenIdx = parsed !== null && !isNaN(parsed) && parsed >= 0 ? parsed : null;
@@ -2409,8 +2434,8 @@
               if (lab) lab.classList.add("selected");
             }
           }
-          ok = chosenIdx !== null && chosenIdx === q.answerIndex;
-          if (!ok && chosenIdx === null) feedback = feedbackForChoice(q, chosenIdx);
+          ok = chosenIdx !== null ? chosenIdx === q.answerIndex : (unknown && savedOk === true);
+          if (!ok && chosenIdx === null && !noMine) feedback = feedbackForChoice(q, chosenIdx);
           document.querySelectorAll(`#questionsWrap input[name="ans-${q.id}"]`).forEach(el => el.disabled = true);
           markChoiceStates(card, q, chosenIdx);
         }
@@ -2420,7 +2445,7 @@
 
         card.classList.add(ok ? "correct" : "wrong");
         exp.classList.add("show");
-        if (fbSlot) fbSlot.innerHTML = gradedFeedbackHtml(q, ok, mineText, chosenIdx, feedback);
+        if (fbSlot) fbSlot.innerHTML = gradedFeedbackHtml(q, ok, mineText, chosenIdx, feedback, noMine ? "기록 없음(다른 기기)" : "");
         paintConfuseToggle(q.id, isConfused(QUIZ_DATE, q.id));
       });
 
@@ -2431,12 +2456,34 @@
       timerEl.className = "timer done";
       updateProgress();
 
+      const fromRemote = !!saved.fromRemote;
       showResultBox({
-        title: "✅ 오늘 회차 기록 · 내가 푼 답 그대로",
+        title: fromRemote
+          ? "☁️ 다른 기기에서 푼 오늘 회차 · 30문제 O/X 복원"
+          : "✅ 오늘 회차 기록 · 내가 푼 답 그대로",
         score,
         spent: saved.spentSec,
+        note: fromRemote
+          ? "서버(quiz_sync)에 저장된 오늘 회차 답안으로 30문제 전체의 O/X·내 답·정답·해설을 그대로 복원했어요. [🔄 다시 풀기]를 누르면 새로 풀 수 있어요."
+          : undefined,
         wrongTodayCount
       });
+
+      // 서버에서 되살린 기록도 이 기기에 남겨, 다음 방문부터는 바로 복원되게 한다.
+      if (fromRemote) {
+        try {
+          saveTodayResult({
+            round: QUIZ_DATE,
+            sig: questionSignature(),
+            ts: saved.ts || Date.now(),
+            score,
+            total: QUESTIONS.length,
+            spentSec: saved.spentSec,
+            answers: saved.answers,
+            confusedIds: saved.confusedIds || []
+          });
+        } catch (e) {}
+      }
 
       syncHistoryScore(score);
       window.scrollTo({ top: 0 });
@@ -2456,7 +2503,64 @@
       } catch (e) {}
     }
 
-    // 이 기기에 답안 저장은 없지만 오늘 회차 점수 기록이 있으면(다른 기기에서 풀었을 때) 결과만 보여 준다.
+    // ── ☁️ 다른 기기·브라우저에서 푼 오늘 회차 복원 ─────────────────
+    // 서버(quiz_sync) 오늘 회차 기록에 answers 가 있으면 30문제 전체를
+    // 채점 완료 상태(O/X·내 답·정답·해설)로 그대로 되살린다.
+    // answers 가 없던 예전(레거시) 기록은 틀린 문제 목록(wrong)으로 O/X 를 만든다.
+    function remoteTodayResult() {
+      let hit = null;
+      try {
+        hit = getHistory().find(it => it.round === QUIZ_DATE) || null;
+      } catch (e) {}
+      if (!hit) return null;
+      if (hit.sig && hit.sig !== questionSignature()) return null;   // 문항이 바뀐 회차 — 옛 답안을 붙이지 않는다
+
+      const answers = {};
+      const src = hit.answers && typeof hit.answers === "object" ? hit.answers : null;
+      if (src && Object.keys(src).length) {
+        QUESTIONS.forEach(q => {
+          const a = src[q.id];
+          if (!a || typeof a !== "object") return;
+          answers[q.id] = { v: a.v != null ? String(a.v) : "", ok: a.ok === true, c: a.c ? 1 : 0 };
+        });
+        if (!Object.keys(answers).length) return null;
+      } else {
+        // 레거시: 점수·소요시간만 있던 시절의 기록 — 틀린 문제 목록으로 30문제 O/X 를 복원한다.
+        let bank = [];
+        try { bank = getWrongBank(); } catch (e) {}
+        const wrongOf = new Map();
+        (bank || []).forEach(it => {
+          if (!it || !it.key) return;
+          const r = it.round != null ? String(it.round) : String(it.key).split("::")[0];
+          if (r !== QUIZ_DATE) return;
+          const id = it.id != null ? String(it.id) : String(it.key).split("::")[1];
+          if (id) wrongOf.set(id, it);
+        });
+        const total = Number(hit.total) || QUESTIONS.length;
+        const expectWrong = Math.max(0, total - (Number(hit.score) || 0));
+        if (wrongOf.size !== expectWrong) return null;   // 점수와 맞지 않으면 O/X 를 지어내지 않는다
+        QUESTIONS.forEach(q => {
+          const w = wrongOf.get(String(q.id));
+          answers[q.id] = w
+            ? { v: w.userAns != null ? String(w.userAns) : "", ok: false, u: 1 }
+            : { v: "", ok: true, u: 1 };
+        });
+      }
+
+      return {
+        round: QUIZ_DATE,
+        sig: questionSignature(),
+        ts: Number(hit.ts) || Date.now(),
+        score: Number(hit.score) || 0,
+        total: Number(hit.total) || QUESTIONS.length,
+        spentSec: Number(hit.spentSec) || 0,
+        answers,
+        confusedIds: Array.isArray(hit.confusedIds) ? hit.confusedIds : [],
+        fromRemote: true
+      };
+    }
+
+    // 이 기기에도, 서버에도 오늘 회차 답안이 없고 점수 기록만 있으면 결과만 보여 준다.
     function showTodaySummaryOnly() {
       if (attemptActive || submitted) return false;
       let hit = null;
@@ -2473,19 +2577,24 @@
         title: "✅ 오늘 회차 기록",
         score: Number(hit.score) || 0,
         spent: hit.spentSec,
-        note: "다른 기기에서 푼 오늘 회차 기록이에요. 이 기기에는 답안이 없어 해설은 볼 수 없고, [🔄 다시 풀기]를 누르면 새로 풀 수 있어요."
+        note: "오늘 회차 점수 기록만 있고 답안은 어디에도 남아 있지 않아 해설을 복원하지 못했어요. [🔄 다시 풀기]를 누르면 새로 풀 수 있어요."
       });
       return true;
     }
 
-    // 오늘 시험 탭을 다시 눌렀을 때: 새로 푸는 중이 아니면 저장된 오늘 회차 기록을 그대로 보여 준다.
+    // 오늘 시험 탭을 다시 눌렀을 때: 이 기기 기록 → 서버 기록 순서로 되살린다.
     function maybeRestoreToday() {
       if (attemptActive) return false;
+      // 다른 탭을 보고 있으면 화면을 끌고 오지 않는다 — [오늘 시험] 탭을 누를 때 복원한다.
+      const todayView = document.getElementById("viewToday");
+      if (todayView && todayView.classList.contains("hidden")) return false;
       const rec = getTodayResult();
       if (rec) {
         if (submitted && quizSection && !quizSection.classList.contains("hidden")) return true;
         return restoreTodayResult(rec);
       }
+      const remote = remoteTodayResult();
+      if (remote) return restoreTodayResult(remote);
       return showTodaySummaryOnly();
     }
 
@@ -2913,6 +3022,7 @@
         (Array.isArray(b) ? b : []).forEach(push);
         return ids.filter(id => !deleted[syncTombKey("confused", confusedKeyOf(round, id))]);
       };
+      const hasAnswers = (v) => !!v && typeof v === "object" && !Array.isArray(v) && Object.keys(v).length > 0;
       const putHist = (item) => {
         if (!item || !item.round) return;
         const ts = syncItemTs(item);
@@ -2923,7 +3033,12 @@
         const newer = syncItemTs(cur) < ts ? item : cur;
         const older = newer === item ? cur : item;
         const ids = mergeHistConfusedIds(item.round, newer.confusedIds, older.confusedIds);
-        histMap.set(item.round, ids.length ? Object.assign({}, newer, { confusedIds: ids }) : newer);
+        // 점수만 다시 올린 기기가 답안을 지우지 않도록, 최신 쪽에 답안·서명이 없으면 예전 것을 남긴다.
+        const merged = Object.assign({}, newer);
+        if (!hasAnswers(newer.answers) && hasAnswers(older.answers)) merged.answers = older.answers;
+        if (!newer.sig && older.sig) merged.sig = older.sig;
+        if (ids.length) merged.confusedIds = ids;
+        histMap.set(item.round, merged);
       };
       ((remote && remote.history) || []).forEach(putHist);
       ((local && local.history) || []).forEach(putHist);
@@ -2958,8 +3073,11 @@
       const s = state || {};
       const wrong = (s.wrong || []).map(x => [x.key || "", String(syncItemTs(x)), x.userAnswerText || ""])
         .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-      const history = (s.history || []).map(x => [x.round || "", x.score, x.total, String(syncItemTs(x))])
-        .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+      const history = (s.history || []).map(x => [
+        x.round || "", x.score, x.total, String(syncItemTs(x)),
+        x.answers && typeof x.answers === "object" ? Object.keys(x.answers).length : 0,
+        x.sig || ""
+      ]).sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
       const confused = (s.confused || []).map(x => [x.key || "", String(syncItemTs(x))])
         .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
       const deleted = Object.keys(s.deleted || {}).sort().map(k => k + "=" + s.deleted[k]);
@@ -3145,6 +3263,6 @@
 
     initSync();
   </script>
-  <script src="fx.js?v=18"></script>
+  <script src="fx.js?v=19"></script>
 </body>
 </html>
