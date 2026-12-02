@@ -540,8 +540,11 @@
        내 답안은 localStorage 의 한 달 기록(history[].answers)·
        틀린 문제 목록(wrong)에서 가져오고, 문항 서명(sig)이 다르면
        그 문항의 옛 답안은 붙이지 않는다. */
-    const HISTORY_KEY = "fire_quiz_history_v1";
-    const WRONG_KEY = "fire_quiz_wrong_v1";
+    // 화안기(index)와 기술사(pe)는 localStorage 키가 다르다 — 한 달 기록·틀린 문제를 각자 쌓는다.
+    const STORES = {
+      index: { history: "fire_quiz_history_v1", wrong: "fire_quiz_wrong_v1" },
+      pe: { history: "fire_pe_history_v1", wrong: "fire_pe_wrong_v1" }
+    };
     const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
     const PAGES = {
       index: { emoji: "🔥", name: "화안기", file: "index.html" },
@@ -558,16 +561,22 @@
       try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
       catch (e) { return fallback; }
     }
-    function historyList() {
+    function historyList(page) {
       const now = Date.now();
-      return (readJson(HISTORY_KEY, []) || []).filter(it => it && (now - Number(it.ts || 0)) <= THIRTY_DAYS_MS);
+      const key = (STORES[page] || STORES.index).history;
+      return (readJson(key, []) || []).filter(it => it && (now - Number(it.ts || 0)) <= THIRTY_DAYS_MS);
     }
-    function recordOf(round) {
-      return historyList().find(it => String(it.round) === String(round)) || null;
+    // 그 회차의 점수 기록 — 고른 페이지 저장소를 먼저 보고, 없으면 반대쪽 저장소도 본다.
+    function recordOf(round, page) {
+      const here = historyList(page).find(it => String(it.round) === String(round));
+      if (here) return { rec: here, store: page };
+      const other = page === "index" ? "pe" : "index";
+      const there = historyList(other).find(it => String(it.round) === String(round));
+      return there ? { rec: there, store: other } : null;
     }
-    function wrongOf(round) {
+    function wrongOf(round, page) {
       const out = new Map();
-      (readJson(WRONG_KEY, []) || []).forEach(it => {
+      (readJson((STORES[page] || STORES.index).wrong, []) || []).forEach(it => {
         if (!it || !it.key) return;
         const r = it.round != null ? String(it.round) : String(it.key).split("::")[0];
         if (r !== String(round)) return;
@@ -643,7 +652,7 @@
     }
 
     /* 회차 하나 → 답안 상태(mode) 판정 */
-    function resolveAnswers(questions, record, round) {
+    function resolveAnswers(questions, record, round, page) {
       const total = questions.length;
       if (record && record.answers && typeof record.answers === "object" && Object.keys(record.answers).length) {
         const saved = record.answers;
@@ -662,7 +671,7 @@
           return { mode: exact ? "full" : "partial", answers, skipped, total, score: Number(record.score) || 0 };
         }
       }
-      const bank = wrongOf(round);
+      const bank = wrongOf(round, page);
       if (record) {
         // 틀린 문제 수가 점수와 맞으면(만점이면 0개) 그 목록으로 O/X 를 만든다.
         const expectWrong = Math.max(0, (Number(record.total) || total) - (Number(record.score) || 0));
@@ -769,7 +778,7 @@
       const toggles = Object.keys(PAGES).filter(p => pages[p]).map(p => {
         const meta = pages[p];
         const on = p === state.page;
-        const tick = record && on && state.mode !== "none" ? '<span class="tick">✓ 내 답안</span>' : "";
+        const tick = record && on && state.mode !== "none" && state.recordStore === p ? '<span class="tick">✓ 내 답안</span>' : "";
         const href = "review.html?round=" + encodeURIComponent(item.key) + "&p=" + p + "&pick=1";
         return '<a class="arch-page' + (on ? " on" : "") + '" href="' + href + '">' +
           PAGES[p].emoji + " " + PAGES[p].name + " " + meta.questions + "문제" + tick + "</a>";
@@ -854,14 +863,30 @@
       window.QUESTIONS = data.questions;
       window.TOTAL_SECONDS = Number(data.total_seconds) || 0;
 
-      const record = recordOf(item.round);
-      let resolved = resolveAnswers(data.questions, record, item.round);
-      state.record = record;
-
-      // 이 페이지 문항과 내 기록의 서명이 다르면, 반대쪽 페이지(화안기↔기술사) 기록인지 확인해 그쪽으로 넘어간다.
-      // 단, 페이지 전환 칩으로 직접 고른 경우(pick=1)에는 고른 페이지를 그대로 보여 준다.
       const picked = params.get("pick") === "1";
-      if (record && record.sig && !picked && record.sig !== sigOf(data.questions)) {
+      let found = recordOf(item.round, state.page);   // { rec, store }
+
+      // 내 점수 기록이 반대쪽 페이지 저장소에만 있으면 그쪽 회차로 연다(화안기↔기술사는 저장소가 다르다).
+      // 페이지 전환 칩으로 직접 고른 경우(pick=1)에는 고른 페이지를 그대로 보여 준다.
+      if (found && found.store !== state.page && !picked && (item.pages || {})[found.store]) {
+        try {
+          const alt = await fetchJson(item.pages[found.store].file + "?v=22");
+          state.page = found.store;
+          state.data = alt;
+          window.QUESTIONS = alt.questions;
+          window.TOTAL_SECONDS = Number(alt.total_seconds) || 0;
+          document.getElementById("roundPicker").innerHTML =
+            '<div class="arch-note" style="margin-bottom:10px;">🔁 내 점수 기록이 <b>' + PAGES[state.page].emoji + " " + PAGES[state.page].name +
+            "</b> 페이지에 있어 그쪽 문제로 열었어요.</div>";
+        } catch (e) {}
+      }
+      const record = found ? found.rec : null;
+      state.record = record;
+      state.recordStore = found ? found.store : state.page;
+      let resolved = resolveAnswers(state.data.questions, record, item.round, state.page);
+
+      // 저장소는 이쪽인데 문항 서명이 다르면, 반대쪽 페이지 문항과 맞는 기록인지 한 번 더 확인한다.
+      if (record && record.sig && !picked && record.sig !== sigOf(state.data.questions)) {
         const other = state.page === "index" ? "pe" : "index";
         const meta = (item.pages || {})[other];
         if (meta) {
@@ -872,7 +897,8 @@
               state.data = alt;
               window.QUESTIONS = alt.questions;
               window.TOTAL_SECONDS = Number(alt.total_seconds) || 0;
-              resolved = resolveAnswers(alt.questions, record, item.round);
+              state.recordStore = other;
+              resolved = resolveAnswers(alt.questions, record, item.round, other);
               document.getElementById("roundPicker").innerHTML =
                 '<div class="arch-note" style="margin-bottom:10px;">🔁 내 답안은 <b>' + PAGES[other].emoji + " " + PAGES[other].name +
                 "</b> 페이지 기록이라 그쪽 문제로 열었어요.</div>";
