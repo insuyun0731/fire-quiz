@@ -332,7 +332,16 @@ html[data-theme="dark"] .nav-badge--study:active {
   color: var(--ink-2) !important; font-size: 10.5px !important; font-weight: 700 !important;
   border-radius: 999px !important; padding: 4px 9px !important;
 }
+/* 회차·점수 칩 (작은 알약) */
 .badge { border-radius: 999px !important; font-size: 10.5px !important; font-weight: 800 !important; }
+/* 위 규칙은 작은 칩용이다. 공부시간 트래커의 업적 카드(.badge-grid .badge)는 같은
+   클래스 이름을 쓰므로, 알약 모양·굵기를 되돌려 글자가 테두리에 잘리지 않게 한다 (?v=26). */
+.badge-grid .badge {
+  border-radius: 15px !important;
+  font-size: inherit !important;
+  font-weight: inherit !important;
+  padding: 10px 11px 9px !important;
+}
 .badge-sync {
   background: var(--card-soft) !important; color: var(--ink-3) !important;
   border: 1px solid var(--line) !important; font-weight: 700 !important;
