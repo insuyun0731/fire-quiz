@@ -168,6 +168,12 @@
     bar.setAttribute("aria-hidden", "true");
     document.body.appendChild(bar);
 
+    /* 고정 탭바는 두 덩어리로 나눈다.
+       lead  = ⏱️ 공부시간 + 공부 타이머 (왼쪽에 붙박이)
+       scroll = 나머지 탭 (남은 폭 안에서만 가로 스크롤)
+       400px 폰에서 탭바 자체가 넘치지 않고, 타이머는 늘 같은 자리에 있다. */
+    splitFixedNav(bar);
+
     var on = false;
     var queued = false;
 
@@ -192,6 +198,273 @@
     window.addEventListener("scroll", request, { passive: true });
     window.addEventListener("resize", request, { passive: true });
     paint();
+  }
+
+  /** 고정 탭바를 [lead(공부시간·타이머) | scroll(탭들)] 로 재배치한다. */
+  function splitFixedNav(bar) {
+    var study = bar.querySelector(".nav-badge--study");
+    var timer = bar.querySelector("[data-fx-st]");
+    if (!study && !timer) return;
+
+    var lead = document.createElement("div");
+    lead.className = "fx-nav-lead";
+    var scroll = document.createElement("div");
+    scroll.className = "fx-nav-scroll";
+
+    if (study) lead.appendChild(study);
+    if (timer) lead.appendChild(timer);
+
+    var kids = [].slice.call(bar.children);
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i] !== lead && kids[i] !== scroll) scroll.appendChild(kids[i]);
+    }
+
+    // 탭 사이 공백 텍스트 노드는 flex 에서 무시되지만, 지워 두면 계산이 단순해진다
+    for (var n = bar.firstChild; n; ) {
+      var next = n.nextSibling;
+      if (n.nodeType === 3 && !/[^ \t\r\n]/.test(n.nodeValue)) bar.removeChild(n);
+      n = next;
+    }
+
+    bar.appendChild(lead);
+    bar.appendChild(scroll);
+  }
+
+  /* ── ⏱ 초소형 공부 타이머 (상단 탭바 · ⏱️ 공부시간 바로 옆) ──────
+     2026-12-02 · ?v=14
+     · 상태: localStorage["fx_study_timer_v1"] = { running, startedAt, accumulatedMs }
+       startedAt(시작 시각)을 남기므로 페이지를 옮기거나 새로고침해도 이어서 흐른다.
+     · 저장: 공부시간 트래커(study-tracker)와 같은 Supabase quiz_sync 행
+       (sync_key = yooninsu1_study_tracker_v1)에 오늘(Asia/Seoul) 기록을
+       entries[YYYY-MM-DD] = { minutes, at } 형태로 합산한다(fetch → merge → upsert).
+       다른 필드(monthlyGoals·briefingsByDate·exam·resetAt…)는 건드리지 않는다.        */
+  var ST_STORE = "fx_study_timer_v1";
+  var ST_SUPABASE = "https://rodxhpayhngqnovhkvdu.supabase.co";
+  var ST_ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
+  var ST_SYNC = "yooninsu1_study_tracker_v1";
+  var ST_REST = ST_SUPABASE + "/rest/v1/quiz_sync";
+  var stUi = { saving: false, note: "", noteUntil: 0, timer: null, bound: false };
+
+  function stRead() {
+    var out = { running: false, startedAt: 0, accumulatedMs: 0 };
+    try {
+      var raw = localStorage.getItem(ST_STORE);
+      if (!raw) return out;
+      var obj = JSON.parse(raw);
+      if (!obj || typeof obj !== "object") return out;
+      var acc = Number(obj.accumulatedMs);
+      var start = Number(obj.startedAt);
+      var run = !!obj.running && start > 0;
+      // 기기 시계가 뒤로 튄 경우(시작 시각이 미래)에는 흐르지 않는 것으로 본다
+      if (run && start > Date.now() + 60000) run = false;
+      return {
+        running: run,
+        startedAt: run ? start : 0,
+        accumulatedMs: isFinite(acc) && acc > 0 ? acc : 0
+      };
+    } catch (e) { return out; }
+  }
+
+  function stWrite(obj) {
+    try {
+      localStorage.setItem(ST_STORE, JSON.stringify({
+        running: !!obj.running,
+        startedAt: obj.startedAt || 0,
+        accumulatedMs: Math.max(0, Math.round(obj.accumulatedMs || 0))
+      }));
+    } catch (e) {}
+  }
+
+  function stElapsed(obj) {
+    var s = obj || stRead();
+    return Math.max(0, s.accumulatedMs + (s.running ? Date.now() - s.startedAt : 0));
+  }
+
+  function stClock(ms) {
+    var sec = Math.floor(Math.max(0, ms) / 1000);
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    var two = function (n) { return n < 10 ? "0" + n : String(n); };
+    return h ? h + ":" + two(m) + ":" + two(s) : two(m) + ":" + two(s);
+  }
+
+  /** 오늘 날짜(한국 시간) YYYY-MM-DD */
+  function stToday() {
+    try {
+      var fmt = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+      });
+      var v = fmt.format(new Date());
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    } catch (e) {}
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    var two = function (n) { return n < 10 ? "0" + n : String(n); };
+    return d.getUTCFullYear() + "-" + two(d.getUTCMonth() + 1) + "-" + two(d.getUTCDate());
+  }
+
+  function stMarkup() {
+    var wrap = document.createElement("span");
+    wrap.className = "fx-st";
+    wrap.setAttribute("data-fx-st", "");
+    wrap.setAttribute("role", "group");
+    wrap.setAttribute("aria-label", "공부 타이머");
+    wrap.innerHTML =
+      '<button type="button" class="fx-st-toggle" data-fx-st-toggle aria-pressed="false">' +
+        '<span class="fx-st-ico" data-fx-st-ico aria-hidden="true">▶</span>' +
+        '<span class="fx-st-clock" data-fx-st-clock>00:00</span>' +
+      '</button>' +
+      '<button type="button" class="fx-st-save" data-fx-st-save title="지금까지 한 시간을 공부시간 기록에 더합니다" hidden>저장</button>';
+    return wrap;
+  }
+
+  function initStudyTimer() {
+    var nav = document.querySelector(".pagenav");
+    if (!nav) return;
+    if (!nav.querySelector("[data-fx-st]")) {
+      var box = stMarkup();
+      var study = nav.querySelector(".nav-badge--study");
+      if (study) study.insertAdjacentElement("afterend", box);
+      else nav.insertBefore(box, nav.firstChild);
+    }
+    stRender();
+    if (!stUi.timer) stUi.timer = window.setInterval(stRender, 500);
+    if (stUi.bound) return;
+    stUi.bound = true;
+
+    document.addEventListener("click", function (ev) {
+      var el = ev.target;
+      if (!el || !el.closest) return;
+      if (el.closest("[data-fx-st-toggle]")) { ev.preventDefault(); stToggle(); return; }
+      if (el.closest("[data-fx-st-save]")) { ev.preventDefault(); stSave(); }
+    });
+    window.addEventListener("storage", function (ev) {
+      if (!ev || ev.key === ST_STORE) stRender();
+    });
+    window.addEventListener("pageshow", stRender);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") stRender();
+    });
+  }
+
+  function stRender() {
+    var s = stRead();
+    var ms = stElapsed(s);
+    var note = (stUi.note && Date.now() < stUi.noteUntil) ? stUi.note : "";
+    var shown = note || stClock(ms);
+    var nodes = document.querySelectorAll("[data-fx-st]");
+    for (var i = 0; i < nodes.length; i++) {
+      var w = nodes[i];
+      var toggle = w.querySelector("[data-fx-st-toggle]");
+      var ico = w.querySelector("[data-fx-st-ico]");
+      var clockEl = w.querySelector("[data-fx-st-clock]");
+      var save = w.querySelector("[data-fx-st-save]");
+      var cls = "fx-st" + (s.running ? " is-run" : "") + (note ? " is-note" : "");
+      if (w.className !== cls) w.className = cls;
+      if (ico) ico.textContent = note ? "✅" : (s.running ? "⏸" : "▶");
+      if (clockEl && clockEl.textContent !== shown) clockEl.textContent = shown;
+      if (toggle) {
+        toggle.setAttribute("aria-pressed", s.running ? "true" : "false");
+        toggle.setAttribute("aria-label", s.running ? "공부 타이머 일시정지" : "공부 타이머 시작");
+        toggle.title = s.running ? "일시정지 · 저장하면 공부시간에 더해집니다" : "공부 타이머 시작";
+      }
+      if (save) {
+        var show = ms >= 1000;
+        if (save.hidden !== !show) save.hidden = !show;
+        if (stUi.saving !== save.disabled) save.disabled = stUi.saving;
+        var label = stUi.saving ? "저장 중" : "저장";
+        if (save.textContent !== label) save.textContent = label;
+      }
+    }
+  }
+
+  function stNote(text, ms) {
+    stUi.note = text || "";
+    stUi.noteUntil = Date.now() + (ms || 0);
+    stRender();
+  }
+
+  function stToggle() {
+    var s = stRead();
+    if (s.running) {
+      s.accumulatedMs = stElapsed(s);
+      s.running = false;
+      s.startedAt = 0;
+    } else {
+      s.running = true;
+      s.startedAt = Date.now();
+    }
+    stWrite(s);
+    stRender();
+  }
+
+  function stSave() {
+    if (stUi.saving) return;
+    var ms = stElapsed(stRead());
+    if (ms < 1000) return;
+    var addMin = Math.max(1, Math.round(ms / 60000));
+    var day = stToday();
+    var headers = {
+      "apikey": ST_ANON,
+      "Authorization": "Bearer " + ST_ANON,
+      "Content-Type": "application/json"
+    };
+
+    stUi.saving = true;
+    stNote("저장 중", 60000);
+
+    window.fetch(ST_REST + "?sync_key=eq." + encodeURIComponent(ST_SYNC) + "&select=sync_key,payload", {
+      headers: headers,
+      cache: "no-store"
+    })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
+        return res.json();
+      })
+      .then(function (rows) {
+        var row = (Array.isArray(rows) && rows.length) ? rows[0] : null;
+        var base = (row && row.payload && typeof row.payload === "object") ? row.payload : {};
+        var out = {};
+        for (var k in base) {
+          if (Object.prototype.hasOwnProperty.call(base, k)) out[k] = base[k];
+        }
+        if (!out.entries || typeof out.entries !== "object" || Object.prototype.toString.call(out.entries) !== "[object Object]") out.entries = {};
+        if (!out.monthlyGoals || typeof out.monthlyGoals !== "object") out.monthlyGoals = {};
+        if (!out.briefingsByDate || typeof out.briefingsByDate !== "object") out.briefingsByDate = {};
+        out.baseUpdatedAt = out.baseUpdatedAt || null;
+        out.resetAt = Math.max(0, Number(out.resetAt) || 0);
+        out.pushedAt = Date.now();
+
+        var prev = out.entries[day];
+        var prevMin = (prev && typeof prev === "object") ? Number(prev.minutes) : Number(prev);
+        if (!isFinite(prevMin) || prevMin < 0) prevMin = 0;
+        out.entries[day] = { minutes: Math.round(prevMin) + addMin, at: Date.now() };
+
+        var putHeaders = {
+          "apikey": ST_ANON,
+          "Authorization": "Bearer " + ST_ANON,
+          "Content-Type": "application/json",
+          "Prefer": "resolution=merge-duplicates,return=representation"
+        };
+        return window.fetch(ST_REST + "?on_conflict=sync_key", {
+          method: "POST",
+          headers: putHeaders,
+          body: JSON.stringify([{ sync_key: ST_SYNC, payload: out }])
+        });
+      })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
+        stUi.saving = false;
+        stWrite({ running: false, startedAt: 0, accumulatedMs: 0 });
+        stNote("+" + addMin + "분 저장됨", 2600);
+        window.setTimeout(stRender, 2700);
+      })
+      .catch(function () {
+        // 실패하면 시간을 지우지 않는다 — 다시 저장할 수 있게 그대로 둔다
+        stUi.saving = false;
+        stNote("저장 실패", 3000);
+        window.setTimeout(stRender, 3100);
+      });
   }
 
   /* ── 🎧 라디오 이어듣기 · 반복 재생 ───────────────────────
@@ -394,6 +667,7 @@
     initModelToggle();
     syncCountLabels();
     watchProgress();
+    initStudyTimer();   // 탭바의 초소형 공부 타이머 — 복제(initStickyNav) 전에 넣어야 고정 탭바에도 함께 복사된다
     initStickyNav();
     initRadio();
     // 폰트·이미지 로드 후 한 번 더(진행 바 초기값)

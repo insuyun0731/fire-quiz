@@ -801,8 +801,8 @@ body.fx-has-totop { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)
   display: flex !important;
   flex-wrap: nowrap !important;
   gap: 6px !important;
-  overflow-x: auto;
-  overflow-y: hidden;
+  align-items: center !important;
+  overflow: hidden;              /* 넘침은 안쪽 .fx-nav-scroll 이 맡는다 (?v=14) */
   margin: 0 !important;
   padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 7px !important;
   background: rgba(255, 255, 255, .94);
@@ -869,6 +869,101 @@ html[data-theme="dark"] .au-loop.is-on {
   flex: 1 1 100%; order: -1;      /* 상태·이어듣기 안내는 버튼 위 자기 줄에 */
 }
 .au-status:empty { display: none; }
+
+/* ── 18. ⏱ 초소형 공부 타이머 (상단 탭바 · ⏱️ 공부시간 바로 옆) ──────────
+   2026-12-02 · ?v=14. fx.js 의 initStudyTimer() 가 .pagenav 의 [⏱️ 공부시간] 뒤에
+   ▶ 00:00 토글을 넣고, 1초 이상 흐르면 [저장] 을 함께 보여 준다.
+   고정 탭바에서는 .fx-nav-lead(공부시간 + 타이머)를 왼쪽에 붙박이로 두고
+   나머지 탭만 .fx-nav-scroll 안에서 가로로 스크롤한다 → 400px 에서도 한 줄, 넘침 없음. */
+.fx-st {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
+  order: 0; min-width: 0; max-width: 100%;
+}
+.fx-st-toggle, .fx-st-save {
+  font-family: inherit; font-size: 11px; font-weight: 800; letter-spacing: -.3px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+  margin: 0; cursor: pointer; white-space: nowrap;
+  padding: 5px 7px; border-radius: 10px;
+  color: var(--ink-2); background: var(--card);
+  border: 1.5px solid var(--line); box-shadow: 0 2px 0 var(--line);
+  -webkit-tap-highlight-color: transparent;
+  transition: background .14s ease, color .14s ease, border-color .14s ease;
+}
+.fx-st-toggle { min-width: 60px; }
+.fx-st-toggle:active, .fx-st-save:active { transform: translateY(1px); box-shadow: none; }
+.fx-st-ico { font-size: 9px; line-height: 1; }
+.fx-st-clock {
+  line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: -.2px;
+  white-space: nowrap;
+}
+/* 흐르는 중 — 초록 */
+.fx-st.is-run .fx-st-toggle {
+  color: #fff !important;
+  background: linear-gradient(180deg, #10B981, #059669) !important;
+  border-color: #047857 !important;
+  box-shadow: 0 2px 0 #065F46, 0 6px 12px -8px rgba(5, 150, 105, .9) !important;
+}
+html[data-theme="dark"] .fx-st.is-run .fx-st-toggle {
+  color: #052E1B !important;
+  background: linear-gradient(180deg, #34D399, #10B981) !important;
+  border-color: #6EE7B7 !important;
+  box-shadow: 0 2px 0 #047857, 0 8px 16px -10px rgba(52, 211, 153, .85) !important;
+}
+/* 저장 완료·실패 안내 — 노란 테두리 대신 담백한 초록/회색 */
+.fx-st.is-note .fx-st-toggle {
+  color: #075E3A !important;
+  background: linear-gradient(180deg, #E9FBF1, #DDF7E9) !important;
+  border-color: #38C97C !important;
+  box-shadow: 0 2px 0 #8FE3B8 !important;
+}
+html[data-theme="dark"] .fx-st.is-note .fx-st-toggle {
+  color: #86EFAC !important;
+  background: linear-gradient(180deg, #123A28, #0E2C1F) !important;
+  border-color: #22C55E !important;
+  box-shadow: 0 2px 0 #14532D !important;
+}
+.fx-st-save {
+  color: #fff !important;
+  background: linear-gradient(180deg, #3B82F6, #2563EB) !important;
+  border-color: #1D4ED8 !important;
+  box-shadow: 0 2px 0 #1E40AF, 0 6px 12px -8px rgba(37, 99, 235, .9) !important;
+  padding: 5px 6px !important;
+  font-size: 10.5px !important;
+}
+.fx-st-save[hidden] { display: none !important; }
+.fx-st-save[disabled] { opacity: .72; cursor: progress; }
+html[data-theme="dark"] .fx-st-save {
+  color: #0B1220 !important;
+  background: linear-gradient(180deg, #93C5FD, #60A5FA) !important;
+  border-color: #BFDBFE !important;
+  box-shadow: 0 2px 0 #1D4ED8 !important;
+}
+
+/* 고정 탭바의 두 덩어리 */
+.fx-nav-lead {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 5px; min-width: 0;
+}
+.fx-nav-scroll {
+  flex: 1 1 auto; display: flex; align-items: center; gap: 6px; min-width: 0;
+  overflow-x: auto; overflow-y: hidden;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  padding: 0 2px 3px 0; margin-bottom: -3px;   /* 탭 그림자(0 2px 0)가 잘리지 않게 */
+  /* 오른쪽 끝은 잘린 티가 나지 않게 부드럽게 사라진다(더 넘어간 탭이 있다는 힌트) */
+  -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent 100%);
+}
+.fx-nav-scroll::-webkit-scrollbar { display: none; height: 0; }
+
+/* 폰(≤420px): 한 줄 유지 — 글자·여백을 더 줄인다 */
+@media (max-width: 420px) {
+  .fx-st-toggle { min-width: 54px; padding: 4px 6px; font-size: 10.5px; }
+  .fx-st-save { padding: 4px 5px !important; font-size: 10px !important; }
+  .fx-st { gap: 2px; }
+  .fx-nav-lead { gap: 4px; }
+  .fx-nav-scroll { gap: 5px; }
+  .pagenav.fx-navbar { padding-left: 10px !important; padding-right: 10px !important; }
+  .pagenav .nav-badge--study { padding: 5px 7px !important; font-size: 10.5px !important; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
