@@ -478,6 +478,19 @@
       .ch-sec > h2 { font-size: 20px; }
       .ch-sec h3 { font-size: 14.5px; }
     }
+    /* 수식 카드 — 상단 가운데 수식 + 하단 기호 불릿 목록 (2026-12-03) */
+    .fbox .eqline {
+      text-align: center; white-space: normal;
+      font-family: "Cambria Math", "Latin Modern Math", Georgia, "Times New Roman", "Noto Serif KR", serif;
+      letter-spacing: 0; font-size: 14.5px;
+    }
+    .fbox .eqline.eqline-math { font-style: italic; font-weight: 600; }
+    .fbox .eqline.eqline-math .ko { font-style: normal; }
+    .fbox .sym { margin: 8px 0 0; padding: 0; list-style: none; font-size: 11.6px; line-height: 1.72; color: var(--ink-2); }
+    .fbox .sym li { position: relative; padding-left: 11px; }
+    .fbox .sym li::before { content: "\2022"; position: absolute; left: 0; top: 0; color: var(--blue); font-weight: 800; }
+    .fbox .sym .vs { font-family: "Cambria Math", Georgia, "Times New Roman", serif; font-style: italic; font-weight: 700; color: var(--ink); }
+    .fbox .sym-eg, .fbox .sym-note { margin: 7px 0 0; font-size: 10.6px; line-height: 1.62; color: var(--ink-3); }
     html[data-theme="dark"] .ch-sec table.cmp td.why { color: var(--ink-2) !important; }
     @media print {
       .card { border: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
@@ -658,11 +671,14 @@
           </p>
           <div class="fbox">
             <span class="eqline eqline-math">ΔP<sub>b</sub> = ( ρ<sub>∞</sub> − ρ<sub>s</sub> ) · g · h</span>
-            <small>
-              ΔP<sub>b</sub>는 부력에 의한 정압차(㎩) · ρ<sub>∞</sub>는 옥내(찬) 공기의 밀도(㎏/㎥, 상온에서 약 1.2) ·
-              ρ<sub>s</sub>는 연기층의 밀도(㎏/㎥) · g는 중력가속도(9.8 m/s²) · h는 연기층 두께 또는 개구부 높이(m).
-              예컨대 밀도차가 0.3 ㎏/㎥이고 높이가 2 m이면 0.3 × 9.8 × 2 ≒ <span class="num">5.9 ㎩</span>이다.
-            </small>
+            <ul class="sym">
+              <li><span class="vs">ΔP<sub>b</sub></span> : 부력에 의한 정압차(㎩)</li>
+              <li><span class="vs">ρ<sub>∞</sub></span> : 옥내(찬) 공기의 밀도(㎏/㎥, 상온에서 약 1.2)</li>
+              <li><span class="vs">ρ<sub>s</sub></span> : 연기층의 밀도(㎏/㎥)</li>
+              <li><span class="vs">g</span> : 중력가속도(9.8 m/s²)</li>
+              <li><span class="vs">h</span> : 연기층 두께 또는 개구부 높이(m)</li>
+            </ul>
+            <p class="sym-eg">예컨대 밀도차가 0.3 ㎏/㎥이고 높이가 2 m이면 0.3 × 9.8 × 2 ≒ <span class="num">5.9 ㎩</span>이다.</p>
           </div>
           <p>
             이 식이 알려 주는 것은 압력이 <b>밀도차와 높이의 곱</b>이라는 사실이다. 같은 온도라도 층고가 높으면 압력차가
@@ -791,12 +807,15 @@
           </p>
           <div class="fbox">
             <span class="eqline eqline-math">A<sub>in</sub> = <span class="fx-frac"><span class="fx-num">Q</span><span class="fx-den">60 · v</span></span></span>
-            <small>
-              A<sub>in</sub>은 유입구의 유효단면적(㎡) · Q는 배출량(㎥/h) · 60은 시간을 분에서 초로 바꾸는 환산계수(s/min) ·
-              v는 유입 풍속(m/s). 기준의 상한인 5 m/s와 배출량 1 ㎥/min(= 1/60 ㎥/s)을 넣으면
+            <ul class="sym">
+              <li><span class="vs">A<sub>in</sub></span> : 유입구의 유효단면적(㎡)</li>
+              <li><span class="vs">Q</span> : 배출량(㎥/h)</li>
+              <li><span class="vs">60</span> : 시간을 분에서 초로 바꾸는 환산계수(s/min)</li>
+              <li><span class="vs">v</span> : 유입 풍속(m/s)</li>
+            </ul>
+            <p class="sym-eg">기준의 상한인 5 m/s와 배출량 1 ㎥/min(= 1/60 ㎥/s)을 넣으면
               A<sub>in</sub> = (1 ÷ 60) ÷ 5 = 0.00333 ㎡ ≒ <span class="num">33.3 ㎠</span>가 되고, 여유를 조금 두어
-              <span class="num">35 ㎠</span>로 정한 값이다.
-            </small>
+              <span class="num">35 ㎠</span>로 정한 값이다.</p>
           </div>
           <p>
             즉 35 ㎠는 유입구의 크기를 정한 값이 아니라 <b>유입 풍속을 5 m/s 이하로 묶은 결과</b>다. 그리고 풍속 상한이
@@ -867,12 +886,15 @@
           </p>
           <div class="fbox">
             <span class="eqline eqline-math">Q = C · A · <span class="fx-rad">√<span class="fx-rad-v">2 · ΔP / ρ</span></span></span>
-            <small>
-              Q는 틈새를 통과하는 공기량(㎥/s) · C는 유량계수(무차원, 보통 0.6~0.7) · A는 틈새의 총면적(㎡) ·
-              ΔP는 문 양쪽의 차압(㎩, 1 ㎩ = 1 N/㎡) · ρ는 공기의 밀도(㎏/㎥, 상온 약 1.2).
-              근거는 에너지 보존이다. 압력차가 공기를 가속해 얻는 속도는 √(2ΔP/ρ)이고, 여기에 단면적과 손실계수를
-              곱하면 유량이 된다.
-            </small>
+            <ul class="sym">
+              <li><span class="vs">Q</span> : 틈새를 통과하는 공기량(㎥/s)</li>
+              <li><span class="vs">C</span> : 유량계수(무차원, 보통 0.6~0.7)</li>
+              <li><span class="vs">A</span> : 틈새의 총면적(㎡)</li>
+              <li><span class="vs">ΔP</span> : 문 양쪽의 차압(㎩, 1 ㎩ = 1 N/㎡)</li>
+              <li><span class="vs">ρ</span> : 공기의 밀도(㎏/㎥, 상온 약 1.2)</li>
+            </ul>
+            <p class="sym-note">근거는 에너지 보존이다. 압력차가 공기를 가속해 얻는 속도는 √(2ΔP/ρ)이고, 여기에 단면적과 손실계수를
+              곱하면 유량이 된다.</p>
           </div>
           <p>
             문제는 A다. 문틈의 면적은 도면에 나오지 않는다. 그래서 기준은 문의 <b>틈새 길이</b>로부터 면적을 환산하는
@@ -880,11 +902,13 @@
           </p>
           <div class="fbox">
             <span class="eqline eqline-math">A = <span class="fx-frac"><span class="fx-num">L</span><span class="fx-den">ℓ</span></span> · A<sub>d</sub></span>
-            <small>
-              A는 출입문의 틈새면적(㎡) · L은 문틀을 따라 잰 틈새의 길이(m). 계산값이 ℓ보다 작으면 ℓ로 본다 ·
-              ℓ은 문 종류별 기준 길이(m)로 외여닫이 5.6, 쌍여닫이 9.2, 승강기문 8.0 · A<sub>d</sub>는 개폐 방향별
-              기준 틈새면적(㎡)으로 제연구역 안쪽으로 열리면 0.01, 바깥쪽으로 열리면 0.02, 쌍여닫이 0.03, 승강기문 0.06.
-            </small>
+            <ul class="sym">
+              <li><span class="vs">A</span> : 출입문의 틈새면적(㎡)</li>
+              <li><span class="vs">L</span> : 문틀을 따라 잰 틈새의 길이(m). 계산값이 ℓ보다 작으면 ℓ로 본다</li>
+              <li><span class="vs">ℓ</span> : 문 종류별 기준 길이(m) — 외여닫이 5.6, 쌍여닫이 9.2, 승강기문 8.0</li>
+              <li><span class="vs">A<sub>d</sub></span> : 개폐 방향별 기준 틈새면적(㎡) — 제연구역 안쪽으로 열리면 0.01,
+                바깥쪽으로 열리면 0.02, 쌍여닫이 0.03, 승강기문 0.06</li>
+            </ul>
           </div>
           <p>
             이 식의 성격은 <b>정규화</b>다. 문마다 실제 길이가 달라도, 기준 문(ℓ)에 대한 비율로 면적을 잡으면 시공 오차가
@@ -924,14 +948,16 @@
           </p>
           <div class="fbox">
             <span class="eqline eqline-math">Q<sub>급기</sub> = Q<sub>누설</sub> + Q<sub>방연</sub></span>
-            <small>
-              Q<sub>급기</sub>는 급기팬이 공급해야 하는 총 공기량(㎥/h) · Q<sub>누설</sub>은 제연구역의 모든 출입문
-              틈새로 새는 양의 합(㎥/h) · Q<sub>방연</sub>은 방연풍속을 유지하기 위한 양(㎥/h, 열린 문의 개구면적 ㎡ ×
-              방연풍속 m/s × 3,600). 예컨대 15개 층에 부속실문·계단실문이 하나씩 있어 누설이 15 × 2 × 220 ≒
+            <ul class="sym">
+              <li><span class="vs">Q<sub>급기</sub></span> : 급기팬이 공급해야 하는 총 공기량(㎥/h)</li>
+              <li><span class="vs">Q<sub>누설</sub></span> : 제연구역의 모든 출입문 틈새로 새는 양의 합(㎥/h)</li>
+              <li><span class="vs">Q<sub>방연</sub></span> : 방연풍속을 유지하기 위한 양(㎥/h, 열린 문의 개구면적 ㎡ ×
+                방연풍속 m/s × 3,600)</li>
+            </ul>
+            <p class="sym-eg">예컨대 15개 층에 부속실문·계단실문이 하나씩 있어 누설이 15 × 2 × 220 ≒
               <span class="num">6,600 ㎥/h</span>이고, 폭 1.0 m·높이 2.0 m 문 하나를 0.5 m/s로 지키려면
               2.0 × 0.5 × 3,600 = <span class="num">3,600 ㎥/h</span>이므로, 급기량은 약
-              <span class="num">10,200 ㎥/h</span>가 된다.
-            </small>
+              <span class="num">10,200 ㎥/h</span>가 된다.</p>
           </div>
           <p>
             방연풍량의 규모도 부속실 수에 따라 달라진다. 부속실이 20개 이하면 <b>1개 층분</b>, 20개를 넘으면
@@ -1009,14 +1035,19 @@
           </figure>
           <div class="fbox">
             <span class="eqline eqline-math">F = F<sub>dc</sub> + <span class="fx-frac"><span class="fx-num">K<sub>d</sub> · W · A · ΔP</span><span class="fx-den">2 · ( W − d )</span></span></span>
-            <small>
-              F는 문을 여는 데 필요한 손잡이 힘(N, 110 이하) · F<sub>dc</sub>는 도어클로저의 폐쇄력(N) ·
-              K<sub>d</sub>는 단위계 계수(무차원, SI에서 1) · W는 문의 폭(m) · A는 문의 유효면적(㎡) ·
-              ΔP는 문 양쪽 차압(㎩ = N/㎡) · d는 손잡이에서 문의 자유단(개방측 모서리)까지의 거리(m).
-              분모의 (W − d)가 경첩에서 손잡이까지의 거리, 즉 모멘트 팔이다. 폭 1.0 m·면적 2.0 ㎡·손잡이가 끝(d = 0)이고
+            <ul class="sym">
+              <li><span class="vs">F</span> : 문을 여는 데 필요한 손잡이 힘(N, 110 이하)</li>
+              <li><span class="vs">F<sub>dc</sub></span> : 도어클로저의 폐쇄력(N)</li>
+              <li><span class="vs">K<sub>d</sub></span> : 단위계 계수(무차원, SI에서 1)</li>
+              <li><span class="vs">W</span> : 문의 폭(m)</li>
+              <li><span class="vs">A</span> : 문의 유효면적(㎡)</li>
+              <li><span class="vs">ΔP</span> : 문 양쪽 차압(㎩ = N/㎡)</li>
+              <li><span class="vs">d</span> : 손잡이에서 문의 자유단(개방측 모서리)까지의 거리(m)</li>
+            </ul>
+            <p class="sym-note">분모의 (W − d)가 경첩에서 손잡이까지의 거리, 즉 모멘트 팔이다.</p>
+            <p class="sym-eg">폭 1.0 m·면적 2.0 ㎡·손잡이가 끝(d = 0)이고
               차압이 40 ㎩이면 압력이 만드는 힘은 1 × 1.0 × 2.0 × 40 ÷ (2 × 1.0) = <span class="num">40 N</span>이므로,
-              도어클로저는 110 − 40 = <span class="num">70 N</span>까지만 쓸 수 있다.
-            </small>
+              도어클로저는 110 − 40 = <span class="num">70 N</span>까지만 쓸 수 있다.</p>
           </div>
           <p>
             이 식은 두 가지를 가르쳐 준다. 첫째, <b>손잡이를 문 끝에서 안쪽으로 옮기면 힘이 커진다</b>. d가 커지면
@@ -1377,7 +1408,7 @@
             따로 적분한 FEC로 평가한다.
           </p>
           <div class="fbox">
-            <span class="eqline eqline-math">FED = Σ <span class="fx-paren">(</span><span class="fx-frac"><span class="fx-num">C<sub>i</sub></span><span class="fx-den">C<sub>f,i</sub></span></span><span class="fx-paren">)</span> · Δt&nbsp;&nbsp;→&nbsp;&nbsp;FED = 1 이면 무능력화</span>
+            <span class="eqline eqline-math">FED = Σ <span class="fx-paren">(</span><span class="fx-frac"><span class="fx-num">C<sub>i</sub></span><span class="fx-den">C<sub>f,i</sub></span></span><span class="fx-paren">)</span> · Δt&nbsp;&nbsp;→&nbsp;&nbsp;FED = 1 <span class="ko">이면 무능력화</span></span>
             <small>C<sub>i</sub>는 성분 i의 농도, C<sub>f,i</sub>는 그 성분의 무능력화 농도다. 자극성 가스는 FEC로 따로 적분한다.</small>
           </div>
           <p>
