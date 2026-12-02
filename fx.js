@@ -1,5 +1,6 @@
 /* ============================================================
-   fx.js — 공통 UI 스크립트 (다크 모드 · 진행 링 · 문항 수 표기)
+   fx.js — 공통 UI 스크립트 (다크 모드 · 진행 링 · 문항 수 표기
+           · ⏱️ 공부시간 플로팅 버튼 · 🎧 라디오 이어듣기/반복 재생)
    모든 학습 페이지에서 fx.css 와 함께 로드한다.
    페이지 고유 로직(퀴즈·채점·동기화)은 건드리지 않는다.
    ============================================================ */
@@ -150,11 +151,266 @@
     });
   }
 
+  /* ── ⏱️ 공부시간 플로팅 버튼 (전 페이지 공통) ────────────
+     상단 탭바가 화면 밖으로 벗어나면 우측 하단에 나타난다.
+     페이지마다 HTML 을 고치지 않아도 되도록 여기서 주입한다.     */
+  var STUDY_URL = "https://insuyun0731.github.io/study-tracker/";
+  function initStudyFab() {
+    if (!document.body || document.querySelector(".fx-study-fab")) return;
+
+    var fab = document.createElement("a");
+    fab.className = "fx-study-fab";
+    fab.href = STUDY_URL;
+    fab.target = "_blank";
+    fab.rel = "noopener";
+    fab.title = "공부시간 트래커 열기 (새 탭)";
+    fab.setAttribute("aria-label", "공부시간 트래커 열기 (새 탭)");
+
+    var ico = document.createElement("span");
+    ico.className = "fx-fab-ico";
+    ico.setAttribute("aria-hidden", "true");
+    ico.textContent = "⏱️";
+    var txt = document.createElement("span");
+    txt.textContent = "공부시간";
+    fab.appendChild(ico);
+    fab.appendChild(txt);
+    document.body.appendChild(fab);
+
+    // '맨 위로' 단추가 있는 페이지는 그 위에 쌓는다
+    if (document.querySelector(".to-top")) document.body.classList.add("fx-has-totop");
+
+    var shown = false;
+    var queued = false;
+
+    function pastTopbar() {
+      var y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+      return y > 120;   // 상단 탭바 근처를 지나 스크롤하면 나타난다
+    }
+
+    function paint() {
+      queued = false;
+      var next = pastTopbar();
+      if (next === shown) return;
+      shown = next;
+      if (next) fab.classList.add("is-on");
+      else fab.classList.remove("is-on");
+      fab.setAttribute("aria-hidden", next ? "false" : "true");
+    }
+
+    function onScroll() {
+      if (queued) return;
+      queued = true;
+      if (window.requestAnimationFrame) window.requestAnimationFrame(paint);
+      else window.setTimeout(paint, 60);
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    paint();
+  }
+
+  /* ── 🎧 라디오 이어듣기 · 반복 재생 ───────────────────────
+     <audio src> 가 있는 페이지만 동작한다(radio.html).
+     · 에피소드별 재생 위치를 localStorage["fx_radio_pos"] 에 저장/복원
+     · 기본 반복 재생 ON — localStorage["fx_radio_loop"] 로 기억
+     · 자동재생은 시도하지 않는다(브라우저 정책). 위치만 복원하고
+       재생 버튼을 누르면 그 지점부터 시작된다.                      */
+  var RADIO_POS_KEY = "fx_radio_pos";
+  var RADIO_LOOP_KEY = "fx_radio_loop";
+
+  function safeGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function safeSet(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+  function parsePos() {
+    var raw = safeGet(RADIO_POS_KEY);
+    if (!raw) return {};
+    try {
+      var obj = JSON.parse(raw);
+      return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function clock(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    var two = function (n) { return n < 10 ? "0" + n : String(n); };
+    return (h ? h + ":" + two(m) : String(m)) + ":" + two(s);
+  }
+
+  function initRadio() {
+    var list = [].slice.call(document.querySelectorAll("audio[src]"));
+    if (!list.length) return;
+
+    var pos = parsePos();
+    var loopOn = safeGet(RADIO_LOOP_KEY) !== "off";
+    var items = [];
+
+    function persist() {
+      safeSet(RADIO_POS_KEY, JSON.stringify(pos));
+    }
+    function keyOf(audio) {
+      return String(audio.getAttribute("src") || "").split("?")[0].split("#")[0];
+    }
+    function savePos(item) {
+      var a = item.audio;
+      if (!item.touched && !(a.currentTime > 0)) return;
+      var d = a.duration;
+      if (!d || !isFinite(d)) return;
+      var t = a.currentTime || 0;
+      if (d - t < 4) t = 0;            // 끝자락은 처음부터
+      if (t < 1) delete pos[item.key];
+      else pos[item.key] = Math.round(t * 10) / 10;
+      persist();
+    }
+    function setStatus(item, text) {
+      if (item.status.textContent !== text) item.status.textContent = text;
+    }
+    function remaining(a) {
+      var d = a.duration;
+      if (!d || !isFinite(d)) return "";
+      return clock(d - (a.currentTime || 0));
+    }
+    function paintLoop() {
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        it.audio.loop = loopOn;
+        it.loopBtn.innerHTML = "🔁 반복 <b>" + (loopOn ? "ON" : "OFF") + "</b>";
+        it.loopBtn.setAttribute("aria-pressed", loopOn ? "true" : "false");
+        if (loopOn) it.loopBtn.classList.add("is-on");
+        else it.loopBtn.classList.remove("is-on");
+        it.loopBtn.title = loopOn ? "반복 재생 끄기 (기본 켜짐)" : "반복 재생 켜기";
+      }
+    }
+
+    list.forEach(function (a) {
+      var host = a.closest ? (a.closest(".audio-wrap") || a) : a;
+
+      var tools = document.createElement("div");
+      tools.className = "au-tools";
+
+      var loopBtn = document.createElement("button");
+      loopBtn.type = "button";
+      loopBtn.className = "au-btn au-loop";
+
+      var status = document.createElement("span");
+      status.className = "au-status";
+
+      var resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "au-btn au-reset";
+      resetBtn.textContent = "⏮ 처음부터";
+
+      tools.appendChild(loopBtn);
+      tools.appendChild(status);
+      tools.appendChild(resetBtn);
+      if (host.parentNode) host.parentNode.insertBefore(tools, host.nextSibling);
+      else document.body.appendChild(tools);
+
+      var item = {
+        audio: a,
+        key: keyOf(a),
+        status: status,
+        loopBtn: loopBtn,
+        touched: false,
+        restored: false,
+        tickAt: 0
+      };
+      items.push(item);
+
+      /* 저장된 위치 복원 — loadedmetadata 이후 currentTime 만 되돌린다 */
+      function restore() {
+        if (item.restored) return;
+        item.restored = true;
+        var t = pos[item.key];
+        var d = a.duration;
+        if (typeof t !== "number" || !(t > 2) || !d || !isFinite(d) || t >= d - 2) return;
+        try {
+          a.currentTime = t;
+          setStatus(item, "🎧 " + clock(t) + "부터 이어듣기 · 재생을 누르세요");
+        } catch (e) {
+          setStatus(item, "");
+        }
+      }
+      if (a.readyState >= 1) restore();
+      else a.addEventListener("loadedmetadata", restore);
+
+      a.addEventListener("timeupdate", function () {
+        var now = Date.now();
+        if (now - item.tickAt < 1200) return;   // 1.2초 간격 저장
+        item.tickAt = now;
+        savePos(item);
+        if (!a.paused && a.currentTime > 0) {
+          var rest = remaining(a);
+          if (rest) setStatus(item, "▶ 재생 중 · 남은 " + rest);
+        }
+      });
+
+      a.addEventListener("play", function () {
+        item.touched = true;
+        // 한 번에 한 편만 — 다른 편이 재생 중이면 멈춘다(멈출 때 위치가 저장된다)
+        for (var i = 0; i < items.length; i++) {
+          var o = items[i];
+          if (o !== item && !o.audio.paused) o.audio.pause();
+        }
+        var rest = remaining(a);
+        setStatus(item, rest ? "▶ 재생 중 · 남은 " + rest : "▶ 재생 중");
+      });
+
+      a.addEventListener("pause", function () {
+        savePos(item);
+        if (a.ended) return;
+        if (a.currentTime > 1) setStatus(item, "⏸ " + clock(a.currentTime) + " 지점 저장됨");
+      });
+
+      a.addEventListener("seeked", function () {
+        item.touched = true;
+        savePos(item);
+      });
+
+      a.addEventListener("ended", function () {
+        item.touched = true;
+        savePos(item);
+        setStatus(item, "다 들었습니다 · ⏮ 처음부터 다시");
+      });
+
+      resetBtn.addEventListener("click", function () {
+        item.touched = true;
+        try { a.currentTime = 0; } catch (e) {}
+        delete pos[item.key];
+        persist();
+        setStatus(item, "⏮ 처음부터");
+      });
+
+      loopBtn.addEventListener("click", function () {
+        loopOn = !loopOn;
+        safeSet(RADIO_LOOP_KEY, loopOn ? "on" : "off");
+        paintLoop();
+      });
+    });
+
+    paintLoop();
+
+    function saveAll() {
+      for (var i = 0; i < items.length; i++) savePos(items[i]);
+    }
+    window.addEventListener("pagehide", saveAll);
+    window.addEventListener("beforeunload", saveAll);
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") saveAll();
+    });
+  }
+
   function boot() {
     initTheme();
     initModelToggle();
     syncCountLabels();
     watchProgress();
+    initStudyFab();
+    initRadio();
     // 폰트·이미지 로드 후 한 번 더(진행 바 초기값)
     window.setTimeout(function () { syncProgress(); syncCountLabels(); }, 300);
   }
