@@ -72,7 +72,7 @@ html[data-theme="dark"] {
   --text: #E8EEF7;
   --ink: #E8EEF7;
   --ink-2: #A9B8CC;
-  --ink-3: #7C8CA6;
+  --ink-3: #8FA0B8;   /* 카드 위 보조 글자도 4.6:1 이상 (?v=18) */
   --muted: #96A6BD;
 
   --blue: #3B82F6;
@@ -1017,3 +1017,216 @@ html[data-theme="dark"] .fx-st-save {
 }
 /* 분수가 든 수식 줄은 그 높이만큼 줄 상자를 미리 비워 둔다(위아래로 삐져나오지 않게) */
 .fbox .eqline.eqline-math { line-height: 2.15; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   20. 다크 모드 해설·본문 글자 고대비 (?v=18 · 2026-12-02)
+   ──────────────────────────────────────────────────────────────────────────
+   라이트용으로 박혀 있는 어두운 글자색(#1d2939 · #344054 · #3d4655 · #22262e …)이
+   다크 배경 위에서 배경과 구분되지 않던 문제를 한 곳에서 막는다.
+   · 기본 본문        #E2E8F0
+   · 소제목·강조      #F1F5F9
+   · 뜻이 있는 색(정답 초록·오답 빨강·메모 노랑·경고 주황·링크 파랑)은 아래에서 다시 덮는다.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* 20-1. 해설 카드 — 목록·본문·소제목·표 */
+html[data-theme="dark"] .explain { color: #E2E8F0 !important; }
+html[data-theme="dark"] .explain :is(p, li, dt, dd, ul, ol, blockquote, code, small) { color: #E2E8F0 !important; }
+html[data-theme="dark"] .explain :is(b, strong) { color: #F1F5F9 !important; }
+html[data-theme="dark"] .explain :is(em, i, u) { color: #E2E8F0 !important; }
+html[data-theme="dark"] .explain .ex-h { color: #F1F5F9 !important; }
+html[data-theme="dark"] .explain .ex-src { color: var(--ink-3) !important; }
+html[data-theme="dark"] .explain .ex-table td { color: #CBD5E1 !important; }
+html[data-theme="dark"] .explain .ex-table td :is(b, strong) { color: #F1F5F9 !important; }
+html[data-theme="dark"] .explain .ex-table tr.on td { color: #FCD34D !important; }
+/* 뜻이 있는 색은 되살린다 */
+html[data-theme="dark"] .explain .ex-answer,
+html[data-theme="dark"] .explain .ex-answer :is(b, strong) { color: #86EFAC !important; }
+html[data-theme="dark"] .explain .ex-note,
+html[data-theme="dark"] .explain .ex-note :is(b, strong) { color: #FDE68A !important; }
+
+/* 20-2. 정답 근거 메모 — 다크에서 흰 칩 + 밝은 글자로 뒤집혀 있던 곳 */
+html[data-theme="dark"] .notes-list li.on { background: #12301F !important; color: #86EFAC !important; }
+html[data-theme="dark"] .notes-list li.on :is(b, strong) { color: #BBF7D0 !important; }
+html[data-theme="dark"] .notes-list li.picked:not(.on) { background: #3A1B1B !important; color: #FCA5A5 !important; }
+
+/* 20-3. 본문·소제목 (essay · calc · study · preview 공통) */
+html[data-theme="dark"] :is(.sec-body, .bg-block p, .bg-block .sec-body p, .prompt, .subq, .ans-part) { color: #E2E8F0 !important; }
+html[data-theme="dark"] :is(.sec-title, .prompt-h, .essay-topic, .sec-h, .figure figcaption b) { color: #F1F5F9 !important; }
+html[data-theme="dark"] .guide-box p { color: #DBEAFE !important; }
+html[data-theme="dark"] .guide-box b { color: #93C5FD !important; }
+
+/* 20-4. 메모·경고 박스 (calc) — 밝은 바탕이 남아 글자가 묻히던 곳 */
+html[data-theme="dark"] .calc-note {
+  background: var(--card-soft) !important; border-color: var(--line) !important; color: var(--ink-2) !important;
+}
+html[data-theme="dark"] .calc-note :is(b, strong) { color: #F1F5F9 !important; }
+html[data-theme="dark"] .caution-box { color: #FDBA74 !important; }
+html[data-theme="dark"] .caution-box :is(b, strong) { color: #FED7AA !important; }
+html[data-theme="dark"] .note-box { color: #BFDBFE !important; }
+html[data-theme="dark"] .note-box :is(b, strong) { color: #DBEAFE !important; }
+html[data-theme="dark"] .score-map span {
+  background: var(--card-soft) !important; border-color: var(--line) !important; color: var(--ink-2) !important;
+}
+
+/* 20-5. 라디오 Q&A — 초록 바탕 위에 어두운 초록 글자로 남아 있던 곳 */
+html[data-theme="dark"] .q-ans {
+  background: var(--ok-bg) !important; border-color: var(--ok-line) !important; color: #86EFAC !important;
+}
+html[data-theme="dark"] .q-ans :is(b, strong) { color: #BBF7D0 !important; }
+
+/* 20-6. 예습 웹툰(발행호) — 파란 알약 위 회색 글자·어두운 파랑 제목 */
+html[data-theme="dark"] .cover h1 em,
+html[data-theme="dark"] .cover h1 :is(em, i) { color: #93C5FD !important; }
+html[data-theme="dark"] .nav-badge.active span { color: #E0EAFB !important; }
+
+/* 20-7. 작은 안내 글자 — 다크에서 4.6:1 이상 */
+html[data-theme="dark"] :is(.figure figcaption, .fig-legend, .tbl-cap, .tbl-hint, .sub-pt, .foot-note, .quiz-hint) {
+  color: var(--ink-3) !important;
+}
+
+/* 20-8. 입력창·메모장 — 밝은 바탕에 어두운 글자로 남아 있던 곳 */
+html[data-theme="dark"] :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+  color: #E2E8F0 !important; caret-color: #93C5FD;
+}
+html[data-theme="dark"] :is(input, textarea)::placeholder { color: var(--ink-3) !important; }
+
+/* 20-9. 형광펜이 아닌 단순 <mark>·강조 배경 위 글자 */
+html[data-theme="dark"] .badge-type,
+html[data-theme="dark"] .badge-time,
+html[data-theme="dark"] .badge-repro,
+html[data-theme="dark"] .badge-score { border-color: var(--line-2) !important; }
+
+/* 20-10. 파란 알약·칩 위 흰 글자 — 다크에서는 알약을 한 단계 진하게 해 대비를 살린다 */
+html[data-theme="dark"] .nav-badge.active,
+html[data-theme="dark"] .nav-badge.on {
+  background: linear-gradient(180deg, #2563EB, #1D4ED8) !important;
+  border-color: #1E40AF !important;
+  box-shadow: 0 3px 0 #1E3A8A, 0 8px 14px -8px rgba(37, 99, 235, .8) !important;
+}
+html[data-theme="dark"] .nav-badge.active span { color: #fff !important; }
+html[data-theme="dark"] .round-chip.active {
+  background: linear-gradient(180deg, #2563EB, #1D4ED8) !important;
+  border-color: #1E40AF !important; box-shadow: 0 3px 0 #1E3A8A !important;
+}
+html[data-theme="dark"] .round-chip.active .cnt { background: rgba(15, 23, 42, .38) !important; color: #E8EEF7 !important; }
+
+/* 20-11. 밝은 칩이 다크에서 혼자 빛나며 그 위 글자가 묻히던 곳 */
+html[data-theme="dark"] :is(.fig-legend span, .meta-pill, .badge-type) {
+  background: var(--card-soft) !important; border-color: var(--line) !important; color: var(--ink-2) !important;
+}
+html[data-theme="dark"] :is(.badge-time, .badge-score) {
+  background: var(--blue-l) !important; border-color: var(--blue-l2) !important; color: #BFDBFE !important;
+}
+html[data-theme="dark"] .badge-repro {
+  background: var(--green-l) !important; border-color: #1E5B3A !important; color: #86EFAC !important;
+}
+html[data-theme="dark"] :is(.eq b, .eq-hi b) { color: #FCA5A5 !important; }
+
+/* 20-12. 인라인 style 로 박힌 회색 글자 (표 참조·보조 설명) */
+html[data-theme="dark"] :is(p, span)[style*="color:#475467"] { color: #C7D2E0 !important; }
+html[data-theme="dark"] span[style*="color:#6b7280"],
+html[data-theme="dark"] span[style*="color: #6b7280"] { color: var(--ink-3) !important; }
+html[data-theme="dark"] #wrongSavedNote { color: #FCA5A5 !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   21. 🧮 팝업 계산기 (?v=18 · 2026-12-02)
+   ──────────────────────────────────────────────────────────────────────────
+   어느 탭에서든 문제를 풀다가 페이지를 떠나지 않고 사칙연산·괄호·제곱근·
+   제곱·상용로그·자연로그를 쓴다.
+   · 탭바의 타이머 옆 [🧮] 로 열고, ✕ 또는 Esc·바깥 누르기로 닫는다.
+   · 400px 폰에서도 넘치지 않게 폭은 min(332px, 100vw - 16px),
+     높이는 max-height: calc(100vh - 16px) 안에서 스크롤된다.
+   ══════════════════════════════════════════════════════════════════════════ */
+.fx-calc-btn {
+  flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 28px; margin: 0; padding: 0; cursor: pointer;
+  font-family: inherit; font-size: 13px; line-height: 1;
+  color: var(--ink-2); background: var(--card);
+  border: 1.5px solid var(--line); border-radius: 10px; box-shadow: 0 2px 0 var(--line);
+  -webkit-tap-highlight-color: transparent;
+  transition: background .14s ease, color .14s ease, box-shadow .1s ease, transform .1s ease;
+}
+.fx-calc-btn[aria-expanded="true"] {
+  color: #fff; background: var(--blue); border-color: var(--blue-d); box-shadow: 0 2px 0 var(--blue-d);
+}
+.fx-calc-btn:active { transform: translateY(1px); box-shadow: none; }
+/* 탭바가 없는 페이지(공부시간 트래커) — 헤더의 🌙 토글 옆 */
+.fx-calc-btn--head { width: 34px; height: 34px; border-radius: 12px; font-size: 15px; }
+html[data-theme="dark"] .fx-calc-btn[aria-expanded="true"] { color: #0B1220; background: #93C5FD; border-color: #BFDBFE; }
+
+.fx-calc {
+  position: fixed; z-index: 200;
+  right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  width: min(332px, calc(100vw - 16px));
+  max-height: calc(100vh - 16px);
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 10px; border-radius: 16px;
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--line-2);
+  box-shadow: 0 18px 40px -18px rgba(15, 23, 42, .55), 0 2px 6px -3px rgba(15, 23, 42, .2);
+  font-family: inherit;
+  overscroll-behavior: contain;
+}
+html[data-theme="dark"] .fx-calc {
+  box-shadow: 0 20px 44px -18px rgba(0, 0, 0, .9), 0 0 0 1px rgba(59, 82, 120, .5);
+}
+.fx-calc[hidden] { display: none !important; }
+.fx-calc-head { display: flex; align-items: center; gap: 6px; }
+.fx-calc-title { font-size: 11.5px; font-weight: 800; letter-spacing: -.3px; color: var(--ink-2); }
+.fx-calc-close {
+  margin-left: auto; width: 26px; height: 26px; flex: 0 0 auto;
+  display: inline-grid; place-items: center; cursor: pointer;
+  font-family: inherit; font-size: 12px; line-height: 1; color: var(--ink-2);
+  background: var(--card-soft); border: 1px solid var(--line); border-radius: 8px;
+}
+.fx-calc-close:active { transform: translateY(1px); }
+.fx-calc-display {
+  background: var(--card-soft); border: 1px solid var(--line); border-radius: 11px;
+  padding: 7px 10px 8px; min-height: 62px;
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 2px;
+  overflow: hidden;
+}
+.fx-calc-expr {
+  font-size: 11.5px; font-weight: 600; color: var(--ink-3);
+  text-align: right; white-space: nowrap; overflow-x: auto; scrollbar-width: none;
+  min-height: 15px; letter-spacing: 0;
+  direction: ltr;
+}
+.fx-calc-expr::-webkit-scrollbar { display: none; height: 0; }
+.fx-calc-out {
+  font-size: 24px; font-weight: 800; color: var(--ink); text-align: right;
+  line-height: 1.15; letter-spacing: -.5px; word-break: break-all;
+  font-variant-numeric: tabular-nums;
+}
+.fx-calc-out.is-err { font-size: 15px; color: #DC2626; }
+html[data-theme="dark"] .fx-calc-out.is-err { color: #FCA5A5; }
+.fx-calc-pad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.fx-calc-pad button {
+  font-family: inherit; font-size: 15px; font-weight: 700; letter-spacing: -.2px;
+  min-height: 42px; padding: 0; cursor: pointer;
+  color: var(--ink); background: var(--card-soft);
+  border: 1px solid var(--line); border-radius: 10px;
+  box-shadow: 0 2px 0 var(--line);
+  -webkit-tap-highlight-color: transparent;
+  transition: background .12s ease, color .12s ease, box-shadow .1s ease, transform .08s ease;
+}
+.fx-calc-pad button:active { transform: translateY(2px); box-shadow: none; }
+.fx-calc-pad .k-fn { font-size: 13px; color: var(--blue-d); background: var(--blue-l); border-color: var(--blue-l2); box-shadow: 0 2px 0 var(--blue-l2); }
+.fx-calc-pad .k-op { font-size: 17px; color: var(--blue-d); }
+.fx-calc-pad .k-back { font-size: 15px; color: #B45309; background: var(--yellow-l); border-color: var(--warn-line); box-shadow: 0 2px 0 var(--warn-line); }
+.fx-calc-pad .k-clear { font-size: 14px; font-weight: 800; color: #B91C1C; background: var(--red-l); border-color: #FCA5A5; box-shadow: 0 2px 0 #FCA5A5; }
+.fx-calc-pad .k-eq {
+  font-size: 18px; color: #fff; background: linear-gradient(180deg, #3B82F6, #2563EB);
+  border-color: #1D4ED8; box-shadow: 0 2px 0 #1E40AF;
+}
+html[data-theme="dark"] .fx-calc-pad .k-eq { color: #0B1220; background: linear-gradient(180deg, #93C5FD, #60A5FA); border-color: #BFDBFE; box-shadow: 0 2px 0 #1D4ED8; }
+html[data-theme="dark"] .fx-calc-pad .k-clear { color: #FCA5A5; background: #3A1B1B; border-color: #7F1D1D; box-shadow: 0 2px 0 #7F1D1D; }
+html[data-theme="dark"] .fx-calc-pad .k-back { color: #FCD34D; background: var(--yellow-l); border-color: var(--warn-line); box-shadow: 0 2px 0 var(--warn-line); }
+html[data-theme="dark"] .fx-calc-pad .k-fn { color: #BFDBFE; background: var(--blue-l); border-color: var(--blue-l2); box-shadow: 0 2px 0 var(--blue-l2); }
+
+@media (max-width: 420px) {
+  .fx-calc { right: 6px; left: 6px; width: auto; padding: 9px; gap: 7px; border-radius: 14px; }
+  .fx-calc-pad { gap: 4px; }
+  .fx-calc-pad button { min-height: 40px; font-size: 14.5px; }
+  .fx-calc-out { font-size: 22px; }
+}
