@@ -76,7 +76,9 @@
     if (el) el.textContent = text;
   }
 
-  /* 진행 텍스트("3 / 30", "작성 완료 1 / 3")를 읽어 링·타일에 반영 */
+  /* 진행 텍스트("3 / 30", "작성 완료 1 / 3")를 읽어 링·타일에 반영
+     · 채점·복원으로 그 회차가 끝나면 페이지가 progressText 에
+       data-progress-state="done" 을 달아 준다 → 링은 100%, 라벨은 '완료'. */
   function syncProgress() {
     var txt = document.getElementById("progressText");
     if (!txt) return;
@@ -84,10 +86,12 @@
     if (!m) return;
     var done = Number(m[1]) || 0;
     var total = Number(m[2]) || 0;
-    var pct = total ? (done / total) * 100 : 0;
-    setRing(pct, "진행");
+    var finished = false;
+    try { finished = txt.getAttribute("data-progress-state") === "done"; } catch (e) {}
+    var pct = finished ? 100 : (total ? (done / total) * 100 : 0);
+    setRing(pct, finished ? "완료" : "진행");
     setTile("[data-tile-total]", String(total));
-    setTile("[data-tile-done]", String(done));
+    setTile("[data-tile-done]", String(finished ? total : done));
   }
 
   function watchProgress() {
@@ -96,7 +100,7 @@
     syncProgress();
     if (window.MutationObserver) {
       var mo = new MutationObserver(function () { syncProgress(); });
-      mo.observe(txt, { childList: true, characterData: true, subtree: true });
+      mo.observe(txt, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["data-progress-state"] });
     }
   }
 
@@ -236,7 +240,7 @@
   }
 
   /* ── ⏱ 초소형 공부 타이머 (상단 탭바 · ⏱️ 공부시간 바로 옆) ──────
-     2026-12-02 · ?v=14
+     2026-12-02 · ?v=14 / ?v=25 에 ↺ 초기화(되돌리기 포함) 추가
      · 상태: localStorage["fx_study_timer_v1"] = { running, startedAt, accumulatedMs }
        startedAt(시작 시각)을 남기므로 페이지를 옮기거나 새로고침해도 이어서 흐른다.
      · 저장: 공부시간 트래커(study-tracker)와 같은 Supabase quiz_sync 행
@@ -248,7 +252,9 @@
   var ST_ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
   var ST_SYNC = "yooninsu1_study_tracker_v1";
   var ST_REST = ST_SUPABASE + "/rest/v1/quiz_sync";
-  var stUi = { saving: false, note: "", noteUntil: 0, timer: null, bound: false };
+  // undo = 초기화 직전 상태(되돌리기용, 메모리에만 6초 보관)
+  var stUi = { saving: false, note: "", noteUntil: 0, timer: null, bound: false, undo: null };
+  var ST_UNDO_MS = 6000;
 
   function stRead() {
     var out = { running: false, startedAt: 0, accumulatedMs: 0 };
@@ -319,7 +325,9 @@
         '<span class="fx-st-ico" data-fx-st-ico aria-hidden="true">▶</span>' +
         '<span class="fx-st-clock" data-fx-st-clock>00:00</span>' +
       '</button>' +
-      '<button type="button" class="fx-st-save" data-fx-st-save title="지금까지 한 시간을 공부시간 기록에 더합니다" hidden>저장</button>';
+      '<button type="button" class="fx-st-save" data-fx-st-save title="지금까지 한 시간을 공부시간 기록에 더합니다" hidden>저장</button>' +
+      '<button type="button" class="fx-st-undo" data-fx-st-undo title="초기화한 시간을 되돌립니다" hidden>되돌리기</button>' +
+      '<button type="button" class="fx-st-reset" data-fx-st-reset title="타이머 초기화 — 지금까지 흐른 시간을 0으로 (기록에 저장된 시간은 그대로)" aria-label="타이머 초기화">↺</button>';
     return wrap;
   }
 
@@ -344,7 +352,9 @@
       var el = ev.target;
       if (!el || !el.closest) return;
       if (el.closest("[data-fx-st-toggle]")) { ev.preventDefault(); stToggle(); return; }
-      if (el.closest("[data-fx-st-save]")) { ev.preventDefault(); stSave(); }
+      if (el.closest("[data-fx-st-save]")) { ev.preventDefault(); stSave(); return; }
+      if (el.closest("[data-fx-st-reset]")) { ev.preventDefault(); stReset(); return; }
+      if (el.closest("[data-fx-st-undo]")) { ev.preventDefault(); stUndo(); }
     });
     window.addEventListener("storage", function (ev) {
       if (!ev || ev.key === ST_STORE) stRender();
@@ -367,7 +377,8 @@
       var ico = w.querySelector("[data-fx-st-ico]");
       var clockEl = w.querySelector("[data-fx-st-clock]");
       var save = w.querySelector("[data-fx-st-save]");
-      var cls = "fx-st" + (s.running ? " is-run" : "") + (note ? " is-note" : "");
+      var canUndo = !!(stUi.undo && Date.now() < stUi.undo.until);
+      var cls = "fx-st" + (s.running ? " is-run" : "") + (note ? " is-note" : "") + (canUndo ? " is-undo" : "");
       if (w.className !== cls) w.className = cls;
       if (ico) ico.textContent = note ? "✅" : (s.running ? "⏸" : "▶");
       if (clockEl && clockEl.textContent !== shown) clockEl.textContent = shown;
@@ -376,12 +387,22 @@
         toggle.setAttribute("aria-label", s.running ? "공부 타이머 일시정지" : "공부 타이머 시작");
         toggle.title = s.running ? "일시정지 · 저장하면 공부시간에 더해집니다" : "공부 타이머 시작";
       }
+      var undo = w.querySelector("[data-fx-st-undo]");
+      var reset = w.querySelector("[data-fx-st-reset]");
       if (save) {
-        var show = ms >= 1000;
+        var show = ms >= 1000 && !canUndo;
         if (save.hidden !== !show) save.hidden = !show;
         if (stUi.saving !== save.disabled) save.disabled = stUi.saving;
         var label = stUi.saving ? "저장 중" : "저장";
         if (save.textContent !== label) save.textContent = label;
+      }
+      if (undo) {
+        if (undo.hidden !== !canUndo) undo.hidden = !canUndo;
+      }
+      if (reset) {
+        // 초기화할 시간이 있을 때만(1초 이상 흐름·실행 중) 보여 준다 → 평소 상단 바 폭은 그대로
+        var showReset = !canUndo && (ms >= 1000 || s.running);
+        if (reset.hidden !== !showReset) reset.hidden = !showReset;
       }
     }
   }
@@ -393,6 +414,7 @@
   }
 
   function stToggle() {
+    stUi.undo = null;   // 타이머를 다시 만지면 초기화 되돌리기는 끝난다
     var s = stRead();
     if (s.running) {
       s.accumulatedMs = stElapsed(s);
@@ -406,8 +428,29 @@
     stRender();
   }
 
+  /* ↺ 초기화 — 실행 중인 타이머를 멈추고 지금 세션의 누적 시간을 0으로 되돌린다.
+     · 저장(서버 기록)은 건드리지 않는다. 이미 공부시간에 더해 둔 분은 그대로 남고,
+       아직 저장하지 않은 '이번에 흐른 시간'만 지운다.
+     · 실수로 눌렀을 때를 위해 6초 동안 [되돌리기]로 직전 상태를 복구할 수 있다. */
+  function stReset() {
+    var s = stRead();
+    var ms = stElapsed(s);
+    stUi.undo = ms >= 1000 ? { state: s, until: Date.now() + ST_UNDO_MS } : null;
+    stWrite({ running: false, startedAt: 0, accumulatedMs: 0 });
+    stNote("초기화됨", ms >= 1000 ? ST_UNDO_MS : 1800);
+  }
+
+  function stUndo() {
+    var u = stUi.undo;
+    stUi.undo = null;
+    if (!u || Date.now() > u.until) { stRender(); return; }
+    stWrite(u.state);
+    stNote("되돌렸어요", 2200);
+  }
+
   function stSave() {
     if (stUi.saving) return;
+    stUi.undo = null;
     var ms = stElapsed(stRead());
     if (ms < 1000) return;
     var addMin = Math.max(1, Math.round(ms / 60000));
@@ -1098,6 +1141,8 @@
 
   /* ── 💡 AI 심화 해설 — 요청·답변 보기 버튼 · 모달 · 해설 모음 ─────
      2026-12-02 · 요청 버튼 ?v=21 / 답변 모달·모음·도표 저장 ?v=23
+     · ?v=25 — 요청 전 '헷갈리는 부분'(user_note, 선택) 입력 칸. 비워도 전송되고,
+       적은 의견은 요청 객체 user_note 로 서버에 함께 올라가 모달·모음에도 보인다.
      · 문제·모범답안·오답 카드 영역 아래에 [💡 추가 AI 해설 요청] 과
        [📖 AI 답변 보기] 버튼을 나란히 붙인다(.ai-explain-slot[data-ai-q]).
      · 요청을 누르면 Supabase quiz_sync 의 전용 행(sync_key =
@@ -1127,6 +1172,7 @@
   var AI_VIEW = "📖 AI 답변 보기";
   var AI_VIEW_WAIT = "⏳ AI 답변 준비 중";
   var AI_HUB_LABEL = "💡 AI 해설 모음";
+  var AI_NOTE_MAX = 500;      // 헷갈리는 부분 메모(user_note) 길이
   var aiUi = { bound: false, timer: 0 };
   /* 서버에서 읽은 요청 목록(대기 + 완료). { rows: [...], busy: false, ready: false } */
   var aiAns = { rows: [], busy: false, ready: false };
@@ -1497,7 +1543,7 @@
     } else {
       if (reqBtn.textContent !== AI_LABEL) reqBtn.textContent = AI_LABEL;
       reqBtn.setAttribute("aria-label", "이 문제를 한 번 더 해설해 달라고 요청");
-      reqBtn.title = "이 문제를 라디오 피클(윤인수 님 비서)에게 한 번 더 해설해 달라고 요청합니다. 문제·내 답·정답·해설이 함께 전달돼요.";
+      reqBtn.title = "이 문제를 라디오 피클(윤인수 님 비서)에게 한 번 더 해설해 달라고 요청합니다. 문제·내 답·정답·해설과 함께, 헷갈리는 부분을 적어 보낼 수 있어요.";
     }
 
     if (viewBtn) {
@@ -1528,6 +1574,60 @@
       var msg = "";
       if (waiting) msg = info.row ? "답변 본문이 올라오면 [📖 AI 답변 보기]로 열립니다." : "요청이 서버에 저장됐어요 · 다음 라디오·해설에 반영됩니다.";
       if (note.textContent !== msg) note.textContent = msg;
+    }
+  }
+
+  /* [💡 추가 AI 해설 요청] 을 누르면 버튼 아래에 열리는 '헷갈리는 부분' 입력 칸.
+     비워 두고 [요청 보내기]만 눌러도 그대로 전송된다(모두 선택 사항). */
+  function aiNotePanel() {
+    var wrap = document.createElement("div");
+    wrap.className = "ai-note-wrap";
+    wrap.setAttribute("data-ai-note-wrap", "");
+    wrap.hidden = true;
+
+    var tip = document.createElement("div");
+    tip.className = "ai-note-tip";
+    tip.textContent = "🙋 어떤 부분이 헷갈리나요? (선택 — 비워 두고 보내도 돼요)";
+
+    var ta = document.createElement("textarea");
+    ta.className = "ai-note-input";
+    ta.setAttribute("data-ai-note-input", "");
+    ta.rows = 2;
+    ta.maxLength = AI_NOTE_MAX;
+    ta.placeholder = "예: 보와 보 사이 거리 40%가 어디를 기준으로 하는지 헷갈려요";
+    ta.setAttribute("aria-label", "헷갈리는 부분 적기 (선택)");
+
+    var acts = document.createElement("div");
+    acts.className = "ai-note-actions";
+    var send = document.createElement("button");
+    send.type = "button";
+    send.className = "ai-note-send";
+    send.setAttribute("data-ai-note-send", "");
+    send.textContent = "요청 보내기";
+    var cancel = document.createElement("button");
+    cancel.type = "button";
+    cancel.className = "ai-note-cancel";
+    cancel.setAttribute("data-ai-note-cancel", "");
+    cancel.textContent = "취소";
+    acts.appendChild(send);
+    acts.appendChild(cancel);
+
+    wrap.appendChild(tip);
+    wrap.appendChild(ta);
+    wrap.appendChild(acts);
+    return wrap;
+  }
+
+  function aiNoteOpen(slot, on) {
+    if (!slot) return;
+    var panel = slot.querySelector("[data-ai-note-wrap]");
+    if (!panel) return;
+    panel.hidden = !on;
+    if (on) {
+      var ta = panel.querySelector("[data-ai-note-input]");
+      if (ta) {
+        try { ta.focus({ preventScroll: true }); } catch (e) { try { ta.focus(); } catch (e2) {} }
+      }
     }
   }
 
@@ -1571,12 +1671,15 @@
         note.setAttribute("data-ai-note", "");
         slot.appendChild(note);
       }
+      if (!slot.querySelector("[data-ai-note-wrap]")) slot.appendChild(aiNotePanel());
       reqBtn.setAttribute("data-ai-key", aiKeyOf(aiPage(), aiRoundOf(qid), qid));
-      aiPaintState(reqBtn, viewBtn, note, aiSlotInfo(qid));
+      var info = aiSlotInfo(qid);
+      aiPaintState(reqBtn, viewBtn, note, info);
+      if (info.kind !== "ask") aiNoteOpen(slot, false);
     }
   }
 
-  function aiRequest(btn) {
+  function aiRequest(btn, userNote) {
     if (!btn) return;
     if (aiUi.timer) {
       var busy = btn.parentNode ? btn.parentNode.parentNode.querySelector("[data-ai-note]") : null;
@@ -1604,28 +1707,41 @@
       my_answer: String(data.my_answer || ""),
       correct_answer: String(data.correct_answer || ""),
       explain_text: String(data.explain_text || "").slice(0, 6000),
+      // 🙋 내가 적은 '헷갈리는 부분' — 선택 사항, 없으면 빈 문자열
+      user_note: String(userNote == null ? "" : userNote).replace(/\s+$/g, "").slice(0, AI_NOTE_MAX),
       requested_at: new Date().toISOString(),
       status: "pending"
     };
+
+    var noteWrap = slot ? slot.querySelector("[data-ai-note-wrap]") : null;
+    var noteInput = noteWrap ? noteWrap.querySelector("[data-ai-note-input]") : null;
+    var noteSend = noteWrap ? noteWrap.querySelector("[data-ai-note-send]") : null;
 
     btn.setAttribute("data-ai-busy", "1");
     btn.disabled = true;
     btn.textContent = "⏳ 요청 보내는 중…";
     if (note) note.textContent = "";
+    aiNoteOpen(slot, false);
+    if (noteSend) { noteSend.disabled = true; noteSend.textContent = "⏳ 보내는 중…"; }
     aiUi.timer = window.setTimeout(function () { aiUi.timer = 0; }, 15000);
 
     aiSend(req).then(function (res) {
       if (aiUi.timer) { window.clearTimeout(aiUi.timer); aiUi.timer = 0; }
       btn.removeAttribute("data-ai-busy");
+      if (noteSend) { noteSend.disabled = false; noteSend.textContent = "요청 보내기"; }
       if (!res || !res.ok) {
         btn.disabled = false;
         btn.textContent = AI_LABEL;
         if (note) note.textContent = "⚠️ 요청을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.";
+        // 적어 둔 의견은 지우지 않고 입력 칸을 다시 열어 준다 — 그대로 한 번 더 보낼 수 있게
+        aiNoteOpen(slot, true);
         return;
       }
       var store = aiStore();
       store[key] = { id: req.id, at: req.requested_at, round: req.round, q_num: req.q_num };
+      if (req.user_note) store[key].note = req.user_note;
       aiStoreSave(store);
+      if (noteInput) noteInput.value = "";
       aiAns.rows = aiAnsMerge((aiAns.rows || []).concat([req]));
       if (note) note.textContent = "요청이 서버에 저장됐어요 · 다음 라디오·해설에 반영됩니다.";
       aiPaintSlots();
@@ -1981,6 +2097,8 @@
     var ansCore = ans.replace(/^정답\s*·\s*/, "");
     if (ans) meta.appendChild(aiChip(ans, "is-ok"));
     if (mine) meta.appendChild(aiChip("내 답 · " + mine, mine && mine === ansCore ? "is-ok" : "is-mine"));
+    var myNote = aiStrip(row.user_note || "");
+    if (myNote) meta.appendChild(aiChip("🙋 내가 적은 의견 · " + myNote, "is-note"));
     if (meta.childNodes.length) panel.appendChild(meta);
 
     var body = document.createElement("div");
@@ -2207,6 +2325,13 @@
 
     main.appendChild(top);
     main.appendChild(q);
+    var un = aiStrip(row.user_note || "");
+    if (un) {
+      var nl = document.createElement("span");
+      nl.className = "hub-note";
+      nl.textContent = "🙋 " + un;
+      main.appendChild(nl);
+    }
     main.appendChild(date);
     btn.appendChild(ico);
     btn.appendChild(main);
@@ -2242,7 +2367,7 @@
       btn.setAttribute("aria-label", "AI 해설 모음 열기");
       btn.setAttribute("aria-haspopup", "dialog");
       btn.title = "AI 해설 모음 — 요청·완료된 심화 해설을 한눈에";
-      btn.innerHTML = '<span aria-hidden="true">💡</span> AI 해설 모음';
+      btn.innerHTML = '<span aria-hidden="true">💡</span><span class="fx-aihub-label">AI 해설 모음</span>';
       var calc = document.querySelector("[data-fx-calc-open]");
       var nav = document.querySelector(".pagenav");
       var toggle = document.querySelector("[data-theme-toggle]");
@@ -2646,8 +2771,28 @@
         }
         var viewBtn = t.closest(".ai-view-btn[data-ai-view='1']");
         if (viewBtn) { ev.preventDefault(); aiModalOpen(viewBtn); return; }
+        var sendBtn = t.closest("[data-ai-note-send]");
+        if (sendBtn) {
+          ev.preventDefault();
+          var sSlot = sendBtn.closest(".ai-explain-slot");
+          var sReq = sSlot ? sSlot.querySelector(".ai-req-btn") : null;
+          var sInp = sSlot ? sSlot.querySelector("[data-ai-note-input]") : null;
+          if (sReq) aiRequest(sReq, sInp ? sInp.value : "");
+          return;
+        }
+        if (t.closest("[data-ai-note-cancel]")) {
+          ev.preventDefault();
+          aiNoteOpen(t.closest(".ai-explain-slot"), false);
+          return;
+        }
         var reqBtn = t.closest(".ai-req-btn");
-        if (reqBtn) { ev.preventDefault(); aiRequest(reqBtn); return; }
+        if (reqBtn) {
+          ev.preventDefault();
+          if (reqBtn.disabled) return;
+          // 바로 보내지 않고 '헷갈리는 부분' 칸을 먼저 연다 — 비워 두고 [요청 보내기]만 눌러도 된다.
+          aiNoteOpen(reqBtn.closest(".ai-explain-slot"), true);
+          return;
+        }
         var img = t.closest(".fx-ai-body img");
         if (img) {
           ev.preventDefault();
@@ -2665,6 +2810,22 @@
       });
 
       document.addEventListener("keydown", function (ev) {
+        var inNote = ev.target && ev.target.closest ? ev.target.closest("[data-ai-note-input]") : null;
+        if (inNote && (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey))) {
+          ev.preventDefault();
+          var kSlot = inNote.closest(".ai-explain-slot");
+          var kReq = kSlot ? kSlot.querySelector(".ai-req-btn") : null;
+          if (kReq && !kReq.disabled) aiRequest(kReq, inNote.value);
+          return;
+        }
+        if (inNote && ev.key === "Escape") {
+          ev.preventDefault();
+          aiNoteOpen(inNote.closest(".ai-explain-slot"), false);
+          var kBtn = inNote.closest(".ai-explain-slot");
+          var kThrow = kBtn ? kBtn.querySelector(".ai-req-btn") : null;
+          if (kThrow) { try { kThrow.focus({ preventScroll: true }); } catch (e) {} }
+          return;
+        }
         if (ev.key === "Escape") {
           if (aiLb.el) { ev.preventDefault(); aiLightboxClose(); return; }
           if (aiModal.el) { ev.preventDefault(); aiModalClose(); return; }

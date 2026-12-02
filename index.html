@@ -948,7 +948,7 @@
       .explain .ex-table th, .explain .ex-table td { padding: 6px 6px; }
     }
   </style>
-  <link rel="stylesheet" href="fx.css?v=24" />
+  <link rel="stylesheet" href="fx.css?v=25" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
@@ -982,13 +982,13 @@
       </div>
       </div>
     <nav class="pagenav" aria-label="학습 페이지 이동">
-      <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=24" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
-      <a class="nav-badge on" href="./?v=24" aria-current="page">🔥 화안기 30문제</a>
-      <a class="nav-badge" href="pe.html?v=24">📝 기술사 30문제</a>
-      <a class="nav-badge" href="essay.html?v=24">✍️ 서술형</a>
-      <a class="nav-badge" href="study.html?v=24">📚 오늘의 공부</a>
-      <a class="nav-badge" href="radio.html?v=24">🎧 라디오 MP3</a>
-      <a class="nav-badge" href="preview.html?v=24">🎨 예습 웹툰</a>
+      <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=25" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+      <a class="nav-badge on" href="./?v=25" aria-current="page">🔥 화안기 30문제</a>
+      <a class="nav-badge" href="pe.html?v=25">📝 기술사 30문제</a>
+      <a class="nav-badge" href="essay.html?v=25">✍️ 서술형</a>
+      <a class="nav-badge" href="study.html?v=25">📚 오늘의 공부</a>
+      <a class="nav-badge" href="radio.html?v=25">🎧 라디오 MP3</a>
+      <a class="nav-badge" href="preview.html?v=25">🎨 예습 웹툰</a>
     </nav>
       <div class="tabs">
         <button class="tab-btn active" id="tabToday" onclick="switchTab('today')">🔥 오늘 시험</button>
@@ -1631,6 +1631,8 @@
     let remaining = TOTAL_SECONDS;
     let timerId = null;
     let submitted = false;
+    // 채점이 끝났거나(제출·복원) 오늘 회차를 이미 푼 상태 — 진행도는 '완료(100%)'로 보여 준다.
+    let progressComplete = false;
     let solvedKeysInReview = new Set();
     let activeReviewRound = loadJson(ROUND_FILTER_KEY, "all");
     if (typeof activeReviewRound !== "string" || !activeReviewRound) activeReviewRound = "all";
@@ -1932,8 +1934,21 @@
     }
 
     // 진행률: 지금까지 답한 문항 수를 상단 바에 표시한다.
+    // 제출·복원으로 채점이 끝난 회차는 화면에 남은 답 입력칸과 무관하게 '완료(100%)'로 표시한다.
+    // (다른 기기에서 푼 레거시 기록은 맞힌 문항의 내 답이 없어 입력칸이 비어 있어도,
+    //  30문항 전부 O/X·해설이 보이는 완료 상태인데 1/30=3% 로 보이던 문제를 막는다.)
     function updateProgress() {
       const total = QUESTIONS.length || 1;
+      const fill = document.getElementById("progressFill");
+      const txt = document.getElementById("progressText");
+      if (progressComplete || submitted) {
+        if (fill) fill.style.width = "100%";
+        if (txt) {
+          if (txt.getAttribute("data-progress-state") !== "done") txt.setAttribute("data-progress-state", "done");
+          txt.textContent = `${total} / ${total}`;
+        }
+        return;
+      }
       let answered = 0;
       QUESTIONS.forEach(q => {
         if (q.type === "blank") {
@@ -1943,11 +1958,12 @@
           answered++;
         }
       });
-      const fill = document.getElementById("progressFill");
-      const txt = document.getElementById("progressText");
       const pct = Math.round((answered / total) * 100);
       if (fill) fill.style.width = pct + "%";
-      if (txt) txt.textContent = `${answered} / ${total}`;
+      if (txt) {
+        txt.removeAttribute("data-progress-state");
+        txt.textContent = `${answered} / ${total}`;
+      }
     }
 
     // 채점 뒤 보기마다 정답은 초록, 내가 고른 오답은 빨강으로 남긴다.
@@ -2379,6 +2395,9 @@
         confusedIds: confusedIdList(QUIZ_DATE)
       });
 
+      progressComplete = true;   // 제출한 회차는 미입력 문항이 있어도 진행도 '완료'
+      updateProgress();
+
       showResultBox({
         title: isTimeout ? "⏰ 시간 종료 · 자동 채점" : "✅ 채점 완료",
         score,
@@ -2439,6 +2458,7 @@
       if (!saved) return false;
 
       submitted = true;
+      progressComplete = true;
       clearInterval(timerId);
       renderQuestions();
 
@@ -2628,6 +2648,8 @@
       document.getElementById("submitBtn").classList.add("hidden");
       timerEl.textContent = "완료";
       timerEl.className = "timer done";
+      progressComplete = true;
+      updateProgress();
       showResultBox({
         title: "✅ 오늘 회차 기록",
         score: Number(hit.score) || 0,
@@ -2923,6 +2945,7 @@
     // 새로 풀기: 소개 카드가 보이든 결과 카드가 보이든 항상 문제 화면부터 다시 연다.
     function beginAttempt() {
       submitted = false;
+      progressComplete = false;
       attemptActive = true;
       renderQuestions();
       introSection.classList.add("hidden");
@@ -2955,7 +2978,9 @@
     });
 
     updateWrongBadge();
-    maybeRestoreToday();   // 오늘 회차를 이미 풀었다면 비우지 않고 그 기록을 그대로 보여 준다
+    // ※ 오늘 회차 복원(maybeRestoreToday)은 아래 동기화 상태(syncBaseReady 등) 선언이 끝난 뒤에 부른다.
+    //    여기서 부르면 복원 중 queueSync() 가 아직 초기화되지 않은 let 을 건드려 ReferenceError 로
+    //    복원이 통째로 취소된다(헷갈림 표시가 있는 기록에서 재현).
 
     // ---------- ☁️ Supabase 서버 동기화 (폰 ↔ PC 오답·기록 공유) ----------
     const SYNC_URL = "https://rodxhpayhngqnovhkvdu.supabase.co";
@@ -3349,9 +3374,10 @@
       return null;
     };
 
+    maybeRestoreToday();     // 오늘 회차를 이미 풀었다면 비우지 않고 그 기록을 그대로 보여 준다
     initSync();
     loadArchiveManifest();   // 🗂 지난 회차 복습 링크 — 아카이브 목록을 받아 한 달 기록을 다시 그린다
   </script>
-  <script src="fx.js?v=24"></script>
+  <script src="fx.js?v=25"></script>
 </body>
 </html>
