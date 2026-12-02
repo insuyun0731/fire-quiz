@@ -969,3 +969,51 @@ html[data-theme="dark"] .fx-st-save {
   * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
   .pagenav.fx-navbar { transition: none; }
 }
+
+/* ── 19. 수식 — 세로 분수 · 루트 (교과서식 표기, 2026-12-02) ────────────────
+   `Q / ( ρ∞ · cₚ · T∞ )` 같은 한 줄 슬래시 분수와 `D*`(곱셈 별표로 보이던 표기)를 없앤다.
+   쓰는 법
+     · 분수  <span class="fx-frac"><span class="fx-num">분자</span><span class="fx-den">분모</span></span>
+     · 지수  <span class="fx-frac is-exp"><span class="fx-num">2</span><span class="fx-den">5</span></span>
+     · 루트  <span class="fx-rad">√<span class="fx-rad-v">g</span></span>
+   선·글자색은 모두 currentColor 라 라이트/다크에서 그대로 읽힌다. */
+.fx-frac {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  vertical-align: middle;
+  margin: .02em .2em;                   /* 두 줄 높이가 본문 줄간격(1.85) 안에 들어오게 크기를 맞춘다 */
+  padding: 0; font-size: .76em; line-height: 1.1; font-style: normal;
+  text-align: center; white-space: nowrap; letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.fx-frac > .fx-num, .fx-frac > .fx-den { display: block; font-style: normal; }
+.fx-frac > .fx-num {
+  padding: 0 .16em .1em; border-bottom: 1px solid currentColor;   /* 가운데 1px 가로선 */
+}
+.fx-frac > .fx-den { padding: .09em .16em 0; }
+.fx-frac > .fx-num sub, .fx-frac > .fx-den sub,
+.fx-frac > .fx-num sup, .fx-frac > .fx-den sup { font-size: 72%; line-height: 0; }
+/* 지수로 올린 분수 — 위첨자 높이만큼 띄우되 글자는 읽을 크기로 */
+.fx-frac.is-exp { font-size: .72em; vertical-align: .58em; margin: 0 .08em; line-height: 1.04; }
+.fx-frac.is-exp > .fx-num { padding: 0 .14em .05em; }
+.fx-frac.is-exp > .fx-den { padding: .05em .14em 0; }
+/* 루트 — √ 뒤 피수(被數) 위에 윗줄 */
+.fx-rad { white-space: nowrap; }
+.fx-rad > .fx-rad-v { padding: .02em .14em 0 .03em; border-top: 1px solid currentColor; margin-left: -.03em; }
+/* 400px 폰: 수식 박스 안에서 더 조밀하게 */
+@media (max-width: 420px) {
+  .fx-frac { margin-left: .16em; margin-right: .16em; }
+}
+
+/* 분수가 든 인라인 수식 배지(.eq-math) — 알약 배경이 분수 높이까지 감싸게 */
+.eq.eq-math {
+  display: inline-flex; align-items: center; vertical-align: middle;
+  line-height: 1.24; padding: .12em .42em; border-radius: 6px;
+}
+.eq.eq-math > .fx-frac { font-size: .8em; margin: 0 .18em; }
+/* 분수 높이에 맞춘 큰 괄호 — 교과서식 */
+.fx-paren {
+  display: inline-block; transform: scaleY(1.75); transform-origin: center;
+  margin: 0 .1em; font-weight: inherit;
+}
+/* 분수가 든 수식 줄은 그 높이만큼 줄 상자를 미리 비워 둔다(위아래로 삐져나오지 않게) */
+.fbox .eqline.eqline-math { line-height: 2.15; }

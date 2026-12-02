@@ -467,7 +467,7 @@
       html[data-theme="dark"] .fig-box svg .tg { fill: #04794a !important; }
     }
   </style>
-  <link rel="stylesheet" href="fx.css?v=14" />
+  <link rel="stylesheet" href="fx.css?v=15" />
   <style>
     /* 교재 레이아웃 — 넓은 화면에서 읽기 폭을 지킨다 (fx.css 뒤에서 적용) */
     @media (min-width: 760px) {
@@ -602,7 +602,7 @@
 
           <h3>6.2.3 연기와 가시거리</h3>
           <p>
-            연기는 빛을 흡수하고 산란시켜 시야를 지운다. 감광계수 K(m⁻¹)와 가시거리 V(m)는 <b>V ≈ 3/K</b>의 반비례 관계에
+            연기는 빛을 흡수하고 산란시켜 시야를 지운다. 감광계수 K(m⁻¹)와 가시거리 V(m)는 <b>V ≈ <span class="fx-frac"><span class="fx-num">3</span><span class="fx-den">K</span></span></b>의 반비례 관계에
             있다. 감광계수가 0.5 m⁻¹이면 6 m, 1.0 m⁻¹이면 3 m 수준이다. 기준이 집회·판매시설 10 m, 그 밖의 용도 5 m로
             갈리는 이유는 시야가 단순히 물체를 보는 능력이 아니라 <span class="hl b">낯선 공간에서 출구를 찾는 능력</span>이기
             때문이다. 넓고 불특정 다수가 이용하는 공간에서는 방향을 잃기 쉬워 더 긴 가시거리를 요구한다.
@@ -659,7 +659,7 @@
             따로 적분한 FEC로 평가한다.
           </p>
           <div class="fbox">
-            <span class="eqline">FED = Σ ( C<sub>i</sub> / C<sub>f,i</sub> ) · Δt&nbsp;&nbsp;→&nbsp;&nbsp;FED = 1 이면 무능력화</span>
+            <span class="eqline eqline-math">FED = Σ <span class="fx-paren">(</span><span class="fx-frac"><span class="fx-num">C<sub>i</sub></span><span class="fx-den">C<sub>f,i</sub></span></span><span class="fx-paren">)</span> · Δt&nbsp;&nbsp;→&nbsp;&nbsp;FED = 1 이면 무능력화</span>
             <small>C<sub>i</sub>는 성분 i의 농도, C<sub>f,i</sub>는 그 성분의 무능력화 농도다. 자극성 가스는 FEC로 따로 적분한다.</small>
           </div>
           <p>
@@ -675,7 +675,7 @@
               <tbody>
                 <tr><td>호흡한계선</td><td>연기층 하단이 바닥에서 <span class="num">1.8 m</span>에 도달</td><td class="why">서 있는 성인의 호흡 높이 — 이 높이에서부터 연기를 마시기 시작한다</td></tr>
                 <tr><td>열(대류)</td><td>호흡 공기 <span class="num">60 ℃</span></td><td class="why">기도 화상의 문턱 — 상층 고온층의 하강과 함께 본다</td></tr>
-                <tr><td>가시거리</td><td>집회·판매 <span class="num">10 m</span> · 그 밖 <span class="num">5 m</span></td><td class="why">감광계수와 반비례(V ≈ 3/K) — 출구를 찾는 능력의 기준</td></tr>
+                <tr><td>가시거리</td><td>집회·판매 <span class="num">10 m</span> · 그 밖 <span class="num">5 m</span></td><td class="why">감광계수와 반비례(V ≈ <span class="fx-frac"><span class="fx-num">3</span><span class="fx-den">K</span></span>) — 출구를 찾는 능력의 기준</td></tr>
                 <tr><td>일산화탄소</td><td><span class="num">1,400 ppm</span></td><td class="why">단시간 피난을 전제한 값 — 장시간 노출 기준과 혼용하지 않는다</td></tr>
                 <tr><td>이산화탄소</td><td><span class="num">5 %</span></td><td class="why">과호흡을 일으켜 CO·HCN의 흡수를 앞당긴다</td></tr>
                 <tr><td>산소</td><td><span class="num">15 %</span> 이하</td><td class="why">연소로 소비되고 희석된다 — 판단력과 운동능력이 함께 준다</td></tr>
@@ -722,14 +722,14 @@
 
           <h3>6.3.3 격자와 수치 해상도</h3>
           <p>
-            장 모델의 신뢰도는 격자에 크게 좌우된다. 화원의 특성 직경으로 격자 크기를 정하며, 문헌은 특성 직경의
+            장 모델의 신뢰도는 격자에 크게 좌우된다. 화원의 특성 직경(characteristic fire diameter, D<sup>*</sup>)으로 격자 크기를 정하며, 문헌은 그 특성 직경의
             4~16분의 1을 권한다. 격자가 성기면 화원 상부의 플룸을 충분히 해상하지 못해 상층 온도가 과대평가되거나
             연기층 하강이 지연된다. 같은 계산을 격자만 두 배 조밀하게 다시 돌려 결과의 차이를 확인하는 것이 최소한의
             수치 검증이다.
           </p>
           <div class="fbox">
-            <span class="eqline">D* = ( Q / ( ρ<sub>∞</sub> · c<sub>p</sub> · T<sub>∞</sub> · √g ) )<sup>2/5</sup></span>
-            <small>특성 직경 D*(m). 격자 크기는 D*/4 ~ D*/16 범위에서 고르고, 조밀한 쪽으로 한 번 더 확인한다.</small>
+            <span class="eqline eqline-math">D<sup>*</sup> = <span class="fx-paren">(</span> <span class="fx-frac"><span class="fx-num">Q</span><span class="fx-den">ρ<sub>∞</sub> · c<sub>p</sub> · T<sub>∞</sub> · <span class="fx-rad">√<span class="fx-rad-v">g</span></span></span></span> <span class="fx-paren">)</span><span class="fx-frac is-exp"><span class="fx-num">2</span><span class="fx-den">5</span></span></span>
+            <small>특성 화원 직경 D<sup>*</sup>(m). 격자 크기는 <span class="fx-frac"><span class="fx-num">D<sup>*</sup></span><span class="fx-den">4</span></span> ~ <span class="fx-frac"><span class="fx-num">D<sup>*</sup></span><span class="fx-den">16</span></span> 범위에서 고르고, 조밀한 쪽으로 한 번 더 확인한다.</small>
           </div>
 
           <h3>6.3.4 출력의 해석</h3>
@@ -747,7 +747,7 @@
               <tbody>
                 <tr><td>목적</td><td data-l="FDS">화재·연기장을 계산해 ASET을 얻는다</td><td data-l="Pathfinder">재실자의 이동을 계산해 RSET을 얻는다</td></tr>
                 <tr><td>모델</td><td data-l="FDS">큰 소용돌이 모사(LES) 기반 장 모델, 연소·복사·연기 결합. PyroSim은 전·후처리 GUI</td><td data-l="Pathfinder">에이전트 기반 보행 모델 — SFPE 유동 모드와 steering 모드</td></tr>
-                <tr><td>계산 영역</td><td data-l="FDS">3차원 격자(D*/4~D*/16)</td><td data-l="Pathfinder">평면·층별 네트워크, 격자 없음</td></tr>
+                <tr><td>계산 영역</td><td data-l="FDS">3차원 격자(<span class="fx-frac"><span class="fx-num">D<sup>*</sup></span><span class="fx-den">4</span></span> ~ <span class="fx-frac"><span class="fx-num">D<sup>*</sup></span><span class="fx-den">16</span></span>)</td><td data-l="Pathfinder">평면·층별 네트워크, 격자 없음</td></tr>
                 <tr><td>주요 입력</td><td data-l="FDS">열방출률 곡선, 수율, 개구부, 제연, 스프링클러 작동</td><td data-l="Pathfinder">기하·출구, 재실자 수와 분포, 피난개시 분포, 보행속도, 출구 선택</td></tr>
                 <tr><td>출력</td><td data-l="FDS">시간별 온도·연기농도·가시거리 → 지표별 도달시각</td><td data-l="Pathfinder">피난 완료 곡선, 병목 위치, 총 이동시간</td></tr>
                 <tr><td>한계</td><td data-l="FDS">격자·난류모델에 민감, 계산 비용이 크다</td><td data-l="Pathfinder">보행행태를 단순화하며, 피난개시는 모델이 만들지 않고 입력으로 받는다</td></tr>
@@ -772,7 +772,7 @@
                 <tr><td>개구부·누설</td><td>개방·폐쇄 시나리오</td><td class="why">환기지배 화재의 성장과 연기 배출</td></tr>
                 <tr><td>스프링클러</td><td>작동 시각·신뢰도</td><td class="why">작동 후 열방출률 억제 — ASET이 크게 늘어난다</td></tr>
                 <tr><td>제연</td><td>배출량·급기·차압</td><td class="why">연기층의 유지 시간</td></tr>
-                <tr><td>격자</td><td>D*/4 ~ D*/16</td><td class="why">수치 확산과 플룸 해상도</td></tr>
+                <tr><td>격자</td><td><span class="fx-frac"><span class="fx-num">D<sup>*</sup></span><span class="fx-den">4</span></span> ~ <span class="fx-frac"><span class="fx-num">D<sup>*</sup></span><span class="fx-den">16</span></span></td><td class="why">수치 확산과 플룸 해상도</td></tr>
               </tbody>
             </table>
           </div>
@@ -1308,12 +1308,12 @@
 
           <p>
             <b>① 손실은 유속의 제곱, 관경의 다섯 제곱.</b> Darcy-Weisbach 식은
-            <span class="eq">h<sub>f</sub> = f·(L/D)·(V<sup>2</sup>/2g)</span>입니다. 여기에 연속방정식
-            <span class="eq">V = Q/A = 4Q/πD<sup>2</sup></span>를 넣으면 <span class="eq">h<sub>f</sub> ∝ Q<sup>2</sup>/D<sup>5</sup></span>.
-            다섯 제곱은 <span class="hl">V²에서 네 번, 1/D에서 한 번</span> 나옵니다. 그래서 같은 유량에서 관경을 2배로 키우면
-            유속은 1/4, 손실은 <b>1/32</b>입니다. f는 레이놀즈수와 조도가 정하고(층류는 64/Re), 국부손실
-            <span class="eq">ζ·V<sup>2</sup>/2g</span>도 같은 제곱 구조입니다. 실무에서 쓰는 Hazen-Williams 식
-            <span class="eq">h ∝ Q<sup>1.85</sup>/D<sup>4.87</sup></span>는 지수가 다르므로, 문제에 식 이름이 있으면 그 지수를 따릅니다
+            <span class="eq eq-math">h<sub>f</sub> = f·<span class="fx-paren">(</span><span class="fx-frac"><span class="fx-num">L</span><span class="fx-den">D</span></span><span class="fx-paren">)</span>·<span class="fx-paren">(</span><span class="fx-frac"><span class="fx-num">V<sup>2</sup></span><span class="fx-den">2g</span></span><span class="fx-paren">)</span></span>입니다. 여기에 연속방정식
+            <span class="eq eq-math">V = <span class="fx-frac"><span class="fx-num">Q</span><span class="fx-den">A</span></span> = <span class="fx-frac"><span class="fx-num">4Q</span><span class="fx-den">πD<sup>2</sup></span></span></span>를 넣으면 <span class="eq eq-math">h<sub>f</sub> ∝ <span class="fx-frac"><span class="fx-num">Q<sup>2</sup></span><span class="fx-den">D<sup>5</sup></span></span></span>.
+            다섯 제곱은 <span class="hl">V²에서 네 번, <span class="fx-frac"><span class="fx-num">1</span><span class="fx-den">D</span></span>에서 한 번</span> 나옵니다. 그래서 같은 유량에서 관경을 2배로 키우면
+            유속은 <span class="fx-frac"><span class="fx-num">1</span><span class="fx-den">4</span></span>, 손실은 <b><span class="fx-frac"><span class="fx-num">1</span><span class="fx-den">32</span></span></b>입니다. f는 레이놀즈수와 조도가 정하고(층류는 <span class="fx-frac"><span class="fx-num">64</span><span class="fx-den">Re</span></span>), 국부손실
+            <span class="eq eq-math">ζ·<span class="fx-frac"><span class="fx-num">V<sup>2</sup></span><span class="fx-den">2g</span></span></span>도 같은 제곱 구조입니다. 실무에서 쓰는 Hazen-Williams 식
+            <span class="eq eq-math">h ∝ <span class="fx-frac"><span class="fx-num">Q<sup>1.85</sup></span><span class="fx-den">D<sup>4.87</sup></span></span></span>는 지수가 다르므로, 문제에 식 이름이 있으면 그 지수를 따릅니다
             — <b>지수를 하나만 흘려도 답이 4배씩 어긋납니다.</b>
           </p>
 
@@ -1321,7 +1321,7 @@
             <b>② 전양정에서 축동력까지 — 동력은 효율로 나눈다.</b> 전양정 <span class="eq">H = 실양정 + 관손실 + 방수압 환산</span>이고
             <span class="num">0.1 ㎫ ≒ 10.2 m</span>로 바꿔 더합니다. 펌프가 물에 실제로 준 수동력은
             <span class="eq">P<sub>w</sub> = ρgQH = 0.163QH</span>(Q ㎥/min, H m, kW)이고, 축동력은
-            <span class="eq">P<sub>s</sub> = P<sub>w</sub>/η</span>입니다. 효율 60 %면 40 %를 잃으므로 <b>같은 일을 하려면 축이 그만큼 더 받아야</b> 해서
+            <span class="eq eq-math">P<sub>s</sub> = <span class="fx-frac"><span class="fx-num">P<sub>w</sub></span><span class="fx-den">η</span></span></span>입니다. 효율 60 %면 40 %를 잃으므로 <b>같은 일을 하려면 축이 그만큼 더 받아야</b> 해서
             곱하지 않고 나눕니다. Q=2, H=40, η=0.6이면 0.163×2×40 = <span class="num">13.04</span> ㎾ → ÷0.6 =
             <span class="num">21.7</span> ㎾, 전동기 용량은 여기에 여유율 <span class="num">1.1~1.2</span>를 곱합니다.
           </p>
@@ -1329,7 +1329,7 @@
           <p>
             <b>③ 3상 전력과, 그 전기가 사람에게 흐를 때.</b> <span class="eq">P = √3·V·I·cosθ</span>이므로
             √3×380×50×0.8 = 26,326 W = <span class="num">26.3 ㎾</span>입니다. √3은 선간·상전압의 차이에서, cosθ는 유효분만
-            남기는 몫에서 나옵니다. 감전은 <span class="eq">I = V/R</span> 하나로 읽습니다. 위험을 키우는 것은
+            남기는 몫에서 나옵니다. 감전은 <span class="eq eq-math">I = <span class="fx-frac"><span class="fx-num">V</span><span class="fx-den">R</span></span></span> 하나로 읽습니다. 위험을 키우는 것은
             ① <b>전류의 크기</b>(젖은 피부는 R이 작아져 전류가 커짐) ② <b>경로</b>(심장을 대각으로 지나는 왼손→오른발)
             ③ <b>주파수</b>(50~60 ㎐에서 심실세동 유발이 최대, 고주파는 표피효과로 내부 통전이 줄어 위험 감소)
             ④ <b>통전시간</b>입니다.
@@ -1349,7 +1349,7 @@
                 <tr><td>배관 유속</td><td>옥내 주배관 <span class="num">4</span> ㎧ 이하(102 2.3.5) · 스프링클러 수리계산 시 가지 <span class="num">6</span>, 그 밖 <span class="num">10</span> ㎧(103 2.5.3.3)</td><td class="why">4는 소음·수격, 6·10은 손실 상한 — 단원을 바꿔 쓰면 오답</td></tr>
                 <tr><td>방수압</td><td>옥내 노즐 <span class="num">0.17</span> ㎫, 0.7 ㎫ 초과 시 감압장치(102 2.2.1.3) · 헤드 <span class="num">0.1~1.2</span> ㎫(103 2.2.1.10)</td><td class="why">0.1 ㎫ ≒ 10.2 m — 압력을 양정으로 바꿔 더한다</td></tr>
                 <tr><td>펌프 성능</td><td>정격토출량 <span class="num">150</span> % 운전 시 정격토출압력의 <span class="num">65</span> % 이상, 체절운전 시 <span class="num">140</span> % 이하(102 2.2.1.7)</td><td class="why">성능곡선 위의 두 점 — 여유율과 다른 말</td></tr>
-                <tr><td>동력·전원</td><td><span class="eq">0.163QH/η</span> ㎾ · 여유율 <span class="num">1.1~1.2</span> · <span class="eq">√3VIcosθ</span> · 가압수조는 방수압·방수량 <span class="num">20분</span> 이상(102 2.2.4.1)</td><td class="why">Q는 ㎥/min, 답은 ㎾ — 단위에서 절반이 갈린다</td></tr>
+                <tr><td>동력·전원</td><td><span class="eq eq-math"><span class="fx-frac"><span class="fx-num">0.163QH</span><span class="fx-den">η</span></span></span> ㎾ · 여유율 <span class="num">1.1~1.2</span> · <span class="eq"><span class="fx-rad">√<span class="fx-rad-v">3</span></span>·V·I·cosθ</span> · 가압수조는 방수압·방수량 <span class="num">20분</span> 이상(102 2.2.4.1)</td><td class="why">Q는 ㎥/min, 답은 ㎾ — 단위에서 절반이 갈린다</td></tr>
                 <tr><td>수리계산</td><td>헤드 선단 <span class="num">80</span> L/min(0.1 ㎫ 기준), 속도수두는 계산에 넣지 않아도 됨(103 2.2.1.11)</td><td class="why">80은 헤드 한 개 기준 — 손실만 얹는다</td></tr>
                 <tr><td>감전 보호</td><td>접지 · 누전차단기 · 이중절연, 습윤장소 우선</td><td class="why">R을 키우는 설비가 곧 감전 대책</td></tr>
               </tbody>
@@ -1361,9 +1361,9 @@
         <section class="part p3" id="p3">
           <h2 class="part-h"><span class="no">Ⅲ</span>실전 함정 및 핵심 정리</h2>
           <ul class="traps">
-            <li><span class="t">관경 2배는 1/32</span> — 유속 1/4, 손실은 그 제곱. 1/16·1/8은 지수를 하나씩 흘린 값(Darcy 2승, Hazen-Williams 1.85승).</li>
+            <li><span class="t">관경 2배는 <span class="fx-frac"><span class="fx-num">1</span><span class="fx-den">32</span></span></span> — 유속 <span class="fx-frac"><span class="fx-num">1</span><span class="fx-den">4</span></span>, 손실은 그 제곱. <span class="fx-frac"><span class="fx-num">1</span><span class="fx-den">16</span></span>·<span class="fx-frac"><span class="fx-num">1</span><span class="fx-den">8</span></span>은 지수를 하나씩 흘린 값(Darcy 2승, Hazen-Williams 1.85승).</li>
             <li><span class="t">효율은 나눈다</span> — 13.04÷0.6 = 21.7 ㎾. 곱하면 7.8 ㎾로 반대 방향.</li>
-            <li><span class="t">√3을 빠뜨리면 1/1.73</span> — 26,326 W를 그대로 적으면 단위에서 틀린다(답 26.3 ㎾).</li>
+            <li><span class="t"><span class="fx-rad">√<span class="fx-rad-v">3</span></span>을 빠뜨리면 <span class="fx-frac"><span class="fx-num">1</span><span class="fx-den">1.73</span></span></span> — 26,326 W를 그대로 적으면 단위에서 틀린다(답 26.3 ㎾).</li>
             <li><span class="t">0.17~0.7은 범위가 아니다</span> — 0.7은 감압장치를 다는 문턱값.</li>
             <li><span class="t">150·65는 한 점, 140은 체절</span> — 숫자 짝을 바꾸면 곧바로 오답.</li>
             <li><span class="t">주파수는 높을수록 계속 위험해지지 않는다</span> — 50~60 ㎐가 최대.</li>
@@ -1427,8 +1427,8 @@
           </p>
 
           <p>
-            <b>③ 구경은 유속이, 기울기는 ‘물이 고이는 곳’이 정한다.</b> <span class="eq">A = Q / V</span> 이므로 같은 유량이면 구경이
-            클수록 유속이 떨어지고, 손실은 <span class="eq">h<sub>f</sub> ∝ Q<sup>2</sup> / D<sup>5</sup></span> — 40 ㎜를 50 ㎜로 올리면 손실이 <b>1/3</b>로 줄어듭니다.
+            <b>③ 구경은 유속이, 기울기는 ‘물이 고이는 곳’이 정한다.</b> <span class="eq eq-math">A = <span class="fx-frac"><span class="fx-num">Q</span><span class="fx-den">V</span></span></span> 이므로 같은 유량이면 구경이
+            클수록 유속이 떨어지고, 손실은 <span class="eq eq-math">h<sub>f</sub> ∝ <span class="fx-frac"><span class="fx-num">Q<sup>2</sup></span><span class="fx-den">D<sup>5</sup></span></span></span> — 40 ㎜를 50 ㎜로 올리면 손실이 <b><span class="fx-frac"><span class="fx-num">1</span><span class="fx-den">3</span></span></b>로 줄어듭니다.
             조문의 최소 구경은 <b>하한</b>일 뿐이고, 실제 설계는 방수압·방수량을 만족하는 수리계산이 더 큰 구경을 요구하므로
             <span class="hl b">“최소기준과 수리계산 중 큰 값”</span>으로 시작합니다. 기울기는 평소 비어 있다가 화재 때 채워지는 배관의
             문제입니다 — 습식설비에는 배수 기울기가 없습니다.
