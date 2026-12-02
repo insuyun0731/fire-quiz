@@ -413,9 +413,20 @@
     stUi.saving = true;
     stNote("저장 중", 60000);
 
+    // 응답이 영영 오지 않아도 저장 중에 갇히지 않게 12초에 끊는다(시간은 그대로 남는다)
+    var ctrl = null;
+    var watchdog = null;
+    try {
+      if (typeof AbortController === "function") {
+        ctrl = new AbortController();
+        watchdog = window.setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, 12000);
+      }
+    } catch (e) { ctrl = null; }
+
     window.fetch(ST_REST + "?sync_key=eq." + encodeURIComponent(ST_SYNC) + "&select=sync_key,payload", {
       headers: headers,
-      cache: "no-store"
+      cache: "no-store",
+      signal: ctrl ? ctrl.signal : undefined
     })
       .then(function (res) {
         if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
@@ -449,10 +460,12 @@
         return window.fetch(ST_REST + "?on_conflict=sync_key", {
           method: "POST",
           headers: putHeaders,
-          body: JSON.stringify([{ sync_key: ST_SYNC, payload: out }])
+          body: JSON.stringify([{ sync_key: ST_SYNC, payload: out }]),
+          signal: ctrl ? ctrl.signal : undefined
         });
       })
       .then(function (res) {
+        if (watchdog) window.clearTimeout(watchdog);
         if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
         stUi.saving = false;
         stWrite({ running: false, startedAt: 0, accumulatedMs: 0 });
@@ -460,6 +473,7 @@
         window.setTimeout(stRender, 2700);
       })
       .catch(function () {
+        if (watchdog) window.clearTimeout(watchdog);
         // 실패하면 시간을 지우지 않는다 — 다시 저장할 수 있게 그대로 둔다
         stUi.saving = false;
         stNote("저장 실패", 3000);
