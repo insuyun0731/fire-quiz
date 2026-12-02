@@ -2247,7 +2247,8 @@
     function renderMonthlySummaryHtml() {
       const list = getHistory();
       if (!list.length) {
-        return `<div class="empty-state">아직 저장된 한 달 점수 기록이 없어요.<br/>아래 지난 회차에서 바로 문제·정답·해설을 볼 수 있어요.</div>` + archiveChipsHtml(list);
+        const chips = archiveChipsHtml(list);
+        return `<div class="empty-state">아직 저장된 한 달 점수 기록이 없어요.${chips ? "<br/>아래 지난 회차에서 바로 문제·정답·해설을 볼 수 있어요." : ""}</div>` + chips;
       }
       const avgPct = Math.round(
         list.reduce((acc, it) => acc + (it.total ? (it.score / it.total) * 100 : 0), 0) / list.length
