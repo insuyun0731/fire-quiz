@@ -948,7 +948,7 @@
       .explain .ex-table th, .explain .ex-table td { padding: 6px 6px; }
     }
   </style>
-  <link rel="stylesheet" href="fx.css?v=21" />
+  <link rel="stylesheet" href="fx.css?v=22" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
@@ -982,13 +982,13 @@
       </div>
       </div>
     <nav class="pagenav" aria-label="학습 페이지 이동">
-      <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=21" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
-      <a class="nav-badge on" href="./?v=21" aria-current="page">🔥 화안기 30문제</a>
-      <a class="nav-badge" href="pe.html?v=21">📝 기술사 30문제</a>
-      <a class="nav-badge" href="essay.html?v=21">✍️ 서술형</a>
-      <a class="nav-badge" href="study.html?v=21">📚 오늘의 공부</a>
-      <a class="nav-badge" href="radio.html?v=21">🎧 라디오 MP3</a>
-      <a class="nav-badge" href="preview.html?v=21">🎨 예습 웹툰</a>
+      <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=22" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+      <a class="nav-badge on" href="./?v=22" aria-current="page">🔥 화안기 30문제</a>
+      <a class="nav-badge" href="pe.html?v=22">📝 기술사 30문제</a>
+      <a class="nav-badge" href="essay.html?v=22">✍️ 서술형</a>
+      <a class="nav-badge" href="study.html?v=22">📚 오늘의 공부</a>
+      <a class="nav-badge" href="radio.html?v=22">🎧 라디오 MP3</a>
+      <a class="nav-badge" href="preview.html?v=22">🎨 예습 웹툰</a>
     </nav>
       <div class="tabs">
         <button class="tab-btn active" id="tabToday" onclick="switchTab('today')">🔥 오늘 시험</button>
@@ -2191,10 +2191,63 @@
       return line + (ok ? "" : fbHtml(feedback));
     }
 
+    // ── 🗂 지난 회차 아카이브 — 한 달 기록의 회차를 누르면 그 회차 문제·O/X·해설을 다시 본다 ──
+    // archives/manifest.json 이 "어느 회차가 아카이브에 있는지"의 유일한 목록이다.
+    // (새 회차는 발행 때 tools/archive-rounds.py --current 가 archives/ 에 넣는다)
+    const ARCHIVE_PAGE = "index";
+    let ARCHIVE_MANIFEST = null;
+
+    function archiveItemOf(round) {
+      if (!ARCHIVE_MANIFEST || !Array.isArray(ARCHIVE_MANIFEST.rounds)) return null;
+      return ARCHIVE_MANIFEST.rounds.find(it => String(it.round) === String(round)) || null;
+    }
+
+    function archivePageOf(item) {
+      const pages = (item && item.pages) || {};
+      if (pages[ARCHIVE_PAGE]) return ARCHIVE_PAGE;
+      if (pages.index) return "index";
+      if (pages.pe) return "pe";
+      return "";
+    }
+
+    function archiveHrefOf(round) {
+      const it = archiveItemOf(round);
+      const page = archivePageOf(it);
+      if (!it || !page) return "";
+      return `review.html?round=${encodeURIComponent(it.key)}&p=${page}`;
+    }
+
+    function archiveChipsHtml(list) {
+      if (!ARCHIVE_MANIFEST || !Array.isArray(ARCHIVE_MANIFEST.rounds)) return "";
+      const known = new Set((list || []).map(it => String(it.round)));
+      const items = ARCHIVE_MANIFEST.rounds
+        .filter(it => !known.has(String(it.round)) && archivePageOf(it))
+        .map(it => `<a class="archive-chip" href="review.html?round=${encodeURIComponent(it.key)}&p=${archivePageOf(it)}">${it.round}</a>`)
+        .join("");
+      if (!items) return "";
+      return `<div class="archive-more"><div class="archive-more-title">🗂 지난 회차 다시 보기 — 문제·정답·해설</div><div class="archive-chips">${items}</div></div>`;
+    }
+
+    function loadArchiveManifest() {
+      try {
+        fetch("archives/manifest.json", { cache: "reload" })
+          .then(res => (res.ok ? res.json() : null))
+          .then(m => {
+            if (!m || !Array.isArray(m.rounds)) return;
+            ARCHIVE_MANIFEST = m;
+            const hv = document.getElementById("viewHistory");
+            if (hv && !hv.classList.contains("hidden")) renderHistoryFull();
+            const rb = document.getElementById("resultBox");
+            if (rb && rb.classList.contains("show")) document.getElementById("resultHistoryWrap").innerHTML = renderMonthlySummaryHtml();
+          })
+          .catch(() => {});
+      } catch (e) {}
+    }
+
     function renderMonthlySummaryHtml() {
       const list = getHistory();
       if (!list.length) {
-        return `<div class="empty-state">아직 저장된 한 달 점수 기록이 없어요.</div>`;
+        return `<div class="empty-state">아직 저장된 한 달 점수 기록이 없어요.<br/>아래 지난 회차에서 바로 문제·정답·해설을 볼 수 있어요.</div>` + archiveChipsHtml(list);
       }
       const avgPct = Math.round(
         list.reduce((acc, it) => acc + (it.total ? (it.score / it.total) * 100 : 0), 0) / list.length
@@ -2202,15 +2255,16 @@
       const rows = list.map(it => {
         const sm = Math.floor((it.spentSec || 0) / 60);
         const ss = (it.spentSec || 0) % 60;
-        return `
-          <div class="history-item">
+        const href = archiveHrefOf(it.round);
+        const inner = `
             <div>
-              <div style="font-weight:700;">${it.round}</div>
+              <div class="hist-round">${it.round}${href ? '<span class="hist-review">🔍 복습하기</span>' : ""}</div>
               <div style="font-size:11px; color:var(--muted);">소요 ${sm}분 ${ss}초</div>
             </div>
-            <div class="history-score">${it.score} / ${it.total}점</div>
-          </div>
-        `;
+            <div class="history-score">${it.score} / ${it.total}점</div>`;
+        return href
+          ? `<a class="history-item is-link" href="${href}" title="${it.round} 문제·내 답·해설 복습">${inner}</a>`
+          : `<div class="history-item">${inner}</div>`;
       }).join("");
 
       return `
@@ -2219,7 +2273,7 @@
           <span class="history-stats">총 ${list.length}회 · 평균 ${avgPct}%</span>
         </div>
         <div class="history-list">${rows}</div>
-      `;
+      ` + archiveChipsHtml(list);
     }
 
     function renderHistoryFull() {
@@ -3262,7 +3316,8 @@
     }
 
     initSync();
+    loadArchiveManifest();   // 🗂 지난 회차 복습 링크 — 아카이브 목록을 받아 한 달 기록을 다시 그린다
   </script>
-  <script src="fx.js?v=21"></script>
+  <script src="fx.js?v=22"></script>
 </body>
 </html>

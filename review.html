@@ -1,0 +1,893 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>지난 회차 복습 · 소방기술사</title>
+  <meta name="theme-color" content="#F4F6FA" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background: var(--bg, #F4F6FA);
+      color: var(--text, #0F172A);
+      -webkit-text-size-adjust: 100%;
+    }
+    .container { max-width: 720px; margin: 0 auto; padding: 0 16px 56px; }
+
+
+    /* ── 문제 카드·해설: index.html / pe.html 과 같은 모양(오늘 회차 복원과 동일한 UI) ── */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+/* ── 문항 ─────────────────────────────────────────────── */
+    .q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+.q-num {
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex: none;
+      color: #ffffff;
+      background: linear-gradient(180deg, #ef5b4e, #d92d20);
+      padding: 3px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+.q-ref {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #6b7280;
+      background: #f4f6fa;
+      border: 1px solid #eaeef5;
+      padding: 3px 8px;
+      border-radius: 7px;
+      letter-spacing: 0.005em;
+    }
+.q-text {
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.55;
+      letter-spacing: -0.005em;
+      margin: 0 0 13px;
+      color: #101828;
+    }
+/* ── 보기 ─────────────────────────────────────────────── */
+    .options { display: flex; flex-direction: column; gap: 8px; }
+.opt-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.45;
+      background: #ffffff;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+.opt-label:hover { border-color: var(--border-strong); }
+.opt-label input {
+      accent-color: var(--accent);
+      width: 17px;
+      height: 17px;
+      flex: 0 0 auto;
+      margin: 0;
+    }
+.opt-label.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.1);
+      font-weight: 600;
+    }
+/* 채점 뒤 보기: 실제 정답은 진초록, 내가 고른 오답은 진빨강으로 확실히 갈린다. */
+    .opt-label.is-correct {
+      border: 2px solid var(--ok-bar);
+      border-left: 5px solid var(--ok-bar);
+      background: #eafcf1;
+      font-weight: 800;
+      color: var(--ok-ink);
+      box-shadow: 0 3px 12px -10px rgba(22, 163, 74, 0.95);
+    }
+.opt-label.is-wrong {
+      border: 2px solid var(--bad-bar);
+      border-left: 5px solid var(--bad-bar);
+      background: #fee9e6;
+      font-weight: 700;
+      color: var(--bad-ink);
+      box-shadow: 0 3px 12px -10px rgba(220, 38, 38, 0.95);
+    }
+.opt-label.is-correct::after,
+    .opt-label.is-wrong::after {
+      flex: 0 0 auto;
+      margin-left: auto;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1.45;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      color: #ffffff;
+    }
+.opt-label.is-correct::after {
+      content: "✔ 정답";
+      background: var(--ok);
+      border: 1px solid #14532d;
+    }
+.opt-label.is-wrong::after {
+      content: "✕ 내 답";
+      background: var(--bad);
+      border: 1px solid #991b1b;
+    }
+.opt-label.locked { cursor: default; }
+.opt-label.locked:hover { cursor: default; }
+.opt-label.locked:not(.is-correct):not(.is-wrong):hover { border-color: var(--border); }
+.blank-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #101828;
+      background: #fcfdff;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+.blank-input::placeholder { color: #a2abb8; font-weight: 500; }
+.blank-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.12);
+    }
+.blank-input:disabled { background: #f5f7fb; color: #475467; }
+/* 단답형 채점 결과: 입력창 자체가 초록/빨강으로 정답 여부를 알려 준다. */
+    .card.correct .blank-input:disabled {
+      background: #eafcf1;
+      border: 2px solid var(--ok-bar);
+      border-left: 5px solid var(--ok-bar);
+      color: var(--ok-ink);
+      font-weight: 800;
+      opacity: 1;
+      -webkit-text-fill-color: var(--ok-ink);
+    }
+.card.wrong .blank-input:disabled {
+      background: #fee9e6;
+      border: 2px solid var(--bad-bar);
+      border-left: 5px solid var(--bad-bar);
+      color: var(--bad-ink);
+      font-weight: 800;
+      opacity: 1;
+      -webkit-text-fill-color: var(--bad-ink);
+    }
+/* 채점된 카드: 테두리·왼쪽 액센트 바·배경 틴트를 함께 써서 스크롤 중에도 바로 구분된다. */
+    .card.correct {
+      border: 2px solid var(--ok-bar);
+      border-left: 6px solid var(--ok-bar);
+      background: linear-gradient(180deg, #f7fffb 0%, #e4faee 100%);
+      box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.12), 0 10px 24px -20px rgba(22, 163, 74, 0.95);
+    }
+.card.wrong {
+      border: 2px solid var(--bad-bar);
+      border-left: 6px solid var(--bad-bar);
+      background: linear-gradient(180deg, #fff6f4 0%, #ffe3de 100%);
+      box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.14), 0 10px 24px -20px rgba(220, 38, 38, 0.95);
+    }
+/* 카드 맨 위 상태 도장: 해설이 길어도 카드에 들어서는 순간 정답/오답이 먼저 보인다. */
+    .card.correct::before,
+    .card.wrong::before {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 9px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.5;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+    }
+.card.correct::before { content: "✅ 정답"; background: var(--ok); }
+.card.wrong::before { content: "❌ 오답"; background: var(--bad); }
+/* ── 해설 ─────────────────────────────────────────────── */
+    .explain {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 14px 10px;
+      border-top: 1px dashed rgba(16, 24, 40, 0.1);
+      font-size: 13px;
+      color: #344054;
+      line-height: 1.62;
+    }
+.explain.show { display: block; animation: fadeIn 0.2s ease-out; }
+.explain .ex-lead {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 0 0 10px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid #edf0f6;
+    }
+.explain .ex-answer {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f5132;
+      background: #eafaf2;
+      border: 1px solid #b6ead4;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: -0.005em;
+    }
+.explain .ex-src {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #7a8494;
+      letter-spacing: 0.01em;
+    }
+.explain .ex-sec { margin-top: 12px; }
+.explain .ex-h {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1d2939;
+      letter-spacing: -0.005em;
+      margin-bottom: 6px;
+    }
+.explain .ex-h::before {
+      content: "";
+      width: 3px;
+      height: 12px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #ef5b4e, #d92d20);
+      flex: 0 0 auto;
+    }
+.explain .ex-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid #e8edf4;
+      border-radius: 11px;
+      background: #ffffff;
+    }
+.explain .ex-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      line-height: 1.5;
+      min-width: 100%;
+    }
+.explain .ex-table th {
+      background: #f4f7fb;
+      color: #55607a;
+      font-weight: 700;
+      font-size: 11px;
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid #e6ebf3;
+      white-space: nowrap;
+    }
+.explain .ex-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #f0f3f8;
+      vertical-align: top;
+      color: #344054;
+    }
+.explain .ex-table tbody tr:last-child td { border-bottom: none; }
+.explain .ex-table tr.on td {
+      background: #fff7f6;
+      color: #8a1c13;
+      font-weight: 700;
+    }
+.explain .ex-list { margin: 0; padding: 0; list-style: none; }
+.explain .ex-list li {
+      position: relative;
+      padding-left: 12px;
+      margin: 4px 0;
+    }
+.explain .ex-list li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 0.62em;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #b6bfcd;
+    }
+.explain .ex-note {
+      margin-top: 12px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #7a4a06;
+      font-size: 12px;
+      line-height: 1.58;
+    }
+.explain .ex-note b { color: #8a5207; }
+.confuse-box {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+    }
+.confuse-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #8a5207;
+      margin-bottom: 4px;
+    }
+.confuse-body { font-size: 12.5px; color: #4b3a12; line-height: 1.58; }
+/* 헷갈림 표시는 노란 링·배지로 덧대되, 채점된 카드의 초록/빨강은 그대로 우선 읽힌다. */
+    .card.is-confused:not(.correct):not(.wrong) {
+      border-color: #f2cf74;
+      background: linear-gradient(180deg, #ffffff 0%, #fffdf5 100%);
+    }
+.card.correct.is-confused {
+      border-color: var(--ok-bar);
+      border-left-color: var(--ok-bar);
+      box-shadow: 0 0 0 2.5px rgba(245, 185, 29, 0.6), 0 10px 24px -20px rgba(22, 163, 74, 0.95);
+    }
+.card.wrong.is-confused {
+      border-color: var(--bad-bar);
+      border-left-color: var(--bad-bar);
+      box-shadow: 0 0 0 2.5px rgba(245, 185, 29, 0.6), 0 10px 24px -20px rgba(220, 38, 38, 0.95);
+    }
+/* ── 채점 뒤 정답 표시·보기별 해설 ─────────────────────── */
+    .ok-line, .miss-line {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.45;
+      letter-spacing: -0.005em;
+      color: #ffffff;
+    }
+/* 결과 배지: 진한 바탕 + 흰 글씨라 카드 어디에 있어도 한 줄로 확실히 읽힌다. */
+    .ok-line {
+      background: linear-gradient(180deg, #15803d 0%, #166534 100%);
+      border: 1px solid #14532d;
+      box-shadow: 0 6px 16px -13px rgba(21, 128, 61, 1);
+    }
+.miss-line {
+      background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+      border: 1px solid #991b1b;
+      box-shadow: 0 6px 16px -13px rgba(185, 28, 28, 1);
+    }
+.notes-box {
+      margin-top: 8px;
+      padding: 11px 12px 6px;
+      border-radius: 11px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+.notes-title { font-size: 12px; font-weight: 800; color: #344054; margin-bottom: 6px; }
+.notes-list { margin: 0; padding: 0; list-style: none; }
+.notes-list li {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #475467;
+      padding: 5px 7px;
+      border-radius: 8px;
+      margin-bottom: 4px;
+    }
+.notes-list li.on {
+      background: #dcfce7;
+      color: var(--ok-ink);
+      font-weight: 800;
+      box-shadow: inset 4px 0 0 var(--ok-bar);
+    }
+.notes-list li.picked:not(.on) {
+      background: #fee9e6;
+      color: var(--bad-ink);
+      font-weight: 700;
+      box-shadow: inset 4px 0 0 var(--bad-bar);
+    }
+.notes-list li.on.picked { box-shadow: inset 4px 0 0 var(--ok-bar), inset 0 0 0 1.5px var(--ok-bar); }
+.pick-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #ffffff;
+      background: #334155;
+      border-radius: 6px;
+      padding: 1px 5px;
+      margin-right: 4px;
+    }
+    /* 카드 여백 — index.html/pe.html 의 .card 규칙과 같은 값(테두리·배경은 fx.css 가 맡는다) */
+    .card { padding: 18px; margin-bottom: 14px; }
+    .card.arch-head { padding: 16px 17px; }
+
+    /* ← 오늘 시험으로 돌아가기 */
+    .arch-bar {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin: 14px 0 10px;
+    }
+    .arch-back {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 14px; border-radius: 12px;
+      background: var(--card, #fff); border: 1.5px solid var(--line-2, #DDE4EE);
+      color: var(--ink, #0F172A) !important; text-decoration: none;
+      font-size: 13px; font-weight: 800;
+      box-shadow: 0 2px 0 var(--line-2, #DDE4EE);
+    }
+    .arch-back:hover { border-color: var(--blue-l2, #DBE6FF); color: var(--blue-d, #1D4ED8) !important; }
+    .arch-bar-note { font-size: 11.5px; color: var(--muted, #64748B); line-height: 1.5; }
+
+    /* 회차 머리 */
+    .arch-head { margin-bottom: 10px; }
+    .arch-head-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .arch-round { font-size: 17px; font-weight: 800; letter-spacing: -.2px; }
+    .arch-slot {
+      font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      background: var(--blue-l, #EFF4FF); color: var(--blue-d, #1D4ED8);
+      border: 1px solid var(--blue-l2, #DBE6FF);
+    }
+    .arch-score { margin-top: 8px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .arch-score b { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -.5px; }
+    .arch-score span { font-size: 12px; color: var(--muted, #64748B); }
+    .arch-note {
+      margin-top: 10px; padding: 10px 12px; border-radius: 11px;
+      background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2);
+      font-size: 12px; line-height: 1.65; color: var(--ink-2, #475569);
+    }
+    .arch-pages { margin-top: 11px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .arch-page {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      background: var(--card, #fff); border: 1.5px solid var(--line-2, #DDE4EE);
+      color: var(--ink-2, #475569) !important; text-decoration: none;
+    }
+    .arch-page.on {
+      background: var(--blue, #2563EB); border-color: var(--blue-d, #1D4ED8);
+      color: #fff !important; box-shadow: 0 2px 0 var(--blue-d, #1D4ED8);
+    }
+    .arch-page .tick { font-size: 10.5px; font-weight: 800; opacity: .95; }
+
+    /* 회차 고르기 (파라미터 없이 열었을 때) */
+    .picker-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 7px; margin-top: 10px; }
+    .picker-item {
+      display: flex; flex-direction: column; gap: 3px;
+      padding: 11px 12px; border-radius: 12px; text-decoration: none;
+      background: var(--card, #fff); border: 1px solid var(--line, #E7EBF2);
+      color: var(--ink, #0F172A) !important;
+    }
+    .picker-item:hover { border-color: var(--blue-l2, #DBE6FF); background: var(--blue-l, #EFF4FF); }
+    .picker-item b { font-size: 13px; font-weight: 800; }
+    .picker-item span { font-size: 11px; color: var(--muted, #64748B); }
+
+    /* 문제 카드 */
+    .q-badge {
+      margin-left: auto; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .q-badge.ok { background: var(--green-l, #E7F8EF); color: var(--green-d, #04794A); border-color: #38C97C; }
+    .q-badge.miss { background: var(--red-l, #FEF0F0); color: var(--red-d, #C02626); border-color: var(--red); }
+    .q-badge.conf { background: var(--yellow-l, #FFF8E5); color: #B45309; border-color: #F2D69A; }
+    .q-badge.none { background: var(--card-soft, #F8FAFD); color: var(--muted, #64748B); border-color: var(--line-2, #DDE4EE); }
+    .arch-line {
+      margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2); color: var(--ink-2, #475569);
+    }
+    .arch-foot { margin-top: 16px; display: flex; justify-content: center; }
+    .arch-loading { text-align: center; padding: 46px 16px; color: var(--muted, #64748B); font-size: 13px; line-height: 1.7; }
+    .arch-empty { text-align: center; padding: 34px 16px; color: var(--muted, #64748B); font-size: 13px; line-height: 1.7; }
+    @media (max-width: 420px) {
+      .container { padding: 0 12px 44px; }
+      .card { padding: 15px; border-radius: 16px; }
+      .arch-round { font-size: 15.5px; }
+      .arch-score b { font-size: 19px; }
+      .picker-list { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+  <link rel="stylesheet" href="fx.css?v=22" />
+  <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="hub-top">
+        <span class="hub-logo" aria-hidden="true">📊</span>
+        <div class="hub-brand">
+          <b>지난 회차 복습</b>
+          <em id="roundBadge">회차를 고르는 중…</em>
+        </div>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
+      </div>
+      <nav class="pagenav" aria-label="학습 페이지 이동">
+        <a class="nav-badge" href="https://insuyun0731.github.io/study-tracker/?v=22" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+        <a class="nav-badge" href="./?v=22">🔥 화안기</a>
+        <a class="nav-badge" href="pe.html?v=22">📝 기술사</a>
+        <a class="nav-badge" href="essay.html?v=22">✍️ 서술형</a>
+        <a class="nav-badge" href="study.html?v=22">📚 오늘의 공부</a>
+        <a class="nav-badge" href="radio.html?v=22">🎧 라디오 MP3</a>
+        <a class="nav-badge" href="preview.html?v=22">🎨 예습 웹툰</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="arch-bar">
+      <a class="arch-back" id="backLink" href="index.html">← 오늘 시험으로 돌아가기</a>
+      <span class="arch-bar-note">지난 회차의 문제·내 답·정답·해설을 그대로 다시 봅니다.</span>
+    </div>
+    <div id="roundHead"></div>
+    <div id="roundPicker"></div>
+    <div id="questionsWrap"></div>
+    <div class="arch-foot"><a class="arch-back" id="backLink2" href="index.html">← 오늘 시험으로 돌아가기</a></div>
+  </main>
+
+  <script>
+    /* ── 지난 회차 복습 ─────────────────────────────────────────
+       archives/manifest.json + archives/{page}/{key}.json 을 읽어
+       그 회차의 30문제 카드를 오늘 회차와 같은 모양으로 되살린다.
+       내 답안은 localStorage 의 한 달 기록(history[].answers)·
+       틀린 문제 목록(wrong)에서 가져오고, 문항 서명(sig)이 다르면
+       그 문항의 옛 답안은 붙이지 않는다. */
+    const HISTORY_KEY = "fire_quiz_history_v1";
+    const WRONG_KEY = "fire_quiz_wrong_v1";
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+    const PAGES = {
+      index: { emoji: "🔥", name: "화안기", file: "index.html" },
+      pe: { emoji: "📝", name: "기술사", file: "pe.html" }
+    };
+
+    const state = { manifest: null, roundKey: "", page: "index", data: null, record: null, mode: "none" };
+
+    function esc(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function readJson(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch (e) { return fallback; }
+    }
+    function historyList() {
+      const now = Date.now();
+      return (readJson(HISTORY_KEY, []) || []).filter(it => it && (now - Number(it.ts || 0)) <= THIRTY_DAYS_MS);
+    }
+    function recordOf(round) {
+      return historyList().find(it => String(it.round) === String(round)) || null;
+    }
+    function wrongOf(round) {
+      const out = new Map();
+      (readJson(WRONG_KEY, []) || []).forEach(it => {
+        if (!it || !it.key) return;
+        const r = it.round != null ? String(it.round) : String(it.key).split("::")[0];
+        if (r !== String(round)) return;
+        const id = it.id != null ? String(it.id) : String(it.key).split("::")[1];
+        if (id) out.set(id, it);
+      });
+      return out;
+    }
+    function sigOf(questions) {
+      return (questions || []).map(q => q.id + "|" + String(q.prompt || "").length).join(";");
+    }
+    function sigMap(sig) {
+      const map = new Map();
+      String(sig || "").split(";").forEach(pair => {
+        const p = pair.split("|");
+        if (p.length === 2 && p[0]) map.set(String(p[0]), String(p[1]));
+      });
+      return map;
+    }
+    function fmtTime(sec) {
+      const s = Math.max(0, Number(sec) || 0);
+      return Math.floor(s / 60) + "분 " + (s % 60) + "초";
+    }
+    function correctTextOf(q) {
+      if (!q) return "";
+      if (q.type === "choice") {
+        return (Array.isArray(q.choices) && q.choices[q.answerIndex] != null) ? String(q.choices[q.answerIndex]) : "";
+      }
+      const pool = Array.isArray(q.answers) ? q.answers : [];
+      if (pool.length) return String(pool[0]);
+      const m = String(q.explain || "").match(/<span class="ex-answer">([\s\S]*?)<\/span>/);
+      return m ? m[1].replace(/<[^>]+>/g, "").trim() : "";
+    }
+    function explainHtml(q) {
+      const raw = String((q && q.explain) || "");
+      if (!raw) return "";
+      if (/^\s*</.test(raw)) return raw;
+      return esc(raw).replace(/\r?\n/g, "<br/>");
+    }
+    function optionNotesHtml(q, chosenIdx) {
+      const notes = (q && q.optionNotes) || [];
+      if (!notes.length) return "";
+      const items = notes.map((n, i) => {
+        const cls = [];
+        if (i === q.answerIndex) cls.push("on");
+        if (i === chosenIdx) cls.push("picked");
+        const tag = i === chosenIdx ? '<span class="pick-tag">내 선택</span>' : "";
+        return "<li" + (cls.length ? ' class="' + cls.join(" ") + '"' : "") + ">" + tag + n + "</li>";
+      }).join("");
+      return '<div class="notes-box"><div class="notes-title">📖 보기별 해설</div><ul class="notes-list">' + items + "</ul></div>";
+    }
+    function digitsOnly(str) {
+      return String(str || "").replace(/,/g, "").replace(/[^0-9.]/g, "").replace(/\.+$/, "");
+    }
+    function normalize(str) {
+      return String(str || "").trim().toLowerCase().replace(/\s+/g, "");
+    }
+    function findWrongHint(q, rawVal) {
+      const hints = (q && q.wrongHints) || {};
+      const keys = Object.keys(hints);
+      if (!keys.length) return null;
+      const nAns = normalize(rawVal);
+      const dAns = digitsOnly(rawVal);
+      for (const k of keys) if (nAns && normalize(k) === nAns) return hints[k];
+      if (dAns) for (const k of keys) if (digitsOnly(k) === dAns) return hints[k];
+      return null;
+    }
+    function confuseHtml(q, rawVal) {
+      const body = findWrongHint(q, rawVal) || q.wrongDefaultHint;
+      if (!body) return "";
+      const label = rawVal ? "내가 입력한 답 '" + esc(rawVal) + "' 혼동 포인트" : "혼동 포인트";
+      return '<div class="confuse-box"><div class="confuse-title">🔍 ' + label + "</div><div class=\"confuse-body\">" + body + "</div></div>";
+    }
+
+    /* 회차 하나 → 답안 상태(mode) 판정 */
+    function resolveAnswers(questions, record, round) {
+      const total = questions.length;
+      if (record && record.answers && typeof record.answers === "object" && Object.keys(record.answers).length) {
+        const saved = record.answers;
+        const exact = !record.sig || record.sig === sigOf(questions);
+        const per = sigMap(record.sig);
+        const answers = {};
+        let skipped = 0;
+        questions.forEach(q => {
+          const a = saved[q.id] != null ? saved[q.id] : saved[String(q.id)];
+          if (!a || typeof a !== "object") return;
+          const same = exact || !record.sig || per.get(String(q.id)) === String(String(q.prompt || "").length);
+          if (!same) { skipped++; return; }
+          answers[q.id] = { v: a.v != null ? String(a.v) : "", ok: a.ok === true, c: a.c ? 1 : 0, u: a.u ? 1 : 0 };
+        });
+        if (Object.keys(answers).length) {
+          return { mode: exact ? "full" : "partial", answers, skipped, total, score: Number(record.score) || 0 };
+        }
+      }
+      const bank = wrongOf(round);
+      if (record && bank.size) {
+        const expectWrong = Math.max(0, (Number(record.total) || total) - (Number(record.score) || 0));
+        if (bank.size === expectWrong) {
+          const answers = {};
+          questions.forEach(q => {
+            const w = bank.get(String(q.id));
+            answers[q.id] = w
+              ? { v: w.userAns != null ? String(w.userAns) : "", ok: false, c: 0, u: 1 }
+              : { v: "", ok: true, c: 0, u: 1 };
+          });
+          return { mode: "legacy", answers, skipped: 0, total, score: Number(record.score) || 0 };
+        }
+      }
+      return { mode: "none", answers: null, skipped: 0, total, score: record ? Number(record.score) || 0 : 0 };
+    }
+
+    /* ── 카드 그리기 ─────────────────────────────────────────── */
+    function cardHtml(q, idx, items, answers, mode) {
+      const a = answers ? answers[q.id] : null;
+      let cls = "card fx-review";
+      let badge = '<span class="q-badge none">기록 없음</span>';
+      if (a) {
+        cls += a.ok ? " correct" : " wrong";
+        if (a.c) cls += " is-confused";
+        badge = a.c ? '<span class="q-badge conf">🤔 헷갈림</span>' : "";
+      }
+      const raw = a ? String(a.v || "") : "";
+      const chosenIdx = q.type === "choice" && raw !== "" && !isNaN(Number(raw)) ? Number(raw) : null;
+      const mine = q.type === "choice"
+        ? (chosenIdx !== null && q.choices && q.choices[chosenIdx] != null ? String(q.choices[chosenIdx]) : "")
+        : raw;
+
+      let inputHtml = "";
+      if (q.type === "choice") {
+        inputHtml = '<div class="options">' + (q.choices || []).map((c, ci) => {
+          const mark = ci === q.answerIndex ? " is-correct locked" : (ci === chosenIdx ? " is-wrong locked" : " locked");
+          const sel = ci === chosenIdx ? " selected" : "";
+          return '<label class="opt-label' + mark + sel + '" data-q="' + q.id + '">' +
+            '<input type="radio" name="ans-' + q.id + '" value="' + ci + '"' + (ci === chosenIdx ? " checked" : "") + ' disabled />' +
+            "<span>" + c + "</span></label>";
+        }).join("") + "</div>";
+      } else {
+        inputHtml = '<input type="text" class="blank-input" id="ans-' + q.id + '" value="' + esc(raw) + '" placeholder="(미입력)" disabled autocomplete="off" />';
+      }
+
+      let fb = "";
+      if (a) {
+        const ok = a.ok;
+        const mineTxt = mine ? esc(mine) : (a.u ? "기록 없음(다른 기기)" : "(미입력)");
+        const line = ok
+          ? '<div class="ok-line">✅ 정답입니다 · 내 답: ' + mineTxt + "</div>"
+          : '<div class="miss-line">❌ 오답입니다 · 내 답: ' + mineTxt + " · 정답: " + esc(correctTextOf(q)) + "</div>";
+        let extra = "";
+        if (q.type === "choice") {
+          extra = optionNotesHtml(q, chosenIdx);
+        } else if (!ok && mine) {
+          extra = confuseHtml(q, mine);
+        }
+        fb = line + extra;
+      } else {
+        const ans = correctTextOf(q);
+        fb = '<div class="arch-line">📖 정답: ' + esc(ans || "해설 참고") + " · 내 답안 기록은 없어 O/X 없이 해설만 봅니다.</div>" +
+          (q.type === "choice" ? optionNotesHtml(q, null) : "");
+      }
+
+      return '<div class="' + cls + '" id="q-card-' + q.id + '">' +
+        '<div class="q-head"><span class="q-num">Q' + (idx + 1) + '.</span>' +
+        '<span class="q-ref">' + esc(q.ref || "") + "</span>" + badge + "</div>" +
+        '<p class="q-text">' + q.prompt + "</p>" +
+        inputHtml +
+        '<div class="explain show" id="exp-' + q.id + '">' + explainHtml(q) + "</div>" +
+        '<div id="fb-' + q.id + '">' + fb + "</div>" +
+        '<div class="ai-explain-slot" data-ai-q="' + q.id + '"></div>' +
+        "</div>";
+    }
+
+    function renderQuestions() {
+      const qs = state.data.questions;
+      const answers = state.resolved ? state.resolved.answers : null;
+      const wrap = document.getElementById("questionsWrap");
+      wrap.innerHTML = qs.map((q, i) => cardHtml(q, i, qs, answers, state.mode)).join("");
+    }
+
+    /* ── 회차 머리 · 페이지 전환 ─────────────────────────────── */
+    function renderHead(item, data, record, resolved) {
+      const page = PAGES[state.page] || PAGES.index;
+      const pages = item.pages || {};
+      const total = data.questions.length;
+      const mins = Math.round((Number(data.total_seconds) || 0) / 60);
+      const scoreLine = record
+        ? '<div class="arch-score"><b>' + (Number(record.score) || 0) + " / " + (Number(record.total) || total) + "점</b>" +
+          "<span>소요 " + fmtTime(record.spentSec) + " · " + total + "문항</span></div>"
+        : '<div class="arch-score"><b>' + total + "문항</b><span>" + mins + "분 회차 · 이 기기에 내 점수 기록은 없어요</span></div>";
+
+      const note = {
+        full: "✅ 이 기기에 남아 있던 내 답안으로 O/X·정답·해설을 그대로 복원했어요.",
+        partial: "⚠️ 이 회차 문항 일부가 나중에 수정되어, 수정된 " + (resolved ? resolved.skipped : 0) +
+          "문항은 이전 답안을 붙이지 않고 해설만 보여 줍니다.",
+        legacy: "ℹ️ 답안 전체 기록은 없고 [틀린 문제] 목록만 남아 있어, 그 목록으로 O/X를 복원했어요.",
+        none: "📖 내 답안 기록이 없어 문제·정답·해설만 보여 줍니다. 다른 기기에서 풀었다면 그 기기의 기록이 있어야 복원됩니다."
+      }[state.mode] || "";
+
+      const toggles = Object.keys(PAGES).filter(p => pages[p]).map(p => {
+        const meta = pages[p];
+        const on = p === state.page;
+        const tick = record && on && state.mode !== "none" ? '<span class="tick">✓ 내 답안</span>' : "";
+        const href = "review.html?round=" + encodeURIComponent(item.key) + "&p=" + p + "&pick=1";
+        return '<a class="arch-page' + (on ? " on" : "") + '" href="' + href + '">' +
+          PAGES[p].emoji + " " + PAGES[p].name + " " + meta.questions + "문제" + tick + "</a>";
+      }).join("");
+
+      document.getElementById("roundHead").innerHTML =
+        '<div class="card arch-head">' +
+          '<div class="arch-head-top"><span class="arch-round">' + esc(item.round) + "</span>" +
+          '<span class="arch-slot">' + total + "문제 · " + mins + "분</span></div>" +
+          scoreLine +
+          '<div class="arch-note">' + note + "</div>" +
+          (toggles ? '<div class="arch-pages">' + toggles + "</div>" : "") +
+          '<div class="arch-note">새 회차는 그날 풀고 나면 [📊 한 달 기록]에서 눌러 다시 볼 수 있어요. 이 화면은 읽기 전용이라 점수·오답 기록은 바뀌지 않습니다.</div>' +
+        "</div>";
+
+      const back = document.getElementById("backLink");
+      const back2 = document.getElementById("backLink2");
+      const file = (PAGES[state.page] || PAGES.index).file;
+      [back, back2].forEach(a => { if (a) a.href = file + "?v=22"; });
+
+      const badge = document.getElementById("roundBadge");
+      if (badge) badge.textContent = item.round + " · " + total + "문제 · " + mins + "분";
+      document.title = item.round + " 복습 · 소방기술사";
+    }
+
+    function renderPicker(manifest) {
+      const list = (manifest.rounds || []).map(it => {
+        const meta = it.pages.index || it.pages.pe;
+        const page = it.pages.index ? "index" : "pe";
+        if (!meta) return "";
+        return '<a class="picker-item" href="review.html?round=' + encodeURIComponent(it.key) + "&p=" + page + '">' +
+          "<b>" + esc(it.round) + "</b>" +
+          "<span>" + (it.pages.index && it.pages.pe ? "🔥 화안기·📝 기술사" : (it.pages.index ? "🔥 화안기" : "📝 기술사")) +
+          " · " + meta.questions + "문제</span></a>";
+      }).join("");
+      document.getElementById("roundPicker").innerHTML =
+        '<div class="card"><div class="arch-round">🗂 복습할 회차를 고르세요</div>' +
+        '<div class="arch-note">한 달 안에 출제된 회차가 모두 아카이브에 있어요. 최근 회차부터 보여 줍니다.</div>' +
+        '<div class="picker-list">' + list + "</div></div>";
+      document.getElementById("roundBadge").textContent = "회차를 고르는 중…";
+    }
+
+    /* ── 불러오기 ────────────────────────────────────────────── */
+    async function fetchJson(url) {
+      const res = await fetch(url, { cache: "reload" });
+      if (!res.ok) throw new Error(url + " " + res.status);
+      return res.json();
+    }
+
+    async function boot() {
+      const params = new URLSearchParams(location.search);
+      const key = String(params.get("round") || "").trim();
+      const want = PAGES[params.get("p")] ? params.get("p") : "index";
+
+      let manifest;
+      try { manifest = await fetchJson("archives/manifest.json?v=22"); }
+      catch (e) {
+        document.getElementById("roundPicker").innerHTML =
+          '<div class="arch-empty">회차 아카이브를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</div>';
+        return;
+      }
+      state.manifest = manifest;
+
+      if (!key) { renderPicker(manifest); return; }
+
+      const item = (manifest.rounds || []).find(r => r.key === key || r.round === key);
+      if (!item) {
+        renderPicker(manifest);
+        return;
+      }
+      state.roundKey = item.key;
+      state.page = (item.pages || {})[want] ? want : (item.pages.index ? "index" : "pe");
+
+      let data;
+      try { data = await fetchJson((item.pages[state.page] || {}).file + "?v=22"); }
+      catch (e) {
+        document.getElementById("questionsWrap").innerHTML =
+          '<div class="arch-empty">이 회차 아카이브를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</div>';
+        return;
+      }
+      state.data = data;
+      window.QUESTIONS = data.questions;
+      window.TOTAL_SECONDS = Number(data.total_seconds) || 0;
+
+      const record = recordOf(item.round);
+      let resolved = resolveAnswers(data.questions, record, item.round);
+      state.record = record;
+
+      // 이 페이지 문항과 내 기록의 서명이 다르면, 반대쪽 페이지(화안기↔기술사) 기록인지 확인해 그쪽으로 넘어간다.
+      // 단, 페이지 전환 칩으로 직접 고른 경우(pick=1)에는 고른 페이지를 그대로 보여 준다.
+      const picked = params.get("pick") === "1";
+      if (record && record.sig && !picked && record.sig !== sigOf(data.questions)) {
+        const other = state.page === "index" ? "pe" : "index";
+        const meta = (item.pages || {})[other];
+        if (meta) {
+          try {
+            const alt = await fetchJson(meta.file + "?v=22");
+            if (sigOf(alt.questions) === record.sig) {
+              state.page = other;
+              state.data = alt;
+              window.QUESTIONS = alt.questions;
+              window.TOTAL_SECONDS = Number(alt.total_seconds) || 0;
+              resolved = resolveAnswers(alt.questions, record, item.round);
+              document.getElementById("roundPicker").innerHTML =
+                '<div class="arch-note" style="margin-bottom:10px;">🔁 내 답안은 <b>' + PAGES[other].emoji + " " + PAGES[other].name +
+                "</b> 페이지 기록이라 그쪽 문제로 열었어요.</div>";
+            }
+          } catch (e) {}
+        }
+      }
+
+      state.mode = resolved.mode;
+      state.resolved = resolved;
+      renderHead(item, state.data, record, resolved);
+      renderQuestions();
+    }
+
+    boot();
+  </script>
+  <script src="fx.js?v=22"></script>
+</body>
+</html>
