@@ -3,489 +3,737 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🌙 내일 예습 · 2026-12-02 하루 (A4 1장)</title>
-  <style>
-    :root {
-      --bg: #f4f6fb;
-      --card: #ffffff;
-      --text: #16181d;
-      --muted: #6b7280;
-      --primary: #d92d20;
-      --primary-dark: #b42318;
-      --primary-soft: #fff2f1;
-      --primary-line: #ffd9d5;
-      --accent: #2f6fed;
-      --accent-soft: #eef3ff;
-      --accent-line: #cfdcff;
-      --ok: #12805c;
-      --border: #e6e9f0;
-      --ink: #2b3648;
-      --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.05);
-      --shadow-md: 0 8px 24px -12px rgba(16, 24, 40, 0.22), 0 2px 6px rgba(16, 24, 40, 0.04);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
-      background-color: var(--bg);
-      background-image: radial-gradient(900px 300px at 50% -150px, #dbe6ff 0%, rgba(255, 255, 255, 0) 72%);
-      background-repeat: no-repeat;
-      color: var(--text);
-      line-height: 1.55;
-      padding-bottom: 56px;
-      -webkit-font-smoothing: antialiased;
-      word-break: keep-all;
-    }
-
-    /* ── 상단 바 ───────────────────────────────────────────── */
-    .topbar {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: saturate(180%) blur(14px);
-      border-bottom: 1px solid var(--border);
-      box-shadow: 0 10px 24px -22px rgba(16, 24, 40, 0.5);
-      padding: 13px 16px 10px;
-    }
-    .topbar::before {
-      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
-      background: linear-gradient(90deg, #8fb4ff 0%, #2f6fed 45%, #7c5cff 100%);
-    }
-    .topbar-inner { max-width: 760px; margin: 0 auto; }
-    .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
-    .brand-title { font-weight: 800; font-size: 15.5px; letter-spacing: -0.015em; white-space: nowrap; }
-    .badge {
-      font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-      background: var(--accent-soft); color: #1d4ed8;
-      border: 1px solid var(--accent-line); white-space: nowrap;
-    }
-
-    .pagenav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
-    .nav-badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 11px; font-weight: 700; color: #5b6472; text-decoration: none;
-      background: #ffffff; border: 1px solid var(--border);
-      padding: 4px 10px; border-radius: 999px;
-      transition: color 0.15s, border-color 0.15s, background 0.15s;
-    }
-    .nav-badge:hover, .nav-badge:active {
-      color: var(--primary-dark); border-color: var(--primary-line); background: var(--primary-soft);
-    }
-    .nav-badge.active {
-      background: var(--accent-soft); color: #1d4ed8;
-      border-color: var(--accent-line); cursor: default;
-    }
-
-    /* ── 본문 ─────────────────────────────────────────────── */
-    .container { max-width: 760px; margin: 18px auto 0; padding: 0 16px; }
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 20px 20px 18px; box-shadow: var(--shadow-md); margin-bottom: 14px;
-    }
-
-    /* 표지 */
-    .cover { border-top: 4px solid var(--accent); padding: 22px 20px 18px; }
-    .eyebrow {
-      display: inline-flex; align-items: center; gap: 6px;
-      font-size: 10.5px; font-weight: 800; letter-spacing: 0.02em;
-      color: #1d4ed8; background: var(--accent-soft);
-      border: 1px solid var(--accent-line); border-radius: 999px; padding: 3px 10px;
-    }
-    .cover h1 {
-      margin: 11px 0 0; font-size: 21px; line-height: 1.38; letter-spacing: -0.035em; font-weight: 800;
-    }
-    .cover h1 em { font-style: normal; color: #1d4ed8; }
-    .cover .lede { margin: 9px 0 0; font-size: 13px; line-height: 1.8; color: #3d4757; }
-    .cover .lede b { color: #1f2937; font-weight: 800; }
-    .cover-rule { height: 1px; background: var(--border); margin: 14px 0 12px; }
-    .meta-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .meta-pill {
-      font-size: 11px; font-weight: 700; color: #475467; background: #f6f8fb;
-      border: 1px solid var(--border); padding: 4px 9px; border-radius: 999px;
-    }
-
-    /* 섹션 머리 */
-    .sec-h {
-      display: flex; align-items: baseline; gap: 7px;
-      margin: 0 0 10px; font-size: 14px; font-weight: 800; letter-spacing: -0.025em; color: #1f2937;
-    }
-    .sec-h .n {
-      flex: 0 0 auto; font-size: 10px; font-weight: 800; color: #1d4ed8;
-      background: var(--accent-soft); border: 1px solid var(--accent-line);
-      border-radius: 6px; padding: 2px 6px; letter-spacing: 0;
-    }
-
-    /* 결산 */
-    table.tally { border-collapse: collapse; width: 100%; font-size: 12px; }
-    table.tally th, table.tally td {
-      border: 1px solid #e4e8f0; padding: 6px 8px; text-align: left; line-height: 1.45;
-      font-variant-numeric: tabular-nums;
-    }
-    table.tally th { background: #f6f8fc; font-weight: 800; color: #334155; font-size: 11px; }
-    table.tally td.r, table.tally th.r { text-align: right; white-space: nowrap; }
-    table.tally td:first-child { white-space: nowrap; font-weight: 700; color: #334155; }
-    table.tally .num { font-weight: 800; color: #b42318; }
-    table.tally .up { font-weight: 800; color: var(--ok); }
-    .tally-sum {
-      margin: 9px 0 0; padding: 8px 11px; border-radius: 10px;
-      background: #f6f8fc; border: 1px solid #dde3ee;
-      font-size: 11.5px; line-height: 1.7; color: #3d4757;
-    }
-    .tally-sum b { color: #16181d; }
-    .tally-sum .ok { color: var(--ok); font-weight: 800; }
-
-    /* Ⅰ·Ⅱ·Ⅲ */
-    .part { margin-top: 17px; }
-    .part-h {
-      display: flex; align-items: center; gap: 8px; margin: 0 0 8px;
-      font-size: 14.5px; font-weight: 800; letter-spacing: -0.03em; color: #16181d;
-    }
-    .part-h .no {
-      flex: 0 0 auto; display: inline-grid; place-items: center;
-      width: 21px; height: 21px; border-radius: 6px;
-      background: #16181d; color: #fff; font-size: 11.5px; font-weight: 800;
-    }
-    .part.p1 .part-h .no { background: #b42318; }
-    .part.p2 .part-h .no { background: #2f6fed; }
-    .part.p3 .part-h .no { background: #12805c; }
-
-    .part p {
-      margin: 0 0 7px; font-size: 13px; line-height: 1.78; color: var(--ink);
-      letter-spacing: -0.003em;
-    }
-    .part p:last-child { margin-bottom: 0; }
-    .part p b { color: #16181d; font-weight: 800; }
-    .part p .hl { background: linear-gradient(180deg, rgba(255,255,255,0) 58%, #ffe9e6 58%); font-weight: 800; color: #16181d; }
-    .part p .hl.b { background: linear-gradient(180deg, rgba(255,255,255,0) 58%, #e3ecff 58%); }
-    .part p .hl.g { background: linear-gradient(180deg, rgba(255,255,255,0) 58%, #dcf6ea 58%); }
-    .eq {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.2px;
-      font-weight: 700; letter-spacing: -0.02em; color: #1f2937;
-      background: #f4f6fb; border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
-      white-space: nowrap;
-    }
-
-    /* 표 */
-    .tbl-cap {
-      display: flex; align-items: center; gap: 6px; margin: 15px 0 6px;
-      font-size: 11px; font-weight: 800; color: #2f6fed; letter-spacing: -0.01em;
-    }
-    .tbl-cap::before { content: ""; width: 3px; height: 11px; border-radius: 2px; background: #2f6fed; }
-    .tbl-hint { display: none; font-size: 10.5px; font-weight: 700; color: #98a2b3; margin: 0 0 5px; }
-    .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    table.cmp { border-collapse: collapse; width: 100%; font-size: 11.8px; }
-    table.cmp th, table.cmp td {
-      border: 1px solid #e4e8f0; padding: 6px 8px; text-align: left;
-      vertical-align: top; line-height: 1.5;
-    }
-    table.cmp th { background: #f6f8fc; font-weight: 800; color: #334155; font-size: 11px; }
-    table.cmp td:first-child { font-weight: 800; color: #334155; white-space: nowrap; }
-    table.cmp tbody tr:nth-child(even) td { background: #fcfdff; }
-    table.cmp .num { font-weight: 800; color: #b42318; font-variant-numeric: tabular-nums; }
-    table.cmp td.why { color: #5b6472; font-size: 11px; }
-    .tbl-note { margin: 6px 0 0; font-size: 10.5px; line-height: 1.6; color: #98a2b3; }
-
-    /* Ⅲ 함정 */
-    .traps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
-    .traps li {
-      position: relative; padding-left: 15px; font-size: 12.2px; line-height: 1.6; color: #334155;
-    }
-    .traps li::before {
-      content: "!"; position: absolute; left: 0; top: 1px;
-      width: 12px; height: 12px; border-radius: 50%; background: #12805c; color: #fff;
-      font-size: 9px; font-weight: 800; line-height: 12px; text-align: center;
-    }
-    .traps li b { color: #0b5f45; font-weight: 800; }
-    .traps li .t { color: #16181d; font-weight: 800; }
-
-    .closing {
-      margin: 14px 0 0; padding: 9px 12px; border-radius: 10px;
-      background: #f6f8fc; border: 1px solid #dde3ee;
-      font-size: 12px; line-height: 1.7; color: #3d4757;
-    }
-    .closing b { color: #16181d; }
-    .closing .b-h { display: block; font-size: 10.5px; font-weight: 800; color: #475467; margin-bottom: 3px; }
-
-    .next-line {
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      margin: 12px 0 0; padding: 8px 11px; border-radius: 10px;
-      background: var(--accent-soft); border: 1px solid var(--accent-line);
-      font-size: 11.5px; font-weight: 700; color: #1e3a8a;
-    }
-    .foot-note { text-align: center; font-size: 10.5px; color: #98a2b3; margin: 12px 0 0; line-height: 1.65; }
-
-    @media (max-width: 560px) {
-      .traps { grid-template-columns: 1fr; gap: 5px; }
-      .traps li { font-size: 12.4px; }
-    }
-
-    @media (max-width: 420px) {
-      .topbar { padding: 10px 12px 7px; }
-      .brand-title { font-size: 14px; }
-      .brand { gap: 5px; }
-      .badge { font-size: 9.5px; padding: 2px 7px; }
-      .pagenav { gap: 5px; margin-top: 7px; }
-      .nav-badge { font-size: 10px; padding: 3px 8px; }
-      .container { padding: 0 12px; margin-top: 12px; }
-      .card { padding: 17px 14px 15px; border-radius: 16px; margin-bottom: 12px; }
-      .cover { padding: 18px 15px 15px; }
-      .cover h1 { font-size: 18.5px; }
-      .cover .lede { font-size: 12.4px; }
-      .part-h { font-size: 14px; }
-      .part p { font-size: 12.8px; line-height: 1.76; }
-      .tbl-hint { display: block; }
-      table.tally { font-size: 11.2px; }
-      table.tally th, table.tally td { padding: 5px 6px; }
-      table.tally td:first-child { white-space: normal; }
-      table.tally td.r { white-space: normal; }
-      table.cmp { font-size: 11.2px; }
-      table.cmp th, table.cmp td { padding: 5px 6px; }
-      table.cmp td:first-child { white-space: normal; }
-      .tally-sum { font-size: 11.2px; }
-      .closing { font-size: 12px; }
-    }
-
-    /* ── 다크 모드: 이 페이지 고유 하드코딩 색 보정 ─────────── */
-    /* 다크 모드 형광펜 색은 fx.css 14번 절에서 한 곳으로 통일해 지정한다 */
-    html[data-theme="dark"] table.cmp td:first-child { color: #E8EEF7; }
-    html[data-theme="dark"] table.cmp td.why { color: #A9B8CC; }
-    html[data-theme="dark"] table.cmp .num { color: #FCA5A5; }
-    html[data-theme="dark"] .tbl-cap { color: #60A5FA; }
-    html[data-theme="dark"] .tbl-cap::before { background: #60A5FA; }
-    html[data-theme="dark"] .traps li { color: #CBD5E1; }
-    html[data-theme="dark"] .traps li b { color: #86EFAC; }
-    html[data-theme="dark"] .next-line { background: #1B2E4D; border-color: #2A4570; color: #BFDBFE; }
-    html[data-theme="dark"] .next-line b { color: #DBEAFE; }
-
-    /* ── A4 1장 인쇄 ───────────────────────────────────────── */
-    @page { size: A4; margin: 5.5mm 8mm; }
-    @media print {
-      html, body {
-        background: #fff !important; background-image: none !important;
-        padding: 0 !important; margin: 0 !important;
-        font-size: 7.0pt; color: #000;
-        -webkit-print-color-adjust: exact; print-color-adjust: exact;
-      }
-      .topbar, .tbl-hint, .tbl-note, .next-line { display: none !important; }
-      .container { max-width: none; margin: 0; padding: 0; }
-      .card {
-        border: none; border-radius: 0; box-shadow: none;
-        padding: 0; margin: 0 0 1.6mm;
-      }
-      .cover { border-top: none; padding: 0; }
-      .eyebrow, .tag-now { font-size: 6.7pt; padding: 0.5pt 4pt; }
-      .cover h1 { font-size: 11.4pt; margin-top: 0.8mm; line-height: 1.22; }
-      .cover .lede { font-size: 7.0pt; margin-top: 0.6mm; line-height: 1.29; }
-      .cover-rule { margin: 1.6mm 0 1.4mm; }
-      .meta-row { gap: 2.4pt; }
-      .meta-pill { font-size: 6.8pt; padding: 0.4pt 3.6pt; }
-
-      .sec-h { font-size: 9.0pt; margin: 0 0 1.0mm; }
-      .sec-h .n { font-size: 6.6pt; padding: 0.3pt 3pt; }
-
-      table.tally { font-size: 6.2pt; }
-      table.tally th, table.tally td { padding: 0.18mm 1mm; line-height: 1.2; }
-      table.tally th { font-size: 6.3pt; }
-      table.tally td.r { white-space: nowrap; }
-      .tally-sum { margin-top: 1.1mm; padding: 1.0mm 1.8mm; font-size: 6.9pt; line-height: 1.32; }
-
-      .part { margin-top: 0.75mm; }
-      .part-h { font-size: 9.0pt; margin: 0 0 0.7mm; gap: 1.5mm; }
-      .part-h .no { width: 4.2mm; height: 4.2mm; border-radius: 1.1mm; font-size: 7.4pt; }
-      .part p { font-size: 7.05pt; line-height: 1.27; margin: 0 0 0.4mm; }
-      .eq { font-size: 7.2pt; padding: 0 2pt; }
-
-      .tbl-cap { margin: 0.9mm 0 0.3mm; font-size: 7.0pt; }
-      .tbl-cap::before { width: 2pt; height: 7.5pt; }
-      .tbl-scroll { overflow: visible !important; }
-      table.cmp { font-size: 6.1pt; }
-      table.cmp th, table.cmp td { padding: 0.16mm 1mm; line-height: 1.14; }
-      table.cmp th { font-size: 6.3pt; }
-      table.cmp td.why { font-size: 5.95pt; }
-      table.cmp td:first-child { white-space: nowrap; }
-      table.cmp tr, tr, td, th { break-inside: avoid; page-break-inside: avoid; }
-
-      .traps { gap: 0.5mm 3.6mm; }
-      .traps li { font-size: 6.8pt; line-height: 1.24; padding-left: 3mm; }
-      .traps li::before { width: 2.4mm; height: 2.4mm; font-size: 5.4pt; line-height: 2.4mm; }
-
-      .closing { margin-top: 0.7mm; padding: 0.6mm 1.6mm; font-size: 6.8pt; line-height: 1.24; border-radius: 1.2mm; }
-      .closing .b-h { font-size: 6.8pt; margin-bottom: 0.4mm; }
-      .foot-note { font-size: 5.4pt; margin-top: 0.4mm; line-height: 1.2; }
-      a { color: #000; text-decoration: none; }
-    }
-  </style>
+  <meta name="theme-color" content="#0B1220" />
+  <title>🌙 불의 시간, 사람의 시간 — ASET·RSET과 방화구획 (제1화)</title>
   <link rel="stylesheet" href="fx.css?v=9" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
+  <style>
+    /* ── 웹툰 뷰어 ─────────────────────────────────────────── */
+    body { background-image: none; }
+    .wt-viewer { max-width: 720px; margin: 0 auto; padding: 0 0 40px; }
+    .wt-cut {
+      position: relative; margin: 0 0 8px; background: #0b1220;
+      overflow: hidden; line-height: 0;
+    }
+    .wt-cut img { display: block; width: 100%; height: auto; }
+    .wt-cut.doc { line-height: 1.55; overflow: visible; }
+
+    /* 말풍선 */
+    .wt-b {
+      position: absolute; z-index: 3; max-width: 62%;
+      background: #ffffff; color: #101418;
+      border: 2px solid #101418; border-radius: 14px;
+      padding: 8px 11px 9px;
+      font-size: clamp(11.8px, 3.05vw, 14px);
+      font-weight: 700; line-height: 1.46; letter-spacing: -0.025em;
+      word-break: keep-all; overflow-wrap: break-word;
+      box-shadow: 2px 3px 0 rgba(8, 14, 26, 0.22);
+    }
+    .wt-b::after {
+      content: ""; position: absolute; bottom: -10px; left: 16px;
+      width: 0; height: 0; border: 10px solid transparent;
+      border-top-color: #101418; border-bottom: 0;
+    }
+    .wt-b::before {
+      content: ""; position: absolute; bottom: -6px; left: 18px; z-index: 1;
+      width: 0; height: 0; border: 7px solid transparent;
+      border-top-color: #ffffff; border-bottom: 0;
+    }
+    .wt-b.r::after { left: auto; right: 16px; }
+    .wt-b.r::before { left: auto; right: 18px; }
+    .wt-b.g { border-color: #1c3a6b; }
+    .wt-b.g::after { border-top-color: #1c3a6b; }
+    .wt-b.s { border-color: #a3281c; }
+    .wt-b.s::after { border-top-color: #a3281c; }
+    .wt-b.say { position: static; max-width: none; margin: 10px 0 0; display: inline-block; }
+    .wt-b.say::after, .wt-b.say::before { display: none; }
+
+    /* 나레이션 */
+    .wt-narr {
+      position: absolute; left: 0; right: 0; top: 0; z-index: 2; margin: 0;
+      background: rgba(255, 255, 255, 0.94); color: #0f172a;
+      border-bottom: 2px solid #0f172a;
+      padding: 7px 12px 8px;
+      font-size: clamp(11.5px, 2.95vw, 13.5px); font-weight: 800;
+      line-height: 1.5; letter-spacing: -0.025em; word-break: keep-all;
+    }
+    .wt-narr.b { top: auto; bottom: 0; border-bottom: 0; border-top: 2px solid #0f172a; }
+
+    /* 수치 칩 · 효과음 */
+    .wt-chip {
+      position: absolute; z-index: 3; display: inline-block;
+      background: rgba(9, 18, 32, 0.92); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 9px;
+      padding: 5px 9px 6px; font-size: clamp(10.5px, 2.75vw, 12.5px);
+      font-weight: 800; line-height: 1.4; letter-spacing: -0.02em;
+    }
+    .wt-chip b { color: #ffd166; font-size: 1.12em; }
+    .wt-sfx {
+      position: absolute; z-index: 3; font-weight: 900; color: #fff;
+      letter-spacing: -0.05em; transform: rotate(-7deg);
+      text-shadow: 0 2px 0 #0b1220, 2px 0 0 #0b1220, -2px 0 0 #0b1220, 0 -2px 0 #0b1220, 0 0 12px rgba(0,0,0,.6);
+    }
+
+    /* 방향 도해 */
+    .dirrows { display: grid; gap: 18px; }
+    .dh { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .dh b { font-size: 16px; font-weight: 900; letter-spacing: -0.04em; }
+    .dh span { font-size: clamp(11px, 2.9vw, 12.5px); font-weight: 700; color: var(--ink-2); }
+    .dline { position: relative; height: 0; border-top: 5px solid #E23A2E; border-radius: 4px; margin: 10px 0 12px; }
+    .dline i { position: absolute; right: -2px; top: -9.5px; width: 0; height: 0; border-left: 15px solid #E23A2E; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+    .dirrow.cool .dline { border-top-color: #2563EB; }
+    .dirrow.cool .dline i { left: -2px; right: auto; border-left: 0; border-right: 15px solid #2563EB; }
+    .dfoot { font-size: clamp(11px, 2.9vw, 12.5px); font-weight: 900; color: #B42318; }
+    .dirrow.cool .dfoot { color: #1D4ED8; }
+
+    /* 시간축 */
+    .tl-labels { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .tl-labels span { font-size: clamp(11px, 2.9vw, 12.5px); font-weight: 900; color: var(--text); }
+    .tl-labels span:last-child { color: #B42318; }
+    .tl-bar { position: relative; height: 18px; border-radius: 9px; background: linear-gradient(90deg, #FDE68A 0%, #F59E0B 55%, #B42318 100%); }
+    .tl-bar::before { content: ""; position: absolute; left: -3px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #0F172A; }
+    .tl-bar::after { content: ""; position: absolute; right: -1px; top: -8px; bottom: -8px; width: 3px; background: #B42318; border-radius: 2px; }
+    .tl-sub { margin-top: 12px; font-size: clamp(10.8px, 2.8vw, 12px); font-weight: 700; color: var(--ink-2); line-height: 1.55; }
+
+    /* 도달 순서 */
+    .race { display: grid; gap: 9px; }
+    .race-row { display: grid; grid-template-columns: 72px 1fr; align-items: center; gap: 8px; }
+    .race-row > div { display: flex; align-items: center; gap: 6px; }
+    .race-row i { flex: 0 0 auto; }
+    .race-row span { font-size: clamp(10.5px, 2.75vw, 11.8px); font-weight: 800; color: var(--ink-2); text-align: right; word-break: keep-all; }
+    .race-row i { display: block; height: 13px; border-radius: 7px; }
+    .race-row b { font-size: 10.5px; font-weight: 900; color: #B42318; }
+
+    /* 범례 */
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 12px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; font-size: clamp(10.5px, 2.75vw, 12px); font-weight: 800; color: var(--ink-2); }
+    .legend i { width: 14px; height: 4px; border-radius: 2px; display: inline-block; }
+    .legend i.red { background: #B42318; }
+    .legend i.gray { background: #94A3B8; }
+
+    /* 표지 */
+    .wt-cover .cover-scrim {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(180deg, rgba(6, 12, 24, 0.5) 0%, rgba(6, 12, 24, 0) 24%, rgba(6, 12, 24, 0.1) 42%, rgba(6, 12, 24, 0.82) 60%, rgba(6, 12, 24, 0.94) 74%, rgba(6, 12, 24, 0.98) 100%);
+    }
+    .cover-in { position: absolute; z-index: 2; left: 6%; right: 6%; bottom: 8%; color: #fff; }
+    .cover-kicker {
+      display: inline-block; font-size: clamp(10px, 2.6vw, 11.5px); font-weight: 900;
+      letter-spacing: 0.14em; color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.6);
+      border-radius: 999px; padding: 3px 10px;
+    }
+    .cover-in h1 {
+      margin: 12px 0 0; font-size: clamp(30px, 9vw, 52px); line-height: 1.14;
+      letter-spacing: -0.055em; font-weight: 900; text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+    }
+    .cover-sub {
+      margin: 10px 0 0; font-size: clamp(12.5px, 3.3vw, 15px); font-weight: 800;
+      color: #ffffff; letter-spacing: -0.02em; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+    }
+    .cover-by {
+      margin: 12px 0 0; font-size: clamp(10.5px, 2.8vw, 12px); font-weight: 700;
+      color: rgba(255, 255, 255, 0.82); letter-spacing: -0.01em; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    /* 도해 컷 */
+    .wt-cut.doc {
+      background: var(--card); border-top: 2px solid #101418; border-bottom: 2px solid #101418;
+      padding: 22px 16px 20px; color: var(--text);
+    }
+    html[data-theme="dark"] .wt-cut.doc { border-color: #334155; }
+    .doc-kicker {
+      display: block; font-size: 10.5px; font-weight: 900; letter-spacing: 0.1em;
+      color: var(--blue); margin-bottom: 5px;
+    }
+    .doc-title {
+      margin: 0 0 14px; font-size: clamp(16px, 4.3vw, 20px); font-weight: 900;
+      letter-spacing: -0.045em; line-height: 1.32; color: var(--text);
+    }
+    .doc-cap {
+      margin: 14px 0 0; font-size: clamp(11.5px, 3vw, 13px); font-weight: 700;
+      line-height: 1.62; color: var(--ink-2); letter-spacing: -0.02em;
+    }
+    .doc-cap b { color: var(--text); font-weight: 900; }
+    .doc-fine { margin: 8px 0 0; font-size: 10.5px; line-height: 1.55; color: var(--ink-3); }
+    .dgm { display: block; width: 100%; height: auto; }
+    .dgm text { font-family: inherit; }
+    .dgm .lbl { font-size: 13px; font-weight: 800; fill: var(--text); }
+    .dgm .lbl-s { font-size: 11px; font-weight: 700; fill: var(--ink-2); }
+    .dgm .lbl-w { font-size: 12px; font-weight: 800; fill: #fff; }
+    .dgm .num { font-size: 18px; font-weight: 900; fill: var(--text); }
+
+    /* 여섯 값 카드 */
+    .crit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .crit-item {
+      border: 1.5px solid var(--line-2); border-radius: 12px; padding: 10px 10px 11px;
+      background: var(--card-soft);
+    }
+    .crit-item .k { display: block; font-size: 10.5px; font-weight: 900; color: var(--ink-2); letter-spacing: -0.01em; }
+    .crit-item .v { display: block; margin-top: 3px; font-size: clamp(15px, 4vw, 18px); font-weight: 900; color: var(--text); letter-spacing: -0.04em; }
+    .crit-item .u { font-size: 11.5px; font-weight: 800; color: var(--ink-2); }
+
+    /* 세 칸 막대 (RSET) */
+    .bars3 { display: flex; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--line-2); }
+    .bars3 div { padding: 14px 8px; text-align: center; color: #fff; font-weight: 900; font-size: clamp(10.5px, 2.8vw, 12.5px); line-height: 1.3; }
+    .bars3 .b1 { flex: 3 1 0; background: #1d4ed8; }
+    .bars3 .b2 { flex: 5 1 0; background: #b42318; }
+    .bars3 .b3 { flex: 4 1 0; background: #0f766e; }
+
+    /* 두 갈래 */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 520px) { .two-col { grid-template-columns: 1fr; } }
+    .two-col .box { border: 1.5px solid var(--line-2); border-radius: 12px; padding: 12px 13px 13px; background: var(--card-soft); }
+    .two-col .box h4 { margin: 0 0 8px; font-size: 13px; font-weight: 900; letter-spacing: -0.03em; }
+    .two-col .box.up h4 { color: #b42318; }
+    .two-col .box.down h4 { color: #1d4ed8; }
+    .two-col .box ul { margin: 0; padding-left: 15px; }
+    .two-col .box li { font-size: clamp(11.5px, 3vw, 12.8px); font-weight: 700; line-height: 1.7; color: var(--ink-2); }
+
+    /* 판정식 */
+    .eqbig {
+      text-align: center; padding: 18px 10px 20px; border: 2px dashed var(--line-2); border-radius: 14px;
+      background: var(--card-soft);
+    }
+    .eqbig b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(20px, 6.2vw, 32px); letter-spacing: -0.04em; color: var(--text); }
+    .eqbig span { display: block; margin-top: 10px; font-size: clamp(11px, 2.9vw, 12.5px); font-weight: 700; color: var(--ink-2); }
+
+    /* 법령 사슬 */
+    .chain { display: grid; gap: 6px; }
+    .chain .row { display: grid; grid-template-columns: 78px 1fr; gap: 8px; align-items: center; }
+    .chain .tag {
+      font-size: 10px; font-weight: 900; letter-spacing: 0.04em; color: #fff; background: #1f2937;
+      border-radius: 6px; padding: 5px 4px; text-align: center; line-height: 1.2;
+    }
+    .chain .row:nth-child(1) .tag { background: #7c2d12; }
+    .chain .row:nth-child(3) .tag { background: #1d4ed8; }
+    .chain .txt {
+      font-size: clamp(11.5px, 3vw, 13px); font-weight: 800; line-height: 1.5; letter-spacing: -0.02em;
+      border: 1.5px solid var(--line-2); border-radius: 10px; padding: 8px 10px; background: var(--card-soft); color: var(--text);
+    }
+    .chain .txt em { font-style: normal; color: var(--ink-2); font-weight: 700; }
+
+    /* 법령 표 */
+    table.wt-tbl { width: 100%; border-collapse: collapse; font-size: clamp(11px, 2.9vw, 12.5px); }
+    table.wt-tbl th, table.wt-tbl td { border: 1px solid var(--line-2); padding: 7px 8px; text-align: left; line-height: 1.45; vertical-align: top; }
+    table.wt-tbl th { background: var(--card-soft); font-size: 10.5px; font-weight: 900; color: var(--ink-2); }
+    table.wt-tbl td:first-child { font-weight: 900; color: var(--text); white-space: nowrap; }
+    table.wt-tbl td b { font-weight: 900; color: var(--text); font-variant-numeric: tabular-nums; }
+    table.wt-tbl td b.hot { color: #b42318; }
+    table.wt-tbl td.note { color: var(--ink-2); font-size: 10.8px; }
+
+    /* 완화 목록 */
+    .waiver { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; margin: 0; padding: 0; list-style: none; }
+    @media (max-width: 560px) { .waiver { grid-template-columns: 1fr; } }
+    .waiver li { position: relative; padding-left: 13px; font-size: clamp(11px, 2.9vw, 12.5px); font-weight: 700; line-height: 1.55; color: var(--ink-2); }
+    .waiver li::before { content: ""; position: absolute; left: 0; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--blue); }
+    .callout {
+      margin-top: 14px; border-left: 4px solid #b42318; background: var(--red-l);
+      border-radius: 0 10px 10px 0; padding: 10px 12px;
+      font-size: clamp(11.5px, 3vw, 13px); font-weight: 800; line-height: 1.55; color: #7f1d1d;
+    }
+    html[data-theme="dark"] .callout { background: #3a1b1b; color: #fca5a5; }
+
+    /* 소방 기준 카드 */
+    .rulecard { border: 1.5px solid var(--line-2); border-radius: 12px; padding: 12px 13px; background: var(--card-soft); }
+    .rulecard + .rulecard { margin-top: 9px; }
+    .rulecard .rh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: 5px; }
+    .rulecard .rh b { font-size: 12.5px; font-weight: 900; letter-spacing: -0.03em; color: var(--text); }
+    .rulecard .rh code { font-size: 10.5px; font-weight: 800; color: var(--blue); background: var(--blue-l); border-radius: 5px; padding: 2px 6px; }
+    html[data-theme="dark"] .rulecard .rh code { background: #1b2e4d; color: #93c5fd; }
+    .rulecard p { margin: 0; font-size: clamp(11px, 2.9vw, 12.5px); font-weight: 700; line-height: 1.62; color: var(--ink-2); }
+
+    /* 막대 도표 */
+    .abl { display: grid; gap: 7px; }
+    .abl .r { display: grid; grid-template-columns: 104px 1fr; gap: 8px; align-items: center; }
+    .abl .r span { font-size: 10.8px; font-weight: 800; color: var(--ink-2); text-align: right; line-height: 1.25; word-break: keep-all; }
+    .abl .r i {
+      display: block; height: 20px; border-radius: 5px; font-style: normal;
+      display: flex; align-items: center; justify-content: flex-end;
+      padding-right: 7px; color: #fff; font-size: 10.8px; font-weight: 900;
+    }
+
+    /* 마무리 카드 · 푸터 */
+    .wt-end { max-width: 720px; margin: 0 auto; padding: 0 14px; }
+    .wt-end .card { padding: 18px 18px 16px; }
+    .wt-end h2 { margin: 0 0 8px; font-size: 14px; font-weight: 900; letter-spacing: -0.03em; }
+    .wt-end p { margin: 0 0 6px; font-size: 12.3px; line-height: 1.7; color: var(--ink-2); }
+    .wt-end p:last-child { margin-bottom: 0; }
+    .wt-end .src { font-size: 10.5px; line-height: 1.7; color: var(--ink-3); }
+    .next-ep {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--blue-l); border: 1px solid var(--blue-l2); color: #1e3a8a;
+      font-size: 12px; font-weight: 800;
+    }
+    html[data-theme="dark"] .next-ep { background: #1b2e4d; border-color: #2a4570; color: #bfdbfe; }
+    .to-top {
+      position: fixed; right: 14px; bottom: 14px; z-index: 30;
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border-radius: 50%; background: var(--card); border: 1.5px solid var(--line-2);
+      color: var(--ink-2); font-size: 17px; font-weight: 900; text-decoration: none;
+      box-shadow: 0 6px 18px -8px rgba(15, 23, 42, .5);
+    }
+    .arch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 720px; margin: 12px auto 10px; padding: 0 14px; }
+    .arch-row .lbl { font-size: 10.5px; font-weight: 900; color: var(--ink-3); letter-spacing: 0.02em; }
+    @media (max-width: 420px) {
+      .wt-b { padding: 7px 10px 8px; border-radius: 12px; }
+      .wt-narr { padding: 6px 10px 7px; }
+      .wt-cut.doc { padding: 18px 13px 16px; }
+      .crit { grid-template-columns: repeat(2, 1fr); }
+      .crit-item { padding: 8px 9px 9px; }
+      .abl .r { grid-template-columns: 84px 1fr; }
+      .chain .row { grid-template-columns: 66px 1fr; }
+    }
+  </style>
 </head>
-<body>
-    <header class="topbar">
+<body id="top">
+  <header class="topbar">
     <div class="topbar-inner">
       <div class="hub-top">
         <span class="hub-logo" aria-hidden="true">🌙</span>
         <div class="hub-brand">
           <b data-nq>내일 예습</b>
-          <em id="roundBadge" data-nq>12-02(수) 07 · 13 · 18시</em>
+          <em id="roundBadge" data-nq>12-02(수) 밤 · 강의 웹툰</em>
         </div>
-        <span class="badge badge-sync" id="syncStatus" title="">☁️ 연결 중…</span>
+        <span class="badge badge-sync" id="syncStatus" title="세로 스크롤 40컷" style="background:var(--blue-l)!important;color:var(--blue-d)!important;border:1px solid var(--blue-l2)!important;padding:3px 9px;">🎬 40컷</span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
-    <nav class="pagenav" aria-label="학습 페이지 이동">
-      <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=9" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
-      <a class="nav-badge" href="./?v=9">🔥 화안기 30문제</a>
-      <a class="nav-badge" href="pe.html?v=9">📝 기술사 30문제</a>
-      <a class="nav-badge" href="essay.html?v=9">✍️ 서술형</a>
-      <a class="nav-badge" href="calc.html?v=9">🧮 계산문제</a>
-      <a class="nav-badge" href="study.html?v=9">📚 오늘의 공부</a>
-      <a class="nav-badge" href="radio.html?v=9">🎧 라디오 MP3</a>
-      <a class="nav-badge on" href="preview.html?v=9" aria-current="page">🌙 내일 예습</a>
-    </nav>
+      <nav class="pagenav" aria-label="학습 페이지 이동">
+        <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=9" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+        <a class="nav-badge" href="./?v=9">🔥 화안기 30문제</a>
+        <a class="nav-badge" href="pe.html?v=9">📝 기술사 30문제</a>
+        <a class="nav-badge" href="essay.html?v=9">✍️ 서술형</a>
+        <a class="nav-badge" href="calc.html?v=9">🧮 계산문제</a>
+        <a class="nav-badge" href="study.html?v=9">📚 오늘의 공부</a>
+        <a class="nav-badge" href="radio.html?v=9">🎧 라디오 MP3</a>
+        <a class="nav-badge on" href="preview.html?v=9" aria-current="page">🌙 내일 예습</a>
+      </nav>
     </div>
   </header>
 
-  <main class="container">
+  <div class="arch-row">
+    <span class="lbl">발행호</span>
+    <a class="nav-badge" href="preview-1129.html" title="11-29 발행 · 11-30 예습">11-29</a>
+    <a class="nav-badge" href="preview-1130.html" title="11-30 발행 · 12-01 예습">11-30</a>
+    <a class="nav-badge" href="preview-1201.html" title="12-01 발행 · 12-02 예습 (교안판)">12-01</a>
+    <span class="nav-badge active" aria-current="page">2026-12-02 웹툰 <span style="color:var(--ink-3);font-weight:700;">지금</span></span>
+  </div>
 
-    <!-- ══ 표지 ═════════════════════════════════════════════ -->
-    <article class="card cover">
-      <span class="eyebrow">소방기술사 · 내일 예습 · 실제 기출 기준</span>
-      <h1>내일 저녁은 <em>136회 2교시 3번</em> — ASET·RSET, 그리고 방화구획</h1>
-      <p class="lede">
-        오늘(12-01) 저장된 기록은 두 건 — 화안기 <b>13 / 20</b>(3분 38초), 기술사 <b>15 / 20</b>(4분 21초), 합계 <b>28 / 40</b>. 오후·저녁 네 회차는 <b>20:35 조회</b>까지 미응시입니다.
-        내일 <b>18:00 서술형 25점</b>은 실제 기출 <b>136회 2교시 3번</b> 그대로, <b>13:00 쪽지</b>와 재현 둘째는 <b>138회 2교시 2번</b> 방화구획으로 받칩니다.
-      </p>
-      <div class="cover-rule"></div>
-      <div class="meta-row">
-        <span class="meta-pill">2026-12-01(화) 21:40 갱신</span>
-        <span class="meta-pill">내일 12-02(수) 07 · 13 · 18시</span>
-        <span class="meta-pill">A4 1장 · 15분</span>
-        <span class="meta-pill">실제 기출 2문제 · 25점형</span>
+  <main class="wt-viewer">
+
+    <!-- ═══ 1막 · 도입 (1~9) ═══════════════════════════════ -->
+
+    <figure class="wt-cut wt-cover" id="cut-01">
+      <img src="images/webtoon/2026-12-02/cut-01.jpg" width="1024" height="1536" alt="밤하늘 아래 우뚝 선 대형 복합건축물" fetchpriority="high" />
+      <div class="cover-scrim"></div>
+      <div class="cover-in">
+        <span class="cover-kicker">현장 웹툰 · 제1화</span>
+        <h1>불의 시간,<br>사람의 시간</h1>
+        <p class="cover-sub">ASET · RSET, 그리고 방화구획</p>
+        <p class="cover-by">소방기술사 강현수 × 소방설계 엔지니어 서준</p>
       </div>
-    </article>
+    </figure>
 
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 12px;padding:0 2px;">
-      <span style="font-size:10.5px;font-weight:800;color:#98a2b3;letter-spacing:.02em;">발행호</span>
-      <a class="nav-badge" href="preview-1129.html" title="11-29 발행 · 11-30 쪽지시험 대비">11-29</a>
-      <a class="nav-badge" href="preview-1130.html" title="11-30 발행 · 12-01 쪽지시험 대비">11-30</a>
-      <span class="nav-badge active" aria-current="page" title="이번 호">12-01 <span style="color:#98a2b3;font-weight:700;">지금</span></span>
-    </div>
+    <figure class="wt-cut" id="cut-02">
+      <img src="images/webtoon/2026-12-02/cut-02.jpg" width="1024" height="1536" alt="야간 사무실에서 모니터를 바라보는 서준" loading="lazy" />
+      <p class="wt-narr">12월의 어느 밤. 성능위주설계 심의를 하루 앞둔 설계사무소.</p>
+      <div class="wt-b s" style="left:4%;top:11%;max-width:46%">…또 불합격이야?</div>
+    </figure>
 
-    <!-- ══ 실제 기출 근거 ═══════════════════════════════════ -->
-    <article class="card">
-      <h2 class="sec-h"><span class="n">근거</span>실제 기출 — 회차·교시까지 확인한 것만</h2>
+    <figure class="wt-cut" id="cut-03">
+      <img src="images/webtoon/2026-12-02/cut-03alt.jpg" width="1100" height="880" alt="도면과 커피가 놓인 야간 사무실 책상" loading="lazy" />
+      <div class="wt-chip" style="right:5%;top:6%;"><b>23:47</b></div>
+      <p class="wt-narr b">심의 D-1. 도면은 다 끝났는데, 시뮬레이션만 말을 안 듣는다.</p>
+    </figure>
 
-      <div class="tbl-scroll">
-        <table class="cmp">
-          <thead><tr><th>주제</th><th>회차 · 교시 (시행)</th><th>문제 요지</th><th>배점</th></tr></thead>
-          <tbody>
-            <tr><td>① ASET·RSET</td><td><b>136회 2교시 3번</b><br>2025. 05. 17</td><td>ASET·RSET의 개념 + 상관관계 + 건물의 피난계획 수립 시 개선방안</td><td class="num">25</td></tr>
-            <tr><td>① 원형</td><td>126회 1교시 1번<br>2022. 01. 29</td><td>피난안전성 평가에 사용되는 RSET와 ASET을 설명</td><td class="num">10</td></tr>
-            <tr><td>① 계열</td><td>114회 1교시 · 124회 4교시<br>125회 1교시 · 130회 4교시</td><td>시나리오 인명안전기준 · 피난가능시간 기준 · 인명안전성평가 시뮬레이션 수행방식</td><td class="num">10~25</td></tr>
-            <tr><td>② 방화구획</td><td><b>138회 2교시 2번</b><br>2026. 02. 07</td><td>건축법령상 방화구획 대상·설치기준 / 완화·적용제외 / 소방 기술기준에 따른 추가 구획</td><td class="num">25</td></tr>
-            <tr><td>② 계열</td><td>126회 3교시 1번 · 121회 3교시 · 124회 4교시<br>114회 3교시 · 116회 1교시 · 120회 1교시 · 127회 1교시</td><td>소방·건축법령 각각의 방화구획 장소 / 방화구획과 내화구조 비교 / 방화구획·방연구획의 구성</td><td class="num">10~25</td></tr>
-          </tbody>
-        </table>
+    <figure class="wt-cut doc" id="cut-04">
+      <span class="doc-kicker">피난안전성 평가 · 시뮬레이션 결과</span>
+      <h2 class="doc-title">세 번째 실행, 같은 결과</h2>
+      <div style="border:1.5px solid var(--line-2);border-radius:12px;overflow:hidden;">
+        <div style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line-2);font-size:12.5px;font-weight:800;color:var(--ink-2);"><span>총 피난시간 · RSET</span><b style="color:var(--text);font-variant-numeric:tabular-nums;">14분 20초</b></div>
+        <div style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line-2);font-size:12.5px;font-weight:800;color:var(--ink-2);"><span>위험 도달시간 · ASET</span><b style="color:var(--text);font-variant-numeric:tabular-nums;">11분 05초</b></div>
+        <div style="display:flex;justify-content:space-between;gap:8px;padding:11px 12px;border-bottom:1px solid var(--line-2);font-size:12.5px;font-weight:800;background:var(--red-l);color:#7f1d1d;"><span>판정</span><b style="font-variant-numeric:tabular-nums;">불합격</b></div>
+        <div style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px;font-size:12.5px;font-weight:800;color:var(--ink-2);"><span>차이</span><b style="color:#b42318;font-variant-numeric:tabular-nums;">− 3분 15초</b></div>
       </div>
-      <p class="tbl-note">①은 확인된 6회차(114·124·125·126·130·136), ②는 8회차(114·116·120·121·124·126·127·138)에서 출제됐습니다. 137회(2025.08.23)·140회(2026.08.22) 전 문항에는 두 주제가 독립 문항으로 없습니다. 확인하지 못한 회차는 적지 않았습니다.</p>
-    </article>
+      <p class="doc-cap">도면은 완성됐다. 소화설비도 들어갔다. 그런데 <b>숫자가 3분 15초 모자란다.</b></p>
+      <div class="wt-b s say">스프링클러도 다 넣었는데…</div>
+    </figure>
 
-    <!-- ══ 교안 ═══════════════════════════════════════════ -->
-    <article class="card">
-      <h2 class="sec-h"><span class="n">교안</span>내일 18:00 두 문제로 들어갈 두 축</h2>
+    <figure class="wt-cut" id="cut-05">
+      <img src="images/webtoon/2026-12-02/cut-04.jpg" width="1024" height="1536" alt="모니터에서 눈을 떼고 올려다보는 서준의 얼굴" loading="lazy" />
+      <div class="wt-b s" style="left:4%;top:6%;max-width:60%">스프링클러도, 방화문도, 다 넣었어요. 그런데 왜 피난 시뮬레이션에서 불합격이 뜨죠?</div>
+    </figure>
 
-      <!-- ── Ⅰ. ASET·RSET ──────────────────────────────────── -->
-      <section class="part p1">
-        <h2 class="part-h"><span class="no">Ⅰ</span>방향이 반대인 두 시간 · 136회 2교시 3번 <span style="font-size:10.5px;color:#98a2b3;font-weight:700;">25점 · 25분</span></h2>
+    <figure class="wt-cut" id="cut-06">
+      <img src="images/webtoon/2026-12-02/cut-05.jpg" width="1024" height="1536" alt="커피 두 잔을 들고 문가에 선 강현수" loading="lazy" />
+      <div class="wt-b g r" style="right:4%;top:7%;max-width:52%">아직 안 자고 있었어?</div>
+      <div class="wt-b s" style="left:5%;bottom:22%;max-width:34%">강 기술사님…</div>
+    </figure>
 
-        <p>
-          136회는 세 가지를 한 번에 물었습니다 — 개념, 상관관계, 그리고 <b>건물의 피난계획 수립 시 개선방안</b>. 개념만 채우고 개선방안을 대책 나열로 끝내면 25점의 절반에서 멈춥니다.
-          <span class="hl">ASET는 건물·환경이 버티는 시간</span>, <span class="hl b">RSET은 사람이 다 나오는 시간</span> — 방향이 반대라서 개선방안도 두 갈래로만 갈라집니다.
-        </p>
-        <p>
-          RSET은 세 칸입니다 — 감지·경보 → <b>피난개시</b>(인지·반응·피난 전 행동) → 이동. ASET는 착화부터 <b>위험한계</b>까지이고, 한계는 여섯 값으로 판정합니다 —
-          호흡한계선 바닥 <b>1.8 m</b>, 열 <b>60 ℃</b>, 가시거리 <b>5 m</b>(기타·<b>10 m</b> 집회·판매), CO <b>1,400 ppm</b>, CO₂ <b>5 %</b>, O₂ <b>15 %</b>. 판정은 <span class="eq">ASET &gt; RSET</span>이고, 등호가 아니라 <b>여유(Safety Margin)</b>까지 얹어야 합격 판정입니다.
-        </p>
+    <figure class="wt-cut" id="cut-07">
+      <img src="images/webtoon/2026-12-02/cut-06.jpg" width="1100" height="1171" alt="도면 위에 커피를 내려놓는 손" loading="lazy" />
+      <div class="wt-b g r" style="right:5%;top:6%;max-width:58%">자, 앉아. 네 계산이 틀린 게 아니야.</div>
+    </figure>
 
-        <div class="tbl-cap">표 1 · 두 시간의 칸과 산정 도구</div>
-        <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
-        <div class="tbl-scroll">
-          <table class="cmp">
-            <thead><tr><th>구분</th><th>무엇인가</th><th>산정 · 칸</th></tr></thead>
-            <tbody>
-              <tr><td>ASET</td><td><b>건물·환경</b>이 버티는 시간</td><td class="why">화재시뮬레이션(FDS·PyroSim) — 착화 → 위험한계 6값</td></tr>
-              <tr><td>RSET</td><td><b>사람</b>이 다 나오는 시간</td><td class="why">피난시뮬레이션(Pathfinder·Simulex) — 감지·경보 + 피난개시 + 이동</td></tr>
-              <tr><td>판정</td><td>ASET &gt; RSET + 여유</td><td class="why">미달이면 <b>ASET 증대</b> 또는 <b>RSET 감소</b>로 설계 변경</td></tr>
-              <tr><td>함정</td><td>피난개시는 <b>RSET 둘째 칸</b></td><td class="why">ASET 구성으로 쓰면 그 문항은 끝납니다</td></tr>
-            </tbody>
-          </table>
+    <figure class="wt-cut doc" id="cut-08">
+      <span class="doc-kicker">두 개의 시간</span>
+      <h2 class="doc-title">방향이 반대다</h2>
+      <div class="dirrows">
+        <div class="dirrow fire">
+          <div class="dh"><b style="color:#B42318;">ASET</b><span>불이 사람을 따라잡는 시간 · 착화 → 위험한계</span></div>
+          <div class="dline"><i></i></div>
+          <div class="dfoot">늘리면 여유가 생긴다</div>
         </div>
-
-        <p>
-          <b>답안 목차(5대목)</b> — ① 서론: 성능위주설계(「소방시설법」 §8, 시행규칙 §9) 안에서 “화재·피난 모의실험을 통한 화재위험성 및 피난안전성 검증”의 위치
-          ② ASET: 정의 · 화재시뮬레이션 · 인명안전기준 6값(표로) ③ RSET: 정의 · 3구성 · 피난시뮬레이션 · 재실자 특성(수면·이동약자)에 따른 피난개시시간
-          ④ 상관관계: ASET &gt; RSET, 여유, 미달 시 조치 ⑤ 개선방안: <span class="hl g">ASET 증대</span>(자동식소화·제연·불연마감·방화구획·화재하중 감소) / <span class="hl g">RSET 감소</span>(조기감지·경보 전달·피난동선 단축·유효폭 확대·유도등·훈련) — 표나 대구로 나란히.
-        </p>
-      </section>
-
-      <!-- ── Ⅱ. 방화구획 ──────────────────────────────────── -->
-      <section class="part p2">
-        <h2 class="part-h"><span class="no">Ⅱ</span>방화구획 세 갈래 · 138회 2교시 2번 <span style="font-size:10.5px;color:#98a2b3;font-weight:700;">25점 · 13:00 쪽지 + 재현</span></h2>
-
-        <p>
-          138회는 건축법령 기준을 셋으로 쪼개 물었습니다 — 대상·설치기준, 완화·적용제외, 그리고 <b>화재안전기술기준 등 소방 법령이 따로 요구하는 구획</b>. 셋째를 ESS 하나로만 쓰면 25점이 15점이 됩니다.
-          대상은 「건축법 시행령」 §46① — <span class="hl">주요구조부가 내화구조·불연재료이고 연면적 1,000 ㎡ 초과</span>, 구획은 <b>내화구조 바닥·벽 + 60분+ 방화문 또는 자동방화셔터</b>입니다.
-        </p>
-        <p>
-          면적은 「건축물방화구조규칙」 §14① — 10층 이하 <b>1,000</b>(스프링클러 3,000) ㎡, <b>매층</b>(지하 1층↔지상 경사로만 제외), 11층 이상 <b>200</b>(스프링클러 600) ㎡, 벽·반자를 불연마감하면 <b>500</b>(1,500) ㎡가 기본값, 필로티 주차장은 다른 부분과 구획.
-          구조는 §14② — 방화문 상시 닫힘·자동 닫힘, <b>관통부·접합부·외벽 틈의 내화채움</b>(별표 1 내화시간 이상), 풍도 관통부 방화댐퍼(비차열·방연), 셔터는 <b>60분+ 방화문에서 3 m 이내</b> — 다만 <span class="hl g">복합 방화셔터는 별도 방화문을 빼도 됩니다</span>(2026. 10. 6. 신설, 시행 전 허가·신고분에도 적용).
-        </p>
-
-        <div class="tbl-cap">표 2 · 방화구획 세 갈래</div>
-        <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
-        <div class="tbl-scroll">
-          <table class="cmp">
-            <thead><tr><th>갈래</th><th>기준</th><th>함정</th></tr></thead>
-            <tbody>
-              <tr><td>면적·층</td><td>1,000·3,000 / 매층 / 200·600 / 500·1,500 ㎡</td><td class="why">11층 이상의 <b>기본은 200</b> — 500은 불연마감 완화값</td></tr>
-              <tr><td>완화·제외<br>영 §46②</td><td>집회·종교·운동·장례 거실 / 대형기기 / 계단실·승강로 / 최상층·피난층 / 복층 세대 / 내화구조 주차장 / 단독주택 등 / 1·2층 500 ㎡ / <b>반도체공장 수직통로(신설)</b></td><td class="why">완화한 부분은 §46③에 따라 다른 부분과 <b>반드시 구획</b></td></tr>
-              <tr><td>소방 추가 구획</td><td>전기저장시설 배터리실(NFPC 607 §12) / 지하구 방화벽(NFTC 605) / 가스계 방호구역 기밀 / 특별피난계단 부속실·제연구역</td><td class="why">건축법 면적과 무관 — 이유는 <b>성능 확보</b></td></tr>
-            </tbody>
-          </table>
+        <div class="dirrow cool">
+          <div class="dh"><b style="color:#1D4ED8;">RSET</b><span>사람이 불을 피해 다 나오는 시간 · 경보 → 피난 완료</span></div>
+          <div class="dline"><i></i></div>
+          <div class="dfoot">줄이면 여유가 생긴다</div>
         </div>
-
-        <p>
-          <b>답안 목차</b> — ① 서론: 능동설비가 멈춘 뒤의 최후 방어선 ② 대상·설치기준: 영 §46① + 규칙 §14①(면적·층·필로티) ③ 완화·적용제외: 영 §46② 9호 + §46③ ④ 소방 기술기준에 따른 추가 구획: 위 표 ④행 ⑤ 결론: 관통부 내화채움의 시공 품질과 성능위주설계로의 이행.
-          ②에는 층별·수직관통부를 표시한 <b>단면 스케치</b>를 붙이면 목차·그림 배점 10 %를 확보합니다.
-        </p>
-      </section>
-
-      <!-- ── 함정 ─────────────────────────────────────────── -->
-      <section class="part p3">
-        <h2 class="part-h"><span class="no">?</span>내일 답이 뒤집히는 여섯 지점</h2>
-        <ul class="traps">
-          <li><span class="t">ASET는 건물, RSET은 사람</span> — 피난개시는 RSET의 칸.</li>
-          <li><span class="t">판정은 ASET &gt; RSET</span> — 등호가 아니라 여유까지.</li>
-          <li><span class="t">폐지된 고시 별표 1 인용 금지</span> — 현행은 시행규칙 §9 + 소방청 표준 가이드라인.</li>
-          <li><span class="t">11층 이상 기본은 200 ㎡</span> — 500·1,500은 불연마감 완화.</li>
-          <li><span class="t">복합 방화셔터는 3 m 방화문 면제</span> — 2026.10.6 개정.</li>
-          <li><span class="t">완화한 부분은 다른 부분과 구획</span> — 영 §46③.</li>
-        </ul>
-
-        <div class="closing">
-          <span class="b-h">내일 하루 3분 루틴</span>
-          07:00 라디오로 두 시간의 방향과 6값을 귀로 → 13:00 <b>🔥·📝 각 30문제(15분)</b>로 수치 확인(틀린 것은 <b>📌 틀린 문제</b>) → 18:00 <b>25점 서술</b>은 136회 2교시 3번, 재현 둘은 <b>ASET·RSET 시간축 도해</b>와 <b>방화구획 단면</b>. 표 보지 말고 4~5개 목차로.
-        </div>
-      </section>
-
-      <div class="next-line">
-        🌙 다음 교안 · <b>2026-12-02(수) 21:00</b> — 12-03 대비. 내일 13:00·18:00 회차의 실제 오답을 다시 가져옵니다.
       </div>
-    </article>
+      <p class="doc-cap">두 시간은 같은 축 위에서 <b>서로를 향해</b> 달린다. 그래서 하나를 늘리거나, 하나를 줄이면 된다.</p>
+    </figure>
 
-    <p class="foot-note">
-      출처 · quiz_sync(12-01 20:35) · 기출 문항: 한국산업인력공단 문제지 전재 공개본(136회 2025.05.17 · 138회 2026.02.07 · 126회 2022.01.29) · 「건축법 시행령」 §46[시행 2026.11.12] · 「건축물의 피난·방화구조 등의 기준에 관한 규칙」 §14[시행 2026.10.6] · 「소방시설법」 §8·시행규칙 §9 · NFPC 607 §12 · NFTC 605 — 확인하지 못한 회차는 적지 않았습니다
-    </p>
+    <figure class="wt-cut" id="cut-09">
+      <img src="images/webtoon/2026-12-02/cut-08.jpg" width="1100" height="1247" alt="화이트보드 앞에서 설명하는 강현수와 듣는 서준" loading="lazy" />
+      <div class="wt-b g r" style="right:4%;top:6%;max-width:62%">너는 불의 시간만 맞췄어. 사람의 시간은 아직 안 맞췄고.</div>
+    </figure>
+
+    <!-- ═══ 2막 · ASET와 인명안전기준 (10~19) ═════════════ -->
+
+    <figure class="wt-cut" id="cut-10">
+      <img src="images/webtoon/2026-12-02/cut-09.jpg" width="1100" height="733" alt="사무실 단면으로 불길과 연기층이 퍼지는 모습" loading="lazy" />
+      <p class="wt-narr">불의 시간은 착화에서 시작된다.</p>
+      <div class="wt-b g r" style="right:4%;bottom:8%;max-width:56%">연기는 천장부터 내려와. 사람보다 먼저.</div>
+    </figure>
+
+    <figure class="wt-cut doc" id="cut-11">
+      <span class="doc-kicker">ASET</span>
+      <h2 class="doc-title">착화에서 위험한계까지</h2>
+      <div class="tl">
+        <div class="tl-labels"><span>착화</span><span>위험한계</span></div>
+        <div class="tl-bar"></div>
+        <p class="tl-sub">연기층 하강 · 온도 상승 · 가시거리 감소 · 가스 축적</p>
+      </div>
+      <p class="doc-cap"><b>Available Safe Egress Time</b> — 피난에 쓸 수 있는, 건물이 버텨 주는 시간.</p>
+    </figure>
+
+    <figure class="wt-cut doc" id="cut-12">
+      <span class="doc-kicker">인명안전기준</span>
+      <h2 class="doc-title">위험한계를 정하는 여섯 값</h2>
+      <div class="crit">
+        <div class="crit-item"><span class="k">호흡한계선</span><span class="v">1.8 <span class="u">m</span></span></div>
+        <div class="crit-item"><span class="k">열</span><span class="v">60 <span class="u">℃</span></span></div>
+        <div class="crit-item"><span class="k">가시거리</span><span class="v">10 · 5 <span class="u">m</span></span></div>
+        <div class="crit-item"><span class="k">일산화탄소</span><span class="v">1,400 <span class="u">ppm</span></span></div>
+        <div class="crit-item"><span class="k">이산화탄소</span><span class="v">5 <span class="u">%</span></span></div>
+        <div class="crit-item"><span class="k">산소</span><span class="v">15 <span class="u">%</span></span></div>
+      </div>
+      <p class="doc-cap">여섯 중 <b>하나라도 먼저 걸리면</b>, 그 순간이 그 건물의 위험한계다.</p>
+      <p class="doc-fine">가시거리는 집회·판매시설 10 m, 그 밖의 용도 5 m.</p>
+    </figure>
+
+    <figure class="wt-cut doc" id="cut-13">
+      <span class="doc-kicker">호흡한계선</span>
+      <h2 class="doc-title">1.8 m — 서 있는 사람의 코 높이</h2>
+      <svg class="dgm" viewBox="0 0 640 300" role="img" aria-label="연기층이 1.8미터 호흡한계선까지 내려온 상태를 나타낸 단면 도해">
+        <defs>
+          <linearGradient id="smoke" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#475569" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#94A3B8" stop-opacity="0.55" />
+          </linearGradient>
+          <marker id="ar-down" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L5,10 L10,0 z" fill="#E2E8F0" />
+          </marker>
+        </defs>
+        <rect x="40" y="36" width="560" height="216" fill="none" stroke="var(--ink-2)" stroke-width="2.5" />
+        <path d="M40 36 H600 V104 Q560 90 520 106 T440 98 T360 108 T280 98 T200 108 T120 100 Q80 92 40 104 Z" fill="url(#smoke)" />
+        <line x1="40" y1="114" x2="600" y2="114" stroke="#B42318" stroke-width="2.5" stroke-dasharray="9 6" />
+        <line x1="520" y1="58" x2="520" y2="98" stroke="#E2E8F0" stroke-width="2.5" marker-end="url(#ar-down)" />
+        <g stroke="#0F172A" stroke-width="3" fill="none" stroke-linecap="round">
+          <circle cx="180" cy="126" r="12" fill="#0F172A" stroke="none" />
+          <path d="M180 138 L180 200 M180 154 L160 176 M180 154 L200 176 M180 200 L168 252 M180 200 L192 252" />
+        </g>
+        <line x1="40" y1="252" x2="600" y2="252" stroke="var(--ink-2)" stroke-width="2.5" />
+      </svg>
+      <div class="legend">
+        <span><i class="red"></i>1.8 m 호흡한계선</span>
+        <span><i class="gray"></i>연기층</span>
+      </div>
+      <p class="doc-cap">바닥에서 <b>1.8 m</b>. 서 있는 사람이 숨 쉬는 높이다. 연기가 여기까지 내려오면 남은 시간은 없다.</p>
+    </figure>
+
+    <figure class="wt-cut" id="cut-14">
+      <img src="images/webtoon/2026-12-02/cut-13.jpg" width="1024" height="1536" alt="열기와 붉은 빛이 가득한 복도" loading="lazy" />
+      <p class="wt-narr">열은 복도로 먼저 번진다.</p>
+      <div class="wt-chip" style="right:5%;top:11%;">열 <b>60 ℃</b></div>
+      <div class="wt-b s" style="left:5%;bottom:8%;max-width:54%">60도면… 사람이 버틸 수 있는 온도인가요?</div>
+    </figure>
+
+    <figure class="wt-cut" id="cut-15">
+      <img src="images/webtoon/2026-12-02/cut-14.jpg" width="1100" height="1204" alt="연기로 가득 찬 복도 끝의 비상구 표시등" loading="lazy" />
+      <div class="wt-chip" style="left:5%;top:6%;line-height:1.55;">가시거리 <b>10 m</b> 집회·판매<br>가시거리 <b>5 m</b> 그 밖의 용도</div>
+      <div class="wt-b g r" style="right:4%;bottom:7%;max-width:60%">비상구가 안 보이면, 있는 문도 없는 문이야.</div>
+    </figure>
+
+    <figure class="wt-cut doc" id="cut-16">
+      <span class="doc-kicker">연소가스</span>
+      <h2 class="doc-title">냄새 없이 먼저 오는 것들</h2>
+      <div class="crit" style="grid-template-columns:repeat(3,1fr);">
+        <div class="crit-item"><span class="k">CO</span><span class="v">1,400 <span class="u">ppm</span></span></div>
+        <div class="crit-item"><span class="k">CO₂</span><span class="v">5 <span class="u">%</span></span></div>
+        <div class="crit-item"><span class="k">O₂</span><span class="v">15 <span class="u">%</span></span></div>
+      </div>
+      <p class="doc-cap">산소가 15 %로 떨어지면 판단이 흐려지고, CO 1,400 ppm이면 서 있기 어려워진다. <b>불꽃보다 가스가 먼저 사람을 눕힌다.</b></p>
+    </figure>
+
+    <figure class="wt-cut doc" id="cut-17">
+      <span class="doc-kicker">위험한계 판정</span>
+      <h2 class="doc-title">가장 먼저 닿는 값이 이긴다</h2>
+      <div class="race">
+        <div class="race-row"><span>가시거리</span><div><i style="width:18%;background:#B42318;"></i><b>← 여기서 ASET 종료</b></div></div>
+        <div class="race-row"><span>열</span><div><i style="width:32%;background:#EA8A2E;"></i></div></div>
+        <div class="race-row"><span>CO₂</span><div><i style="width:48%;background:#7C3AED;"></i></div></div>
+        <div class="race-row"><span>O₂</span><div><i style="width:64%;background:#0F766E;"></i></div></div>
+        <div class="race-row"><span>CO</span><div><i style="width:80%;background:#2563EB;"></i></div></div>
+        <div class="race-row"><span>호흡한계선</span><div><i style="width:94%;background:#64748B;"></i></div></div>
+      </div>
+      <p class="doc-cap">어떤 값이 먼저 닿을지는 건물마다 다르다. 그래서 <b>여섯 개를 모두 계산</b>한다.</p>
+    </figure>
+
+    <figure class="wt-cut" id="cut-18">
+      <img src="images/webtoon/2026-12-02/cut-17.jpg" width="1100" height="733" alt="3차원 건물 모델의 열분포를 띄운 대형 화면" loading="lazy" />
+      <div class="wt-b s" style="left:4%;top:6%;max-width:48%">이건… 전부 계산된 값이잖아요.</div>
+      <div class="wt-b g r" style="right:4%;bottom:6%;max-width:56%">계산은 불의 시간만 알려줘. 사람은 따로 물어야 해.</div>
+    </figure>
+
+    <figure class="wt-cut" id="cut-19">
+      <img src="images/webtoon/2026-12-02/cut-18.jpg" width="1100" height="733" alt="화이트보드 앞에서 설명하는 강현수와 메모하는 서준" loading="lazy" />
+      <div class="wt-b g r" style="right:4%;top:7%;max-width:46%">이제 사람의 시간. RSET.</div>
+      <p class="wt-narr b">감지·경보 → 피난개시 → 이동</p>
+    </figure>
+
+    <!-- ═══ 3막 · RSET와 여유 (20~27) ═════════════════════ -->
+
+    <figure class="wt-cut" id="cut-20">
+      <img src="images/webtoon/2026-12-02/cut-19.jpg" width="1100" height="733" alt="로비에서 출입구로 대피하는 사람들" loading="lazy" />
+      <p class="wt-narr">경보가 울린 뒤, 사람이 실제로 움직이기까지는 시간이 걸린다.</p>
+      <div class="wt-b g r" style="right:4%;bottom:7%;max-width:58%">그 시간을 빼고 돌리면 시뮬레이션은 예쁘게 통과해. 현장에서는 안 되지만.</div>
+    </figure>
+
+    <figure class="wt-cut doc" id="cut-21">
+      <span class="doc-kicker">RSET</span>
+      <h2 class="doc-title">세 칸으로 나뉜다</h2>
+      <div class="bars3">
+        <div class="b1">감지·경보</div>
+        <div class="b2">피난개시<br><span style="font-weight:700;font-size:.86em;">인지·반응·피난 전 행동</span></div>
+        <div class="b3">이동</div>
+      </div>
+      <p class="doc-cap">가장 자주 빠뜨리는 칸이 가운데다. <b>피난개시</b>를 0으로 두면, 계산은 통과하고 사람은 남는다.</p>
+    </figure>
+
+    <figure class="wt-cut" id="cut-22">
+      <img src="images/webtoon/2026-12-02/cut-21.jpg" width="1100" height="1211" alt="천장 마감 패널에 가려진 연기감지기" loading="lazy" />
+      <div class="wt-chip" style="left:5%;top:6%;">감지기 가림 · 경보 미전달</div>
+      <div class="wt-b g r" style="right:4%;bottom:7%;max-width:58%">감지기가 마감에 가려져 있으면, 그 건물의 경보는 시작도 안 한 거야.</div>
+    </figure>
+
+    <figure class="wt-cut" id="cut-23">
+      <img src="images/webtoon/2026-12-02/cut-22.jpg" width="1100" height="1375" alt="야간 병원 복도에서 이동하는 환자와 간호사" loading="lazy" />
+      <p class="wt-narr">노유자시설. 스스로 움직이기 어려운 사람이 대부분인 건물.</p>
+      <div class="wt-b s" style="left:5%;bottom:16%;max-width:46%">병원은… 이동보다 개시가 길겠네요.</div>
+      <div class="wt-b g r" style="right:4%;bottom:4%;max-width:44%">그래서 사람의 상태를 먼저 봐.</div>
+    </figure>
+
+    <figure class="wt-cut" id="cut-24">
+      <img src="images/webtoon/2026-12-02/cut-23.jpg" width="1100" height="1171" alt="평면도 위로 재실자 점들이 움직이는 피난 시뮬레이션 화면" loading="lazy" />
+      <p class="wt-narr b">피난 시뮬레이션(Pathfinder · Simulex)은 재실자의 이동을 계산한다.</p>
+      <div class="wt-b g r" style="right:4%;top:7%;max-width:54%">사람 수가 아니라, 사람의 상태를 넣어.</div>
+    </figure>
+
+    <figure class="wt-cut doc" id="cut-25">
+      <span class="doc-kicker">판정</span>
+      <h2 class="doc-title">남는 시간이 있어야 끝난다</h2>
+      <div class="eqbig">
+        <b>ASET − RSET &gt; 0</b>
+        <span>건물이 버티는 시간 − 사람이 다 나오는 시간 &gt; 0</span>
+      </div>
+      <p class="doc-cap">0보다 크면 끝일까. 아니다. <b>여유(Safety Margin)</b>가 남아야 한다. 계산 오차도, 사람의 망설임도 그 안에 들어와야 하니까.</p>
+    </figure>
+
+    <figure class="wt-cut doc" id="cut-26">
+      <span class="doc-kicker">설계의 두 갈래</span>
+      <h2 class="doc-title">늘리거나, 줄이거나</h2>
+      <div class="two-col">
+        <div class="box up">
+          <h4>ASET를 벌린다</h4>
+          <ul>
+            <li>자동식 소화설비</li>
+            <li>제연·배연</li>
+            <li>불연마감</li>
+            <li>방화구획</li>
+            <li>화재하중 감소</li>
+          </ul>
+        </div>
+        <div class="box down">
+          <h4>RSET를 줄인다</h4>
+          <ul>
+            <li>조기 감지</li>
+            <li>경보 전달</li>
+            <li>피난동선 단축</li>
+            <li>유효폭 확대</li>
+            <li>유도등·반복 훈련</li>
+          </ul>
+        </div>
+      </div>
+      <p class="doc-cap">두 갈래를 <b>표로 나란히</b> 놓으면, 그 자체가 설계 개선안이 된다.</p>
+    </figure>
+
+    <figure class="wt-cut" id="cut-27">
+      <img src="images/webtoon/2026-12-02/cut-26.jpg" width="1100" height="1375" alt="무거운 방화문을 힘겹게 미는 사람" loading="lazy" />
+      <div class="wt-chip" style="left:5%;top:6%;line-height:1.55;">개방력 <b>110 N</b> 이하<br>차압 <b>40 Pa</b> (스프링클러 12.5 Pa)</div>
+      <div class="wt-b s" style="left:4%;bottom:19%;max-width:52%">제연구역 문이 이렇게 무거우면… 피난이 늦어지지 않나요?</div>
+      <div class="wt-b g r" style="right:4%;bottom:4%;max-width:58%">그래서 기준에 숫자가 있어. 문을 여는 힘은 110뉴턴 이하. 넘치는 압력은 과압방지장치로 빼.</div>
+    </figure>
+
+    <!-- ═══ 4막 · 방화구획 (28~36) ════════════════════════ -->
+
+    <figure class="wt-cut" id="cut-28">
+      <img src="images/webtoon/2026-12-02/cut-27.jpg" width="1100" height="1204" alt="건물 단면이 푸른 빛으로 떠오르는 이미지" loading="lazy" />
+      <div class="wt-b g r" style="right:4%;top:7%;max-width:62%">'방화문도 다 달았다'고 했지. 방화구획은 문 하나가 아니라, 시간을 벌어주는 벽이야.</div>
+    </figure>
+
+    <figure class="wt-cut doc" id="cut-29">
+      <span class="doc-kicker">방화구획의 체계</span>
+      <h2 class="doc-title">법 → 시행령 → 규칙</h2>
+      <div class="chain">
+        <div class="row"><span class="tag">법률</span><span class="txt">건축법 §49② <em>— 피난시설·방화구획의 근거</em></span></div>
+        <div class="row"><span class="tag">대통령령</span><span class="txt">시행령 §46 <em>— 대상: 주요구조부 내화·불연 + 연면적 1,000 ㎡ 초과</em></span></div>
+        <div class="row"><span class="tag">부령</span><span class="txt">규칙 §14 <em>— 면적·층·구조의 기준</em></span></div>
+      </div>
+      <p class="doc-cap">대상이 되면 <b>내화구조의 바닥·벽 + 60분+ 방화문 또는 자동방화셔터</b>로 구획한다.</p>
+    </figure>
+
+    <figure class="wt-cut doc" id="cut-30">
+      <span class="doc-kicker">규칙 §14①</span>
+      <h2 class="doc-title">면적과 층으로 나눈다</h2>
+      <table class="wt-tbl">
+        <thead><tr><th>층</th><th>기본</th><th>스프링클러 등 자동식 소화설비</th></tr></thead>
+        <tbody>
+          <tr><td>10층 이하</td><td><b>1,000 ㎡</b></td><td><b class="hot">3,000 ㎡</b></td></tr>
+          <tr><td>11층 이상</td><td><b class="hot">200 ㎡</b></td><td><b class="hot">600 ㎡</b></td></tr>
+          <tr><td>11층 이상<br>+ 불연마감</td><td><b>500 ㎡</b></td><td><b>1,500 ㎡</b></td></tr>
+          <tr><td>매층</td><td colspan="2" class="note">층마다 구획. 지하 1층에서 지상으로 직접 연결하는 경사로만 제외</td></tr>
+          <tr><td>필로티 주차장</td><td colspan="2" class="note">건축물의 다른 부분과 구획</td></tr>
+        </tbody>
+      </table>
+      <div class="wt-b s say">11층 이상은 왜 갑자기 200이죠?</div>
+      <p class="doc-cap">높을수록 <b>구할 시간이 짧기</b> 때문이다. 500은 불연마감을 했을 때의 완화값이지, 기본값이 아니다.</p>
+    </figure>
+
+    <figure class="wt-cut doc" id="cut-31">
+      <span class="doc-kicker">숫자 비교</span>
+      <h2 class="doc-title">같은 법, 다른 숫자</h2>
+      <div class="abl">
+        <div class="r"><span>11층 이상</span><i style="width:7%;background:#B42318;">200</i></div>
+        <div class="r"><span>11층 + 불연마감</span><i style="width:17%;background:#D97706;">500</i></div>
+        <div class="r"><span>11층 + 스프링클러</span><i style="width:20%;background:#B45309;">600</i></div>
+        <div class="r"><span>10층 이하</span><i style="width:33%;background:#1D4ED8;">1,000</i></div>
+        <div class="r"><span>10층 + 불연마감</span><i style="width:50%;background:#2563EB;">1,500</i></div>
+        <div class="r"><span>10층 + 스프링클러</span><i style="width:100%;background:#0F766E;">3,000 ㎡</i></div>
+      </div>
+      <p class="doc-cap">막대 길이가 곧 <b>벌어주는 시간</b>이다. 어느 칸이 기본값인지부터 확인해야 한다.</p>
+    </figure>
+
+    <figure class="wt-cut" id="cut-32">
+      <img src="images/webtoon/2026-12-02/cut-31.jpg" width="1100" height="1204" alt="내화벽을 관통하는 배관 주위를 메운 내화채움" loading="lazy" />
+      <div class="wt-chip" style="left:5%;top:6%;">관통부 · 접합부 · 외벽 틈</div>
+      <div class="wt-b g r" style="right:4%;bottom:7%;max-width:60%">벽은 멀쩡한데 배관 구멍으로 연기가 지나가. 그 한 뼘을 메우는 게 내화채움이다.</div>
+    </figure>
+
+    <figure class="wt-cut" id="cut-33">
+      <img src="images/webtoon/2026-12-02/cut-32.jpg" width="1100" height="1211" alt="덕트가 벽을 관통하는 지점에 설치된 방화댐퍼" loading="lazy" />
+      <p class="wt-narr">환기·냉난방 풍도가 방화구획을 지나면, 그 자리에 방화댐퍼.</p>
+      <div class="wt-chip" style="left:5%;bottom:6%;">비차열 · 방연 성능</div>
+      <div class="wt-b g r" style="right:4%;top:8%;max-width:56%">연기나 불꽃을 감지해 스스로 닫혀야 해.</div>
+    </figure>
+
+    <figure class="wt-cut" id="cut-34">
+      <img src="images/webtoon/2026-12-02/cut-33.jpg" width="1100" height="733" alt="내려오는 방화셔터와 그 옆의 유리 방화문" loading="lazy" />
+      <div class="wt-chip" style="right:5%;top:7%;">셔터에서 <b>3 m</b> 이내</div>
+      <div class="wt-b s" style="left:4%;top:8%;max-width:52%">셔터 옆에 문을 왜 또 달아요?</div>
+      <div class="wt-b g r" style="right:4%;bottom:5%;max-width:58%">셔터가 내려오면, 사람이 지나갈 문이 하나는 있어야 하니까.</div>
+    </figure>
+
+    <figure class="wt-cut doc" id="cut-35">
+      <span class="doc-kicker">시행령 §46②</span>
+      <h2 class="doc-title">구획하지 않아도 되는 곳, 대신 조건이 붙는다</h2>
+      <ul class="waiver">
+        <li>집회·종교·운동·장례시설의 거실</li>
+        <li>고정식 대형 기기·설비 설치부</li>
+        <li>계단실·복도·승강장·승강로</li>
+        <li>최상층·피난층의 회의장·로비</li>
+        <li>복층형 공동주택 세대 간 바닥</li>
+        <li>내화구조·불연재료 주차장</li>
+        <li>단독주택·동식물시설·군사시설</li>
+        <li>1·2층 동일용도 500 ㎡ 이하</li>
+        <li>반도체공장 설비배관 수직통로</li>
+      </ul>
+      <div class="callout">§46③ — 완화해서 뺀 부분은 <b>다른 부분과 반드시 방화구획</b>한다. 면제가 아니라 분리다.</div>
+    </figure>
+
+    <figure class="wt-cut doc" id="cut-36">
+      <span class="doc-kicker">소방 기술기준</span>
+      <h2 class="doc-title">건축법이 놓친 곳을 소방 기준이 다시 잡는다</h2>
+      <div class="rulecard">
+        <div class="rh"><b>전기저장시설 · 배터리실</b><code>NFTC 607 §2.8</code></div>
+        <p>전기저장장치 설치장소의 벽·바닥·천장을 건축물의 다른 부분과 방화구획한다. 배터리실 외의 장소와 옥외형 설비는 구획하지 않을 수 있다.</p>
+      </div>
+      <div class="rulecard">
+        <div class="rh"><b>지하구 · 방화벽</b><code>NFTC 605 §2.6</code></div>
+        <p>내화구조로서 홀로 설 수 있는 구조로 설치하고, 출입문은 60분+ 또는 60분 방화문으로. 관통하는 케이블·전선은 내화채움구조로 마감하며, 분기구와 국사·변전소 연결부위(20 m 이내)에 둔다.</p>
+      </div>
+      <p class="doc-cap">건축법의 면적 기준과 무관하게, <b>성능이 필요한 곳</b>에 구획이 한 겹 더 붙는다.</p>
+    </figure>
+
+    <!-- ═══ 5막 · 에필로그 (37~40) ════════════════════════ -->
+
+    <figure class="wt-cut" id="cut-37">
+      <img src="images/webtoon/2026-12-02/cut-36.jpg" width="1024" height="1536" alt="새벽 옥상에서 도시를 바라보는 두 사람" loading="lazy" />
+      <p class="wt-narr">심의 당일, 해가 뜨기 전.</p>
+      <div class="wt-b s" style="left:5%;bottom:8%;max-width:58%">강 기술사님. 어젯밤 말씀, 이제 알 것 같아요.</div>
+    </figure>
+
+    <figure class="wt-cut" id="cut-38">
+      <img src="images/webtoon/2026-12-02/cut-37.jpg" width="1100" height="733" alt="아침 회의실에서 도면을 검토하는 엔지니어들" loading="lazy" />
+      <p class="wt-narr">오전 9시. 심의장.</p>
+      <div class="wt-b g r" style="right:4%;bottom:7%;max-width:48%">다시 계산한 여유는 3분 15초. 통과했어.</div>
+    </figure>
+
+    <figure class="wt-cut" id="cut-39">
+      <img src="images/webtoon/2026-12-02/cut-38.jpg" width="1100" height="1375" alt="새벽 빛을 받으며 미소 짓는 강현수" loading="lazy" />
+      <div class="wt-b g r" style="right:4%;bottom:7%;max-width:64%">숫자를 외우지 마. 불이 오는 시간과 사람이 나가는 시간 — 그 사이를 설계하는 거야.</div>
+    </figure>
+
+    <figure class="wt-cut" id="cut-40">
+      <img src="images/webtoon/2026-12-02/cut-40.jpg" width="1100" height="733" alt="해가 뜨는 복합건축물과 출근하는 사람들" loading="lazy" />
+      <p class="wt-narr b">그날의 여유는 3분 15초. 사람이 걸어 나오는 데 걸리는, 짧고도 긴 시간이었다.</p>
+      <div class="wt-sfx" style="right:9%;top:14%;font-size:clamp(18px,5.4vw,26px);">다음 화</div>
+      <div class="wt-chip" style="left:5%;top:7%;line-height:1.5;">연기와 사람이<br>만나는 곳</div>
+    </figure>
+
   </main>
+
+  <section class="wt-end">
+    <article class="card">
+      <h2>이 화에 쓴 기준</h2>
+      <p>「건축법」 §49② · 「건축법 시행령」 §46[시행 2026.11.12] · 「건축물의 피난·방화구조 등의 기준에 관한 규칙」 §14[시행 2026.10.6] · NFTC 607(전기저장시설) §2.8 · NFTC 605(지하구) §2.6 · NFTC 501A(특별피난계단 제연설비) §2.3.2</p>
+      <p class="src">인명안전기준 6값(호흡한계선 1.8 m · 열 60 ℃ · 가시거리 10/5 m · CO 1,400 ppm · CO₂ 5 % · O₂ 15 %)은 성능위주설계 피난안전성 평가에 쓰는 기준값입니다. 건물과 용도에 따라 적용값이 달라질 수 있습니다.</p>
+      <div class="next-ep">🎬 다음 화 · <b>연기와 사람이 만나는 곳</b> — 제연과 피난동선</div>
+    </article>
+  </section>
+
+  <a class="to-top" href="#top" aria-label="맨 위로">↑</a>
+
   <script src="fx.js?v=9"></script>
 </body>
-
 </html>
