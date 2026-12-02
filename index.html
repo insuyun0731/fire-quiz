@@ -948,7 +948,7 @@
       .explain .ex-table th, .explain .ex-table td { padding: 6px 6px; }
     }
   </style>
-  <link rel="stylesheet" href="fx.css?v=22" />
+  <link rel="stylesheet" href="fx.css?v=23" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
@@ -982,13 +982,13 @@
       </div>
       </div>
     <nav class="pagenav" aria-label="학습 페이지 이동">
-      <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=22" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
-      <a class="nav-badge on" href="./?v=22" aria-current="page">🔥 화안기 30문제</a>
-      <a class="nav-badge" href="pe.html?v=22">📝 기술사 30문제</a>
-      <a class="nav-badge" href="essay.html?v=22">✍️ 서술형</a>
-      <a class="nav-badge" href="study.html?v=22">📚 오늘의 공부</a>
-      <a class="nav-badge" href="radio.html?v=22">🎧 라디오 MP3</a>
-      <a class="nav-badge" href="preview.html?v=22">🎨 예습 웹툰</a>
+      <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=23" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+      <a class="nav-badge on" href="./?v=23" aria-current="page">🔥 화안기 30문제</a>
+      <a class="nav-badge" href="pe.html?v=23">📝 기술사 30문제</a>
+      <a class="nav-badge" href="essay.html?v=23">✍️ 서술형</a>
+      <a class="nav-badge" href="study.html?v=23">📚 오늘의 공부</a>
+      <a class="nav-badge" href="radio.html?v=23">🎧 라디오 MP3</a>
+      <a class="nav-badge" href="preview.html?v=23">🎨 예습 웹툰</a>
     </nav>
       <div class="tabs">
         <button class="tab-btn active" id="tabToday" onclick="switchTab('today')">🔥 오늘 시험</button>
@@ -2745,6 +2745,7 @@
           <p class="q-text">${q.prompt}</p>
           ${inputHtml}
           <div class="explain" id="rev-exp-${idx}">${sourceQuestion(q).explain || q.explain}</div>
+          <div class="ai-explain-slot" data-ai-q="${esc(reviewRoundOf(q))}::${esc(q.id)}"></div>
           <div id="rev-fb-${idx}">${q.wrongFeedback && q.wrongFeedback.body ? fbHtml({ label: q.wrongFeedback.label || q.userAnswerText, body: q.wrongFeedback.body }, true) : ""}</div>
         </div>
       `;
@@ -3316,9 +3317,41 @@
       } catch (e) {}
     }
 
+    /* fx.js 의 [💡 추가 AI 해설 요청]·[📖 AI 답변 보기] — [📌 틀린 문제] 카드도
+       그 문제의 회차로 요청하고 답변을 찾을 수 있게 문제 정보를 넘긴다. */
+    window.fxAIWrongItem = function (key) {
+      try {
+        var parts = String(key || "").split("::");
+        if (parts.length < 2) return null;
+        var bank = getWrongBank();
+        for (var i = 0; i < bank.length; i++) {
+          var it = bank[i];
+          if (!it) continue;
+          if (String(it.id) !== String(parts[1])) continue;
+          if (String(reviewRoundOf(it)) !== String(parts[0])) continue;
+          var sq = sourceQuestion(it);
+          var box = document.createElement("div");
+          box.innerHTML = String(sq.explain || it.explain || "");
+          var badge = box.querySelector(".ex-answer");
+          return {
+            page: "index",
+            round: String(parts[0]),
+            q_num: it.id,
+            question: String(it.prompt || sq.prompt || ""),
+            choices: it.choices || null,
+            my_answer: String(it.userAnswerText || ""),
+            ans_index: it.answerIndex != null ? it.answerIndex : null,
+            correct_answer: badge ? String(badge.textContent || "").trim() : "",
+            explain_text: String(box.textContent || "").replace(/\s+/g, " ").trim().slice(0, 6000)
+          };
+        }
+      } catch (e) {}
+      return null;
+    };
+
     initSync();
     loadArchiveManifest();   // 🗂 지난 회차 복습 링크 — 아카이브 목록을 받아 한 달 기록을 다시 그린다
   </script>
-  <script src="fx.js?v=22"></script>
+  <script src="fx.js?v=23"></script>
 </body>
 </html>
