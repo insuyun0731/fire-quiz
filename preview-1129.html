@@ -60,8 +60,17 @@
       border: 1px solid var(--accent-line); white-space: nowrap;
     }
 
-    .pagenav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .pagenav {
+      display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 9px;
+      overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent);
+      mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 24px), transparent);
+    }
+    .pagenav::-webkit-scrollbar { display: none; height: 0; }
+    .pagenav > * { flex: 0 0 auto; }
     .nav-badge {
+      white-space: nowrap;
       display: inline-flex; align-items: center; gap: 4px;
       font-size: 11px; font-weight: 700; color: #5b6472; text-decoration: none;
       background: #ffffff; border: 1px solid var(--border);
@@ -75,6 +84,26 @@
     .nav-badge.active {
       background: var(--accent-soft); color: #1d4ed8;
       border-color: var(--accent-line); cursor: default;
+    }
+
+    /* 발행호 줄 — 5개 호수를 폰에서도 한 줄 가로 스크롤로 (2026-12-02) */
+    .arch-row {
+      display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
+      margin: -4px 0 12px; padding: 0 0 3px;
+      overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent);
+      mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent);
+    }
+    .arch-row::-webkit-scrollbar { display: none; height: 0; }
+    .arch-row .lbl {
+      flex: 0 0 auto; font-size: 10px; font-weight: 800; color: #98a2b3; letter-spacing: .02em;
+    }
+    .arch-row .nav-badge { flex: 0 0 auto; white-space: nowrap; }
+    .arch-row .now { color: #98a2b3; font-weight: 700; }
+    @media (max-width: 420px) {
+      .arch-row { gap: 5px; }
+      .arch-row .nav-badge { font-size: 10px; padding: 4px 8px; }
     }
 
     /* ── 본문 ─────────────────────────────────────────────── */
@@ -316,12 +345,12 @@
       </div>
       <div class="pagenav">
         <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
-        <a class="nav-badge" href="./?v=23" title="화재안전기준 30문제로 이동">🔥 화안기 30문제</a>
-        <a class="nav-badge" href="pe.html?v=23" title="소방기술사 30문제 페이지로 이동">📝 기술사 30문제</a>
-        <a class="nav-badge" href="essay.html?v=23" title="서술형 페이지로 이동">✍️ 서술형</a>
-        <a class="nav-badge" href="study.html?v=23" title="오늘의 공부 페이지로 이동">📚 오늘의 공부</a>
-        <a class="nav-badge" href="radio.html?v=23" title="라디오 MP3 페이지로 이동">🎧 라디오 MP3</a>
-        <a class="nav-badge active" href="preview.html?v=23" aria-current="page" title="예습 웹툰 페이지">🎨 예습 웹툰</a>
+        <a class="nav-badge" href="./?v=24" title="화재안전기준 30문제로 이동">🔥 화안기 30문제</a>
+        <a class="nav-badge" href="pe.html?v=24" title="소방기술사 30문제 페이지로 이동">📝 기술사 30문제</a>
+        <a class="nav-badge" href="essay.html?v=24" title="서술형 페이지로 이동">✍️ 서술형</a>
+        <a class="nav-badge" href="study.html?v=24" title="오늘의 공부 페이지로 이동">📚 오늘의 공부</a>
+        <a class="nav-badge" href="radio.html?v=24" title="라디오 MP3 페이지로 이동">🎧 라디오 MP3</a>
+        <a class="nav-badge active" href="preview.html?v=24" aria-current="page" title="예습 웹툰 페이지">🎨 예습 웹툰</a>
 
       </div>
     </div>
@@ -349,6 +378,15 @@
         <span class="meta-pill">오답 30건 중 16건 → 3테마</span>
       </div>
     </article>
+
+    <div class="arch-row" role="navigation" aria-label="발행호 이동">
+      <span class="lbl">발행호</span>
+      <span class="nav-badge active" aria-current="page" title="11-29 발행 · 11-30 예습">11-29</span>
+      <a class="nav-badge" href="preview-1130.html" title="11-30 발행 · 12-01 예습">11-30</a>
+      <a class="nav-badge" href="preview-1201.html" title="12-01 발행 · 12-02 예습 (교안판)">12-01</a>
+      <a class="nav-badge" href="preview-1202.html" title="12-02 발행 · ASET·RSET 제1화">12-02</a>
+      <a class="nav-badge" href="preview.html" title="12-03(목) 예습 · 제연설비 — 제2화">2026-12-03 웹툰 <span class="now">지금</span></a>
+    </div>
 
     <!-- ══ 오늘 결산 ═══════════════════════════════════════ -->
     <article class="card">
