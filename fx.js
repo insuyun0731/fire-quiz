@@ -1,6 +1,6 @@
 /* ============================================================
    fx.js — 공통 UI 스크립트 (다크 모드 · 진행 링 · 문항 수 표기
-           · ⏱️ 공부시간 플로팅 버튼 · 🎧 라디오 이어듣기/반복 재생)
+           · 상단 고정 탭바 · 🎧 라디오 이어듣기/반복 재생)
    모든 학습 페이지에서 fx.css 와 함께 로드한다.
    페이지 고유 로직(퀴즈·채점·동기화)은 건드리지 않는다.
    ============================================================ */
@@ -151,61 +151,46 @@
     });
   }
 
-  /* ── ⏱️ 공부시간 플로팅 버튼 (전 페이지 공통) ────────────
-     상단 탭바가 화면 밖으로 벗어나면 우측 하단에 나타난다.
-     페이지마다 HTML 을 고치지 않아도 되도록 여기서 주입한다.     */
-  var STUDY_URL = "https://insuyun0731.github.io/study-tracker/";
-  function initStudyFab() {
-    if (!document.body || document.querySelector(".fx-study-fab")) return;
-
-    var fab = document.createElement("a");
-    fab.className = "fx-study-fab";
-    fab.href = STUDY_URL;
-    fab.target = "_blank";
-    fab.rel = "noopener";
-    fab.title = "공부시간 트래커 열기 (새 탭)";
-    fab.setAttribute("aria-label", "공부시간 트래커 열기 (새 탭)");
-
-    var ico = document.createElement("span");
-    ico.className = "fx-fab-ico";
-    ico.setAttribute("aria-hidden", "true");
-    ico.textContent = "⏱️";
-    var txt = document.createElement("span");
-    txt.textContent = "공부시간";
-    fab.appendChild(ico);
-    fab.appendChild(txt);
-    document.body.appendChild(fab);
-
-    // '맨 위로' 단추가 있는 페이지는 그 위에 쌓는다
+  /* ── 상단 고정 탭바 (전 페이지 공통) ────────────────────
+     헤더(제목·스탯·진행 바)는 스크롤과 함께 올라가고, 8개 탭 줄만
+     화면 맨 위에 남는다. 페이지 HTML 을 고치지 않도록 원본 .pagenav 를
+     복제해 fixed 바로 쓴다. (2026-12-02 — 우측 하단 플로팅 버튼을 대체) */
+  function initStickyNav() {
     if (document.querySelector(".to-top")) document.body.classList.add("fx-has-totop");
 
-    var shown = false;
-    var queued = false;
+    var src = document.querySelector(".pagenav");
+    if (!src || document.querySelector(".fx-navbar") || !document.body) return;
 
-    function pastTopbar() {
-      var y = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-      return y > 120;   // 상단 탭바 근처를 지나 스크롤하면 나타난다
-    }
+    var bar = src.cloneNode(true);
+    bar.classList.add("fx-navbar", "fx-nav");
+    var label = src.getAttribute("aria-label") || "학습 페이지 이동";
+    bar.setAttribute("aria-label", label + " (화면 상단 고정)");
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
+
+    var on = false;
+    var queued = false;
 
     function paint() {
       queued = false;
-      var next = pastTopbar();
-      if (next === shown) return;
-      shown = next;
-      if (next) fab.classList.add("is-on");
-      else fab.classList.remove("is-on");
-      fab.setAttribute("aria-hidden", next ? "false" : "true");
+      // 원래 탭 줄이 화면 위로 완전히 빠진 뒤에만 고정 탭바를 띄운다
+      var next = src.getBoundingClientRect().bottom <= 0;
+      if (next === on) return;
+      on = next;
+      if (next) bar.classList.add("is-on");
+      else bar.classList.remove("is-on");
+      bar.setAttribute("aria-hidden", next ? "false" : "true");
     }
 
-    function onScroll() {
+    function request() {
       if (queued) return;
       queued = true;
       if (window.requestAnimationFrame) window.requestAnimationFrame(paint);
       else window.setTimeout(paint, 60);
     }
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request, { passive: true });
     paint();
   }
 
@@ -409,7 +394,7 @@
     initModelToggle();
     syncCountLabels();
     watchProgress();
-    initStudyFab();
+    initStickyNav();
     initRadio();
     // 폰트·이미지 로드 후 한 번 더(진행 바 초기값)
     window.setTimeout(function () { syncProgress(); syncCountLabels(); }, 300);

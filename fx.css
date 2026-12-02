@@ -785,61 +785,62 @@ html[data-theme="dark"] .sec-ico { color: #FCD34D !important; }
   .ring-in b { font-size: 13px; }
 }
 
-/* ── 16. ⏱️ 공부시간 플로팅 버튼 (전 페이지 공통 · fx.js 가 주입) ─────
-   상단 탭바가 화면 밖으로 벗어나면 우측 하단에서 부드럽게 나타난다.
-   본문 마지막 카드·버튼을 가리지 않도록 body 아래 여백을 미리 확보한다. */
-body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important; }
-/* '맨 위로' 단추가 있는 페이지는 두 단추가 쌓이므로 아래 여백을 더 준다 */
-body.fx-has-totop { padding-bottom: calc(126px + env(safe-area-inset-bottom, 0px)) !important; }
-.fx-study-fab {
+/* ── 16. 상단 고정 탭바 (전 페이지 공통 · fx.js 가 .pagenav 를 복제해 만든다) ─────
+   2026-12-02: 우측 하단 ⏱️ 공부시간 플로팅 버튼을 없애고 이 탭바로 대체했다.
+   헤더(제목·스탯·진행 바)는 스크롤과 함께 올라가고, 8개 탭 줄만 화면 맨 위에
+   44~52px 높이로 남아 엄지손가락과 본문을 가리지 않는다.                        */
+.topbar { position: relative !important; }
+
+/* '맨 위로' 단추(preview.html)가 마지막 카드를 가리지 않을 만큼만 여백을 남긴다 */
+body.fx-has-totop { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
+
+.pagenav.fx-navbar {
   position: fixed;
-  right: max(14px, env(safe-area-inset-right, 0px));
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  z-index: 80;
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 9px 14px 9px 11px;
-  border-radius: 999px; text-decoration: none;
-  font-size: 12.5px; font-weight: 800; letter-spacing: -.35px; line-height: 1;
-  color: #3B2300;
-  background: linear-gradient(180deg, #FFE49B 0%, #FBBF24 100%);
-  border: 1.5px solid #F59E0B;
-  box-shadow: 0 3px 0 #D97706, 0 16px 26px -14px rgba(217, 119, 6, .95);
+  top: 0; left: 0; right: 0;
+  z-index: 90;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 6px !important;
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin: 0 !important;
+  padding: calc(6px + env(safe-area-inset-top, 0px)) 12px 7px !important;
+  background: rgba(255, 255, 255, .94);
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+  backdrop-filter: saturate(180%) blur(10px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 8px 18px -16px rgba(15, 23, 42, .75);
+  scrollbar-width: none;
+  -webkit-mask-image: none;
+  mask-image: none;
   opacity: 0; visibility: hidden; pointer-events: none;
-  transform: translateY(10px) scale(.94);
-  transition: opacity .2s ease, transform .2s ease, visibility .2s linear;
+  transform: translateY(-100%);
+  transition: opacity .18s ease, transform .18s ease, visibility .18s linear;
   -webkit-tap-highlight-color: transparent;
 }
-.fx-study-fab .fx-fab-ico { font-size: 15px; line-height: 1; }
-.fx-study-fab.is-on {
+.pagenav.fx-navbar::-webkit-scrollbar { display: none; height: 0; }
+.pagenav.fx-navbar.is-on {
   opacity: 1; visibility: visible; pointer-events: auto; transform: none;
 }
-.fx-study-fab:hover, .fx-study-fab:active {
-  background: linear-gradient(180deg, #FFEEBC 0%, #FCD34D 100%);
-  border-color: #D97706; color: #3B2300;
+/* 탭바 안에서는 스크롤 안내용 페이드를 쓰지 않고, 잘린 탭이 스크롤 힌트가 된다 */
+.pagenav.fx-navbar .nav-badge { box-shadow: 0 2px 0 var(--line) !important; }
+.pagenav.fx-navbar .nav-badge--study {
+  box-shadow: 0 2px 0 #D97706, 0 6px 12px -8px rgba(245, 158, 11, .95) !important;
 }
-.fx-study-fab:active { transform: translateY(2px); box-shadow: 0 1px 0 #D97706, 0 10px 18px -14px rgba(217, 119, 6, .95); }
-/* preview.html 처럼 우측 하단에 '맨 위로' 단추가 있는 페이지는 그 위에 쌓는다 */
-body.fx-has-totop .fx-study-fab { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
-html[data-theme="dark"] .fx-study-fab {
-  color: #1C1917;
-  background: linear-gradient(180deg, #FDE68A 0%, #FBBF24 100%);
-  border-color: #FCD34D;
-  box-shadow: 0 0 0 1.5px rgba(251, 191, 36, .28), 0 3px 0 #B45309, 0 16px 26px -14px rgba(251, 191, 36, .9);
+html[data-theme="dark"] .pagenav.fx-navbar {
+  background: rgba(15, 23, 42, .94);
+  border-bottom-color: #2F4059;
+  box-shadow: 0 8px 20px -16px rgba(0, 0, 0, .95);
 }
-html[data-theme="dark"] .fx-study-fab:hover,
-html[data-theme="dark"] .fx-study-fab:active { background: linear-gradient(180deg, #FEF3C7 0%, #FCD34D 100%); }
+html[data-theme="dark"] .pagenav.fx-navbar .nav-badge--study {
+  box-shadow: 0 0 0 1.5px rgba(251, 191, 36, .3), 0 2px 0 #B45309, 0 8px 16px -10px rgba(251, 191, 36, .9) !important;
+}
 
 @media (min-width: 760px) {
-  .fx-study-fab { font-size: 13px; padding: 10px 16px 10px 13px; gap: 7px; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
-  .fx-study-fab .fx-fab-ico { font-size: 16px; }
-  body.fx-has-totop .fx-study-fab { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .pagenav.fx-navbar { padding: calc(6px + env(safe-area-inset-top, 0px)) 16px 7px !important; gap: 7px !important; }
 }
 @media (min-width: 1120px) {
-  .fx-study-fab { right: 28px; }
-}
-@media (max-width: 380px) {
-  .fx-study-fab { font-size: 11.5px; padding: 8px 11px 8px 9px; gap: 5px; }
-  .fx-study-fab .fx-fab-ico { font-size: 14px; }
+  .pagenav.fx-navbar { padding: calc(6px + env(safe-area-inset-top, 0px)) 24px 7px !important; }
 }
 
 /* ── 17. 라디오 플레이어 — 이어듣기·반복 재생 (fx.js 가 주입) ────────── */
@@ -871,5 +872,5 @@ html[data-theme="dark"] .au-loop.is-on {
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
-  .fx-study-fab { transition: none; }
+  .pagenav.fx-navbar { transition: none; }
 }
