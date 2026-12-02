@@ -663,7 +663,8 @@
         }
       }
       const bank = wrongOf(round);
-      if (record && bank.size) {
+      if (record) {
+        // 틀린 문제 수가 점수와 맞으면(만점이면 0개) 그 목록으로 O/X 를 만든다.
         const expectWrong = Math.max(0, (Number(record.total) || total) - (Number(record.score) || 0));
         if (bank.size === expectWrong) {
           const answers = {};
@@ -711,7 +712,7 @@
       let fb = "";
       if (a) {
         const ok = a.ok;
-        const mineTxt = mine ? esc(mine) : (a.u ? "기록 없음(다른 기기)" : "(미입력)");
+        const mineTxt = mine ? esc(mine) : (a.u ? "내 답 기록 없음" : "(미입력)");
         const line = ok
           ? '<div class="ok-line">✅ 정답입니다 · 내 답: ' + mineTxt + "</div>"
           : '<div class="miss-line">❌ 오답입니다 · 내 답: ' + mineTxt + " · 정답: " + esc(correctTextOf(q)) + "</div>";
@@ -761,7 +762,7 @@
         full: "✅ 이 기기에 남아 있던 내 답안으로 O/X·정답·해설을 그대로 복원했어요.",
         partial: "⚠️ 이 회차 문항 일부가 나중에 수정되어, 수정된 " + (resolved ? resolved.skipped : 0) +
           "문항은 이전 답안을 붙이지 않고 해설만 보여 줍니다.",
-        legacy: "ℹ️ 답안 전체 기록은 없고 [틀린 문제] 목록만 남아 있어, 그 목록으로 O/X를 복원했어요.",
+        legacy: "ℹ️ 내가 쓴 답 전체는 남아 있지 않고, [틀린 문제] 목록(틀린 수 = 총점−득점)으로 O/X를 복원했어요. 맞힌 문항은 내가 쓴 답이 표시되지 않습니다.",
         none: "📖 내 답안 기록이 없어 문제·정답·해설만 보여 줍니다. 다른 기기에서 풀었다면 그 기기의 기록이 있어야 복원됩니다."
       }[state.mode] || "";
 
