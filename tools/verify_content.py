@@ -553,6 +553,7 @@ def verify_round(page: str, rnd: str, questions: list, corpus: dict, bank: list,
         "page": page, "round": rnd, "questions": len(questions),
         "g1": {"status": "fail" if errors else "pass", "errors": len(errors), "warnings": len(warns), "issues": issues},
         "g2": {"mode": g2_mode, "status": "fail" if g2_review else "pass",
+               "blocking": bool(g2_review) and g2_mode == "require",
                "coverage": f"{len(g2) - len(g2_review)}/{len(g2)}", "rows": g2},
         "decision": "hold" if hold else "publish",
     }
@@ -640,8 +641,10 @@ def print_text(report: dict) -> None:
             mark = {"error": "✗", "warn": "⚠", "info": "·"}[i["level"]]
             print(f"  {mark} {i['code']} Q{i.get('qid')} — {i['message']}")
         if r["g2"]["mode"] != "off":
-            print(f"  G2 {r['g2']['status']} · 커버리지 {r['g2']['coverage']}"
-                  + ("" if r["g2"]["status"] == "pass" else " — 원문 인용·시행일·조건·예외를 채우세요"))
+            tail = "" if r["g2"]["status"] == "pass" else " — 원문 인용·시행일·조건·예외를 채우세요"
+            if r["g2"]["status"] != "pass" and not r["g2"]["blocking"]:
+                tail = " — 권고(advisory): 게시는 막지 않습니다"
+            print(f"  G2 {r['g2']['status']} · 커버리지 {r['g2']['coverage']}" + tail)
         print(f"  → {'게시 보류(HOLD)' if r['decision'] == 'hold' else '게시 가능(PUBLISH)'}")
     print(f"\n결정: {report['decision'].upper()} (exit {report['exit']})")
     if report.get("quarantine"):
