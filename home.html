@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <title>🏠 홈 — 소방기술사 오늘의 학습</title>
   <meta name="description" content="오늘 공부한 시간, 제142회 필기 D-Day, 오늘의 학습 5종, 정답률 추이와 취약 분야를 한 화면에서." />
-  <link rel="stylesheet" href="fx.css?v=31" />
+  <link rel="stylesheet" href="fx.css?v=32" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body class="hm-body">
@@ -173,6 +173,7 @@
 
   <footer class="hm-foot">
     <span id="hmFootTime">기록 불러오는 중…</span>
+    <button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="home" data-fx-report-label="홈 대시보드" data-fx-report-context="홈 화면의 수치·링크 오류">⚠️ 오류 신고</button>
     <span>·</span>
     <span>데이터: Supabase <code>quiz_sync</code> + 장기기억 + <a href="https://insuyun0731.github.io/study-tracker/?v=27">공부시간 트래커</a></span>
   </footer>
@@ -181,7 +182,7 @@
     <p style="max-width:720px;margin:16px auto;padding:0 16px;font-size:13px;">홈 대시보드는 기록을 불러와 그리므로 JavaScript가 필요합니다. <a href="./">화안기 30문제</a>로 이동해 주세요.</p>
   </noscript>
 
-  <script src="fx.js?v=31"></script>
+  <script src="fx.js?v=32"></script>
   <script src="fx-offline.js?v=34"></script>
   <script>
   /* ============================================================
@@ -201,6 +202,7 @@
     var K_PE    = "yooninsu1_fire_pe_v1";
     var K_ESSAY = "yooninsu1_fire_essay_v1";
     var K_MEM   = "yooninsu1_study_memory_v1";
+    var K_CORR  = "yooninsu1_corrections_v1";   // Phase 4 — 무효·정정된 문항(통계 왜곡 방지)
 
     /* 시험 정보 기본값 — 트래커(payload.exam)에 값이 있으면 그쪽을 쓴다.
        2027년 국가기술자격 검정시행공고(공고 제2026-195호) 기준:
@@ -288,9 +290,10 @@
     }
     function loadAll() {
       var one = function (k) { return getRow(k).catch(function () { return null; }); };
-      return Promise.all([one(K_STUDY), one(K_QUIZ), one(K_PE), one(K_ESSAY), getBase(), one(K_MEM)])
+      return Promise.all([one(K_STUDY), one(K_QUIZ), one(K_PE), one(K_ESSAY), getBase(), one(K_MEM), one(K_CORR)])
         .then(function (a) {
-          return { study: a[0], quiz: a[1], pe: a[2], essay: a[3], base: a[4], memory: a[5], at: Date.now(), live: !!(a[1] || a[2] || a[0]) };
+          return { study: a[0], quiz: a[1], pe: a[2], essay: a[3], base: a[4], memory: a[5], corr: a[6],
+                   at: Date.now(), live: !!(a[1] || a[2] || a[0]) };
         });
     }
 
@@ -319,7 +322,7 @@
     function saveSnap(st) {
       try {
         localStorage.setItem(SNAP_KEY, JSON.stringify({
-          at: st.at, study: st.study, quiz: st.quiz, pe: st.pe, essay: st.essay, base: st.base, memory: st.memory
+          at: st.at, study: st.study, quiz: st.quiz, pe: st.pe, essay: st.essay, base: st.base, memory: st.memory, corr: st.corr
         }));
       } catch (e) {}
     }
@@ -394,6 +397,35 @@
     }
 
     /* ── 문제풀이 기록 ─────────────────────────────────────── */
+    /* Phase 4 — 오류로 무효·정정된 문항은 그 회차의 정답률에서 뺀다.
+       (effScore = 원점수 − 무효 문항 중 맞힌 수, effTotal = 원문항 − 무효 문항 수)
+       무효 문항을 맞혔는지 알 수 없는 옛 기록은 '맞힌 것으로' 두어 분모만 줄인다. */
+    function normRound(v) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim(); }
+    function correctionIndex(payload) {
+      var idx = {};
+      var list = (payload && payload.corrections) || [];
+      if (!Array.isArray(list)) return { items: idx };
+      list.forEach(function (c) {
+        if (!c || c.round == null) return;
+        var st = String(c.status || ""), eff = String(c.effective || "");
+        if (!(st === "invalidated" || eff === "exclude")) return;
+        var pg = String(c.page || "");
+        if (pg === "quiz") pg = "index";
+        var k = pg + "|" + normRound(c.round);
+        (idx[k] || (idx[k] = [])).push(c);
+      });
+      return { items: idx };
+    }
+    function invalidOf(state, page, round) {
+      var idx = state && state.corr && state.corr.items;
+      if (!idx) return [];
+      var pg = page === "quiz" ? "index" : page;
+      var r = normRound(round);
+      return (idx[pg + "|" + r] || []).concat(idx["all|" + r] || []);
+    }
+    function isInvalid(state, page, round, id) {
+      return invalidOf(state, page, round).some(function (c) { return String(c.q_num) === String(id); });
+    }
     function collectRounds(state) {
       var out = [];
       function take(payload, page, name) {
@@ -407,10 +439,31 @@
             var m = round.match(/(\d{4})-(\d{2})-(\d{2})/);
             ts = m ? Date.UTC(+m[1], +m[2] - 1, +m[3], 3) : 0;
           }
+          var effT = total, effS = score, excluded = 0;
+          invalidOf(state, page, round).forEach(function (c) {
+            var qid = String(c.q_num == null ? "" : c.q_num);
+            if (!qid || effT <= 0) return;
+            var known = null;
+            if (it.answers && typeof it.answers === "object" && it.answers[qid]) {
+              known = it.answers[qid].ok === true;
+            } else {
+              known = !(payload.wrong || []).some(function (w) {
+                if (!w) return false;
+                var wr = w.round != null ? String(w.round) : String(w.key || "").split("::")[0];
+                var wi = w.id != null ? String(w.id) : String(w.key || "").split("::")[1];
+                return wr === round && wi === qid;
+              });
+            }
+            effT -= 1;
+            if (known) effS -= 1;
+            excluded += 1;
+          });
           out.push({
             ts: ts, round: round, page: page, name: name,
             date: round.slice(0, 10), tail: round.slice(11),
-            score: score, total: total, pct: score / total * 100
+            rawScore: score, rawTotal: total, excluded: excluded,
+            score: Math.max(0, effS), total: Math.max(0, effT),
+            pct: effT > 0 ? Math.max(0, effS) / effT * 100 : 0
           });
         });
       }
@@ -437,6 +490,10 @@
         ["wrong", "confused"].forEach(function (kind) {
           (payload[kind] || []).forEach(function (it) {
             if (!it) return;
+            /* Phase 4 — 무효·정정된 문항은 오답·헷갈림 통계에서도 뺀다 */
+            var rnd = it.round != null ? String(it.round) : String(it.key || "").split("::")[0];
+            var iid = it.id != null ? it.id : String(it.key || "").split("::")[1];
+            if (isInvalid(state, page, rnd, iid)) return;
             /* 지운 항목(tombstone)은 세지 않는다 */
             if (it.key != null && del[kind + ":" + it.key] != null) return;
             if (it.id != null && del[kind + ":" + it.id] != null) return;
@@ -562,8 +619,8 @@
       };
 
       var rounds = collectRounds(st);
-      var scoreSum = 0, totalSum = 0;
-      rounds.forEach(function (r) { scoreSum += r.score; totalSum += r.total; });
+      var scoreSum = 0, totalSum = 0, exclSum = 0;
+      rounds.forEach(function (r) { scoreSum += r.score; totalSum += r.total; exclSum += r.excluded || 0; });
       var recent = rounds.slice(-8);
       var weak = weakOf(st);
 
@@ -609,7 +666,7 @@
         dailyGoal: dailyGoal, dayPct: Math.min(100, dailyGoal ? todayMin / dailyGoal * 100 : 0),
         monthMin: monthMin, monthGoal: monthGoal, weekMin: weekMin, week: week,
         streak: streakOf(mins, today), longest: longest,
-        exam: exam, rounds: rounds, overall: { score: scoreSum, total: totalSum, pct: totalSum ? scoreSum / totalSum * 100 : null },
+        exam: exam, rounds: rounds, overall: { score: scoreSum, total: totalSum, excluded: exclSum, pct: totalSum ? scoreSum / totalSum * 100 : null },
         recent: recent, weak: weak, memory: memoryModel(st.memory, weak), items: items, at: st.at, live: st.live, snap: !!st.snap
       };
     }
@@ -721,7 +778,9 @@
       }).join("");
       var rs = 0, rt = 0;
       m.recent.forEach(function (r) { rs += r.score; rt += r.total; });
-      $("hmTrendFoot").textContent = "최근 " + m.recent.length + "회 " + rs + "/" + rt + " (" + Math.round(rs / rt * 100) + "%)";
+      var foot = "최근 " + m.recent.length + "회 " + rs + "/" + rt + " (" + Math.round(rs / rt * 100) + "%)";
+      if (m.overall.excluded) foot += " · 무효 " + m.overall.excluded + "문항 제외";
+      $("hmTrendFoot").textContent = foot;
     }
 
     function paintWeak(m) {

@@ -2368,3 +2368,89 @@ html[data-theme="dark"] .fq-dl-item.is-saved { border-color: #1E5B3A; background
   background: var(--card); color: var(--blue-d); border: 1px solid var(--blue-l2);
 }
 html[data-theme="dark"] .fq-draft-note { background: #16233D; border-color: #1E3A6E; color: #93C5FD; }
+
+/* ============================================================
+   ⚠️ 오류 신고 (Phase 4) — 카드 끝 작은 버튼 · 바텀시트형 모달
+   기존 카드·레이아웃은 건드리지 않는다. 클래스 이름은 fxr- 로만 쓴다.
+   ============================================================ */
+.fxr-row { display: flex; justify-content: flex-end; margin: 7px 0 0; }
+.fxr-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 4px 9px; min-height: 26px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 10px; font-weight: 800; letter-spacing: .01em;
+  color: var(--ink-3, #7C8CA6); background: transparent;
+  border: 1px solid var(--border, #E4E8F0);
+  -webkit-tap-highlight-color: transparent; transition: color .15s, border-color .15s, background .15s;
+}
+.fxr-btn:hover { color: #8A5207; border-color: #F2CF74; background: #FFFCF2; }
+.fxr-btn:active { transform: scale(.98); }
+.fxr-btn:focus-visible { outline: 2px solid #F5B91D; outline-offset: 2px; }
+.fxr-btn.is-done { color: var(--green-d, #116B3F); border-color: #A7E4C3; background: #F1FBF5; cursor: default; }
+.fxr-page-btn { padding: 5px 11px; font-size: 10.5px; }
+html[data-theme="dark"] .fxr-btn { color: #A9B8CC; border-color: #2B3A52; }
+html[data-theme="dark"] .fxr-btn:hover { color: #F5C451; border-color: #6B5520; background: #2A2416; }
+html[data-theme="dark"] .fxr-btn.is-done { color: #7BE0A8; border-color: #1D6B42; background: #10301F; }
+
+.fxr-overlay {
+  position: fixed; inset: 0; z-index: 1200;
+  display: flex; align-items: center; justify-content: center; padding: 18px;
+  background: rgba(8, 15, 30, .55); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+}
+.fxr-sheet {
+  width: 100%; max-width: 430px; max-height: 88vh; max-height: 88dvh; overflow: auto;
+  background: var(--card, #FFFFFF); color: var(--ink, #111827);
+  border: 1px solid var(--border, #E4E8F0); border-radius: 18px;
+  box-shadow: 0 24px 60px -24px rgba(2, 6, 23, .55);
+  padding: 15px 15px calc(15px + env(safe-area-inset-bottom, 0px));
+}
+.fxr-head { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+.fxr-title { font-size: 14.5px; font-weight: 900; letter-spacing: -.2px; }
+.fxr-x {
+  margin-left: auto; width: 30px; height: 30px; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 13px; font-weight: 800; color: var(--ink-3, #7C8CA6);
+  background: transparent; border: 1px solid var(--border, #E4E8F0);
+}
+.fxr-ctx { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.fxr-where { font-size: 10.5px; font-weight: 800; color: var(--blue-d, #1D4ED8); }
+.fxr-quote {
+  display: block; padding: 8px 10px; border-radius: 10px;
+  background: var(--blue-l, #EFF6FF); color: var(--ink-2, #475569);
+  font-size: 11px; font-weight: 600; line-height: 1.5;
+  max-height: 3.2em; overflow: hidden;
+}
+.fxr-label { font-size: 11.5px; font-weight: 800; margin: 2px 0 7px; }
+.fxr-reasons { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.fxr-reason {
+  display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+  padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border, #E4E8F0); background: var(--bg-2, #F7F9FC); color: var(--ink-2, #475569);
+}
+.fxr-reason input { width: 13px; height: 13px; margin: 0; accent-color: #D92D20; }
+.fxr-reason:has(input:checked) { border-color: #F5B91D; background: #FFFBEB; color: #8A5207; }
+.fxr-memo {
+  width: 100%; box-sizing: border-box; resize: vertical; min-height: 64px;
+  padding: 9px 11px; border-radius: 12px; font: inherit; font-size: 12px; line-height: 1.5;
+  color: var(--ink, #111827); background: var(--bg-2, #F7F9FC);
+  border: 1px solid var(--border, #E4E8F0);
+}
+.fxr-memo:focus { outline: 2px solid #F5B91D; outline-offset: 1px; }
+.fxr-hint { margin: 8px 0 0; font-size: 10.5px; font-weight: 700; color: var(--ink-3, #7C8CA6); line-height: 1.5; }
+.fxr-hint.is-bad { color: #B42318; }
+.fxr-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 13px; }
+.fxr-cancel, .fxr-send {
+  padding: 9px 14px; border-radius: 11px; cursor: pointer;
+  font: inherit; font-size: 12px; font-weight: 800;
+}
+.fxr-cancel { background: var(--card, #FFFFFF); color: var(--ink-2, #475569); border: 1px solid var(--border-strong, #CBD5E1); }
+.fxr-send { background: #D92D20; color: #FFFFFF; border: 1px solid #D92D20; box-shadow: 0 8px 16px -12px rgba(196, 38, 26, .9); }
+.fxr-send:disabled { opacity: .65; cursor: default; }
+html[data-theme="dark"] .fxr-sheet { background: #111A2C; border-color: #26344C; color: #E5EAF3; }
+html[data-theme="dark"] .fxr-quote { background: #16233D; color: #C7D2E2; }
+html[data-theme="dark"] .fxr-reason { background: #16203A; border-color: #26344C; color: #C7D2E2; }
+html[data-theme="dark"] .fxr-reason:has(input:checked) { background: #2A2416; border-color: #6B5520; color: #F5C451; }
+html[data-theme="dark"] .fxr-memo { background: #0E1728; border-color: #26344C; color: #E5EAF3; }
+html[data-theme="dark"] .fxr-cancel { background: #111A2C; border-color: #2B3A52; color: #C7D2E2; }
+@media (max-width: 520px) {
+  .fxr-overlay { padding: 0; align-items: flex-end; }
+  .fxr-sheet { max-width: none; border-radius: 18px 18px 0 0; border-bottom: 0; max-height: 92vh; max-height: 92dvh; }
+}

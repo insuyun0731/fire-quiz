@@ -488,6 +488,11 @@
     .q-badge.miss { background: var(--red-l, #FEF0F0); color: var(--red-d, #C02626); border-color: var(--red); }
     .q-badge.conf { background: var(--yellow-l, #FFF8E5); color: #B45309; border-color: #F2D69A; }
     .q-badge.none { background: var(--card-soft, #F8FAFD); color: var(--muted, #64748B); border-color: var(--line-2, #DDE4EE); }
+    /* Phase 4 — 무효 처리된 문항: 통계에서 빠졌다는 사실을 카드에서 바로 보이게 */
+    .q-badge.invalid { background: #FFF4E5; color: #8A5207; border-color: #F2CF74; }
+    .card.is-invalid { border-style: dashed; }
+    .card.is-invalid .q-text { opacity: .82; }
+    html[data-theme="dark"] .q-badge.invalid { background: #2A2416; color: #F5C451; border-color: #6B5520; }
     .arch-line {
       margin-top: 10px; padding: 9px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
       background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2); color: var(--ink-2, #475569);
@@ -503,7 +508,7 @@
       .picker-list { grid-template-columns: 1fr 1fr; }
     }
   </style>
-  <link rel="stylesheet" href="fx.css?v=31" />
+  <link rel="stylesheet" href="fx.css?v=32" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
@@ -559,7 +564,32 @@
       pe: { emoji: "📝", name: "기술사", file: "pe.html" }
     };
 
-    const state = { manifest: null, roundKey: "", page: "index", data: null, record: null, mode: "none" };
+    const state = { manifest: null, roundKey: "", page: "index", data: null, record: null, mode: "none", corr: null };
+
+    /* Phase 4 — 오류로 무효·정정된 문항. 통계(점수)와 카드 표시에 함께 반영한다. */
+    const CORR_URL = "https://rodxhpayhngqnovhkvdu.supabase.co/rest/v1/quiz_sync?sync_key=eq.yooninsu1_corrections_v1&select=payload";
+    const CORR_KEY = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
+    async function fetchCorrections() {
+      const res = await fetch(CORR_URL, {
+        headers: { apikey: CORR_KEY, Authorization: "Bearer " + CORR_KEY }, cache: "no-store"
+      });
+      if (!res.ok) throw new Error("corrections " + res.status);
+      const rows = await res.json();
+      return (rows && rows[0] && rows[0].payload) || null;
+    }
+    function invalidFor(round, page) {
+      const list = (state.corr && state.corr.corrections) || [];
+      if (!Array.isArray(list)) return [];
+      const pg = page === "quiz" ? "index" : page;
+      const norm = v => String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+      return list.filter(c => {
+        if (!c || String(c.round == null ? "" : norm(c.round)) !== norm(round)) return false;
+        const cp = String(c.page || "");
+        if (cp && cp !== "all" && cp !== pg && !(cp === "quiz" && pg === "index")) return false;
+        const st = String(c.status || ""), eff = String(c.effective || "");
+        return st === "invalidated" || eff === "exclude";
+      });
+    }
 
     function esc(str) {
       return String(str == null ? "" : str)
@@ -698,14 +728,19 @@
     }
 
     /* ── 카드 그리기 ─────────────────────────────────────────── */
-    function cardHtml(q, idx, items, answers, mode) {
+    function cardHtml(q, idx, items, answers, mode, invIds) {
       const a = answers ? answers[q.id] : null;
+      const dead = !!(invIds && invIds.has(String(q.id)));
       let cls = "card fx-review";
       let badge = '<span class="q-badge none">기록 없음</span>';
       if (a) {
         cls += a.ok ? " correct" : " wrong";
         if (a.c) cls += " is-confused";
         badge = a.c ? '<span class="q-badge conf">🤔 헷갈림</span>' : "";
+      }
+      if (dead) {
+        cls += " is-invalid";
+        badge = '<span class="q-badge invalid" title="원문과 맞지 않아 정답률에서 뺀 문항입니다">⚠️ 무효 처리</span>' + badge;
       }
       const raw = a ? String(a.v || "") : "";
       const chosenIdx = q.type === "choice" && raw !== "" && !isNaN(Number(raw)) ? Number(raw) : null;
@@ -760,8 +795,9 @@
     function renderQuestions() {
       const qs = state.data.questions;
       const answers = state.resolved ? state.resolved.answers : null;
+      const invIds = new Set(invalidFor(state.data.round || state.roundName, state.page).map(c => String(c.q_num)));
       const wrap = document.getElementById("questionsWrap");
-      wrap.innerHTML = qs.map((q, i) => cardHtml(q, i, qs, answers, state.mode)).join("");
+      wrap.innerHTML = qs.map((q, i) => cardHtml(q, i, qs, answers, state.mode, invIds)).join("");
     }
 
     /* ── 회차 머리 · 페이지 전환 ─────────────────────────────── */
@@ -770,9 +806,33 @@
       const pages = item.pages || {};
       const total = data.questions.length;
       const mins = Math.round((Number(data.total_seconds) || 0) / 60);
+
+      /* Phase 4 — 무효 문항을 뺀 effective score */
+      const inv = invalidFor(item.round, state.page);
+      let effScore = record ? Number(record.score) || 0 : 0;
+      let effTotal = record ? (Number(record.total) || total) : total;
+      let excl = 0;
+      if (record && inv.length) {
+        const bank = wrongOf(item.round, state.page);
+        inv.forEach(c => {
+          const qid = String(c.q_num);
+          if (!data.questions.some(q => String(q.id) === qid)) return;
+          const a = resolved && resolved.answers ? resolved.answers[qid] : null;
+          let right;
+          if (a) right = a.ok === true;          // 내 답안이 있으면 정확히 안다
+          else right = !bank.get(qid);           // 없으면 틀린 목록에 없을 때만 맞힌 것으로 본다
+          effTotal -= 1;
+          if (right) effScore -= 1;
+          excl += 1;
+        });
+        effScore = Math.max(0, effScore);
+        effTotal = Math.max(0, effTotal);
+      }
       const scoreLine = record
-        ? '<div class="arch-score"><b>' + (Number(record.score) || 0) + " / " + (Number(record.total) || total) + "점</b>" +
-          "<span>소요 " + fmtTime(record.spentSec) + " · " + total + "문항</span></div>"
+        ? '<div class="arch-score"><b>' + effScore + " / " + effTotal + "점</b>" +
+          "<span>소요 " + fmtTime(record.spentSec) + " · " + total + "문항" +
+          (excl ? " · 무효 " + excl + "문항 제외(원점수 " + (Number(record.score) || 0) + "/" + (Number(record.total) || total) + ")" : "") +
+          "</span></div>"
         : '<div class="arch-score"><b>' + total + "문항</b><span>" + mins + "분 회차 · 이 기기에 내 점수 기록은 없어요</span></div>";
 
       const note = {
@@ -917,13 +977,16 @@
 
       state.mode = resolved.mode;
       state.resolved = resolved;
+      state.roundName = item.round;
+      state.data.round = item.round;
+      try { state.corr = await fetchCorrections(); } catch (e) { state.corr = null; }
       renderHead(item, state.data, record, resolved);
       renderQuestions();
     }
 
     boot();
   </script>
-  <script src="fx.js?v=31"></script>
+  <script src="fx.js?v=32"></script>
   <script src="fx-offline.js?v=34"></script>
 </body>
 </html>

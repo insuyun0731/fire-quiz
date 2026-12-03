@@ -3024,6 +3024,439 @@
     aiAnswersFetch();
   }
 
+  /* ============================================================
+     ⚠️ 오류 신고 (Phase 4)
+     ------------------------------------------------------------
+     · 문제 카드마다 작은 [⚠️ 오류 신고] 를 카드 끝에 붙인다(디자인 불변).
+     · 교안·라디오·웹툰·홈은 페이지에 둔 버튼(data-fx-report-page)을 쓴다.
+     · 사유·메모를 받아 quiz_sync `yooninsu1_error_reports_v1` 에 저장한다.
+       fingerprint(page|round|문항|사유) 로 같은 신고가 두 번 쌓이지 않는다.
+     · 오프라인이면 이 기기에 큐로 쌓아 두고 연결되면 자동으로 보낸다.
+     ============================================================ */
+  var ER_SYNC = "yooninsu1_error_reports_v1";
+  var ER_STORE = "fx_error_reports_v1";
+  var ER_REASONS = ["정답이 틀림", "해설이 틀림", "지문·보기가 이상함", "근거·조문이 다름", "오탈자·표기", "기타"];
+  var erUi = { bound: false, el: null, ctx: null, opener: null, busy: false, mo: false };
+
+  function erLocal() {
+    try {
+      var o = JSON.parse(localStorage.getItem(ER_STORE) || "{}");
+      if (!o || typeof o !== "object") o = {};
+      if (!o.sent || typeof o.sent !== "object") o.sent = {};
+      if (!Array.isArray(o.queue)) o.queue = [];
+      return o;
+    } catch (e) { return { sent: {}, queue: [] }; }
+  }
+  function erLocalSave(o) {
+    try { localStorage.setItem(ER_STORE, JSON.stringify(o)); } catch (e) {}
+  }
+  function erNorm(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
+  function erBase(ctx) {
+    return [ctx.page || "", erNorm(ctx.round), String(ctx.q_num == null ? "" : ctx.q_num), ctx.label || ""].join("|");
+  }
+  function erFp(ctx, reason) {
+    var s = erBase(ctx) + "|" + reason;
+    var h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = (h * 0x01000193) >>> 0; }
+    return "er_" + ("00000000" + h.toString(16)).slice(-8);
+  }
+  function erNewId() {
+    return "err_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  /** 카드 하나의 신고 문맥 — .ai-explain-slot[data-ai-q] 를 기준으로 잡는다. */
+  function erCtxOfCard(card) {
+    var slot = card.querySelector("[data-ai-q]");
+    if (!slot) return null;
+    var key = String(slot.getAttribute("data-ai-q") || "");
+    var round = aiRound(), qid = key;
+    if (key.indexOf("::") > -1) { round = key.split("::")[0]; qid = key.split("::")[1]; }
+    if (!qid) return null;
+    var pEl = card.querySelector(".q-text, .prompt, .essay-topic");
+    var rEl = card.querySelector(".q-ref");
+    return {
+      page: aiPage(), round: erNorm(round), q_num: qid,
+      label: /^Q/i.test(qid) ? qid : "Q" + qid,
+      prompt: erNorm(pEl ? pEl.textContent : "").slice(0, 300),
+      ref: erNorm(rEl ? rEl.textContent : "").slice(0, 120),
+      kind: "question"
+    };
+  }
+
+  function erMark(ctx, on) {
+    var base = erBase(ctx);
+    var list = document.querySelectorAll(".fxr-btn");
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i];
+      if (!b.__fxrCtx) b.__fxrCtx = erBtnCtx(b);
+      var c = b.__fxrCtx;
+      if (!c || erBase(c) !== base) continue;
+      b.classList.toggle("is-done", !!on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.innerHTML = on ? "✅ 신고 접수" : "⚠️ 오류 신고";
+      b.title = on ? "이미 접수된 신고가 있어요" : "이 문항의 오류를 알려 주세요";
+    }
+  }
+
+  function erPaintFromLocal() {
+    var st = erLocal(), base;
+    for (base in st.sent) {
+      if (!Object.prototype.hasOwnProperty.call(st.sent, base)) continue;
+      var list = document.querySelectorAll(".fxr-btn");
+      for (var i = 0; i < list.length; i++) {
+        var b = list[i];
+        if (!b.__fxrCtx) b.__fxrCtx = erBtnCtx(b);
+        if (b.__fxrCtx && erBase(b.__fxrCtx) === base) erMark(b.__fxrCtx, true);
+      }
+    }
+  }
+
+  /** 카드마다 신고 버튼 한 줄 — 카드 맨 끝, 작고 수수하게. */
+  function erInjectCards() {
+    var cards = document.querySelectorAll(".card, article.card");
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i];
+      if (card.querySelector(".fxr-row")) continue;
+      if (!card.querySelector("[data-ai-q]")) continue;
+      var ctx = erCtxOfCard(card);
+      if (!ctx) continue;
+      var row = document.createElement("div");
+      row.className = "fxr-row";
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fxr-btn";
+      btn.innerHTML = "⚠️ 오류 신고";
+      btn.title = "이 문항의 오류를 알려 주세요";
+      btn.setAttribute("aria-pressed", "false");
+      btn.__fxrCtx = ctx;
+      row.appendChild(btn);
+      card.appendChild(row);
+      var st = erLocal();
+      if (st.sent[erBase(ctx)]) erMark(ctx, true);
+    }
+  }
+
+  function erBtnCtx(btn) {
+    if (btn.__fxrCtx) return btn.__fxrCtx;
+    if (btn.hasAttribute("data-fx-report-page")) {
+      return {
+        page: btn.getAttribute("data-fx-report-page") || aiPage(),
+        round: erNorm(btn.getAttribute("data-fx-report-round") || aiRound()),
+        q_num: btn.getAttribute("data-fx-report-q") || "",
+        label: btn.getAttribute("data-fx-report-label") || "페이지",
+        prompt: erNorm(btn.getAttribute("data-fx-report-context") || "").slice(0, 300),
+        ref: "", kind: "page"
+      };
+    }
+    return null;
+  }
+
+  function erEl(tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  function erClose() {
+    if (!erUi.el) return;
+    var el = erUi.el;
+    erUi.el = null;
+    erUi.ctx = null;
+    if (el.parentNode) el.parentNode.removeChild(el);
+    document.removeEventListener("keydown", erKeys, true);
+    try { document.body.style.overflow = ""; } catch (e) {}
+    if (erUi.opener && erUi.opener.focus) erUi.opener.focus();
+    erUi.opener = null;
+  }
+
+  function erKeys(ev) {
+    if (!erUi.el) return;
+    if (ev.key === "Escape") { ev.preventDefault(); erClose(); }
+    if (ev.key === "Tab") {
+      var f = erUi.el.querySelectorAll("button, textarea, input");
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+      else if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+    }
+  }
+
+  function erHint(msg, bad) {
+    var h = erUi.el && erUi.el.querySelector(".fxr-hint");
+    if (!h) return;
+    h.textContent = msg;
+    h.className = "fxr-hint" + (bad ? " is-bad" : "");
+  }
+
+  function erOpen(btn) {
+    var ctx = erBtnCtx(btn);
+    if (!ctx) return;
+    btn.__fxrCtx = ctx;
+    if (erUi.el) erClose();
+    var st = erLocal();
+    var fpBase = erBase(ctx);
+    var already = !!st.sent[fpBase];
+
+    var over = erEl("div", "fxr-overlay");
+    var sheet = erEl("div", "fxr-sheet");
+    sheet.setAttribute("role", "dialog");
+    sheet.setAttribute("aria-modal", "true");
+    sheet.setAttribute("aria-labelledby", "fxrTitle");
+
+    var head = erEl("div", "fxr-head");
+    head.appendChild(erEl("b", "fxr-title", "⚠️ 오류 신고"));
+    head.querySelector(".fxr-title").id = "fxrTitle";
+    var x = erEl("button", "fxr-x", "✕");
+    x.type = "button";
+    x.setAttribute("aria-label", "닫기");
+    head.appendChild(x);
+    sheet.appendChild(head);
+
+    var meta = erEl("div", "fxr-ctx");
+    var line1 = erEl("span", "fxr-where", [ctx.page, ctx.round, ctx.label].filter(Boolean).join(" · "));
+    meta.appendChild(line1);
+    if (ctx.prompt) meta.appendChild(erEl("span", "fxr-quote", ctx.prompt));
+    sheet.appendChild(meta);
+
+    if (already) {
+      sheet.appendChild(erEl("p", "fxr-hint is-bad", "이미 접수된 신고가 있어요. 처리 결과는 홈 화면의 정정 기록에 반영됩니다."));
+      var onlyClose = erEl("div", "fxr-actions");
+      var c0 = erEl("button", "fxr-cancel", "닫기");
+      c0.type = "button";
+      c0.addEventListener("click", erClose);
+      onlyClose.appendChild(c0);
+      sheet.appendChild(onlyClose);
+    } else {
+      sheet.appendChild(erEl("div", "fxr-label", "어떤 점이 잘못됐나요?"));
+      var reasons = erEl("div", "fxr-reasons");
+      reasons.setAttribute("role", "radiogroup");
+      reasons.setAttribute("aria-label", "오류 사유");
+      ER_REASONS.forEach(function (txt, i) {
+        var lab = erEl("label", "fxr-reason");
+        var inp = document.createElement("input");
+        inp.type = "radio";
+        inp.name = "fxr-reason";
+        inp.value = txt;
+        if (i === 0) inp.checked = true;
+        lab.appendChild(inp);
+        lab.appendChild(erEl("span", "", txt));
+        reasons.appendChild(lab);
+      });
+      sheet.appendChild(reasons);
+
+      var memo = document.createElement("textarea");
+      memo.className = "fxr-memo";
+      memo.maxLength = 500;
+      memo.rows = 3;
+      memo.placeholder = "어떤 점이 잘못됐는지 적어 주세요 (선택, 500자)";
+      sheet.appendChild(memo);
+
+      sheet.appendChild(erEl("p", "fxr-hint", "보내면 신고 목록에 쌓이고, 원문과 대조해 확인한 뒤 정정됩니다."));
+      var acts = erEl("div", "fxr-actions");
+      var cancel = erEl("button", "fxr-cancel", "취소");
+      cancel.type = "button";
+      var send = erEl("button", "fxr-send", "신고 보내기");
+      send.type = "button";
+      acts.appendChild(cancel);
+      acts.appendChild(send);
+      sheet.appendChild(acts);
+
+      cancel.addEventListener("click", erClose);
+      send.addEventListener("click", function () {
+        var picked = sheet.querySelector('input[name="fxr-reason"]:checked');
+        if (!picked) { erHint("사유를 골라 주세요.", true); return; }
+        erSubmit(ctx, picked.value, memo.value, send);
+      });
+    }
+    x.addEventListener("click", erClose);
+    over.addEventListener("click", function (ev) { if (ev.target === over) erClose(); });
+    over.appendChild(sheet);
+    document.body.appendChild(over);
+    erUi.el = over;
+    erUi.ctx = ctx;
+    erUi.opener = btn;
+    document.addEventListener("keydown", erKeys, true);
+    try { document.body.style.overflow = "hidden"; } catch (e) {}
+    var focusEl = sheet.querySelector("textarea, button");
+    if (focusEl) window.setTimeout(function () { try { focusEl.focus(); } catch (e) {} }, 30);
+  }
+
+  function erReportOf(ctx, reason, memo) {
+    return {
+      id: erNewId(), fp: erFp(ctx, reason),
+      page: ctx.page, round: ctx.round, q_num: ctx.q_num, label: ctx.label,
+      kind: ctx.kind, prompt: ctx.prompt, ref: ctx.ref,
+      reason: reason, memo: String(memo || "").trim().slice(0, 500),
+      at: new Date().toISOString(), status: "open", source: "web"
+    };
+  }
+
+  function erPayloadList(payload) {
+    if (Array.isArray(payload)) return payload;
+    if (payload && typeof payload === "object" && Array.isArray(payload.reports)) return payload.reports;
+    return [];
+  }
+
+  function erPost(row) {
+    var url = ER_REST + "?sync_key=eq." + encodeURIComponent(ER_SYNC) + "&select=sync_key,payload";
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var watchdog = window.setTimeout(function () { try { ctrl && ctrl.abort(); } catch (e) {} }, 12000);
+    return window.fetch(url, { headers: aiHeaders(), cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+      .then(function (res) {
+        if (!res || !res.ok) throw new Error("GET " + (res ? res.status : 0));
+        return res.json();
+      })
+      .then(function (rows) {
+        var payload = (Array.isArray(rows) && rows[0] && rows[0].payload) || {};
+        var list = erPayloadList(payload).slice(0);
+        var dup = list.some(function (r) {
+          var s = String(r && r.status || "").toLowerCase();
+          return r && r.fp === row.fp && ["resolved", "rejected", "wontfix", "fixed", "duplicate"].indexOf(s) < 0;
+        });
+        if (dup) return { dup: true };
+        list.push(row);
+        var next = (payload && typeof payload === "object" && !Array.isArray(payload)) ? payload : {};
+        next.reports = list;
+        next.updatedAt = new Date().toISOString();
+        var h = aiHeaders();
+        h["Prefer"] = "resolution=merge-duplicates,return=minimal";
+        return window.fetch(ER_REST + "?on_conflict=sync_key", {
+          method: "POST",
+          headers: h,
+          body: JSON.stringify([{ sync_key: ER_SYNC, payload: next }]),
+          signal: ctrl ? ctrl.signal : undefined
+        }).then(function (r) {
+          if (!r || !r.ok) throw new Error("POST " + (r ? r.status : 0));
+          return { dup: false };
+        });
+      })
+      .then(function (out) { window.clearTimeout(watchdog); return out; })
+      .catch(function (e) { window.clearTimeout(watchdog); throw e; });
+  }
+
+  function erMarkSent(ctx) {
+    var st = erLocal();
+    st.sent[erBase(ctx)] = { at: new Date().toISOString() };
+    erLocalSave(st);
+    erMark(ctx, true);
+  }
+
+  function erSubmit(ctx, reason, memo, btn) {
+    if (erUi.busy) return;
+    var row = erReportOf(ctx, reason, memo);
+    var st = erLocal();
+    if (st.sent[erBase(ctx)]) { erHint("이미 접수된 신고가 있어요.", true); return; }
+    if (navigator.onLine === false) {
+      st.queue.push(row);
+      erLocalSave(st);
+      erMarkSent(ctx);
+      erHint("오프라인이라 이 기기에 저장했어요. 연결되면 자동으로 보냅니다.");
+      erUi.busy = true;
+      window.setTimeout(function () { erUi.busy = false; erClose(); aiToast("📥 오프라인 — 신고를 기기에 저장했어요. 연결되면 보냅니다."); }, 700);
+      return;
+    }
+    erUi.busy = true;
+    btn.disabled = true;
+    btn.textContent = "⏳ 보내는 중…";
+    erHint("보내는 중…");
+    erPost(row).then(function (out) {
+      erUi.busy = false;
+      if (out && out.dup) {
+        erMarkSent(ctx);
+        erHint("이미 접수된 신고예요. 같은 사유로는 한 번만 쌓입니다.", true);
+        aiToast("ℹ️ 이미 접수된 신고예요");
+      } else {
+        erMarkSent(ctx);
+        erHint("접수됐어요. 확인 후 정정됩니다.");
+        aiToast("✅ 오류 신고 접수 — 확인 후 정정할게요");
+      }
+      window.setTimeout(erClose, 800);
+    }).catch(function () {
+      erUi.busy = false;
+      btn.disabled = false;
+      btn.textContent = "신고 보내기";
+      var s2 = erLocal();
+      s2.queue.push(row);
+      erLocalSave(s2);
+      erHint("지금 보내지 못했어요. 기기에 저장했으니 연결되면 다시 보냅니다.", true);
+      aiToast("⚠️ 신고를 보내지 못해 기기에 저장했어요");
+    });
+  }
+
+  /** 오프라인 큐 비우기 — 온라인·페이지 열 때. */
+  function erFlush() {
+    var st = erLocal();
+    if (!st.queue.length) return;
+    var work = st.queue.slice(0);
+    st.queue = [];
+    erLocalSave(st);
+    var i = 0;
+    function next() {
+      if (i >= work.length) return;
+      var row = work[i++];
+      erPost(row).then(function (out) {
+        var s2 = erLocal();
+        s2.sent[[row.page, erNorm(row.round), String(row.q_num), row.label || ""].join("|")] = { at: new Date().toISOString() };
+        erLocalSave(s2);
+        next();
+      }).catch(function () {
+        var s2 = erLocal();
+        s2.queue.push(row);
+        erLocalSave(s2);
+      });
+    }
+    next();
+  }
+
+  /** 서버에 이미 접수된 신고를 버튼에 표시(읽기 전용, 한 번). */
+  function erPaintFromServer() {
+    var url = ER_REST + "?sync_key=eq." + encodeURIComponent(ER_SYNC) + "&select=payload";
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var watchdog = window.setTimeout(function () { try { ctrl && ctrl.abort(); } catch (e) {} }, 10000);
+    window.fetch(url, { headers: aiHeaders(), cache: "no-store", signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { return r && r.ok ? r.json() : []; })
+      .then(function (rows) {
+        window.clearTimeout(watchdog);
+        var payload = (Array.isArray(rows) && rows[0] && rows[0].payload) || {};
+        var st = erLocal();
+        erPayloadList(payload).forEach(function (r) {
+          var s = String(r && r.status || "").toLowerCase();
+          if (!r || ["resolved", "rejected", "wontfix", "fixed", "duplicate"].indexOf(s) > -1) return;
+          var base = [r.page || "", erNorm(r.round), String(r.q_num == null ? "" : r.q_num), r.label || ""].join("|");
+          st.sent[base] = { at: r.at || "" };
+        });
+        erLocalSave(st);
+        erPaintFromLocal();
+      })
+      .catch(function () { window.clearTimeout(watchdog); });
+  }
+
+  function initErrorReport() {
+    if (erUi.bound) return;
+    erUi.bound = true;
+    document.addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest(".fxr-btn, [data-fx-report-page]") : null;
+      if (!b) return;
+      ev.preventDefault();
+      erOpen(b);
+    });
+    erInjectCards();
+    if (window.MutationObserver && document.body) {
+      var queued = false;
+      var mo = new MutationObserver(function () {
+        if (queued) return;
+        queued = true;
+        window.setTimeout(function () { queued = false; erInjectCards(); }, 120);
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+      erUi.mo = mo;
+    }
+    erPaintFromLocal();
+    window.addEventListener("online", function () { erFlush(); });
+    window.setTimeout(function () { erFlush(); erPaintFromServer(); }, 1200);
+  }
+
   function boot() {
     initTheme();
     initModelToggle();
@@ -3033,6 +3466,7 @@
     initCalc();         // 🧮 계산기 버튼도 같은 이유로 복제 전에 넣는다
     initAIHub();        // 💡 AI 해설 모음 버튼 — 🧮 옆(고정 탭바에도 함께 복제된다)
     initAIExplain();    // 💡 추가 AI 해설 요청·📖 AI 답변 보기 (문제가 그려진 뒤 MutationObserver 가 채운다)
+    initErrorReport();  // ⚠️ 오류 신고 — 문제 카드마다 작은 버튼(Phase 4)
     initStickyNav();
     initRadio();
     // 폰트·이미지 로드 후 한 번 더(진행 바 초기값)
