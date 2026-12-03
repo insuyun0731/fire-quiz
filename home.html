@@ -292,8 +292,8 @@
       var one = function (k) { return getRow(k).catch(function () { return null; }); };
       return Promise.all([one(K_STUDY), one(K_QUIZ), one(K_PE), one(K_ESSAY), getBase(), one(K_MEM), one(K_CORR)])
         .then(function (a) {
-          return { study: a[0], quiz: a[1], pe: a[2], essay: a[3], base: a[4], memory: a[5], corr: a[6],
-                   at: Date.now(), live: !!(a[1] || a[2] || a[0]) };
+          return { study: a[0], quiz: a[1], pe: a[2], essay: a[3], base: a[4], memory: a[5],
+                   corr: correctionIndex(a[6]), at: Date.now(), live: !!(a[1] || a[2] || a[0]) };
         });
     }
 
@@ -402,6 +402,7 @@
        무효 문항을 맞혔는지 알 수 없는 옛 기록은 '맞힌 것으로' 두어 분모만 줄인다. */
     function normRound(v) { return String(v == null ? "" : v).replace(/\s+/g, " ").trim(); }
     function correctionIndex(payload) {
+      if (payload && payload.items) return payload;   // 이미 만든 색인(스냅샷)
       var idx = {};
       var list = (payload && payload.corrections) || [];
       if (!Array.isArray(list)) return { items: idx };
