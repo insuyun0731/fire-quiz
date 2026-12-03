@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-03b";
+const VERSION = "2026-12-03c";
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -216,6 +216,7 @@ async function staleWhileRevalidate(req, url) {
    파일 전체가 아니다. 그래서 부분 응답을 받은 경우에는 본문 전체를
    따로 한 번 받아 캐시에 채워 둔다(그래야 오프라인에서도 재생된다). */
 const fetchingMedia = new Set();
+const mediaHits = new Map();   // 파일별 부분 요청 횟수(재생 중인지 판단하는 힌트)
 
 async function mediaResponse(req, url) {
   const key = norm(url);
@@ -230,11 +231,48 @@ async function mediaResponse(req, url) {
   if (!res) return res;
 
   if (res.status === 200 && !range) {
-    cache.put(key, res.clone()).then(() => trimMedia()).catch(() => {});
-  } else if (res.status === 206 || range) {
-    cacheFullMedia(key);   // 응답은 기다리지 않고 뒤에서 채운다
+    // 통째로 온 응답 — 그대로 저장
+    storeMedia(cache, key, res, false);
+  } else if (res.status === 206) {
+    const m = /^bytes\s+(\d+)-(\d+)\/(\d+)$/i.exec((res.headers.get("content-range") || "").trim());
+    if (m && m[1] === "0" && Number(m[2]) === Number(m[3]) - 1) {
+      // 첫 바이트부터 끝까지 한 번에 온 206 = 파일 전체다. 다시 받지 않고 그대로 저장
+      storeMedia(cache, key, res, true);
+    } else if (bumpMediaHits(key) >= 2) {
+      // 앞부분만 여러 번 잘라 오는 중 = 실제 재생 중 — 뒤에서 전체를 한 번 받아 둠
+      cacheFullMedia(key);
+    }
   }
   return res;
+}
+
+function bumpMediaHits(key) {
+  const n = (mediaHits.get(key) || 0) + 1;
+  mediaHits.set(key, n);
+  if (mediaHits.size > 40) mediaHits.delete(mediaHits.keys().next().value);
+  return n;
+}
+
+/* 206(부분) 응답을 파일 전체(200)로 정규화해 저장한다 */
+function storeMedia(cache, key, res, fromPartial) {
+  if (!fromPartial) {
+    cache.put(key, res.clone()).then(() => trimMedia()).catch(() => {});
+    return;
+  }
+  res.clone().arrayBuffer()
+    .then((buf) => {
+      const full = new Response(buf, {
+        status: 200,
+        statusText: "OK",
+        headers: {
+          "Content-Type": res.headers.get("Content-Type") || "audio/mpeg",
+          "Content-Length": String(buf.byteLength),
+        },
+      });
+      return cache.put(key, full);
+    })
+    .then(() => trimMedia())
+    .catch(() => {});
 }
 
 async function cacheFullMedia(key) {
