@@ -39,8 +39,13 @@
   var TZ = 9 * 3600 * 1000;
   var NET_TIMEOUT = 12000;
 
+  /* QA 확인용: ?fqtest=offline 으로 열면 이 페이지에서만 오프라인으로 동작한다
+     (통신을 끊지 않고 대기 N건 → 재연결 flush 를 확인할 때 쓴다) */
+  var SIM_OFFLINE = /[?&]fqtest=offline\b/.test(location.search);
+  function netOn() { return SIM_OFFLINE ? false : navigator.onLine !== false; }
+
   var st = {
-    online: navigator.onLine !== false,
+    online: netOn(),
     pending: 0,
     syncing: false,
     ready: false,
@@ -1070,7 +1075,7 @@
   /* ── 시작 ───────────────────────────────────────────────── */
   function bindNet() {
     window.addEventListener("online", function () {
-      st.online = true;
+      st.online = netOn();
       st.error = "";
       emit();
       pull();
@@ -1082,7 +1087,7 @@
     });
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState !== "visible") return;
-      st.online = navigator.onLine !== false;
+      st.online = netOn();
       emit();
       if (st.online) {
         pull();
@@ -1090,7 +1095,7 @@
       }
     });
     window.addEventListener("pageshow", function () {
-      st.online = navigator.onLine !== false;
+      st.online = netOn();
       emit();
       if (st.online) flush();
     });
@@ -1162,7 +1167,7 @@
     });
     // 30초마다: 온라인인데 못 보낸 것이 남아 있으면 다시 시도
     window.setInterval(function () {
-      st.online = navigator.onLine !== false;
+      st.online = netOn();
       if (st.online && st.pending > 0 && !st.syncing) flush();
     }, 30000);
   }
