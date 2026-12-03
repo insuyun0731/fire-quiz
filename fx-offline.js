@@ -21,6 +21,7 @@
 (function () {
   "use strict";
 
+  var BUILD = "p2-2026-12-03.4";
   var API = "https://rodxhpayhngqnovhkvdu.supabase.co/rest/v1";
   var ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
   var EV_ROW = "yooninsu1_study_events_v1";     // 이벤트 로그(대체 경로)
@@ -1168,6 +1169,7 @@
 
   /* ── 공개 API ───────────────────────────────────────────── */
   var api = {
+    build: BUILD,
     ready: function () { return openDB().then(function () { return true; }).catch(function () { return false; }); },
     state: state,
     enqueue: enqueue,
