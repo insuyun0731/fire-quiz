@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오프라인 · 소방기술사 AI 스터디</title>
+  <meta name="theme-color" content="#F4F6FA" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #f4f6fb; --card: #fff; --text: #16181d; --muted: #6b7280;
+      --primary: #d92d20; --primary-soft: #fff2f1; --line: #e6e9f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      display: flex; align-items: center; justify-content: center; padding: 22px;
+      -webkit-text-size-adjust: 100%;
+    }
+    .card {
+      width: 100%; max-width: 460px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 18px; padding: 26px 22px 22px; text-align: center;
+      box-shadow: 0 8px 24px -14px rgba(16, 24, 40, .28);
+    }
+    .ico { width: 66px; height: 66px; margin: 0 auto 14px; border-radius: 16px; display: block; }
+    h1 { font-size: 18px; margin: 0 0 8px; letter-spacing: -.4px; }
+    p { margin: 0 0 6px; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+    .note { margin-top: 14px; font-size: 12.5px; color: #94a3b8; }
+    .btn {
+      display: inline-block; margin: 18px 0 4px; padding: 12px 22px; border: 0; border-radius: 12px;
+      background: var(--primary); color: #fff; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    }
+    .links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+    .links a {
+      display: block; padding: 12px 8px; border: 1px solid var(--line); border-radius: 12px;
+      background: var(--primary-soft); color: #b42318; text-decoration: none; font-size: 13px; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="ico" src="icons/icon-192.png" alt="" />
+    <h1>지금은 오프라인입니다</h1>
+    <p>인터넷이 연결되면 다시 열어 주세요.<br />전에 한 번 열어 둔 교안·문제·라디오는 아래에서 바로 볼 수 있습니다.</p>
+    <button class="btn" onclick="location.reload()">다시 시도</button>
+    <div class="links">
+      <a href="./study.html">📚 오늘의 공부</a>
+      <a href="./index.html">📝 화재안전기준 문제</a>
+      <a href="./essay.html">✍️ 서술형</a>
+      <a href="./radio.html">🎧 라디오</a>
+    </div>
+    <p class="note">이 화면은 오프라인일 때만 나옵니다.</p>
+  </div>
+  <script>
+    // 연결이 돌아오면 자동으로 원래 화면을 다시 시도한다
+    window.addEventListener("online", function () { location.reload(); });
+  </script>
+</body>
+</html>

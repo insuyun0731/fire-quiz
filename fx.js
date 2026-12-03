@@ -2999,3 +2999,64 @@
   window.fxSetRing = setRing;
   window.fxSyncProgress = syncProgress;
 })();
+
+/* ============================================================
+   PWA — 홈 화면 앱 설치(manifest) + 오프라인 캐시(서비스 워커)
+   ------------------------------------------------------------
+   이 파일은 모든 학습 페이지가 불러오므로, 페이지마다 head 태그를
+   일일이 넣지 않아도 되게 여기서 한 번만 처리한다.
+   · manifest / apple-touch-icon / theme-color 가 없으면 자동으로 붙인다
+     (생성기로 새로 만든 페이지에도 그대로 적용된다)
+   · sw.js 를 등록해 HTML·JS·CSS 는 온라인일 때 항상 최신,
+     라디오·웹툰은 오프라인에서도 열리게 한다
+   페이지 고유 로직·레이아웃은 건드리지 않는다.
+   ============================================================ */
+(function () {
+  "use strict";
+  try {
+    var head = document.head || document.getElementsByTagName("head")[0];
+    if (head) {
+      var base = document.baseURI || location.href;
+      if (!head.querySelector('link[rel="manifest"]')) {
+        var lm = document.createElement("link");
+        lm.rel = "manifest";
+        lm.href = new URL("manifest.json", base).href;
+        head.appendChild(lm);
+      }
+      if (!head.querySelector('link[rel="apple-touch-icon"]')) {
+        var la = document.createElement("link");
+        la.rel = "apple-touch-icon";
+        la.href = new URL("icons/apple-touch-icon.png", base).href;
+        head.appendChild(la);
+      }
+      if (!head.querySelector('meta[name="theme-color"]')) {
+        var mt = document.createElement("meta");
+        mt.name = "theme-color";
+        mt.content = "#F4F6FA";
+        head.appendChild(mt);
+      }
+    }
+
+    if (!("serviceWorker" in navigator)) return;
+
+    function register() {
+      var base = document.baseURI || location.href;
+      navigator.serviceWorker
+        .register(new URL("sw.js", base).href, { scope: "./", updateViaCache: "none" })
+        .then(function (reg) {
+          window.__fxPWA = reg;
+          // 하루에도 여러 번 내용이 바뀌므로 열 때마다 새 워커가 있는지 확인한다
+          try { reg.update(); } catch (e) {}
+        })
+        .catch(function () { /* 파일(file://)·미지원 브라우저는 조용히 넘어간다 */ });
+    }
+
+    if (document.readyState === "complete") register();
+    else window.addEventListener("load", register);
+
+    // 오프라인에 다녀왔을 때: 다음 접속에서 최신본을 받도록 워커 갱신
+    window.addEventListener("online", function () {
+      try { window.__fxPWA && window.__fxPWA.update(); } catch (e) {}
+    });
+  } catch (e) {}
+})();

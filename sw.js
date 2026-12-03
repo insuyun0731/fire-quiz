@@ -1,0 +1,307 @@
+/* ============================================================
+   fire-quiz 서비스 워커 — 홈 화면 앱 설치 + 오프라인 열람
+   ------------------------------------------------------------
+   · HTML · JS · CSS · JSON : Network-First
+       온라인일 때는 항상 서버의 최신본을 받아 화면에 쓰고(HTTP 캐시도
+       우회: cache:'no-store') 받은 사본으로 캐시를 갱신한다.
+       네트워크가 없거나 5초 안에 응답이 없을 때만 캐시를 쓴다.
+       → 교안·문제·라디오·웹툰이 하루에도 여러 번 바뀌어도
+         열면 항상 최신 내용이 뜬다.
+   · MP3 : Cache-First (한 번 들은 회차는 오프라인에서도 재생)
+       Range 요청은 캐시된 본문을 잘라 206으로 응답 → 탐색(seek) 가능.
+   · 이미지 · 아이콘 : Stale-While-Revalidate
+   · Supabase 등 외부 API : 가로채지 않고 그대로 네트워크로 통과.
+   · 캐시 용량 관리 : 오디오는 최근 3회차, 웹툰 컷은 최근 3일치만 남긴다.
+   ============================================================ */
+"use strict";
+
+const VERSION = "2026-12-03a";
+const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
+const PAGE = "fq-page-" + VERSION;   // HTML 문서
+const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
+const MEDIA = "fq-media-" + VERSION; // MP3
+const IMG = "fq-img-" + VERSION;     // 이미지 · 아이콘
+const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG];
+
+const SCOPE = self.registration.scope; // https://insuyun0731.github.io/fire-quiz/
+const abs = (p) => new URL(p, SCOPE).href;
+
+const CORE_URLS = [
+  "./",
+  "./index.html",
+  "./offline.html",
+  "./manifest.json",
+  "./fx.css",
+  "./fx.js",
+  "./icons/icon-192.png",
+  "./icons/icon-512.png",
+  "./icons/apple-touch-icon.png",
+];
+
+const NET_TIMEOUT = 5000;    // 이 시간 안에 응답이 없으면 캐시로 넘어간다
+const LIMITS = { asset: 120, img: 400, media: 3, webtoonDays: 3 };
+
+/* ── 캐시 키 정규화 ──────────────────────────────────────────────
+   ?v=27 같은 버전 쿼리·해시를 떼고, /fire-quiz/ 는 index.html로 통일한다.
+   같은 파일이 버전만 달라 여러 벌 쌓이는 것을 막는다. */
+function norm(href) {
+  const u = new URL(href);
+  u.hash = "";
+  u.search = "";
+  if (u.pathname.endsWith("/")) u.pathname += "index.html";
+  return u.href;
+}
+
+/* ── 설치: 앱 껍데기 미리 받아 두기 ───────────────────────────── */
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(CORE);
+      await Promise.all(
+        CORE_URLS.map(async (p) => {
+          const url = abs(p);
+          try {
+            const res = await fetch(new Request(url, { cache: "reload" }));
+            if (res && res.ok) await cache.put(norm(url), res.clone());
+          } catch (_) {
+            /* 하나 못 받아도 설치를 막지 않는다 */
+          }
+        })
+      );
+      await self.skipWaiting();
+    })()
+  );
+});
+
+/* ── 활성화: 옛 버전 캐시 정리 + 용량 관리 ────────────────────── */
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    (async () => {
+      const names = await caches.keys();
+      await Promise.all(
+        names
+          .filter((n) => n.startsWith("fq-") && !KEEP.includes(n))
+          .map((n) => caches.delete(n))
+      );
+      await trimByCount(ASSET, LIMITS.asset);
+      await trimWebtoon(IMG);
+      await trimMedia();
+      await self.clients.claim();
+    })()
+  );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data === "SKIP_WAITING") self.skipWaiting();
+});
+
+/* ── 요청 가로채기 ───────────────────────────────────────────── */
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;                       // POST·PUT 등은 그대로
+
+  let url;
+  try { url = new URL(req.url); } catch (_) { return; }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return;
+  if (url.origin !== self.location.origin) return;        // Supabase·외부 CDN 통과
+
+  const path = url.pathname.toLowerCase();
+
+  // 오디오 — 오프라인 재생·탐색 지원
+  if (/\.(mp3|m4a|aac|ogg|wav)$/.test(path)) {
+    event.respondWith(mediaResponse(req, url));
+    return;
+  }
+
+  // 이미지·아이콘
+  if (/\.(png|jpe?g|gif|webp|avif|ico|svg)$/.test(path)) {
+    event.respondWith(staleWhileRevalidate(req, url));
+    return;
+  }
+
+  // HTML·JS·CSS·JSON — 온라인이면 항상 최신
+  const networkFirst =
+    req.mode === "navigate" ||
+    req.destination === "document" ||
+    req.destination === "script" ||
+    req.destination === "style" ||
+    /\.(html?|js|css|json|webmanifest|txt|md|xml)$/.test(path);
+  if (networkFirst) {
+    event.respondWith(networkFirstResponse(req, url));
+    return;
+  }
+
+  // 그 밖의 같은 사이트 요청도 최신 우선으로
+  event.respondWith(networkFirstResponse(req, url));
+});
+
+/* ── Network-First (HTML·JS·CSS·JSON) ─────────────────────────── */
+async function networkFirstResponse(req, url) {
+  const key = norm(url);
+  const isDoc = req.mode === "navigate" || req.destination === "document";
+  const cache = await caches.open(isDoc ? PAGE : ASSET);
+
+  let res = null;
+  try {
+    const fresh = new Request(req.url, {
+      method: "GET",
+      headers: req.headers,
+      credentials: "same-origin",
+      cache: "no-store",        // 브라우저 HTTP 캐시(10분)도 건너뛰고 서버 최신본
+      mode: "cors",
+      redirect: "follow",
+    });
+    res = await fetchWithTimeout(fresh, NET_TIMEOUT);
+    if (res && res.ok) {
+      cache.put(key, res.clone()).then(() => trimByCount(ASSET, LIMITS.asset)).catch(() => {});
+    }
+  } catch (_) { res = null; }
+
+  // 네트워크가 응답했으면 그대로 쓴다(404·500 포함 — 서버의 현재 상태가 맞다)
+  if (res && res.status !== 0) return res;
+
+  const hit = await cache.match(key);
+  if (hit) return hit;
+
+  // 캐시에도 없고 네트워크도 실패한 문서 → 오프라인 안내 화면
+  if (isDoc) {
+    const off = await caches.match(abs("./offline.html"));
+    if (off) return off;
+    return new Response(
+      "<!doctype html><meta charset=utf-8><title>오프라인</title>" +
+      "<p style='font-family:sans-serif;padding:24px;line-height:1.6'>" +
+      "지금은 오프라인이고 이 화면은 아직 저장되지 않았습니다.<br>" +
+      "인터넷에 연결한 뒤 한 번 열어 두면 다음부터는 오프라인에서도 볼 수 있습니다.</p>",
+      { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
+    );
+  }
+  return new Response("", { status: 504, statusText: "offline" });
+}
+
+async function fetchWithTimeout(request, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(request, { signal: ctrl.signal });
+  } catch (_) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* ── 이미지: Stale-While-Revalidate ──────────────────────────── */
+async function staleWhileRevalidate(req, url) {
+  const key = norm(url);
+  const cache = await caches.open(IMG);
+  const hit = await cache.match(key);
+
+  const network = fetch(req)
+    .then((res) => {
+      if (res && res.ok) {
+        cache.put(key, res.clone()).then(() => trimWebtoon(IMG)).catch(() => {});
+      }
+      return res;
+    })
+    .catch(() => null);
+
+  if (hit) return hit;
+  const fresh = await network;
+  if (fresh) return fresh;
+  return new Response("", { status: 504, statusText: "offline image" });
+}
+
+/* ── MP3: Cache-First + Range 응답 ───────────────────────────── */
+async function mediaResponse(req, url) {
+  const key = norm(url);
+  const cache = await caches.open(MEDIA);
+  const cached = await cache.match(key);
+  const range = req.headers.get("range");
+
+  if (cached && range) return rangeResponse(cached, range);
+  if (cached) return cached;
+
+  const res = await fetch(req);
+  // 206(부분 응답)은 저장하지 않는다 — 다음 완전 요청 때 통째로 저장
+  if (res && res.ok && res.status === 200 && !range) {
+    cache.put(key, res.clone()).then(() => trimMedia()).catch(() => {});
+  }
+  return res;
+}
+
+async function rangeResponse(cachedRes, rangeHeader) {
+  try {
+    const buf = await cachedRes.clone().arrayBuffer();
+    const size = buf.byteLength;
+    const m = /^bytes=(\d*)-(\d*)$/.exec(String(rangeHeader).trim());
+    if (!m) return cachedRes;
+
+    let start, end;
+    if (m[1] === "") {
+      const suffix = parseInt(m[2] || "0", 10);
+      start = Math.max(0, size - suffix);
+      end = size - 1;
+    } else {
+      start = parseInt(m[1], 10);
+      end = m[2] ? parseInt(m[2], 10) : size - 1;
+    }
+    if (isNaN(start) || isNaN(end) || start >= size) {
+      return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size } });
+    }
+    end = Math.min(end, size - 1);
+    const body = buf.slice(start, end + 1);
+    const headers = {
+      "Content-Type": cachedRes.headers.get("Content-Type") || "audio/mpeg",
+      "Content-Length": String(body.byteLength),
+      "Content-Range": "bytes " + start + "-" + end + "/" + size,
+      "Accept-Ranges": "bytes",
+    };
+    return new Response(body, { status: 206, statusText: "Partial Content", headers });
+  } catch (_) {
+    return cachedRes;
+  }
+}
+
+/* ── 캐시 용량 관리 ──────────────────────────────────────────── */
+async function trimByCount(name, max) {
+  const cache = await caches.open(name);
+  const keys = await cache.keys();
+  if (keys.length <= max) return;
+  for (let i = 0; i < keys.length - max; i++) await cache.delete(keys[i]);
+}
+
+/* 웹툰 컷은 최근 3일치 날짜 폴더만 남긴다(images/webtoon/YYYY-MM-DD/…).
+   그 밖의 이미지는 최대 400장까지. */
+async function trimWebtoon(name) {
+  const cache = await caches.open(name);
+  const keys = await cache.keys();
+  const stamp = /\/images\/webtoon\/(\d{4}-\d{2}-\d{2})\//;
+  const byDate = new Map();
+
+  for (const k of keys) {
+    const m = stamp.exec(new URL(k.url).pathname);
+    if (!m) continue;
+    if (!byDate.has(m[1])) byDate.set(m[1], []);
+    byDate.get(m[1]).push(k);
+  }
+  const dates = [...byDate.keys()].sort().reverse();
+  for (const d of dates.slice(LIMITS.webtoonDays)) {
+    for (const k of byDate.get(d)) await cache.delete(k);
+  }
+  await trimByCount(name, LIMITS.img);
+}
+
+/* 오디오는 파일명 날짜(audio/2026-12-03.mp3) 기준 최근 3회차만 남긴다. */
+async function trimMedia() {
+  const cache = await caches.open(MEDIA);
+  const keys = await cache.keys();
+  const named = keys
+    .map((k) => {
+      const path = new URL(k.url).pathname;
+      const m = /audio\/(\d{4}-\d{2}-\d{2})\.mp3$/.exec(path);
+      return { k, d: m ? m[1] : "" };
+    })
+    .sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+
+  for (const item of named.slice(LIMITS.media)) await cache.delete(item.k);
+}
