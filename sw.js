@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-03a";
+const VERSION = "2026-12-03b";
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -211,7 +211,12 @@ async function staleWhileRevalidate(req, url) {
   return new Response("", { status: 504, statusText: "offline image" });
 }
 
-/* ── MP3: Cache-First + Range 응답 ───────────────────────────── */
+/* ── MP3: Cache-First + Range 응답 ─────────────────────────────
+   <audio> 는 재생을 시작할 때 Range(부분) 요청을 보내고, 그 응답(206)은
+   파일 전체가 아니다. 그래서 부분 응답을 받은 경우에는 본문 전체를
+   따로 한 번 받아 캐시에 채워 둔다(그래야 오프라인에서도 재생된다). */
+const fetchingMedia = new Set();
+
 async function mediaResponse(req, url) {
   const key = norm(url);
   const cache = await caches.open(MEDIA);
@@ -222,11 +227,36 @@ async function mediaResponse(req, url) {
   if (cached) return cached;
 
   const res = await fetch(req);
-  // 206(부분 응답)은 저장하지 않는다 — 다음 완전 요청 때 통째로 저장
-  if (res && res.ok && res.status === 200 && !range) {
+  if (!res) return res;
+
+  if (res.status === 200 && !range) {
     cache.put(key, res.clone()).then(() => trimMedia()).catch(() => {});
+  } else if (res.status === 206 || range) {
+    cacheFullMedia(key);   // 응답은 기다리지 않고 뒤에서 채운다
   }
   return res;
+}
+
+async function cacheFullMedia(key) {
+  if (fetchingMedia.has(key)) return;
+  // 데이터 절약 모드면 굳이 통째로 받지 않는다
+  const conn = navigator.connection;
+  if (conn && conn.saveData) return;
+
+  fetchingMedia.add(key);
+  try {
+    if (await caches.match(key)) return;
+    const res = await fetch(new Request(key, { cache: "no-cache" }));
+    if (res && res.status === 200) {
+      const cache = await caches.open(MEDIA);
+      await cache.put(key, res.clone());
+      await trimMedia();
+    }
+  } catch (_) {
+    /* 다음 재생 때 다시 시도한다 */
+  } finally {
+    fetchingMedia.delete(key);
+  }
 }
 
 async function rangeResponse(cachedRes, rangeHeader) {
