@@ -46,7 +46,7 @@ def radio_titles():
     except OSError:
         return titles
     for m in re.finditer(
-        r"(\d+)편\s*·\s*(\d{4}-\d{2}-\d{2})\s*·\s*([^<]*)</div>\s*<h2[^>]*>(.*?)</h2>",
+        r"(\d+)편\s*·\s*(\d{4}-\d{2}-\d{2})\s*·\s*([^<]*)</div>\s*(?:<div[^>]*>.*?</div>\s*)*<h2[^>]*>(.*?)</h2>",
         html,
         re.S,
     ):
