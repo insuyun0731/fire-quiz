@@ -1,7 +1,7 @@
 # 🧠 소방기술사 AI 장기기억 (AI-MEMORY)
 
 > 사람: 윤인수 (@yooninsu1) · 관리: 머꽁(단일 병합자) · 저장: Supabase `quiz_sync` / `yooninsu1_study_memory_v1`
-> 갱신: 2026-12-03T21:16:25+09:00 · storeRev 1 · 레코드 69 (active 50 / review 19) · 정정 2 · 대기 제안 0
+> 갱신: 2026-12-03T21:19:56+09:00 · storeRev 2 · 레코드 69 (active 50 / review 19) · 정정 2 · 대기 제안 0
 > 이 파일은 `tools/memory_manager.py` 가 만든 사본입니다. 직접 고치지 말고 `propose`/`correct` 를 쓰세요.
 
 ## 1. 반드시 지킬 제작 규칙

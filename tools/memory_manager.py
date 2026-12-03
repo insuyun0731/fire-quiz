@@ -404,6 +404,7 @@ def derive_weaknesses(pairs: list[tuple[dict, str, str]]) -> tuple[list[dict], l
             source_agent="memory_seed:quiz_sync",
             review_after=days_after(14),
         )
+        rec["count"] = g["n"]
         if g["n"] >= 2:
             active.append(rec)
         else:
@@ -437,6 +438,7 @@ def derive_weaknesses(pairs: list[tuple[dict, str, str]]) -> tuple[list[dict], l
             source_agent="memory_seed:quiz_sync",
             review_after=days_after(21),
         )
+        rec["count"] = len(t["evidence"])
         active.append(rec)
     return active, review
 

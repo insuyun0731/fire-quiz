@@ -512,6 +512,10 @@
       s = String(s == null ? "" : s).trim();
       return s.length > n ? s.slice(0, n - 1) + "…" : s;
     }
+    function memN(r) {
+      if (!r) return 0;
+      return typeof r.count === "number" ? r.count : ((r.evidence || []).length);
+    }
 
     /* ── 모델 만들기 ──────────────────────────────────────── */
     function buildModel(st) {
@@ -738,7 +742,7 @@
       if (!top) {
         if (mem && mem.weak) {
           /* 오답 표시는 아직 없지만 장기기억이 가리키는 곳이 있으면 그걸 보여 준다 */
-          var mn = (mem.weak.evidence || []).length;
+          var mn = memN(mem.weak);
           var isFire = /NFTC|화안기/.test(mem.weak.topic || "");
           $("hmFocusTitle").innerHTML = h(mem.weak.topic) + " <i>기억 " + mn + "건</i>";
           $("hmFocusTxt").textContent = "아직 이 화면의 오답 표시는 없지만, 누적 기억이 이곳을 가리킵니다 — " +
@@ -763,7 +767,7 @@
       var extra = "";
       if (mem && mem.weak) {
         if (memHit(mem.weak.topic, top.name) || memHit(mem.weak.title, top.name)) {
-          extra += " 누적 기억에도 같은 곳이 " + (mem.weak.evidence || []).length + "건으로 남아 있습니다.";
+          extra += " 누적 기억에도 같은 곳이 " + memN(mem.weak) + "건으로 남아 있습니다.";
         } else {
           extra += " 누적 기억의 취약 1순위는 " + mem.weak.topic + "입니다.";
         }
@@ -775,7 +779,7 @@
         ("<span>" + h(top.name) + "</span>");
       if (mem && mem.correction) chips += "<span>정정 반영</span>";
       if (mem && mem.weak && (memHit(mem.weak.topic, top.name) || memHit(mem.weak.title, top.name))) {
-        chips += "<span>기억 " + (mem.weak.evidence || []).length + "건</span>";
+        chips += "<span>기억 " + memN(mem.weak) + "건</span>";
       }
       $("hmFocusChips").innerHTML = chips;
       $("hmFocusCta").href = href;
