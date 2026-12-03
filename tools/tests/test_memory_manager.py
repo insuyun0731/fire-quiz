@@ -153,8 +153,22 @@ class MemoryManagerTest(unittest.TestCase):
         with self.assertRaises(SystemExit):
             mm.main(["propose", "--kind", "correction", "--topic", "NFTC 108",
                      "--title", "정정 제안", "--body", "b", "--evidence", "a;;b",
-                     "--agent", "@gaengstar4", "--record-id", "mem_fact_nftc-108-분말소화설비"])
+                     "--agent", "@gaengstar4", "--record-id", "mem_fact_nftc-108-분말소화설비",
+                     "--before", "a", "--after", "b"])
         self.assertEqual(len(mm.load_store()["proposals"]), 0)
+
+    def test_correction_proposal_merges_after_approval(self):
+        target = "mem_fact_nftc-108-분말소화설비"
+        mm.main(["propose", "--kind", "correction", "--topic", "NFTC 108",
+                 "--title", "충전비 정정", "--body", "원문 재확인", "--evidence", "nftc:108;;notes:x",
+                 "--agent", "@gaeng90", "--record-id", target,
+                 "--before", "0.8", "--after", "0.9", "--approved-by", "윤인수"])
+        mm.main(["merge"])
+        s = mm.load_store()
+        old = [r for r in s["records"] if r["id"] == target][0]
+        self.assertEqual(old["status"], "superseded")
+        self.assertEqual(s["corrections"][-1]["after"], "0.9")
+        self.assertEqual(s["proposals"][-1]["status"], "merged")
 
     # ── 내보내기·문서
     def test_export_context_excludes_review_and_has_rules(self):

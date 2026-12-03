@@ -877,6 +877,8 @@ def cmd_propose(args) -> int:
         raise SystemExit("--evidence 를 1건 이상 주세요 (2건 미만이면 검토 대기로 들어갑니다)")
     if args.kind == "correction" and not args.approved_by:
         raise SystemExit("correction 제안에는 --approved-by 가 필요합니다")
+    if args.kind == "correction" and not (args.record_id and args.before and args.after):
+        raise SystemExit("correction 제안에는 --record-id·--before·--after 가 필요합니다")
     pid = f"prop_{_dt.datetime.now(KST).strftime('%Y%m%d%H%M%S')}_{len(store.get('proposals', [])) + 1}"
     prop = {
         "id": pid,
@@ -894,6 +896,10 @@ def cmd_propose(args) -> int:
         prop["record_id"] = args.record_id
     if args.approved_by:
         prop["approved_by"] = args.approved_by
+    if args.kind == "correction":
+        prop["before"] = args.before
+        prop["after"] = args.after
+        prop["reason"] = args.reason or args.body
     if args.kind == "inference" and not args.review_after:
         prop["review_after"] = days_after(14)
     elif args.review_after:
@@ -1173,6 +1179,9 @@ def main(argv=None) -> int:
     sp.add_argument("--review-after")
     sp.add_argument("--record-id", help="correction 제안이 가리키는 레코드")
     sp.add_argument("--approved-by")
+    sp.add_argument("--before", help="correction: 이전 값")
+    sp.add_argument("--after", help="correction: 정정 값")
+    sp.add_argument("--reason", help="correction: 이유 (없으면 --body)")
     sp.set_defaults(func=cmd_propose)
 
     sp = sub.add_parser("merge", help="대기 제안을 정본에 병합")
