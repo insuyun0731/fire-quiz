@@ -19,6 +19,11 @@
       try { f.contentDocument.documentElement.dataset.theme = "dark"; } catch (e) {}
     });
   }
+  if (q.get("y")) {
+    f.addEventListener("load", function () {
+      try { f.contentWindow.scrollTo(0, Number(q.get("y")) || 0); } catch (e) {}
+    });
+  }
 </script>
 </body>
 </html>
