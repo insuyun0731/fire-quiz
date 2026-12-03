@@ -3033,6 +3033,7 @@
        fingerprint(page|round|문항|사유) 로 같은 신고가 두 번 쌓이지 않는다.
      · 오프라인이면 이 기기에 큐로 쌓아 두고 연결되면 자동으로 보낸다.
      ============================================================ */
+  var ER_REST = AI_REST;
   var ER_SYNC = "yooninsu1_error_reports_v1";
   var ER_STORE = "fx_error_reports_v1";
   var ER_REASONS = ["정답이 틀림", "해설이 틀림", "지문·보기가 이상함", "근거·조문이 다름", "오탈자·표기", "기타"];
@@ -3299,6 +3300,7 @@
   }
 
   function erPost(row) {
+    if (!ER_REST) return Promise.reject(new Error("no-rest"));
     var url = ER_REST + "?sync_key=eq." + encodeURIComponent(ER_SYNC) + "&select=sync_key,payload";
     var ctrl = window.AbortController ? new AbortController() : null;
     var watchdog = window.setTimeout(function () { try { ctrl && ctrl.abort(); } catch (e) {} }, 12000);
@@ -3360,7 +3362,10 @@
     btn.disabled = true;
     btn.textContent = "⏳ 보내는 중…";
     erHint("보내는 중…");
-    erPost(row).then(function (out) {
+    var sent;
+    try { sent = erPost(row); }
+    catch (e) { sent = Promise.reject(e); }
+    sent.then(function (out) {
       erUi.busy = false;
       if (out && out.dup) {
         erMarkSent(ctx);
@@ -3395,7 +3400,9 @@
     function next() {
       if (i >= work.length) return;
       var row = work[i++];
-      erPost(row).then(function (out) {
+      var sent;
+      try { sent = erPost(row); } catch (e) { sent = Promise.reject(e); }
+      sent.then(function (out) {
         var s2 = erLocal();
         s2.sent[[row.page, erNorm(row.round), String(row.q_num), row.label || ""].join("|")] = { at: new Date().toISOString() };
         erLocalSave(s2);
@@ -3411,6 +3418,7 @@
 
   /** 서버에 이미 접수된 신고를 버튼에 표시(읽기 전용, 한 번). */
   function erPaintFromServer() {
+    if (!ER_REST) return;
     var url = ER_REST + "?sync_key=eq." + encodeURIComponent(ER_SYNC) + "&select=payload";
     var ctrl = window.AbortController ? new AbortController() : null;
     var watchdog = window.setTimeout(function () { try { ctrl && ctrl.abort(); } catch (e) {} }, 10000);
