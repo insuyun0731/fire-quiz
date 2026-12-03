@@ -61,7 +61,6 @@
   var scheduled = 0;
   var retryTimer = 0;
   var draftTimer = 0;
-  var draftPending = {};
 
   /* ── 작은 도우미 ─────────────────────────────────────────── */
   function now() { return Date.now(); }
@@ -857,7 +856,14 @@
   function downloadItem(item, onStep) {
     if (!("caches" in window)) return Promise.reject(new Error("no-cache-api"));
     return caches.open(dlCacheName()).then(function (cache) {
-      return putConcurrent(cache, item.files || [], onStep);
+      return putConcurrent(cache, item.files || [], onStep).then(function (res) {
+        if (res.errors) {
+          /* 일부 파일이 빠지면 오프라인에서 깨진 화면이 되므로 통째로 되돌린다 */
+          return Promise.all((item.files || []).map(function (u) { return cache.delete(dlKey(u)).catch(function () {}); }))
+            .then(function () { throw new Error("partial-download"); });
+        }
+        return res;
+      });
     }).then(function (res) {
       var rec = {
         key: item.key, kind: item.kind || "", title: item.title || item.key,
