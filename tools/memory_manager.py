@@ -807,6 +807,13 @@ def apply_correction(
 
 
 # ────────────────────────────────────────────── 명령들
+def _display_path(path: Path) -> str:
+    try:
+        return str(path.relative_to(ROOT))
+    except ValueError:
+        return str(path)
+
+
 def cmd_seed(args) -> int:
     source = read_source(args)
     store = build_seed(source)
@@ -816,7 +823,7 @@ def cmd_seed(args) -> int:
     print(f"시드 완료 — 레코드 {s['records']}건 (active {s['by_status'].get('active', 0)}, review {s['by_status'].get('review', 0)})")
     print(f"  종류: {s['by_kind']}")
     print(f"  정정 이력: {s['corrections']}건 · 제안 대기: {s['proposals_pending']}건")
-    print(f"  저장: {STORE_PATH.relative_to(ROOT)} / {MD_PATH.relative_to(ROOT)}")
+    print(f"  저장: {_display_path(STORE_PATH)} / {_display_path(MD_PATH)}")
     return 0
 
 
