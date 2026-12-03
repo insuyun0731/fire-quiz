@@ -598,6 +598,8 @@
       return true;
     }).catch(function (err) {
       st.error = String((err && err.message) || err || "pull");
+      st.ready = true;
+      emit();
       return false;
     });
   }
@@ -1134,15 +1136,26 @@
     bindNet();
     bindRadioChecks();
     requestPersist();
+    window.__fqDebug = { stage: "boot", err: "" };
     openDB().then(function () {
+      window.__fqDebug.stage = "db-open";
       return countPending();
     }).then(function (n) {
+      window.__fqDebug.stage = "count";
       st.pending = n;
       emit();
       if (st.online) {
-        pull().then(function () { flush(); });
+        window.__fqDebug.stage = "pull";
+        pull().then(function () {
+          window.__fqDebug.stage = "flush";
+          flush();
+        });
       }
-    }).catch(function () {
+    }).catch(function (e) {
+      window.__fqDebug.err = String((e && e.message) || e || "boot");
+      st.ready = true;
+      st.error = "저장소 " + window.__fqDebug.err;
+      emit();
       return countPending().then(function (n) { st.pending = n; emit(); });
     });
     // 30초마다: 온라인인데 못 보낸 것이 남아 있으면 다시 시도
