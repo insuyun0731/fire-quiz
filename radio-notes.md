@@ -8,6 +8,13 @@
 - 대본 원본: `downloads/fire-pe-radio-epNN-script.txt` (생성 작업은 `work_radio/`)
 - 다음 회차를 만들 때 **아래 "다룬 주제" 목록과 겹치지 않게** 잡고, 끝나면 이 파일에 한 절을 추가합니다.
 
+> **2026-12-03 구조 변경 — 회차는 세로로 쌓지 않습니다.** 윤인수2 님 요청으로 `radio.html` 이
+> 상단 **날짜(회차) 칩**으로 전환하는 방식이 됐습니다. 새 회차를 올릴 때는 ① `.ep-tabs` 맨 앞에 칩 추가 +
+> 이전 칩의 `on`/`aria-selected` 해제 ② 새 카드 묶음을 `<section class="ep" id="ep-MMDD" data-ep="YYYY-MM-DD"
+> role="tabpanel" aria-labelledby="ep-tab-MMDD">` 로 감싸 `<main>` 맨 앞에 넣고 이전 회차 `<section>` 에 `hidden`
+> ③ `<audio controls preload="metadata" src="audio/YYYY-MM-DD.mp3?v=1">` 형식 유지 — 세 단계입니다.
+> 자세한 구조·검증 기록은 `DESIGN-2026-12-02.md` 16절.
+
 ---
 
 ## 5편 · 2026-12-03 · 19분 42초 · 7.1 MB (정정 재배포 v2)

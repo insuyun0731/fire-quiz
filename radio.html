@@ -238,8 +238,72 @@
       .part-body { font-size: 12px; }
       details.q summary { font-size: 12.2px; }
     }
+    /* ── 회차(날짜) 선택 칩 줄 (2026-12-03) ─────────────────────
+       전에는 5개 회차가 세로로 쌓여 있어 스크롤을 내려야 다른 회차를
+       찾을 수 있었다. 이제 위의 날짜 칩을 누르면 그 회차 카드 묶음
+       (section.ep)만 보이고, 나머지는 hidden 으로 내려간다.            */
+    .ep-bar { max-width: 720px; margin: 14px auto 0; padding: 0 14px; }
+    .ep-tabs {
+      display: flex; flex-wrap: nowrap; gap: 6px;
+      padding: 7px; border-radius: 16px;
+      background: var(--card); border: 1px solid var(--line);
+      box-shadow: var(--sh-1);
+    }
+    .ep-tab {
+      flex: 1 1 0; min-width: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+      padding: 6px 4px 5px; border-radius: 11px;
+      border: 1.5px solid var(--line-2); background: var(--card-soft);
+      color: var(--ink-2);
+      box-shadow: 0 2px 0 var(--line-2);
+      transition: background .15s, color .15s, border-color .15s, box-shadow .15s, transform .08s;
+    }
+    .ep-tab b { font-size: 9.5px; font-weight: 900; letter-spacing: -.02em; color: var(--ink-3); line-height: 1.2; }
+    .ep-tab .d {
+      font-size: 12.5px; font-weight: 900; letter-spacing: -.03em; line-height: 1.2;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .ep-tab:hover { border-color: var(--blue-l2); background: var(--blue-l); color: var(--blue-d); }
+    .ep-tab:hover b { color: var(--blue-d); }
+    .ep-tab:active { transform: translateY(2px); box-shadow: none; }
+    .ep-tab.on {
+      background: linear-gradient(180deg, #3B82F6, #1D4ED8);
+      border-color: #1D4ED8; color: #ffffff; box-shadow: 0 2px 0 #1E40AF;
+    }
+    .ep-tab.on b { color: rgba(255, 255, 255, .86); }
+    .ep-tab:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .ep-hint { margin: 7px 2px 0; font-size: 11px; color: var(--ink-3); }
+    .ep { scroll-margin-top: 56px; }
+    .ep[hidden] { display: none !important; }
+
+    /* 한 편을 다 읽은 뒤 맨 아래에서 옆 회차로 바로 — 이 페이지 스크립트가 채운다 */
+    .ep-more { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 2px 0 18px; }
+    .ep-more > b { font-size: 10.5px; font-weight: 900; color: var(--ink-3); letter-spacing: .02em; }
+    .ep-more button {
+      font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer;
+      padding: 4px 9px; border-radius: 999px;
+      color: var(--ink-2); background: var(--card); border: 1px solid var(--line-2);
+      transition: color .15s, border-color .15s, background .15s;
+    }
+    .ep-more button:hover { color: var(--blue-d); border-color: var(--blue-l2); background: var(--blue-l); }
+
+    @media (min-width: 760px) {
+      .ep-bar { max-width: 940px; padding: 0 20px; }
+      .ep-tab { padding: 8px 6px 7px; }
+      .ep-tab b { font-size: 10.5px; }
+      .ep-tab .d { font-size: 14px; }
+    }
+    @media (min-width: 1120px) {
+      .ep-bar { max-width: 1180px; padding: 0 28px; }
+      .ep-tab { padding: 12px 8px 10px; gap: 2px; }
+      .ep-tab b { font-size: 12px; }
+      .ep-tab .d { font-size: 18px; }
+      .ep-hint { font-size: 12px; }
+    }
   </style>
   <link rel="stylesheet" href="fx.css?v=31" />
+  <noscript><style>.ep[hidden]{display:block!important}.ep-tabs,.ep-hint{display:none!important}</style></noscript>
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
@@ -267,7 +331,21 @@
     </div>
   </header>
 
+  <!-- ══ 회차(날짜) 선택 — 누르면 그 회차 카드만 바뀐다 (2026-12-03) ══ -->
+  <div class="ep-bar">
+    <div class="ep-tabs" role="tablist" aria-label="라디오 회차(날짜) 선택">
+      <button type="button" class="ep-tab on" role="tab" id="ep-tab-1203" aria-controls="ep-1203" aria-selected="true" tabindex="0" data-ep="2026-12-03" data-label="5편 · 2026-12-03" title="5편 · 2026-12-03 · 연기의 두 얼굴 — 빼내는 제연, 막는 제연"><b>5편</b><span class="d">12-03</span></button>
+      <button type="button" class="ep-tab" role="tab" id="ep-tab-1202" aria-controls="ep-1202" aria-selected="false" tabindex="-1" data-ep="2026-12-02" data-label="4편 · 2026-12-02" title="4편 · 2026-12-02 — 피난안전성 평가 — 에이셋과 알셋"><b>4편</b><span class="d">12-02</span></button>
+      <button type="button" class="ep-tab" role="tab" id="ep-tab-1201" aria-controls="ep-1201" aria-selected="false" tabindex="-1" data-ep="2026-12-01" data-label="3편 · 2026-12-01" title="3편 · 2026-12-01 — 옥내소화전 vs 스프링클러"><b>3편</b><span class="d">12-01</span></button>
+      <button type="button" class="ep-tab" role="tab" id="ep-tab-1130" aria-controls="ep-1130" aria-selected="false" tabindex="-1" data-ep="2026-11-30" data-label="2편 · 2026-11-30" title="2편 · 2026-11-30 — 초고층 건물의 연돌효과"><b>2편</b><span class="d">11-30</span></button>
+      <button type="button" class="ep-tab" role="tab" id="ep-tab-1129" aria-controls="ep-1129" aria-selected="false" tabindex="-1" data-ep="2026-11-29" data-label="1편 · 2026-11-29" title="1편 · 2026-11-29 — 연소·폭발공학 · 소화약제 · 유체·건축방재"><b>1편</b><span class="d">11-29</span></button>
+    </div>
+    <p class="ep-hint">날짜를 누르면 그 회차 방송만 보입니다. 기본은 가장 최근 회차입니다.</p>
+  </div>
+
   <main class="container">
+
+    <section class="ep" id="ep-1203" data-ep="2026-12-03" role="tabpanel" aria-labelledby="ep-tab-1203">
 
     <!-- ══ 5편 표지 ═════════════════════════════════════════ -->
     <article class="card cover">
@@ -440,6 +518,10 @@
       <p><b>방화구획</b> — 건축법령이 요구하는 구획과 소방 기준이 더하는 구획을 나란히 놓고, 면적·층·개구부·관통부를 정리합니다. 오늘의 제연이 <b>시간을 버는 설비</b>라면, 방화구획은 <b>시간을 쌓는 벽</b>입니다.</p>
       <p class="foot-note">소방기술사 라디오 · 5편 (2026-12-03) · 사례 스토리텔링 · 거실제연 vs 부속실 제연</p>
     </article>
+
+    </section>
+
+    <section class="ep" id="ep-1202" data-ep="2026-12-02" role="tabpanel" aria-labelledby="ep-tab-1202" hidden>
 
     <!-- ══ 4편 표지 ═════════════════════════════════════════ -->
     <article class="card cover">
@@ -628,9 +710,13 @@
     <!-- ══ 4편 다음 예고 ════════════════════════════════════ -->
     <article class="card next-card">
       <h2 class="sec-h"><span class="n">다음</span>5편은 이미 올라왔습니다</h2>
-      <p><b>5편(2026-12-03)</b>은 <b>제연설비 — 거실제연(빼내기)과 특별피난계단 부속실 제연(밀어넣기)</b>을 한 건물의 하룻밤으로 풀었습니다. 페이지 맨 위에서 바로 들을 수 있습니다.</p>
+      <p><b>5편(2026-12-03)</b>은 <b>제연설비 — 거실제연(빼내기)과 특별피난계단 부속실 제연(밀어넣기)</b>을 한 건물의 하룻밤으로 풀었습니다. 위의 <a href="#ep-1203" data-ep-jump="2026-12-03">12-03 회차 버튼</a>을 누르면 바로 들을 수 있습니다.</p>
       <p class="foot-note">소방기술사 라디오 · 4편 (2026-12-02) · 현장 Q&amp;A·구술 대비형 · 에이셋과 알셋</p>
     </article>
+
+    </section>
+
+    <section class="ep" id="ep-1201" data-ep="2026-12-01" role="tabpanel" aria-labelledby="ep-tab-1201" hidden>
 
     <!-- ══ 3편 표지 ═════════════════════════════════════════ -->
     <article class="card cover">
@@ -803,9 +889,13 @@
     <!-- ══ 3편 다음 예고 ════════════════════════════════════ -->
     <article class="card next-card">
       <h2 class="sec-h"><span class="n">다음</span>4편은 이미 올라왔습니다</h2>
-      <p><b>4편(2026-12-02)</b>은 <b>피난안전성 평가 — 에이셋과 알셋</b>을 여덟 개의 질문으로 풀었습니다. 페이지 맨 위에서 바로 들을 수 있습니다.</p>
+      <p><b>4편(2026-12-02)</b>은 <b>피난안전성 평가 — 에이셋과 알셋</b>을 여덟 개의 질문으로 풀었습니다. 위의 <a href="#ep-1202" data-ep-jump="2026-12-02">12-02 회차 버튼</a>을 누르면 바로 들을 수 있습니다.</p>
       <p class="foot-note">소방기술사 라디오 · 3편 (2026-12-01) · 비교·함정 집중형 · 옥내소화전 vs 스프링클러</p>
     </article>
+
+    </section>
+
+    <section class="ep" id="ep-1130" data-ep="2026-11-30" role="tabpanel" aria-labelledby="ep-tab-1130" hidden>
 
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.02</span>
@@ -972,15 +1062,13 @@
     <!-- ══ 2편 다음 예고 ════════════════════════════════════ -->
     <article class="card next-card">
       <h2 class="sec-h"><span class="n">다음</span>3편은 이미 올라왔습니다</h2>
-      <p><b>3편(2026-12-01)</b>은 <b>옥내소화전설비와 스프링클러설비</b>를 비교축 위에 올려 놓고 열 가지 함정을 짚었습니다. 페이지 맨 위에서 바로 들을 수 있습니다.</p>
+      <p><b>3편(2026-12-01)</b>은 <b>옥내소화전설비와 스프링클러설비</b>를 비교축 위에 올려 놓고 열 가지 함정을 짚었습니다. 위의 <a href="#ep-1201" data-ep-jump="2026-12-01">12-01 회차 버튼</a>을 누르면 바로 들을 수 있습니다.</p>
       <p class="foot-note">소방기술사 라디오 · 2편 (2026-11-30) · 1인 진행 · 초고층 연돌효과</p>
     </article>
 
-    <!-- ══ 이전 회차 ════════════════════════════════════════ -->
-    <article class="card">
-      <h2 class="sec-h"><span class="n">지난</span>이전 회차 — 3편 · 2편 · 1편</h2>
-      <p class="part-body"><b>3편(2026-12-01)</b> 옥내소화전 vs 스프링클러 · 19분 06초 · 비교·함정 집중형<br/><b>2편(2026-11-30)</b> 초고층 건축물의 연돌효과 · 19분 06초 · 1인 강의<br/><b>1편(2026-11-29)</b> 연소·폭발공학 · 소화약제 · 유체·건축방재 · 21분 08초 · 2인 토크</p>
-    </article>
+    </section>
+
+    <section class="ep" id="ep-1129" data-ep="2026-11-29" role="tabpanel" aria-labelledby="ep-tab-1129" hidden>
 
     <!-- ══ 표지 ═════════════════════════════════════════════ -->
     <article class="card cover">
@@ -1120,8 +1208,140 @@
       <p class="foot-note">소방기술사 라디오 · 1편 (2026-11-29) · 진행 인준 / 해설 선희</p>
     </article>
 
+    </section>
+
   </main>
   <script src="fx.js?v=31"></script>
   <script src="fx-offline.js?v=34"></script>
+  <script>
+  /* 회차(날짜) 전환 — 2026-12-03: 위 날짜 버튼으로 한 회차만 표시한다.
+     · 기본값 = 가장 최근 회차(12-03), 주소 뒤 #ep-1202 처럼 고정 주소도 지원
+     · 다른 회차로 넘어갈 때 재생 중이던 오디오는 멈춘다(위치 저장은 fx.js 몫)
+     · .ep-more(다른 회차) 버튼은 이 스크립트가 각 회차 끝에 붙인다 */
+  (function () {
+    var tabs = [].slice.call(document.querySelectorAll(".ep-tab"));
+    var panels = [].slice.call(document.querySelectorAll("section.ep"));
+    if (!tabs.length || !panels.length) return;
+    var bar = document.querySelector(".ep-bar");
+    var badge = document.getElementById("roundBadge");
+
+    function pauseIn(el) {
+      [].forEach.call(el.querySelectorAll("audio"), function (a) {
+        if (!a.paused) { try { a.pause(); } catch (e) {} }
+      });
+    }
+
+    /* #ep-1202 로 들어온 뒤 다른 회차로 넘어가면 해시를 지운다 —
+       다시 열었을 때 기본값(최신 회차)으로 돌아오게. 해시 없는 replaceState 는 스크롤하지 않는다. */
+    function clearHash() {
+      if (!window.location.hash) return;
+      try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+    }
+
+    function barTop() {
+      if (!bar) return 0;
+      return bar.getBoundingClientRect().top + (window.pageYOffset || 0) - 8;
+    }
+
+    function show(date, opts) {
+      opts = opts || {};
+      var hit = false;
+      panels.forEach(function (p) {
+        var on = p.getAttribute("data-ep") === date;
+        if (on) { hit = true; p.removeAttribute("hidden"); return; }
+        if (!p.hasAttribute("hidden")) pauseIn(p);
+        p.setAttribute("hidden", "");
+      });
+      if (!hit) return false;
+      tabs.forEach(function (t) {
+        var on = t.getAttribute("data-ep") === date;
+        t.classList.toggle("on", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        if (on && badge && t.getAttribute("data-label")) badge.textContent = t.getAttribute("data-label");
+      });
+      if (opts.scroll) {
+        /* 전환 직후 회차 버튼 줄이 화면에 남도록 — 상단 고정 탭바(.fx-navbar)가
+           떠 있으면 그 높이만큼 더 내려서 칩이 가려지지 않게 한다. */
+        var nav = document.querySelector(".pagenav.fx-navbar.is-on");
+        var navH = nav ? nav.getBoundingClientRect().height : 0;
+        var top = barTop() - navH - 8;
+        if (top < 0) top = 0;
+        if ((window.pageYOffset || 0) > top + 4) {
+          try { window.scrollTo({ top: top, behavior: "smooth" }); }
+          catch (e) { window.scrollTo(0, top); }
+        }
+      }
+      return true;
+    }
+
+    function buildMore() {
+      panels.forEach(function (p) {
+        if (p.querySelector(".ep-more")) return;
+        var box = document.createElement("div");
+        box.className = "ep-more";
+        var lbl = document.createElement("b");
+        lbl.textContent = "다른 회차";
+        box.appendChild(lbl);
+        tabs.forEach(function (t) {
+          if (t.getAttribute("data-ep") === p.getAttribute("data-ep")) return;
+          var b = document.createElement("button");
+          b.type = "button";
+          var d = t.querySelector(".d");
+          b.textContent = (t.querySelector("b") ? t.querySelector("b").textContent + " " : "") + (d ? d.textContent : "");
+          b.title = t.getAttribute("data-label") || "";
+          b.addEventListener("click", function () {
+            clearHash();
+            show(t.getAttribute("data-ep"), { scroll: true });
+          });
+          box.appendChild(b);
+        });
+        p.appendChild(box);
+      });
+    }
+
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        clearHash();
+        show(t.getAttribute("data-ep"), { scroll: true });
+      });
+    });
+
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest ? e.target.closest("[data-ep-jump]") : null;
+      if (!a) return;
+      e.preventDefault();
+      clearHash();
+      show(a.getAttribute("data-ep-jump"), { scroll: true });
+    });
+
+    var tablist = document.querySelector(".ep-tabs");
+    if (tablist) {
+      tablist.addEventListener("keydown", function (e) {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+        var i = 0;
+        tabs.forEach(function (t, k) { if (t.classList.contains("on")) i = k; });
+        var next = e.key === "ArrowRight" ? (i + 1) % tabs.length : (i - 1 + tabs.length) % tabs.length;
+        e.preventDefault();
+        show(tabs[next].getAttribute("data-ep"), { scroll: true });
+        tabs[next].focus();
+      });
+    }
+
+    var start = null;
+    var h = (window.location.hash || "").replace("#", "");
+    if (h) {
+      panels.forEach(function (p) {
+        if (p.id === h || p.getAttribute("data-ep") === h) start = p.getAttribute("data-ep");
+      });
+    }
+    if (!start) start = tabs[0].getAttribute("data-ep");
+    show(start);
+    buildMore();
+    /* #ep-1202 같은 고정 주소로 열면 브라우저가 그 카드로 스크롤해 회차 버튼이 화면 밖으로
+       올라간다 — 잠깐 뒤(상단 고정 탭바가 생긴 뒤) 버튼 줄이 보이는 자리로 다시 맞춘다. */
+    if (h) window.setTimeout(function () { show(start, { scroll: true }); }, 140);
+  })();
+  </script>
 </body>
 </html>
