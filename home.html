@@ -174,7 +174,7 @@
   <footer class="hm-foot">
     <span id="hmFootTime">기록 불러오는 중…</span>
     <span>·</span>
-    <span>데이터: Supabase <code>quiz_sync</code> + <a href="https://insuyun0731.github.io/study-tracker/?v=27">공부시간 트래커</a></span>
+    <span>데이터: Supabase <code>quiz_sync</code> + 장기기억 + <a href="https://insuyun0731.github.io/study-tracker/?v=27">공부시간 트래커</a></span>
   </footer>
 
   <noscript>
@@ -200,6 +200,7 @@
     var K_QUIZ  = "yooninsu1_fire_quiz_v1";
     var K_PE    = "yooninsu1_fire_pe_v1";
     var K_ESSAY = "yooninsu1_fire_essay_v1";
+    var K_MEM   = "yooninsu1_study_memory_v1";
 
     /* 시험 정보 기본값 — 트래커(payload.exam)에 값이 있으면 그쪽을 쓴다.
        2027년 국가기술자격 검정시행공고(공고 제2026-195호) 기준:
@@ -287,9 +288,9 @@
     }
     function loadAll() {
       var one = function (k) { return getRow(k).catch(function () { return null; }); };
-      return Promise.all([one(K_STUDY), one(K_QUIZ), one(K_PE), one(K_ESSAY), getBase()])
+      return Promise.all([one(K_STUDY), one(K_QUIZ), one(K_PE), one(K_ESSAY), getBase(), one(K_MEM)])
         .then(function (a) {
-          return { study: a[0], quiz: a[1], pe: a[2], essay: a[3], base: a[4], at: Date.now(), live: !!(a[1] || a[2] || a[0]) };
+          return { study: a[0], quiz: a[1], pe: a[2], essay: a[3], base: a[4], memory: a[5], at: Date.now(), live: !!(a[1] || a[2] || a[0]) };
         });
     }
 
@@ -318,7 +319,7 @@
     function saveSnap(st) {
       try {
         localStorage.setItem(SNAP_KEY, JSON.stringify({
-          at: st.at, study: st.study, quiz: st.quiz, pe: st.pe, essay: st.essay, base: st.base
+          at: st.at, study: st.study, quiz: st.quiz, pe: st.pe, essay: st.essay, base: st.base, memory: st.memory
         }));
       } catch (e) {}
     }
@@ -458,6 +459,60 @@
       return { list: list.slice(0, 5), total: total };
     }
 
+    /* ── 장기기억 읽기 (Phase 3 · 읽기 전용) ────────────────────
+       yooninsu1_study_memory_v1 의 active 레코드만 참고한다.
+       근거 2건 미만·검토 대기(review) 레코드는 여기서도 쓰지 않는다. */
+    function memActive(store) {
+      var out = [];
+      ((store && store.records) || []).forEach(function (r) {
+        if (!r || r.status !== "active") return;
+        if (!r.evidence || r.evidence.length < 2) return;
+        out.push(r);
+      });
+      return out;
+    }
+    function memHit(topic, name) {
+      var a = String(topic || "").toLowerCase().replace(/\s+/g, "");
+      var b = String(name || "").toLowerCase().replace(/\s+/g, "");
+      if (!a || !b) return false;
+      if (a.indexOf(b) >= 0 || b.indexOf(a) >= 0) return true;
+      var ta = a.split(/[·,\-]/), tb = b.split(/[·,\-]/);
+      for (var i = 0; i < ta.length; i++) {
+        if (ta[i].length >= 2 && tb.indexOf(ta[i]) >= 0) return true;
+      }
+      return false;
+    }
+    function memoryModel(store, weak) {
+      var act = memActive(store);
+      if (!act.length) return null;
+      var weakRecs = act.filter(function (r) { return r.kind === "inference"; });
+      weakRecs.sort(function (x, y) {
+        return (y.confidence || 0) - (x.confidence || 0) || ((y.evidence || []).length - (x.evidence || []).length);
+      });
+      var top = weak && weak.list && weak.list[0];
+      var match = null;
+      if (top) {
+        for (var i = 0; i < weakRecs.length; i++) {
+          if (memHit(weakRecs[i].topic, top.name) || memHit(weakRecs[i].title, top.name)) { match = weakRecs[i]; break; }
+        }
+      }
+      var byId = {};
+      ((store && store.records) || []).forEach(function (r) { if (r && r.id) byId[r.id] = r; });
+      var corrs = (store && store.corrections) || [];
+      var corr = null;
+      for (var j = corrs.length - 1; j >= 0 && !corr; j--) {
+        var c = corrs[j], rr = byId[c.record_id];
+        if (!rr) continue;
+        if ((top && (memHit(rr.topic, top.name) || memHit(c.after, top.name))) ||
+            (match && memHit(rr.topic, match.topic))) corr = c;
+      }
+      return { count: act.length, weak: match || weakRecs[0] || null, correction: corr };
+    }
+    function clip(s, n) {
+      s = String(s == null ? "" : s).trim();
+      return s.length > n ? s.slice(0, n - 1) + "…" : s;
+    }
+
     /* ── 모델 만들기 ──────────────────────────────────────── */
     function buildModel(st) {
       var today = keyOf();
@@ -496,6 +551,7 @@
       var scoreSum = 0, totalSum = 0;
       rounds.forEach(function (r) { scoreSum += r.score; totalSum += r.total; });
       var recent = rounds.slice(-8);
+      var weak = weakOf(st);
 
       /* 오늘의 학습 5종 */
       var items = [];
@@ -540,7 +596,7 @@
         monthMin: monthMin, monthGoal: monthGoal, weekMin: weekMin, week: week,
         streak: streakOf(mins, today), longest: longest,
         exam: exam, rounds: rounds, overall: { score: scoreSum, total: totalSum, pct: totalSum ? scoreSum / totalSum * 100 : null },
-        recent: recent, weak: weakOf(st), items: items, at: st.at, live: st.live, snap: !!st.snap
+        recent: recent, weak: weak, memory: memoryModel(st.memory, weak), items: items, at: st.at, live: st.live, snap: !!st.snap
       };
     }
 
@@ -678,7 +734,21 @@
 
     function paintFocus(m) {
       var top = m.weak.list[0];
+      var mem = m.memory;
       if (!top) {
+        if (mem && mem.weak) {
+          /* 오답 표시는 아직 없지만 장기기억이 가리키는 곳이 있으면 그걸 보여 준다 */
+          var mn = (mem.weak.evidence || []).length;
+          var isFire = /NFTC|화안기/.test(mem.weak.topic || "");
+          $("hmFocusTitle").innerHTML = h(mem.weak.topic) + " <i>기억 " + mn + "건</i>";
+          $("hmFocusTxt").textContent = "아직 이 화면의 오답 표시는 없지만, 누적 기억이 이곳을 가리킵니다 — " +
+            clip(mem.weak.body, 110);
+          $("hmFocusChips").innerHTML = "<span>" + h(mem.weak.topic) + "</span>" +
+            (mem.correction ? "<span>정정 반영</span>" : "");
+          $("hmFocusCta").href = isFire ? "./?v=27" : "pe.html?v=27";
+          $("hmFocusCta").textContent = (isFire ? "화안기 30문제" : "기술사 30문제") + " 풀러 가기 →";
+          return;
+        }
         $("hmFocusTitle").textContent = "기록이 쌓이면 알려 드립니다";
         $("hmFocusTxt").textContent = "오늘 문제를 풀고 틀린 문제에 표시를 남기면, 다음 화면에서 가장 약한 곳 한 곳을 골라 드립니다.";
         $("hmFocusChips").innerHTML = "";
@@ -690,10 +760,24 @@
       var href = top.page === "기술사" ? "pe.html?v=27" : "./?v=27";
       $("hmFocusTitle").innerHTML = h(top.name) + " <i>" + top.count + "건</i>";
       var det = top.top.length ? top.top.slice(0, 2).join(" · ") : "표시된 항목";
+      var extra = "";
+      if (mem && mem.weak) {
+        if (memHit(mem.weak.topic, top.name) || memHit(mem.weak.title, top.name)) {
+          extra += " 누적 기억에도 같은 곳이 " + (mem.weak.evidence || []).length + "건으로 남아 있습니다.";
+        } else {
+          extra += " 누적 기억의 취약 1순위는 " + mem.weak.topic + "입니다.";
+        }
+      }
+      if (mem && mem.correction) extra += " 이 주제는 정정 이력이 있습니다 — " + clip(mem.correction.after, 70) + ".";
       $("hmFocusTxt").textContent = "가장 많이 걸린 곳입니다 — " + det + ". " + pageName +
-        "에서 " + top.name + " 문항부터 다시 풀면 같은 함정을 두 번 맞지 않습니다.";
-      $("hmFocusChips").innerHTML = top.top.map(function (t) { return "<span>" + h(t) + "</span>"; }).join("") ||
+        "에서 " + top.name + " 문항부터 다시 풀면 같은 함정을 두 번 맞지 않습니다." + extra;
+      var chips = top.top.map(function (t) { return "<span>" + h(t) + "</span>"; }).join("") ||
         ("<span>" + h(top.name) + "</span>");
+      if (mem && mem.correction) chips += "<span>정정 반영</span>";
+      if (mem && mem.weak && (memHit(mem.weak.topic, top.name) || memHit(mem.weak.title, top.name))) {
+        chips += "<span>기억 " + (mem.weak.evidence || []).length + "건</span>";
+      }
+      $("hmFocusChips").innerHTML = chips;
       $("hmFocusCta").href = href;
       $("hmFocusCta").textContent = pageName + " 풀러 가기 →";
     }

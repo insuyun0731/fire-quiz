@@ -1,0 +1,1518 @@
+{
+  "v": 1,
+  "updatedAt": "2026-12-03T21:16:25+09:00",
+  "storeRev": 1,
+  "baseUpdatedAt": "2026-12-03T12:16:26.45052+00:00",
+  "meta": {
+    "owner": "윤인수 (@yooninsu1)",
+    "steward": "머꽁 (main, 단일 병합자)",
+    "supabase": {
+      "url": "https://rodxhpayhngqnovhkvdu.supabase.co",
+      "table": "quiz_sync",
+      "sync_key": "yooninsu1_study_memory_v1"
+    },
+    "generator": "tools/memory_manager.py",
+    "policy": {
+      "fact": "신뢰도 1.0 + 근거 2건 이상",
+      "inference": "신뢰도 0.5~0.9 + review_after, 근거 2건 이상",
+      "preference": "사용자 확정 1.0 + 근거 2건 이상",
+      "review": "근거 부족·상충 — 생성에 사용 금지"
+    },
+    "counts": {
+      "records": 69,
+      "by_kind": {
+        "preference": 9,
+        "fact": 10,
+        "inference": 50
+      },
+      "by_status": {
+        "active": 50,
+        "review": 19
+      },
+      "corrections": 2,
+      "proposals_pending": 0
+    }
+  },
+  "records": [
+    {
+      "id": "mem_preference_제작-원칙-설명-방식",
+      "kind": "preference",
+      "topic": "제작 원칙 · 설명 방식",
+      "title": "모든 자료는 WHY 공학 원리 중심으로",
+      "body": "문제·해설·교안·라디오·웹툰 모두 '무엇'보다 '왜 그렇게 되는가'를 먼저 설명한다. 공식과 수치만 나열하지 않고 유체·열역학·연소 원리에서 출발해 결론을 끌어낸다.",
+      "evidence": [
+        "rule:2026-12-02 갱(@gaeng90) 전달 — 모든 콘텐츠 WHY·공학 원리 통일",
+        "artifact:2026-12-03 study.html·radio 5편 WHY 중심 제작",
+        "user:2026-12-03 13:56 전 피클 교육 지시"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-12-02",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_preference_제작-원칙-수식-표기",
+      "kind": "preference",
+      "topic": "제작 원칙 · 수식 표기",
+      "title": "수식 아래 `• 기호 : 이름(단위)` 한 줄 불릿",
+      "body": "수식은 가운데 정렬 수학 서체로 두고, 바로 아래에 기호를 한 줄씩 `• 기호 : 이름(단위)` 불릿으로 적는다. 가운뎃점(·)으로 한 문단에 몰아 쓰지 않는다. 예시 계산 문장은 불릿 아래 한 줄로 분리한다.",
+      "evidence": [
+        "user:2026-12-03 08:26 Before/After 사진 2장 — 기호 하나씩 불릿 지시",
+        "commit:0513e18 study.html 수식 카드 6개(ΔP_b·A_in·Q·A·Q_급기·F) 불릿 정리",
+        "design:DESIGN-2026-12-02.md §4 세로 분수 규칙"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-12-03",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_preference_제작-원칙-단위",
+      "kind": "preference",
+      "topic": "제작 원칙 · 단위",
+      "title": "모든 수치에 공학 단위 기호를 붙인다",
+      "body": "수치 뒤에 `m/s`, `Pa`, `㎥/h`, `㎡`, `N`, `L/min`, `㎫`, `㏁` 등 공학 단위를 생략하지 않는다. 수식·기호가 나오면 각 변수의 의미와 단위까지 전부 풀이를 단다.",
+      "evidence": [
+        "rule:2026-12-03 04:00 갱(@gaeng90) 공통지침 — 수식 기호·단위 전부 풀이",
+        "user:2026-12-03 08:26 사진 — 단위 누락 지적",
+        "notes:2026-12-03 '12.2 L/min' 단위 붙인 입력 채점 보정"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-12-02",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_preference_제작-원칙-용어",
+      "kind": "preference",
+      "topic": "제작 원칙 · 용어",
+      "title": "표준 용어 — `성층화`와 `중성대(Neutral Plane)`를 구분",
+      "body": "`'성층'`처럼 임의로 줄이지 않고 `성층화(Stratification)`로 쓴다. 성층화(온도·밀도 차로 연기층과 공기층이 나뉘는 현상)와 중성대(실내외 압력차 ΔP=0인 수평 기준면, 연돌·부력 차압 계산의 기준 높이)를 뭉뚱그리지 않는다.",
+      "evidence": [
+        "user:2026-12-03 13:56 study.html 7.2.1~7.2.2 직접 지적",
+        "artifact:2026-12-03 essay.html·study.html 표준 용어 반영",
+        "rule:@gaeng90·@gaengstar4·@meokkongibuha9 전달 완료"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-12-03",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_preference_제작-원칙-근거-검증",
+      "kind": "preference",
+      "topic": "제작 원칙 · 근거 검증",
+      "title": "법령 원문·공학적 근거 1순위 교차 검증",
+      "body": "자료를 올리기 전에 현행 법령 원문과 공학적 근거·취지를 먼저 대조한다. 조항 번호와 시행일을 함께 적고, 원문을 확보하지 못한 조항은 인용하지 않는다.",
+      "evidence": [
+        "rule:2026-12-02 22:52 갱(@gaeng90) 공통지침 — 법령 원문·취지 1순위",
+        "notes:2026-12-03 조항+시행일 표기·NFPC 원문 미확보 시 인용 금지",
+        "notes:2026-12-03 Q10 배관구경 원문 대조 정정"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-12-02",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_preference_제작-원칙-오답-해설",
+      "kind": "preference",
+      "topic": "제작 원칙 · 오답 해설",
+      "title": "오답은 '왜 그렇게 답했는지'와 '그 답이 무엇의 값인지'를 짚는다",
+      "body": "정답만 제시하지 않는다. 사용자가 고른 오답이 실제로 무엇에 대한 값인지(예: 350은 옥외소화전 방수량) 짚고, 다음에 같은 함정을 피하도록 비교 대상을 함께 준다.",
+      "evidence": [
+        "user:2026-11-27 오답별 혼동 포인트 피드백 요청",
+        "code:index.html optionNotes·wrongHints, pe.html optionNotes",
+        "artifact:2026-12-02 오답 피드백 렌더 검수 9/9"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-11-27",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_preference_제작-원칙-출제",
+      "kind": "preference",
+      "topic": "제작 원칙 · 출제",
+      "title": "객관식 정답은 1~4번에 고르게 분산",
+      "body": "한 회차의 객관식 정답이 한 번호에 몰리지 않게 1~4번을 고르게 배치하고, 회전 후에도 정답 표시가 1개만 남는지 확인한다.",
+      "evidence": [
+        "user:2026-11-27 저녁 회차 정답이 전부 1번 — 지적",
+        "notes:2026-12-03 정답 위치 1번 2·2번 3·3번 2·4번 1 확인"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-11-27",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_preference_제작-원칙-서술형-모범답안",
+      "kind": "preference",
+      "topic": "제작 원칙 · 서술형 모범답안",
+      "title": "서술형 모범답안은 실제 기술사 답안지 형식",
+      "body": "요약 카드가 아니라 `1. 개요 → 2. 적용범위·비교표 → 3. 수식과 변수 설명 → 4. 부위별 수치·개념도 → 5. 결론` 순서의 실전 답안으로 쓴다. 라벨 겹침과 여백까지 검수한다.",
+      "evidence": [
+        "user:2026-11-30 '기술사 모범답안이 이렇다고? 제대로 해봐'",
+        "artifact:downloads/fire-seismic-pe-answer.png · fire-hydrant-pe-answer.png",
+        "notes:essay.html 5단 모범답안 구조"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-11-30",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_preference_제작-원칙-재출제",
+      "kind": "preference",
+      "topic": "제작 원칙 · 재출제",
+      "title": "직전 회차 오답은 당일 재출제하지 않고 3·7일 주기로 돌린다",
+      "body": "방금 틀린 문항을 같은 날 다시 내면 중복·암기 효과만 남는다. 당일 직전 회차 오답은 다음 3일·7일 주기로 넘기고, 그 사이에는 같은 개념을 다른 각도(역방향·조건변경·판별형)로 낸다.",
+      "evidence": [
+        "notes:2026-12-01 '당일 직전 회차 즉시 재출제 금지' 원칙",
+        "notes:2026-12-03 12-02 오답 2건을 12-04·12-06 주기로 이월",
+        "artifact:notes.md 회차별 취약 문항 근거"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-12-01",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_fact_nftc-103-교차배관-수직배수배관",
+      "kind": "fact",
+      "topic": "NFTC 103 교차배관·수직배수배관",
+      "title": "교차배관 최소 40 ㎜ · 수직배수배관 최소 50 ㎜",
+      "body": "스프링클러설비 교차배관의 최소 구경은 40 ㎜ 이상(패들형유수검지장치 사용 시 교차배관과 동일), 수직배수배관의 최소 구경은 50 ㎜ 이상이다. 11-29 오후 회차가 50/40으로 뒤바꿔 표기했던 것을 2026-12-03 원문 대조로 정정했다.",
+      "evidence": [
+        "nftc:NFTC 103 2.5.10.1·2.5.14 (2026.7.1)",
+        "notes:2026-12-03 '11-29 오후 Q10 배관 구경' 정정 기록",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-27 오후::6 (교차배관 40)"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-11-27",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_fact_nftc-108-분말소화설비",
+      "kind": "fact",
+      "topic": "NFTC 108 분말소화설비",
+      "title": "저장용기 충전비 0.8 이상 · 가압식 안전밸브 1.8배",
+      "body": "분말소화설비 저장용기의 충전비는 0.8 이상이다. 저장용기 안전밸브는 가압식이 최고사용압력의 1.8배 이하, 축압식이 내압시험압력의 0.8배 이하에서 작동한다. CO₂(1.5~1.9/1.1~1.4)·할론과 혼동하지 않는다.",
+      "evidence": [
+        "nftc:NFTC 108 2.1.2.4 (2023.2.10)",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-27 저녁::5 (충전비 1.6 오답)",
+        "notes:2026-12-03 Q21 해설 정정 반영"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-11-27",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_fact_nftc-501-거실제연설비",
+      "kind": "fact",
+      "topic": "NFTC 501 거실제연설비",
+      "title": "배출량 4단계 — 5,000 / 40,000 / 45,000 / 65,000 ㎥/h",
+      "body": "거실제연설비의 배출량은 최소 5,000 ㎥/h, 바닥면적 400 ㎡ 이상 40,000, 1,000 ㎡ 이상 45,000, 3,000 ㎡ 이상 65,000 ㎥/h으로 늘어난다. 제연경계의 수직거리 2.7 m이면 표 2.3.2.1에 따라 50,000 ㎥/h이다.",
+      "evidence": [
+        "nftc:NFTC 501 2.3.1.1·표 2.3.2.1·2.3.2.2 (2024.10.1)",
+        "notes:2026-12-03 Q1~Q5 제연 20문항 근거",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오후::1 (통로 45,000 오답)"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-11-29",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_fact_nftc-501a-부속실-제연설비",
+      "kind": "fact",
+      "topic": "NFTC 501A 부속실 제연설비",
+      "title": "차압 12.5 ㎩ · 개방력 110 N · 비개방층 70 % · 방연풍속 0.7/0.5 ㎧",
+      "body": "스프링클러설비가 설치된 특별피난계단 부속실의 차압은 12.5 ㎩(부력식), 출입문 개방력 110 N, 개방 중 잔여 차압 70 %, 방연풍속은 0.7 ㎧(비개방층 0.5 ㎧)이다. 501A의 비상전원 20분은 604 고층 40분과 구분한다.",
+      "evidence": [
+        "nftc:NFTC 501A 2.3.1·2.10.1·2.11.1.4.1 (2026.7.1)",
+        "notes:2026-12-03 Q13~Q15 근거",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 오후::13 (12.5 ㎩ → 40 오답)"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-11-30",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_fact_nftc-203-지하주차장-보-구획",
+      "kind": "fact",
+      "topic": "NFTC 203 지하주차장 보 구획",
+      "title": "보 깊이 30 ㎝·거리 40 % 이상이면 보로 구획된 부분마다 1개",
+      "body": "보의 깊이가 30 ㎝ 이상이고 보와 보 사이 내측면 거리가 바닥에서 천장까지 수직 높이의 40 % 이상이면 보로 구획된 부분마다 감지기 1개 이상을 설치한다(2026.3.1 개정). 30 ㎝(깊이)와 40 %(비율)를 바꿔 놓는 보기가 반복된다.",
+      "evidence": [
+        "nftc:NFTC 203 2.4.3.2 (2026.3.1)",
+        "ai_request:req_mx5z48t3aipd1 (2026-12-02 오후 Q27 해설 요청)",
+        "quiz:yooninsu1_fire_quiz_v1/confused:2026-12-02 오후::27"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-12-02",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_fact_nftc-203-감지기-설치간격",
+      "kind": "fact",
+      "topic": "NFTC 203 감지기 설치간격",
+      "title": "연기감지기 2종 30·15 m / 3종 20·10 m",
+      "body": "연기감지기의 감지기 사이 거리는 2종 30 m·수직거리 15 m, 3종 20 m·수직거리 10 m이다. 두 짝을 서로 바꿔 놓는 보기가 매번 나온다.",
+      "evidence": [
+        "nftc:NFTC 203 2.4.3.10.2 (2026.3.1)",
+        "quiz:yooninsu1_fire_quiz_v1/confused:2026-12-02 오후::18",
+        "notes:2026-12-03 203 3종 간격 문장 중복 검사"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-12-02",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_fact_피난공학-aset-rset",
+      "kind": "fact",
+      "topic": "피난공학 · ASET/RSET",
+      "title": "ASET는 건물이 버티는 시간, RSET은 사람이 쓰는 시간",
+      "body": "ASET = 착화부터 연기·열이 인명안전기준 위험한계에 도달할 때까지(화재 시뮬레이션으로 계산). RSET = 감지·경보 + 피난개시 + 이동 시간의 합(피난 시뮬레이션). 피난안전성은 ASET > RSET이고 그 차이가 설계 여유다.",
+      "evidence": [
+        "ai_request:req_mx5xojzwjvn72 (ASET를 rset으로 오답)",
+        "ai_request:req_mx5xp0o793hgm (RSET 문장에 O 오답)",
+        "artifact:2026-12-02 저녁 essay.html 136회 2교시 3번"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-12-02",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_fact_제연-성층화-중성대",
+      "kind": "fact",
+      "topic": "제연 · 성층화·중성대",
+      "title": "성층화와 중성대는 다른 개념",
+      "body": "성층화 = 온도·밀도 차로 상부 뜨거운 연기층과 하부 찬 공기층이 나뉘는 현상. 중성대 = 실내외 압력차 ΔP=0이 되는 수평 기준면으로, 연돌효과·부력 차압 계산의 기준 높이.",
+      "evidence": [
+        "nftc:NFTC 501 2.1.2.2·2.3.1.1 (2024.10.1)",
+        "user:2026-12-03 13:56 '성층이 맞는지 보통 중성대라 하는데' 지적",
+        "artifact:2026-12-03 study.html 7.2.2 수정·배포"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:curated",
+      "valid_from": "2026-12-03",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_건축방재",
+      "kind": "inference",
+      "topic": "건축방재",
+      "title": "건축방재 취약 — 누적 15건",
+      "body": "기술사 15건(오답 12·헷갈림 3). 자주 걸린 세부: 계단참 유효너비 2건, 방화구획 대상 건축물 2건, 풍도 관통부 2건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-28 저녁::42",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-28 저녁::43",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 오전::30",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 오전::33",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 저녁::33",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 저녁::34",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 오전::6",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 저녁::8",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-02 오후::10",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-02 오후::12"
+      ],
+      "confidence": 0.9,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-103",
+      "kind": "inference",
+      "topic": "NFTC 103",
+      "title": "NFTC 103 취약 — 누적 11건",
+      "body": "화안기 10건 · 기술사 1건(오답 8·헷갈림 3). 자주 걸린 세부: 지하주차장 스프링클러 방식 2건, 병합 확인 2건, 교차배관 최소구경 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-27 오후::6",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오전::8",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오후::10",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오후::12",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 저녁::8",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 저녁::36",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-30 저녁::14",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-12-01 오전::2",
+        "quiz:yooninsu1_fire_quiz_v1/confused:2026-11-29 저녁::36",
+        "quiz:yooninsu1_fire_quiz_v1/confused:2026-11-28 저녁::41"
+      ],
+      "confidence": 0.9,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_소화약제",
+      "kind": "inference",
+      "topic": "소화약제",
+      "title": "소화약제 취약 — 누적 10건",
+      "body": "기술사 10건(오답 8·헷갈림 2). 자주 걸린 세부: 강화액소화약제 2건, 포의 팽창비 구간(복습) 2건, 물의 증발잠열 2건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-28 저녁::37",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 오전::23",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 오전::26",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 오전::29",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 저녁::26",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 저녁::27",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 오전::12",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 오후::3",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-11-30 오후::3",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-11-30 오전::12"
+      ],
+      "confidence": 0.9,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_연소공학",
+      "kind": "inference",
+      "topic": "연소공학",
+      "title": "연소공학 취약 — 누적 8건",
+      "body": "기술사 8건(오답 6·헷갈림 2). 자주 걸린 세부: 최소점화에너지(MIE) 3건, 화재하중 2건, 연소범위(프로판) 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-28 저녁::1",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-28 저녁::2",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-28 저녁::24",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 오전::6",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 저녁::2",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-01 오전::1",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-12-01 오전::1",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-11-29 저녁::2"
+      ],
+      "confidence": 0.9,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_소방법령",
+      "kind": "inference",
+      "topic": "소방법령",
+      "title": "소방법령 취약 — 누적 8건",
+      "body": "기술사 8건(오답 6·헷갈림 2). 자주 걸린 세부: 소방시설등의 정의 2건, 성능위주설계의 근거 조문 2건, 관계인 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 오전::40",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 오전::9",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 오후::8",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 저녁::9",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-02 오후::6",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-02 오후::9",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-12-02 오후::6",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-11-30 오후::8"
+      ],
+      "confidence": 0.9,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_전기",
+      "kind": "inference",
+      "topic": "전기",
+      "title": "전기 취약 — 누적 7건",
+      "body": "기술사 7건(오답 6·헷갈림 1). 자주 걸린 세부: 누전차단기 정격감도전류 2건, 3상 전력 계산 1건, 감전 시 전류 경로 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 오전::48",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 오전::49",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 오전::50",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 저녁::22",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 오후::10",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 저녁::7",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-11-30 오후::10"
+      ],
+      "confidence": 0.9,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-108",
+      "kind": "inference",
+      "topic": "NFTC 108",
+      "title": "NFTC 108 취약 — 누적 6건",
+      "body": "화안기 6건(오답 5·헷갈림 1). 자주 걸린 세부: 비상전원 작동시간 3건, 저장용기 충전비 1건, 저장용기 안전밸브 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-27 저녁::5",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오전::1",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오전::3",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오전::4",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 저녁::3",
+        "quiz:yooninsu1_fire_quiz_v1/confused:2026-11-29 저녁::3"
+      ],
+      "confidence": 0.9,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-103a",
+      "kind": "inference",
+      "topic": "NFTC 103A",
+      "title": "NFTC 103A 취약 — 누적 5건",
+      "body": "화안기 5건(오답 3·헷갈림 2). 자주 걸린 세부: 수원 5개 3건, 간이헤드와 천장 거리 1건, 간이스프링클러 수원(재출제) 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오후::13",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오후::14",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 저녁::21",
+        "quiz:yooninsu1_fire_quiz_v1/confused:2026-11-30 저녁::11",
+        "quiz:yooninsu1_fire_quiz_v1/confused:2026-11-29 저녁::21"
+      ],
+      "confidence": 0.85,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-501",
+      "kind": "inference",
+      "topic": "NFTC 501",
+      "title": "NFTC 501 취약 — 누적 5건",
+      "body": "화안기 5건(오답 4·헷갈림 1). 자주 걸린 세부: 단위면적당 배출량 2건, 통로 배출량 1건, 거실 최소 배출량 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오후::34",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 저녁::30",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 저녁::40",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-12-01 오전::18",
+        "quiz:yooninsu1_fire_quiz_v1/confused:2026-11-29 저녁::40"
+      ],
+      "confidence": 0.85,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-203",
+      "kind": "inference",
+      "topic": "NFTC 203",
+      "title": "NFTC 203 취약 — 누적 5건",
+      "body": "화안기 5건(오답 3·헷갈림 2). 자주 걸린 세부: 지하주차장 보 구획 감지기 조건 2건, 계단 1건, 연기감지기 설치 간격 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-30 저녁::3",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-12-01 오전::5",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-12-02 오후::27",
+        "quiz:yooninsu1_fire_quiz_v1/confused:2026-12-02 오후::27",
+        "quiz:yooninsu1_fire_quiz_v1/confused:2026-12-02 오후::18"
+      ],
+      "confidence": 0.85,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-102",
+      "kind": "inference",
+      "topic": "NFTC 102",
+      "title": "NFTC 102 취약 — 누적 4건",
+      "body": "화안기 4건(오답 4·헷갈림 0). 자주 걸린 세부: 호스릴옥내소화전 수직배관 1건, 호스릴 가지배관 구경 1건, 옥내소화전 방수량 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-28 저녁::47",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오전::14",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-12-01 오전::1",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-12-01 오전::17"
+      ],
+      "confidence": 0.8,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-107",
+      "kind": "inference",
+      "topic": "NFTC 107",
+      "title": "NFTC 107 취약 — 누적 4건",
+      "body": "화안기 4건(오답 3·헷갈림 1). 자주 걸린 세부: 할론 2402 충전비 1건, 할론 2402 가압식 충전비 1건, 할론 2402 축압식 충전비 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오전::26",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오후::21",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오후::23",
+        "quiz:yooninsu1_fire_quiz_v1/confused:2026-11-29 저녁::42"
+      ],
+      "confidence": 0.8,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_위험물안전관리법",
+      "kind": "inference",
+      "topic": "위험물안전관리법",
+      "title": "위험물안전관리법 취약 — 누적 4건",
+      "body": "기술사 4건(오답 4·헷갈림 0). 자주 걸린 세부: 제2류 위험물 2건, 지정수량 1건, 제조소 설치 허가 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-28 저녁::47",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 오전::45",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 오전::46",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 저녁::46"
+      ],
+      "confidence": 0.8,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-605",
+      "kind": "inference",
+      "topic": "NFTC 605",
+      "title": "NFTC 605 취약 — 누적 3건",
+      "body": "화안기 3건(오답 2·헷갈림 1). 자주 걸린 세부: 연소방지설비 살수구역 길이 2건, 지하구 환기구 간격(재출제) 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-30 저녁::9",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-12-01 오전::12",
+        "quiz:yooninsu1_fire_quiz_v1/confused:2026-11-30 저녁::9"
+      ],
+      "confidence": 0.75,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_유체역학",
+      "kind": "inference",
+      "topic": "유체역학",
+      "title": "유체역학 취약 — 누적 3건",
+      "body": "기술사 3건(오답 3·헷갈림 0). 자주 걸린 세부: 관 마찰손실 1건, 관경 변화와 마찰손실 1건, 관경과 마찰손실 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-28 저녁::31",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 오전::15",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 저녁::17"
+      ],
+      "confidence": 0.75,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_화재역학",
+      "kind": "inference",
+      "topic": "화재역학",
+      "title": "화재역학 취약 — 누적 3건",
+      "body": "기술사 3건(오답 2·헷갈림 1). 자주 걸린 세부: ISO 834 표준온도곡선 2건, 화재성장곡선(t²) 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 오후::2",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 저녁::2",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-11-30 저녁::2"
+      ],
+      "confidence": 0.75,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_피난공학",
+      "kind": "inference",
+      "topic": "피난공학",
+      "title": "피난공학 취약 — 누적 3건",
+      "body": "기술사 3건(오답 2·헷갈림 1). 자주 걸린 세부: 피난개시시간 2건, 화재가 버티는 시간 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 오후::5",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-02 오후::1",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-11-30 오후::5"
+      ],
+      "confidence": 0.75,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_신기술",
+      "kind": "inference",
+      "topic": "신기술",
+      "title": "신기술 취약 — 누적 3건",
+      "body": "기술사 3건(오답 3·헷갈림 0). 자주 걸린 세부: 수소 화염의 특성 1건, 태양광발전설비 화재 1건, 청정소화약제 FK-5-1-12 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 오후::18",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 저녁::17",
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 저녁::18"
+      ],
+      "confidence": 0.75,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-101",
+      "kind": "inference",
+      "topic": "NFTC 101",
+      "title": "NFTC 101 취약 — 누적 2건",
+      "body": "화안기 2건(오답 2·헷갈림 0). 자주 걸린 세부: 주거용 주방자동소화장치 1건, 캐비닛형자동소화장치 감지기 회로 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-27 저녁::2",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-28 저녁::46"
+      ],
+      "confidence": 0.7,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-603",
+      "kind": "inference",
+      "topic": "NFTC 603",
+      "title": "NFTC 603 취약 — 누적 2건",
+      "body": "화안기 2건(오답 2·헷갈림 0). 자주 걸린 세부: 물분무헤드 방수량 1건, 터널 옥내소화전 방수구 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-28 저녁::20",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오전::19"
+      ],
+      "confidence": 0.7,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-503",
+      "kind": "inference",
+      "topic": "NFTC 503",
+      "title": "NFTC 503 취약 — 누적 2건",
+      "body": "화안기 2건(오답 2·헷갈림 0). 자주 걸린 세부: 수평주행배관 기울기 2건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-28 저녁::30",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오전::21"
+      ],
+      "confidence": 0.7,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-201",
+      "kind": "inference",
+      "topic": "NFTC 201",
+      "title": "NFTC 201 취약 — 누적 2건",
+      "body": "화안기 2건(오답 2·헷갈림 0). 자주 걸린 세부: 부속회로 절연저항 1건, 배선 분리 예외 전압 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오전::44",
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 저녁::48"
+      ],
+      "confidence": 0.7,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_성능위주설계",
+      "kind": "inference",
+      "topic": "성능위주설계",
+      "title": "성능위주설계 취약 — 누적 2건",
+      "body": "기술사 2건(오답 1·헷갈림 1). 자주 걸린 세부: 설계 절차 2건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 오후::7",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-11-30 오후::7"
+      ],
+      "confidence": 0.7,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_소방법령-관계인의-범위",
+      "kind": "inference",
+      "topic": "소방법령 관계인의 범위",
+      "title": "소방법령 관계인의 범위 취약 — 누적 2건",
+      "body": "기술사 2건(오답 1·헷갈림 1). 자주 걸린 세부: AI 예상 2건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 오후::12",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-11-30 오후::12"
+      ],
+      "confidence": 0.7,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_소방법령-소방시설등의-경계",
+      "kind": "inference",
+      "topic": "소방법령 소방시설등의 경계",
+      "title": "소방법령 소방시설등의 경계 취약 — 누적 2건",
+      "body": "기술사 2건(오답 1·헷갈림 1). 자주 걸린 세부: 유사비교 2건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-01 오전::11",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-12-01 오전::11"
+      ],
+      "confidence": 0.7,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_화재역학-t-성장계수",
+      "kind": "inference",
+      "topic": "화재역학 t² 성장계수",
+      "title": "화재역학 t² 성장계수 취약 — 누적 2건",
+      "body": "기술사 2건(오답 1·헷갈림 1). 자주 걸린 세부: 역방향 2건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-01 오전::13",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-12-01 오전::13"
+      ],
+      "confidence": 0.7,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_피난공학-rset의-구성",
+      "kind": "inference",
+      "topic": "피난공학 RSET의 구성",
+      "title": "피난공학 RSET의 구성 취약 — 누적 2건",
+      "body": "기술사 2건(오답 1·헷갈림 1). 자주 걸린 세부: 조건변경 2건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-01 오전::14",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-12-01 오전::14"
+      ],
+      "confidence": 0.7,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_관계인의-범위",
+      "kind": "inference",
+      "topic": "관계인의 범위",
+      "title": "관계인의 범위 취약 — 누적 2건",
+      "body": "기술사 2건(오답 1·헷갈림 1). 자주 걸린 세부: 정방향 2건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-02 오후::24",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-12-02 오후::24"
+      ],
+      "confidence": 0.7,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_개정",
+      "kind": "inference",
+      "topic": "개정",
+      "title": "개정 취약 — 누적 2건",
+      "body": "기술사 2건(오답 1·헷갈림 1). 자주 걸린 세부: 2026. 10. 6. 건축물방화구조규칙 개정 1건, 소방시설법 전부개정 시행 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-02 오후::27",
+        "quiz:yooninsu1_fire_pe_v1/confused:2026-11-30 오전::19"
+      ],
+      "confidence": 0.7,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-607",
+      "kind": "inference",
+      "topic": "NFTC 607",
+      "title": "NFTC 607 취약 — 누적 1건",
+      "body": "화안기 1건(오답 1·헷갈림 0). 자주 걸린 세부: 설치장소 깊이 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-28 저녁::16"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-106",
+      "kind": "inference",
+      "topic": "NFTC 106",
+      "title": "NFTC 106 취약 — 누적 1건",
+      "body": "화안기 1건(오답 1·헷갈림 0). 자주 걸린 세부: 분사헤드 방출압력 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오전::24"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-107a",
+      "kind": "inference",
+      "topic": "NFTC 107A",
+      "title": "NFTC 107A 취약 — 누적 1건",
+      "body": "화안기 1건(오답 1·헷갈림 0). 자주 걸린 세부: 분사헤드 설치 높이 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오전::30"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-608",
+      "kind": "inference",
+      "topic": "NFTC 608",
+      "title": "NFTC 608 취약 — 누적 1건",
+      "body": "화안기 1건(오답 1·헷갈림 0). 자주 걸린 세부: 공동주택 소화기 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 오전::38"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-504",
+      "kind": "inference",
+      "topic": "NFTC 504",
+      "title": "NFTC 504 취약 — 누적 1건",
+      "body": "화안기 1건(오답 1·헷갈림 0). 자주 걸린 세부: 비상콘센트 전원회로 수 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-29 저녁::31"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-501a",
+      "kind": "inference",
+      "topic": "NFTC 501A",
+      "title": "NFTC 501A 취약 — 누적 1건",
+      "body": "화안기 1건(오답 1·헷갈림 0). 자주 걸린 세부: 스프링클러가 있는 옥내의 최소 차압 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-11-30 오후::19"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-502",
+      "kind": "inference",
+      "topic": "NFTC 502",
+      "title": "NFTC 502 취약 — 누적 1건",
+      "body": "화안기 1건(오답 1·헷갈림 0). 자주 걸린 세부: 연결송수관 송수구 구경 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-12-01 오전::7"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-304",
+      "kind": "inference",
+      "topic": "NFTC 304",
+      "title": "NFTC 304 취약 — 누적 1건",
+      "body": "화안기 1건(오답 1·헷갈림 0). 자주 걸린 세부: 휴대용비상조명등의 설치 위치 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/wrong:2026-12-02 오후::14"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-301",
+      "kind": "inference",
+      "topic": "NFTC 301",
+      "title": "NFTC 301 취약 — 누적 1건",
+      "body": "화안기 1건(오답 0·헷갈림 1). 자주 걸린 세부: 피난기구의 설치 개수 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/confused:2026-12-02 오후::6"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_nftc-104",
+      "kind": "inference",
+      "topic": "NFTC 104",
+      "title": "NFTC 104 취약 — 누적 1건",
+      "body": "화안기 1건(오답 0·헷갈림 1). 자주 걸린 세부: 가압수조 방수 유지시간 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_quiz_v1/confused:2026-11-29 저녁::46"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_수리계산",
+      "kind": "inference",
+      "topic": "수리계산",
+      "title": "수리계산 취약 — 누적 1건",
+      "body": "기술사 1건(오답 1·헷갈림 0). 자주 걸린 세부: 축동력 계산(효율 적용) 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-29 오전::21"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_제연",
+      "kind": "inference",
+      "topic": "제연",
+      "title": "제연 취약 — 누적 1건",
+      "body": "기술사 1건(오답 1·헷갈림 0). 자주 걸린 세부: 플러그홀링 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 저녁::5"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_위험물",
+      "kind": "inference",
+      "topic": "위험물",
+      "title": "위험물 취약 — 누적 1건",
+      "body": "기술사 1건(오답 1·헷갈림 0). 자주 걸린 세부: 제1류의 성질 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-11-30 저녁::6"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_냉동창고-화재와-설비-선정",
+      "kind": "inference",
+      "topic": "냉동창고 화재와 설비 선정",
+      "title": "냉동창고 화재와 설비 선정 취약 — 누적 1건",
+      "body": "기술사 1건(오답 1·헷갈림 0). 자주 걸린 세부: AI 예상 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-01 오전::20"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_t-성장계수",
+      "kind": "inference",
+      "topic": "t² 성장계수",
+      "title": "t² 성장계수 취약 — 누적 1건",
+      "body": "기술사 1건(오답 1·헷갈림 0). 자주 걸린 세부: 조건변경 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-02 오후::20"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_rset의-구성",
+      "kind": "inference",
+      "topic": "RSET의 구성",
+      "title": "RSET의 구성 취약 — 누적 1건",
+      "body": "기술사 1건(오답 1·헷갈림 0). 자주 걸린 세부: 역방향 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-02 오후::21"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_강화액소화약제",
+      "kind": "inference",
+      "topic": "강화액소화약제",
+      "title": "강화액소화약제 취약 — 누적 1건",
+      "body": "기술사 1건(오답 1·헷갈림 0). 자주 걸린 세부: 원리 1건. 같은 값을 다른 각도로 다시 물을 때 우선 대상.",
+      "evidence": [
+        "quiz:yooninsu1_fire_pe_v1/wrong:2026-12-02 오후::25"
+      ],
+      "confidence": 0.65,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:quiz_sync",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_피난공학-aset-rset",
+      "kind": "inference",
+      "topic": "피난공학 · ASET/RSET",
+      "title": "ASET·RSET 방향 혼동이 반복됨",
+      "body": "ASET(건물이 버티는 시간)와 RSET(사람이 쓰는 시간)의 방향을 뒤집는 답이 두 번 나왔다. 문장이 '위험한계에 도달'이면 ASET, '감지·경보+피난개시+이동을 더한다'면 RSET으로 갈라 설명해야 한다.",
+      "evidence": [
+        "ai_request:req_mx5xojzwjvn72 (2026-12-02 오후 Q1, 내 답 'rset')",
+        "ai_request:req_mx5xp0o793hgm (2026-12-02 오후 Q21, 내 답 'O')",
+        "ai_request:req_mx63gou1kvsg0 (2026-12-02 저녁 Q1, 내 답 '')"
+      ],
+      "confidence": 0.85,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:ai_explain_requests",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-17",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_2026-12-02-오후-빈칸-미입력",
+      "kind": "inference",
+      "topic": "2026-12-02 오후 · 빈칸 미입력",
+      "title": "2026-12-02 오후 Q27 답을 비워 제출",
+      "body": "해설을 요청한 문항인데 답이 비어 있었다. 모르는 것인지 시간이 없었던 것인지 이 데이터만으로는 가를 수 없다.",
+      "evidence": [
+        "ai_request:req_mx5z48t3aipd1 (my_answer 빈칸)"
+      ],
+      "confidence": 0.55,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:ai_explain_requests",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-10",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_2026-12-02-저녁-빈칸-미입력",
+      "kind": "inference",
+      "topic": "2026-12-02 저녁 · 빈칸 미입력",
+      "title": "2026-12-02 저녁 Q1 답을 비워 제출",
+      "body": "해설을 요청한 문항인데 답이 비어 있었다. 모르는 것인지 시간이 없었던 것인지 이 데이터만으로는 가를 수 없다.",
+      "evidence": [
+        "ai_request:req_mx63gou1kvsg0 (my_answer 빈칸)"
+      ],
+      "confidence": 0.55,
+      "status": "review",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:ai_explain_requests",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-10",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_fact_시험-목표",
+      "kind": "fact",
+      "topic": "시험 목표",
+      "title": "제142회 소방기술사 필기 — 2027-05-22",
+      "body": "목표 시험은 제142회 소방기술사 필기이고 시험일은 2027-05-22이다. 홈 화면 D-day 기준값과 같다.",
+      "evidence": [
+        "study_tracker:exam.date=2027-05-22",
+        "code:home.html EXAM_FALLBACK(2027-05-22)",
+        "notes:제142회 필기 2027-05-22"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:study_tracker",
+      "valid_from": "2026-12-03",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_inference_공부-리듬",
+      "kind": "inference",
+      "topic": "공부 리듬",
+      "title": "최근 공부시간이 하루 목표에 못 미침",
+      "body": "최근 기록: 2026-11-29 60분, 2026-12-01 30분, 2026-12-02 59분, 2026-12-03 13분. 60분 미만인 날이 3일. 16:00 확인 전화 기준(60분)과 홈 목표(120분) 사이에 있다.",
+      "evidence": [
+        "study_tracker:entries.2026-11-29=60분",
+        "study_tracker:entries.2026-12-01=30분",
+        "study_tracker:entries.2026-12-02=59분",
+        "study_tracker:entries.2026-12-03=13분",
+        "code:home.html 일일 목표 120분(월 목표 없음)"
+      ],
+      "confidence": 0.8,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:study_tracker",
+      "valid_from": "2026-12-03",
+      "review_after": "2026-12-10",
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    },
+    {
+      "id": "mem_fact_출제-이력",
+      "kind": "fact",
+      "topic": "출제 이력",
+      "title": "최근 출제 회차·주제",
+      "body": "최근 회차: 2026-12-01 (오전 회차 · 20문제 · 10분) | 2026-12-01 (오후 회차 · 20문제 · 10분) | 2026-12-01 (저녁 회차 · 20문제 · 10분) | 2026-12-02 (오후 회차 · 30문제 · 15분) | 2026-12-03 (오후 회차 · 30문제 · 15분) — 오늘 주제 제연설비. 최근 응시: 2026-12-01 오전 15/20, 2026-12-02 오후 28/30, 2026-12-02 오후 18/30",
+      "evidence": [
+        "notes:notes.md 회차 머리글 2026-12-01, 2026-12-01, 2026-12-01, 2026-12-02, 2026-12-03",
+        "quiz:yooninsu1_fire_quiz_v1/history 최근 회차"
+      ],
+      "confidence": 1.0,
+      "status": "active",
+      "rev": 1,
+      "supersedes": null,
+      "source_agent": "memory_seed:notes.md",
+      "valid_from": "2026-12-03",
+      "review_after": null,
+      "created_at": "2026-12-03T21:16:22+09:00",
+      "updated_at": "2026-12-03T21:16:22+09:00"
+    }
+  ],
+  "corrections": [
+    {
+      "id": "cor_nftc103_q10_baequan",
+      "record_id": "mem_fact_nftc-103-교차배관-수직배수배관",
+      "before": "교차배관 50 ㎜ · 수직배수배관 40 ㎜ (11-29 오후 Q10 표기)",
+      "after": "교차배관 40 ㎜ · 수직배수배관 50 ㎜",
+      "reason": "NFTC 103 2.5.10.1·2.5.14 원문과 반대였다. 같은 회차 Q42 청소구 40 ㎜와도 모순.",
+      "evidence": [
+        "nftc:NFTC 103 2.5.10.1·2.5.14 (2026.7.1)",
+        "notes:2026-12-03 Q21 해설에 정정 실음"
+      ],
+      "approved_by": "머꽁 (윤인수 전면 위임 2026-12-03)",
+      "at": "2026-12-03T13:00:00+09:00",
+      "rev": 1,
+      "applied": "already-reflected"
+    },
+    {
+      "id": "cor_study_721_seongcheung",
+      "record_id": "mem_fact_제연-성층화-중성대",
+      "before": "study.html 7.2.1 — '성층'으로 축약하고 중성대 개념 없이 경계 높이·부력 압력차 설명",
+      "after": "성층화(Stratification)·중성대(Neutral Plane)를 구분해 표기",
+      "reason": "윤인수 님이 직접 지적 — 공식 표준 용어가 아니고 두 개념이 섞여 있었다.",
+      "evidence": [
+        "user:2026-12-03 13:56 study.html 7.2.1~7.2.2 지적",
+        "artifact:2026-12-03 study.html·essay.html 수정 반영"
+      ],
+      "approved_by": "윤인수 (2026-12-03 직접 지시)",
+      "at": "2026-12-03T13:56:00+09:00",
+      "rev": 1,
+      "applied": "already-reflected"
+    }
+  ],
+  "proposals": []
+}
