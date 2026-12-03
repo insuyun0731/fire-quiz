@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- PWA: 홈 화면 앱 설치 · 오프라인 캐시 -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#F4F6FA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="소방스터디" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <title>🏠 홈 — 소방기술사 오늘의 학습</title>
+  <meta name="description" content="오늘 공부한 시간, 제142회 필기 D-Day, 오늘의 학습 5종, 정답률 추이와 취약 분야를 한 화면에서." />
+  <link rel="stylesheet" href="fx.css?v=28" />
+  <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
+</head>
+<body class="hm-body">
+  <header class="topbar hm-topbar">
+    <div class="topbar-inner">
+      <div class="hub-top">
+        <span class="hub-logo" aria-hidden="true">🏠</span>
+        <div class="hub-brand">
+          <b>소방기술사 홈</b>
+          <em id="hmToday">2026년 12월 3일 (목) · 오후 8:31</em>
+        </div>
+        <span class="hm-chip hm-chip--off" id="hmChipSync" title="Supabase 연결 상태">☁️ 불러오는 중…</span>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
+      </div>
+      <nav class="pagenav" aria-label="학습 페이지 이동">
+        <a class="nav-badge hm-nav-home on" href="home.html" aria-current="page">🏠 홈</a>
+        <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=27" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+        <a class="nav-badge" href="./?v=27">🔥 화안기 30문제</a>
+        <a class="nav-badge" href="pe.html?v=27">📝 기술사 30문제</a>
+        <a class="nav-badge" href="essay.html?v=27">✍️ 서술형</a>
+        <a class="nav-badge" href="study.html?v=27">📚 오늘의 공부</a>
+        <a class="nav-badge" href="radio.html?v=27">🎧 라디오 MP3</a>
+        <a class="nav-badge" href="preview.html?v=27">🎨 예습 웹툰</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="hm-shell">
+    <!-- ── 히어로: 오늘의 공부 링 + D-Day + 상태 ───────────────── -->
+    <section class="hm-hero" aria-label="오늘의 현황과 시험 D-Day">
+      <div class="hm-hero-main">
+        <div class="hm-ring" role="img" aria-labelledby="hmRingLabel">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle class="hm-ring-bg" cx="50" cy="50" r="42"></circle>
+            <circle class="hm-ring-arc" id="hmRingArc" cx="50" cy="50" r="42"
+                    stroke-dasharray="263.9" stroke-dashoffset="263.9"></circle>
+            <defs>
+              <linearGradient id="hmRingGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#60A5FA"></stop>
+                <stop offset="1" stop-color="#2563EB"></stop>
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="hm-ring-in">
+            <b id="hmRingPct">0<i>%</i></b>
+            <u id="hmRingLabel">오늘 목표</u>
+          </div>
+        </div>
+        <div class="hm-hero-txt">
+          <span class="hm-eyebrow">오늘의 공부</span>
+          <strong class="hm-hero-min"><span id="hmTodayMin">0</span><i>분</i></strong>
+          <span class="hm-hero-sub" id="hmTodayGoal">목표를 계산하는 중…</span>
+          <span class="hm-hero-chips">
+            <span class="hm-chip" id="hmChipNet">온라인</span>
+            <span class="hm-chip" id="hmChipStreak">연속 <b>0</b>일</span>
+            <button class="hm-chip hm-chip--btn" type="button" id="hmRefresh" title="최신 기록 다시 불러오기">↻ 새로고침</button>
+          </span>
+        </div>
+      </div>
+      <a class="hm-dday" href="https://insuyun0731.github.io/study-tracker/?v=27" id="hmDday" title="공부시간 트래커의 시험 D-Day 로 이동">
+        <span class="hm-dday-top">필기 시험</span>
+        <b class="hm-dday-num" id="hmDdayNum">D-170</b>
+        <span class="hm-dday-name" id="hmDdayName">제142회 소방기술사 필기</span>
+        <span class="hm-dday-date" id="hmDdayDate">2027. 05. 22 (토)</span>
+        <span class="hm-dday-reg" id="hmDdayReg">원서접수 D-123 · 2027. 04. 05 ~ 08</span>
+      </a>
+    </section>
+
+    <!-- ── 누적 공부시간 타일 ──────────────────────────────────── -->
+    <section class="hm-tiles" aria-label="공부시간 누적">
+      <div class="hm-tile"><span>오늘</span><b id="hmTileToday">0<u>분</u></b><em id="hmTileTodaySub">목표 0분</em></div>
+      <div class="hm-tile"><span>이번 주</span><b id="hmTileWeek">0<u>분</u></b><em>월~일 누적</em></div>
+      <div class="hm-tile"><span>이번 달</span><b id="hmTileMonth">0<u>분</u></b><em id="hmTileMonthSub">목표 계산 중</em></div>
+      <div class="hm-tile hm-tile--sm"><span>연속 학습</span><b id="hmTileStreak">0<u>일</u></b><em>🔥 끊기지 않게</em></div>
+      <div class="hm-tile hm-tile--sm"><span>최장 기록</span><b id="hmTileLongest">0<u>일</u></b><em id="hmTileLongestSub">—</em></div>
+    </section>
+
+    <div class="hm-grid">
+      <!-- ── 오늘의 학습 5종 ─────────────────────────────────── -->
+      <section class="hm-card hm-span-7" aria-label="오늘의 학습 5종">
+        <div class="hm-card-head">
+          <h2><span>오늘의 학습 5종</span></h2>
+          <span class="hm-card-meta"><b id="hmItemDone">0</b> / 5 완료</span>
+        </div>
+        <div class="hm-progress"><i id="hmItemBar"></i></div>
+        <ul class="hm-list" id="hmItems">
+          <li class="hm-item"><span class="hm-item-ic">🎧</span><span class="hm-item-body"><span class="hm-item-top"><b>라디오 MP3</b><em>오늘 회차</em></span><span class="hm-item-track"><i></i></span></span><span class="hm-item-state">…</span></li>
+        </ul>
+      </section>
+
+      <!-- ── 정답률 추이 ────────────────────────────────────── -->
+      <section class="hm-card hm-span-5" aria-label="최근 문제풀이 정답률 추이">
+        <div class="hm-card-head">
+          <h2><span>정답률 추이</span></h2>
+          <span class="hm-card-meta">전체 <b id="hmOverall">—</b></span>
+        </div>
+        <div class="hm-bars" id="hmTrend"></div>
+        <div class="hm-legend">
+          <span><i class="hm-dot" aria-hidden="true"></i>화안기</span>
+          <span><i class="hm-dot hm-dot--pe" aria-hidden="true"></i>기술사</span>
+          <span id="hmTrendFoot">최근 8회</span>
+        </div>
+      </section>
+
+      <!-- ── AI 취약 분야 TOP 5 ──────────────────────────────── -->
+      <section class="hm-card hm-span-6" aria-label="AI 취약 분야 TOP 5">
+        <div class="hm-card-head">
+          <h2><span>AI 취약 분야 TOP 5</span></h2>
+          <span class="hm-card-meta">오답·헷갈림 <b id="hmWeakTotal">0</b>건</span>
+        </div>
+        <div class="hm-weak" id="hmWeak"></div>
+        <p class="hm-note">Supabase에 쌓인 실제 오답표시·헷갈림표시를 그대로 집계했습니다. 삭제한 항목은 빼고 셉니다.</p>
+      </section>
+
+      <!-- ── AI 추천 집중 학습 ───────────────────────────────── -->
+      <section class="hm-card hm-focus hm-span-6" aria-label="AI 추천 집중 학습">
+        <div class="hm-card-head">
+          <h2><span>🎯 AI 추천 집중 학습</span></h2>
+          <span class="hm-card-meta">오늘의 한 곳</span>
+        </div>
+        <div class="hm-focus-title" id="hmFocusTitle">데이터를 읽는 중…</div>
+        <p class="hm-focus-txt" id="hmFocusTxt">오답 기록을 모으고 있습니다.</p>
+        <div class="hm-focus-chips" id="hmFocusChips"></div>
+        <a class="hm-focus-cta" id="hmFocusCta" href="pe.html?v=27">지금 풀러 가기 →</a>
+      </section>
+
+      <!-- ── 이번 주 리듬 ────────────────────────────────────── -->
+      <section class="hm-card hm-span-7" aria-label="이번 주 공부 리듬">
+        <div class="hm-card-head">
+          <h2><span>이번 주 공부 리듬</span></h2>
+          <span class="hm-card-meta" id="hmWeekMeta">—</span>
+        </div>
+        <div class="hm-week" id="hmWeek"></div>
+        <div class="hm-week-foot" id="hmWeekFoot"></div>
+      </section>
+
+      <!-- ── 오프라인 저장 현황 ──────────────────────────────── -->
+      <section class="hm-card hm-span-5 hm-offline" aria-label="오프라인 저장 현황">
+        <div class="hm-card-head">
+          <h2><span>오프라인 저장</span></h2>
+          <span class="hm-card-meta" id="hmCacheMeta">확인 중…</span>
+        </div>
+        <div class="hm-off-line"><span>브라우저 캐시 사용량</span><b id="hmCacheUsed">—</b></div>
+        <div class="hm-off-track"><i id="hmCacheBar"></i></div>
+        <ul class="hm-off-list">
+          <li>인터넷이 끊겨도 홈·문제·교안은 마지막 사본으로 열립니다.</li>
+          <li id="hmCacheDetail">캐시 저장소를 확인하는 중…</li>
+          <li>라디오는 최근 3회차, 웹툰은 최근 3일치만 남겨 용량을 지킵니다.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="hm-foot">
+    <span id="hmFootTime">기록 불러오는 중…</span>
+    <span>·</span>
+    <span>데이터: Supabase <code>quiz_sync</code> + <a href="https://insuyun0731.github.io/study-tracker/?v=27">공부시간 트래커</a></span>
+  </footer>
+
+  <noscript>
+    <p style="max-width:720px;margin:16px auto;padding:0 16px;font-size:13px;">홈 대시보드는 기록을 불러와 그리므로 JavaScript가 필요합니다. <a href="./">화안기 30문제</a>로 이동해 주세요.</p>
+  </noscript>
+
+  <script src="fx.js?v=28"></script>
+  <script>
+  /* ============================================================
+     🏠 홈 대시보드 — 기록을 읽어 화면을 그린다
+     읽기 전용: 아무것도 서버에 쓰지 않는다(즉시 채점·오답이 홈에서
+     바뀌지 않는다). 진행 체크(라디오·교안)만 이 기기 localStorage.
+     ============================================================ */
+  (function () {
+    "use strict";
+
+    var SYNC_URL = "https://rodxhpayhngqnovhkvdu.supabase.co";
+    var SYNC_KEY = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
+    var REST = SYNC_URL + "/rest/v1/quiz_sync";
+
+    var K_STUDY = "yooninsu1_study_tracker_v1";
+    var K_QUIZ  = "yooninsu1_fire_quiz_v1";
+    var K_PE    = "yooninsu1_fire_pe_v1";
+    var K_ESSAY = "yooninsu1_fire_essay_v1";
+
+    /* 시험 정보 기본값 — 트래커(payload.exam)에 값이 있으면 그쪽을 쓴다.
+       2027년 국가기술자격 검정시행공고(공고 제2026-195호) 기준:
+       제142회 필기 2027-05-22(토), 원서접수 2027-04-05~04-08. */
+    var EXAM_FALLBACK = { date: "2027-05-22", label: "제142회 소방기술사 필기" };
+    var EXAM_REG = { start: "2027-04-05", end: "2027-04-08" };
+
+    var BASE_JSON = "../study-tracker/data/study-log.json";
+    var SNAP_KEY = "hm_snapshot_v1";
+    var LOCAL_DONE = "hm_done_v1";
+    var TZ = 9 * 3600 * 1000;
+
+    /* ── 작은 도우미 ───────────────────────────────────────── */
+    function $(id) { return document.getElementById(id); }
+    function h(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+    function keyOf(ms) { return new Date((ms == null ? Date.now() : ms) + TZ).toISOString().slice(0, 10); }
+    function isKey(k) { return /^\d{4}-\d{2}-\d{2}$/.test(String(k || "")); }
+    function dayNum(k) {
+      var p = String(k).split("-");
+      return Math.floor(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000);
+    }
+    function keyFromNum(n) { return new Date(n * 86400000).toISOString().slice(0, 10); }
+    var DOW = ["일", "월", "화", "수", "목", "금", "토"];
+    function dowOf(k) { return DOW[new Date(dayNum(k) * 86400000).getUTCDay()]; }
+    function fmtDate(k) {
+      var p = String(k).split("-");
+      return p[0] + ". " + p[1] + ". " + p[2] + " (" + dowOf(k) + ")";
+    }
+    function fmtMin(m) {
+      m = Math.round(num(m));
+      if (m <= 0) return "0분";
+      var hh = Math.floor(m / 60), mm = m % 60;
+      if (!hh) return mm + "분";
+      return hh + "시간" + (mm ? " " + mm + "분" : "");
+    }
+    /** 큰 수 타일용: 숫자와 단위를 나눠 <u> 로 감싼다 */
+    function bigMin(m) {
+      m = Math.round(num(m));
+      var hh = Math.floor(m / 60), mm = m % 60;
+      if (!hh) return m + "<u>분</u>";
+      return hh + "<u>시간</u>" + (mm ? " " + mm + "<u>분</u>" : "");
+    }
+    function ddayNum(target, today) {
+      if (!isKey(target)) return null;
+      return dayNum(target) - dayNum(today || keyOf());
+    }
+    function ddayText(d) {
+      if (d == null) return "D-?";
+      if (d === 0) return "D-DAY";
+      return d > 0 ? "D-" + d : "D+" + Math.abs(d);
+    }
+    function nowText() {
+      var d = new Date(Date.now() + TZ);
+      var hh = d.getUTCHours(), mm = d.getUTCMinutes();
+      var ap = hh < 12 ? "오전" : "오후";
+      var h12 = hh % 12 || 12;
+      return d.getUTCFullYear() + "년 " + (d.getUTCMonth() + 1) + "월 " + d.getUTCDate() +
+        "일 (" + DOW[d.getUTCDay()] + ") · " + ap + " " + h12 + ":" + (mm < 10 ? "0" : "") + mm;
+    }
+
+    /* ── 서버 읽기 (읽기 전용) ─────────────────────────────── */
+    function headers() {
+      return { "apikey": SYNC_KEY, "Authorization": "Bearer " + SYNC_KEY };
+    }
+    function getRow(key) {
+      return fetch(REST + "?sync_key=eq." + encodeURIComponent(key) + "&select=payload", {
+        headers: headers(), cache: "no-store"
+      }).then(function (r) {
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function (rows) {
+        var row = Array.isArray(rows) && rows.length ? rows[0] : null;
+        return row && row.payload && typeof row.payload === "object" ? row.payload : null;
+      });
+    }
+    function getBase() {
+      return fetch(BASE_JSON, { cache: "no-store" }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).catch(function () { return null; });
+    }
+    function loadAll() {
+      var one = function (k) { return getRow(k).catch(function () { return null; }); };
+      return Promise.all([one(K_STUDY), one(K_QUIZ), one(K_PE), one(K_ESSAY), getBase()])
+        .then(function (a) {
+          return { study: a[0], quiz: a[1], pe: a[2], essay: a[3], base: a[4], at: Date.now(), live: !!(a[1] || a[2] || a[0]) };
+        });
+    }
+
+    /* ── 이 기기 체크 (라디오·교안) ────────────────────────── */
+    function localDone() {
+      try {
+        var o = JSON.parse(localStorage.getItem(LOCAL_DONE) || "{}");
+        return o && typeof o === "object" ? o : {};
+      } catch (e) { return {}; }
+    }
+    function isLocalDone(id, today) {
+      var o = localDone();
+      return !!(o[today] && o[today][id]);
+    }
+    function setLocalDone(id, today, on) {
+      var o = localDone();
+      if (!o[today] || typeof o[today] !== "object") o[today] = {};
+      if (on) o[today][id] = true; else delete o[today][id];
+      /* 최근 30일만 남긴다 */
+      var keys = Object.keys(o).filter(isKey).sort();
+      while (keys.length > 30) delete o[keys.shift()];
+      try { localStorage.setItem(LOCAL_DONE, JSON.stringify(o)); } catch (e) {}
+    }
+
+    /* ── 스냅샷 (오프라인에서도 마지막 화면) ──────────────── */
+    function saveSnap(st) {
+      try {
+        localStorage.setItem(SNAP_KEY, JSON.stringify({
+          at: st.at, study: st.study, quiz: st.quiz, pe: st.pe, essay: st.essay, base: st.base
+        }));
+      } catch (e) {}
+    }
+    function loadSnap() {
+      try {
+        var s = JSON.parse(localStorage.getItem(SNAP_KEY) || "null");
+        if (!s || !s.at) return null;
+        s.live = false;
+        s.snap = true;
+        return s;
+      } catch (e) { return null; }
+    }
+
+    /* ── 공부시간 계산 ─────────────────────────────────────── */
+    function minutesMap(state) {
+      var m = {};
+      var b = (state.base && state.base.days) || {};
+      for (var k in b) {
+        if (!Object.prototype.hasOwnProperty.call(b, k) || !isKey(k)) continue;
+        var v = b[k];
+        m[k] = num(v && typeof v === "object" ? v.minutes : v);
+      }
+      var e = (state.study && state.study.entries) || {};
+      for (var k2 in e) {
+        if (!Object.prototype.hasOwnProperty.call(e, k2) || !isKey(k2)) continue;
+        var v2 = e[k2];
+        m[k2] = num(v2 && typeof v2 === "object" ? v2.minutes : v2);
+      }
+      return m;
+    }
+    function goalMap(state) {
+      var g = {};
+      var add = function (src) {
+        if (!src || typeof src !== "object") return;
+        for (var k in src) {
+          if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+          var v = src[k];
+          var n = num(v && typeof v === "object" ? v.minutes : v);
+          if (n > 0) g[k] = n;
+        }
+      };
+      add(state.base && state.base.monthlyGoals);
+      add(state.study && state.study.monthlyGoals);
+      return g;
+    }
+    function sumRange(map, fromNum, toNum) {
+      var s = 0;
+      for (var k in map) {
+        if (!Object.prototype.hasOwnProperty.call(map, k) || !isKey(k)) continue;
+        var d = dayNum(k);
+        if (d >= fromNum && d <= toNum) s += map[k];
+      }
+      return s;
+    }
+    function streakOf(map, today) {
+      var cur = dayNum(today);
+      var on = function (n) { return num(map[keyFromNum(n)]) > 0; };
+      if (!on(cur)) cur -= 1;            /* 오늘 아직 안 했으면 어제까지의 연속일 */
+      var n = 0, guard = 0;
+      while (on(cur) && guard++ < 800) { n++; cur--; }
+      return n;
+    }
+    function longestOf(map) {
+      var days = Object.keys(map).filter(function (k) { return isKey(k) && map[k] > 0; }).map(dayNum).sort(function (a, b) { return a - b; });
+      var best = 0, run = 0, prev = null, bestEnd = null;
+      for (var i = 0; i < days.length; i++) {
+        run = (prev != null && days[i] === prev + 1) ? run + 1 : 1;
+        if (run >= best) { best = run; bestEnd = days[i]; }
+        prev = days[i];
+      }
+      return { days: best, end: bestEnd == null ? null : keyFromNum(bestEnd), start: bestEnd == null ? null : keyFromNum(bestEnd - best + 1) };
+    }
+
+    /* ── 문제풀이 기록 ─────────────────────────────────────── */
+    function collectRounds(state) {
+      var out = [];
+      function take(payload, page, name) {
+        if (!payload) return;
+        (payload.history || []).forEach(function (it) {
+          var total = num(it.total), score = num(it.score);
+          if (total <= 0) return;
+          var ts = num(it.ts);
+          var round = String(it.round || "");
+          if (!ts) {
+            var m = round.match(/(\d{4})-(\d{2})-(\d{2})/);
+            ts = m ? Date.UTC(+m[1], +m[2] - 1, +m[3], 3) : 0;
+          }
+          out.push({
+            ts: ts, round: round, page: page, name: name,
+            date: round.slice(0, 10), tail: round.slice(11),
+            score: score, total: total, pct: score / total * 100
+          });
+        });
+      }
+      take(state.quiz, "quiz", "화안기");
+      take(state.pe, "pe", "기술사");
+      out.sort(function (a, b) { return a.ts - b.ts; });
+      return out;
+    }
+
+    /* ── 취약 분야 집계 ────────────────────────────────────── */
+    function topicOf(ref) {
+      var r = String(ref || "").trim();
+      ["복습 · ", "응용 · "].forEach(function (pre) {
+        if (r.indexOf(pre) === 0) r = r.slice(pre.length);
+      });
+      var seg = r.split("·").map(function (s) { return s.trim(); }).filter(Boolean);
+      return { name: seg[0] || "기타", detail: seg[1] || "" };
+    }
+    function weakOf(state) {
+      var agg = {}, total = 0;
+      function take(payload, page) {
+        if (!payload) return;
+        var del = payload.deleted && typeof payload.deleted === "object" ? payload.deleted : {};
+        ["wrong", "confused"].forEach(function (kind) {
+          (payload[kind] || []).forEach(function (it) {
+            if (!it) return;
+            /* 지운 항목(tombstone)은 세지 않는다 */
+            if (it.key != null && del[kind + ":" + it.key] != null) return;
+            if (it.id != null && del[kind + ":" + it.id] != null) return;
+            var t = topicOf(it.ref);
+            var row = agg[t.name] || (agg[t.name] = { name: t.name, count: 0, pages: {}, details: {} });
+            row.count++; total++;
+            row.pages[page] = (row.pages[page] || 0) + 1;
+            if (t.detail) row.details[t.detail] = (row.details[t.detail] || 0) + 1;
+          });
+        });
+      }
+      take(state.quiz, "화안기");
+      take(state.pe, "기술사");
+      var list = Object.keys(agg).map(function (k) { return agg[k]; });
+      list.sort(function (a, b) { return b.count - a.count || a.name.localeCompare(b.name, "ko"); });
+      list.forEach(function (r) {
+        r.top = Object.keys(r.details).sort(function (a, b) { return r.details[b] - r.details[a]; }).slice(0, 3);
+        r.page = (r.pages["화안기"] || 0) >= (r.pages["기술사"] || 0) ? "화안기" : "기술사";
+      });
+      return { list: list.slice(0, 5), total: total };
+    }
+
+    /* ── 모델 만들기 ──────────────────────────────────────── */
+    function buildModel(st) {
+      var today = keyOf();
+      var mins = minutesMap(st);
+      var goals = goalMap(st);
+      var todayMin = num(mins[today]);
+      var y = today.slice(0, 4), mo = today.slice(5, 7);
+      var monthKey = y + "-" + mo;
+      var firstNum = dayNum(monthKey + "-01");
+      var daysInMonth = new Date(Date.UTC(+y, +mo, 0)).getUTCDate();
+      var monthMin = sumRange(mins, firstNum, firstNum + daysInMonth - 1);
+      var monthGoal = num(goals[monthKey]);
+      var dailyGoal = monthGoal > 0 ? Math.round(monthGoal / daysInMonth) : 120;
+      var td = dayNum(today), wd = new Date(td * 86400000).getUTCDay();
+      var monday = td - ((wd + 6) % 7);
+      var weekMin = sumRange(mins, monday, monday + 6);
+      var week = [];
+      for (var i = 0; i < 7; i++) {
+        var k = keyFromNum(monday + i);
+        week.push({ key: k, dow: DOW[(i + 1) % 7], min: num(mins[k]), today: k === today });
+      }
+      var longest = longestOf(mins);
+
+      var examSrc = (st.study && st.study.exam && isKey(st.study.exam.date)) ? st.study.exam : EXAM_FALLBACK;
+      var exam = {
+        date: examSrc.date,
+        label: examSrc.label || EXAM_FALLBACK.label,
+        dday: ddayNum(examSrc.date, today),
+        regStart: EXAM_REG.start, regEnd: EXAM_REG.end,
+        regDday: ddayNum(EXAM_REG.start, today),
+        regOpen: td >= dayNum(EXAM_REG.start) && td <= dayNum(EXAM_REG.end),
+        regPast: td > dayNum(EXAM_REG.end)
+      };
+
+      var rounds = collectRounds(st);
+      var scoreSum = 0, totalSum = 0;
+      rounds.forEach(function (r) { scoreSum += r.score; totalSum += r.total; });
+      var recent = rounds.slice(-8);
+
+      /* 오늘의 학습 5종 */
+      var items = [];
+      function serverItem(id, icon, name, href, page, expect, extra) {
+        var r = null;
+        for (var j = rounds.length - 1; j >= 0; j--) {
+          if (rounds[j].page === page && rounds[j].date === today) { r = rounds[j]; break; }
+        }
+        items.push({
+          id: id, icon: icon, name: name, href: href, local: false,
+          done: !!r, pct: r ? 100 : 0,
+          state: r ? "완료" : "미응시",
+          sub: r ? (r.score + "/" + r.total + " · " + Math.round(r.pct) + "%") : (expect + (extra ? " · " + extra : ""))
+        });
+      }
+      items.push({
+        id: "radio", icon: "🎧", name: "라디오 MP3", href: "radio.html?v=27", local: true,
+        done: isLocalDone("radio", today), pct: isLocalDone("radio", today) ? 100 : 0,
+        state: isLocalDone("radio", today) ? "완료" : "대기", sub: "오늘 회차 듣고 체크"
+      });
+      serverItem("quiz", "🔥", "화안기 30문제", "./?v=27", "quiz", "30문제 · 15분");
+      serverItem("pe", "📝", "기술사 30문제", "pe.html?v=27", "pe", "30문제 · 15분");
+      var essayDone = false;
+      ((st.essay && st.essay.marks) || []).forEach(function (m) {
+        if (m && m.done && String(m.key || m.round || "").slice(0, 10) === today) essayDone = true;
+      });
+      items.push({
+        id: "essay", icon: "✍️", name: "서술형", href: "essay.html?v=27", local: false,
+        done: essayDone, pct: essayDone ? 100 : 0,
+        state: essayDone ? "완료" : "미완료", sub: essayDone ? "답안 확인함" : "1문제 · 모범답안 비교"
+      });
+      items.push({
+        id: "todaydoc", icon: "📚", name: "오늘의 공부", href: "study.html?v=27", local: true,
+        done: isLocalDone("todaydoc", today), pct: isLocalDone("todaydoc", today) ? 100 : 0,
+        state: isLocalDone("todaydoc", today) ? "완료" : "대기", sub: "교안 읽고 체크"
+      });
+
+      return {
+        today: today, mins: mins, goals: goals, todayMin: todayMin, todayText: fmtMin(todayMin),
+        dailyGoal: dailyGoal, dayPct: Math.min(100, dailyGoal ? todayMin / dailyGoal * 100 : 0),
+        monthMin: monthMin, monthGoal: monthGoal, weekMin: weekMin, week: week,
+        streak: streakOf(mins, today), longest: longest,
+        exam: exam, rounds: rounds, overall: { score: scoreSum, total: totalSum, pct: totalSum ? scoreSum / totalSum * 100 : null },
+        recent: recent, weak: weakOf(st), items: items, at: st.at, live: st.live, snap: !!st.snap
+      };
+    }
+
+    /* ── 그리기 ───────────────────────────────────────────── */
+    function fmtShortRange(a, b) {
+      return a.slice(0, 4) + ". " + a.slice(5, 7) + ". " + a.slice(8, 10) +
+        " ~ " + b.slice(5, 7) + ". " + b.slice(8, 10);
+    }
+
+    function paintHero(m) {
+      $("hmToday").textContent = nowText();
+      var arc = $("hmRingArc"), C = 263.9;
+      arc.setAttribute("stroke-dashoffset", String(C - C * (m.dayPct / 100)));
+      $("hmRingPct").innerHTML = Math.round(m.dayPct) + "<i>%</i>";
+      $("hmTodayMin").textContent = String(Math.round(m.todayMin));
+      var left = Math.max(0, m.dailyGoal - m.todayMin);
+      $("hmTodayGoal").textContent = "오늘 목표 " + fmtMin(m.dailyGoal) +
+        (left > 0 ? " · " + fmtMin(left) + " 남았어요" : " · 목표 달성 🎉");
+
+      var e = m.exam;
+      $("hmDdayNum").textContent = ddayText(e.dday);
+      $("hmDdayNum").className = "hm-dday-num" + (e.dday === 0 ? " is-today" : "");
+      $("hmDdayName").textContent = e.label;
+      $("hmDdayDate").textContent = fmtDate(e.date);
+      var reg = $("hmDdayReg");
+      if (e.regPast) {
+        reg.textContent = "원서접수 마감 · " + fmtShortRange(e.regStart, e.regEnd);
+        reg.className = "hm-dday-reg";
+      } else if (e.regOpen) {
+        reg.textContent = "원서접수중 · " + fmtDate(e.regEnd) + " 18:00 마감";
+        reg.className = "hm-dday-reg is-open";
+      } else {
+        reg.textContent = "원서접수 " + ddayText(e.regDday) + " · " + fmtShortRange(e.regStart, e.regEnd);
+        reg.className = "hm-dday-reg";
+      }
+
+      $("hmChipStreak").innerHTML = "연속 <b>" + m.streak + "</b>일";
+      $("hmChipStreak").className = "hm-chip" + (m.streak >= 3 ? " hm-chip--ok" : "");
+    }
+
+    function paintTiles(m) {
+      $("hmTileToday").innerHTML = bigMin(m.todayMin);
+      $("hmTileTodaySub").textContent = "목표 " + fmtMin(m.dailyGoal) + " · " + Math.round(m.dayPct) + "%";
+      $("hmTileWeek").innerHTML = bigMin(m.weekMin);
+      $("hmTileMonth").innerHTML = bigMin(m.monthMin);
+      var mpct = m.monthGoal ? Math.round(m.monthMin / m.monthGoal * 100) : null;
+      $("hmTileMonthSub").textContent = m.monthGoal
+        ? "목표 " + (m.monthGoal / 60).toFixed(m.monthGoal % 60 ? 1 : 0) + "시간 · " + mpct + "%"
+        : "목표 미설정";
+      $("hmTileStreak").innerHTML = m.streak + "<u>일</u>";
+      $("hmTileLongest").innerHTML = m.longest.days + "<u>일</u>";
+      $("hmTileLongestSub").textContent = m.longest.start
+        ? m.longest.start.slice(5).replace("-", ".") + " ~ " + m.longest.end.slice(5).replace("-", ".")
+        : "—";
+    }
+
+    function paintItems(m) {
+      var done = m.items.filter(function (i) { return i.done; }).length;
+      $("hmItemDone").textContent = String(done);
+      $("hmItemBar").style.width = (done / m.items.length * 100) + "%";
+      var html = m.items.map(function (it) {
+        var body = '<span class="hm-item-ic" aria-hidden="true">' + it.icon + "</span>" +
+          '<span class="hm-item-body">' +
+            '<span class="hm-item-top"><b>' + h(it.name) + "</b><em>" + h(it.sub) + "</em></span>" +
+            '<span class="hm-item-track"><i style="width:' + (it.done ? 100 : 0) + '%"></i></span>' +
+          "</span>";
+        if (it.local) {
+          return '<li><div class="hm-item hm-item--local' + (it.done ? " is-done" : "") + '">' +
+            '<a class="hm-item-link" href="' + it.href + '">' + body + "</a>" +
+            '<button class="hm-tick" type="button" data-tick="' + it.id + '" aria-pressed="' + (it.done ? "true" : "false") +
+            '" title="이 기기에만 체크됩니다">' + (it.done ? "✓ 완료" : "체크") + "</button></div></li>";
+        }
+        var cls = "hm-item-state" + (it.done ? " is-done" : (it.state === "미응시" || it.state === "미완료" ? " is-miss" : ""));
+        return '<li><a class="hm-item' + (it.done ? " is-done" : "") + '" href="' + it.href + '">' + body +
+          '<span class="' + cls + '">' + (it.done ? "✓ 완료" : h(it.state)) + "</span></a></li>";
+      }).join("");
+      $("hmItems").innerHTML = html;
+
+      var ticks = $("hmItems").querySelectorAll("[data-tick]");
+      for (var i = 0; i < ticks.length; i++) {
+        ticks[i].addEventListener("click", function (ev) {
+          ev.preventDefault(); ev.stopPropagation();
+          var id = this.getAttribute("data-tick");
+          var on = this.getAttribute("aria-pressed") !== "true";
+          setLocalDone(id, m.today, on);
+          var st = window.__hmState;
+          if (st) render(st);
+        });
+      }
+    }
+
+    function paintTrend(m) {
+      $("hmOverall").textContent = m.overall.pct == null ? "—" : m.overall.pct.toFixed(1) + "%";
+      if (!m.recent.length) {
+        $("hmTrend").innerHTML = '<p class="hm-empty">아직 문제풀이 기록이 없습니다.<br />화안기 30문제부터 풀면 여기에 추이가 그려집니다.</p>';
+        $("hmTrendFoot").textContent = "";
+        return;
+      }
+      $("hmTrend").innerHTML = m.recent.map(function (r) {
+        var label = r.date.slice(5).replace("-", "/");
+        var hgt = Math.max(4, Math.round(r.pct));
+        var cls = "hm-bar-fill" + (r.page === "pe" ? " hm-bar-fill--pe" : "") + (r.pct < 60 ? " hm-bar-fill--low" : "");
+        return '<div class="hm-bcol" title="' + h(r.round + " " + r.name + " · " + r.score + "/" + r.total + " (" + r.pct.toFixed(1) + "%)") + '">' +
+          '<span class="hm-bval">' + Math.round(r.pct) + "</span>" +
+          '<span class="hm-bar"><i class="' + cls + '" style="height:' + hgt + '%"></i></span>' +
+          '<span class="hm-blab' + (r.date === m.today ? " on" : "") + '">' + label + "</span></div>";
+      }).join("");
+      var rs = 0, rt = 0;
+      m.recent.forEach(function (r) { rs += r.score; rt += r.total; });
+      $("hmTrendFoot").textContent = "최근 " + m.recent.length + "회 " + rs + "/" + rt + " (" + Math.round(rs / rt * 100) + "%)";
+    }
+
+    function paintWeak(m) {
+      $("hmWeakTotal").textContent = String(m.weak.total);
+      if (!m.weak.list.length) {
+        $("hmWeak").innerHTML = '<p class="hm-empty">오답·헷갈림 표시가 아직 없습니다. 틀린 문제에 표시가 쌓이면 여기에 순위가 나옵니다.</p>';
+        return;
+      }
+      var max = m.weak.list[0].count || 1;
+      $("hmWeak").innerHTML = m.weak.list.map(function (r, i) {
+        var pages = [];
+        if (r.pages["화안기"]) pages.push("화안기 " + r.pages["화안기"]);
+        if (r.pages["기술사"]) pages.push("기술사 " + r.pages["기술사"]);
+        var sub = (r.top.length ? r.top.join(" · ") : "표시된 항목") + " — " + pages.join(", ");
+        return '<div class="hm-weak-row">' +
+          '<span class="hm-rank">' + (i + 1) + "</span>" +
+          '<span class="hm-weak-body">' +
+            '<span class="hm-weak-top"><b>' + h(r.name) + "</b><em>" + r.count + "건</em></span>" +
+            '<span class="hm-weak-track"><i style="width:' + Math.max(8, Math.round(r.count / max * 100)) + '%"></i></span>' +
+            '<span class="hm-weak-sub">' + h(sub) + "</span>" +
+          "</span></div>";
+      }).join("");
+    }
+
+    function paintFocus(m) {
+      var top = m.weak.list[0];
+      if (!top) {
+        $("hmFocusTitle").textContent = "기록이 쌓이면 알려 드립니다";
+        $("hmFocusTxt").textContent = "오늘 문제를 풀고 틀린 문제에 표시를 남기면, 다음 화면에서 가장 약한 곳 한 곳을 골라 드립니다.";
+        $("hmFocusChips").innerHTML = "";
+        $("hmFocusCta").href = "./?v=27";
+        $("hmFocusCta").textContent = "화안기 30문제 풀러 가기 →";
+        return;
+      }
+      var pageName = top.page === "기술사" ? "기술사 30문제" : "화안기 30문제";
+      var href = top.page === "기술사" ? "pe.html?v=27" : "./?v=27";
+      $("hmFocusTitle").innerHTML = h(top.name) + " <i>" + top.count + "건</i>";
+      var det = top.top.length ? top.top.slice(0, 2).join(" · ") : "표시된 항목";
+      $("hmFocusTxt").textContent = "가장 많이 걸린 곳입니다 — " + det + ". " + pageName +
+        "에서 " + top.name + " 문항부터 다시 풀면 같은 함정을 두 번 맞지 않습니다.";
+      $("hmFocusChips").innerHTML = top.top.map(function (t) { return "<span>" + h(t) + "</span>"; }).join("") ||
+        ("<span>" + h(top.name) + "</span>");
+      $("hmFocusCta").href = href;
+      $("hmFocusCta").textContent = pageName + " 풀러 가기 →";
+    }
+
+    function paintWeek(m) {
+      var max = Math.max(60, Math.max.apply(null, m.week.map(function (d) { return d.min; })));
+      $("hmWeek").innerHTML = m.week.map(function (d) {
+        var hh = Math.max(3, Math.round(d.min / max * 100));
+        return '<div class="hm-week-col' + (d.today ? " is-today" : "") + (d.min ? "" : " is-zero") + '" title="' + d.key + " · " + fmtMin(d.min) + '">' +
+          '<span class="hm-week-val">' + (d.min ? d.min : "") + "</span>" +
+          '<span class="hm-week-bar"><i style="height:' + hh + '%"></i></span>' +
+          '<span class="hm-week-dow">' + d.dow + "</span></div>";
+      }).join("");
+      var active = m.week.filter(function (d) { return d.min > 0; }).length;
+      $("hmWeekMeta").innerHTML = "7일 중 <b>" + active + "일</b> 공부";
+      var today = m.week.filter(function (d) { return d.today; })[0] || { min: 0 };
+      $("hmWeekFoot").innerHTML =
+        "<span>이번 주 " + fmtMin(m.weekMin) + "</span>" +
+        "<span>오늘 " + fmtMin(today.min) + " / 목표 " + fmtMin(m.dailyGoal) + "</span>" +
+        "<span>연속 " + m.streak + "일</span>";
+    }
+
+    function paintCache() {
+      var used = $("hmCacheUsed"), bar = $("hmCacheBar"), meta = $("hmCacheMeta"), detail = $("hmCacheDetail");
+      var cachesReady = (typeof caches !== "undefined" && caches.keys);
+      var estReady = !!(navigator.storage && navigator.storage.estimate);
+      if (!cachesReady) {
+        meta.textContent = "지원 안 함";
+        used.textContent = "—";
+        detail.textContent = "이 브라우저는 오프라인 캐시 정보를 제공하지 않습니다.";
+        return;
+      }
+      caches.keys().then(function (names) {
+        meta.textContent = names.length + "개 저장소";
+        detail.textContent = "캐시 저장소 " + names.length + "개 · 앱 껍데기·문제·교안 사본 보관";
+        if (!estReady) return;
+        navigator.storage.estimate().then(function (e) {
+          var mb = (e.usage || 0) / 1048576;
+          var quotaGb = (e.quota || 0) / 1073741824;
+          used.textContent = mb.toFixed(1) + " MB";
+          bar.style.width = Math.max(2, Math.min(100, quotaGb ? (mb / 1024) / quotaGb * 100 : 2)) + "%";
+          detail.textContent = "캐시 저장소 " + names.length + "개 · 브라우저 허용 " + quotaGb.toFixed(1) + " GB";
+        }).catch(function () {});
+      }).catch(function () {
+        meta.textContent = "확인 불가";
+      });
+    }
+
+    function paintTop(st, ok) {
+      var chip = $("hmChipSync");
+      if (ok) {
+        var d = new Date(st.at + TZ);
+        chip.textContent = "☁️ 동기화됨 " + String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+        chip.className = "hm-chip hm-chip--ok";
+      } else {
+        chip.textContent = "📴 오프라인 사본";
+        chip.className = "hm-chip hm-chip--warn";
+      }
+      var net = $("hmChipNet");
+      net.textContent = navigator.onLine ? "온라인" : "오프라인";
+      net.className = "hm-chip" + (navigator.onLine ? "" : " hm-chip--warn");
+      var f = new Date(st.at + TZ);
+      $("hmFootTime").textContent = "마지막 갱신 " + f.getUTCFullYear() + "." +
+        String(f.getUTCMonth() + 1).padStart(2, "0") + "." + String(f.getUTCDate()).padStart(2, "0") +
+        " " + String(f.getUTCHours()).padStart(2, "0") + ":" + String(f.getUTCMinutes()).padStart(2, "0") +
+        (ok ? "" : " (오프라인 사본)");
+    }
+
+    function render(st) {
+      window.__hmState = st;
+      var m = buildModel(st);
+      paintHero(m);
+      paintTiles(m);
+      paintItems(m);
+      paintTrend(m);
+      paintWeak(m);
+      paintFocus(m);
+      paintWeek(m);
+      paintTop(st, !!st.live && !st.snap);
+    }
+
+    /* ── 시작 ─────────────────────────────────────────────── */
+    function refresh() {
+      var chip = $("hmChipSync");
+      chip.textContent = "☁️ 불러오는 중…";
+      chip.className = "hm-chip hm-chip--off";
+      return loadAll().then(function (st) {
+        var got = !!(st.quiz || st.pe || st.study);
+        if (got) { saveSnap(st); render(st); }
+        else {
+          var snap = loadSnap();
+          if (snap) render(snap); else render(st);
+        }
+        paintCache();
+      }).catch(function () {
+        var snap = loadSnap();
+        if (snap) { render(snap); paintCache(); }
+        else { render({ live: false, at: Date.now(), base: null }); paintCache(); }
+      });
+    }
+
+    var snap = loadSnap();
+    if (snap) render(snap); else render({ live: false, at: Date.now(), base: null });
+
+    window.addEventListener("online", refresh);
+    $("hmRefresh").addEventListener("click", refresh);
+    refresh();
+  })();
+  </script>
+</body>
+</html>
