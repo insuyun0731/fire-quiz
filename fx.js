@@ -1821,7 +1821,8 @@
   function aiRequest(btn, userNote) {
     if (!btn) return;
     /* 오프라인에서는 서버에 요청을 쌓을 수 없다 — 분명히 알려 준다(Phase 2) */
-    if (navigator.onLine === false) {
+    var fqOffline = navigator.onLine === false || !!(window.FQOffline && window.FQOffline.state && !window.FQOffline.state().online);
+    if (fqOffline) {
       var offSlot = btn.closest ? btn.closest(".ai-explain-slot") : btn.parentNode;
       var offNote = offSlot ? offSlot.querySelector("[data-ai-note]") : null;
       if (offNote) offNote.textContent = "📴 오프라인이라 보낼 수 없어요 · 인터넷이 연결되면 다시 눌러 주세요.";
@@ -2921,7 +2922,7 @@
         var viewBtn = t.closest(".ai-view-btn[data-ai-view='1']");
         if (viewBtn) {
           ev.preventDefault();
-          if (navigator.onLine === false) {
+          if (navigator.onLine === false || !!(window.FQOffline && window.FQOffline.state && !window.FQOffline.state().online)) {
             if (window.FQOffline && window.FQOffline.toast) {
               window.FQOffline.toast("AI 답변은 인터넷에 연결한 뒤 볼 수 있어요", 3200);
             }
