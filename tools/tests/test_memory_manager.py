@@ -74,6 +74,12 @@ class MemoryManagerTest(unittest.TestCase):
         self.assertIn("mem_fact_출제-이력", ids)                    # notes.md
         self.assertIn("mem_inference_nftc-203-지하주차장-보-구획", ids)  # 반복 함정
 
+    def test_seed_cli_writes_history_file(self):
+        self.assertEqual(mm.main(["seed", "--from-file", str(FIXTURE)]), 0)
+        lines = [json.loads(x) for x in self.history_path.read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(lines[0]["action"], "seed")
+        self.assertEqual(sum(1 for x in lines if x["action"] == "import-correction"), 2)
+
     # ── 제안 → 병합
     def test_propose_adds_pending(self):
         rc = mm.main(["propose", "--kind", "fact", "--topic", "테스트 사실",

@@ -146,6 +146,22 @@ def append_history(entry: dict) -> None:
         f.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
 
+def ensure_seed_history(store: dict) -> None:
+    """이력 파일이 없으면 시드 기준점과 이미 반영된 정정을 한 번 적어 둔다."""
+    if HISTORY_PATH.exists():
+        return
+    append_history({
+        "at": now_iso(), "action": "seed", "storeRev": store.get("storeRev"),
+        "records": len(store.get("records", [])), "note": "initial seed",
+    })
+    for c in store.get("corrections", []):
+        append_history({
+            "at": c.get("at"), "action": "import-correction", "record_id": c.get("record_id"),
+            "before": c.get("before"), "after": c.get("after"),
+            "reason": c.get("reason"), "approved_by": c.get("approved_by"),
+        })
+
+
 # ────────────────────────────────────────────── 레코드 생성·검사
 def decide_status(kind: str, confidence: float, evidence, review_after) -> str:
     n = len(dedupe(evidence))
@@ -795,6 +811,7 @@ def cmd_seed(args) -> int:
     source = read_source(args)
     store = build_seed(source)
     save_store(store)
+    ensure_seed_history(store)
     s = summarize(store)
     print(f"시드 완료 — 레코드 {s['records']}건 (active {s['by_status'].get('active', 0)}, review {s['by_status'].get('review', 0)})")
     print(f"  종류: {s['by_kind']}")
