@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8" /><title>home.html 미리보기 틀</title>
+<style>
+  html,body{margin:0;padding:0;background:#7c8798;}
+  iframe{display:block;border:0;background:#fff;height:960px;}
+</style>
+</head>
+<body>
+<!-- 임시 파일 — 다른 폭에서 home.html 을 재어 보기 위한 틀. 확인 뒤 삭제한다. -->
+<iframe id="f" src="home.html" width="400" title="home.html 미리보기"></iframe>
+<script>
+  var q = new URLSearchParams(location.search);
+  var f = document.getElementById("f");
+  f.width = q.get("w") || "400";
+  document.querySelector("style").textContent += "iframe{height:" + (q.get("h") || "960") + "px;}";
+  if (q.get("dark") === "1") {
+    f.addEventListener("load", function () {
+      try { f.contentDocument.documentElement.dataset.theme = "dark"; } catch (e) {}
+    });
+  }
+</script>
+</body>
+</html>
