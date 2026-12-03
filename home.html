@@ -132,7 +132,7 @@
       <section class="hm-card hm-focus hm-span-6" aria-label="AI 추천 집중 학습">
         <div class="hm-card-head">
           <h2><span>🎯 AI 추천 집중 학습</span></h2>
-          <span class="hm-card-meta">오늘의 한 곳</span>
+          <span class="hm-card-meta" id="hmFocusMeta">오늘의 한 곳</span>
         </div>
         <div class="hm-focus-title" id="hmFocusTitle">데이터를 읽는 중…</div>
         <p class="hm-focus-txt" id="hmFocusTxt">오답 기록을 모으고 있습니다.</p>
@@ -506,7 +506,17 @@
         if ((top && (memHit(rr.topic, top.name) || memHit(c.after, top.name))) ||
             (match && memHit(rr.topic, match.topic))) corr = c;
       }
-      return { count: act.length, weak: match || weakRecs[0] || null, correction: corr };
+      return { count: act.length, weak: match || weakRecs[0] || null, correction: corr,
+        prefs: act.filter(function (r) { return r.kind === "preference"; }).length,
+        facts: act.filter(function (r) { return r.kind === "fact"; }).length,
+        weaks: weakRecs.length };
+    }
+    function paintFocusMeta(mem) {
+      var meta = $("hmFocusMeta");
+      if (!meta) return;
+      if (!mem) { meta.textContent = "오늘의 한 곳"; meta.removeAttribute("title"); return; }
+      meta.textContent = "오늘의 한 곳 · 기억 " + mem.count;
+      meta.title = "장기기억 active " + mem.count + "건 (규칙 " + mem.prefs + " · 사실 " + mem.facts + " · 취약 " + mem.weaks + ")";
     }
     function clip(s, n) {
       s = String(s == null ? "" : s).trim();
@@ -739,6 +749,7 @@
     function paintFocus(m) {
       var top = m.weak.list[0];
       var mem = m.memory;
+      paintFocusMeta(mem);
       if (!top) {
         if (mem && mem.weak) {
           /* 오답 표시는 아직 없지만 장기기억이 가리키는 곳이 있으면 그걸 보여 준다 */
