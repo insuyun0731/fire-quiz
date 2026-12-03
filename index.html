@@ -956,7 +956,7 @@
       .explain .ex-table th, .explain .ex-table td { padding: 6px 6px; }
     }
   </style>
-  <link rel="stylesheet" href="fx.css?v=30" />
+  <link rel="stylesheet" href="fx.css?v=31" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
@@ -2389,6 +2389,8 @@
       syncHistoryConfused(QUIZ_DATE);
       try {
         fqClearDraft();
+        var fqNote = document.getElementById("fqDraftNote");
+        if (fqNote) fqNote.remove();
         if (window.FQOffline) {
           const day = String(QUIZ_DATE).slice(0, 10);
           window.FQOffline.enqueue("quiz.submit", {
@@ -3013,6 +3015,30 @@
       if (fqDraftTimer) { clearTimeout(fqDraftTimer); fqDraftTimer = 0; }
       if (window.FQOffline) window.FQOffline.clearDraft(FQ_DRAFT_KEY);
     }
+    function fqShowDraftNote() {
+      var row = document.querySelector(".progress-row");
+      if (!row) return;
+      if (document.getElementById("fqDraftNote")) return;
+      var el = document.createElement("div");
+      el.id = "fqDraftNote";
+      el.className = "fq-draft-note";
+      el.innerHTML = '<span>이 기기에 저장해 둔 풀이를 불러왔어요</span>' +
+        '<button type="button" id="fqDraftClear">처음부터 풀기</button>';
+      row.insertAdjacentElement("afterend", el);
+      el.querySelector("#fqDraftClear").addEventListener("click", function () {
+        fqClearDraft();
+        document.querySelectorAll("#questionsWrap .blank-input").forEach(function (i) { i.value = ""; });
+        document.querySelectorAll("#questionsWrap input[type=radio]").forEach(function (r) {
+          r.checked = false;
+          var l = r.closest(".opt-label");
+          if (l) l.classList.remove("selected");
+        });
+        updateProgress();
+        el.remove();
+        if (window.FQOffline) window.FQOffline.toast("저장된 풀이를 지웠어요", 2200);
+      });
+    }
+
     function fqRestoreDraft() {
       if (!window.FQOffline) return;
       window.FQOffline.getDraft(FQ_DRAFT_KEY).then(d => {
@@ -3036,6 +3062,7 @@
         });
         if (n) {
           updateProgress();
+          fqShowDraftNote();
           window.FQOffline.toast("이 기기에 저장된 풀이를 이어서 불러왔어요", 2600);
         }
       }).catch(() => {});
@@ -3481,6 +3508,6 @@
     loadArchiveManifest();   // 🗂 지난 회차 복습 링크 — 아카이브 목록을 받아 한 달 기록을 다시 그린다
   </script>
   <script src="fx.js?v=30"></script>
-  <script src="fx-offline.js?v=31"></script>
+  <script src="fx-offline.js?v=32"></script>
 </body>
 </html>
