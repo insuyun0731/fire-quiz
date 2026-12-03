@@ -51,6 +51,7 @@
   var dbPromise = null;
   var idbBroken = false;
   var flushing = null;
+  var listeners = [];
   var scheduled = 0;
   var retryTimer = 0;
   var draftTimer = 0;
