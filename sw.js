@@ -15,13 +15,15 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-03h";
+const VERSION = "2026-12-03i";
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
 const MEDIA = "fq-media-" + VERSION; // MP3
 const IMG = "fq-img-" + VERSION;     // 이미지 · 아이콘
-const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG];
+/* 사용자가 '오프라인 다운로드'로 직접 고른 항목 — 버전이 바뀌어도 지우지 않는다 */
+const DL = "fq-dl";
+const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL];
 
 const SCOPE = self.registration.scope; // https://insuyun0731.github.io/fire-quiz/
 const abs = (p) => new URL(p, SCOPE).href;
@@ -30,10 +32,19 @@ const CORE_URLS = [
   "./",
   "./home.html",
   "./index.html",
+  "./pe.html",
+  "./essay.html",
+  "./study.html",
+  "./radio.html",
+  "./preview.html",
+  "./review.html",
   "./offline.html",
   "./manifest.json",
+  "./media-manifest.json",
+  "./archives/manifest.json",
   "./fx.css",
   "./fx.js",
+  "./fx-offline.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
@@ -96,6 +107,18 @@ self.addEventListener("message", (event) => {
   if (event.data === "SKIP_WAITING") self.skipWaiting();
 });
 
+/* ── 사용자가 고른 다운로드(fq-dl) 먼저 확인 ─────────────────── */
+async function fromDownloads(url, range) {
+  try {
+    const cache = await caches.open(DL);
+    const hit = await cache.match(norm(url));
+    if (!hit) return null;
+    return range ? rangeResponse(hit, range) : hit;
+  } catch (_) {
+    return null;
+  }
+}
+
 /* ── 요청 가로채기 ───────────────────────────────────────────── */
 self.addEventListener("fetch", (event) => {
   const req = event.request;
@@ -140,6 +163,7 @@ self.addEventListener("fetch", (event) => {
 async function networkFirstResponse(req, url) {
   const key = norm(url);
   const isDoc = req.mode === "navigate" || req.destination === "document";
+  const dl = await fromDownloads(url);
   const cache = await caches.open(isDoc ? PAGE : ASSET);
 
   let res = null;
@@ -163,6 +187,9 @@ async function networkFirstResponse(req, url) {
 
   const hit = await cache.match(key);
   if (hit) return hit;
+
+  // 사용자가 직접 내려받은 사본 → 네트워크가 없을 때 바로 쓴다
+  if (dl) return dl;
 
   // 캐시에도 없고 네트워크도 실패한 문서 → 오프라인 안내 화면
   if (isDoc) {
@@ -194,6 +221,8 @@ async function fetchWithTimeout(request, ms) {
 /* ── 이미지: Stale-While-Revalidate ──────────────────────────── */
 async function staleWhileRevalidate(req, url) {
   const key = norm(url);
+  const dl = await fromDownloads(url);
+  if (dl) return dl;                 /* 직접 받아 둔 웹툰 컷은 그대로 */
   const cache = await caches.open(IMG);
   const hit = await cache.match(key);
 
@@ -221,9 +250,11 @@ const mediaHits = new Map();   // 파일별 부분 요청 횟수(재생 중인�
 
 async function mediaResponse(req, url) {
   const key = norm(url);
+  const range = req.headers.get("range");
+  const picked = await fromDownloads(url, range);   /* 직접 받아 둔 MP3 우선 */
+  if (picked) return picked;
   const cache = await caches.open(MEDIA);
   const cached = await cache.match(key);
-  const range = req.headers.get("range");
 
   if (cached && range) return rangeResponse(cached, range);
   if (cached) return cached;

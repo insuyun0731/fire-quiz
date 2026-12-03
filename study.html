@@ -475,7 +475,7 @@
       html[data-theme="dark"] .fig-box svg .tg { fill: #04794a !important; }
     }
   </style>
-  <link rel="stylesheet" href="fx.css?v=28" />
+  <link rel="stylesheet" href="fx.css?v=29" />
   <style>
     /* 교재 레이아웃 — 넓은 화면에서 읽기 폭을 지킨다 (fx.css 뒤에서 적용) */
     @media (min-width: 760px) {
@@ -519,7 +519,7 @@
           <b data-nq>오늘의 공부</b>
           <em id="roundBadge" data-nq>2026-12-03 · 교재</em>
         </div>
-        <span class="badge badge-sync" id="syncStatus" title="">☁️ 연결 중…</span>
+        <span class="badge badge-sync" id="syncStatus" data-fq-chip data-fq-base="badge badge-sync" title="동기화 상태">☁️ 확인 중</span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
     <nav class="pagenav" aria-label="학습 페이지 이동">
@@ -2333,6 +2333,9 @@
         ts: Date.now()
       };
       saveJson(MARKS_KEY, all);
+      try {
+        if (window.FQOffline) window.FQOffline.recordCheck("doc", roundId, id, !!all[key].done);
+      } catch (e) {}
       return all[key];
     }
 
@@ -2437,7 +2440,13 @@
       saveJson(ACTIVE_ROUND_KEY, activeRoundId);
       render();
     })();
+
+    // Phase 2: 다른 기기에서 체크한 교안 완료를 받아오면 화면을 다시 그린다.
+    window.addEventListener("fq:checks", function () {
+      try { syncStudyBar(); updateProgress(); } catch (e) {}
+    });
   </script>
-  <script src="fx.js?v=28"></script>
+  <script src="fx.js?v=29"></script>
+  <script src="fx-offline.js?v=29"></script>
 </body>
 </html>

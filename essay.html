@@ -367,7 +367,7 @@
     /* 답안 작성 안내 박스: 제목만 블록, 본문 안의 <b>는 문장 흐름대로 인라인 */
     .guide-box p b, .guide-box p strong { display: inline !important; }
   </style>
-  <link rel="stylesheet" href="fx.css?v=28" />
+  <link rel="stylesheet" href="fx.css?v=29" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
@@ -1273,6 +1273,9 @@
       if (state) { state.textContent = mark.done ? "완료로 저장" : "체크 해제"; state.className = "save-state on"; }
       updateProgress();
       queueSync();
+      try {
+        if (window.FQOffline) window.FQOffline.recordCheck("essay", round.id, id, !!mark.done, getMark(round.id, id).memo);
+      } catch (e) {}
     }
 
     function onMemo(el) {
@@ -1289,6 +1292,12 @@
         const st = document.getElementById("state-" + key);
         if (st) { st.textContent = "메모 저장됨"; st.className = "save-state on"; }
         queueSync();
+        try {
+          if (window.FQOffline) {
+            const mm = getMark(round.id, id);
+            window.FQOffline.recordCheck("essay", round.id, id, !!mm.done, value);
+          }
+        } catch (e) {}
       }, 400);
     }
 
@@ -1454,7 +1463,17 @@
     saveJson(ACTIVE_ROUND_KEY, activeRoundId);
     render();
     initSync();
+
+    // Phase 2: 다른 기기의 완료·메모를 받으면 다시 그린다(메모 입력 중에는 건드리지 않는다).
+    window.addEventListener("fq:checks", function () {
+      try {
+        var ae = document.activeElement;
+        if (ae && ae.closest && ae.closest(".memo")) return;
+        render();
+      } catch (e) {}
+    });
   </script>
-  <script src="fx.js?v=28"></script>
+  <script src="fx.js?v=29"></script>
+  <script src="fx-offline.js?v=29"></script>
 </body>
 </html>

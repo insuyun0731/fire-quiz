@@ -986,7 +986,7 @@
       .explain .ex-table th, .explain .ex-table td { padding: 6px 6px; }
     }
   </style>
-  <link rel="stylesheet" href="fx.css?v=28" />
+  <link rel="stylesheet" href="fx.css?v=29" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body>
@@ -1858,6 +1858,11 @@
       }
       saveConfused(list);
       if (!on && typeof markConfusedDeleted === "function") markConfusedDeleted([key]);
+      try {
+        if (window.FQOffline) window.FQOffline.enqueue("confused.set", {
+          page: FQ_PAGE, round: round, id: id, on: !!on
+        }, { day: String(round).slice(0, 10), dedupeKey: "confused:" + FQ_PAGE + ":" + key });
+      } catch (e) {}
       // 오늘 회차 기록에도 표시를 함께 맞춰 둔다 — 새로고침·재진입 때 그대로 되살아나게.
       try {
         const rec = loadJson(TODAY_RESULT_KEY, null);
@@ -2404,6 +2409,23 @@
       const spent = TOTAL_SECONDS - Math.max(0, remaining);
       addHistory(score, QUESTIONS.length, spent, answerSheet, questionSignature());
       syncHistoryConfused(QUIZ_DATE);
+      try {
+        fqClearDraft();
+        if (window.FQOffline) {
+          const day = String(QUIZ_DATE).slice(0, 10);
+          window.FQOffline.enqueue("quiz.submit", {
+            page: FQ_PAGE, round: QUIZ_DATE, score: score, total: QUESTIONS.length,
+            spentSec: spent, answers: answerSheet, sig: questionSignature(),
+            confusedIds: confusedIdList(QUIZ_DATE)
+          }, { day: day, dedupeKey: "submit:" + FQ_PAGE + ":" + QUIZ_DATE });
+          Array.from(bankMap.values()).filter(it => it && it.round === QUIZ_DATE).forEach(it => {
+            window.FQOffline.enqueue("wrong.add", {
+              page: FQ_PAGE, round: QUIZ_DATE, id: it.id, key: it.key, ref: it.ref,
+              userAnswerText: it.userAnswerText, ts: it.ts
+            }, { day: day, dedupeKey: "wrong:" + FQ_PAGE + ":" + it.key });
+          });
+        }
+      } catch (e) {}
       // 표시해 둔 헷갈림 문항은 채점 직후 카드 위에 깊이 해설을 펼쳐 보여 준다.
       QUESTIONS.forEach(q => paintConfuseToggle(q.id, isConfused(QUIZ_DATE, q.id)));
 
@@ -2952,6 +2974,11 @@
       if (typeof markWrongDeleted === "function") markWrongDeleted([key]);
       const next = getWrongBank().filter(item => item.key !== key);
       saveWrongBank(next);
+      try {
+        if (window.FQOffline) window.FQOffline.enqueue("wrong.remove", {
+          page: FQ_PAGE, round: String(key).split("::")[0], key: key
+        }, { day: String(key).slice(0, 10), dedupeKey: "wrong-del:" + key });
+      } catch (e) {}
       renderReview();
     }
 
@@ -2963,11 +2990,81 @@
       if (typeof markWrongDeleted === "function") markWrongDeleted(Array.from(solvedKeysInReview));
       const next = getWrongBank().filter(item => !solvedKeysInReview.has(item.key));
       saveWrongBank(next);
+      try {
+        if (window.FQOffline) Array.from(solvedKeysInReview).forEach(k => {
+          window.FQOffline.enqueue("wrong.remove", {
+            page: FQ_PAGE, round: String(k).split("::")[0], key: k
+          }, { day: String(k).slice(0, 10), dedupeKey: "wrong-del:" + k });
+        });
+      } catch (e) {}
       renderReview();
     }
 
+    /* ── Phase 2: 오프라인 답안 초안(drafts) · outbox 기록 ─────────
+       답을 고를 때마다 기기(IndexedDB)에 먼저 남기고, 화면은 그대로 둔다.
+       제출하면 초안을 지우고 채점 결과를 outbox 에 적어 온라인이 될 때 보낸다. */
+    const FQ_PAGE = "pe";
+    const FQ_DRAFT_KEY = FQ_PAGE + ":" + QUIZ_DATE;
+    let fqDraftTimer = 0;
+
+    function fqDraftAnswers() {
+      const out = {};
+      QUESTIONS.forEach(q => {
+        if (q.type === "blank") {
+          const el = document.getElementById(`ans-${q.id}`);
+          out[q.id] = el ? String(el.value || "") : "";
+        } else {
+          const c = document.querySelector(`#questionsWrap input[name="ans-${q.id}"]:checked`);
+          out[q.id] = c ? String(c.value) : "";
+        }
+      });
+      return out;
+    }
+    function fqQueueDraft() {
+      if (submitted || !attemptActive) return;
+      if (fqDraftTimer) clearTimeout(fqDraftTimer);
+      fqDraftTimer = setTimeout(() => {
+        fqDraftTimer = 0;
+        if (!window.FQOffline) return;
+        const answers = fqDraftAnswers();
+        window.FQOffline.saveDraft(FQ_DRAFT_KEY, { round: QUIZ_DATE, answers, at: Date.now() },
+          { page: FQ_PAGE, round: QUIZ_DATE });
+      }, 600);
+    }
+    function fqClearDraft() {
+      if (fqDraftTimer) { clearTimeout(fqDraftTimer); fqDraftTimer = 0; }
+      if (window.FQOffline) window.FQOffline.clearDraft(FQ_DRAFT_KEY);
+    }
+    function fqRestoreDraft() {
+      if (!window.FQOffline) return;
+      window.FQOffline.getDraft(FQ_DRAFT_KEY).then(d => {
+        if (!d || !d.answers || !attemptActive || submitted) return;
+        let n = 0;
+        QUESTIONS.forEach(q => {
+          const v = d.answers[q.id];
+          if (v == null || v === "") return;
+          if (q.type === "blank") {
+            const el = document.getElementById(`ans-${q.id}`);
+            if (el) { el.value = v; n++; }
+          } else {
+            const radio = document.querySelector(`#questionsWrap input[name="ans-${q.id}"][value="${v}"]`);
+            if (radio) {
+              radio.checked = true;
+              const lab = radio.closest(".opt-label");
+              if (lab) lab.classList.add("selected");
+              n++;
+            }
+          }
+        });
+        if (n) {
+          updateProgress();
+          window.FQOffline.toast("이 기기에 저장된 풀이를 이어서 불러왔어요", 2600);
+        }
+      }).catch(() => {});
+    }
+
     // 새로 풀기: 소개 카드가 보이든 결과 카드가 보이든 항상 문제 화면부터 다시 연다.
-    function beginAttempt() {
+    function beginAttempt(fresh) {
       submitted = false;
       progressComplete = false;
       attemptActive = true;
@@ -2979,14 +3076,17 @@
       updateProgress();
       startTimer();
       window.scrollTo({ top: 0, behavior: "smooth" });
+      if (fresh) fqClearDraft();
+      else fqRestoreDraft();
     }
 
-    document.getElementById("startBtn").addEventListener("click", beginAttempt);
+    document.getElementById("startBtn").addEventListener("click", () => beginAttempt(false));
+    ["input", "change"].forEach(ev => questionsWrap.addEventListener(ev, () => fqQueueDraft()));
 
     document.getElementById("submitBtn").addEventListener("click", () => gradeQuiz(false));
 
     // 명시적으로 [다시 풀기]를 눌렀을 때만 풀이를 초기화한다.
-    document.getElementById("retryBtn").addEventListener("click", beginAttempt);
+    document.getElementById("retryBtn").addEventListener("click", () => beginAttempt(true));
 
     document.getElementById("copyBtn").addEventListener("click", async () => {
       const score = document.getElementById("scoreText").textContent;
@@ -3402,6 +3502,7 @@
     initSync();
     loadArchiveManifest();   // 🗂 지난 회차 복습 링크 — 아카이브 목록을 받아 한 달 기록을 다시 그린다
   </script>
-  <script src="fx.js?v=28"></script>
+  <script src="fx.js?v=29"></script>
+  <script src="fx-offline.js?v=29"></script>
 </body>
 </html>

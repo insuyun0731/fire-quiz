@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <title>🏠 홈 — 소방기술사 오늘의 학습</title>
   <meta name="description" content="오늘 공부한 시간, 제142회 필기 D-Day, 오늘의 학습 5종, 정답률 추이와 취약 분야를 한 화면에서." />
-  <link rel="stylesheet" href="fx.css?v=28" />
+  <link rel="stylesheet" href="fx.css?v=29" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
 </head>
 <body class="hm-body">
@@ -25,7 +25,7 @@
           <b>소방기술사 홈</b>
           <em id="hmToday">2026년 12월 3일 (목) · 오후 8:31</em>
         </div>
-        <span class="hm-chip hm-chip--off" id="hmChipSync" title="Supabase 연결 상태">☁️ 불러오는 중…</span>
+        <span class="hm-chip hm-chip--off" id="hmChipSync" data-fq-base="hm-chip" title="동기화 상태">☁️ 확인 중</span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
       <nav class="pagenav" aria-label="학습 페이지 이동">
@@ -163,6 +163,10 @@
           <li id="hmCacheDetail">캐시 저장소를 확인하는 중…</li>
           <li>라디오는 최근 3회차, 웹툰은 최근 3일치만 남겨 용량을 지킵니다.</li>
         </ul>
+        <div class="hm-off-actions">
+          <button class="hm-chip hm-chip--btn" type="button" id="hmDlOpen">📥 오프라인 다운로드 관리</button>
+          <span class="hm-chip" id="hmQueueChip">대기 0건</span>
+        </div>
       </section>
     </div>
   </main>
@@ -177,7 +181,8 @@
     <p style="max-width:720px;margin:16px auto;padding:0 16px;font-size:13px;">홈 대시보드는 기록을 불러와 그리므로 JavaScript가 필요합니다. <a href="./">화안기 30문제</a>로 이동해 주세요.</p>
   </noscript>
 
-  <script src="fx.js?v=28"></script>
+  <script src="fx.js?v=29"></script>
+  <script src="fx-offline.js?v=29"></script>
   <script>
   /* ============================================================
      🏠 홈 대시보드 — 기록을 읽어 화면을 그린다
@@ -516,16 +521,17 @@
       var essayDone = false;
       ((st.essay && st.essay.marks) || []).forEach(function (m) {
         if (m && m.done && String(m.key || m.round || "").slice(0, 10) === today) essayDone = true;
-      });
-      items.push({
+      });      items.push({
         id: "essay", icon: "✍️", name: "서술형", href: "essay.html?v=27", local: false,
         done: essayDone, pct: essayDone ? 100 : 0,
         state: essayDone ? "완료" : "미완료", sub: essayDone ? "답안 확인함" : "1문제 · 모범답안 비교"
       });
+      var docDone = isLocalDone("todaydoc", today) ||
+        (window.FQOffline && FQOffline.docDoneToday && FQOffline.docDoneToday(today));
       items.push({
         id: "todaydoc", icon: "📚", name: "오늘의 공부", href: "study.html?v=27", local: true,
-        done: isLocalDone("todaydoc", today), pct: isLocalDone("todaydoc", today) ? 100 : 0,
-        state: isLocalDone("todaydoc", today) ? "완료" : "대기", sub: "교안 읽고 체크"
+        done: !!docDone, pct: docDone ? 100 : 0,
+        state: docDone ? "완료" : "대기", sub: "교안 읽고 체크"
       });
 
       return {
@@ -619,7 +625,8 @@
           ev.preventDefault(); ev.stopPropagation();
           var id = this.getAttribute("data-tick");
           var on = this.getAttribute("aria-pressed") !== "true";
-          setLocalDone(id, m.today, on);
+          if (window.FQOffline) FQOffline.setDone(id === "radio" ? "radio" : "todaydoc", m.today, id, on);
+          else setLocalDone(id, m.today, on);
           var st = window.__hmState;
           if (st) render(st);
         });
@@ -737,13 +744,15 @@
 
     function paintTop(st, ok) {
       var chip = $("hmChipSync");
-      if (ok) {
-        var d = new Date(st.at + TZ);
-        chip.textContent = "☁️ 동기화됨 " + String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
-        chip.className = "hm-chip hm-chip--ok";
-      } else {
-        chip.textContent = "📴 오프라인 사본";
-        chip.className = "hm-chip hm-chip--warn";
+      if (!window.FQOffline) {
+        if (ok) {
+          var d = new Date(st.at + TZ);
+          chip.textContent = "☁️ 동기화됨 " + String(d.getUTCHours()).padStart(2, "0") + ":" + String(d.getUTCMinutes()).padStart(2, "0");
+          chip.className = "hm-chip hm-chip--ok";
+        } else {
+          chip.textContent = "📴 오프라인 사본";
+          chip.className = "hm-chip hm-chip--warn";
+        }
       }
       var net = $("hmChipNet");
       net.textContent = navigator.onLine ? "온라인" : "오프라인";
@@ -790,6 +799,23 @@
 
     var snap = loadSnap();
     if (snap) render(snap); else render({ live: false, at: Date.now(), base: null });
+
+    /* ── Phase 2: 오프라인 동기화 상태·다운로드 관리 ── */
+    if (window.FQOffline) {
+      var queueChip = $("hmQueueChip");
+      var paintQueue = function (s) {
+        if (!queueChip) return;
+        queueChip.textContent = s.pending > 0 ? "대기 " + s.pending + "건" : "대기 0건";
+        queueChip.className = "hm-chip" + (s.pending > 0 ? " hm-chip--warn" : "");
+      };
+      FQOffline.onChange(paintQueue);
+      paintQueue(FQOffline.state());
+      var dlBtn = $("hmDlOpen");
+      if (dlBtn) dlBtn.addEventListener("click", function () { FQOffline.openDownloads(); });
+      window.addEventListener("fq:checks", function () {
+        if (window.__hmState) render(window.__hmState);
+      });
+    }
 
     window.addEventListener("online", refresh);
     $("hmRefresh").addEventListener("click", refresh);

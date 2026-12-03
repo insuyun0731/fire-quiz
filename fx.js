@@ -568,6 +568,32 @@
     if (ms < 1000) return;
     var addMin = Math.max(1, Math.round(ms / 60000));
     var day = stToday();
+
+    /* Phase 2 (2026-12-03) — 공부시간은 세션(session_id) 단위로 outbox 에 먼저 적고,
+       온라인이면 곧바로 플러시한다. 서버는 같은 session_id 를 두 번 더하지 않는다.
+       (오프라인이면 이 기기에 남아 있다가 연결될 때 올라간다) */
+    if (window.FQOffline) {
+      stUi.saving = true;
+      stNote("저장 중", 60000);
+      window.FQOffline.saveTimerSession(addMin, day, window.FQOffline.uuid(), Date.now())
+        .then(function () {
+          stWrite({ running: false, startedAt: 0, accumulatedMs: 0 });
+          stNote("+" + addMin + "분 저장 중", 60000);
+          return window.FQOffline.flush();
+        })
+        .then(function (ok) {
+          stUi.saving = false;
+          stNote(ok ? "+" + addMin + "분 저장됨" : "+" + addMin + "분 · 동기화 대기", 3000);
+          window.setTimeout(stRender, 3200);
+        })
+        .catch(function () {
+          stUi.saving = false;
+          stNote("+" + addMin + "분 · 동기화 대기", 3200);
+          window.setTimeout(stRender, 3400);
+        });
+      return;
+    }
+
     var headers = {
       "apikey": ST_ANON,
       "Authorization": "Bearer " + ST_ANON,
@@ -1794,6 +1820,16 @@
 
   function aiRequest(btn, userNote) {
     if (!btn) return;
+    /* 오프라인에서는 서버에 요청을 쌓을 수 없다 — 분명히 알려 준다(Phase 2) */
+    if (navigator.onLine === false) {
+      var offSlot = btn.closest ? btn.closest(".ai-explain-slot") : btn.parentNode;
+      var offNote = offSlot ? offSlot.querySelector("[data-ai-note]") : null;
+      if (offNote) offNote.textContent = "📴 오프라인이라 보낼 수 없어요 · 인터넷이 연결되면 다시 눌러 주세요.";
+      if (window.FQOffline && window.FQOffline.toast) {
+        window.FQOffline.toast("인터넷 연결이 필요해요 · 온라인이 되면 다시 눌러 주세요", 3400);
+      }
+      return;
+    }
     if (aiUi.timer) {
       var busy = btn.parentNode ? btn.parentNode.parentNode.querySelector("[data-ai-note]") : null;
       if (busy) busy.textContent = "⏳ 앞선 요청을 보내는 중이에요. 잠시 뒤 다시 눌러 주세요.";
@@ -2883,7 +2919,17 @@
           return;
         }
         var viewBtn = t.closest(".ai-view-btn[data-ai-view='1']");
-        if (viewBtn) { ev.preventDefault(); aiModalOpen(viewBtn); return; }
+        if (viewBtn) {
+          ev.preventDefault();
+          if (navigator.onLine === false) {
+            if (window.FQOffline && window.FQOffline.toast) {
+              window.FQOffline.toast("AI 답변은 인터넷에 연결한 뒤 볼 수 있어요", 3200);
+            }
+            return;
+          }
+          aiModalOpen(viewBtn);
+          return;
+        }
         var sendBtn = t.closest("[data-ai-note-send]");
         if (sendBtn) {
           ev.preventDefault();
