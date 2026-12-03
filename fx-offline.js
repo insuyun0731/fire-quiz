@@ -747,7 +747,7 @@
   function saveDraft(key, data, meta) {
     var row = { key: key, data: data, at: now() };
     idbPut("drafts", row).catch(function () { writeJson("fq_draft_" + key, row); });
-    if (meta && meta.page) queueDraft(meta.page, meta.round || "", data);
+    if (meta && meta.page) queueDraft(meta.page, meta.round || "", (data && data.answers) ? data.answers : data);
     return Promise.resolve(row);
   }
   var draftQueue = {};
@@ -822,7 +822,8 @@
     n = Number(n) || 0;
     if (n < 1024) return n + " B";
     if (n < 1048576) return (n / 1024).toFixed(0) + " KB";
-    return (n / 1048576).toFixed(1) + " MB";
+    if (n < 1073741824) return (n / 1048576).toFixed(1) + " MB";
+    return (n / 1073741824).toFixed(1) + " GB";
   }
 
   function putConcurrent(cache, urls, onStep) {

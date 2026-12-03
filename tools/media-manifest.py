@@ -68,6 +68,7 @@ def build():
         if m:
             date = m.group(1)
             ep, title = titles.get(date, (None, ""))
+            title = re.sub(r"^\d+편\.\s*", "", title)
             label = "🎧 " + (("%d편 · " % ep) if ep else "") + date + ((" · " + title) if title else "")
             key = "radio:" + date
         else:
