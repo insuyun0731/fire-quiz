@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-03c";
+const VERSION = "2026-12-03d";
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -231,13 +231,13 @@ async function mediaResponse(req, url) {
   if (!res) return res;
 
   if (res.status === 200 && !range) {
-    // 통째로 온 응답 — 그대로 저장
-    storeMedia(cache, key, res, false);
+    // 통째로 온 응답 — 플레이어가 도중에 끊으면 잘린 사본이 남으므로 길이를 확인해서 저장
+    storeMedia(cache, key, res, Number(res.headers.get("Content-Length") || 0));
   } else if (res.status === 206) {
     const m = /^bytes\s+(\d+)-(\d+)\/(\d+)$/i.exec((res.headers.get("content-range") || "").trim());
     if (m && m[1] === "0" && Number(m[2]) === Number(m[3]) - 1) {
       // 첫 바이트부터 끝까지 한 번에 온 206 = 파일 전체다. 다시 받지 않고 그대로 저장
-      storeMedia(cache, key, res, true);
+      storeMedia(cache, key, res, Number(m[3]));
     } else if (bumpMediaHits(key) >= 2) {
       // 앞부분만 여러 번 잘라 오는 중 = 실제 재생 중 — 뒤에서 전체를 한 번 받아 둠
       cacheFullMedia(key);
@@ -253,14 +253,16 @@ function bumpMediaHits(key) {
   return n;
 }
 
-/* 206(부분) 응답을 파일 전체(200)로 정규화해 저장한다 */
-function storeMedia(cache, key, res, fromPartial) {
-  if (!fromPartial) {
-    cache.put(key, res.clone()).then(() => trimMedia()).catch(() => {});
-    return;
-  }
+/* 본문을 끝까지 읽어 길이를 확인한 뒤에만 저장한다.
+   플레이어가 중간에 연결을 끊어 잘린 사본이 저장되면 오프라인 재생이
+   중간에서 끊기므로, 그때는 버리고 뒤에서 전체를 다시 받는다. */
+function storeMedia(cache, key, res, expectedLength) {
   res.clone().arrayBuffer()
     .then((buf) => {
+      if (expectedLength && buf.byteLength !== expectedLength) {
+        cacheFullMedia(key);
+        return;
+      }
       const full = new Response(buf, {
         status: 200,
         statusText: "OK",
@@ -272,7 +274,7 @@ function storeMedia(cache, key, res, fromPartial) {
       return cache.put(key, full);
     })
     .then(() => trimMedia())
-    .catch(() => {});
+    .catch(() => { cacheFullMedia(key); });
 }
 
 async function cacheFullMedia(key) {
