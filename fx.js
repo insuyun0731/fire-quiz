@@ -3465,6 +3465,26 @@
     window.setTimeout(function () { erFlush(); erPaintFromServer(); }, 1200);
   }
 
+  /* ── 예습 웹툰 → 요일별 3컷 시안 보기 (모든 회차 공통) ──────
+     회차 페이지를 새로 갈아 끼울 때 이 링크가 빠져도, 웹툰 뷰어 페이지
+     (.wt-viewer)의 고정 탭바에 링크가 없으면 여기서 붙인다.
+     페이지 안에 이미 같은 링크가 있으면 그대로 둔다. */
+  function initWebtoonPilotLink() {
+    var PILOT = "webtoon-weekday-pilots.html";
+    if (!document.querySelector(".wt-viewer")) return;
+    if (document.querySelector('a[href="' + PILOT + '"]')) return;
+    var nav = document.querySelector(".pagenav");
+    if (!nav) return;
+    var a = document.createElement("a");
+    a.className = "nav-badge";
+    a.href = PILOT;
+    a.title = "요일별 3컷 작화·연출 비교 시안";
+    a.textContent = "🎨 요일별 3컷 시안 보기";
+    var on = nav.querySelector(".nav-badge.on");
+    if (on && on.parentNode === nav) nav.insertBefore(a, on.nextSibling);
+    else nav.appendChild(a);
+  }
+
   function boot() {
     initTheme();
     initModelToggle();
@@ -3475,6 +3495,7 @@
     initAIHub();        // 💡 AI 해설 모음 버튼 — 🧮 옆(고정 탭바에도 함께 복제된다)
     initAIExplain();    // 💡 추가 AI 해설 요청·📖 AI 답변 보기 (문제가 그려진 뒤 MutationObserver 가 채운다)
     initErrorReport();  // ⚠️ 오류 신고 — 문제 카드마다 작은 버튼(Phase 4)
+    initWebtoonPilotLink(); // 🎨 요일별 3컷 시안 보기 — 회차를 갈아도 빠지지 않게(복제 전에 넣는다)
     initStickyNav();
     initRadio();
     // 폰트·이미지 로드 후 한 번 더(진행 바 초기값)

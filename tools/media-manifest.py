@@ -7,6 +7,12 @@
     python3 tools/media-manifest.py
 
 결과: media-manifest.json (저장소 루트)
+
+예습 웹툰은 같은 날짜에 여러 편(A/B)이 올 수 있으므로 회차 폴더(ep3·ep5·ep6a …)가
+있으면 편별로 항목을 따로 만든다(key: webtoon:2026-12-04-ep5). 날짜 폴더에 예전처럼
+혼자 있는 폴더(panel 등)만 있으면 지금까지처럼 날짜당 항목 하나(webtoon:2026-12-02)다.
+편이 둘 이상인 날짜에는 예전에 저장해 둔 webtoon:2026-12-04 기록이 목록에서
+사라지지 않도록 날짜 전체 항목(구회차 호환)도 함께 남긴다.
 """
 import json
 import os
@@ -34,6 +40,114 @@ def rel_files(folder, exts):
                 continue
             full = os.path.join(dirpath, name)
             out.append(os.path.relpath(full, ROOT).replace(os.sep, "/"))
+    return out
+
+
+WEBTOON_EXTS = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg")
+EP_DIR_RE = re.compile(r"^ep(\d+)([a-zA-Z])?$")
+EP_LETTER_RE = re.compile(r"^ep([a-zA-Z])$")
+
+
+def image_files(folder):
+    """폴더 아래 이미지 파일 — 회차 폴더 까지 훑고, 순서를 고정한다."""
+    out = []
+    base = os.path.join(ROOT, folder)
+    if not os.path.isdir(base):
+        return out
+    for dirpath, dirs, files in os.walk(base):
+        dirs.sort()
+        for name in sorted(files):
+            if not name.lower().endswith(WEBTOON_EXTS):
+                continue
+            full = os.path.join(dirpath, name)
+            out.append(os.path.relpath(full, ROOT).replace(os.sep, "/"))
+    return out
+
+
+def image_files_direct(folder):
+    """폴더 바로 아래(회차 폴더 밖)에 놓인 이미지 — 날짜 공통 표지 등."""
+    base = os.path.join(ROOT, folder)
+    if not os.path.isdir(base):
+        return []
+    return [
+        (folder + "/" + name)
+        for name in sorted(os.listdir(base))
+        if name.lower().endswith(WEBTOON_EXTS) and os.path.isfile(os.path.join(base, name))
+    ]
+
+
+def is_episode_dir(name):
+    return bool(EP_DIR_RE.match(name) or EP_LETTER_RE.match(name))
+
+
+def episode_label(name):
+    """ep5 → '제5화', ep6a → '제6화 A', epB → 'B편'."""
+    m = EP_DIR_RE.match(name)
+    if m:
+        label = "제%d화" % int(m.group(1))
+        if m.group(2):
+            label += " " + m.group(2).upper()
+        return label
+    m = EP_LETTER_RE.match(name)
+    if m:
+        return m.group(1).upper() + "편"
+    return name
+
+
+def episode_sort_key(name):
+    m = EP_DIR_RE.match(name)
+    if m:
+        return (0, int(m.group(1)), (m.group(2) or "").lower())
+    m = EP_LETTER_RE.match(name)
+    if m:
+        return (1, 0, m.group(1).lower())
+    return (2, 0, name.lower())
+
+
+def pick_cover(files):
+    """표지 — cover.* 가 있으면 그것, 없으면 첫 컷."""
+    for f in files:
+        base = os.path.basename(f).lower()
+        if base.startswith("cover"):
+            return f
+    return files[0] if files else ""
+
+
+def _cover_title(html):
+    """뷰어 페이지 표지의 제목(<div class="cover-in"> 안의 h1)."""
+    m = re.search(r'<div class="cover-in">(.*?)</div>', html, re.S)
+    block = m.group(1) if m else html
+    m = re.search(r"<h1[^>]*>(.*?)</h1>", block, re.S)
+    if not m:
+        return ""
+    text = re.sub(r"<br\s*/?>", " ", m.group(1))
+    text = re.sub(r"<[^>]+>", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def webtoon_pages():
+    """(날짜, 회차폴더) → (뷰어 페이지 파일명, 표지 제목).
+
+    저장소의 HTML 이 images/webtoon/날짜/회차/ 를 참조하면 그 페이지를 뷰어로 본다.
+    """
+    out = {}
+    try:
+        names = sorted(os.listdir(ROOT))
+    except OSError:
+        return out
+    for name in names:
+        if not name.lower().endswith(".html"):
+            continue
+        try:
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                html = f.read()
+        except OSError:
+            continue
+        title = _cover_title(html)
+        for m in re.finditer(r"images/webtoon/(\d{4}-\d{2}-\d{2})/([A-Za-z0-9_-]+)/", html):
+            key = (m.group(1), m.group(2))
+            if key not in out:
+                out[key] = (name, title)
     return out
 
 
@@ -107,6 +221,9 @@ def build():
         })
 
     # 🎨 예습 웹툰 — images/webtoon/YYYY-MM-DD/**
+    #   회차 폴더가 있으면 편별 항목 + (편이 둘 이상이면) 날짜 전체 항목.
+    #   회차 폴더가 없으면 지금까지처럼 날짜당 항목 하나.
+    pages = webtoon_pages()
     webtoon_root = os.path.join(ROOT, "images", "webtoon")
     dates = []
     if os.path.isdir(webtoon_root):
@@ -114,18 +231,65 @@ def build():
             d for d in os.listdir(webtoon_root)
             if re.match(r"^\d{4}-\d{2}-\d{2}$", d) and os.path.isdir(os.path.join(webtoon_root, d))
         )
-    for date in dates:
-        files = rel_files("images/webtoon/" + date, (".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"))
-        if not files:
-            continue
-        items.append({
-            "key": "webtoon:" + date,
+
+    def webtoon_item(date, key_suffix, title, files, page="", cover=""):
+        return {
+            "key": "webtoon:" + date + key_suffix,
             "kind": "webtoon",
-            "title": "🎨 예습 웹툰 " + date,
+            "title": title,
             "date": date,
+            "url": page,              # 뷰어 페이지(저장소 기준 상대 경로) — 없으면 빈 값
+            "cover": cover,           # 표지 이미지 경로
             "bytes": sum(size_of(f) for f in files),
             "files": files,
-        })
+        }
+
+    for date in dates:
+        date_dir = "images/webtoon/" + date
+        all_files = image_files(date_dir)
+        if not all_files:
+            continue
+        base = os.path.join(ROOT, date_dir)
+        subs = sorted(
+            (d for d in os.listdir(base)
+             if os.path.isdir(os.path.join(base, d)) and is_episode_dir(d)),
+            key=episode_sort_key,
+        )
+        root_files = image_files_direct(date_dir)
+
+        if not subs:
+            # 회차 폴더 없는 날짜 — 예전과 같은 항목 하나 (webtoon:2026-12-02)
+            page, _title = pages.get((date, "panel"), ("", ""))
+            if not page:
+                for (d, _sub), info in sorted(pages.items()):
+                    if d == date:
+                        page = info[0]
+                        break
+            items.append(webtoon_item(
+                date, "", "🎨 예습 웹툰 " + date, all_files,
+                page=page, cover=pick_cover(all_files),
+            ))
+            continue
+
+        for sub in subs:
+            files = image_files(date_dir + "/" + sub)
+            if not files:
+                continue
+            page, cover_title = pages.get((date, sub), ("", ""))
+            title = "🎨 예습 웹툰 %s · %s" % (date, episode_label(sub))
+            if cover_title:
+                title += " " + cover_title
+            items.append(webtoon_item(
+                date, "-" + sub, title, files,
+                page=page, cover=pick_cover(files),
+            ))
+
+        if len(subs) >= 2 or root_files:
+            # 구회차 호환 — 예전에 저장해 둔 webtoon:YYYY-MM-DD 기록을 그대로 쓴다
+            items.append(webtoon_item(
+                date, "", "🎨 예습 웹툰 %s · 전체 회차" % date, all_files,
+                page="", cover=pick_cover(all_files),
+            ))
 
     out = {
         "version": 1,
