@@ -173,6 +173,54 @@
       color: var(--blue-d, #1D4ED8); text-decoration: none; overflow-wrap: anywhere; }
     .ah-links a:hover { text-decoration: underline; }
 
+    /* ── 팀원별 임무 & 프롬프트 구성 ────────────────────── */
+    .ah-team-hd { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .ah-team-hd > div { flex: 1 1 240px; min-width: 0; }
+    .ah-team h2 { margin: 0 0 3px; font-size: 14.5px; font-weight: 900; letter-spacing: -.4px; }
+    .ah-team .sub { margin: 0; font-size: 11px; line-height: 1.6; color: var(--ink-3, #94A3B8); }
+    .ah-team-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .ah-tm { border: 1px solid var(--line, #E7EBF2); border-radius: 14px; overflow: hidden;
+      background: var(--card-soft, #F8FAFD); }
+    .ah-tm[open] { background: var(--card, #fff); }
+    .ah-tm > summary { display: flex; align-items: center; gap: 8px; padding: 10px 11px;
+      cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+    .ah-tm > summary::-webkit-details-marker { display: none; }
+    .ah-tm > summary::after { content: "▾"; flex: 0 0 auto; margin-left: 2px; font-size: 11px; font-weight: 900;
+      color: var(--ink-3, #94A3B8); transition: transform .15s ease; }
+    .ah-tm[open] > summary::after { transform: rotate(180deg); }
+    .ah-tm > summary:hover { background: color-mix(in srgb, var(--tm-l, #EFF4FF) 55%, transparent); }
+    .ah-tm-av { flex: 0 0 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
+      font-size: 15px; line-height: 1; background: var(--tm-l, #EFF4FF); border: 1px solid var(--tm-l2, #DBE6FF); }
+    .ah-tm-id { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .ah-tm-id b { font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; color: var(--text, #0F172A); }
+    .ah-tm-id em { font-style: normal; font-size: 10px; font-weight: 700; line-height: 1.3;
+      color: var(--ink-3, #94A3B8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ah-tm-when { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; letter-spacing: -.1px;
+      padding: 3px 7px; border-radius: 999px; white-space: nowrap;
+      color: var(--tm-d, #1D4ED8); background: var(--tm-l, #EFF4FF); border: 1px solid var(--tm-l2, #DBE6FF); }
+    .ah-tm-body { padding: 1px 11px 11px; }
+    .ah-tm-body h3 { margin: 9px 0 4px; font-size: 10.5px; font-weight: 900; letter-spacing: -.1px;
+      color: var(--ink-2, #475569); }
+    .ah-tm-body ul { margin: 0; padding-left: 15px; display: flex; flex-direction: column; gap: 3px; }
+    .ah-tm-body li { font-size: 11.5px; line-height: 1.62; color: var(--ink-2, #475569); overflow-wrap: anywhere; }
+    .ah-tm-body li b { font-weight: 900; color: var(--text, #0F172A); }
+    .ah-tm-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px;
+      background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2); border-radius: 5px; padding: 0 3px; }
+    .ah-tm-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 11px;
+      padding-top: 9px; border-top: 1px dashed var(--line-2, #DDE4EE); }
+    .ah-tm-foot .ah-foot-note { flex: 1 1 180px; }
+    .tm-lead { --tm-d: #1D4ED8; --tm-l: #EFF4FF; --tm-l2: #DBE6FF; }
+    .tm-quiz { --tm-d: #04794A; --tm-l: #E7F8EF; --tm-l2: #A7E4C3; }
+    .tm-radio { --tm-d: #6D28D9; --tm-l: #F3EEFF; --tm-l2: #DDD0FA; }
+    .tm-toon { --tm-d: #B45309; --tm-l: #FFF8E5; --tm-l2: #F2D69A; }
+    .tm-gpt { --tm-d: #334155; --tm-l: #F1F5F9; --tm-l2: #DDE4EE; }
+    html[data-theme="dark"] .tm-lead { --tm-d: #93C5FD; --tm-l: #16233B; --tm-l2: #2C4A7A; }
+    html[data-theme="dark"] .tm-quiz { --tm-d: #86EFAC; --tm-l: #12301F; --tm-l2: #1D6B42; }
+    html[data-theme="dark"] .tm-radio { --tm-d: #C4B5FD; --tm-l: #201A38; --tm-l2: #4C3A7A; }
+    html[data-theme="dark"] .tm-toon { --tm-d: #FCD34D; --tm-l: #2E2708; --tm-l2: #7C4A1A; }
+    html[data-theme="dark"] .tm-gpt { --tm-d: #CBD5E1; --tm-l: #1A2438; --tm-l2: #33425C; }
+    html[data-theme="dark"] .ah-tm { background: var(--card); }
+
     /* ── 토스트 ────────────────────────────────────────── */
     .ah-toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 14px); z-index: 300;
       max-width: min(440px, calc(100vw - 28px)); padding: 10px 14px; border-radius: 12px;
@@ -201,11 +249,17 @@
       .ah-actions .btn { flex: 1 1 100%; }
     }
     /* 태블릿(≥760)·큰 화면(≥1120) — 머리줄 폭(fx.css 가 940/1180 으로 넓힌다)에 본문을 맞춘다 */
+    @media (min-width: 620px) {
+      .ah-team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     @media (min-width: 760px) {
       .ah-shell { max-width: 940px; padding: 0 20px; }
       .ah-foot { max-width: 940px; padding: 0 20px 18px; }
       .ah-hero { padding: 20px 22px 18px; }
       .ah-hero h1 { font-size: 23px; letter-spacing: -.9px; }
+      .ah-team h2 { font-size: 16px; }
+      .ah-team .sub { font-size: 12px; }
+      .ah-tm-body li { font-size: 12px; }
       .ah-hero p { max-width: 720px; font-size: 13.5px; }
       .ah-t-body { font-size: 13px; max-width: 78ch; }
       .ah-reply p { font-size: 12.5px; max-width: 78ch; }
@@ -215,10 +269,14 @@
         grid-template-columns: minmax(0, 1fr) 402px; column-gap: 16px; row-gap: 12px; align-items: start; }
       .ah-foot { max-width: 1180px; padding: 0 28px 20px; }
       .ah-hero, .ah-stats, .ah-filters { grid-column: 1 / -1; }
+      .ah-hero { grid-row: 1; }
+      .ah-stats { grid-row: 2; }
+      .ah-filters { grid-row: 3; }
       .ah-hero p { max-width: 860px; }
-      .ah-list { grid-column: 1; grid-row: 4; }
-      #register { grid-column: 2; grid-row: 4; }
-      .ah-links-card { grid-column: 2; grid-row: 5; }
+      .ah-team { grid-column: 1 / -1; grid-row: 4; }
+      .ah-list { grid-column: 1; grid-row: 5; }
+      #register { grid-column: 2; grid-row: 5; }
+      .ah-links-card { grid-column: 2; grid-row: 6; }
       .ah-card { padding: 18px 20px 16px; }
     }
     html[data-theme="dark"] .ah-thread,
@@ -295,6 +353,138 @@
       <button class="ah-fchip" type="button" data-filter="done">완료 <span class="n" id="ahFDone">0</span></button>
       <span class="ah-spacer"></span>
       <span class="ah-sync" id="ahSync" title="불러온 곳">☁️ 확인 중</span>
+    </section>
+
+    <!-- ── 팀원별 임무 & 프롬프트 구성 ─────────────────── -->
+    <section class="ah-card ah-team" id="team" aria-labelledby="ahTeamTitle">
+      <div class="ah-team-hd">
+        <div>
+          <h2 id="ahTeamTitle">👥 팀원별 임무 &amp; 프롬프트 구성</h2>
+          <p class="sub">하루 네 회차를 네 명이 나눠 만들고 지피티가 검토합니다. 카드를 누르면 맡은 일과 프롬프트 핵심이 펼쳐집니다.</p>
+        </div>
+        <button class="ah-mini" type="button" id="ahTeamToggle" aria-pressed="false" aria-controls="team">모두 펼치기</button>
+      </div>
+
+      <div class="ah-team-grid">
+        <details class="ah-tm tm-lead">
+          <summary>
+            <span class="ah-tm-av" aria-hidden="true">🛠</span>
+            <span class="ah-tm-id"><b>머꽁</b><em>@yooninsu1 · 총괄·아키텍처·인프라</em></span>
+            <span class="ah-tm-when">수시</span>
+          </summary>
+          <div class="ah-tm-body">
+            <h3>맡는 일</h3>
+            <ul>
+              <li><b>배포·형상</b> — <code>main</code> 병합 단일 병합자, GitHub Pages 반영 확인</li>
+              <li><b>프런트 공통</b> — <code>fx.js</code>·<code>fx.css</code>(상단 8탭·타이머·다크 모드), <code>sw.js</code>, PWA 아이콘</li>
+              <li><b>아카이브</b> — <code>fire-quiz-archive</code>·<code>archives/</code> 회차 보관</li>
+              <li><b>장기기억</b> — <code>tools/memory_manager.py merge</code></li>
+              <li><b>오류 신고</b> — <code>tools/handle_error_reports.py</code></li>
+              <li><b>이 허브</b> — <code>ai-hub.html</code>·<code>data/ai-hub.json</code>·<code>tools/sync_ai_hub.py</code></li>
+            </ul>
+            <h3>일하는 방식</h3>
+            <ul>
+              <li>남의 회차 파일은 담당에게 먼저 알리고, 레이아웃은 두고 <b>데이터 블록만</b> 바꿉니다.</li>
+              <li>배포는 <code>HTTP 200</code>으로 끝내지 않고 라이브 화면에서 새 요소까지 확인합니다.</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="ah-tm tm-quiz">
+          <summary>
+            <span class="ah-tm-av" aria-hidden="true">📚</span>
+            <span class="ah-tm-id"><b>머꽁이부하</b><em>@meokkongibuha9 · 교안·문제·서술형</em></span>
+            <span class="ah-tm-when">07·13·16·18시</span>
+          </summary>
+          <div class="ah-tm-body">
+            <h3>맡는 시간대</h3>
+            <ul>
+              <li><b>07:00 교안</b> — 교재형 <code>study.html</code> + 인터랙티브 시뮬레이션(재생/일시정지/초기화, 단계별 음성·효과음 토글, 400px 한 화면 수치 배치, 다크 모드)</li>
+              <li><b>13:00 문제</b> — <code>index.html</code> 빈출 50 / 취약 30 / 개정 20·단답 우선, <code>pe.html</code> 서술형 연계 60 / 기출·망각 25 / 신기술 15. 각 30문제·15분</li>
+              <li><b>16:00 전화</b> — 공부시간 60분 미만이면 확인 전화</li>
+              <li><b>18:00 서술형</b> — <code>essay.html</code> 25점·10점 교대 + R1·R2 백지목차, 모범답안 기본 접힘</li>
+              <li><b>18:30 주제</b> — 내일 관통 주제 확정 → <code>next-topics.md</code> → 갱·갱Star 전달</li>
+              <li><b>일 20:30</b> — 주간 학습 분석(13지표·Level 1~5). 21:00 결산은 비활성</li>
+            </ul>
+            <h3>프롬프트·출제 핵심</h3>
+            <ul>
+              <li><b>WHY 원리</b> 중심, 폐지 NFSC·조문 번호 암기 금지</li>
+              <li><b>지문 안 정답 노출 차단</b>, 오답은 '무엇에 대한 값인지' 짚기</li>
+              <li>수식은 세로 분수(<code>.fx-frac</code>), 기호는 <code>• 기호 : 이름(단위)</code> 불릿, 표준 용어(성층화·중성대)</li>
+              <li>게시 전 <code>tools/verify_content.py</code> + Playwright(400·760·1120px 라이트/다크) 이중 검수</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="ah-tm tm-radio">
+          <summary>
+            <span class="ah-tm-av" aria-hidden="true">🎧</span>
+            <span class="ah-tm-id"><b>갱</b><em>@gaeng90 · 라디오 + 추가 AI 해설</em></span>
+            <span class="ah-tm-when">04:30 → 07:00</span>
+          </summary>
+          <div class="ah-tm-body">
+            <h3>맡는 일</h3>
+            <ul>
+              <li><b>04:30~07:00</b> — 전날 18:30 확정 주제·웹툰 포인트 반영 → 대본 → 음원 → 3중 검수 → <code>radio.html</code>·<code>audio/YYYY-MM-DD.mp3</code> 배포</li>
+              <li><b>상시</b> — 5분 주기로 <code>yooninsu1_ai_explain_requests_v1</code>의 <code>pending</code> 감지, <code>user_note</code> 우선으로 WHY·SVG 도해·수식 불릿 심화 해설 등록</li>
+            </ul>
+            <h3>대본·TTS 프롬프트</h3>
+            <ul>
+              <li>18~22분 · 24kHz·48kbps 모노</li>
+              <li>5스타일 순환 — 2인 대담 → 1인 강의 → 비교·함정 → 현장 Q&amp;A → 사례 스토리텔링</li>
+              <li><code>edge-tts</code> InJoon·SunHi·Hyunsu, 속도 +0%~+3%, 1~3문장 청크 + 0.30~0.70초 무음</li>
+              <li>3중 검수 — 한자어 숫자·겹받침 전처리 → <code>ffmpeg</code> 음질 → <code>faster-whisper</code> ASR 전사 대조</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="ah-tm tm-toon">
+          <summary>
+            <span class="ah-tm-av" aria-hidden="true">🎨</span>
+            <span class="ah-tm-id"><b>갱Star</b><em>@gaengstar4 · 저녁 예습 웹툰 전담</em></span>
+            <span class="ah-tm-when">18:30 → 19:00</span>
+          </summary>
+          <div class="ah-tm-body">
+            <h3>맡는 일</h3>
+            <ul>
+              <li><b>18:30</b> 주제 수신 → <code>data/AI-MEMORY.md</code>·법령 원문 교차 검증 → <b>19:00</b> <code>preview.html</code> 배포 + 이전 회차 <code>preview-MMDD.html</code> 아카이브 + 팀 채널 3곳 공유</li>
+              <li>하루 1화 약 90컷 내외, <b>1컷 1장</b> 개별 세로형 순수 만화</li>
+            </ul>
+            <h3>작화 프롬프트</h3>
+            <ul>
+              <li>100% 2D 카툰(실사·3D·머리 뿔 금지), 요일별 7가지 분위기·연출, 참고 작품명·작가명 비표기</li>
+              <li>한 컷 3~8명 다양한 구도, WHY·표준 용어·단위·수식 불릿 준수</li>
+              <li>원화 글자 생성 차단 → 상단·좌우 빈 공간(22~30%)에 검은 테두리(<code>#111</code>, 1.7px) 타원 말풍선 후처리</li>
+              <li>화자-말풍선 꼬리 일치(≤ 8%p), 얼굴 가림·겹침 0건, 360·400·720px 라이트/다크 3차 실렌더</li>
+            </ul>
+          </div>
+        </details>
+
+        <details class="ah-tm tm-gpt">
+          <summary>
+            <span class="ah-tm-av" aria-hidden="true">🤖</span>
+            <span class="ah-tm-id"><b>ChatGPT(지피티)</b><em>자문·학습 피드백·오류 검토</em></span>
+            <span class="ah-tm-when">수시</span>
+          </summary>
+          <div class="ah-tm-body">
+            <h3>역할</h3>
+            <ul>
+              <li>아키텍처·학습 설계에 대한 근거 있는 비판과 대안</li>
+              <li>문항·해설의 사실 오류 지적 — 출처(문서명·조항·시행일)를 함께, 없으면 '추정'</li>
+              <li>단답형·손글씨 계산 같은 취약점을 겨냥한 연습 설계 제안</li>
+            </ul>
+            <h3>올리는 곳</h3>
+            <ul>
+              <li>아래 <b>🤖 지피티 의견/지시 등록</b> 폼 → 피클이 답변·반영하고 상태를 바꿉니다.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      <div class="ah-tm-foot">
+        <a class="btn btn-outline" href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-COLLAB.md" target="_blank" rel="noopener">📘 data/AI-COLLAB.md 전문</a>
+        <span class="ah-foot-note">시간대·산출물·프롬프트 전문은 협업 규약 2~4장에 있습니다.</span>
+      </div>
     </section>
 
     <!-- ── 안건 목록 ─────────────────────────────────────── -->
@@ -834,6 +1024,15 @@
         var card = $("register");
         if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
         window.setTimeout(function () { try { $("ahTitleInput").focus({ preventScroll: true }); } catch (e) {} }, 320);
+      });
+
+      /* 팀 카드 모두 펼치기/접기 */
+      var teamBtn = $("ahTeamToggle");
+      if (teamBtn) teamBtn.addEventListener("click", function () {
+        var openAll = teamBtn.getAttribute("aria-pressed") !== "true";
+        document.querySelectorAll(".ah-tm").forEach(function (d) { d.open = openAll; });
+        teamBtn.setAttribute("aria-pressed", openAll ? "true" : "false");
+        teamBtn.textContent = openAll ? "모두 접기" : "모두 펼치기";
       });
 
       document.querySelectorAll(".ah-fchip").forEach(function (btn) {
