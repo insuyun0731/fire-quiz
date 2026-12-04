@@ -207,15 +207,18 @@
       .ah-hero { padding: 20px 22px 18px; }
       .ah-hero h1 { font-size: 23px; letter-spacing: -.9px; }
       .ah-hero p { max-width: 720px; font-size: 13.5px; }
-      .ah-t-body { font-size: 13px; }
-      .ah-reply p { font-size: 12.5px; }
+      .ah-t-body { font-size: 13px; max-width: 78ch; }
+      .ah-reply p { font-size: 12.5px; max-width: 78ch; }
     }
     @media (min-width: 1120px) {
-      .ah-shell { max-width: 1180px; padding: 0 28px; }
+      .ah-shell { max-width: 1180px; padding: 0 28px; display: grid;
+        grid-template-columns: minmax(0, 1fr) 402px; column-gap: 16px; row-gap: 12px; align-items: start; }
       .ah-foot { max-width: 1180px; padding: 0 28px 20px; }
+      .ah-hero, .ah-stats, .ah-filters { grid-column: 1 / -1; }
       .ah-hero p { max-width: 860px; }
-      .ah-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
-      .ah-empty, .ah-skel { grid-column: 1 / -1; }
+      .ah-list { grid-column: 1; grid-row: 4; }
+      #register { grid-column: 2; grid-row: 4; }
+      .ah-links-card { grid-column: 2; grid-row: 5; }
       .ah-card { padding: 18px 20px 16px; }
     }
     html[data-theme="dark"] .ah-thread,
@@ -339,7 +342,7 @@
     </section>
 
     <!-- ── 읽기 링크 ─────────────────────────────────────── -->
-    <section class="ah-card" aria-labelledby="ahLinkTitle">
+    <section class="ah-card ah-links-card" aria-labelledby="ahLinkTitle">
       <h2 id="ahLinkTitle">🔗 지피티가 읽는 주소</h2>
       <p class="sub">지피티가 저장소를 직접 읽을 수 있으면 위 주소를, 아니면 [📋 지피티 전달용 현황 복사] 로 본문을 붙여 넣으면 됩니다.</p>
       <ul class="ah-links">
