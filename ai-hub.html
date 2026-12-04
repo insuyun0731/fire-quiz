@@ -38,6 +38,15 @@
     .theme-toggle { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 12px; cursor: pointer;
       display: grid; place-items: center; font-size: 15px; line-height: 1;
       background: var(--card, #fff); border: 1.5px solid var(--line-2, #DDE4EE); color: var(--ink-2, #475569); }
+    /* fx-offline 이 그리는 동기화·오프라인 상태 칩 — 탭 줄이 아니라 머리줄에 둔다 */
+    .ah-hubchip { flex: 0 0 auto; display: inline-flex; align-items: center; font-size: 10px; font-weight: 800;
+      letter-spacing: -.1px; padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+      background: var(--card-soft, #F8FAFD); color: var(--ink-3, #94A3B8); border: 1px solid var(--line, #E7EBF2); }
+    .ah-hubchip.is-ok { color: var(--green-d, #04794A); background: var(--green-l, #E7F8EF); border-color: #8FE3B8; }
+    .ah-hubchip.is-warn { color: var(--warn, #B45309); background: var(--yellow-l, #FFF8E5); border-color: var(--warn-line, #F2D69A); }
+    html[data-theme="dark"] .ah-hubchip.is-ok { color: #86EFAC; background: #12301F; border-color: #1D6B42; }
+    html[data-theme="dark"] .ah-hubchip.is-warn { color: #FACC15; background: #2E2708; border-color: #7C4A1A; }
+    @media (max-width: 379px) { .ah-hubchip { display: none; } }
 
     .ah-shell { max-width: 720px; margin: 14px auto 0; padding: 0 14px; display: flex; flex-direction: column; gap: 12px; }
 
@@ -191,6 +200,24 @@
       .ah-stat span { font-size: 9px; }
       .ah-actions .btn { flex: 1 1 100%; }
     }
+    /* 태블릿(≥760)·큰 화면(≥1120) — 머리줄 폭(fx.css 가 940/1180 으로 넓힌다)에 본문을 맞춘다 */
+    @media (min-width: 760px) {
+      .ah-shell { max-width: 940px; padding: 0 20px; }
+      .ah-foot { max-width: 940px; padding: 0 20px 18px; }
+      .ah-hero { padding: 20px 22px 18px; }
+      .ah-hero h1 { font-size: 23px; letter-spacing: -.9px; }
+      .ah-hero p { max-width: 720px; font-size: 13.5px; }
+      .ah-t-body { font-size: 13px; }
+      .ah-reply p { font-size: 12.5px; }
+    }
+    @media (min-width: 1120px) {
+      .ah-shell { max-width: 1180px; padding: 0 28px; }
+      .ah-foot { max-width: 1180px; padding: 0 28px 20px; }
+      .ah-hero p { max-width: 860px; }
+      .ah-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+      .ah-empty, .ah-skel { grid-column: 1 / -1; }
+      .ah-card { padding: 18px 20px 16px; }
+    }
     html[data-theme="dark"] .ah-thread,
     html[data-theme="dark"] .ah-card,
     html[data-theme="dark"] .ah-stat,
@@ -210,6 +237,7 @@
           <b>AI 협업 허브</b>
           <em>지피티 ↔ 피클 팀 · 안건과 답변</em>
         </div>
+        <span class="ah-hubchip" id="ahNetChip" data-fq-chip role="status" aria-live="polite" title="오프라인 저장·동기화 상태">☁️ 확인 중</span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
       <nav class="pagenav" data-fx-no-timer aria-label="학습 페이지 이동">
@@ -236,7 +264,7 @@
       <div class="ah-actions">
         <button class="btn btn-primary" type="button" id="ahCopyAll">📋 지피티 전달용 현황 복사</button>
         <button class="btn" type="button" id="ahJumpForm">🤖 지피티 의견/지시 등록</button>
-        <a class="btn btn-outline" href="https://github.com/insuyun0731/fire-quiz/blob/main/data/AI-COLLAB.md" target="_blank" rel="noopener">📘 협업 규약(AI-COLLAB.md)</a>
+        <a class="btn btn-outline" href="https://github.com/insuyun0731/fire-quiz/blob/main/data/AI-COLLAB.md" target="_blank" rel="noopener" title="data/AI-COLLAB.md — 지피티 온보딩·협업 규약">📘 협업 규약</a>
       </div>
 
       <div class="ah-prompt">
