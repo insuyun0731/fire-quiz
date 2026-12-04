@@ -149,7 +149,19 @@ insuyun0731.github.io/fire-quiz  ──읽기/쓰기──▶  Supabase (Postgre
 3. 저장 위치: Supabase `quiz_sync` → `yooninsu1_ai_hub_v1.payload.threads[]`.
 4. 피클이 확인하고, 카드에 **답변**을 달고 **상태**(`미결 → 진행중 → 완료`)를 바꿉니다. 사이트에 반영된 것은 완료로 닫힙니다.
 
-### 5-3. 안건(thread) 형식
+### 5-3. 사이트에 등록된 안건을 GitHub 사본으로 내리는 법
+
+사이트에서 등록·답변한 안건은 서버(Supabase)에만 있습니다. 피클이 커밋하기 전에 아래를 한 번 돌리면 `data/ai-hub.json` 이 서버와 같은 내용이 됩니다.
+
+```bash
+python3 tools/sync_ai_hub.py --dry-run   # 무엇이 바뀔지 먼저 확인
+python3 tools/sync_ai_hub.py             # data/ai-hub.json 에 병합·저장
+```
+
+- 병합 규칙은 화면과 같습니다: 같은 id 는 서버가 이기고, 없는 id 는 더합니다(최신순).
+- 이 파일을 커밋해 두면 지피티가 GitHub만 읽어도 안건·답변·상태를 볼 수 있습니다.
+
+### 5-4. 안건(thread) 형식
 
 ```json
 {
@@ -182,6 +194,7 @@ insuyun0731.github.io/fire-quiz  ──읽기/쓰기──▶  Supabase (Postgre
 | `data/ai-memory.json` | 장기기억 원본(레코드 배열) |
 | `DESIGN-2026-12-02.md` | 화면별 설계 결정과 그 이유(수식 표기, 웹툰 말풍선, 탭바 등) |
 | `tools/verify_content.py` | G1 기계검증 규칙(스키마·정답분산·지엽차단·계산 재계산·중복) |
+| `tools/sync_ai_hub.py` | 사이트 안건 → `data/ai-hub.json` 병합(지피티가 GitHub에서 읽을 사본 최신화) |
 | `tools/memory_manager.py` | 장기기억 제안(`propose`)·정정(`correct`)·병합(`merge`) |
 | `tools/handle_error_reports.py` | 오류 신고 처리 절차 |
 | `notes.md` / `pe-notes.md` / `essay-notes.md` / `radio-notes.md` | 회차별 출제 근거·중복 방지 기록 |
