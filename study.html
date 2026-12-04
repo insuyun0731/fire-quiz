@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="소방스터디" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
-  <title>📚 오늘의 공부 (2026-12-04)</title>
+  <title>📚 오늘의 공부 (2026-12-05)</title>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -517,7 +517,7 @@
         <span class="hub-logo" aria-hidden="true">📚</span>
         <div class="hub-brand">
           <b data-nq>오늘의 공부</b>
-          <em id="roundBadge" data-nq>2026-12-04 · 교재</em>
+          <em id="roundBadge" data-nq>2026-12-05 · 교재</em>
         </div>
         <span class="badge badge-sync" id="syncStatus" data-fq-chip data-fq-base="badge badge-sync" title="동기화 상태">☁️ 확인 중</span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
@@ -537,8 +537,1864 @@
   </header>
 
   <main class="container">
+    <section class="round-panel" data-round-id="2026-12-05">
+
+      <style>
+        /* ── 2026-12-05 · 포소화설비 시뮬레이션 전용 (이 패널 안에서만) ── */
+        .foam-sim {
+          margin: 14px 0 4px; padding: 11px 11px 12px;
+          border: 1px solid var(--line); border-radius: 16px;
+          background: linear-gradient(180deg, var(--card-soft) 0%, var(--card) 100%);
+        }
+        .foam-hd { display: flex; align-items: center; gap: 8px; }
+        .foam-hd > b { font-size: 13px; font-weight: 800; color: var(--ink); letter-spacing: -.2px; }
+        .foam-hd .tag {
+          margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: .2px;
+          color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+          border-radius: 999px; padding: 2px 7px; white-space: nowrap; max-width: 52%;
+          overflow: hidden; text-overflow: ellipsis;
+        }
+        .foam-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
+        .foam-mode {
+          font-family: inherit; cursor: pointer; text-align: center;
+          border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+          border-radius: 10px; padding: 6px 3px; font-size: 11px; font-weight: 800;
+          letter-spacing: -.3px; line-height: 1.25; transition: border-color .15s, background .15s, color .15s;
+        }
+        .foam-mode small { display: block; font-size: 8.4px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; margin-top: 1px; }
+        .foam-mode.on { color: #fff; border-color: transparent; background: #2563eb; box-shadow: 0 4px 12px -6px rgba(37,99,235,.8); }
+        .foam-mode.on small { color: rgba(255,255,255,.82); }
+        .foam-mode[data-mode="press"].on { background: #0891b2; box-shadow: 0 4px 12px -6px rgba(8,145,178,.85); }
+        .foam-mode[data-mode="line"].on { background: #7c3aed; box-shadow: 0 4px 12px -6px rgba(124,58,237,.85); }
+        .foam-mode[data-mode="pside"].on { background: #ea580c; box-shadow: 0 4px 12px -6px rgba(234,88,12,.85); }
+
+        .foam-stage { display: flex; align-items: center; gap: 6px; margin-top: 9px; min-width: 0; }
+        .foam-stage .n {
+          flex: 0 0 auto; width: 17px; height: 17px; border-radius: 5px; display: grid; place-items: center;
+          background: #1d4ed8; color: #fff; font-size: 9.5px; font-weight: 800;
+        }
+        .foam-stage .t { font-size: 11.6px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .foam-stage .c { margin-left: auto; flex: 0 0 auto; font-size: 9.4px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+        .foam-canvas {
+          position: relative; margin-top: 7px; border-radius: 12px; overflow: hidden;
+          border: 1px solid var(--line); background: var(--card);
+        }
+        .foam-canvas canvas { display: block; width: 100%; height: auto; }
+        .foam-ovl {
+          position: absolute; left: 7px; top: 7px; display: flex; gap: 4px; flex-wrap: wrap;
+          pointer-events: none; max-width: calc(100% - 14px);
+        }
+        .foam-ovl span {
+          font-size: 9px; font-weight: 800; letter-spacing: -.2px; border-radius: 999px;
+          padding: 2px 7px; background: rgba(255,255,255,.9); color: #334155;
+          border: 1px solid rgba(148,163,184,.55); backdrop-filter: blur(3px);
+        }
+        .foam-ovl span.hot { background: #fef2f2; color: #b42318; border-color: #fecaca; }
+        .foam-ovl span.ok { background: #ecfdf5; color: #04794a; border-color: #a7f3d0; }
+        html[data-theme="dark"] .foam-ovl span { background: rgba(15,23,42,.82); color: #cbd5e1; border-color: rgba(148,163,184,.4); }
+        html[data-theme="dark"] .foam-ovl span.hot { background: rgba(127,29,29,.85); color: #fecaca; border-color: #7f1d1d; }
+        html[data-theme="dark"] .foam-ovl span.ok { background: rgba(6,78,59,.85); color: #a7f3d0; border-color: #065f46; }
+
+        .foam-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 7px; }
+        .foam-tile {
+          background: var(--card); border: 1px solid var(--line); border-radius: 9px;
+          padding: 4px 7px 5px; min-width: 0;
+        }
+        .foam-tile u {
+          display: block; text-decoration: none; font-size: 8.5px; font-weight: 800; color: var(--ink-3);
+          letter-spacing: -.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .foam-tile b {
+          display: block; font-size: 13.5px; font-weight: 800; color: var(--ink);
+          font-variant-numeric: tabular-nums; letter-spacing: -.4px; line-height: 1.25;
+        }
+        .foam-tile b i { font-style: normal; font-size: 8.6px; color: var(--ink-3); font-weight: 800; margin-left: 1px; }
+        .foam-tile.warn b { color: #c2410c; }
+        .foam-tile.hot b { color: #dc2626; }
+        .foam-tile.ok b { color: #0f766e; }
+
+        .foam-ctl { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+        .foam-btn {
+          font-family: inherit; cursor: pointer; border: 1.5px solid var(--line-2);
+          background: var(--card); color: var(--ink-2); border-radius: 9px;
+          font-size: 11px; font-weight: 800; padding: 6px 9px; line-height: 1;
+          display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+          transition: background .15s, border-color .15s, color .15s, transform .08s;
+        }
+        .foam-btn:active { transform: translateY(1px); }
+        .foam-btn.play { background: #2563eb; border-color: #2563eb; color: #fff; flex: 1 1 auto; justify-content: center; }
+        .foam-btn.on { border-color: #2563eb; color: var(--blue-d); background: var(--blue-l); }
+
+        .foam-set { margin-top: 7px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+        .foam-set > summary {
+          cursor: pointer; list-style: none; padding: 6px 9px; font-size: 10.6px; font-weight: 800;
+          color: var(--ink-2); display: flex; align-items: center; gap: 5px;
+        }
+        .foam-set > summary::-webkit-details-marker { display: none; }
+        .foam-set > summary::after { content: "▾"; margin-left: auto; color: var(--ink-3); font-size: 10px; }
+        .foam-set[open] > summary::after { content: "▴"; }
+        .foam-set .body { padding: 0 9px 8px; }
+        .foam-row { display: grid; grid-template-columns: 62px 1fr 56px; align-items: center; gap: 6px; margin-top: 6px; }
+        .foam-row label { font-size: 9.8px; font-weight: 800; color: var(--ink-3); white-space: nowrap; }
+        .foam-row output { font-size: 10.2px; font-weight: 800; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+        .foam-row input[type="range"] { width: 100%; accent-color: #2563eb; height: 16px; }
+        .foam-note { margin: 6px 0 0; font-size: 9.4px; line-height: 1.5; color: var(--ink-3); }
+
+        .foam-narr {
+          margin-top: 7px; padding: 7px 9px; border-radius: 9px;
+          background: var(--card); border: 1px dashed var(--line-2);
+          font-size: 10.8px; line-height: 1.55; color: var(--ink-2); min-height: 34px;
+        }
+        .foam-narr b { color: var(--ink); }
+        .foam-jumps { display: flex; gap: 5px; overflow-x: auto; margin-top: 7px; padding-bottom: 2px; scrollbar-width: thin; }
+        .foam-jumps::-webkit-scrollbar { height: 3px; }
+        .foam-jumps::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 999px; }
+        .foam-jump {
+          flex: 0 0 auto; font-family: inherit; cursor: pointer; white-space: nowrap;
+          border: 1px solid var(--line); background: var(--card); color: var(--ink-2);
+          border-radius: 8px; padding: 5px 8px; font-size: 9.6px; font-weight: 800; letter-spacing: -.2px;
+        }
+        .foam-jump.on { border-color: #2563eb; color: var(--blue-d); background: var(--blue-l); }
+        .foam-foot { margin: 6px 2px 0; font-size: 9.6px; line-height: 1.5; color: var(--ink-3); }
+
+        .foam-calc { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card-soft); }
+        .foam-calc > summary {
+          cursor: pointer; list-style: none; padding: 9px 12px; font-size: 12px; font-weight: 800;
+          color: var(--ink-2); display: flex; align-items: center; gap: 6px;
+        }
+        .foam-calc > summary::-webkit-details-marker { display: none; }
+        .foam-calc > summary::after { content: "▾"; margin-left: auto; color: var(--ink-3); font-size: 11px; }
+        .foam-calc[open] > summary::after { content: "▴"; }
+        .foam-calc .in { padding: 0 12px 10px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px 10px; }
+        .foam-calc .in label { display: block; font-size: 10px; font-weight: 800; color: var(--ink-3); }
+        .foam-calc .in input, .foam-calc .in select {
+          width: 100%; margin-top: 3px; font-family: inherit; font-size: 11.5px; font-weight: 700;
+          color: var(--ink); background: var(--card); border: 1px solid var(--line-2);
+          border-radius: 8px; padding: 5px 7px;
+        }
+        .foam-calc .out { padding: 0 12px 12px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+        .foam-calc .out div {
+          background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 5px 8px;
+        }
+        .foam-calc .out u { display: block; font-size: 8.6px; font-weight: 800; color: var(--ink-3); text-decoration: none; }
+        .foam-calc .out b { display: block; font-size: 12.6px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+        .foam-calc .out b i { font-style: normal; font-size: 8.4px; color: var(--ink-3); margin-left: 1px; }
+        .foam-calc .badge {
+          display: inline-block; margin: 0 12px 8px; font-size: 9.4px; font-weight: 800; letter-spacing: -.1px;
+          color: #92400e; background: #fef3c7; border: 1px solid #fde68a; border-radius: 999px; padding: 2px 8px;
+        }
+        html[data-theme="dark"] .foam-calc .badge { color: #fde68a; background: rgba(120,53,15,.5); border-color: #92400e; }
+        .foam-calc .cap { margin: 0 12px 10px; font-size: 9.8px; line-height: 1.55; color: var(--ink-3); }
+
+        @media (min-width: 700px) {
+          .foam-canvas { max-width: 640px; margin-left: auto; margin-right: auto; }
+        }
+        @media (min-width: 640px) {
+          .foam-tiles { grid-template-columns: repeat(6, 1fr); }
+          .foam-narr { font-size: 11.6px; }
+          .foam-calc .in { grid-template-columns: repeat(4, 1fr); }
+          .foam-calc .out { grid-template-columns: repeat(4, 1fr); }
+        }
+        @media (max-width: 420px) {
+          .foam-sim { padding: 9px 8px 10px; border-radius: 14px; }
+          .foam-mode { font-size: 10.2px; padding: 5px 2px; }
+          .foam-mode small { font-size: 8px; }
+          .foam-tile b { font-size: 12.6px; }
+          .foam-stage .t { font-size: 11px; }
+          .foam-row { grid-template-columns: 54px 1fr 52px; }
+        }
+        @media (max-width: 560px) {
+          .round-panel[data-round-id="2026-12-05"] table.cmp.dl td { padding-top: 1px; padding-bottom: 1px; }
+          .round-panel[data-round-id="2026-12-05"] table.cmp.dl td[data-l] { margin-top: 2px; }
+          .round-panel[data-round-id="2026-12-05"] table.cmp.dl td:first-child { margin-bottom: 3px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .foam-mode, .foam-btn { transition: none; }
+        }
+      </style>
+
+      <article class="card">
+        <!-- ══ 장 머리 ═══════════════════════════════════════ -->
+        <header class="ch-cover">
+          <span class="eyebrow">소방방재공학 교재 · 제9장 · 소화약제와 특수소화</span>
+          <h1>물이 못 덮는 불 — <em>포소화설비</em>, 거품의 물리와 네 갈래 혼합</h1>
+          <p class="ch-abstract">
+            불이 붙은 기름 위에 물을 부으면 불이 꺼지는 것이 아니라 기름이 사방으로 튄다. 물은 기름보다 무거워 유면 아래로
+            가라앉고, 연소열을 받아 증발하면서 부피가 커져 젖은 기름을 공중으로 밀어 올리기 때문이다. 포소화설비는 이 장면에서
+            출발한다. <b>물을 기름 위에 띄우는 대신, 물을 공기로 부풀려 기름 위에 얹는다.</b> 이 장은 왜 거품이어야 하는가(9.1)에서
+            시작해, 물을 몇 배로 부풀릴 것인가(9.2), 그 거품을 어떤 방식으로 만들 것인가(9.3), 어디에 어떤 모양으로 부을 것인가(9.4),
+            얼마나 오래 부을 것인가(9.5), 어떤 액체에는 왜 다른 약제가 필요한가(9.6)를 차례로 다룬다. 마지막 세 절은 거품이 사람에게
+            위험해지는 자리(9.7)와, 완공 뒤 농도가 어긋나는 자리(9.8), 도면을 다시 볼 때의 점검 항목(9.9)을 짚는다.
+          </p>
+          <div class="meta-row">
+            <span class="meta-pill">9.1 ~ 9.9 · 아홉 개 절</span>
+            <span class="meta-pill">표 9 · 그림 4</span>
+            <span class="meta-pill">팽창비 · 혼합방식 · 방출구</span>
+
+            <button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="study" data-fx-report-round="2026-12-05" data-fx-report-label="오늘의 공부 · 제9장 · 포소화설비" data-fx-report-context="교안 본문·표·수식의 오류">⚠️ 오류 신고</button></div>
+
+        </header>
+
+        <!-- ══ 시뮬레이션 ═════════════════════════════════════ -->
+        <div class="foam-sim" id="foamSim" aria-label="포소화설비 혼합·방출 시뮬레이션">
+          <div class="foam-hd">
+            <b>⚙️ 포 혼합·방출 시뮬레이터</b>
+            <span class="tag" id="foamModeTag">펌프 프로포셔너</span>
+          </div>
+          <div class="foam-modes" role="group" aria-label="포 혼합방식 선택">
+            <button type="button" class="foam-mode on" data-mode="pump" aria-pressed="true">펌프<small>흡입측 주입</small></button>
+            <button type="button" class="foam-mode" data-mode="press" aria-pressed="false">프레셔<small>탱크 가압</small></button>
+            <button type="button" class="foam-mode" data-mode="line" aria-pressed="false">라인<small>벤추리만</small></button>
+            <button type="button" class="foam-mode" data-mode="pside" aria-pressed="false">프레셔사이드<small>약제펌프 압입</small></button>
+          </div>
+
+          <div class="foam-stage" aria-live="polite">
+            <span class="n" id="foamStageNo">1</span>
+            <span class="t" id="foamStageName">화재 — 유류 표면이 탄다</span>
+            <span class="c" id="foamClock">0.0 s</span>
+          </div>
+
+          <div class="foam-canvas">
+            <canvas id="foamCanvas" width="1000" height="560" aria-label="수원·펌프·벤추리·원액 탱크·방출구·유면으로 이어지는 포소화설비 계통 시뮬레이션"></canvas>
+            <div class="foam-ovl">
+              <span id="foamOvlMode">펌프 프로포셔너 · 흡입측 주입</span>
+              <span id="foamOvlState" class="ok">대기</span>
+            </div>
+          </div>
+
+          <div class="foam-tiles">
+            <div class="foam-tile"><u>물 유량</u><b id="foamQw">0<i>L/min</i></b></div>
+            <div class="foam-tile"><u>원액 주입량</u><b id="foamQs">0.0<i>L/min</i></b></div>
+            <div class="foam-tile" id="foamConcTile"><u>혼합비</u><b id="foamConc">0.0<i>%</i></b></div>
+            <div class="foam-tile" id="foamDevTile"><u>목표 대비</u><b id="foamDev">0.0<i>%p</i></b></div>
+            <div class="foam-tile"><u>팽창비</u><b id="foamExpOut">20<i>배</i></b></div>
+            <div class="foam-tile"><u>누적 약제량</u><b id="foamTotal">0.0<i>L</i></b></div>
+          </div>
+
+          <div class="foam-ctl">
+            <button type="button" class="foam-btn play" id="foamPlay">▶ 재생</button>
+            <button type="button" class="foam-btn" id="foamReset" aria-label="초기화">↺</button>
+            <button type="button" class="foam-btn" id="foamVoice" aria-pressed="false" title="단계별 음성 설명">🔈 설명</button>
+            <button type="button" class="foam-btn" id="foamSfx" aria-pressed="false" title="상황별 효과음">🔔 소리</button>
+          </div>
+
+          <details class="foam-set" id="foamSet">
+            <summary>🎚 조건 바꾸기 — 유량·배압·팽창비</summary>
+            <div class="body">
+              <div class="foam-row">
+                <label for="foamQwIn">물 유량</label>
+                <input type="range" id="foamQwIn" min="200" max="1200" step="20" value="600" aria-label="물 유량 200에서 1200 리터 매분">
+                <output id="foamQwOut">600 L/min</output>
+              </div>
+              <div class="foam-row">
+                <label for="foamPbIn">노즐 배압</label>
+                <input type="range" id="foamPbIn" min="0" max="1" step="0.05" value="0.25" aria-label="노즐 배압 0에서 1 메가파스칼">
+                <output id="foamPbOut">0.25 ㎫</output>
+              </div>
+              <div class="foam-row">
+                <label for="foamExpIn">팽창비</label>
+                <input type="range" id="foamExpIn" min="5" max="1000" step="5" value="20" aria-label="팽창비 5에서 1000">
+                <output id="foamExpSet">20 배</output>
+              </div>
+              <div class="foam-row">
+                <label for="foamConcIn">사용농도</label>
+                <select id="foamConcIn" aria-label="사용농도 3퍼센트 또는 6퍼센트">
+                  <option value="3">3 %</option>
+                  <option value="6">6 %</option>
+                </select>
+                <output>목표</output>
+              </div>
+              <p class="foam-note">※ 세 슬라이더는 <b>원리를 비교하기 위한 개념값</b>입니다. 실제 설계의 적합 여부를 판정하지 않습니다. 팽창비 20 초과~80 미만은 표 2.9.1이 방출구와 짝지어 규정하지 않은 구간이지만, 여기서는 거품 부피·두께의 변화를 보기 위해 그대로 움직일 수 있습니다.</p>
+            </div>
+          </details>
+
+          <div class="foam-narr" id="foamNarr"></div>
+          <div class="foam-jumps" id="foamJumps" role="group" aria-label="단계 이동"></div>
+          <p class="foam-foot">※ 압력·유량의 시간 변화와 혼합비는 원리를 보이기 위한 개념 모델입니다. 수치 배지가 붙은 값만 기준값입니다.</p>
+        </div>
+
+        <details class="foam-calc" id="foamCalc">
+          <summary>📐 기준값으로 계산해 보기 — 포수용액·원액·관포체적</summary>
+          <span class="badge">비교용 계산 · 현행 적합 판정 아님</span>
+          <div class="in">
+            <label>방호면적 (㎡)<input type="number" id="fcArea" value="200" min="10" max="5000" step="10"></label>
+            <label>적재 높이 (m)<input type="number" id="fcH" value="5" min="1" max="12" step="0.5"></label>
+            <label>대상물<select id="fcObj">
+              <option value="garage">차고·주차장</option>
+              <option value="special">특수가연물</option>
+              <option value="hangar">항공기격납고</option>
+            </select></label>
+            <label>방출시간<select id="fcT">
+              <option value="10">10분</option>
+              <option value="20">20분</option>
+              <option value="30">30분</option>
+            </select></label>
+            <label>팽창비<input type="number" id="fcExp" value="200" min="5" max="1000" step="5"></label>
+            <label>사용농도<select id="fcS"><option value="3">3 %</option><option value="6">6 %</option></select></label>
+          </div>
+          <div class="out">
+            <div><u>포수용액량 · 포헤드 3.7 L/㎡·min</u><b id="fcSol">0<i>L</i></b></div>
+            <div><u>원액량 · 사용농도 반영</u><b id="fcCon">0<i>L</i></b></div>
+            <div><u>관포체적 · A×(h+0.5)</u><b id="fcVol">0<i>㎥</i></b></div>
+            <div><u>고발포 방출량 · 표 2.9.4.1.2</u><b id="fcRate">0<i>L/min</i></b></div>
+          </div>
+          <p class="cap">포수용액량은 200 ㎡ 차고에 수성막포 포헤드를 쓴 경우의 <b>면적당 최소값</b>을 그대로 곱한 것입니다. 실제 설계계산은 방사구역 안에서 동시에 개방되는 헤드의 표준방사량 합으로 확인합니다. 고발포 방출량은 표 2.9.4.1.2에서 대상물과 팽창비 구간을 골라 관포체적에 곱한 값이며, 방출구 개수·설치 높이 등 나머지 조건은 별도로 검토해야 합니다.</p>
+        </details>
+
+        <nav class="ch-toc" aria-label="이 장의 구성">
+            <b>이 장의 구성</b>
+            <ol>
+              <li><span>9.1</span>왜 유류에는 물이 아니라 거품인가</li>
+              <li><span>9.2</span>팽창비 — 물을 공기로 늘리는 배율</li>
+              <li><span>9.3</span>포 혼합방식 — 누가 약제를 움직이는가</li>
+              <li><span>9.4</span>방출구 — 어디에, 어떤 모양으로 붓는가</li>
+              <li><span>9.5</span>약제량과 수원 — 시간이 세 층으로 나뉜다</li>
+              <li><span>9.6</span>약제의 화학 — 수성막포와 알코올형 포</li>
+              <li><span>9.7</span>고발포의 함정 — 거품과 사람이 같은 공간에 있을 때</li>
+              <li><span>9.8</span>완공 뒤 농도가 어긋나는 자리</li>
+              <li><span>9.9</span>설계·검토 점검 항목</li>
+            </ol>
+          </nav>
+
+        <!-- ══ 9.1 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s91">
+          <h2><span class="sn">9.1</span>왜 유류에는 물이 아니라 거품인가</h2>
+
+          <p>
+            <b>물이 유류 화재에서 실패하는 이유는 세 가지다.</b> 첫째, <b>비중</b>이다. 물의 비중은 1.0이고 휘발유는 0.70~0.75,
+            등유·경유는 0.80~0.85, 중유는 0.90~0.95다. 물은 언제나 유면 아래로 가라앉으므로 유면을 덮지 못한다. 소화의 첫 조건인
+            “연료 표면과 산소의 접촉 차단”이 성립하지 않는 것이다.
+          </p>
+
+          <p>
+            둘째, <b>상변화에 따른 부피 팽창</b>이다. 대기압에서 액상의 물 1 L가 모두 증발해 100 ℃의 수증기가 되면 부피는 약
+            1,700배가 된다. 이것은 어느 순간에나 적용되는 법칙이 아니라, <b>물이 전부 증발했을 때 부피가 얼마나 커지는지를 보여 주는
+            근사치</b>다. 연소 중인 유면 아래로 들어간 물은 열을 받아 부분적으로 증발하고, 그 부피 팽창이 위의 기름을 밀어 올려 불붙은
+            유류를 공중에 뿌린다. 탱크 화재에서 물이 유면에 닿아 급격히 끓는 <b>슬롭오버</b>, 바닥의 물층이 비등해 유류를 넘치게 하는
+            <b>보일오버</b>가 이 원리다.
+          </p>
+
+          <p>
+            셋째, <b>표면장력</b>이다. 20 ℃ 물의 표면장력은 약 72.8 mN/m로 대부분의 탄화수소(20~30 mN/m)보다 크다. 표면장력이 큰 액체는
+            작은 액체 위에 얇게 퍼지지 못하고 방울로 뭉친다. 물을 안개로 뿌려도 유면 전체를 덮는 막이 되지 않는 이유다.
+          </p>
+
+          <p>
+            <b>거품은 이 셋을 한 번에 뒤집는다.</b> 포수용액은 계면활성제가 물의 표면장력을 15~30 mN/m 수준으로 끌어내린 물이다.
+            표면장력이 낮아진 액체는 적은 에너지로 얇게 퍼지기 쉽고, 공기를 머금으면 벽이 얇은 거품이 된다. 거품은 기름보다 훨씬 가벼워
+            유면에 얹히고, 거품층이 연속된 막을 이루면 연료 표면으로 가는 공기와 연료에서 나오는 증기를 함께 가둔다. 그 결과 소화의
+            네 가지 작용이 <b>서로 다른 자리에서</b> 동시에 일어난다.
+          </p>
+
+          <div class="tbl-cap">표 9-1 · 포의 네 가지 소화 작용 — 무엇이 막히고, 무엇이 식는가</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>작용</th><th>무엇이 일어나는가</th><th>왜 그렇게 되는가</th></tr></thead>
+              <tbody>
+                <tr><td>질식·차단</td><td data-l="무엇이 일어나는가">거품층이 유면과 공기의 접촉을 끊는다</td><td data-l="왜 그렇게 되는가" class="why">거품의 90 % 이상이 공기지만, 거품벽이 연속된 막을 이루어 유면으로의 공기 유입과 대류를 막는다</td></tr>
+                <tr><td>냉각</td><td data-l="무엇이 일어나는가">거품 속 물이 증발하며 열을 빼앗는다</td><td data-l="왜 그렇게 되는가" class="why">거품 속 <b>물 1 kg</b>이 빼앗는 열은 물 1 kg과 같다 — 증발잠열 2,257 kJ/kg</td></tr>
+                <tr><td>증기 차단</td><td data-l="무엇이 일어나는가">유면 온도가 내려가 증기 발생이 줄어든다</td><td data-l="왜 그렇게 되는가" class="why">유면 온도가 인화점 아래로 내려가면 가연성 증기 농도가 연소하한 아래로 떨어진다</td></tr>
+                <tr><td>유화·희석</td><td data-l="무엇이 일어나는가">수용성 액체에서 표면 농도가 묽어진다</td><td data-l="왜 그렇게 되는가" class="why">극성 용매는 물과 섞여 표면 농도가 낮아진다 — 다만 일반 포는 이때 거품이 깨진다(9.6)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <b>설계의도는 “끄는 것”이 아니라 “다시 붙지 않게 하는 것”에 있다.</b> 포소화설비의 방출시간이 물 설비보다 훨씬 길게
+            잡히는 까닭은, 거품층이 유면을 계속 덮고 있어야 뜨거운 금속·탱크벽의 복사열로 재착화하지 않기 때문이다. 그래서 기준은
+            “언제 끄는가”가 아니라 <span class="hl">“얼마나 오래, 얼마의 밀도로 붓는가”</span>를 규정한다.
+          </p>
+        </section>
+
+        <!-- ══ 9.2 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s92">
+          <h2><span class="sn">9.2</span>팽창비 — 물을 공기로 늘리는 배율</h2>
+
+          <p>
+            포소화설비의 모든 수치는 <b>팽창비</b> 하나에서 갈라진다. NFTC 105는 팽창비를 “최종 발생한 포 체적을 원래 포 수용액
+            체적으로 나눈 값”으로 정의한다. 같은 1 L의 물로 20 L의 거품을 만들면 20배, 600 L를 만들면 600배다.
+          </p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">
+              <span class="fx-frac"><span class="fx-num">V<sub>f</sub></span><span class="fx-den">V<sub>s</sub></span></span>
+              <span class="ko"> = 팽창비</span>
+            </span>
+            <ul class="sym">
+              <li><span class="vs">V<sub>f</sub></span> : 최종 발생한 포의 체적(㎥)</li>
+              <li><span class="vs">V<sub>s</sub></span> : 포 발생 전 포수용액의 체적(㎥)</li>
+              <li>팽창비 : 무차원 배율(배)</li>
+            </ul>
+            <p class="sym-eg">예시 — 포수용액 50 L로 체적 1,000 L의 거품을 만들었다면 팽창비는 1,000 ÷ 50 = <span class="num">20배</span>다.</p>
+          </div>
+
+          <p>
+            <b>표 2.9.1은 두 줄이다.</b> 이 표는 포헤드와 고정포방출구를 팽창비에 따라 <b>어떤 방출구와 짝지을 것인지</b> 적은 분류표다.
+            저발포는 20 이하, 고발포는 80 이상 1,000 미만이며, 그 사이 20 초과~80 미만은 표에 적혀 있지 않다.
+          </p>
+
+          <div class="tbl-cap">표 9-2 · 표 2.9.1 — 팽창비와 방출구의 짝</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl">
+              <thead><tr><th>팽창비</th><th>부르는 이름</th><th>짝이 되는 방출구</th></tr></thead>
+              <tbody>
+                <tr><td>20 이하</td><td data-l="부르는 이름">저발포</td><td data-l="짝이 되는 방출구">포헤드, 압축공기포헤드</td></tr>
+                <tr><td>20 초과 ~ 80 미만</td><td data-l="부르는 이름">표에 없음</td><td data-l="짝이 되는 방출구">표에 없음</td></tr>
+                <tr><td>80 이상 ~ 1,000 미만</td><td data-l="부르는 이름">고발포</td><td data-l="짝이 되는 방출구">고발포용 고정포방출구</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <b>표에 없는 구간을 어떻게 읽을 것인가.</b> 확인되는 사실은 여기까지다 — 표 2.9.1은 20 초과~80 미만 구간을 <b>어떤 방출구와도
+            짝지어 규정하지 않는다.</b> 이 표만으로 “그 구간에서는 어떤 피복·충만 성능도 낼 수 없다”거나 “입법 취지가 무엇이다”라고 단정할
+            수는 없다. 표가 분류하지 않는다는 것과 물리적으로 성능이 없다는 것은 다른 문제이고, 성능은 팽창비만이 아니라 약제·방출구·방사량이
+            함께 정한다. 설계에서 이 구간을 다룰 때 필요한 것은 표의 해석을 지어내는 일이 아니라, <b>짝이 있는 구간과 방출구를 골라 그
+            기준량으로 검토하는 일</b>이다.
+          </p>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 680 320" role="img" aria-label="팽창비 눈금 위에 저발포 20 이하와 고발포 80 이상 1,000 미만 구간을 표시하고 20 초과 80 미만은 표에 없음으로 표시한 도해">
+                <defs>
+                  <linearGradient id="gLow" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#93c5fd"/><stop offset="1" stop-color="#2563eb"/>
+                  </linearGradient>
+                  <linearGradient id="gHigh" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#ea580c"/>
+                  </linearGradient>
+                </defs>
+                <text x="24" y="32" class="tk" font-size="19">팽창비 — 같은 물로 몇 배의 거품을 만드는가</text>
+
+                <rect x="24" y="62" width="96" height="48" rx="7" fill="url(#gLow)"/>
+                <text x="72" y="92" fill="#ffffff" font-size="17" font-weight="800" text-anchor="middle">저발포</text>
+                <rect x="120" y="62" width="150" height="48" rx="3" fill="none" class="ln-soft dash"/>
+                <text x="195" y="92" class="tm" font-size="16" text-anchor="middle">표에 없음</text>
+                <rect x="270" y="62" width="386" height="48" rx="7" fill="url(#gHigh)"/>
+                <text x="463" y="92" fill="#ffffff" font-size="17" font-weight="800" text-anchor="middle">고발포</text>
+
+                <line x1="24" y1="134" x2="656" y2="134" class="ln-ink2"/>
+                <g class="ln">
+                  <line x1="120" y1="126" x2="120" y2="142"/><line x1="270" y1="126" x2="270" y2="142"/><line x1="656" y1="126" x2="656" y2="142"/>
+                </g>
+                <text x="24" y="162" class="tm" font-size="15">0</text>
+                <text x="120" y="162" class="tk" font-size="17" text-anchor="middle">20</text>
+                <text x="270" y="162" class="tk" font-size="17" text-anchor="middle">80</text>
+                <text x="656" y="162" class="tk" font-size="17" text-anchor="end">1,000 미만</text>
+
+                <rect x="24" y="188" width="300" height="70" rx="10" class="box"/>
+                <text x="174" y="212" class="tk" font-size="17" text-anchor="middle">저발포 20 이하</text>
+                <text x="174" y="240" class="tm" font-size="15" text-anchor="middle">포헤드 · 압축공기포헤드</text>
+
+                <rect x="340" y="188" width="316" height="70" rx="10" class="box"/>
+                <text x="498" y="212" class="tk" font-size="17" text-anchor="middle">고발포 80 ~ 1,000 미만</text>
+                <text x="498" y="240" class="tm" font-size="15" text-anchor="middle">고발포용 고정포방출구</text>
+
+                <text x="24" y="292" class="tr" font-size="15">20 초과 ~ 80 미만은 표에 없음 — 그 구간의 성능을 이 표로 판정할 수는 없다.</text>
+                <text x="24" y="312" class="tm" font-size="14">표 2.9.1의 분류만 표시했다. 고발포의 상한은 1,000 미만이다.</text>
+              </svg>
+            </div>
+            <figcaption class="fig-cap"><b>그림 9-1</b> 팽창비의 세 구간 — 고발포의 상한은 <b>1,000 미만</b>이다. 20 초과~80 미만은 표 2.9.1에 짝이 없는 구간이다.</figcaption>
+          </figure>
+
+          <div class="tbl-cap">표 9-3 · 저발포와 고발포 — 소화 기구가 다르면 기준량의 단위도 다르다</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>비교 축</th><th>저발포(20 이하)</th><th>고발포(80 이상 1,000 미만)</th></tr></thead>
+              <tbody>
+                <tr><td>소화 기구</td><td data-l="저발포(20 이하)">유면 <b>피복</b> — 거품층이 공기·증기의 접촉을 끊고 물이 냉각한다</td><td data-l="고발포(80 이상 1,000 미만)" class="why">화점으로의 <b>공기 유입·대류 억제</b>, 거품 속 물의 냉각, 연료 증기와 공기의 접촉 제한</td></tr>
+                <tr><td>물 함량</td><td data-l="저발포(20 이하)">높다 — 단위 체적당 물이 많다</td><td data-l="고발포(80 이상 1,000 미만)" class="why">낮다 — 물 1 L로 수십~수백 L를 채운다</td></tr>
+                <tr><td>내열·내풍</td><td data-l="저발포(20 이하)">강하다 — 열기류·바람에 견딘다</td><td data-l="고발포(80 이상 1,000 미만)" class="why">약하다 — 바람과 열에 무너지기 쉽다</td></tr>
+                <tr><td>주 용도</td><td data-l="저발포(20 이하)">유류 탱크, 차고·주차장 바닥, 항공기 격납고 바닥</td><td data-l="고발포(80 이상 1,000 미만)" class="why">지하창고, 격납고 상부, 대공간, 지하 갱도</td></tr>
+                <tr><td>사람에 대한 위험</td><td data-l="저발포(20 이하)">상대적으로 낮지만 <b>없지는 않다</b> — 시야·미끄럼·호흡 불편, 다량 방출 시 통행·피난 방해</td><td data-l="고발포(80 이상 1,000 미만)" class="why">시야와 방향감각 상실로 <b>피난이 늦어진다</b>. 화재 연기·가스가 함께 있으면 위험이 커진다</td></tr>
+                <tr><td>기준량의 단위</td><td data-l="저발포(20 이하)">바닥면적 1 ㎡당 방사량(L/㎡·min)</td><td data-l="고발포(80 이상 1,000 미만)" class="why">관포체적 1 ㎥당 방출량(L/㎥·min)</td></tr>
+                <tr><td>대표 수치</td><td data-l="저발포(20 이하)">포헤드 3.7~8.0 L/㎡·min</td><td data-l="고발포(80 이상 1,000 미만)" class="why">특수가연물 1.25 / 0.31 / <b>0.18</b> L/㎥·min</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <b>고발포는 “산소를 없애는 설비”가 아니다.</b> 거품을 만드는 데 공기를 쓰므로, 공간 전체의 산소 농도가 소화 농도까지
+            떨어지는 것을 기대할 수 없다. 고발포가 소화하는 방식은 화점으로 들어가는 공기의 흐름과 대류를 거품층이 막고, 거품 속 물이
+            연소면을 식히며, 연료에서 올라오는 증기가 공기와 만나는 자리를 제한하는 것이다. 이 구분은 9.7의 인명 안전에서 그대로 다시
+            쓰인다.
+          </p>
+
+          <p>
+            <b>압축공기포는 표 2.9.1에서 저발포 쪽 방출구로 짝지어진다.</b> 물과 포원액을 섞은 포수용액에 압축공기(또는 압축질소)를
+            믹싱챔버에서 강제로 주입하면, 자연 흡입식보다 기포가 균일하고 작아 같은 팽창비에서도 유면 밀착성과 재착화 차단 성능이 좋아진다.
+            NFTC 105는 압축공기포의 설계방출밀도를 <b>일반가연물·탄화수소류 1.63 L/min·㎡ 이상, 특수가연물·알코올류·케톤류 2.3 L/min·㎡
+            이상</b>으로 규정한다. 같은 화재에 알코올류만 더 높은 밀도를 요구하는 것은 극성 용매에서 거품이 빨리 무너지기 때문이다(9.6).
+          </p>
+        </section>
+
+        <!-- ══ 9.3 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s93">
+          <h2><span class="sn">9.3</span>포 혼합방식 — “누가 약제를 움직이는가”</h2>
+
+          <p>
+            포원액은 그대로 쓰지 않는다. 물에 <b>사용농도</b>만큼 희석한 포수용액을 만들어야 하고, 그 비율은 유량이 변해도 유지되어야
+            한다. NFTC 105 2.6은 혼합장치를 다섯 가지로 열거한다 — (1) 펌프 프로포셔너 (2) 프레셔 프로포셔너 (3) 라인 프로포셔너
+            (4) 프레셔 사이드 프로포셔너 (5) 압축공기포 믹싱챔버. 앞의 넷은 <b>프로포셔너</b> 계열이고, 이 넷의 차이는 결국
+            <span class="hl b">“원액을 무엇으로 움직이는가”</span> 하나로 갈린다.
+          </p>
+
+          <p>
+            <b>공통 물리 — 벤추리와 차압.</b> 관이 좁아지면 같은 유량이 더 빨리 흐르고, 베르누이 정리에 따라 그 지점의 압력이
+            내려간다. 이때 생기는 부압으로 원액을 빨아들이는 것이 프로포셔너의 기본 원리다. 다만 뒤에서 보듯 <b>프레셔 사이드
+            프로포셔너는 이 원리를 쓰지 않는다.</b>
+          </p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">
+              Q = C<sub>d</sub> · A · √(2ΔP / ρ)
+            </span>
+            <ul class="sym">
+              <li><span class="vs">Q</span> : 목을 통과하는 유량(㎥/s)</li>
+              <li><span class="vs">C<sub>d</sub></span> : 유량계수(무차원, 목 형상에 따라 0.9~0.98)</li>
+              <li><span class="vs">A</span> : 목의 단면적(㎡)</li>
+              <li><span class="vs">ΔP</span> : 목 전후의 압력차(Pa)</li>
+              <li><span class="vs">ρ</span> : 유체의 밀도(kg/㎥)</li>
+            </ul>
+            <p class="sym-note">이 식은 벤추리 목을 지나는 유량과 차압의 관계다. 원액 흡인량은 목에 걸리는 부압으로 결정되므로, 같은 식의 Q를 원액 쪽에 적용해 생각할 수 있다.</p>
+            <p class="sym-eg">예시 — 지름 20 ㎜ 목(단면적 3.14×10<sup>-4</sup> ㎡)에 C<sub>d</sub> 0.95, ΔP 30 kPa, 물의 밀도 1,000 kg/㎥를 넣으면 Q ≈ 2.3×10<sup>-3</sup> ㎥/s(약 <span class="num">139 L/min</span>)다.</p>
+          </div>
+
+          <p>
+            <b>핵심은 Q가 ΔP의 제곱근에 비례한다는 점이다.</b> 벤추리의 ΔP는 물 유량의 제곱에 비례하므로, 이상적으로는 원액 흡인량도
+            물 유량에 비례해 농도가 일정하게 유지된다. 그러나 <b>분사 지점의 배압</b>이 이 균형을 깨뜨린다. 호스가 길어지고 노즐이
+            높아지고 방출구가 막히면, 원액이 빨려 나가는 쪽의 압력이 올라가 실효 차압(ΔP − 배압)이 줄어든다. 차압이 배압과 같아지는
+            순간 흡인은 멈추고, 그때부터 물만 나가면서 농도는 0 %로 떨어진다.
+          </p>
+
+          <h3>① 펌프 프로포셔너 — 펌프 자신의 압력으로 빨아들인다</h3>
+          <p>
+            NFTC 105는 “펌프의 토출관과 흡입관 사이의 배관 도중에 설치한 흡입기에 펌프에서 토출된 물의 일부를 보내고, 농도 조정밸브에서
+            조정된 포 소화약제의 필요량을 저장탱크에서 펌프 흡입측으로 보내어 혼합하는 방식”으로 정의한다. 물의 일부를 흡입기(제트
+            펌프)로 보내 부압을 만들고, 그 부압으로 원액을 <b>펌프 흡입측</b>에 넣는다. 원액을 받는 곳이 대기압에 가까운 흡입관이므로
+            원액 탱크를 가압할 필요가 없다. 구조가 단순하고 대유량에 강하다. 반면 <b>흡입측 압력이 변하면 농도가 바로 흔들린다</b> —
+            수원 수위 저하, 여과기 막힘, 흡입배관 공기 고임이 모두 농도 오차로 나타난다. 농도 조정밸브의 오조작과 마모도 흔한 고장이다.
+          </p>
+
+          <h3>② 프레셔 프로포셔너 — 벤추리와 탱크 압력을 맞세운다</h3>
+          <p>
+            “펌프와 발포기의 중간에 설치된 벤추리관의 벤추리작용과 펌프 가압수의 포 소화약제 저장탱크에 대한 압력에 따라 포 소화약제를
+            흡입·혼합하는 방식”이다. 벤추리가 만드는 부압과 저장탱크에 가해지는 압력을 <b>서로 맞세워</b> 원액 유량을 정한다. 유량이
+            늘어 벤추리 부압이 커지면 밸런싱 밸브가 그만큼 더 열려 원액이 더 나간다. 비례 관계를 <b>기계적으로</b> 구현한 방식이다.
+            단점은 그 기계가 고장 난다는 것이다 — 다이어프램 파손, 이물질 걸림, 미세 구멍 막힘이 농도 이탈로 직결되고, 저장탱크에
+            가압수 계통이 필요하다.
+          </p>
+
+          <h3>③ 라인 프로포셔너 — 벤추리 하나로 끝낸다</h3>
+          <p>
+            “펌프와 발포기의 중간에 설치된 벤추리관의 벤추리작용에 따라 포 소화약제를 흡입·혼합하는 방식”이다. 배관 중간(인라인)에
+            벤추리관과 오리피스만 두는 가장 단순한 형태로, 동력이 필요 없고 배관 어디에나 넣을 수 있어 원거리·분산 방출에 유리하다.
+            그러나 <b>배압에 가장 약하다.</b> 노즐 끝단 압력이 조금만 올라가도 흡인이 줄고, 유량이 설계 범위를 벗어나면 오리피스의 고정
+            단면적 때문에 농도가 과다·과소로 치우친다. 정해진 유량 범위 안에서만 정확하고, 범위를 벗어나면 보정이 되지 않는다.
+          </p>
+
+          <h3>④ 프레셔 사이드 프로포셔너 — 동력으로 밀어넣는다</h3>
+          <p>
+            “펌프의 토출관에 압입기를 설치하여 포 소화약제 압입용펌프로 포 소화약제를 압입시켜 혼합하는 방식”이다. 여기서는 벤추리의
+            흡인이 아니라 <b>약제 압입펌프가 정해진 양을 밀어 넣는다.</b> 그래서 위의 차압·배압 논리가 그대로 적용되지 않는다. 토출측
+            압력이 높든 배압이 크든 정해진 양을 넣을 수 있어 고압·장거리·대유량에 가장 강하다. 대신 <b>약제 펌프가 멈추면 농도가
+            0 %</b>가 되고, 물 유량이 줄어도 원액이 정해진 양만큼 계속 들어가 <b>농도가 진해진다</b>. 실제 농도는 약제펌프의 토출
+            특성, 유량계 연동·제어 방식, 원액 점도 같은 <b>사양과 제어 조건</b>에 따라 달라지므로, “압입형은 배압에 무관하다”고
+            일반화할 수는 없다.
+          </p>
+
+          <div class="tbl-cap">표 9-4 · 프로포셔너 4종 — 원액을 움직이는 힘이 다르다</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th></th><th>펌프</th><th>프레셔</th><th>라인</th><th>프레셔 사이드</th></tr></thead>
+              <tbody>
+                <tr><td>원액을 움직이는 힘</td><td data-l="펌프">토출수의 제트 부압</td><td data-l="프레셔">벤추리 부압 ↔ 탱크 가압력</td><td data-l="라인">벤추리 부압만</td><td data-l="프레셔 사이드">약제 압입펌프(동력)</td></tr>
+                <tr><td>원액을 넣는 곳</td><td data-l="펌프">펌프 흡입측</td><td data-l="프레셔">벤추리관</td><td data-l="라인">벤추리관</td><td data-l="프레셔 사이드">토출관(압입기)</td></tr>
+                <tr><td>탱크 가압</td><td data-l="펌프">불필요</td><td data-l="프레셔">필요</td><td data-l="라인">불필요</td><td data-l="프레셔 사이드">불필요</td></tr>
+                <tr><td>농도 안정성</td><td data-l="펌프">흡입측 압력에 민감</td><td data-l="프레셔">비례 유지(기계식)</td><td data-l="라인">유량 범위 안에서만</td><td data-l="프레셔 사이드">유량 변동 시 진해짐</td></tr>
+                <tr><td>배압 민감도</td><td data-l="펌프">중간</td><td data-l="프레셔">중간</td><td data-l="라인">가장 큼</td><td data-l="프레셔 사이드">낮음 — 사양·제어에 따름</td></tr>
+                <tr><td>취약점</td><td data-l="펌프">조정밸브 마모·공기 고임</td><td data-l="프레셔">다이어프램 파손·이물질</td><td data-l="라인">오리피스 막힘·범위 이탈</td><td data-l="프레셔 사이드">약제펌프 정지·과잉 주입</td></tr>
+                <tr><td>잘 맞는 조건</td><td data-l="펌프">대유량·단거리</td><td data-l="프레셔">중간 규모·안정 운전</td><td data-l="라인">소규모·분산·원거리</td><td data-l="프레셔 사이드">고압·장거리·대유량</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 680 420" role="img" aria-label="펌프·프레셔·라인·프레셔 사이드 프로포셔너 네 방식의 원액 주입 위치를 비교한 계통 도해">
+                <defs>
+                  <marker id="m93r" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z" fill="#dc2626"/></marker>
+                </defs>
+
+                <rect x="12" y="10" width="320" height="190" rx="10" class="ln-soft"/>
+                <text x="28" y="36" class="tk" font-size="17">① 펌프 — 흡입측 주입</text>
+                <rect x="28" y="58" width="54" height="40" rx="5" class="bar-3"/>
+                <text x="55" y="84" class="tk" font-size="15" text-anchor="middle">수원</text>
+                <line x1="82" y1="78" x2="96" y2="78" class="ln-b"/>
+                <rect x="96" y="64" width="46" height="28" rx="5" class="ln"/>
+                <text x="119" y="58" class="tm" font-size="12" text-anchor="middle">흡입기</text>
+                <line x1="142" y1="78" x2="182" y2="78" class="ln-b"/>
+                <circle cx="200" cy="78" r="18" class="box"/>
+                <text x="200" y="83" class="tk" font-size="15" text-anchor="middle">P</text>
+                <line x1="218" y1="78" x2="304" y2="78" class="ln-b"/>
+                <rect x="28" y="140" width="62" height="40" rx="5" class="bar-1"/>
+                <text x="59" y="166" fill="#fff" font-size="14" text-anchor="middle">원액</text>
+                <path d="M90 160 L119 160 L119 92" class="ln-r dash" marker-end="url(#m93r)"/>
+                <path d="M270 96 L270 124 L119 124 L119 96" class="ln-r dash" marker-end="url(#m93r)"/>
+                <text x="150" y="146" class="tr" font-size="13">토출수 일부로 부압</text>
+
+                <rect x="348" y="10" width="320" height="190" rx="10" class="ln-soft"/>
+                <text x="364" y="36" class="tk" font-size="17">② 프레셔 — 탱크 가압</text>
+                <rect x="364" y="58" width="54" height="40" rx="5" class="bar-3"/>
+                <text x="391" y="84" class="tk" font-size="15" text-anchor="middle">수원</text>
+                <line x1="418" y1="78" x2="444" y2="78" class="ln-b"/>
+                <circle cx="462" cy="78" r="17" class="box"/>
+                <text x="462" y="82" class="tk" font-size="14" text-anchor="middle">P</text>
+                <line x1="479" y1="78" x2="632" y2="78" class="ln-b"/>
+                <path d="M528 78 L548 62 L564 78 L548 94 Z" class="ln"/>
+                <text x="548" y="52" class="tm" font-size="13" text-anchor="middle">벤추리</text>
+                <rect x="364" y="140" width="62" height="40" rx="5" class="bar-1"/>
+                <text x="395" y="166" fill="#fff" font-size="14" text-anchor="middle">원액</text>
+                <path d="M426 160 L500 160 L500 108 L528 92" class="ln-r dash" marker-end="url(#m93r)"/>
+                <text x="464" y="186" class="tm" font-size="13">가압수 ↔ 부압</text>
+
+                <rect x="12" y="214" width="320" height="190" rx="10" class="ln-soft"/>
+                <text x="28" y="240" class="tk" font-size="17">③ 라인 — 벤추리 하나</text>
+                <rect x="28" y="262" width="54" height="40" rx="5" class="bar-3"/>
+                <text x="55" y="288" class="tk" font-size="15" text-anchor="middle">수원</text>
+                <line x1="82" y1="282" x2="108" y2="282" class="ln-b"/>
+                <circle cx="126" cy="282" r="17" class="box"/>
+                <text x="126" y="286" class="tk" font-size="14" text-anchor="middle">P</text>
+                <line x1="143" y1="282" x2="304" y2="282" class="ln-b"/>
+                <path d="M186 282 L206 266 L222 282 L206 298 Z" class="ln"/>
+                <text x="206" y="256" class="tm" font-size="13" text-anchor="middle">벤추리</text>
+                <rect x="28" y="344" width="62" height="40" rx="5" class="bar-1"/>
+                <text x="59" y="370" fill="#fff" font-size="14" text-anchor="middle">원액</text>
+                <path d="M90 364 L160 364 L160 296 L186 288" class="ln-r dash" marker-end="url(#m93r)"/>
+                <text x="192" y="366" class="tr" font-size="13">배압에 가장 약함</text>
+
+                <rect x="348" y="214" width="320" height="190" rx="10" class="ln-soft"/>
+                <text x="364" y="240" class="tk" font-size="17">④ 프레셔 사이드 — 압입</text>
+                <rect x="364" y="262" width="54" height="40" rx="5" class="bar-3"/>
+                <text x="391" y="288" class="tk" font-size="15" text-anchor="middle">수원</text>
+                <line x1="418" y1="282" x2="444" y2="282" class="ln-b"/>
+                <circle cx="462" cy="282" r="17" class="box"/>
+                <text x="462" y="286" class="tk" font-size="14" text-anchor="middle">P</text>
+                <line x1="479" y1="282" x2="632" y2="282" class="ln-b"/>
+                <rect x="522" y="270" width="48" height="26" rx="5" class="ln"/>
+                <text x="546" y="289" class="tm" font-size="12" text-anchor="middle">압입기</text>
+                <rect x="364" y="344" width="62" height="40" rx="5" class="bar-1"/>
+                <text x="395" y="370" fill="#fff" font-size="14" text-anchor="middle">원액</text>
+                <circle cx="470" cy="364" r="16" class="ln"/>
+                <text x="470" y="369" class="tk" font-size="13" text-anchor="middle">Pₛ</text>
+                <path d="M426 364 L452 364" class="ln-r" marker-end="url(#m93r)"/>
+                <path d="M470 348 L470 320 L522 310" class="ln-r" marker-end="url(#m93r)"/>
+                <text x="480" y="336" class="tr" font-size="13">동력으로 압입</text>
+
+                <text x="12" y="416" class="tm" font-size="14">빨간 점선 = 원액의 이동 경로. ①②③은 차압으로 빨아들이고, ④만 동력으로 밀어 넣는다.</text>
+              </svg>
+            </div>
+            <figcaption class="fig-cap"><b>그림 9-2</b> 네 프로포셔너의 원액 주입 지점 — 원액을 받는 곳(흡입측·벤추리·토출관)이 배압에 대한 강함을 정한다.</figcaption>
+          </figure>
+
+          <p>
+            <b>설계의도.</b> 네 방식을 나눈 기준은 성능 등급이 아니라 <b>“현장이 허락하는 조건”</b>이다. 원액 탱크에 가압수를 넣을 수
+            없는 곳, 약제펌프용 전원을 끌 수 없는 곳, 노즐 높이가 낮아 배압이 작은 곳 — 조건이 방식을 고른다. 반대로 말하면
+            <span class="hl">방식을 바꾸지 않고 운전 조건을 바꾸면 농도가 틀어진다.</span> 9.8에서 다루는 현장 문제의 대부분이 여기서
+            시작된다.
+          </p>
+        </section>
+
+
+        <!-- ══ 9.4 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s94">
+          <h2><span class="sn">9.4</span>방출구 — 어디에, 어떤 모양으로 붓는가</h2>
+
+          <p>
+            방출구는 “포를 만드는 곳”이 아니라 <b>“만들어진 포를 유면이나 공간에 어떻게 도달시키는가”</b>를 정하는 부품이다.
+            NFTC 105는 설비 형식별로 방출 방식을 나누고, 위험물 저장탱크의 방출구는 별도 체계(위험물안전관리에 관한 세부기준 제133조)로
+            정한다.
+          </p>
+
+          <h3>9.4.1 포헤드·포워터스프링클러헤드 — 면적을 격자로 덮는다</h3>
+          <p>
+            포워터스프링클러헤드는 <b>바닥면적 8 ㎡마다 1개 이상</b>, 포헤드는 <b>9 ㎡마다 1개 이상</b> 설치한다. 유효반경 r은
+            <b>2.1 m</b>이고, 배치 간격은 이 반경으로 정해지는 기하학을 따른다. 정방형 배치는 헤드 상호거리가 S = 2r·cos45°
+            ≈ <b>2.97 m</b> 이하, 장방형 배치는 대각선이 pt = 2r = <b>4.2 m</b> 이하가 되도록 한다. 벽이나 방호구역 경계에서는
+            그 거리의 <b>1/2 이하</b>를 띄운다. 보가 있는 천장에서는 보의 깊이에 따라 헤드와 보의 수평거리를 표 2.9.2.4의 값 이상
+            띄워, 보가 만드는 음영에 헤드가 숨지 않게 한다.
+          </p>
+
+          <div class="tbl-cap">표 9-5 · 표 2.9.2.3 — 포헤드의 1분당 방사량</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>소방대상물</th><th>단백포</th><th>합성계면활성제포</th><th>수성막포</th></tr></thead>
+              <tbody>
+                <tr><td>차고·주차장 및 항공기격납고</td><td data-l="단백포">6.5 L/㎡·min 이상</td><td data-l="합성계면활성제포">8.0 L/㎡·min 이상</td><td data-l="수성막포"><b>3.7 L/㎡·min 이상</b></td></tr>
+                <tr><td>특수가연물을 저장·취급하는 소방대상물</td><td data-l="단백포">6.5 L/㎡·min 이상</td><td data-l="합성계면활성제포">6.5 L/㎡·min 이상</td><td data-l="수성막포">6.5 L/㎡·min 이상</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <b>수성막포만 차고·격납고에서 3.7로 낮은 이유</b>는 그 약제가 거품만으로 덮지 않고 <b>유면에 수성막까지 깔기</b> 때문이다
+            (9.6). 거품 두께가 얇아도 막이 남아 차단이 유지되므로 같은 소화 효과를 더 적은 방사량으로 얻는다. 반대로 특수가연물처럼
+            적재물이 쌓여 있는 곳에서는 막이 닿지 않는 틈이 생기므로 세 약제 모두 같은 6.5를 요구한다.
+          </p>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 680 320" role="img" aria-label="유효반경 2.1미터인 포헤드의 정방형 배치와 장방형 배치를 나타낸 평면 도해">
+                <text x="24" y="30" class="tk" font-size="19">포헤드 배치 — 간격은 유효반경이 정한다</text>
+
+                <circle cx="130" cy="110" r="54" class="f-smoke2"/>
+                <circle cx="240" cy="110" r="54" class="f-smoke2"/>
+                <circle cx="130" cy="220" r="54" class="f-smoke2"/>
+                <circle cx="240" cy="220" r="54" class="f-smoke2"/>
+                <circle cx="130" cy="110" r="54" class="ln-b dash" fill="none"/>
+                <circle cx="240" cy="110" r="54" class="ln-b dash" fill="none"/>
+                <circle cx="130" cy="220" r="54" class="ln-b dash" fill="none"/>
+                <circle cx="240" cy="220" r="54" class="ln-b dash" fill="none"/>
+                <line x1="130" y1="110" x2="240" y2="110" class="ln-ink2"/>
+                <line x1="130" y1="220" x2="240" y2="220" class="ln-ink2"/>
+                <line x1="130" y1="110" x2="130" y2="220" class="ln-ink2"/>
+                <line x1="240" y1="110" x2="240" y2="220" class="ln-ink2"/>
+                <circle cx="130" cy="110" r="5" class="bar-1"/>
+                <circle cx="240" cy="110" r="5" class="bar-1"/>
+                <circle cx="130" cy="220" r="5" class="bar-1"/>
+                <circle cx="240" cy="220" r="5" class="bar-1"/>
+                <text x="185" y="100" class="tk" font-size="16" text-anchor="middle">S ≈ 2.97 m</text>
+                <text x="130" y="292" class="tb" font-size="15">r = 2.1 m</text>
+                <text x="185" y="312" class="tm" font-size="15" text-anchor="middle">정방형 · S = 2r·cos45°</text>
+
+                <circle cx="440" cy="110" r="52" class="f-smoke2"/>
+                <circle cx="596" cy="110" r="52" class="f-smoke2"/>
+                <circle cx="440" cy="220" r="52" class="f-smoke2"/>
+                <circle cx="596" cy="220" r="52" class="f-smoke2"/>
+                <circle cx="440" cy="110" r="52" class="ln-b dash" fill="none"/>
+                <circle cx="596" cy="110" r="52" class="ln-b dash" fill="none"/>
+                <circle cx="440" cy="220" r="52" class="ln-b dash" fill="none"/>
+                <circle cx="596" cy="220" r="52" class="ln-b dash" fill="none"/>
+                <line x1="440" y1="110" x2="596" y2="110" class="ln-ink2"/>
+                <line x1="440" y1="220" x2="596" y2="220" class="ln-ink2"/>
+                <line x1="440" y1="110" x2="440" y2="220" class="ln-ink2"/>
+                <line x1="596" y1="110" x2="596" y2="220" class="ln-ink2"/>
+                <line x1="440" y1="110" x2="596" y2="220" class="ln-r dash"/>
+                <circle cx="440" cy="110" r="5" class="bar-1"/>
+                <circle cx="596" cy="110" r="5" class="bar-1"/>
+                <circle cx="440" cy="220" r="5" class="bar-1"/>
+                <circle cx="596" cy="220" r="5" class="bar-1"/>
+                <text x="518" y="172" class="tk" font-size="16" text-anchor="middle">pt = 4.2 m</text>
+                <text x="440" y="292" class="tb" font-size="15">대각선 2r 이하</text>
+                <text x="518" y="312" class="tm" font-size="15" text-anchor="middle">장방형 · pt = 2r</text>
+              </svg>
+            </div>
+            <figcaption class="fig-cap"><b>그림 9-3</b> 유효반경 2.1 m가 간격을 정한다 — 정방형은 S, 장방형은 대각선, 벽에서는 그 절반.</figcaption>
+          </figure>
+
+          <h3>9.4.2 호스릴포소화설비·포소화전설비 — 사람이 겨냥한다</h3>
+          <p>
+            차고·주차장 가운데 <b>완전 개방된 옥상주차장(주된 벽 없이 기둥뿐이거나 위해방지용 철주로 둘러싸인 부분)·고가 밑 주차장</b>,
+            <b>지상 1층 지붕 없는 부분</b>에는 포헤드 대신 호스릴포소화설비 또는 포소화전설비를 쓸 수 있다. 기준은 사람이 직접 노즐을
+            잡는 것을 전제로 잡힌다 — 각 이동식 포노즐 선단의 방사압력 <b>0.35 ㎫ 이상</b>, 방사량 <b>300 L/min 이상</b>(한 층 바닥면적
+            200 ㎡ 이하면 230 L/min 이상), 수평거리 <b>15 m 이상</b>으로 방사할 수 있어야 한다. 약제는 <b>저발포</b>를 쓴다. 수원은
+            방수구 수(5개 이상은 5개로 계산) × <b>6 ㎥</b>이다. 방호대상물의 각 부분에서 방수구까지의 수평거리는 호스릴포방수구
+            <b>15 m 이하</b>, 포소화전방수구 <b>25 m 이하</b>다.
+          </p>
+
+          <p>
+            예시 — 한 층에 호스릴포방수구가 7개인 주차장의 수원은 5 × 6 ㎥ = <b>30 ㎥ 이상</b>이다.
+          </p>
+
+          <p>
+            <b>설계의도.</b> 0.35 ㎫은 사람이 노즐을 들고 견딜 수 있는 반동의 상한에서 정해진 값이고, 15 m는 저발포 포가 유면에 닿을
+            때까지 무너지지 않고 날아가는 실용 거리다. 개방된 주차장에는 천장이 없어 헤드로 덮을 면이 존재하지 않는다 — 그래서 설비
+            형식이 “면적”이 아니라 <b>“사람”</b>에 맞춰진다.
+          </p>
+
+          <h3>9.4.3 고발포용 고정포방출구 — 부피를 채운다</h3>
+          <p>전역방출방식의 기준은 다음 네 가지다.</p>
+          <ul class="checks">
+            <li data-n="1"><b>개구부</b><span>자동폐쇄장치를 설치한다. 외부로 새는 양 이상을 추가로 방출하는 설비가 있으면 예외다(2.9.4.1.1).</span></li>
+            <li data-n="2"><b>방출량</b><span>관포체적 1 ㎥당 1분당 방출량 이상 — 소화 기구가 부피 기준이므로 기준량도 부피 기준이다(2.9.4.1.2).</span></li>
+            <li data-n="3"><b>관포체적</b><span>바닥면부터 방호대상물 높이보다 <b>0.5 m 높은 위치</b>까지의 체적. 0.5 m는 적재물 위에 얹히는 거품 덮개다.</span></li>
+            <li data-n="4"><b>개수·높이</b><span>바닥면적 500 ㎡마다 1개 이상, 방호대상물 최고부분보다 높은 위치(밀어올리는 능력이 있으면 같은 높이도 가능).</span></li>
+          </ul>
+
+          <div class="tbl-cap">표 9-6 · 표 2.9.4.1.2 — 고정포방출구의 방출량(관포체적 1 ㎥당 1분당 포수용액, L)</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>소방대상물</th><th>팽창비 80~250</th><th>팽창비 250~500</th><th>팽창비 500~1,000</th></tr></thead>
+              <tbody>
+                <tr><td>항공기격납고</td><td data-l="팽창비 80~250">2.00</td><td data-l="팽창비 250~500">0.50</td><td data-l="팽창비 500~1,000">0.29</td></tr>
+                <tr><td>차고 또는 주차장</td><td data-l="팽창비 80~250">1.11</td><td data-l="팽창비 250~500">0.28</td><td data-l="팽창비 500~1,000">0.16</td></tr>
+                <tr><td>특수가연물 저장·취급</td><td data-l="팽창비 80~250">1.25</td><td data-l="팽창비 250~500">0.31</td><td data-l="팽창비 500~1,000"><b>0.18</b></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <b>표를 읽는 두 가지 함정.</b> 첫째, <b>팽창비가 커질수록 요구량이 작아진다</b>(1.25 → 0.31 → 0.18). 기준이 느슨해진
+            것이 아니라, 같은 1 L의 포수용액이 만드는 거품 부피가 커져 더 적은 물로 같은 공간을 채울 수 있기 때문이다. 둘째,
+            <b>0.18이라는 숫자는 “특수가연물 + 팽창비 500~1,000”이라는 두 조건이 붙은 값</b>이다. 항공기격납고의 같은 구간은 0.29이고
+            차고는 0.16이다. 조건을 떼고 숫자만 외우면 반드시 틀린다.
+          </p>
+
+          <p>
+            예시 — 바닥면적 100 ㎡, 적재 높이 5 m인 특수가연물 창고에 팽창비 600의 고발포를 쓴다면, 관포체적은 100 × (5 + 0.5) =
+            550 ㎥이고 필요한 방출량은 550 × 0.18 = <b>99 L/min</b>이다. 방출구는 100 ÷ 500 → 1개 이상, 방호대상물 최고부분(5 m)보다
+            높게 설치한다.
+          </p>
+
+          <h3>9.4.4 위험물 저장탱크의 고정포방출구 — Ⅰ·Ⅱ·특형·Ⅲ·Ⅳ형</h3>
+          <p>
+            이 형별은 NFTC 105가 아니라 <b>「위험물안전관리에 관한 세부기준」 제133조</b>가 정한다. 나뉘는 기준은 두 가지다 —
+            <b>탱크 지붕 구조</b>와 <b>포를 액면 위로 붓는가, 아래에서 밀어 올리는가</b>.
+          </p>
+
+          <div class="tbl-cap">표 9-7 · 위험물 저장탱크 고정포방출구의 형별</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>형</th><th>탱크 구조</th><th>주입법</th><th>결정적 부품</th><th>왜 이 구조인가</th></tr></thead>
+              <tbody>
+                <tr><td>Ⅰ형</td><td data-l="탱크 구조">고정지붕</td><td data-l="주입법">상부포주입법</td><td data-l="결정적 부품">통계단 또는 미끄럼판</td><td data-l="왜 이 구조인가" class="why">방출된 포가 유면으로 떨어질 때 유면을 뒤섞지 않고 미끄러져 내려가도록</td></tr>
+                <tr><td>Ⅱ형</td><td data-l="탱크 구조">고정지붕·부상덮개부착 고정지붕</td><td data-l="주입법">상부포주입법</td><td data-l="결정적 부품">반사판</td><td data-l="왜 이 구조인가" class="why">포가 탱크 옆판 안면을 타고 흘러내려 유면을 조용히 덮도록</td></tr>
+                <tr><td>특형</td><td data-l="탱크 구조">부상지붕</td><td data-l="주입법">상부포주입법</td><td data-l="결정적 부품">환상부분</td><td data-l="왜 이 구조인가" class="why">지붕이 떠 있는 탱크는 유면이 옆판과 지붕 사이 틈에만 노출 — 그 좁은 환상부분에만 부으면 된다</td></tr>
+                <tr><td>Ⅲ형</td><td data-l="탱크 구조">고정지붕</td><td data-l="주입법"><b>저부포주입법</b></td><td data-l="결정적 부품">송포관</td><td data-l="왜 이 구조인가" class="why">상부 방출구가 화염·폭발에 파괴될 수 있어, 유류와 탱크벽이 방출구를 보호한다</td></tr>
+                <tr><td>Ⅳ형</td><td data-l="탱크 구조">고정지붕</td><td data-l="주입법"><b>저부포주입법</b></td><td data-l="결정적 부품">특수호스</td><td data-l="왜 이 구조인가" class="why">평상시 탱크 바닥에 잠겨 있다가 방출 시 액면까지 올라가 붓는다</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <b>상부 주입과 저부 주입의 갈림은 “방출구를 누가 지켜 주는가”다.</b> 탱크 화재는 개방부에서 화염이 분출하므로 옆판 상부의
+            방출구는 가장 먼저 파괴된다. 저부 주입은 방출구를 액체 속에 두어 열과 폭발로부터 보호하고, 포가 유류를 통과해 떠오르며
+            유면에 도달한다. 다만 이때 포가 유류에 오염되므로 <b>내유성이 좋은 불화단백포·수성막포</b>만 쓸 수 있다. Ⅲ형은 여기에 더해
+            비수용성 위험물이면서 저장온도가 낮거나 점도가 낮은 경우에 쓰인다 — 뜨겁고 걸쭉한 유류에서는 포가 떠오르지 못하기 때문이다.
+          </p>
+
+          <p>
+            방출구의 개수는 <b>탱크 직경과 형식</b>으로 정해지는 표에 따르고, 탱크가 커질수록 늘어난다. 방출구는 탱크 옆판 외주에
+            <b>균등 간격</b>으로 배치한다. 방출시간도 이 기준이 인화점과 형식에 따라 따로 정하며, 9.5에서 보듯 NFTC 105의 10분과는 다른
+            층에 있다.
+          </p>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 680 330" role="img" aria-label="창고 단면의 관포체적과 위험물 탱크의 상부주입·저부주입 단면을 비교한 도해">
+                <defs>
+                  <marker id="m94" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z"/></marker>
+                </defs>
+                <text x="24" y="30" class="tk" font-size="19">관포체적 — 적재물 높이 + 0.5 m</text>
+                <rect x="60" y="60" width="230" height="166" rx="6" class="ln-soft"/>
+                <rect x="92" y="128" width="166" height="98" class="bar-3"/>
+                <text x="175" y="184" class="tm" font-size="16" text-anchor="middle">적재물 h</text>
+                <line x1="80" y1="116" x2="280" y2="116" class="ln-r dash"/>
+                <text x="286" y="114" class="tr" font-size="15">+0.5 m</text>
+                <circle cx="118" cy="74" r="6" class="bar-1"/>
+                <circle cx="175" cy="74" r="6" class="bar-1"/>
+                <circle cx="232" cy="74" r="6" class="bar-1"/>
+                <text x="60" y="46" class="tb" font-size="14">방출구 500 ㎡당 1개 · 최고부분보다 높게</text>
+                <text x="60" y="256" class="tb" font-size="16">관포체적 = A × (h + 0.5)</text>
+
+                <text x="360" y="30" class="tk" font-size="19">탱크 — 어디로 붓는가</text>
+                <rect x="360" y="56" width="90" height="170" rx="4" class="ln-soft"/>
+                <rect x="366" y="136" width="78" height="84" class="bar-3" fill-opacity="0.5"/>
+                <rect x="366" y="122" width="78" height="14" class="bar-1" fill-opacity="0.3"/>
+                <text x="405" y="180" class="tm" font-size="14" text-anchor="middle">유류</text>
+                <path d="M420 62 L420 102" class="ln-r" marker-end="url(#m94)"/>
+                <rect x="408" y="102" width="26" height="7" rx="2" class="bar-1"/>
+                <text x="405" y="250" class="tm" font-size="15" text-anchor="middle">Ⅰ형 상부</text>
+
+                <rect x="470" y="56" width="90" height="170" rx="4" class="ln-soft"/>
+                <rect x="476" y="136" width="78" height="84" class="bar-3" fill-opacity="0.5"/>
+                <rect x="476" y="122" width="78" height="14" class="bar-1" fill-opacity="0.3"/>
+                <text x="515" y="180" class="tm" font-size="14" text-anchor="middle">유류</text>
+                <path d="M536 220 L536 132" class="ln-r" marker-end="url(#m94)"/>
+                <rect x="528" y="214" width="16" height="14" rx="2" class="ln"/>
+                <text x="515" y="250" class="tm" font-size="15" text-anchor="middle">Ⅳ형 저부</text>
+
+                <rect x="580" y="56" width="80" height="170" rx="4" class="ln-soft"/>
+                <rect x="586" y="136" width="68" height="84" class="bar-3" fill-opacity="0.5"/>
+                <text x="620" y="180" class="tm" font-size="14" text-anchor="middle">유류</text>
+                <path d="M606 220 L606 146" class="ln-r" marker-end="url(#m94)"/>
+                <text x="620" y="250" class="tm" font-size="15" text-anchor="middle">Ⅲ형 저부</text>
+
+                <text x="24" y="292" class="tm" font-size="15">상부 주입(Ⅰ·Ⅱ·특형)은 방출구가 열에 노출되고, 저부 주입(Ⅲ·Ⅳ형)은 유류가 방출구를 지킨다.</text>
+                <text x="24" y="316" class="tm" font-size="14">저부 주입은 포가 유류를 통과하므로 내유성 약제(불화단백포·수성막포)로 한정된다.</text>
+              </svg>
+            </div>
+            <figcaption class="fig-cap"><b>그림 9-4</b> 관포체적은 적재물 위 0.5 m까지, 탱크는 상부 주입과 저부 주입으로 갈린다.</figcaption>
+          </figure>
+
+          <h3>9.4.5 차고·주차장 — 무엇을 고르는가</h3>
+          <p>
+            <b>차고·주차장은 두 조항이 동시에 걸리는 자리다.</b> NFTC 105 2.1.1.2는 차고·주차장에 포워터스프링클러설비·포헤드설비
+            또는 <b>고정포방출설비</b>, 압축공기포소화설비를 적용하고, 완전 개방된 옥상주차장·고가 밑 주차장과 지상 1층 지붕 없는
+            부분에만 호스릴포소화설비·포소화전설비를 허용한다. 그리고 표 2.9.4.1.2에는 <b>“차고 또는 주차장” 행</b>이 따로 있어
+            고발포의 방출량(1.11 / 0.28 / 0.16)이 정해져 있다. 즉 기준은 차고·주차장에서 고발포를 배제하지 않는다.
+          </p>
+          <p>
+            <b>그래서 여기서 필요한 것은 “지하주차장에는 고발포를 쓰지 않는다”는 일반 결론이 아니라 조건별 검토다.</b> 같은 차고라도
+            (a) 재실자와 차량 통행이 상시인지, (b) 개구부를 자동폐쇄할 수 있는 밀폐 구조인지, (c) 천장 높이와 적재·주차 높이가
+            관포체적을 어떻게 만드는지, (d) 배연·피난·소방활동 동선이 거품 방출과 충돌하는지, (e) 바닥 배수와 포에 의한 수손을
+            감당할 수 있는지가 방식을 가른다. 지하주차장에서 저발포 포헤드·포워터스프링클러가 흔히 선택되는 것은 기준이 금지해서가
+            아니라, 대개 (a)(b) 조건이 나쁘고 9.7의 인명 전제를 세우기 어렵기 때문이다. 고발포를 검토한다면 <b>재실자 확인 후 방출,
+            개구부 자동폐쇄, 피난 완료</b>를 전제로 세우고, 그 전제가 실제 운영에서 지켜지는지까지 확인해야 한다.
+          </p>
+        </section>
+
+        <!-- ══ 9.5 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s95">
+          <h2><span class="sn">9.5</span>약제량과 수원 — 시간이 세 층으로 나뉜다</h2>
+
+          <p>
+            포소화설비의 계산에서 가장 많이 틀리는 지점은 <b>“몇 분인가”</b>다. NFTC 105와 위험물 세부기준에는 서로 다른 시간이
+            세 층으로 존재한다. 그리고 <b>10분은 NFTC 105가 포헤드·고정포방출구·압축공기포에 요구하는 최소 산정 조건</b>이지,
+            위험물 저장탱크나 모든 포설비에 똑같이 적용되는 값이 아니다.
+          </p>
+
+          <div class="tbl-cap">표 9-8 · 시간의 세 층 — 무엇의 시간인지 먼저 읽는다</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>시간</th><th>무엇의 시간인가</th><th>근거</th></tr></thead>
+              <tbody>
+                <tr><td>10분</td><td data-l="무엇의 시간인가">포헤드·고정포방출구·압축공기포의 <b>수원(저수량)</b> 산정 조건. 포헤드 방식·압축공기포의 <b>약제 저장량</b> 기준</td><td data-l="근거" class="why">NFTC 105 2.2.1.1·2.2.1.2·2.2.1.3·2.2.1.4 / 2.5.2.3</td></tr>
+                <tr><td>20분</td><td data-l="무엇의 시간인가"><b>비상전원</b>의 유효 작동시간 / <b>가압수조</b>의 방사량·방사압 유지시간 / 위험물 <b>보조포소화전</b> 방사시간</td><td data-l="근거" class="why">NFTC 105 2.10.3.2 / 2.3.6.1 / 위험물 세부기준 제133조</td></tr>
+                <tr><td>인화점·형식별</td><td data-l="무엇의 시간인가">위험물 저장탱크 <b>고정포방출구의 방출시간</b>과 포수용액량</td><td data-l="근거" class="why">위험물 세부기준 제133조·별표</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <b>두 체계를 섞으면 계산이 두 배로 틀어진다.</b> NFTC 105의 식은 건축물 등 특정소방대상물의 포소화설비 저장량을 정하고,
+            위험물 세부기준 제133조는 위험물 저장탱크의 방출율·포수용액량·방출시간을 따로 정한다. 아래 수식은 NFTC 105의
+            <b>고정포방출구 방식</b> 저장량이고, 그 안의 방출시간 T는 적용 대상이 정한 값을 넣는 자리다.
+          </p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">
+              Q = A · Q<sub>1</sub> · T · S + N · S · 8,000 + V · S · 1,000
+            </span>
+            <ul class="sym">
+              <li><span class="vs">Q</span> : 포 소화약제의 저장량(L)</li>
+              <li><span class="vs">A</span> : 저장탱크의 액표면적(㎡)</li>
+              <li><span class="vs">Q<sub>1</sub></span> : 액표면적 1 ㎡당 1분당 포수용액 방출량(L/㎡·min)</li>
+              <li><span class="vs">T</span> : 방출시간(min) — 적용 기준이 정한 값</li>
+              <li><span class="vs">S</span> : 포 소화약제의 사용농도(소수)</li>
+              <li><span class="vs">N</span> : 보조포소화전 호스 접결구 개수(3개 초과는 3개)</li>
+              <li><span class="vs">V</span> : 가장 먼 탱크까지의 송액관 내부 체적(㎥, 내경 75 ㎜ 이하 송액관은 제외)</li>
+            </ul>
+            <p class="sym-note">세 항은 각각 ① 고정포방출구로 방출할 양 ② 보조포소화전으로 방출할 양 ③ 송액관을 채울 양이다. NFTC 105 2.5.2.1의 세 호가 이 순서로 대응한다.</p>
+            <p class="sym-eg">예시(위험물 저장탱크) — 액표면적 300 ㎡, 방출율 4 L/㎡·min, 방출시간 20분, 사용농도 3 %, 접결구 2개, 송액관 1.2 ㎥라면
+              Q = 300×4×20×0.03 + 2×0.03×8,000 + 1.2×0.03×1,000 = 720 + 480 + 36 = <span class="num">1,236 L</span>다.</p>
+          </div>
+
+          <p>
+            <b>예시의 20분은 임의의 값이 아니다.</b> 인화점 21 ℃ 이상 70 ℃ 미만 위험물의 Ⅰ형 기준이 포수용액량 80 L/㎡ · 방출율
+            4 L/㎡·min이므로 80 ÷ 4 = 20분이 된다. 즉 방출시간은 <b>기준이 정한 포수용액량을 방출율로 나눈 몫</b>이다. 같은 20분이라도
+            비상전원의 작동시간과는 다른 층의 값이므로, 계산서에서 “20분”을 볼 때는 무엇의 20분인지 먼저 확인해야 한다.
+          </p>
+
+          <p>
+            <b>포헤드 방식은 방사구역 단위로 계산한다.</b> 하나의 방사구역 안에 설치된 포헤드를 동시에 개방해 표준방사량으로 10분간
+            방사할 수 있는 양 이상이어야 한다. 표준방사량은 포워터스프링클러헤드가 75 L/min 이상이고, 포헤드·고정포방출구·이동식
+            포노즐·압축공기포헤드는 각 방출구의 설계압력에서 방출되는 양이다.
+          </p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">Q<sub>s</sub> = A · q<sub>1</sub> · T · S</span>
+            <ul class="sym">
+              <li><span class="vs">Q<sub>s</sub></span> : 포 소화약제(원액)의 양(L)</li>
+              <li><span class="vs">A</span> : 방사구역의 바닥면적(㎡)</li>
+              <li><span class="vs">q<sub>1</sub></span> : 면적당 최소 방사량(L/㎡·min) — 표 2.9.2.3</li>
+              <li><span class="vs">T</span> : 방출시간(min) — 포헤드 방식은 10분</li>
+              <li><span class="vs">S</span> : 사용농도(소수)</li>
+            </ul>
+            <p class="sym-note">포수용액량은 A·q<sub>1</sub>·T, 그 안의 원액량이 여기에 S를 곱한 값이다. 수원은 포수용액량과 같은 양으로 잡는다.</p>
+            <p class="sym-eg">예시 — 200 ㎡ 차고에 수성막포 포헤드(3.7 L/㎡·min)를 10분 방출한다면, <b>면적당 최소 포수용액량</b>은
+              200×3.7×10 = <span class="num">7,400 L</span>, 사용농도 3 %일 때 <b>원액량</b>은 7,400×0.03 = <span class="num">222 L</span>,
+              수원은 7,400 L(7.4 ㎥) 이상이다.</p>
+          </div>
+
+          <p>
+            <b>7,400 L를 “이 차고의 설계량”으로 읽으면 안 된다.</b> 이것은 면적당 최소값을 면적에 곱한 값이다. 실제 설계계산은 방사구역
+            안에서 <b>동시에 개방되는 헤드의 표준방사량 합</b>(각 헤드가 설계압력에서 내는 방출량의 합)으로 확인한다. 헤드의 개수·간격·
+            설계압력이 바뀌면 같은 면적이라도 합계가 달라진다.
+          </p>
+
+          <p>
+            <b>호스릴·포소화전 방식</b>은 Q = N × S × 6,000 L(접결구 5개 초과는 5개)이고, 바닥면적 200 ㎡ 미만 건축물은 75 %로 줄일 수
+            있다.
+          </p>
+        </section>
+
+        <!-- ══ 9.6 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s96">
+          <h2><span class="sn">9.6</span>약제의 화학 — 수성막포와 알코올형 포</h2>
+
+          <p>
+            포소화약제는 계면활성제를 물에 녹인 액체다. 계면활성제 분자는 <b>친수기(물을 좋아하는 머리)</b>와 <b>소수기(기름을 좋아하는
+            꼬리)</b>를 함께 가진다. 물과 기름의 경계에 분자가 늘어서면 물 분자끼리 잡아당기던 힘이 약해져 표면장력이 떨어진다. 표면장력이
+            떨어지면 액체는 적은 에너지로 넓게 퍼질 수 있고, 공기를 머금으면 얇은 막을 유지한 채 거품이 된다.
+          </p>
+
+          <p>
+            <b>다만 “표면장력이 낮은 액은 늘 유면 위로 퍼진다”는 것은 아니다.</b> 실제로 퍼지는지는 유면의 표면장력, 포수용액의 표면장력,
+            그리고 두 액의 계면장력이 함께 만드는 관계에 달려 있다. <b>그리고 모든 포가 유면에 수성막을 남기는 것도 아니다.</b> 단백포와
+            합성계면활성제포는 거품층 자체로 덮을 뿐이고, 유면에 얇은 물막을 남기는 것은 불소계 계면활성제를 넣은 <b>수성막포</b>와
+            <b>불화단백포</b>의 성질이다. 이 둘을 나눠 두어야 9.4.1의 3.7 L/㎡·min이 왜 수성막포에만 붙는지도 이해된다.
+          </p>
+
+          <div class="tbl-cap">표 9-9 · 포소화약제 5종 — 무엇으로 만들고, 어디에 쓰는가</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>약제</th><th>원료·구조</th><th>강점</th><th>약점</th><th>주 용도</th></tr></thead>
+              <tbody>
+                <tr><td>단백포</td><td data-l="원료·구조">단백질 가수분해물</td><td data-l="강점">내열성·재착화 차단 우수, 값이 싸다</td><td data-l="약점">유동성 낮고 소화 느림, 부패·변질</td><td data-l="주 용도">유류 탱크(상부 주입)</td></tr>
+                <tr><td>불화단백포</td><td data-l="원료·구조">단백포 + 불소계 계면활성제</td><td data-l="강점">유동성 개선, 내유성 우수</td><td data-l="약점">가격</td><td data-l="주 용도">유류 탱크(저부 주입)</td></tr>
+                <tr><td>합성계면활성제포</td><td data-l="원료·구조">합성 계면활성제 + 기포안정제</td><td data-l="강점">저발포~고발포 폭넓게, 저장성 좋다</td><td data-l="약점">내유성·내열성 낮음</td><td data-l="주 용도">고발포 전역방출</td></tr>
+                <tr><td>수성막포</td><td data-l="원료·구조">불소계 계면활성제</td><td data-l="강점"><b>유면에 수성막 형성</b>, 유동성 최고</td><td data-l="약점">고발포로 못 씀, 고온 유면에서 막이 깨짐</td><td data-l="주 용도">차고·주차장, 유류</td></tr>
+                <tr><td>알코올형 포<br>(내알코올포)</td><td data-l="원료·구조">단백질 가수분해물 또는 합성계면활성제 + 겔 형성 성분</td><td data-l="강점">극성 용매에서 거품이 유지된다</td><td data-l="약점">수용성 외에는 경제성 없음</td><td data-l="주 용도">알코올·케톤·에테르 등</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <b>수성막포의 핵심은 “물이 기름 위에 뜨는” 역전이다.</b> 불소계 계면활성제는 표면장력을 15~20 mN/m까지 끌어내린다. 이 값이
+            기름의 표면장력(20~30 mN/m)보다 낮아지고 계면장력 조건이 맞으면, 물이 기름 위로 퍼질 수 있다. 거품이 꺼진 뒤에도 유면에
+            남은 얇은 수성막이 증기 발생을 막아 <b>재착화를 억제</b>한다. 분말소화약제와 함께 써도 거품이 잘 꺼지지 않아 병용
+            (트윈에이전트)이 가능한 것도 이 성질 덕분이다.
+          </p>
+
+          <p>
+            <b>알코올형 포가 따로 필요한 이유는 소포(거품이 꺼지는 현상)다.</b> 알코올·아세톤·에테르·에스테르·케톤·아민은 물과 임의
+            비율로 섞이는 극성 용매다. 일반 포를 뿌리면 거품벽의 물이 용매 쪽으로 빨려 들어가고, 거품막이 국소적으로 묽어지면서
+            <b>터진다.</b> 거품이 닿는 즉시 사라지므로 유면을 덮을 층이 생기지 않는다. 알코올형 포는 물과 용매의 경계에서 막을 만든다.
+            제품에 따라 <b>지방산금속염(금속비누) 겔</b>을 쓰기도 하고, <b>고분자 겔</b>을 형성하는 중합체를 쓰기도 한다. 최근 제품에서
+            대표 기작으로 소개되는 것은 고분자 겔이 물을 붙잡는 막을 만드는 방식이며, 겔 막이 물을 지키는 동안 거품이 그 위에 쌓여
+            덮는다.
+          </p>
+
+          <p>
+            <b>함정 두 가지.</b> 첫째, <b>수용성 위험물에 일반 포를 쓰면 소화가 아니라 소포가 일어난다.</b> 위험물 세부기준 제133조도
+            수용성 위험물에는 수용성 액체용 포소화약제를 쓰도록 정한다. 둘째, <b>저부 주입에는 약제를 가려야 한다.</b> 유류를 통과해
+            떠오르는 동안 오염되므로 내유성이 좋은 불화단백포·수성막포만 가능하고, Ⅲ·Ⅳ형 방출구의 약제가 그 둘로 좁혀지는 이유다.
+          </p>
+        </section>
+
+        <!-- ══ 9.7 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s97">
+          <h2><span class="sn">9.7</span>고발포의 함정 — 거품과 사람이 같은 공간에 있을 때</h2>
+
+          <p>
+            <b>고발포는 거품으로 공간을 채우는 소화다.</b> 그런데 거품을 만드는 데 공기를 쓰므로, 공간 전체의 산소 농도가 소화 농도까지
+            떨어지는 것을 기대하는 설비가 아니다. 소화는 <b>화점으로 들어가는 공기의 흐름과 대류를 거품층이 막고, 거품 속 물이 연소면을
+            식히며, 연료에서 올라오는 증기가 공기와 만나는 자리를 제한하는</b> 방식으로 일어난다. 이 구분을 놓치면 “거품은 불활성
+            기체다”라는 잘못된 전제 위에서 인명 대책을 세우게 된다.
+          </p>
+
+          <p>
+            <b>사람에게 위험한 이유도 산소 농도 하나로 설명되지 않는다.</b> 거품이 채워진 공간에서는 시야가 사라지고 방향감각을 잃어
+            <b>피난이 늦어진다.</b> 바닥이 미끄러워 넘어지고, 계단·출입구가 거품에 묻혀 피난 경로를 찾기 어려워진다. 여기에 화재
+            연기와 유독 가스가 함께 있으면, 거품이 만든 시야 상실이 연기를 피하지 못하게 만드는 요인이 된다. 저발포도 사람에게
+            아무 영향이 없는 것은 아니다 — 시야와 미끄럼, 호흡의 불편, 다량 방출 시 통행·피난의 방해가 생긴다. 다만 그 영향이
+            공간을 채우는 고발포와는 정도가 다르다.
+          </p>
+
+          <p>그래서 고발포 설비는 다음을 전제로 설계하고 운영한다.</p>
+          <ul class="checks">
+            <li data-n="1"><b>재실자 확인</b><span>방출 전 사이렌·경보로 대피를 확인하고, 출입구를 통제한다. 확인 없이 방출하는 운전은 전제를 버리는 것이다.</span></li>
+            <li data-n="2"><b>개구부 자동폐쇄</b><span>열린 문은 거품이 새는 길이고, 새어 나간 만큼의 공기가 다시 들어오는 길이다(2.9.4.1.1). 폐쇄는 소화 효율과 인명 안전이 같은 방향을 가리키는 드문 지점이다.</span></li>
+            <li data-n="3"><b>압력 상승 관리</b><span>밀폐 공간에 거품을 밀어 넣으면 내부 압력이 오른다. 과압 배출 경로가 없으면 벽·문이 손상된다.</span></li>
+          </ul>
+
+          <p>
+            <b>“저발포는 사람을 위한 설비, 고발포는 공간을 위한 설비”</b>라는 구분이 9.2의 팽창비 표와 여기서 만난다. 차고·주차장처럼
+            사람과 차량이 함께 다니는 공간에서 고발포를 검토할 때(9.4.5), 이 절의 세 전제가 실제 운영에서 지켜질 수 있는지가 방식
+            선택의 결정적 근거가 된다.
+          </p>
+        </section>
+
+        <!-- ══ 9.8 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s98">
+          <h2><span class="sn">9.8</span>완공 뒤 농도가 어긋나는 자리</h2>
+
+          <p>
+            포소화설비의 성능은 <b>약제가 정확한 농도로 섞이는가</b>에 달려 있고, 그 농도는 완공 후 조용히 틀어진다.
+          </p>
+
+          <ul class="checks">
+            <li data-n="1"><b>조정밸브·오리피스</b><span>조정밸브가 반 바퀴 돌아가 있거나 오리피스에 스케일·이물질이 끼면 농도가 3 %에서 2 % 아래로 떨어진다. 눈으로는 알 수 없고, 실제 방출해 굴절계나 전도도로 재야 확인된다.</span></li>
+            <li data-n="2"><b>흡입배관 공기 고임</b><span>공기가 차면 원액이 아니라 공기가 빨려 들어간다. 배관이 공기 고임 없는 구조여야 하는 이유다.</span></li>
+            <li data-n="3"><b>동결과 변질</b><span>단백포는 부패하고 포수용액은 겨울에 언다. 약제가 변질될 우려가 없는 곳에 저장하고, 배관에는 동결방지조치를 한다.</span></li>
+            <li data-n="4"><b>방출 후 배액</b><span>송액관에 액이 남으면 다음 방출 때 묽은 물이 먼저 나간다. 배관 기울기와 배액밸브가 정해져 있는 이유다.</span></li>
+            <li data-n="5"><b>펌프 성능</b><span>성능시험배관의 유량측정장치는 정격토출량의 175 % 이상을 측정할 수 있어야 한다. 펌프가 실제로 설계 유량을 낼 수 있는지 확인하기 위한 최소 조건이다.</span></li>
+            <li data-n="6"><b>송액관 전용</b><span>다른 설비와 겸용하면 방출 순간 유량이 갈라져 농도와 방사압이 동시에 무너진다.</span></li>
+          </ul>
+
+          <p>
+            <b>유지관리의 결론은 하나다</b> — “설비가 있다”가 아니라 <span class="hl g">“방출했을 때 설계 농도와 방사량이 나온다”</span>를
+            주기적으로 측정해야 한다. 이것은 9.3의 네 방식 모두에 해당하고, 방식마다 확인 지점만 다르다.
+          </p>
+        </section>
+
+        <!-- ══ 9.9 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s99">
+          <h2><span class="sn">9.9</span>설계·검토 점검 항목</h2>
+
+          <p>
+            마지막으로 도면과 계산서를 다시 볼 때의 확인 항목이다. 값의 오류보다 <b>전제의 오류</b>가 훨씬 많다. 특히 “이 공간에는
+            사람이 없다”, “이 문은 닫힌다”, “이 농도는 유지된다”는 세 가정이 가장 자주 틀린다.
+          </p>
+
+          <ul class="checks">
+            <li data-n="1"><b>설비 형식</b><span>대상물에 맞는 형식을 골랐는가 — 특수가연물 창고·차고·격납고는 포헤드·포워터스프링클러·고정포방출·압축공기포, 개방 주차장만 호스릴·포소화전.</span></li>
+            <li data-n="2"><b>팽창비와 방출구</b><span>표 2.9.1에서 짝이 있는 구간인가. 고발포 상한이 1,000 미만인가.</span></li>
+            <li data-n="3"><b>혼합방식</b><span>배압·유량 범위·전원·거리 조건에 맞는가. 라인 프로포셔너를 배압이 큰 노즐에 쓰지 않았는가.</span></li>
+            <li data-n="4"><b>사용농도</b><span>약제의 적정희석농도와 일치하고, 저장량 계산에 그 농도가 반영됐는가.</span></li>
+            <li data-n="5"><b>수원과 시간</b><span>NFTC 105 해당 방식(포헤드·고정포방출구·압축공기포)은 10분 기준으로 산정했는가. 위험물 저장탱크는 세부기준 제133조의 방출시간·포수용액량으로 따로 산정했는가. 비상전원의 20분과 혼동하지 않았는가.</span></li>
+            <li data-n="6"><b>방출구</b><span>개수·높이·간격이 기준과 기하학(유효반경 2.1 m, 500 ㎡당 1개, 최고부분보다 높게)에 맞는가.</span></li>
+            <li data-n="7"><b>약제 선택</b><span>수용성 위험물에 알코올형 포를 지정했는가. 저부 주입에 내유성 약제를 골랐는가.</span></li>
+            <li data-n="8"><b>인명 전제</b><span>고발포 공간에 사람이 상시 있는가. 재실자 확인·개구부 폐쇄·과압 배출을 확보했는가.</span></li>
+            <li data-n="9"><b>유지관리</b><span>약제 변질·동결·배액·공기 고임 대책이 도면에 있는가.</span></li>
+            <li data-n="10"><b>확인 측정</b><span>완공 후 실제 농도와 방사량을 측정할 계획이 있는가.</span></li>
+          </ul>
+
+          <div class="ch-sum">
+            <b>제9장의 정리</b>
+            <p>① 유류에는 물이 아니라 거품이다 — 비중·증발 팽창·표면장력이라는 세 실패를 거품이 한 번에 뒤집는다.</p>
+            <p>② 팽창비가 방출구를 정하고, 방출구가 소화 기구를 정한다. 고발포의 상한은 <b>1,000 미만</b>이고, 저발포는 <b>면적당</b>, 고발포는 <b>관포체적당</b>으로 센다.</p>
+            <p>③ 혼합방식의 차이는 <b>원액을 무엇으로 움직이는가</b>이고, 그 힘이 배압에 얼마나 견디는지가 현장 적합성을 가른다.</p>
+            <p>④ 시간은 세 층이다 — NFTC 105의 10분, 비상전원·가압수조·보조포소화전의 20분, 위험물 탱크의 인화점·형식별 방출시간.</p>
+            <p>⑤ 고발포는 공기를 없애는 설비가 아니다. 사람이 있는 공간에서는 <b>재실자 확인·개구부 폐쇄·피난</b>이 방식 선택의 전제다.</p>
+          </div>
+
+          <div class="study-bar">
+            <label class="check-label"><input type="checkbox" data-done="2026-12-05::1" onchange="onDone(this)"> 이 장 학습 완료</label>
+            <span class="save-state"></span>
+          </div>
+        </section>
+      </article>
+
+      <p class="foot-note">
+        참고 · NFTC 105(포소화설비의 화재안전기술기준, 국립소방연구원공고 제2024-37호, 시행 2024.7.1.) §1.7.1.10·1.7.1.21~1.7.1.29 / §2.1.1 / §2.2.1 / §2.3.1·2.3.6 / §2.5.2 / §2.6.1 / §2.9.1~2.9.4 / §2.10.3 —
+        국가법령정보센터 원문 대조. 위험물 저장탱크의 방출구 형별·방출시간은 「위험물안전관리에 관한 세부기준」 제133조 소관이며, 이 장에서는 NFTC 105와 구분해 서술했다.
+        표 2.9.1의 20 초과~80 미만 구간은 원문 표에 기재가 없어 “표에 없음”으로만 표기했고, 그 구간의 성능이나 입법 취지는 단정하지 않았다.
+        시뮬레이터의 압력·유량·혼합비 변화는 원리를 보이기 위한 개념 모델이며, 기준 적합성 판정 도구가 아니다.
+      </p>
+
+      <script>
+  (function () {
+    var root = document.getElementById("foamSim");
+    if (!root) return;
+    var cvs = document.getElementById("foamCanvas");
+    if (!cvs) return;
+    var ctx = cvs.getContext("2d");
+    var W = 1000, H = 560, dpr = 1, compact = false, SX = 3.1;
+
+    var $ = function (id) { return document.getElementById(id); };
+    var elStageNo = $("foamStageNo"), elStageName = $("foamStageName"), elClock = $("foamClock"),
+        elQw = $("foamQw"), elQs = $("foamQs"), elConc = $("foamConc"), elDev = $("foamDev"),
+        elExpOut = $("foamExpOut"), elTotal = $("foamTotal"), elNarr = $("foamNarr"),
+        elJumps = $("foamJumps"), elPlay = $("foamPlay"), elReset = $("foamReset"),
+        elVoice = $("foamVoice"), elSfx = $("foamSfx"), elTag = $("foamModeTag"),
+        elOvlMode = $("foamOvlMode"), elOvlState = $("foamOvlState"),
+        elConcTile = $("foamConcTile"), elDevTile = $("foamDevTile"),
+        elQwIn = $("foamQwIn"), elQwOut = $("foamQwOut"), elPbIn = $("foamPbIn"), elPbOut = $("foamPbOut"),
+        elExpIn = $("foamExpIn"), elExpSet = $("foamExpSet"), elConcIn = $("foamConcIn");
+
+    var SPEED = 1.35;
+
+    var MODES = {
+      pump: {
+        label: "펌프 프로포셔너", short: "펌프", ovl: "펌프 프로포셔너 · 흡입측 주입",
+        extra: "펌프 토출수의 일부로 흡입기에 부압을 만들고, 그 부압으로 원액을 펌프 흡입측에 넣습니다."
+      },
+      press: {
+        label: "프레셔 프로포셔너", short: "프레셔", ovl: "프레셔 프로포셔너 · 탱크 가압",
+        extra: "벤추리의 부압과 탱크에 가해지는 가압수를 맞세워 원액 양을 정합니다."
+      },
+      line: {
+        label: "라인 프로포셔너", short: "라인", ovl: "라인 프로포셔너 · 벤추리 하나",
+        extra: "벤추리 하나로 빨아들입니다. 배압이 오르면 실효 차압이 줄어 농도가 먼저 무너집니다."
+      },
+      pside: {
+        label: "프레셔 사이드 프로포셔너", short: "프레셔사이드", ovl: "프레셔 사이드 · 약제펌프 압입",
+        extra: "약제 압입펌프가 정해진 양을 밀어 넣습니다. 물 유량이 줄면 농도가 진해집니다."
+      }
+    };
+
+    var STAGES = [
+      { t: "화재 — 유류 표면이 탄다", s: "대기", d: 4.0, say: "기름 위에 부은 물은 가라앉습니다. 그래서 물을 공기로 부풀린 거품을 씁니다.", fx: "fire" },
+      { t: "기동 — 펌프가 물을 민다", s: "가압", d: 5.0, say: "펌프가 압력을 만들고 물이 배관을 채웁니다. 아직 원액은 들어가지 않습니다.", fx: "pump" },
+      { t: "혼합 — 차압이 원액을 끌어온다", s: "혼합", d: 6.0, say: "좁아진 목에서 압력이 떨어지고, 그 차압이 원액을 끌어옵니다.", fx: "valve" },
+      { t: "방출 — 거품이 유면을 덮는다", s: "방출", d: 6.0, say: "거품이 유면을 덮습니다. 공기의 흐름과 증기의 접촉이 함께 막힙니다.", fx: "spray" },
+      { t: "유지 — 다시 붙지 않게", s: "유지", d: 10.0, say: "끄는 것보다 오래 덮는 것이 포의 일입니다. 재착화는 거품층이 막습니다.", fx: "hold" }
+    ];
+
+    var Qw = 600, Pb = 0.25, EXP = 20, S = 3;
+    var mode = "pump", si = 0, sTime = 0, playing = false, lastT = 0, elapsed = 0;
+    var accSol = 0;
+    var disp = { flow: 0, qs: 0, conc: 0, foam: 0, pump: 0, fire: 0 };
+    var voiceOn = false, sfxOn = false, voice = null;
+
+    function kk() { return S / (100 - S); }
+    function dpv() { return 300 * Math.pow(Qw / 600, 2); }
+    function calc() {
+      var k = kk(), qs;
+      if (mode === "pump") qs = Qw * k * (1 - 0.18 * Pb);
+      else if (mode === "press") qs = Qw * k * (1 - 0.03 * Pb);
+      else if (mode === "line") { var d = dpv(), b = Pb * 1000; qs = Qw * k * Math.sqrt(Math.max(0, (d - b) / d)); }
+      else qs = 600 * k;
+      var conc = qs / (Qw + qs) * 100;
+      return { qs: qs, conc: conc, dp: Math.max(0, dpv() - Pb * 1000) };
+    }
+
+    // ── 팔레트 ────────────────────────────────────────────────
+    function pal() {
+      var dark = document.documentElement.dataset.theme === "dark";
+      return dark ? {
+        bg1: "#0a1220", bg2: "#0f1c30", ink: "#e8f0fb", mut: "#9db0c8", line: "#324862",
+        card: "#152238", steel: "#6b83a3", water: "#38bdf8", water2: "#a5e8ff",
+        foam: "#f1f5f9", foam2: "#cbd5e1", fuel: "#7c4a1e", fire1: "#fef08a", fire2: "#fb923c",
+        fire3: "#ef4444", smoke: "#7e93ad", conc: "#f87171", ok: "#34d399", glow: "rgba(56,189,248,.18)"
+      } : {
+        bg1: "#fbfdff", bg2: "#e9f3ff", ink: "#1b2b41", mut: "#5c7089", line: "#b9cee6",
+        card: "#ffffff", steel: "#7f97b5", water: "#2563eb", water2: "#93c5fd",
+        foam: "#ffffff", foam2: "#dfe8f3", fuel: "#a16207", fire1: "#fde047", fire2: "#fb923c",
+        fire3: "#ef4444", smoke: "#93a4b8", conc: "#dc2626", ok: "#0f766e", glow: "rgba(37,99,235,.10)"
+      };
+    }
+
+    function rr(x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    // 캔버스 좌표(1000폭)에서 화면 픽셀 크기를 유지하기 위한 배율
+    function txt(s, x, y, size, color, weight, align, rot) {
+      var z = Math.max(6, size * SX);
+      ctx.save();
+      if (rot) { ctx.translate(x, y); ctx.rotate(rot); x = 0; y = 0; }
+      ctx.font = (weight || 700) + " " + z.toFixed(1) + "px Pretendard, -apple-system, 'Noto Sans KR', sans-serif";
+      ctx.fillStyle = color;
+      ctx.textAlign = align || "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(s, x, y);
+      ctx.restore();
+    }
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+
+    function setTransform() {
+      var r = cvs.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (cvs.width !== Math.round(W * dpr) || cvs.height !== Math.round(H * dpr)) {
+        cvs.width = Math.round(W * dpr);
+        cvs.height = Math.round(H * dpr);
+      }
+      compact = r.width > 0 && r.width < 520;
+      SX = r.width > 0 ? W / r.width : 3.1;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // ── 경로 ──────────────────────────────────────────────────
+    function mkPath(pts) {
+      var total = 0, segs = [];
+      for (var i = 1; i < pts.length; i++) {
+        var a = pts[i - 1], b = pts[i];
+        var len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        segs.push({ a: a, b: b, len: len, cum: total });
+        total += len;
+      }
+      return { segs: segs, total: total };
+    }
+    function at(p, d) {
+      if (d <= 0) return p.segs[0].a;
+      for (var i = 0; i < p.segs.length; i++) {
+        var s = p.segs[i];
+        if (d <= s.cum + s.len) {
+          var t = (d - s.cum) / (s.len || 1);
+          return [s.a[0] + (s.b[0] - s.a[0]) * t, s.a[1] + (s.b[1] - s.a[1]) * t];
+        }
+      }
+      return p.segs[p.segs.length - 1].b;
+    }
+    function strokePath(p, cls) {
+      ctx.beginPath();
+      ctx.moveTo(p.segs[0].a[0], p.segs[0].a[1]);
+      for (var i = 0; i < p.segs.length; i++) ctx.lineTo(p.segs[i].b[0], p.segs[i].b[1]);
+      ctx.strokeStyle = cls; ctx.stroke();
+    }
+    function arrow(x1, y1, x2, y2, color, size) {
+      var a = Math.atan2(y2 - y1, x2 - x1), s = size || 12;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - Math.cos(a - 0.45) * s, y2 - Math.sin(a - 0.45) * s);
+      ctx.lineTo(x2 - Math.cos(a + 0.45) * s, y2 - Math.sin(a + 0.45) * s);
+      ctx.closePath();
+      ctx.fillStyle = color; ctx.fill();
+    }
+
+    var SUCT = mkPath([[90, 360], [90, 470], [216, 470]]);
+    var DISCH = mkPath([[284, 470], [284, 250], [858, 250], [858, 330]]);
+    var CONC_PATHS = {
+      pump: mkPath([[685, 180], [685, 215], [170, 215], [170, 436]]),
+      press: mkPath([[685, 180], [685, 215], [606, 215], [586, 240]]),
+      line: mkPath([[685, 180], [685, 215], [606, 215], [586, 240]]),
+      pside: mkPath([[685, 180], [685, 200], [640, 200]])
+    };
+    var BYPASS = mkPath([[284, 300], [210, 300], [210, 440]]);
+    var TANKP = mkPath([[300, 232], [300, 196], [700, 196], [700, 186]]);
+
+    // ── 파티클 ────────────────────────────────────────────────
+    var wDrops = [], cDrops = [], puffs = [], embers = [];
+    function spawn(dt) {
+      var flow = disp.flow, qs = disp.qs;
+      if (flow > 1) {
+        var n = flow / 600 * 90 * dt;
+        var c = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
+        for (var i = 0; i < c; i++) {
+          wDrops.push({ side: Math.random() < 0.45 ? 0 : 1, d: Math.random() * 20, sp: rnd(300, 380) * (0.4 + flow / 900) });
+        }
+      }
+      if (qs > 0.4) {
+        var m = qs / 20 * 22 * dt;
+        var cm = Math.floor(m) + (Math.random() < m % 1 ? 1 : 0);
+        for (var j = 0; j < cm; j++) cDrops.push({ d: Math.random() * 14, sp: rnd(70, 105), path: CONC_PATHS[mode] });
+      }
+      if (si >= 3 && disp.foam > 0) {
+        var f = 26 * dt * (0.5 + qs / 20);
+        var fc = Math.floor(f) + (Math.random() < f % 1 ? 1 : 0);
+        for (var q = 0; q < fc; q++) puffs.push({ x: 858 + rnd(-7, 7), y: 336, vx: rnd(-48, 48), vy: rnd(120, 210), r: rnd(3, 7), life: 1 });
+      }
+      if (disp.fire > 0.05) {
+        var sN = 12 * dt * disp.fire;
+        var sc = Math.floor(sN) + (Math.random() < sN % 1 ? 1 : 0);
+        for (var s2 = 0; s2 < sc; s2++) embers.push({ x: rnd(752, 928), y: 430, vx: rnd(-14, 14), vy: rnd(-58, -26), r: rnd(6, 16), life: 1 });
+      }
+    }
+    function step(dt) {
+      var i;
+      for (i = wDrops.length - 1; i >= 0; i--) {
+        var p = wDrops[i];
+        p.d += p.sp * dt;
+        if (p.d > (p.side ? DISCH.total : SUCT.total)) wDrops.splice(i, 1);
+      }
+      for (i = cDrops.length - 1; i >= 0; i--) {
+        var c = cDrops[i];
+        c.d += c.sp * dt;
+        if (c.d > c.path.total) cDrops.splice(i, 1);
+      }
+      for (i = puffs.length - 1; i >= 0; i--) {
+        var f = puffs[i];
+        f.vy += 210 * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.life -= dt * 1.1; f.r += dt * 3;
+        if (f.y > 440 || f.life <= 0 || f.x < 714 || f.x > 966) puffs.splice(i, 1);
+      }
+      for (i = embers.length - 1; i >= 0; i--) {
+        var e = embers[i];
+        e.x += e.vx * dt; e.y += e.vy * dt; e.r += dt * 10; e.life -= dt * 0.5;
+        if (e.life <= 0) embers.splice(i, 1);
+      }
+    }
+    function smooth(dt) {
+      var c = calc();
+      var active = si >= 2;
+      var tFlow = si >= 1 ? Qw : 0;
+      var tQs = active ? c.qs : 0;
+      var tConc = active ? c.conc : 0;
+      var tFoam = si >= 3 ? Math.min(1, sTime * 0.5 + 0.2) : 0;
+      var tPump = si >= 1 ? 1 : 0;
+      var tFire = si <= 2 ? 0.85 : (si === 3 ? Math.max(0.08, 0.85 - Math.min(0.75, sTime * 0.16)) : 0.08);
+      var rate = Math.min(1, dt * 3.6);
+      disp.flow += (tFlow - disp.flow) * rate;
+      disp.qs += (tQs - disp.qs) * rate;
+      disp.conc += (tConc - disp.conc) * rate;
+      disp.foam += (tFoam - disp.foam) * Math.min(1, dt * 1.4);
+      disp.pump += (tPump - disp.pump) * rate;
+      disp.fire += (tFire - disp.fire) * Math.min(1, dt * 1.8);
+      if (active && playing) accSol += disp.qs * dt / 60;
+    }
+
+    // ── 그리기 ────────────────────────────────────────────────
+    function gauge(x, y, r, val, color) {
+      ctx.beginPath(); ctx.arc(x, y, r, Math.PI * 0.75, Math.PI * 2.25);
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.globalAlpha = 0.3; ctx.stroke(); ctx.globalAlpha = 1;
+      var a = Math.PI * 0.75 + Math.PI * 1.5 * Math.max(0, Math.min(1, val));
+      ctx.beginPath(); ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(a) * (r - 4), y + Math.sin(a) * (r - 4));
+      ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.stroke();
+    }
+
+    function draw() {
+      var P = pal();
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, P.bg1); g.addColorStop(1, P.bg2);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+      var t = performance.now() / 1000;
+      var ang = (performance.now() / 220) % (Math.PI * 2);
+      var big = compact ? 11 : 10.5;
+      var mid = compact ? 9.5 : 9;
+
+      // ── 수원 수조 ──
+      rr(30, 360, 120, 160, 10); ctx.fillStyle = P.card; ctx.fill();
+      ctx.strokeStyle = P.line; ctx.lineWidth = 2; ctx.stroke();
+      var wl = 360 + 160 * 0.28;
+      ctx.save(); rr(34, 364, 112, 152, 8); ctx.clip();
+      ctx.fillStyle = P.water; ctx.globalAlpha = 0.42;
+      ctx.fillRect(34, wl, 112, 156); ctx.globalAlpha = 1; ctx.restore();
+      txt("수원", 90, 342, big, P.ink, 800, "center");
+
+      // ── 원액 탱크 ──
+      rr(620, 62, 130, 118, 10); ctx.fillStyle = P.card; ctx.fill();
+      ctx.strokeStyle = P.line; ctx.lineWidth = 2; ctx.stroke();
+      ctx.save(); rr(624, 66, 122, 110, 8); ctx.clip();
+      ctx.fillStyle = "#fca5a5"; ctx.globalAlpha = 0.5;
+      ctx.fillRect(624, 96, 122, 86); ctx.globalAlpha = 1; ctx.restore();
+      txt("원액", 685, 128, big, P.ink, 800, "center");
+
+      // ── 배관 ──
+      ctx.lineCap = "round";
+      ctx.lineWidth = 11; strokePath(SUCT, P.line); strokePath(DISCH, P.line);
+      ctx.lineWidth = 5; strokePath(SUCT, P.water2); strokePath(DISCH, P.water2);
+      ctx.lineCap = "butt";
+      arrow(280, 260, 280, 250, P.water2, 13);
+      arrow(858, 322, 858, 336, P.water2, 13);
+
+      // 물 입자
+      ctx.fillStyle = P.water;
+      for (var i = 0; i < wDrops.length; i++) {
+        var w = wDrops[i];
+        var pt = at(w.side ? DISCH : SUCT, w.d);
+        ctx.beginPath(); ctx.arc(pt[0], pt[1], 3, 0, 6.3); ctx.fill();
+      }
+
+      // ── 펌프 ──
+      ctx.beginPath(); ctx.arc(250, 470, 34, 0, 6.3);
+      ctx.fillStyle = P.card; ctx.fill();
+      ctx.strokeStyle = P.steel; ctx.lineWidth = 3; ctx.stroke();
+      ctx.save(); ctx.translate(250, 470); ctx.rotate(ang * disp.pump);
+      ctx.strokeStyle = P.water; ctx.lineWidth = 4;
+      for (var b = 0; b < 3; b++) {
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        var aa = b * Math.PI * 2 / 3;
+        ctx.lineTo(Math.cos(aa) * 20, Math.sin(aa) * 20); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(250, 470, 6, 0, 6.3); ctx.fillStyle = P.steel; ctx.fill();
+      txt("펌프", 250, 520, big, P.mut, 800, "center");
+
+      // 흡입기(펌프 방식)
+      if (mode === "pump") {
+        ctx.setLineDash([6, 5]); ctx.lineWidth = 2; strokePath(BYPASS, P.water2);
+        ctx.strokeStyle = P.conc; strokePath(CONC_PATHS.pump, P.conc);
+        ctx.setLineDash([]);
+        rr(144, 448, 52, 26, 7); ctx.fillStyle = P.card; ctx.fill();
+        ctx.strokeStyle = P.conc; ctx.lineWidth = 2; ctx.stroke();
+        txt("흡입기", 170, 432, mid, P.conc, 800, "center");
+      }
+
+      // ── 벤추리 / 압입기 ──
+      if (mode === "press" || mode === "line") {
+        ctx.beginPath();
+        ctx.moveTo(530, 238); ctx.lineTo(552, 246); ctx.lineTo(552, 254); ctx.lineTo(530, 262); ctx.closePath();
+        ctx.fillStyle = P.steel; ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(596, 238); ctx.lineTo(574, 246); ctx.lineTo(574, 254); ctx.lineTo(596, 262); ctx.closePath();
+        ctx.fillStyle = P.steel; ctx.fill();
+        txt("벤추리", 563, 204, mid, P.mut, 800, "center");
+        if (!compact) txt("ΔP " + Math.round(calc().dp) + " ㎪", 563, 284, 8.4, P.mut, 700, "center");
+        if (si >= 2) {
+          ctx.fillStyle = P.water2;
+          for (var v = 0; v < 5; v++) {
+            var vx = 542 + ((t * 40 + v * 7) % 26);
+            ctx.beginPath(); ctx.arc(vx, 250 + Math.sin(t * 3 + v) * 4, 2, 0, 6.3); ctx.fill();
+          }
+        }
+      }
+      if (mode === "pside") {
+        rr(548, 238, 50, 24, 6); ctx.fillStyle = P.card; ctx.fill();
+        ctx.strokeStyle = P.conc; ctx.lineWidth = 2; ctx.stroke();
+        txt("압입기", 573, 222, mid, P.conc, 800, "center");
+        ctx.beginPath(); ctx.arc(640, 214, 15, 0, 6.3);
+        ctx.fillStyle = P.card; ctx.fill(); ctx.strokeStyle = P.conc; ctx.lineWidth = 2.2; ctx.stroke();
+        txt("Pₛ", 640, 215, mid, P.conc, 800, "center");
+        ctx.setLineDash([5, 4]); ctx.lineWidth = 2; ctx.strokeStyle = P.conc;
+        ctx.beginPath(); ctx.moveTo(640, 229); ctx.lineTo(640, 240); ctx.lineTo(600, 250); ctx.stroke();
+        ctx.setLineDash([]);
+        arrow(598, 249, 596, 250, P.conc, 11);
+        if (si >= 2) {
+          ctx.beginPath(); ctx.arc(640, 214, 21, ang * 2, ang * 2 + 4);
+          ctx.strokeStyle = P.conc; ctx.lineWidth = 2.4; ctx.stroke();
+        }
+      }
+
+      // ── 탱크 가압수 ──
+      if (mode === "press") {
+        ctx.setLineDash([5, 5]); ctx.lineWidth = 2; strokePath(TANKP, P.water);
+        ctx.setLineDash([]);
+        if (!compact) txt("탱크 가압수", 500, 186, 8.8, P.water, 700, "center");
+      }
+
+      // ── 원액 입자 ──
+      ctx.fillStyle = P.conc;
+      for (var c2 = 0; c2 < cDrops.length; c2++) {
+        var cp = at(cDrops[c2].path, cDrops[c2].d);
+        ctx.beginPath(); ctx.arc(cp[0], cp[1], 2.6, 0, 6.3); ctx.fill();
+      }
+      if (si >= 2) {
+        ctx.setLineDash([5, 6]); ctx.lineWidth = 1.6; ctx.globalAlpha = 0.5;
+        strokePath(CONC_PATHS[mode], P.conc);
+        ctx.globalAlpha = 1; ctx.setLineDash([]);
+      }
+
+      // ── 방출구 ──
+      ctx.beginPath();
+      ctx.moveTo(844, 326); ctx.lineTo(872, 326); ctx.lineTo(865, 348); ctx.lineTo(851, 348); ctx.closePath();
+      ctx.fillStyle = P.steel; ctx.fill();
+      txt("방출구", 858, 300, mid, P.mut, 800, "center");
+
+      // ── 유면 트레이 ──
+      rr(720, 432, 240, 88, 8); ctx.fillStyle = P.fuel; ctx.globalAlpha = 0.45; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = P.steel; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = P.fuel; ctx.globalAlpha = 0.75;
+      ctx.fillRect(724, 440, 232, 76); ctx.globalAlpha = 1;
+      txt("유면", 840, 492, big, "#ffffff", 800, "center");
+
+      // ── 화염 ──
+      var fireAmt = disp.fire * (1 - 0.55 * disp.foam);
+      if (fireAmt > 0.03) {
+        ctx.globalAlpha = fireAmt;
+        for (var fl = 0; fl < 9; fl++) {
+          var bx = 744 + fl * 25;
+          var hgt = (52 + Math.sin(t * 9 + fl) * 12 + Math.random() * 8) * (1 - 0.8 * disp.foam);
+          if (hgt < 6) continue;
+          var gg = ctx.createLinearGradient(0, 440, 0, 440 - hgt);
+          gg.addColorStop(0, P.fire3); gg.addColorStop(0.55, P.fire2); gg.addColorStop(1, P.fire1);
+          ctx.fillStyle = gg;
+          ctx.beginPath();
+          ctx.moveTo(bx - 11, 440);
+          ctx.quadraticCurveTo(bx - 4, 440 - hgt * 0.6, bx, 440 - hgt);
+          ctx.quadraticCurveTo(bx + 5, 440 - hgt * 0.55, bx + 11, 440);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // ── 거품층 ──
+      var th = disp.foam * 32;
+      if (th > 0.8) {
+        ctx.save(); rr(722, 440 - th, 236, th + 8, 6); ctx.clip();
+        ctx.fillStyle = P.foam; ctx.fill();
+        ctx.globalAlpha = 0.5; ctx.fillStyle = P.foam2;
+        for (var f2 = 0; f2 < 26; f2++) {
+          var fx = 726 + ((f2 * 37 + t * 6) % 228);
+          var fy = 440 - th + ((f2 * 13) % Math.max(2, th));
+          ctx.beginPath(); ctx.arc(fx, fy, 3.6, 0, 6.3); ctx.fill();
+        }
+        ctx.globalAlpha = 1; ctx.restore();
+        ctx.strokeStyle = P.foam2; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(724, 441 - th); ctx.lineTo(956, 441 - th); ctx.stroke();
+        if (disp.foam > 0.15) txt("거품층", 838, 441 - th - 12, mid, P.mut, 800, "center");
+      }
+
+      for (var e2 = 0; e2 < embers.length; e2++) {
+        var em = embers[e2];
+        ctx.globalAlpha = 0.22 * em.life;
+        ctx.fillStyle = P.smoke;
+        ctx.beginPath(); ctx.arc(em.x, em.y, em.r, 0, 6.3); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // ── 거품 분사 ──
+      if (si >= 3) {
+        ctx.fillStyle = P.foam;
+        for (var p2 = 0; p2 < puffs.length; p2++) {
+          var pf = puffs[p2];
+          ctx.globalAlpha = Math.max(0.25, pf.life);
+          ctx.beginPath(); ctx.arc(pf.x, pf.y, pf.r, 0, 6.3); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // ── 압력계 ──
+      gauge(330, 214, 17, disp.flow / 1200, P.water);
+      gauge(920, 214, 17, Pb, P.conc);
+      if (!compact) {
+        txt("1차측", 330, 240, 8.2, P.water, 800, "center");
+        txt("배압", 920, 240, 8.2, P.conc, 800, "center");
+      }
+
+      // ── 혼합 지점 ──
+      var ip = mode === "pump" ? [170, 462] : [578, 250];
+      ctx.beginPath(); ctx.arc(ip[0], ip[1], 6, 0, 6.3);
+      ctx.fillStyle = P.conc; ctx.globalAlpha = 0.9; ctx.fill(); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(ip[0], ip[1], 12 + Math.sin(t * 4) * 2, 0, 6.3);
+      ctx.strokeStyle = P.conc; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.45; ctx.stroke(); ctx.globalAlpha = 1;
+
+      // ── 상단 흐름 표시 ──
+      if (!compact) {
+        txt("흡입관 → 펌프 → 토출관 → 방출구", 830, 88, 9, P.mut, 700, "center");
+      }
+    }
+
+    // ── UI ────────────────────────────────────────────────────
+    function fmt(n, d) {
+      if (!isFinite(n)) return "0";
+      return n.toLocaleString("ko-KR", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+    }
+    function updateUI() {
+      var active = si >= 2;
+      var qs = active ? disp.qs : 0;
+      var conc = active ? disp.conc : 0;
+      var dev = active ? conc - S : 0;
+      elQw.innerHTML = fmt(disp.flow, 0) + "<i>L/min</i>";
+      elQs.innerHTML = fmt(qs, 1) + "<i>L/min</i>";
+      elConc.innerHTML = fmt(conc, 1) + "<i>%</i>";
+      elDev.innerHTML = (active ? (dev >= 0 ? "+" : "−") : "") + fmt(Math.abs(dev), 1) + "<i>%p</i>";
+      elExpOut.innerHTML = fmt(EXP, 0) + "<i>배</i>";
+      elTotal.innerHTML = fmt(accSol, 1) + "<i>L</i>";
+
+      elConcTile.className = "foam-tile" + (active ? (Math.abs(dev) > 1.0 ? " hot" : Math.abs(dev) > 0.3 ? " warn" : " ok") : "");
+      elDevTile.className = "foam-tile" + (active ? (Math.abs(dev) > 1.0 ? " hot" : Math.abs(dev) > 0.3 ? " warn" : "") : "");
+
+      elStageNo.textContent = String(si + 1);
+      elStageName.textContent = STAGES[si].t;
+      elClock.textContent = sTime.toFixed(1) + " s";
+      elOvlState.textContent = STAGES[si].s;
+      elOvlState.className = si === 0 ? "hot" : si >= 3 ? "ok" : "";
+
+      var jumpList = elJumps.querySelectorAll(".foam-jump");
+      for (var i = 0; i < jumpList.length; i++) jumpList[i].classList.toggle("on", i === si);
+    }
+
+    function narrate() {
+      var s = STAGES[si];
+      var extra = (si >= 2 && si <= 3) ? " " + MODES[mode].extra : "";
+      elNarr.innerHTML = "<b>" + (si + 1) + "단계 · " + s.s + "</b> — " + s.say + extra;
+      if (voiceOn) speak(s.say + extra);
+    }
+
+    function buildJumps() {
+      elJumps.innerHTML = "";
+      STAGES.forEach(function (s, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "foam-jump";
+        b.textContent = (i + 1) + " " + s.s;
+        b.addEventListener("click", function () { gotoStage(i, true); });
+        elJumps.appendChild(b);
+      });
+    }
+
+    function gotoStage(i, auto) {
+      si = Math.max(0, Math.min(STAGES.length - 1, i));
+      sTime = 0;
+      narrate();
+      updateUI();
+      if (auto) play();
+    }
+    function play() {
+      if (si >= STAGES.length - 1 && sTime >= STAGES[si].d) reset();
+      playing = true;
+      elPlay.textContent = "⏸ 일시정지";
+    }
+    function pause() { playing = false; elPlay.textContent = "▶ 재생"; }
+    function togglePlay() { if (playing) pause(); else play(); }
+    function reset() {
+      si = 0; sTime = 0; accSol = 0; playing = false;
+      disp = { flow: 0, qs: 0, conc: 0, foam: 0, pump: 0, fire: 0 };
+      wDrops = []; cDrops = []; puffs = []; embers = [];
+      elPlay.textContent = "▶ 재생";
+      narrate(); updateUI();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    }
+    function setMode(m) {
+      mode = m;
+      root.querySelectorAll(".foam-mode").forEach(function (b) {
+        var on = b.dataset.mode === m;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      elTag.textContent = MODES[m].label;
+      elOvlMode.textContent = MODES[m].ovl;
+      reset();
+    }
+
+    // ── 음성·효과음 ───────────────────────────────────────────
+    function pickVoice() {
+      if (!window.speechSynthesis) return null;
+      var vs = window.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < vs.length; i++) if (/ko/i.test(vs[i].lang)) { voice = vs[i]; break; }
+      return voice;
+    }
+    function speak(text) {
+      if (!window.speechSynthesis) return;
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "ko-KR"; u.rate = 0.98; u.pitch = 1.0;
+        if (!voice) pickVoice();
+        if (voice) u.voice = voice;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    var AC = null;
+    function ac() {
+      if (!AC) {
+        try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+      }
+      if (AC && AC.state === "suspended") { try { AC.resume(); } catch (e) {} }
+      return AC;
+    }
+    function tone(f0, f1, dur, type, vol, delay) {
+      var c = ac(); if (!c) return;
+      var t0 = c.currentTime + (delay || 0);
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(f0, t0);
+      if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g).connect(c.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    }
+    function noise(dur, freq, q, vol, delay, type) {
+      var c = ac(); if (!c) return;
+      var t0 = c.currentTime + (delay || 0);
+      var len = Math.max(1, Math.floor(c.sampleRate * dur));
+      var buf = c.createBuffer(1, len, c.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = c.createBufferSource(); src.buffer = buf;
+      var f = c.createBiquadFilter(); f.type = type || "lowpass"; f.frequency.value = freq; f.Q.value = q || 0.7;
+      var g = c.createGain();
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(f).connect(g).connect(c.destination);
+      src.start(t0);
+    }
+    function playFx(kind) {
+      if (!sfxOn || !kind) return;
+      if (kind === "fire") { noise(1.1, 520, 0.6, 0.05, 0, "bandpass"); tone(90, 58, 0.8, "sine", 0.03); }
+      if (kind === "pump") { tone(58, 104, 0.9, "sawtooth", 0.05); noise(0.9, 320, 0.8, 0.03, 0.1); }
+      if (kind === "valve") { noise(0.26, 1400, 0.9, 0.05, 0, "bandpass"); tone(1200, 380, 0.2, "triangle", 0.03); }
+      if (kind === "spray") { noise(1.6, 1800, 0.5, 0.05); noise(1.6, 700, 0.4, 0.03, 0.05); }
+      if (kind === "hold") { tone(120, 96, 1.1, "sine", 0.035); }
+    }
+
+    // ── 루프 ──────────────────────────────────────────────────
+    function loop(now) {
+      if (!lastT) lastT = now;
+      var dt = Math.min(0.06, (now - lastT) / 1000);
+      lastT = now;
+
+      if (root.getBoundingClientRect().width <= 0) { requestAnimationFrame(loop); return; }
+
+      if (playing) {
+        sTime += dt * SPEED; elapsed += dt * SPEED;
+        if (sTime >= STAGES[si].d) {
+          if (si >= STAGES.length - 1) { sTime = STAGES[si].d; pause(); }
+          else { sTime = 0; si++; narrate(); playFx(STAGES[si].fx); }
+        }
+      }
+      smooth(dt);
+      spawn(dt);
+      step(dt);
+      draw();
+      updateUI();
+      requestAnimationFrame(loop);
+    }
+
+    // ── 계산 패널 ─────────────────────────────────────────────
+    var RATE = { garage: [1.11, 0.28, 0.16], special: [1.25, 0.31, 0.18], hangar: [2.00, 0.50, 0.29] };
+    function calcPanel() {
+      var area = Number(($("fcArea") || {}).value) || 200;
+      var hh = Number(($("fcH") || {}).value) || 5;
+      var obj = ($("fcObj") || {}).value || "garage";
+      var T = Number(($("fcT") || {}).value) || 10;
+      var exp = Number(($("fcExp") || {}).value) || 200;
+      var s = Number(($("fcS") || {}).value) || 3;
+      var sol = area * 3.7 * T;
+      var con = sol * s / 100;
+      var vol = area * (hh + 0.5);
+      var idx = exp <= 250 ? 0 : exp <= 500 ? 1 : 2;
+      var rate = (RATE[obj] || RATE.garage)[idx];
+      var out = vol * rate;
+      var setTxt = function (id, val, unit, d) {
+        var el = $(id); if (el) el.innerHTML = fmt(val, d) + "<i>" + unit + "</i>";
+      };
+      setTxt("fcSol", sol, "L", 0);
+      setTxt("fcCon", con, "L", 0);
+      setTxt("fcVol", vol, "㎥", 0);
+      setTxt("fcRate", out, "L/min", 0);
+    }
+
+    // ── 연결 ──────────────────────────────────────────────────
+    root.querySelectorAll(".foam-mode").forEach(function (b) {
+      b.addEventListener("click", function () { setMode(b.dataset.mode); });
+    });
+    elPlay.addEventListener("click", togglePlay);
+    elReset.addEventListener("click", reset);
+    elVoice.addEventListener("click", function () {
+      voiceOn = !voiceOn;
+      elVoice.classList.toggle("on", voiceOn);
+      elVoice.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+      elVoice.textContent = voiceOn ? "🔊 설명" : "🔈 설명";
+      if (voiceOn) { pickVoice(); speak(STAGES[si].say); }
+      else if (window.speechSynthesis) window.speechSynthesis.cancel();
+    });
+    elSfx.addEventListener("click", function () {
+      sfxOn = !sfxOn;
+      elSfx.classList.toggle("on", sfxOn);
+      elSfx.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+      elSfx.textContent = sfxOn ? "🔔 소리" : "🔕 소리";
+      if (sfxOn) { ac(); playFx(STAGES[si].fx || "fire"); }
+    });
+    elQwIn.addEventListener("input", function () {
+      Qw = Number(this.value); elQwOut.textContent = Qw + " L/min"; updateUI();
+    });
+    elPbIn.addEventListener("input", function () {
+      Pb = Number(this.value); elPbOut.textContent = Pb.toFixed(2) + " ㎫"; updateUI();
+    });
+    elExpIn.addEventListener("input", function () {
+      EXP = Number(this.value); elExpSet.textContent = EXP + " 배"; updateUI();
+    });
+    elConcIn.addEventListener("change", function () { S = Number(this.value); updateUI(); });
+    ["fcArea", "fcH", "fcObj", "fcT", "fcExp", "fcS"].forEach(function (id) {
+      var el = $(id); if (el) { el.addEventListener("input", calcPanel); el.addEventListener("change", calcPanel); }
+    });
+    window.addEventListener("resize", function () { setTransform(); });
+    if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = function () { pickVoice(); };
+
+    setTransform();
+    buildJumps();
+    setMode("pump");
+    calcPanel();
+    requestAnimationFrame(loop);
+  })();
+  </script>
+    </section>
+
     <!-- 회차 패널 — 새 날짜는 아래에 <section class="round-panel"> 를 추가하고 스크립트의 ROUNDS 배열에도 같은 id 로 한 줄 추가 -->
-    <section class="round-panel" data-round-id="2026-12-04">
+    <section class="round-panel" data-round-id="2026-12-04" hidden>
 
       <style>
         /* ── 2026-12-04 · 스프링클러 시뮬레이션 전용 (이 패널 안에서만) ── */
@@ -4006,6 +5862,13 @@
   <script>
     // 회차 목록 — 새 날짜를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
     const ROUNDS = [
+      {
+        id: "2026-12-05",
+        label: "2026-12-05",
+        created: "2026-12-05",
+        order: 1,
+        lectures: 9
+      },
       {
         id: "2026-12-04",
         label: "2026-12-04",
