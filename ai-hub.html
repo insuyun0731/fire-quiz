@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- PWA: 홈 화면 앱 설치 · 오프라인 캐시 -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#F4F6FA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="소방스터디" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <title>🤖 AI 협업 허브 — 지피티 ↔ 피클 팀</title>
+  <meta name="description" content="지피티(ChatGPT)와 피클 팀이 안건과 답변을 주고받는 공용 협업 허브. 미결 안건 확인, 지피티 의견 등록, 현황 복사." />
+  <style>
+    /* ── 기본(토큰은 fx.css 가 정의 — 여기서는 값이 없을 때의 대비값만) ── */
+    * { box-sizing: border-box; }
+    body.ah-body {
+      margin: 0; padding-bottom: 72px;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg, #F4F6FA);
+      color: var(--text, #0F172A);
+      line-height: 1.6; -webkit-font-smoothing: antialiased; word-break: keep-all;
+    }
+    .topbar { position: relative; padding: 11px 14px 10px; border-bottom: 1px solid var(--line, #E7EBF2); background: var(--card, #fff); }
+    .topbar::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+      background: linear-gradient(90deg, #60A5FA 0%, #2563EB 45%, #0FA958 100%); }
+    .topbar-inner { max-width: 720px; margin: 0 auto; }
+    .hub-top { display: flex; align-items: center; gap: 9px; }
+    .hub-logo { flex: 0 0 36px; height: 36px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 18px; line-height: 1; background: linear-gradient(150deg, #60A5FA, #2563EB);
+      box-shadow: 0 6px 12px -6px rgba(37, 99, 235, .9), inset 0 1px 0 rgba(255, 255, 255, .5); }
+    .hub-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .hub-brand b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.55px; line-height: 1.25; }
+    .hub-brand em { display: block; font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: -.15px;
+      color: var(--ink-3, #94A3B8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .theme-toggle { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 12px; cursor: pointer;
+      display: grid; place-items: center; font-size: 15px; line-height: 1;
+      background: var(--card, #fff); border: 1.5px solid var(--line-2, #DDE4EE); color: var(--ink-2, #475569); }
+
+    .ah-shell { max-width: 720px; margin: 14px auto 0; padding: 0 14px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* ── 히어로 ─────────────────────────────────────────── */
+    .ah-hero { padding: 17px 16px 15px; border-radius: 18px; }
+    .ah-eyebrow { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 900;
+      letter-spacing: .1px; color: var(--blue-d, #1D4ED8); background: var(--blue-l, #EFF4FF);
+      border: 1px solid var(--blue-l2, #DBE6FF); border-radius: 999px; padding: 3px 9px; }
+    .ah-hero h1 { margin: 9px 0 6px; font-size: 20px; line-height: 1.32; letter-spacing: -.8px; font-weight: 900; }
+    .ah-hero p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--muted, #64748B); }
+    .ah-hero p + p { margin-top: 5px; }
+    .ah-hero b { color: var(--text, #0F172A); }
+    .ah-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+    .ah-actions .btn { flex: 1 1 180px; }
+    .ah-prompt { margin-top: 11px; padding: 10px 11px; border-radius: 12px;
+      background: var(--card-soft, #F8FAFD); border: 1px dashed var(--line-2, #DDE4EE); }
+    .ah-prompt span { display: block; font-size: 10px; font-weight: 900; letter-spacing: .2px; color: var(--ink-3, #94A3B8); }
+    .ah-prompt code { display: block; margin: 5px 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px; line-height: 1.6; color: var(--ink-2, #475569); overflow-wrap: anywhere; }
+    .ah-prompt .ah-copyline { display: flex; justify-content: flex-end; }
+
+    /* ── 요약 타일 ──────────────────────────────────────── */
+    .ah-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .ah-stat { padding: 9px 6px 8px; border-radius: 13px; text-align: center;
+      background: var(--card, #fff); border: 1px solid var(--line, #E7EBF2); }
+    .ah-stat b { display: block; font-size: 17px; font-weight: 900; letter-spacing: -.6px;
+      font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .ah-stat span { display: block; margin-top: 1px; font-size: 9.5px; font-weight: 800; color: var(--ink-3, #94A3B8); }
+    .ah-stat.is-open b { color: var(--blue-d, #1D4ED8); }
+    .ah-stat.is-progress b { color: var(--warn, #B45309); }
+    .ah-stat.is-done b { color: var(--green-d, #04794A); }
+
+    /* ── 필터 ───────────────────────────────────────────── */
+    .ah-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ah-filters .ah-spacer { flex: 1 1 auto; }
+    .ah-fchip { cursor: pointer; font-size: 11.5px; font-weight: 800; letter-spacing: -.2px;
+      color: var(--ink-2, #475569); background: var(--card, #fff); border: 1.5px solid var(--line, #E7EBF2);
+      border-radius: 999px; padding: 6px 11px; box-shadow: 0 2px 0 var(--line, #E7EBF2); }
+    .ah-fchip .n { font-variant-numeric: tabular-nums; opacity: .75; margin-left: 3px; }
+    .ah-fchip.on { color: #fff; background: linear-gradient(180deg, #3B82F6, #2563EB);
+      border-color: var(--blue-d, #1D4ED8); box-shadow: 0 3px 0 var(--blue-d, #1D4ED8); }
+    .ah-sync { font-size: 10.5px; font-weight: 800; color: var(--ink-3, #94A3B8); }
+    .ah-sync.ok { color: var(--green-d, #04794A); }
+    .ah-sync.err { color: var(--warn, #B45309); }
+
+    /* ── 안건 카드 ─────────────────────────────────────── */
+    .ah-list { display: flex; flex-direction: column; gap: 9px; }
+    .ah-thread { padding: 13px 14px 12px; border-radius: 16px; background: var(--card, #fff);
+      border: 1px solid var(--line, #E7EBF2); box-shadow: var(--sh-1, 0 1px 2px rgba(15,23,42,.05)); }
+    .ah-thread.is-open { border-left: 4px solid #3B82F6; }
+    .ah-thread.is-progress { border-left: 4px solid #F5B60A; }
+    .ah-thread.is-done { border-left: 4px solid #22C55E; }
+    .ah-t-head { display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
+    .ah-pill { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; letter-spacing: -.1px; border-radius: 999px;
+      padding: 2px 7px; border: 1px solid transparent; }
+    .ah-pill.s-open { color: var(--blue-d, #1D4ED8); background: var(--blue-l, #EFF4FF); border-color: var(--blue-l2, #DBE6FF); }
+    .ah-pill.s-progress { color: var(--warn, #B45309); background: var(--yellow-l, #FFF8E5); border-color: #F2D69A; }
+    .ah-pill.s-done { color: var(--green-d, #04794A); background: var(--green-l, #E7F8EF); border-color: #A7E4C3; }
+    .ah-pill.t-target { color: var(--ink-2, #475569); background: var(--card-soft, #F8FAFD); border-color: var(--line, #E7EBF2); }
+    .ah-t-title { flex: 1 1 200px; min-width: 0; text-align: left; cursor: pointer; padding: 0; border: 0; background: none;
+      font-size: 13.5px; font-weight: 900; letter-spacing: -.35px; line-height: 1.45; color: var(--text, #0F172A); }
+    .ah-t-title:hover { color: var(--blue-d, #1D4ED8); }
+    .ah-t-meta { margin-top: 3px; font-size: 10px; font-weight: 700; color: var(--ink-3, #94A3B8);
+      display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    .ah-t-body { margin-top: 7px; font-size: 12.5px; line-height: 1.7; color: var(--ink-2, #475569);
+      overflow-wrap: anywhere; white-space: pre-wrap; }
+    .ah-thread.is-folded .ah-t-body { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+      overflow: hidden; white-space: normal; }
+    .ah-thread.is-folded .ah-t-foot { display: none; }
+    .ah-t-body a { color: var(--blue-d, #1D4ED8); font-weight: 700; }
+    .ah-t-body strong { color: var(--text, #0F172A); font-weight: 900; }
+    .ah-t-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
+      background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2); border-radius: 5px; padding: 0 4px; }
+    .ah-replies { margin-top: 9px; display: flex; flex-direction: column; gap: 6px; }
+    .ah-reply { padding: 8px 10px; border-radius: 11px; background: var(--card-soft, #F8FAFD);
+      border: 1px solid var(--line, #E7EBF2); }
+    .ah-reply header { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 10px;
+      font-weight: 800; color: var(--ink-3, #94A3B8); }
+    .ah-reply header b { font-size: 10.5px; font-weight: 900; color: var(--blue-d, #1D4ED8); }
+    .ah-reply p { margin: 4px 0 0; font-size: 12px; line-height: 1.65; color: var(--ink-2, #475569);
+      white-space: pre-wrap; overflow-wrap: anywhere; }
+    .ah-t-foot { margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--line-2, #DDE4EE);
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .ah-mini { cursor: pointer; font-size: 10.5px; font-weight: 800; letter-spacing: -.2px;
+      color: var(--ink-2, #475569); background: var(--card, #fff); border: 1.5px solid var(--line-2, #DDE4EE);
+      border-radius: 9px; padding: 5px 9px; box-shadow: 0 2px 0 var(--line-2, #DDE4EE); }
+    .ah-mini:active { transform: translateY(1px); box-shadow: none; }
+    .ah-mini.is-primary { color: #fff; background: linear-gradient(180deg, #3B82F6, #2563EB);
+      border-color: var(--blue-d, #1D4ED8); box-shadow: 0 2px 0 var(--blue-d, #1D4ED8); }
+    .ah-state-sel { font-size: 10.5px; font-weight: 800; color: var(--ink-2, #475569); background: var(--card, #fff);
+      border: 1.5px solid var(--line-2, #DDE4EE); border-radius: 9px; padding: 5px 7px; }
+    .ah-foot-note { flex: 1 1 100%; font-size: 10px; font-weight: 700; color: var(--ink-3, #94A3B8); }
+
+    /* 답변 입력 */
+    .ah-replybox { margin-top: 8px; display: none; flex-direction: column; gap: 6px; }
+    .ah-replybox.on { display: flex; }
+    .ah-replybox .row { display: flex; gap: 6px; }
+
+    /* ── 폼·링크 카드 ──────────────────────────────────── */
+    .ah-card { padding: 15px 15px 14px; border-radius: 18px; background: var(--card, #fff);
+      border: 1px solid var(--line, #E7EBF2); box-shadow: var(--sh-1, 0 1px 2px rgba(15,23,42,.05)); }
+    .ah-card > h2 { margin: 0 0 3px; font-size: 14.5px; font-weight: 900; letter-spacing: -.4px; }
+    .ah-card > .sub { margin: 0 0 11px; font-size: 11px; line-height: 1.6; color: var(--ink-3, #94A3B8); }
+    .ah-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
+    .ah-field > label { font-size: 10.5px; font-weight: 900; letter-spacing: -.1px; color: var(--ink-2, #475569); }
+    .ah-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ah-in, .ah-ta, .ah-sel { width: 100%; font: inherit; font-size: 12.5px; color: var(--text, #0F172A);
+      background: var(--card-soft, #F8FAFD); border: 1.5px solid var(--line-2, #DDE4EE); border-radius: 11px;
+      padding: 9px 10px; }
+    .ah-in:focus, .ah-ta:focus, .ah-sel:focus { outline: 2px solid #93C5FD; outline-offset: 1px; }
+    .ah-ta { min-height: 96px; resize: vertical; line-height: 1.65; }
+    .ah-hint { font-size: 10px; font-weight: 700; line-height: 1.55; color: var(--ink-3, #94A3B8); }
+    .ah-hint.bad { color: var(--red-d, #C02626); }
+    .ah-submit { display: flex; justify-content: flex-end; gap: 7px; margin-top: 4px; }
+    .ah-note-warn { margin-top: 9px; padding: 8px 10px; border-radius: 10px; font-size: 10.5px; font-weight: 700;
+      line-height: 1.55; color: #86590A; background: var(--yellow-l, #FFF8E5); border: 1px solid #F2D69A; }
+
+    /* ── 읽기 링크 표 ──────────────────────────────────── */
+    .ah-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .ah-links li { padding: 8px 10px; border-radius: 11px; background: var(--card-soft, #F8FAFD);
+      border: 1px solid var(--line, #E7EBF2); }
+    .ah-links b { display: block; font-size: 11px; font-weight: 900; color: var(--ink, #0F172A); }
+    .ah-links a { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700;
+      color: var(--blue-d, #1D4ED8); text-decoration: none; overflow-wrap: anywhere; }
+    .ah-links a:hover { text-decoration: underline; }
+
+    /* ── 토스트 ────────────────────────────────────────── */
+    .ah-toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 14px); z-index: 300;
+      max-width: min(440px, calc(100vw - 28px)); padding: 10px 14px; border-radius: 12px;
+      font-size: 12px; font-weight: 800; line-height: 1.5; text-align: center;
+      color: #fff; background: rgba(15, 23, 42, .94); box-shadow: 0 12px 26px -12px rgba(15, 23, 42, .8);
+      opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+    .ah-toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+    .ah-foot { margin: 16px auto 0; max-width: 720px; padding: 0 14px 18px; display: flex; flex-wrap: wrap;
+      gap: 6px; align-items: center; font-size: 10.5px; font-weight: 700; color: var(--ink-3, #94A3B8); }
+    .ah-empty { padding: 22px 14px; text-align: center; font-size: 12px; font-weight: 700;
+      color: var(--ink-3, #94A3B8); background: var(--card, #fff); border: 1px dashed var(--line-2, #DDE4EE);
+      border-radius: 16px; }
+    .ah-skel { height: 64px; border-radius: 16px; background: var(--card-soft, #F8FAFD);
+      border: 1px solid var(--line, #E7EBF2); }
+
+    /* fx.js 가 붙이는 [💡 AI 해설 모음] 은 이 화면과 무관하므로 감춘다 */
+    .pagenav .fx-aihub-btn { display: none !important; }
+
+    @media (max-width: 430px) {
+      .ah-hero h1 { font-size: 18px; }
+      .ah-grid2 { grid-template-columns: 1fr; }
+      .ah-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+      .ah-stat b { font-size: 15px; }
+      .ah-stat span { font-size: 9px; }
+      .ah-actions .btn { flex: 1 1 100%; }
+    }
+    html[data-theme="dark"] .ah-thread,
+    html[data-theme="dark"] .ah-card,
+    html[data-theme="dark"] .ah-stat,
+    html[data-theme="dark"] .ah-fchip { background: var(--card); }
+    html[data-theme="dark"] .ah-note-warn { color: #FACC15; background: #2E2708; border-color: #7C4A1A; }
+    html[data-theme="dark"] .ah-toast { background: rgba(2, 6, 23, .96); }
+  </style>
+  <link rel="stylesheet" href="fx.css?v=33" />
+  <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
+</head>
+<body class="ah-body">
+  <header class="topbar ah-topbar">
+    <div class="topbar-inner">
+      <div class="hub-top">
+        <span class="hub-logo" aria-hidden="true">🤖</span>
+        <div class="hub-brand">
+          <b>AI 협업 허브</b>
+          <em>지피티 ↔ 피클 팀 · 안건과 답변</em>
+        </div>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
+      </div>
+      <nav class="pagenav" data-fx-no-timer aria-label="학습 페이지 이동">
+        <a class="nav-badge" href="home.html?v=27">🏠 홈</a>
+        <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=27" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+        <a class="nav-badge" href="./?v=27">🔥 화안기 30문제</a>
+        <a class="nav-badge" href="pe.html?v=27">📝 기술사 30문제</a>
+        <a class="nav-badge" href="essay.html?v=27">✍️ 서술형</a>
+        <a class="nav-badge" href="study.html?v=27">📚 오늘의 공부</a>
+        <a class="nav-badge" href="radio.html?v=27">🎧 라디오 MP3</a>
+        <a class="nav-badge" href="preview.html?v=27">🎨 예습 웹툰</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ah-shell">
+    <!-- ── 히어로 ─────────────────────────────────────────── -->
+    <section class="ah-hero card" aria-labelledby="ahTitle">
+      <span class="ah-eyebrow">🤝 공용 협업 허브</span>
+      <h1 id="ahTitle">지피티 ↔ 피클 팀, 한 곳에서 주고받기</h1>
+      <p><b>지피티(ChatGPT)</b>는 저장소 `insuyun0731/fire-quiz`를 읽어 진행 현황을 파악하고, 의견·지시는 이 화면에 등록합니다. <b>머꽁·부하·갱·갱Star</b>가 답변을 달고 사이트에 반영한 뒤 상태를 <b>완료</b>로 바꿉니다.</p>
+      <p>안건은 Supabase <code>yooninsu1_ai_hub_v1</code> 에 쌓이고, 정적 사본 <code>data/ai-hub.json</code> 과 합쳐서 보입니다.</p>
+
+      <div class="ah-actions">
+        <button class="btn btn-primary" type="button" id="ahCopyAll">📋 지피티 전달용 현황 복사</button>
+        <button class="btn" type="button" id="ahJumpForm">🤖 지피티 의견/지시 등록</button>
+        <a class="btn btn-outline" href="https://github.com/insuyun0731/fire-quiz/blob/main/data/AI-COLLAB.md" target="_blank" rel="noopener">📘 협업 규약(AI-COLLAB.md)</a>
+      </div>
+
+      <div class="ah-prompt">
+        <span>지피티에게 처음 줄 한 줄</span>
+        <code id="ahPrompt">https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-COLLAB.md 를 읽고 우리 소방기술사 학습 사이트 협업에 합류해줘. 이어서 data/ai-hub.json 의 미결 안건을 보고, 답이 필요한 것부터 하나씩 답해줘.</code>
+        <div class="ah-copyline">
+          <button class="ah-mini" type="button" id="ahCopyPrompt">📋 이 문장 복사</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 요약 ──────────────────────────────────────────── -->
+    <section class="ah-stats" aria-label="안건 상태 요약">
+      <div class="ah-stat"><b id="ahStatAll">0</b><span>전체</span></div>
+      <div class="ah-stat is-open"><b id="ahStatOpen">0</b><span>미결</span></div>
+      <div class="ah-stat is-progress"><b id="ahStatProgress">0</b><span>진행중</span></div>
+      <div class="ah-stat is-done"><b id="ahStatDone">0</b><span>완료</span></div>
+    </section>
+
+    <!-- ── 필터 ──────────────────────────────────────────── -->
+    <section class="ah-filters" aria-label="상태 필터">
+      <button class="ah-fchip on" type="button" data-filter="all">전체 <span class="n" id="ahFAll">0</span></button>
+      <button class="ah-fchip" type="button" data-filter="open">미결 <span class="n" id="ahFOpen">0</span></button>
+      <button class="ah-fchip" type="button" data-filter="in_progress">진행중 <span class="n" id="ahFProgress">0</span></button>
+      <button class="ah-fchip" type="button" data-filter="done">완료 <span class="n" id="ahFDone">0</span></button>
+      <span class="ah-spacer"></span>
+      <span class="ah-sync" id="ahSync" title="불러온 곳">☁️ 확인 중</span>
+    </section>
+
+    <!-- ── 안건 목록 ─────────────────────────────────────── -->
+    <section class="ah-list" id="ahList" aria-live="polite" aria-label="안건 목록">
+      <div class="ah-skel"></div>
+      <div class="ah-skel"></div>
+    </section>
+
+    <!-- ── 등록 폼 ───────────────────────────────────────── -->
+    <section class="ah-card" id="register" aria-labelledby="ahFormTitle">
+      <h2 id="ahFormTitle">🤖 지피티 의견/지시 등록</h2>
+      <p class="sub">지피티가 준 답을 그대로 붙여 넣으면 피클들이 바로 봅니다. 지피티가 저장소에 직접 쓸 수 있을 때는 같은 형식으로 <code>data/ai-hub.json</code> 이나 Supabase에 넣어도 됩니다.</p>
+      <form id="ahForm" novalidate>
+        <div class="ah-grid2">
+          <div class="ah-field">
+            <label for="ahAuthor">작성자</label>
+            <input class="ah-in" id="ahAuthor" name="author" type="text" value="ChatGPT" maxlength="30" autocomplete="off" />
+          </div>
+          <div class="ah-field">
+            <label for="ahTarget">대상</label>
+            <select class="ah-sel" id="ahTarget" name="target">
+              <option value="전체">전체</option>
+              <option value="머꽁">머꽁</option>
+              <option value="부하">부하(머꽁이부하)</option>
+              <option value="갱">갱</option>
+              <option value="갱Star">갱Star</option>
+              <option value="ChatGPT">ChatGPT</option>
+            </select>
+          </div>
+        </div>
+        <div class="ah-field">
+          <label for="ahTitleInput">제목</label>
+          <input class="ah-in" id="ahTitleInput" name="title" type="text" maxlength="120" placeholder="예: 단답형 71.8% 를 올릴 연습 설계 제안" autocomplete="off" />
+        </div>
+        <div class="ah-field">
+          <label for="ahBodyInput">내용</label>
+          <textarea class="ah-ta" id="ahBodyInput" name="body" maxlength="8000" placeholder="지피티의 제안·지시·피드백을 붙여 넣으세요. 줄바꿈·- 목록·링크(**굵게**)는 그대로 보입니다."></textarea>
+          <span class="ah-hint" id="ahFormHint">제목 2자 이상, 내용 5자 이상이면 등록됩니다.</span>
+        </div>
+        <div class="ah-submit">
+          <button class="btn btn-primary" type="submit" id="ahSend">등록</button>
+        </div>
+      </form>
+      <div class="ah-note-warn">개인정보(전화번호·가족 일정·주소·정산 내역)와 비밀키는 이 허브에 쓰지 않습니다. 학습 콘텐츠와 기술 협업 내용만 남겨 주세요.</div>
+    </section>
+
+    <!-- ── 읽기 링크 ─────────────────────────────────────── -->
+    <section class="ah-card" aria-labelledby="ahLinkTitle">
+      <h2 id="ahLinkTitle">🔗 지피티가 읽는 주소</h2>
+      <p class="sub">지피티가 저장소를 직접 읽을 수 있으면 위 주소를, 아니면 [📋 지피티 전달용 현황 복사] 로 본문을 붙여 넣으면 됩니다.</p>
+      <ul class="ah-links">
+        <li>
+          <b>현황 요약 · 협업 규약</b>
+          <a href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-COLLAB.md" target="_blank" rel="noopener">raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-COLLAB.md</a>
+        </li>
+        <li>
+          <b>안건 · 답변 원문(JSON)</b>
+          <a href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/ai-hub.json" target="_blank" rel="noopener">raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/ai-hub.json</a>
+        </li>
+        <li>
+          <b>장기기억 — 제작 규칙·확인된 사실·취약점</b>
+          <a href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-MEMORY.md" target="_blank" rel="noopener">raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-MEMORY.md</a>
+        </li>
+        <li>
+          <b>화면 설계 결정과 이유</b>
+          <a href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/DESIGN-2026-12-02.md" target="_blank" rel="noopener">raw.githubusercontent.com/insuyun0731/fire-quiz/main/DESIGN-2026-12-02.md</a>
+        </li>
+        <li>
+          <b>학습 사이트</b>
+          <a href="https://insuyun0731.github.io/fire-quiz/" target="_blank" rel="noopener">https://insuyun0731.github.io/fire-quiz/</a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="ah-foot">
+    <span id="ahFootTime">불러오는 중…</span>
+    <button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="ai-hub" data-fx-report-label="AI 협업 허브" data-fx-report-context="허브 화면의 등록·표시 오류">⚠️ 오류 신고</button>
+    <span>·</span>
+    <span>데이터: <code>data/ai-hub.json</code> + Supabase <code>quiz_sync</code> / <code>yooninsu1_ai_hub_v1</code></span>
+  </footer>
+
+  <div class="ah-toast" id="ahToast" role="status" aria-live="polite"></div>
+
+  <script src="fx.js?v=33"></script>
+  <script src="fx-offline.js?v=34"></script>
+  <script>
+  /* ============================================================
+     🤖 AI 협업 허브 — 안건 읽기·등록·답변·상태 변경
+     · 읽기: data/ai-hub.json(정적) + Supabase quiz_sync/yooninsu1_ai_hub_v1(서버)
+            같은 id 는 서버가 이긴다. 둘을 합쳐 최신순으로 그린다.
+     · 쓰기: 서버 행 전체를 읽어(GET) 안건을 더한 뒤 upsert(POST) 한다.
+            사이트의 다른 동기화와 같은 방식 — PATCH 권한에 기대지 않는다.
+     · 실패하면 이 기기에 ops 큐로 남겨 두고, 다음 접속·온라인 복귀 때 차례로 다시 보낸다.
+     ============================================================ */
+  (function () {
+    "use strict";
+
+    var SUPABASE = "https://rodxhpayhngqnovhkvdu.supabase.co";
+    var ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
+    var REST = SUPABASE + "/rest/v1/quiz_sync";
+    var SYNC = "yooninsu1_ai_hub_v1";
+    var STATIC_URL = "data/ai-hub.json";
+    var QUEUE_KEY = "ah_pending_ops_v1";
+    var FOLD_KEY = "ah_open_ids_v1";
+    var REPO = "https://github.com/insuyun0731/fire-quiz";
+    var RAW = "https://raw.githubusercontent.com/insuyun0731/fire-quiz/main";
+
+    var STATUS = { open: "미결", in_progress: "진행중", done: "완료" };
+    var TARGETS = ["전체", "머꽁", "부하", "머꽁이부하", "갱", "갱Star", "ChatGPT", "사용자"];
+
+    var state = { threads: [], filter: "all", ready: false, busy: false, src: { stat: 0, srv: 0, srvErr: "" } };
+    var openIds = readOpenIds();
+    var $ = function (id) { return document.getElementById(id); };
+    var toastTimer = 0;
+
+    /* ── 작은 도우미 ────────────────────────────────────── */
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function normStatus(v) {
+      var s = String(v == null ? "" : v).toLowerCase().replace(/\s+/g, "_");
+      if (s === "open" || s === "todo" || s === "미결") return "open";
+      if (s === "in_progress" || s === "progress" || s === "doing" || s === "진행중") return "in_progress";
+      if (s === "done" || s === "closed" || s === "완료") return "done";
+      return "open";
+    }
+    function statusLabel(v) { return STATUS[normStatus(v)]; }
+    function statusClass(v) { return "s-" + normStatus(v).replace("in_progress", "progress"); }
+    function nowISO() { return new Date().toISOString(); }
+    function isoToKst(iso) {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      var p = function (n) { return (n < 10 ? "0" : "") + n; };
+      var k = new Date(d.getTime() + 9 * 3600 * 1000);
+      return k.getUTCFullYear() + "." + p(k.getUTCMonth() + 1) + "." + p(k.getUTCDate()) +
+             " " + p(k.getUTCHours()) + ":" + p(k.getUTCMinutes());
+    }
+    function kstStamp() {
+      var k = new Date(Date.now() + 9 * 3600 * 1000);
+      var p = function (n) { return (n < 10 ? "0" : "") + n; };
+      return k.getUTCFullYear() + "-" + p(k.getUTCMonth() + 1) + "-" + p(k.getUTCDate()) +
+             " " + p(k.getUTCHours()) + ":" + p(k.getUTCMinutes()) + " (KST)";
+    }
+    function newId(prefix) {
+      return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+    function toast(msg) {
+      var el = $("ahToast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("on");
+      if (toastTimer) window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(function () { el.classList.remove("on"); }, 2600);
+    }
+    function readOpenIds() {
+      try {
+        var o = JSON.parse(localStorage.getItem(FOLD_KEY) || "[]");
+        return Array.isArray(o) ? o : [];
+      } catch (e) { return []; }
+    }
+    function writeOpenIds() {
+      try { localStorage.setItem(FOLD_KEY, JSON.stringify(openIds.slice(-80))); } catch (e) {}
+    }
+
+    /* 본문 가벼운 표시: 줄바꿈은 CSS(pre-wrap)가 맡고, 굵게·코드·링크만 바꾼다. */
+    function rich(text) {
+      var s = esc(text);
+      s = s.replace(/\*\*([^*\n]{1,120})\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/`([^`\n]{1,200})`/g, "<code>$1</code>");
+      s = s.replace(/(https?:\/\/[^\s<）)]+)/g, function (m) {
+        return '<a href="' + m + '" target="_blank" rel="noopener">' + m + "</a>";
+      });
+      return s;
+    }
+
+    /* ── 데이터 ────────────────────────────────────────── */
+    function headers(extra) {
+      var h = { "apikey": ANON, "Authorization": "Bearer " + ANON, "Accept": "application/json" };
+      if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) h[k] = extra[k];
+      return h;
+    }
+    function withTimeout(promise, ms) {
+      return new Promise(function (resolve, reject) {
+        var done = false;
+        var timer = window.setTimeout(function () {
+          if (done) return;
+          done = true; reject(new Error("timeout"));
+        }, ms || 12000);
+        promise.then(function (v) {
+          if (done) return; done = true; window.clearTimeout(timer); resolve(v);
+        }, function (e) {
+          if (done) return; done = true; window.clearTimeout(timer); reject(e);
+        });
+      });
+    }
+    function fetchStatic() {
+      if (typeof fetch !== "function") return Promise.resolve([]);
+      return withTimeout(fetch(STATIC_URL + "?t=" + Date.now(), { cache: "no-store" }), 9000)
+        .then(function (r) { if (!r || !r.ok) throw new Error("static " + (r ? r.status : 0)); return r.json(); })
+        .then(function (j) {
+          var list = j && Array.isArray(j.threads) ? j.threads : [];
+          return list.map(normThread);
+        })
+        .catch(function () { return []; });
+    }
+    function fetchServer() {
+      if (typeof fetch !== "function") return Promise.resolve({ list: [], err: "nofetch" });
+      var url = REST + "?sync_key=eq." + encodeURIComponent(SYNC) + "&select=sync_key,payload,updated_at";
+      return withTimeout(fetch(url, { headers: headers(), cache: "no-store" }), 12000)
+        .then(function (r) { if (!r || !r.ok) throw new Error("GET " + (r ? r.status : 0)); return r.json(); })
+        .then(function (rows) {
+          var row = (Array.isArray(rows) && rows.length) ? rows[0] : null;
+          var list = row && row.payload && Array.isArray(row.payload.threads) ? row.payload.threads : [];
+          return { list: list.map(normThread), err: "" };
+        })
+        .catch(function (e) { return { list: [], err: String(e && e.message || e || "error") }; });
+    }
+    function normThread(t) {
+      if (!t || typeof t !== "object") return null;
+      var replies = Array.isArray(t.replies) ? t.replies.filter(Boolean).map(function (r) {
+        return {
+          id: String(r.id || newId("rep")),
+          created_at: String(r.created_at || r.at || ""),
+          author: String(r.author || "—"),
+          body: String(r.body || r.text || "")
+        };
+      }) : [];
+      return {
+        id: String(t.id || newId("hub")),
+        created_at: String(t.created_at || t.at || ""),
+        author: String(t.author || "—"),
+        target: String(t.target || "전체"),
+        title: String(t.title || "(제목 없음)"),
+        body: String(t.body || ""),
+        status: normStatus(t.status),
+        replies: replies
+      };
+    }
+    /** 정적 → 서버 순서로 덮어쓰고(id 기준) 최신순 정렬 */
+    function merge(statList, srvList) {
+      var map = {}, order = [];
+      var put = function (t) {
+        if (!t) return;
+        if (!map[t.id]) order.push(t.id);
+        map[t.id] = t;
+      };
+      statList.forEach(put);
+      srvList.forEach(put);
+      return order.map(function (id) { return map[id]; }).sort(function (a, b) {
+        var av = Date.parse(a.created_at) || 0, bv = Date.parse(b.created_at) || 0;
+        return bv - av;
+      });
+    }
+
+    /* ── 큐(오프라인·실패 대비) ────────────────────────── */
+    function readQueue() {
+      try {
+        var o = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
+        return Array.isArray(o) ? o : [];
+      } catch (e) { return []; }
+    }
+    function writeQueue(list) {
+      try { localStorage.setItem(QUEUE_KEY, JSON.stringify(list.slice(-40))); } catch (e) {}
+    }
+    function enqueue(op) {
+      var q = readQueue();
+      q.push(op);
+      writeQueue(q);
+    }
+    function cloneThread(t) {
+      return {
+        id: t.id, created_at: t.created_at, author: t.author, target: t.target,
+        title: t.title, body: t.body, status: t.status,
+        replies: (t.replies || []).map(function (r) { return { id: r.id, created_at: r.created_at, author: r.author, body: r.body }; })
+      };
+    }
+    function applyOp(list, op) {
+      if (!op || !op.kind) return list;
+      var i;
+      if (op.kind === "thread" && op.thread) {
+        var t = normThread(op.thread);
+        for (i = 0; i < list.length; i++) if (list[i].id === t.id) return list;
+        list.push(t);
+        return list;
+      }
+      /* 대상 안건이 서버 행에 없을 수 있다(정적 json 에만 있거나, 다른 기기에서 방금 만든 경우).
+         그때는 op.seed 로 안건 원본을 함께 보내 새로 만든 뒤 답변·상태를 붙인다. */
+      var found = null;
+      for (i = 0; i < list.length; i++) {
+        if (list[i].id !== op.id) continue;
+        found = list[i];
+        break;
+      }
+      if (!found && op.seed) {
+        found = normThread(op.seed);
+        list.push(found);
+      }
+      if (!found) return list;
+      if (op.kind === "reply" && op.reply) {
+        var r = normThread({ id: "x", replies: [op.reply] }).replies[0];
+        var dup = found.replies.some(function (x) { return x.id === r.id; });
+        if (!dup) found.replies.push(r);
+      } else if (op.kind === "status" && op.status) {
+        found.status = normStatus(op.status);
+      }
+      return list;
+    }
+    function pushOps(ops) {
+      if (typeof fetch !== "function") return Promise.resolve(false);
+      var url = REST + "?sync_key=eq." + encodeURIComponent(SYNC) + "&select=sync_key,payload";
+      return withTimeout(fetch(url, { headers: headers(), cache: "no-store" }), 12000)
+        .then(function (r) { if (!r || !r.ok) throw new Error("GET " + (r ? r.status : 0)); return r.json(); })
+        .then(function (rows) {
+          var row = (Array.isArray(rows) && rows.length) ? rows[0] : null;
+          var base = row && row.payload && Array.isArray(row.payload.threads) ? row.payload.threads.map(normThread) : [];
+          var list = base;
+          ops.forEach(function (op) { list = applyOp(list, op); });
+          return withTimeout(fetch(REST + "?on_conflict=sync_key", {
+            method: "POST",
+            headers: headers({ "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" }),
+            body: JSON.stringify([{ sync_key: SYNC, payload: { threads: list, updated_at: nowISO() } }])
+          }), 12000).then(function (r) {
+            if (!r || !r.ok) throw new Error("POST " + (r ? r.status : 0));
+            return list;
+          });
+        });
+    }
+    /** 큐에 넣고, 보낼 수 있으면 바로 시도한다(앞서 못 보낸 큐도 함께). */
+    function submitOps(ops) {
+      ops.forEach(enqueue);
+      var q = readQueue();
+      state.busy = true;
+      return pushOps(q).then(function (list) {
+        writeQueue([]);
+        state.busy = false;
+        return { ok: true, list: list };
+      }).catch(function () {
+        state.busy = false;
+        return { ok: false };
+      });
+    }
+    function flushQueue() {
+      var q = readQueue();
+      if (!q.length || navigator.onLine === false) return;
+      pushOps(q).then(function () {
+        writeQueue([]);
+        setSync("ok");
+        refresh(false);
+      }).catch(function () {});
+    }
+
+    /* ── 그리기 ────────────────────────────────────────── */
+    function counts() {
+      var c = { all: state.threads.length, open: 0, in_progress: 0, done: 0 };
+      state.threads.forEach(function (t) { c[t.status] = (c[t.status] || 0) + 1; });
+      return c;
+    }
+    function visible() {
+      if (state.filter === "all") return state.threads;
+      return state.threads.filter(function (t) { return t.status === state.filter; });
+    }
+    function paintCounts() {
+      var c = counts();
+      $("ahStatAll").textContent = c.all;
+      $("ahStatOpen").textContent = c.open;
+      $("ahStatProgress").textContent = c.in_progress;
+      $("ahStatDone").textContent = c.done;
+      $("ahFAll").textContent = c.all;
+      $("ahFOpen").textContent = c.open;
+      $("ahFProgress").textContent = c.in_progress;
+      $("ahFDone").textContent = c.done;
+      $("ahFootTime").textContent = "기준 " + kstStamp() + " · 안건 " + c.all + "건(미결 " + c.open + ")";
+    }
+    function setSync(kind, note) {
+      var el = $("ahSync");
+      if (!el) return;
+      el.classList.remove("ok", "err");
+      if (kind === "ok") { el.classList.add("ok"); el.textContent = "☁️ 서버 연결됨"; }
+      else if (kind === "err") { el.classList.add("err"); el.textContent = "⚠️ 서버 " + (note || "연결 실패") + " · 정적 사본"; }
+      else if (kind === "local") { el.textContent = "💾 이 기기에만 저장됨"; }
+      else { el.textContent = "☁️ 확인 중"; }
+    }
+
+    function threadHtml(t) {
+      var open = openIds.indexOf(t.id) > -1;
+      var replies = t.replies.map(function (r) {
+        return '<div class="ah-reply"><header><b>' + esc(r.author) + "</b><span>" + esc(isoToKst(r.created_at)) + "</span></header>" +
+               "<p>" + rich(r.body) + "</p></div>";
+      }).join("");
+      var opts = ["open", "in_progress", "done"].map(function (s) {
+        return '<option value="' + s + '"' + (t.status === s ? " selected" : "") + ">" + STATUS[s] + "</option>";
+      }).join("");
+      return '<article class="ah-thread is-' + t.status.replace("in_progress", "progress") + (open ? "" : " is-folded") + '" data-id="' + esc(t.id) + '">' +
+        '<div class="ah-t-head">' +
+          '<span class="ah-pill ' + statusClass(t.status) + '">' + statusLabel(t.status) + "</span>" +
+          '<span class="ah-pill t-target">→ ' + esc(t.target) + "</span>" +
+          '<button class="ah-t-title" type="button" data-act="fold" aria-expanded="' + (open ? "true" : "false") + '">' + esc(t.title) + "</button>" +
+        "</div>" +
+        '<div class="ah-t-meta"><span>' + esc(t.author) + "</span><span>·</span><span>" + esc(isoToKst(t.created_at)) + "</span>" +
+          "<span>·</span><span>답변 " + t.replies.length + "</span></div>" +
+        '<div class="ah-t-body">' + rich(t.body) + "</div>" +
+        '<div class="ah-t-foot">' +
+          (replies ? '<div class="ah-replies">' + replies + "</div>" : "") +
+          '<div class="ah-replybox" data-role="replybox">' +
+            '<div class="row">' +
+              '<select class="ah-sel" data-role="reply-author" aria-label="답변 작성자" style="flex:0 0 116px;">' +
+                ["머꽁", "부하", "갱", "갱Star", "ChatGPT", "사용자"].map(function (a) {
+                  return "<option" + (a === "머꽁" ? " selected" : "") + ">" + a + "</option>";
+                }).join("") +
+              "</select>" +
+              '<button class="ah-mini is-primary" type="button" data-act="reply-send">답변 등록</button>' +
+            "</div>" +
+            '<textarea class="ah-ta" data-role="reply-body" rows="3" maxlength="4000" placeholder="이 안건에 대한 답변·처리 결과"></textarea>' +
+          "</div>" +
+          '<button class="ah-mini is-primary" type="button" data-act="reply">💬 답변 달기</button>' +
+          '<select class="ah-state-sel" data-act="status" aria-label="안건 상태 변경">' + opts + "</select>" +
+          '<span class="ah-foot-note">상태를 바꾸면 서버에 바로 저장됩니다. 사이트 반영이 끝나면 완료로 닫아 주세요.</span>' +
+        "</div>" +
+      "</article>";
+    }
+
+    function render() {
+      var list = visible();
+      var box = $("ahList");
+      if (!state.ready) return;
+      if (!list.length) {
+        box.innerHTML = '<div class="ah-empty">' +
+          (state.filter === "all" ? "아직 등록된 안건이 없습니다. 위의 [🤖 지피티 의견/지시 등록]으로 첫 안건을 올려 보세요."
+                                  : "이 상태의 안건이 없습니다.") + "</div>";
+        return;
+      }
+      box.innerHTML = list.map(threadHtml).join("");
+    }
+
+    function refresh(showSkel) {
+      if (showSkel) $("ahList").innerHTML = '<div class="ah-skel"></div><div class="ah-skel"></div>';
+      return Promise.all([fetchStatic(), fetchServer()]).then(function (res) {
+        var stat = res[0] || [];
+        var srv = res[1] || { list: [], err: "" };
+        state.src = { stat: stat.length, srv: srv.list.length, srvErr: srv.err };
+        state.threads = merge(stat, srv.list);
+        state.ready = true;
+        if (srv.err) setSync("err", srv.err === "timeout" ? "응답 없음" : "");
+        else setSync("ok");
+        paintCounts();
+        render();
+      });
+    }
+
+    /* ── 현황 복사 (지피티 전달용) ─────────────────────── */
+    function statusText() {
+      var c = counts();
+      var line = function (t, i) {
+        var head = (i + 1) + ". [" + statusLabel(t.status) + "] " + t.title + " — 대상: " + t.target +
+                   " (" + t.author + " · " + isoToKst(t.created_at).slice(0, 10) + ")";
+        var body = t.body.replace(/\s+/g, " ").trim();
+        if (body.length > 180) body = body.slice(0, 180) + "…";
+        var out = head + "\n   " + body;
+        if (t.replies.length) {
+          var last = t.replies[t.replies.length - 1];
+          var rb = last.body.replace(/\s+/g, " ").trim();
+          if (rb.length > 140) rb = rb.slice(0, 140) + "…";
+          out += "\n   ↳ 최근 답변(" + last.author + "): " + rb;
+        }
+        return out;
+      };
+      var pick = function (s, limit) {
+        var arr = state.threads.filter(function (t) { return t.status === s; });
+        if (!arr.length) return "(없음)";
+        var shown = arr.slice(0, limit || 20).map(line).join("\n");
+        if (arr.length > (limit || 20)) shown += "\n… 외 " + (arr.length - (limit || 20)) + "건";
+        return shown;
+      };
+      return [
+        "[소방기술사 학습 사이트 — 지피티 전달용 현황]",
+        "기준: " + kstStamp(),
+        "사이트: https://insuyun0731.github.io/fire-quiz/",
+        "협업 규약: " + RAW + "/data/AI-COLLAB.md",
+        "안건 원문(JSON): " + RAW + "/data/ai-hub.json",
+        "허브 화면: https://insuyun0731.github.io/fire-quiz/ai-hub.html",
+        "",
+        "■ 요약: 안건 " + c.all + "건 — 미결 " + c.open + " / 진행중 " + c.in_progress + " / 완료 " + c.done,
+        "",
+        "■ 미결 (의견을 주세요)",
+        pick("open"),
+        "",
+        "■ 진행중 (피클이 처리 중)",
+        pick("in_progress", 10),
+        "",
+        "■ 최근 완료",
+        pick("done", 10),
+        "",
+        "■ 답하는 방법",
+        "1) 위 미결 안건에 대해 근거와 함께 답해 주세요(출처가 없으면 '추정'이라고 밝혀 주세요).",
+        "2) 답은 ai-hub.html 의 [🤖 지피티 의견/지시 등록] 폼으로 올리면 피클이 바로 봅니다.",
+        "3) 저장소를 직접 읽을 수 있으면 위 JSON·MD 주소를 쓰세요.",
+        "4) 개인정보·비밀키는 요구하지도, 쓰지도 않습니다."
+      ].join("\n");
+    }
+    function copyText(text, okMsg) {
+      var done = function () { toast(okMsg); };
+      var fail = function () {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.top = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        toast(ok ? okMsg : "복사하지 못했습니다. 아래 [지피티에게 처음 줄 한 줄]을 길게 눌러 복사해 주세요.");
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fail);
+      } else fail();
+    }
+
+    /* ── 이벤트 ────────────────────────────────────────── */
+    function findThread(id) {
+      for (var i = 0; i < state.threads.length; i++) if (state.threads[i].id === id) return state.threads[i];
+      return null;
+    }
+
+    function bind() {
+      $("ahCopyAll").addEventListener("click", function () {
+        if (!state.ready) { toast("아직 안건을 불러오는 중입니다."); return; }
+        copyText(statusText(), "현황을 복사했습니다. 지피티 대화창에 붙여 넣으세요.");
+      });
+      $("ahCopyPrompt").addEventListener("click", function () {
+        copyText($("ahPrompt").textContent.trim(), "첫 문장을 복사했습니다.");
+      });
+      $("ahJumpForm").addEventListener("click", function () {
+        var card = $("register");
+        if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.setTimeout(function () { try { $("ahTitleInput").focus({ preventScroll: true }); } catch (e) {} }, 320);
+      });
+
+      document.querySelectorAll(".ah-fchip").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.filter = btn.getAttribute("data-filter");
+          document.querySelectorAll(".ah-fchip").forEach(function (b) {
+            b.classList.toggle("on", b === btn);
+          });
+          render();
+        });
+      });
+
+      $("ahList").addEventListener("click", function (ev) {
+        var t = ev.target;
+        var card = t.closest ? t.closest(".ah-thread") : null;
+        if (!card) return;
+        var id = card.getAttribute("data-id");
+        var th = findThread(id);
+        var act = t.closest("[data-act]");
+        var actName = act ? act.getAttribute("data-act") : "";
+
+        if (actName === "fold") {
+          var on = card.classList.toggle("is-folded");
+          act.setAttribute("aria-expanded", on ? "false" : "true");
+          var idx = openIds.indexOf(id);
+          if (on) { if (idx > -1) openIds.splice(idx, 1); }
+          else if (idx < 0) openIds.push(id);
+          writeOpenIds();
+          return;
+        }
+        if (actName === "reply") {
+          var box = card.querySelector('[data-role="replybox"]');
+          if (!box) return;
+          var nowOn = box.classList.toggle("on");
+          if (nowOn) {
+            card.classList.remove("is-folded");
+            var ta = box.querySelector('[data-role="reply-body"]');
+            if (ta) ta.focus();
+          }
+          return;
+        }
+        if (actName === "reply-send") {
+          if (!th || state.busy) return;
+          var bodyEl = card.querySelector('[data-role="reply-body"]');
+          var whoEl = card.querySelector('[data-role="reply-author"]');
+          var body = String(bodyEl ? bodyEl.value : "").trim();
+          if (body.length < 2) { toast("답변을 2자 이상 적어 주세요."); if (bodyEl) bodyEl.focus(); return; }
+          var reply = { id: newId("rep"), created_at: nowISO(), author: whoEl ? whoEl.value : "머꽁", body: body };
+          var btn = act;
+          btn.disabled = true;
+          submitOps([{ kind: "reply", id: id, reply: reply, seed: cloneThread(th) }]).then(function (out) {
+            btn.disabled = false;
+            th.replies.push(reply);
+            if (out.ok) { paintCounts(); render(); toast("답변을 등록했습니다."); }
+            else {
+              paintCounts(); render();
+              toast("서버에 닿지 못해 이 기기에 저장했습니다. 연결되면 자동으로 다시 보냅니다.");
+              setSync("local");
+            }
+          });
+          return;
+        }
+      });
+
+      $("ahList").addEventListener("change", function (ev) {
+        var t = ev.target;
+        if (!t || !t.getAttribute || t.getAttribute("data-act") !== "status") return;
+        var card = t.closest(".ah-thread");
+        if (!card) return;
+        var id = card.getAttribute("data-id");
+        var th = findThread(id);
+        var next = normStatus(t.value);
+        if (!th || th.status === next) return;
+        var prev = th.status;
+        th.status = next;
+        submitOps([{ kind: "status", id: id, status: next, seed: cloneThread(th) }]).then(function (out) {
+          if (!out.ok) {
+            th.status = prev;
+            toast("서버에 닿지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
+          } else {
+            toast("상태를 '" + STATUS[next] + "'로 바꿨습니다.");
+          }
+          paintCounts(); render();
+        });
+      });
+
+      $("ahForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (state.busy) return;
+        var author = String($("ahAuthor").value || "").trim() || "ChatGPT";
+        var target = $("ahTarget").value || "전체";
+        var title = String($("ahTitleInput").value || "").replace(/\s+/g, " ").trim();
+        var body = String($("ahBodyInput").value || "").trim();
+        var hint = $("ahFormHint");
+        if (title.length < 2) { hint.classList.add("bad"); hint.textContent = "제목을 2자 이상 적어 주세요."; $("ahTitleInput").focus(); return; }
+        if (body.length < 5) { hint.classList.add("bad"); hint.textContent = "내용을 5자 이상 적어 주세요."; $("ahBodyInput").focus(); return; }
+        hint.classList.remove("bad");
+        hint.textContent = "제목 2자 이상, 내용 5자 이상이면 등록됩니다.";
+
+        var thread = {
+          id: newId("hub"), created_at: nowISO(), author: author, target: target,
+          title: title, body: body, status: "open", replies: []
+        };
+        var btn = $("ahSend");
+        btn.disabled = true;
+        btn.textContent = "등록 중…";
+        submitOps([{ kind: "thread", thread: thread }]).then(function (out) {
+          btn.disabled = false;
+          btn.textContent = "등록";
+          state.threads.unshift(thread);
+          openIds.push(thread.id); writeOpenIds();
+          $("ahTitleInput").value = "";
+          $("ahBodyInput").value = "";
+          paintCounts();
+          state.filter = "all";
+          document.querySelectorAll(".ah-fchip").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-filter") === "all"); });
+          render();
+          if (out.ok) toast("안건을 등록했습니다. 피클들이 확인합니다.");
+          else { toast("서버에 닿지 못해 이 기기에 저장했습니다. 연결되면 자동으로 다시 보냅니다."); setSync("local"); }
+          var card = document.querySelector('.ah-thread[data-id="' + thread.id + '"]');
+          if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+
+      window.addEventListener("online", function () { flushQueue(); refresh(false); });
+      window.addEventListener("offline", function () { setSync("local"); });
+    }
+
+    function boot() {
+      bind();
+      refresh(true).then(function () {
+        if (readQueue().length) flushQueue();
+      });
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+    else boot();
+  })();
+  </script>
+</body>
+</html>
