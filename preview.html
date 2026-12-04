@@ -11,8 +11,8 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <meta name="theme-color" content="#0B1220" />
-  <meta name="description" content="수원 · 배관 · 헤드 · 말단시험밸브 — 숫자가 정하는 설비" />
-  <title>🎨 예습 웹툰 · 물의 크기 — 스프링클러설비의 수원·배관·시험 (제4화)</title>
+  <meta name="description" content="포소화설비 — 팽창비 · 혼합방식 · 방출구 · 수용성 위험물" />
+  <title>🎨 예습 웹툰 · 거품이 덮는 시간 — 포소화설비의 팽창비·혼합·방출 (제5화)</title>
   <link rel="stylesheet" href="fx.css?v=33" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <style>
@@ -82,6 +82,21 @@
     .ep-nav a.ep-nav-link:active { transform: scale(.995); }
     .ep-nav-ghost { flex: 1; }
     html[data-theme="dark"] .ep-nav a.ep-nav-link { background: rgba(148, 163, 184, .12); color: #E2E8F0; border-color: rgba(148, 163, 184, .22); }
+
+
+    /* ── 수식 카드 (상단 가운데 이탤릭 + 기호 불릿) ── */
+    .wt-eqbox {
+      position: absolute; z-index: 2; box-sizing: border-box;
+      top: 2.4%; left: 3%; width: 94%;
+      background: rgba(255, 255, 255, .96); color: #111;
+      border: 1.5px solid #111; border-radius: 8px;
+      padding: .55em .85em .6em;
+      box-shadow: 0 2px 9px rgba(15, 23, 42, .08);
+      line-height: 1.4;
+    }
+    .wt-eqbox .fx-eq { padding: 0 0 .1em; font-size: 4.4cqw; }
+    .wt-eqbox .fx-vars { margin: .1em 0 0; display: block; }
+    .wt-eqbox .fx-vars li { font-size: 3.05cqw; line-height: 1.55; color: #1f2937; }
 
     /* 표지 */
     .wt-cover { position: relative; margin: 0 0 10px; overflow: hidden; line-height: 0; background: #0b1220; }
@@ -156,9 +171,9 @@
         <span class="hub-logo" aria-hidden="true">🎨</span>
         <div class="hub-brand">
           <b data-nq>예습 웹툰</b>
-          <em id="roundBadge" data-nq>12-04(금) 예습 · 스프링클러설비</em>
+          <em id="roundBadge" data-nq>12-04(금) 예습 · 포소화설비</em>
         </div>
-        <span class="badge badge-sync" id="syncStatus" title="세로 스크롤 53컷" style="background:var(--blue-l)!important;color:var(--blue-d)!important;border:1px solid var(--blue-l2)!important;padding:3px 9px;">🎬 53컷</span>
+        <span class="badge badge-sync" id="syncStatus" title="세로 스크롤 100컷" style="background:var(--blue-l)!important;color:var(--blue-d)!important;border:1px solid var(--blue-l2)!important;padding:3px 9px;">🎬 100컷</span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
       <nav class="pagenav" aria-label="학습 페이지 이동">
@@ -182,342 +197,635 @@
     <a class="nav-badge" href="preview-1202.html" title="12-02 발행 · ASET·RSET 제1화">12-02</a>
     <a class="nav-badge" href="preview-1203.html" title="12-03 발행 · 제연설비 제2화">12-03</a>
     <a class="nav-badge" href="preview-1204-1.html" title="12-04 발행 · 스프링클러설비 제3화">12-04 ①</a>
-    <a class="nav-badge" href="preview.html" title="12-04 발행 · 스프링클러설비 제4화 — 지금">2026-12-04 ② <span class="now">지금</span></a>
+    <a class="nav-badge" href="preview-1204-2.html" title="12-04 발행 · 스프링클러설비 제4화">12-04 ②</a>
+    <a class="nav-badge" href="preview.html" title="12-04 발행 · 포소화설비 제5화 — 지금">12-04 ③ <span class="now">지금</span></a>
   </div>
 
   <main class="wt-viewer">
-    <p style="margin:0 auto 12px;padding:0 10px;text-align:center"><a class="nav-badge" style="display:inline-flex;align-items:center;min-height:44px" href="webtoon-weekday-pilots.html">🎨 요일별 3컷 시안 보기</a></p>
-  <nav class="ep-nav ep-nav--top" aria-label="회차 이동"><a class="ep-nav-link" href="preview-1204-1.html">← 이전 화 · 제3화 물이 오는 시간</a><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="preview" data-fx-report-round="2026-12-04" data-fx-report-label="예습 웹툰 · 제4화 물의 크기" data-fx-report-context="웹툰 그림·대사·수치의 오류">⚠️ 오류 신고</button></nav>
+  <nav class="ep-nav ep-nav--top" aria-label="회차 이동"><a class="ep-nav-link" href="preview-1204-2.html">← 이전 화 · 제4화 물의 크기</a><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="preview" data-fx-report-round="2026-12-04" data-fx-report-label="예습 웹툰 · 제5화 거품이 덮는 시간" data-fx-report-context="웹툰 그림·대사·수치의 오류">⚠️ 오류 신고</button></nav>
     <figure class="wt-cut wt-cover" id="cover">
-      <img src="images/webtoon/2026-12-04/ep4/cover.jpg" width="780" height="1170" alt="붉은 노을 아래 옥상 물탱크와 도시를 바라보는 설계팀장 준과 예방과 직원 세라" fetchpriority="high" />
+      <img src="images/webtoon/2026-12-04/ep5/p000.jpg" width="780" height="1040" alt="야간 석유 저장탱크 단지의 붉은 비상등 아래에 선 시설 엔지니어 지안과 작업 파트너 도혁" fetchpriority="high" />
       <div class="cover-scrim"></div>
       <div class="cover-in">
-        <span class="cover-kicker">현장 웹툰 · 제4화</span>
-        <h1>물의<br>크기</h1>
-        <p class="cover-sub">수원 · 배관 · 헤드 · 말단시험밸브 — 숫자가 정하는 설비</p>
-        <p class="cover-by">소방설비 설계팀장 준 × 예방과 직원 세라</p>
+        <span class="cover-kicker">현장 웹툰 · 제5화</span>
+        <h1>거품이<br>덮는 시간</h1>
+        <p class="cover-sub">포소화설비 — 팽창비 · 혼합방식 · 방출구 · 수용성 위험물</p>
+        <p class="cover-by">시설 엔지니어 지안 × 작업 파트너 도혁</p>
       </div>
     </figure>
-    <div class="wt-act"><span>6막 · 수원</span><b>80 L/min · 20분이 1.6 ㎥를 만든다</b><i></i></div>
+    <div class="wt-act"><span>1막</span><b>첫 충전 전야</b><i></i></div>
     <section class="wt-page" id="cut-01">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c57.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">기계실. 펌프 세 대와, 옥상까지 올라가는 붉은 배관.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p001.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">밤 11시 40분.<br>내일 아침, 이 탱크에 첫 기름이 들어온다.</p>
       </div>
     </section>
     <section class="wt-page" id="cut-02">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c58.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="48.0,46.0,42.3" style="bottom:65.5%;left:26.8%;width:42.3%">수원이 48 ㎥라고요.<br>헤드는 300개가 넘는데.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p002.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">충전 전 마지막 성능시험.<br>이 배관은 아직 한 번도 뿜어본 적이 없다.</p>
       </div>
     </section>
     <section class="wt-page" id="cut-03">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c59.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="85.0,45.0,39.0" style="bottom:66.5%;left:58.5%;width:39.0%">모든 헤드가 같이 열리진 않아.<br>동시에 열린다고 보는 수를, 기준개수라 해.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p003.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="56.3,44.3" style="bottom:65.1%;left:30.3%;width:52.0%">오늘 밤에 진짜로 뿜는 거지?</div>
       </div>
     </section>
     <section class="wt-page" id="cut-04">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c60.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="48.0,47.3,47.2" style="bottom:65.4%;left:24.4%;width:47.2%">스물두 층이면, 몇 개입니까.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p004.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="48.6,44.3" style="bottom:68.2%;left:22.6%;width:52.0%">내일 아침엔 기름이 찬다.<br>오늘 못 하면 기회는 없어.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-05">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c60b.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="PARK" data-head="50.0,44.0,42.3" style="bottom:68.3%;left:28.8%;width:42.3%">이 탱크, 작년에 늘렸는데<br>또 부족합니까?</div>
+        <img src="images/webtoon/2026-12-04/ep5/p005.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="66.7,43.7" style="bottom:68.3%;left:40.7%;width:52.0%">여기서 제일 위험한 건 불이 아니야.<br>물이지.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-06">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c60c.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="85.0,44.0,37.4" style="bottom:68.3%;left:60.1%;width:37.4%">탱크가 큰 게 아니라,<br>기준개수가 정한 거야.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p006.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="44.5,51.1" style="bottom:66.4%;left:29.0%;width:31.0%">물이요?</div>
       </div>
     </section>
     <section class="wt-page" id="cut-07">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c61.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="50.0,48.0,52.0" style="bottom:64.3%;left:24.0%;width:52.0%">지하층을 뺀 층수가 11층 이상이면 30개.<br>헤드 설치 높이가 8 m 미만이면 10개야.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p007.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="61.5,37.9" style="bottom:68.3%;left:35.5%;width:52.0%">기름 위에 물을 부으면<br>물은 가라앉고 기름은 떠서 계속 탄다.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-08">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c61b.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">판매시설과 특수가연물 공장은 30개, 그 밖의 공장과 근린생활은 20개, 낮은 사무실은 10개. 숫자는 용도와 높이가 정한다.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p008.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="38.9,42.0" style="bottom:70.1%;left:20.3%;width:37.2%">그럼 뭘 뿌립니까.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-09">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c62.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="48.0,49.5,52.0" style="bottom:64.1%;left:22.0%;width:52.0%">30개 × 1.6 ㎥ = 48 ㎥.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p009.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="49.4,55.9" style="bottom:60.2%;left:33.8%;width:31.2%">포. 거품이다.</div>
       </div>
     </section>
+    <div class="wt-act"><span>2막</span><b>거품이 하는 세 가지 일</b><i></i></div>
     <section class="wt-page" id="cut-10">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c63.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">1.6 ㎥는 이렇게 나온다. 헤드 하나가 80 L/min으로 20분.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p010.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
       </div>
     </section>
     <section class="wt-page" id="cut-11">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c64.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dr" data-speaker="JUN" data-head="88.0,46.0,33.0" style="bottom:65.5%;left:64.5%;width:33.0%">그 20분이, 사람이 계단을<br>다 내려가는 시간이야.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p011.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">쟁반 하나, 기름 한 컵.<br>실험은 늘 이렇게 작게 시작한다.</p>
       </div>
     </section>
     <section class="wt-page" id="cut-12">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c65.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">수원의 3분의 1은 옥상에 따로 있었다. 펌프가 멈춰도, 물은 중력으로 내려온다.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p012.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="35.8,35.3" style="bottom:70.3%;left:18.7%;width:34.2%">물부터 붓습니다.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-13">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c66.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="48.0,46.0,52.0" style="bottom:65.5%;left:22.0%;width:52.0%">48 ㎥의 3분의 1이면 16 ㎥.<br>옥상에 그만한 물이.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p013.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="59.4,45.5" style="bottom:66.6%;left:40.8%;width:37.2%">불이 더 커졌는데.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-14">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c67.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="86.0,45.0,37.0" style="bottom:66.5%;left:60.5%;width:37.0%">펌프를 믿는 설비에,<br>펌프를 한 번 더 대비하는 거지.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p014.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="45.2,40.0" style="bottom:68.3%;left:19.2%;width:52.0%">물이 기름보다 무거워서<br>밑으로 가라앉아요. 위의 기름은 그대로 타죠.</div>
       </div>
     </section>
-    <div class="wt-act"><span>7막 · 방호구역</span><b>물이 보는 경계는 3,000 ㎡</b><i></i></div>
     <section class="wt-page" id="cut-15">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c67b.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">스물한 층은 4,200 ㎡. 한 방호구역으로는 넘는다.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p015.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">물 1 L는 100 ℃에서 1,700 L의 증기가 된다.<br>그 힘이 기름을 위로 뿌린다.</p>
       </div>
     </section>
     <section class="wt-page" id="cut-16">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c67c.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="48.0,48.0,52.0" style="bottom:64.3%;left:22.0%;width:52.0%">한 구역이 3,000 ㎡를 넘으면,<br>어디서 끊습니까.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p016.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
       </div>
     </section>
     <section class="wt-page" id="cut-17">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c67c2.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="HAN" data-head="30.0,48.0,47.2" style="bottom:66.0%;left:6.4%;width:47.2%">도면에는 한 구역인데,<br>현장은 이미 나눠 놓았습니다.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p017.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="59.6,40.3" style="bottom:70.1%;left:33.6%;width:52.0%">이번엔 포. 덮으면 산소가 끊긴다. 질식.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-18">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c67d.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="86.0,47.0,37.0" style="bottom:64.5%;left:60.5%;width:37.0%">방화벽이 아니라, 물이 보는 경계에서 끊어.<br>유수검지장치 하나가 맡는 범위가 한 구역이야.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p018.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="49.1,44.9" style="bottom:68.3%;left:23.1%;width:52.0%">포 안의 물이 기름을 식힌다. 냉각.<br>거품 막이 증기를 막는다. 증기 차단.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-19">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c67e.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">하나의 방호구역은 3,000 ㎡를 넘지 않는다. 격자형 배관이면 3,700 ㎡까지.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p019.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="62.0,40.4" style="bottom:70.4%;left:36.0%;width:52.0%">거품 하나가 세 가지를 하네.</div>
       </div>
     </section>
+    <div class="wt-act"><span>3막</span><b>팽창비 — 무게와 부피</b><i></i></div>
     <section class="wt-page" id="cut-20">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c67f.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="45.0,48.0,52.0" style="bottom:64.3%;left:19.0%;width:52.0%">나누면 유수검지장치도 하나 더 붙습니까.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p020.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="44.6,41.2" style="bottom:68.4%;left:24.5%;width:40.2%">팽창비부터 재봅니다.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-21">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c67g.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="86.0,44.0,37.0" style="bottom:66.6%;left:60.5%;width:37.0%">경보가 어디서 났는지 알아야,<br>사람을 어디로 보낼지 정해져.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p021.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">팽창비는 거품이 얼마나 부풀었는지를<br>숫자 하나로 만든 값이다.</p>
       </div>
     </section>
-    <div class="wt-act"><span>8막 · 배관과 헤드</span><b>굵기와 간격이 압력을 지킨다</b><i></i></div>
     <section class="wt-page" id="cut-22">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c68.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">천장을 걷어낸 층. 교차배관이 가지배관을 갈라 놓았다.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p022.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-eqbox">
+          <div class="fx-eq">팽창비 = V포 ÷ V수용액</div>
+          <ul class="fx-vars"><li><b>V<sub>포</sub></b> : 최종 발생한 포의 체적(㎥)</li><li><b>V<sub>수용액</sub></b> : 포 발생 전 포 수용액의 체적(㎥)</li></ul>
+        </div>
       </div>
     </section>
     <section class="wt-page" id="cut-23">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c69.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="40.0,46.0,52.0" style="bottom:65.5%;left:14.0%;width:52.0%">교차배관 40 ㎜, 수직배수배관 50 ㎜.<br>왜 이 굵기입니까.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p023.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="43.1,46.7" style="bottom:63.4%;left:17.1%;width:52.0%">물 1 L에 거품 12 L.<br>팽창비 12입니다.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-24">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c70.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="87.0,46.0,35.0" style="bottom:65.5%;left:62.5%;width:35.0%">가늘면 물이 빨라져.<br>빨라지면 마찰이 압력을 먹어.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p024.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="58.4,39.0" style="bottom:72.3%;left:38.3%;width:40.2%">20 이하면 저발포.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-25">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c71.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="48.0,48.4,52.0" style="bottom:64.3%;left:22.0%;width:52.0%">끝에서 0.1 MPa를 못 만들면,<br>헤드는 물을 못 뿌립니다.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p025.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="63.6,55.4" style="bottom:62.9%;left:43.5%;width:40.2%">80 넘으면 고발포.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-26">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c72.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="55.0,48.0,52.0" style="bottom:64.3%;left:29.0%;width:52.0%">그래서 굵기와 유속을 같이 봐.<br>가지는 6 m/s, 나머지는 10 m/s까지.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p026.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="41.2,52.3" style="bottom:60.5%;left:15.2%;width:52.0%">중발포는 기준에서 빠져 있어.<br>양 끝만 딱 잘라놨지.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-27">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c73.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">가지배관 하나에 헤드 여덟 개. 그 이상은 한쪽으로 물이 몰린다.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p027.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
       </div>
     </section>
     <section class="wt-page" id="cut-28">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c74.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="22.0,48.0,30.0" style="bottom:63.5%;left:7.0%;width:30.0%">헤드 간격은요.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p028.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="46.8,45.7" style="bottom:65.1%;left:20.8%;width:52.0%">저발포는 무겁고 젖어요.<br>기름 표면에 달라붙어 숨통을 끊죠.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-29">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c75.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="50.0,48.0,52.0" style="bottom:64.3%;left:24.0%;width:52.0%">2.1 m. 내화구조면 2.3 m.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p029.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
       </div>
     </section>
     <section class="wt-page" id="cut-30">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c75b.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="82.0,48.0,45.0" style="bottom:63.5%;left:52.5%;width:45.0%">무대부는요. 여기 천장은 두 층 높이인데.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p030.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="57.9,50.6" style="bottom:61.7%;left:33.3%;width:49.3%">고발포는 산처럼 부푸는데.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-31">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c75c.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="48.0,47.3,52.0" style="bottom:63.3%;left:22.0%;width:52.0%">무대부는 1.7 m.<br>열이 빨리 오르니, 더 촘촘히 깔아.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p031.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="41.4,45.8" style="bottom:65.4%;left:15.4%;width:52.0%">가벼워서 부피로 공간을 채워요.<br>산소가 있을 자리를 없애는 겁니다.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-32">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c76.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">반경 2.1 m 원을 빈틈없이 채우면, 정사각으로 2.97 m.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p032.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">표면을 덮어야 하면 무겁게,<br>공간을 채워야 하면 가볍게.</p>
       </div>
     </section>
+    <div class="wt-act"><span>4막</span><b>부피로 채우는 설비</b><i></i></div>
     <section class="wt-page" id="cut-33">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c77.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="80.0,48.0,39.9" style="bottom:63.5%;left:57.6%;width:39.9%">2.1 m면 헤드 사이는<br>3 m가 안 되네요.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p033.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="33.0,52.9" style="bottom:59.6%;left:7.0%;width:52.0%">이 창고, 바닥 500 ㎡에 높이 6 m다.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-34">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c78.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">천장에 보가 있으면, 헤드는 그 아래로 내려온다. 살수에 걸리는 것을 남기지 않는다.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p034.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="61.9,52.4" style="bottom:63.0%;left:35.9%;width:52.0%">관포체적은 바닥부터<br>방호대상물 높이보다 0.5 m 위까지예요.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-35">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c79.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="55.0,48.0,49.7" style="bottom:64.3%;left:30.2%;width:49.7%">헤드 반경 60 ㎝는 비워 둬.<br>물이 지나갈 자리야.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p035.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-eqbox">
+          <div class="fx-eq">관포체적 = A × (h + 0.5 m)</div>
+          <ul class="fx-vars"><li><b>A</b> : 바닥면적(㎡)</li><li><b>h</b> : 방호대상물의 높이(m)</li></ul>
+        </div>
       </div>
     </section>
-    <div class="wt-act"><span>9막 · 말단시험밸브</span><b>밸브 하나가 설비 전부를 끈다</b><i></i></div>
     <section class="wt-page" id="cut-36">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c80.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">다시 스물두 층. 준은 말단시험밸브 앞에 섰다.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p036.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="34.2,41.8" style="bottom:69.8%;left:8.2%;width:52.0%">500 ㎡ × 6.5 m = 3,250 ㎥.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-37">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c81.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="22.0,48.0,47.2" style="bottom:62.6%;left:2.5%;width:47.2%">이 밸브는 가장 먼 자리에서,<br>압력과 양을 같이 봐.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p037.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="59.9,44.0" style="bottom:67.8%;left:33.9%;width:52.0%">팽창비 500이면 얼마나 뿌립니까.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-38">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c82.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="45.0,48.0,52.0" style="bottom:65.2%;left:19.0%;width:52.0%">0.1 MPa, 80 L/min.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p038.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="42.0,46.4" style="bottom:64.2%;left:16.0%;width:52.0%">1 ㎥당 0.18 L/min.<br>특수가연물 창고 기준입니다.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-39">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c83.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">밸브를 열었다. 배관이 다시 숨을 들이쉬었다.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p039.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-eqbox">
+          <div class="fx-eq">3,250 ㎥ × 0.18 L/min·㎥ = 585 L/min</div>
+          <ul class="fx-vars"><li><b>3,250 ㎥</b> : 500 ㎡ × 6.5 m — 관포체적</li><li><b>0.18 L/min·㎥</b> : 팽창비 500~1,000 · 특수가연물 창고의 1 ㎥당 방출량</li></ul>
+        </div>
       </div>
     </section>
     <section class="wt-page" id="cut-40">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c84.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="47.0,49.5,35.0" style="bottom:63.2%;left:29.5%;width:35.0%">…아직 안 나옵니다.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p040.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="55.0,57.2" style="bottom:63.9%;left:36.4%;width:37.2%">1분에 585 L.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-41">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c85.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="55.0,45.0,42.3" style="bottom:65.6%;left:33.8%;width:42.3%">여기까지 와서 안 나오면,<br>뒤에 있는 게 문제야.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p041.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="64.8,52.7" style="bottom:61.0%;left:38.8%;width:52.0%">방출구 하나가 500 ㎡를 맡는다.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-42">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c86.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">2차 측 개폐표시형 밸브. 손잡이가 90도 돌아간 채 굳어 있었다.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p042.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="35.4,41.4" style="bottom:68.8%;left:9.4%;width:52.0%">최고 부분보다 높게 달아야죠.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-43">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c87.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="48.0,52.0,47.2" style="bottom:61.2%;left:24.4%;width:47.2%">수리하고 안 열었습니다.<br>표시는 폐쇄로 되어 있는데요.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p043.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="60.7,48.1" style="bottom:68.3%;left:34.7%;width:52.0%">밀어올릴 힘이 없으면,<br>500 ㎡마다 하나씩 더 단다.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-44">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c88.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="55.0,46.0,47.2" style="bottom:66.3%;left:31.4%;width:47.2%">표시가 있으라고 만든 밸브야.<br>잠긴 걸 보이게.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p044.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">포는 위에서 아래로 덮는다.<br>그래서 방출구는 늘 지붕에 있다.</p>
       </div>
     </section>
+    <div class="wt-act"><span>5막</span><b>섞는 네 가지 방식</b><i></i></div>
     <section class="wt-page" id="cut-45">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c89.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">탬퍼스위치가 살아 있었다면, 감시제어반이 먼저 울었을 것이다.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p045.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="40.1,42.3" style="bottom:66.9%;left:14.1%;width:52.0%">포는 물에 약제를 섞어 만듭니다. 3%나 6%.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-46">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c90.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="20.0,48.0,42.3" style="bottom:63.5%;left:2.5%;width:42.3%">문이 잠겨 있으면,<br>방은 아무것도 막지 못해.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p046.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="49.4,48.8" style="bottom:65.8%;left:23.4%;width:52.0%">비율이 틀리면 거품이 안 만들어져요.<br>물이 세지면 약제가 모자라고, 약하면 넘칩니다.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-47">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c91.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="50.0,48.0,42.3" style="bottom:65.2%;left:28.8%;width:42.3%">헤드 300개의 값이,<br>밸브 하나에 걸려 있네요.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p047.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">그래서 섞는 방식이 네 가지다.</p>
       </div>
     </section>
     <section class="wt-page" id="cut-48">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c92.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="85.0,45.0,39.0" style="bottom:66.5%;left:58.5%;width:39.0%">그래서 순찰이 설비의 절반이야.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p048.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="34.5,40.5" style="bottom:68.3%;left:8.5%;width:52.0%">펌프 프로포셔너. 토출한 물 일부를<br>흡입기로 보내 약제를 빨아들입니다.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-49">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c93.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">손잡이를 돌렸다. 물이 배관을 타고, 스물두 층을 내려왔다.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p049.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="60.5,44.0" style="bottom:66.7%;left:35.9%;width:49.3%">이건 벤추리로 빨면서<br>탱크 압력도 같이 씁니다.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-50">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c94.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="SERA" data-head="45.0,46.0,52.0" style="bottom:66.3%;left:19.0%;width:52.0%">나옵니다. 0.1 MPa, 80 L/min.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p050.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="43.5,40.3" style="bottom:68.3%;left:17.5%;width:52.0%">라인 프로포셔너. 벤추리 하나로만.<br>구조가 제일 단순하죠.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-51">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c95.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="JUN" data-head="72.0,46.0,42.3" style="bottom:65.5%;left:50.8%;width:42.3%">이제 이 건물은,<br>불이 나도 스스로 대답해.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p051.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="60.2,44.4" style="bottom:68.4%;left:34.2%;width:52.0%">이건 약제 펌프로 밀어 넣고.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-52">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c95b.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <div class="wt-b t-dc" data-speaker="PARK" data-head="18.0,45.0,37.4" style="bottom:68.2%;left:2.5%;width:37.4%">드디어 나오는군.<br>이제 준공 사인하겠소.</div>
+        <img src="images/webtoon/2026-12-04/ep5/p052.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="50.2,50.5" style="bottom:66.6%;left:24.2%;width:52.0%">빨아들이느냐, 밀어 넣느냐.<br>그 차이가 네 가지를 가릅니다.</div>
       </div>
     </section>
     <section class="wt-page" id="cut-53">
       <div class="wt-cut">
-        <img src="images/webtoon/2026-12-04/ep4/c96.jpg" width="780" height="1170" alt="" loading="lazy" decoding="async">
-        <p class="wt-narr" style="top:2.6%;left:3.4%;width:74%">해가 뜨기 전, 두 사람은 물이 도는 소리를 들으며 계단을 내려갔다.</p>
+        <img src="images/webtoon/2026-12-04/ep5/p053.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">차압과 벤추리.<br>누가 약제를 움직이는지가 방식의 이름이다.</p>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-54">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p054.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="64.1,48.0" style="bottom:66.8%;left:44.0%;width:40.2%">어느 게 제일 좋아?</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-55">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p055.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="41.5,45.6" style="bottom:67.6%;left:15.5%;width:52.0%">위치가 정합니다.<br>먼 곳까지 보내면 압력이 먼저 죽어요.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-56">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p056.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="58.9,53.0" style="bottom:61.1%;left:32.9%;width:52.0%">그래서 압입이 마지막 카드고.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-57">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p057.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">좋은 방식은 없다.<br>그 배관에 맞는 방식이 있을 뿐이다.</p>
+      </div>
+    </section>
+    <div class="wt-act"><span>6막</span><b>헤드의 간격</b><i></i></div>
+    <section class="wt-page" id="cut-58">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p058.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="57.1,48.1" style="bottom:62.7%;left:31.1%;width:52.0%">성능시험 기록은 제가 직접 봅니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-59">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p059.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="38.9,35.1" style="bottom:74.6%;left:12.9%;width:52.0%">헤드 하나가 맡는 면적은 9 ㎡.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-60">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p060.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="37.9,41.8" style="bottom:68.3%;left:11.9%;width:52.0%">유효반경 2.1 m.<br>2 × 2.1 m × cos45° = 2.97 m.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-61">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p061.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-eqbox">
+          <div class="fx-eq">S = 2 × r × cos45°</div>
+          <ul class="fx-vars"><li><b>S</b> : 포헤드 상호간 거리(m)</li><li><b>r</b> : 유효반경(2.1 m)</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-62">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p062.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="55.2,46.3" style="bottom:68.3%;left:29.2%;width:52.0%">3 m 안으로 붙이라는 거네.<br>2.97 m를 제곱하면 9 ㎡고.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-63">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p063.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="37.3,39.9" style="bottom:70.7%;left:11.3%;width:52.0%">방사량은 수성막포로 3.7 L/min·㎡.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-64">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p064.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="55.7,52.3" style="bottom:65.0%;left:29.7%;width:52.0%">물보다 훨씬 적습니다. 왜죠.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-65">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p065.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="43.5,42.8" style="bottom:68.2%;left:17.5%;width:52.0%">포는 한 번 덮으면 다시 안 타요.<br>물처럼 계속 식힐 필요가 없죠.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-66">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p066.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">헤드의 숫자는 간격이 아니라,<br>거품이 덮는 면적에서 나온다.</p>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-67">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p067.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="66.4,39.4" style="bottom:69.2%;left:40.4%;width:52.0%">기록하겠습니다. 다음은 수원입니다.</div>
+      </div>
+    </section>
+    <div class="wt-act"><span>7막</span><b>십 분을 버티는 양</b><i></i></div>
+    <section class="wt-page" id="cut-68">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p068.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="44.3,43.2" style="bottom:66.1%;left:18.3%;width:52.0%">약제 저장량은 10분을 버티는 양.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-69">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p069.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-eqbox">
+          <div class="fx-eq">Q = A × Q₁ × T × S</div>
+          <ul class="fx-vars"><li><b>Q</b> : 포 소화약제의 양(L)</li><li><b>A</b> : 저장탱크의 액표면적(㎡)</li><li><b>Q₁</b> : 단위 포소화수용액의 양(L/㎡·min)</li><li><b>T</b> : 방출시간(min)</li><li><b>S</b> : 포 소화약제의 사용농도(%)</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-70">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p070.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="48.2,46.7" style="bottom:66.4%;left:22.2%;width:52.0%">A는 액표면적, Q₁는 단위 방사량,<br>T는 방출시간, S는 사용농도.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-71">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p071.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="62.2,50.7" style="bottom:64.0%;left:36.2%;width:52.0%">액표면적 200 ㎡, 6.5 L/min·㎡, 10분, 3%.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-72">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p072.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-eqbox">
+          <div class="fx-eq">200 ㎡ × 6.5 L/min·㎡ × 10 min × 0.03 = 390 L</div>
+          <ul class="fx-vars"><li><b>200 ㎡</b> : 저장탱크의 액표면적</li><li><b>6.5 L/min·㎡</b> : 단백포 기준 단위 방사량</li><li><b>10 min</b> : 방출시간</li><li><b>0.03</b> : 사용농도 3%</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-73">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p073.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="66.9,42.3" style="bottom:67.7%;left:43.8%;width:46.3%">390 L면 충분합니까.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-74">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p074.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="32.6,41.1" style="bottom:68.3%;left:6.6%;width:52.0%">송액관에 채울 양을 더합니다.<br>관이 길면 약제도 더 들어요.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-75">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p075.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">물은 10분을 설계하고,<br>약제는 그 10분의 농도만큼만 남긴다.</p>
+      </div>
+    </section>
+    <div class="wt-act"><span>8막</span><b>물과 섞이는 위험물</b><i></i></div>
+    <section class="wt-page" id="cut-76">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p076.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="46.4,47.4" style="bottom:61.0%;left:23.3%;width:46.3%">이 탱크는 알코올입니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-77">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p077.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="60.6,49.4" style="bottom:67.5%;left:45.1%;width:31.0%">알코올?</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-78">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p078.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="45.7,41.6" style="bottom:67.1%;left:19.7%;width:52.0%">물과 섞이는 위험물이에요.<br>알코올, 케톤 — 수용성이라고 부릅니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-79">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p079.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="54.3,50.8" style="bottom:65.6%;left:28.3%;width:52.0%">일반 포로 덮으면 어떻게 됩니까.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-80">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p080.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+      </div>
+    </section>
+    <section class="wt-page" id="cut-81">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p081.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="42.1,44.7" style="bottom:68.3%;left:16.1%;width:52.0%">거품 속 물이 알코올에 녹아요.<br>막이 사라지고 액면이 다시 드러납니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-82">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p082.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="57.2,50.7" style="bottom:66.9%;left:31.2%;width:52.0%">그럼 여기선 일반 포가 안 통하네.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-83">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p083.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="41.7,42.6" style="bottom:68.2%;left:15.7%;width:52.0%">내알코올포를 씁니다.<br>거품 표면에 고분자 막을 만듭니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-84">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p084.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="63.2,40.6" style="bottom:69.4%;left:37.2%;width:52.0%">그 막이 알코올을 막습니까.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-85">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p085.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="49.1,47.5" style="bottom:64.6%;left:26.0%;width:46.3%">막이 녹는 걸 늦춰요.<br>그 시간에 덮는 겁니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-86">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p086.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">수용성 위험물엔 포의 양보다<br>포의 종류가 먼저다.</p>
+      </div>
+    </section>
+    <div class="wt-act"><span>9막</span><b>새벽의 방출시험</b><i></i></div>
+    <section class="wt-page" id="cut-87">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p087.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">새벽 2시. 시험 방출.</p>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-88">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p088.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="40.6,44.4" style="bottom:67.5%;left:25.1%;width:31.0%">압력 올린다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-89">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p089.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="61.2,50.7" style="bottom:66.1%;left:35.2%;width:52.0%">농도 3%... 2.1%로 떨어졌어요.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-90">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p090.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="63.2,49.9" style="bottom:63.3%;left:47.7%;width:31.0%">막혔나.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-91">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p091.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="46.4,47.7" style="bottom:65.2%;left:20.4%;width:52.0%">라인 프로포셔너 오리피스에 이물질.<br>벤추리가 약해지면 약제를 못 빨어요.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-92">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p092.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="62.2,41.9" style="bottom:67.1%;left:39.1%;width:46.3%">이대로 실제 화재였으면.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-93">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p093.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="41.8,49.8" style="bottom:63.2%;left:15.8%;width:52.0%">거품이 안 만들어졌을 겁니다.<br>물만 뿌렸겠죠.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-94">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p094.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="43.8,45.8" style="bottom:68.6%;left:17.8%;width:52.0%">다시 3.0%. 이번엔 맞습니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-95">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p095.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="58.5,46.7" style="bottom:66.3%;left:43.0%;width:31.0%">포 나온다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-96">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p096.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+      </div>
+    </section>
+    <section class="wt-page" id="cut-97">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p097.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="37.3,53.6" style="bottom:62.0%;left:20.2%;width:34.2%">이게 진짜 포다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-98">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p098.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="58.1,43.5" style="bottom:69.0%;left:32.1%;width:52.0%">포는 숫자로 만들고, 숫자로 확인합니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-99">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p099.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">새벽 4시.<br>탱크는 기름을 기다리고, 배관은 답했다.</p>
       </div>
     </section>
   </main>
@@ -525,9 +833,9 @@
   <section class="wt-end">
     <article class="card">
       <h2>이 화에 쓴 기준</h2>
-      <p>스프링클러설비의 화재안전기술기준(NFTC 103, 시행 2026. 7. 1.)의 수원·방호구역·배관·헤드·시험장치 기준을 따랐습니다.</p>
-      <p class="src">기준개수 10·20·30개와 1.6 ㎥(80 L/min × 20분), 옥상 1/3, 방호구역 3,000 ㎡(격자형 3,700 ㎡), 교차배관 40 ㎜·수직배수배관 50 ㎜, 가지배관 8개·유속 6 m/s·그 밖 10 m/s, 헤드 수평거리 2.1 m·무대부 1.7 m·내화구조 2.3 m, 반경 60 ㎝ 비움, 말단시험밸브 0.1 MPa·80 L/min, 개폐표시형 밸브와 탬퍼스위치.</p>
-      <div class="next-ep">🎬 이전 화 · 제3화 · <b>물이 오는 시간 — 네 가지 방식이 갈리는 이유</b></div>
+      <p>포소화설비의 화재안전기술기준(NFTC 105, 시행 2024. 7. 1.)의 팽창비·혼합장치·포헤드·고정포방출구·수원 기준을 따랐습니다.</p>
+      <p class="src">팽창비 20 이하 저발포(포헤드)·80 이상 1,000 미만 고발포(고발포용 고정포방출구), 특수가연물 창고 팽창비 500~1,000에서 관포체적 1 ㎥당 0.18 L/min, 고정포방출구 500 ㎡마다 1개·최고부분보다 높은 위치, 혼합장치 4방식(펌프·프레셔·라인·프레셔사이드 프로포셔너), 포헤드 9 ㎡마다 1개·유효반경 2.1 m·S = 2r cos45° = 2.97 m, 차고·주차장 수성막포 3.7 L/min·㎡, Q = A × Q₁ × T × S(포헤드방식 10분), 알코올류·케톤류 압축공기포 설계방출밀도 2.3 L/min·㎡.</p>
+      <div class="next-ep">🎬 다음 화는 내일 저녁에 이어집니다 · <b>주제는 윤인수2 님 측 지정</b></div>
     </article>
   </section>
   <nav class="ep-nav" aria-label="회차 이동"><a class="ep-nav-link" href="preview-1204-1.html">← 이전 화 · 제3화 물이 오는 시간</a><span class="ep-nav-ghost"></span></nav>
@@ -536,5 +844,6 @@
 
   <script src="fx.js?v=33"></script>
   <script src="fx-offline.js?v=34"></script>
+<script>document.addEventListener("DOMContentLoaded",function(){var r=document.querySelector(".arch-row");if(r){r.scrollLeft=r.scrollWidth;}});</script>
 </body>
 </html>
