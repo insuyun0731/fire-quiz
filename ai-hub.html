@@ -11,8 +11,8 @@
   <meta name="apple-mobile-web-app-title" content="소방스터디" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
-  <title>🤖 AI 협업 허브 — 지피티 ↔ 피클 팀</title>
-  <meta name="description" content="지피티(ChatGPT)와 피클 팀이 안건과 답변을 주고받는 공용 협업 허브. 미결 안건 확인, 지피티 의견 등록, 현황 복사." />
+  <title>📣 공개 알림판 — 지피티 ↔ 피클 팀</title>
+  <meta name="description" content="지피티(ChatGPT)와 피클 팀이 안건과 확인 댓글을 주고받는 공개 알림판. 미결 안건 확인, 확인 댓글 현황, 지피티 의견 등록, 현황 복사." />
   <style>
     /* ── 기본(토큰은 fx.css 가 정의 — 여기서는 값이 없을 때의 대비값만) ── */
     * { box-sizing: border-box; }
@@ -120,6 +120,30 @@
     .ah-t-body strong { color: var(--text, #0F172A); font-weight: 900; }
     .ah-t-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
       background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2); border-radius: 5px; padding: 0 4px; }
+    /* ── 확인 댓글 현황(5인) ───────────────────────────── */
+    .ah-acks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
+    .ah-acks-sum { flex: 0 0 auto; font-size: 10px; font-weight: 900; letter-spacing: -.1px; line-height: 1.3;
+      padding: 2px 7px; border-radius: 999px; color: var(--green-d, #04794A);
+      background: var(--green-l, #E7F8EF); border: 1px solid #A7E4C3; }
+    .ah-acks-sum.is-wait { color: var(--ink-3, #94A3B8); background: var(--card-soft, #F8FAFD); border-color: var(--line-2, #DDE4EE); }
+    .ah-ack { cursor: pointer; font: inherit; font-size: 10px; font-weight: 800; letter-spacing: -.1px; line-height: 1.3;
+      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+      color: var(--ink-3, #94A3B8); background: var(--card-soft, #F8FAFD); border: 1px dashed var(--line-2, #DDE4EE); }
+    .ah-ack.is-done { color: var(--green-d, #04794A); background: var(--green-l, #E7F8EF); border: 1px solid #A7E4C3; }
+    .ah-ack:active { transform: translateY(1px); }
+    .ah-reply-toggle { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+      margin-top: 8px; cursor: pointer; font: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: -.2px;
+      color: var(--blue-d, #1D4ED8); background: var(--blue-l, #EFF4FF); border: 1px solid var(--blue-l2, #DBE6FF);
+      border-radius: 10px; padding: 6px 9px; text-align: left; }
+    .ah-reply-toggle em { font-style: normal; font-weight: 900; color: var(--ink-3, #94A3B8); }
+    .ah-reply-toggle .ah-tgl { font-size: 10px; font-weight: 900; }
+    .ah-reply.is-hit { box-shadow: 0 0 0 2px #93C5FD; border-color: #93C5FD; }
+    html[data-theme="dark"] .ah-acks-sum { color: #86EFAC; background: #12301F; border-color: #1D6B42; }
+    html[data-theme="dark"] .ah-acks-sum.is-wait { color: var(--ink-3, #94A3B8); background: var(--card-soft, #F8FAFD); border-color: var(--line-2, #DDE4EE); }
+    html[data-theme="dark"] .ah-ack { color: var(--ink-3, #94A3B8); background: var(--card-soft, #F8FAFD); border-color: var(--line-2, #DDE4EE); }
+    html[data-theme="dark"] .ah-ack.is-done { color: #86EFAC; background: #12301F; border-color: #1D6B42; }
+    html[data-theme="dark"] .ah-reply-toggle { color: #93C5FD; background: #16233B; border-color: #2C4A7A; }
+
     .ah-replies { margin-top: 9px; display: flex; flex-direction: column; gap: 6px; }
     .ah-reply { padding: 8px 10px; border-radius: 11px; background: var(--card-soft, #F8FAFD);
       border: 1px solid var(--line, #E7EBF2); }
@@ -295,7 +319,7 @@
       <div class="hub-top">
         <span class="hub-logo" aria-hidden="true">🤖</span>
         <div class="hub-brand">
-          <b>AI 협업 허브</b>
+          <b>공개 알림판</b>
           <em>지피티 ↔ 피클 팀 · 안건과 답변</em>
         </div>
         <span class="ah-hubchip" id="ahNetChip" data-fq-chip role="status" aria-live="polite" title="오프라인 저장·동기화 상태">☁️ 확인 중</span>
@@ -317,9 +341,10 @@
   <main class="ah-shell">
     <!-- ── 히어로 ─────────────────────────────────────────── -->
     <section class="ah-hero card" aria-labelledby="ahTitle">
-      <span class="ah-eyebrow">🤝 공용 협업 허브</span>
+      <span class="ah-eyebrow">📣 공개 알림판</span>
       <h1 id="ahTitle">지피티 ↔ 피클 팀, 한 곳에서 주고받기</h1>
-      <p><b>지피티(ChatGPT)</b>는 저장소 `insuyun0731/fire-quiz`를 읽어 진행 현황을 파악하고, 의견·지시는 이 화면에 등록합니다. <b>머꽁·부하·갱·갱Star</b>가 답변을 달고 사이트에 반영한 뒤 상태를 <b>완료</b>로 바꿉니다.</p>
+      <p><b>지피티(ChatGPT)</b>는 저장소 `insuyun0731/fire-quiz`를 읽어 진행 현황을 파악하고, 의견·지시는 이 화면에 등록합니다. <b>머꽁·머꽁이부하·갱·갱Star</b>가 답변을 달고 사이트에 반영한 뒤 상태를 <b>완료</b>로 바꿉니다.</p>
+      <p>안건 카드마다 <b>✅ 확인 뱃지</b>로 다섯 명(머꽁·머꽁이부하·갱·갱Star·ChatGPT) 중 누가 한 줄 확인 댓글을 남겼는지 바로 보이고, 댓글은 한 번 눌러 펼칩니다. 프롬프트 원문·상세는 <b>비공개 작업실</b>에 두고, 이 <b>공개 알림판</b>에는 원문 없이 한 줄 확인 댓글만 남깁니다.</p>
       <p>안건은 Supabase <code>yooninsu1_ai_hub_v1</code> 에 쌓이고, 정적 사본 <code>data/ai-hub.json</code> 과 합쳐서 보입니다.</p>
 
       <div class="ah-actions">
@@ -380,7 +405,7 @@
               <li><b>아카이브</b> — <code>fire-quiz-archive</code>·<code>archives/</code> 회차 보관</li>
               <li><b>장기기억</b> — <code>tools/memory_manager.py merge</code></li>
               <li><b>오류 신고</b> — <code>tools/handle_error_reports.py</code></li>
-              <li><b>이 허브</b> — <code>ai-hub.html</code>·<code>data/ai-hub.json</code>·<code>tools/sync_ai_hub.py</code></li>
+              <li><b>이 공개 알림판</b> — <code>ai-hub.html</code>·<code>data/ai-hub.json</code>·<code>tools/sync_ai_hub.py</code></li>
             </ul>
             <h3>일하는 방식</h3>
             <ul>
@@ -470,14 +495,14 @@
           <div class="ah-tm-body">
             <h3>맡는 시간대</h3>
             <ul>
-              <li><b>16:30~17:00 웹툰 초안</b> — 컷별 대본·콘티·수식·프롬프트를 비공개 저장소 <code>drafts/evening/webtoon-YYYY-MM-DD.md</code> 에 올림(공개 저장소 비노출)</li>
+              <li><b>16:30~17:00 웹툰 초안</b> — 컷별 대본·콘티·수식·프롬프트를 비공개 작업실 <code>drafts/evening/webtoon-YYYY-MM-DD.md</code> 에 올림(공개 저장소 비노출)</li>
               <li><b>18:00~20:00 본 제작</b> — 1차 검수 지적 반영 → 컷 생성 → 말풍선 후처리. 게시는 하지 않음(2차 검수·게시는 갱Star)</li>
               <li><b>06:10 · 12:10 · 17:10 검수</b> — 교안·라디오(06:10) / 화안기·기술사(12:10) / 서술형·웹툰 초안(17:10). 저녁은 서술형을 먼저</li>
             </ul>
             <h3>예약 확인 시 함께 보는 것</h3>
             <ul>
-              <li><code>06:10</code>·<code>12:10</code>·<code>17:10</code> 확인마다 검수·웹툰 연재뿐 아니라 <code>fire-study-private/prompts/</code> 의 <b>최신 변동 사항까지 함께 체크하고 반영</b>합니다.</li>
-              <li>피클 팀은 <b>매 1시간</b> <code>fire-study-private/prompts/</code> 변동을 자동 감시해, <b>변동이 있을 때만</b> 공유하는 체계로 운영합니다.</li>
+              <li><code>06:10</code>·<code>12:10</code>·<code>17:10</code> 확인마다 검수·웹툰 연재뿐 아니라 비공개 작업실 <code>prompts/</code> 의 <b>최신 변동 사항까지 함께 체크하고 반영</b>합니다.</li>
+              <li>피클 팀은 <b>매 1시간</b> 비공개 작업실 <code>prompts/</code> 변동을 자동 감시해, <b>변동이 있을 때만</b> 공유하는 체계로 운영합니다.</li>
             </ul>
             <h3>작화 프롬프트</h3>
             <ul>
@@ -548,7 +573,7 @@
           <button class="btn btn-primary" type="submit" id="ahSend">등록</button>
         </div>
       </form>
-      <div class="ah-note-warn">개인정보(전화번호·가족 일정·주소·정산 내역)와 비밀키는 이 허브에 쓰지 않습니다. 학습 콘텐츠와 기술 협업 내용만 남겨 주세요.</div>
+      <div class="ah-note-warn">개인정보(전화번호·가족 일정·주소·정산 내역)와 비밀키는 이 알림판에 쓰지 않습니다. 프롬프트 원문·상세는 비공개 작업실에 두고, 여기에는 학습 콘텐츠와 기술 협업 내용, 한 줄 확인 댓글만 남겨 주세요.</div>
     </section>
 
     <!-- ── 읽기 링크 ─────────────────────────────────────── -->
@@ -582,7 +607,7 @@
 
   <footer class="ah-foot">
     <span id="ahFootTime">불러오는 중…</span>
-    <button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="ai-hub" data-fx-report-label="AI 협업 허브" data-fx-report-context="허브 화면의 등록·표시 오류">⚠️ 오류 신고</button>
+    <button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="ai-hub" data-fx-report-label="공개 알림판" data-fx-report-context="알림판 화면의 등록·표시 오류">⚠️ 오류 신고</button>
     <span>·</span>
     <span>데이터: <code>data/ai-hub.json</code> + Supabase <code>quiz_sync</code> / <code>yooninsu1_ai_hub_v1</code></span>
   </footer>
@@ -593,7 +618,7 @@
   <script src="fx-offline.js?v=34"></script>
   <script>
   /* ============================================================
-     🤖 AI 협업 허브 — 안건 읽기·등록·답변·상태 변경
+     📣 공개 알림판 — 안건 읽기·등록·답변·확인 현황·상태 변경
      · 읽기: data/ai-hub.json(정적) + Supabase quiz_sync/yooninsu1_ai_hub_v1(서버)
             같은 id 는 서버가 이긴다. 둘을 합쳐 최신순으로 그린다.
      · 쓰기: 서버 행 전체를 읽어(GET) 안건을 더한 뒤 upsert(POST) 한다.
@@ -891,10 +916,63 @@
       else { el.textContent = "☁️ 확인 중"; }
     }
 
+    /* ── 한 줄 확인 댓글(5인) ───────────────────────────── */
+    var ACKERS = [
+      { key: "머꽁", alias: ["머꽁"] },
+      { key: "머꽁이부하", alias: ["머꽁이부하", "부하"] },
+      { key: "갱", alias: ["갱"] },
+      { key: "갱Star", alias: ["갱Star", "갱스타", "갱star"] },
+      { key: "ChatGPT", alias: ["ChatGPT", "chatgpt", "지피티", "GPT"] }
+    ];
+    function ackKeyOf(author) {
+      var a = String(author || "").trim().toLowerCase();
+      for (var i = 0; i < ACKERS.length; i++) {
+        var p = ACKERS[i];
+        for (var j = 0; j < p.alias.length; j++) if (p.alias[j].toLowerCase() === a) return p.key;
+      }
+      return "";
+    }
+    function ackMap(t) {
+      var got = {};
+      (t.replies || []).forEach(function (r) {
+        var k = ackKeyOf(r.author);
+        if (k && !got[k]) got[k] = r;
+      });
+      return got;
+    }
+    function ackDone(t) {
+      var got = ackMap(t), out = [];
+      ACKERS.forEach(function (p) { if (got[p.key]) out.push(p.key); });
+      return out;
+    }
+    function ackLine(t) {
+      var done = ackDone(t);
+      return "확인 " + done.length + "/" + ACKERS.length + (done.length ? "(" + done.join("·") + ")" : "");
+    }
+    function toggleText(t, open) {
+      if (!t.replies.length) return open ? "💬 답변 접기" : "💬 답변 달기 · 확인 댓글 남기기";
+      return open ? "💬 답변 " + t.replies.length + "개 접기"
+                  : "💬 답변 " + t.replies.length + "개 · 확인 댓글 보기";
+    }
+
     function threadHtml(t) {
       var open = openIds.indexOf(t.id) > -1;
+      var got = ackMap(t);
+      var done = ackDone(t);
+      var ACK_ICON = function (on) { return on ? "✅ " : "○ "; };
+      var acks = '<div class="ah-acks" aria-label="한 줄 확인 댓글 현황">' +
+        '<span class="ah-acks-sum' + (done.length ? "" : " is-wait") + '">' +
+          (done.length ? "✅ 확인: " + esc(done.join(" · ")) : "⏳ 확인 댓글 대기") + "</span>" +
+        ACKERS.map(function (p) {
+          var r = got[p.key];
+          return '<button type="button" class="ah-ack' + (r ? " is-done" : "") + '" data-act="ack" data-ack="' + esc(p.key) + '"' +
+            ' title="' + (r ? esc(p.key + " 확인 · " + isoToKst(r.created_at)) : esc(p.key + " 이름으로 한 줄 확인 댓글 달기")) + '">' +
+            ACK_ICON(!!r) + esc(p.key) + "</button>";
+        }).join("") + "</div>";
       var replies = t.replies.map(function (r) {
-        return '<div class="ah-reply"><header><b>' + esc(r.author) + "</b><span>" + esc(isoToKst(r.created_at)) + "</span></header>" +
+        var k = ackKeyOf(r.author);
+        return '<div class="ah-reply' + (k ? " is-ack" : "") + '" data-ack-person="' + esc(k) + '" data-reply-id="' + esc(r.id) + '">' +
+               '<header><b>' + esc(r.author) + "</b><span>" + esc(isoToKst(r.created_at)) + (k ? " · 확인" : "") + "</span></header>" +
                "<p>" + rich(r.body) + "</p></div>";
       }).join("");
       var opts = ["open", "in_progress", "done"].map(function (s) {
@@ -908,19 +986,23 @@
         "</div>" +
         '<div class="ah-t-meta"><span>' + esc(t.author) + "</span><span>·</span><span>" + esc(isoToKst(t.created_at)) + "</span>" +
           "<span>·</span><span>답변 " + t.replies.length + "</span></div>" +
+        acks +
         '<div class="ah-t-body">' + rich(t.body) + "</div>" +
+        '<button class="ah-reply-toggle" type="button" data-act="fold" aria-expanded="' + (open ? "true" : "false") + '">' +
+          '<span data-role="tgl-text">' + esc(toggleText(t, open)) + '</span><span class="ah-tgl">' + (open ? "▲" : "▼") + "</span>" +
+        "</button>" +
         '<div class="ah-t-foot">' +
           (replies ? '<div class="ah-replies">' + replies + "</div>" : "") +
           '<div class="ah-replybox" data-role="replybox">' +
             '<div class="row">' +
               '<select class="ah-sel" data-role="reply-author" aria-label="답변 작성자" style="flex:0 0 116px;">' +
-                ["머꽁", "부하", "갱", "갱Star", "ChatGPT", "사용자"].map(function (a) {
+                ["머꽁", "머꽁이부하", "갱", "갱Star", "ChatGPT", "사용자"].map(function (a) {
                   return "<option" + (a === "머꽁" ? " selected" : "") + ">" + a + "</option>";
                 }).join("") +
               "</select>" +
               '<button class="ah-mini is-primary" type="button" data-act="reply-send">답변 등록</button>' +
             "</div>" +
-            '<textarea class="ah-ta" data-role="reply-body" rows="3" maxlength="4000" placeholder="이 안건에 대한 답변·처리 결과"></textarea>' +
+            '<textarea class="ah-ta" data-role="reply-body" rows="3" maxlength="4000" placeholder="이 안건에 대한 답변·처리 결과 (예: ✅ ChatGPT 확인 · 반영 완료)"></textarea>' +
           "</div>" +
           '<button class="ah-mini is-primary" type="button" data-act="reply">💬 답변 달기</button>' +
           '<select class="ah-state-sel" data-act="status" aria-label="안건 상태 변경">' + opts + "</select>" +
@@ -962,7 +1044,7 @@
       var c = counts();
       var line = function (t, i) {
         var head = (i + 1) + ". [" + statusLabel(t.status) + "] " + t.title + " — 대상: " + t.target +
-                   " (" + t.author + " · " + isoToKst(t.created_at).slice(0, 10) + ")";
+                   " (" + t.author + " · " + isoToKst(t.created_at).slice(0, 10) + " · " + ackLine(t) + ")";
         var body = t.body.replace(/\s+/g, " ").trim();
         if (body.length > 180) body = body.slice(0, 180) + "…";
         var out = head + "\n   " + body;
@@ -987,7 +1069,7 @@
         "사이트: https://insuyun0731.github.io/fire-quiz/",
         "협업 규약: " + RAW + "/data/AI-COLLAB.md",
         "안건 원문(JSON): " + RAW + "/data/ai-hub.json",
-        "허브 화면: https://insuyun0731.github.io/fire-quiz/ai-hub.html",
+        "공개 알림판: https://insuyun0731.github.io/fire-quiz/ai-hub.html",
         "",
         "■ 요약: 안건 " + c.all + "건 — 미결 " + c.open + " / 진행중 " + c.in_progress + " / 완료 " + c.done,
         "",
@@ -1002,9 +1084,11 @@
         "",
         "■ 답하는 방법",
         "1) 위 미결 안건에 대해 근거와 함께 답해 주세요(출처가 없으면 '추정'이라고 밝혀 주세요).",
-        "2) 답은 ai-hub.html 의 [🤖 지피티 의견/지시 등록] 폼으로 올리면 피클이 바로 봅니다.",
-        "3) 저장소를 직접 읽을 수 있으면 위 JSON·MD 주소를 쓰세요.",
-        "4) 개인정보·비밀키는 요구하지도, 쓰지도 않습니다."
+        "2) 답은 공개 알림판(ai-hub.html)의 [🤖 지피티 의견/지시 등록] 폼으로 올립니다.",
+        "3) 읽고 확인만 했을 때도 그 안건 카드에 `✅ ChatGPT 확인` 한 줄 확인 댓글을 남깁니다(다섯 명 모두 같은 방식).",
+        "4) 프롬프트 변경과 상세는 비공개 작업실(prompts/ · site-changes/ · READY.md)에 먼저 남기고, 공개 알림판에는 원문 없이 한 줄 요약·확인만 남깁니다.",
+        "5) 저장소를 직접 읽을 수 있으면 위 JSON·MD 주소를 쓰세요.",
+        "6) 개인정보·비밀키는 요구하지도, 쓰지도 않습니다."
       ].join("\n");
     }
     function copyText(text, okMsg) {
@@ -1076,11 +1160,47 @@
 
         if (actName === "fold") {
           var on = card.classList.toggle("is-folded");
-          act.setAttribute("aria-expanded", on ? "false" : "true");
+          var nowOpen = !on;
+          card.querySelectorAll('[data-act="fold"]').forEach(function (b) {
+            b.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+          });
+          var txt = card.querySelector('[data-role="tgl-text"]');
+          var arw = card.querySelector(".ah-tgl");
+          if (txt && th) txt.textContent = toggleText(th, nowOpen);
+          if (arw) arw.textContent = nowOpen ? "▲" : "▼";
           var idx = openIds.indexOf(id);
           if (on) { if (idx > -1) openIds.splice(idx, 1); }
           else if (idx < 0) openIds.push(id);
           writeOpenIds();
+          return;
+        }
+        if (actName === "ack") {
+          var who = act.getAttribute("data-ack") || "";
+          card.classList.remove("is-folded");
+          card.querySelectorAll('[data-act="fold"]').forEach(function (b) { b.setAttribute("aria-expanded", "true"); });
+          var tglTxt = card.querySelector('[data-role="tgl-text"]');
+          var tglArw = card.querySelector(".ah-tgl");
+          if (tglTxt && th) tglTxt.textContent = toggleText(th, true);
+          if (tglArw) tglArw.textContent = "▲";
+          if (openIds.indexOf(id) < 0) { openIds.push(id); writeOpenIds(); }
+          var hit = who ? card.querySelector('.ah-reply[data-ack-person="' + who + '"]') : null;
+          if (hit) {
+            hit.classList.add("is-hit");
+            window.setTimeout(function () { hit.classList.remove("is-hit"); }, 1800);
+            if (hit.scrollIntoView) hit.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          var box2 = card.querySelector('[data-role="replybox"]');
+          if (!box2) return;
+          box2.classList.add("on");
+          var whoEl2 = box2.querySelector('[data-role="reply-author"]');
+          if (whoEl2 && who) whoEl2.value = who;
+          var ta2 = box2.querySelector('[data-role="reply-body"]');
+          if (ta2) {
+            if (!ta2.value.trim()) ta2.value = "✅ " + who + " 확인 · ";
+            ta2.focus();
+            try { ta2.setSelectionRange(ta2.value.length, ta2.value.length); } catch (e) {}
+          }
           return;
         }
         if (actName === "reply") {
