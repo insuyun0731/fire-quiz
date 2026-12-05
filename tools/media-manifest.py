@@ -146,7 +146,7 @@ def webtoon_pages():
         title = _cover_title(html)
         for m in re.finditer(r"images/webtoon/(\d{4}-\d{2}-\d{2})/([A-Za-z0-9_-]+)/", html):
             key = (m.group(1), m.group(2))
-            if key not in out:
+            if key not in out or (out[key][0] == "preview.html" and name.startswith("preview-")):
                 out[key] = (name, title)
     return out
 
@@ -233,6 +233,9 @@ def build():
         )
 
     def webtoon_item(date, key_suffix, title, files, page="", cover=""):
+        files = list(files)
+        if page and page != "preview.html" and (date, key_suffix) == ("2026-12-04", "-ep5"):
+            files.append(page)
         return {
             "key": "webtoon:" + date + key_suffix,
             "kind": "webtoon",

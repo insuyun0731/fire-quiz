@@ -9,7 +9,7 @@ import sys
 
 PAGES = [
     "preview-1129.html", "preview-1130.html", "preview-1201.html", "preview-1202.html",
-    "preview-1203.html", "preview-1204-1.html", "preview-1204-2.html", "preview.html",
+    "preview-1203.html", "preview-1204-1.html", "preview-1204-2.html", "preview-1205-ep5.html", "preview.html",
 ]
 
 # (파일, 칩 라벨, title) — 지금 회차가 아닌 칩은 링크, 지금 회차는 span[aria-current]
@@ -21,7 +21,7 @@ CHIPS = [
     ("preview-1203.html", "12-03", "12-03 발행 · 제2화 연기의 두 얼굴"),
     ("preview-1204-1.html", "12-04 ①", "12-04 예습 · 제3화 물이 오는 시간"),
     ("preview-1204-2.html", "12-04 ②", "12-04 예습 · 제4화 물의 크기"),
-    ("preview.html", "12-05", "12-05 예습 · 제5화 거품이 덮는 시간"),
+    ("preview-1205-ep5.html", "12-05", "12-05 예습 · 제5화 거품이 덮는 시간"),
 ]
 
 # 칩 줄은 항상 맨 끝(최신 회차)이 보이게 스크롤한다 — 400px 에서 8개가 다 들어가지 않는다.
@@ -43,8 +43,8 @@ def block(cur):
     lines = ['  <div class="arch-row" role="navigation" aria-label="발행호 이동">',
              '    <span class="lbl">발행호</span>']
     for page, label, title in CHIPS:
-        if page == cur:
-            now = ' <span class="now">지금</span>' if page == LATEST else ""
+        if page == cur or (cur == LATEST and page == "preview-1205-ep5.html"):
+            now = ' <span class="now">지금</span>' if cur == LATEST else ""
             lines.append(f'    <span class="nav-badge active" aria-current="page" title="{title}">{label}{now}</span>')
         else:
             lines.append(f'    <a class="nav-badge" href="{page}" title="{title}">{label}</a>')
