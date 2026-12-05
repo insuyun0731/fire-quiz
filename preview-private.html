@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- PWA: 홈 화면 앱 설치 · 오프라인 캐시 -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="소방스터디" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <meta name="theme-color" content="#0B1220" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="description" content="비공개 작업실(fire-study-private)의 웹툰 · 시안 전용 뷰어 — 이 기기에 연결한 GitHub 읽기 토큰으로만 열립니다." />
+  <title>🔒 비공개 웹툰 · fire-study-private</title>
+  <link rel="stylesheet" href="fx.css?v=34" />
+  <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
+  <style>
+    /* ── 웹툰 뷰어 · 1컷 1장 세로형 · 검은 테두리 둥근 타원 말풍선 ── */
+    body { background-image: none; }
+    .wt-viewer { max-width: 720px; margin: 0 auto; padding: 0 0 40px; }
+
+    .wt-page { margin: 0; background: #fff; padding-bottom: 2.4%; }
+    .wt-page + .wt-page, .wt-act + .wt-page { margin-top: 0; }
+    .wt-cut { position: relative; line-height: 0; background: #fff; container-type: inline-size; }
+    .wt-cut > img { display: block; width: 100%; height: auto; }
+
+    /* 말풍선 — 검은 테두리의 동글동글한 타원, 가운데 정렬, 2~3줄 */
+    .wt-b {
+      position: absolute; z-index: 2; box-sizing: border-box;
+      background: #fff; color: #111;
+      border: 1.7px solid #111;
+      border-radius: 2.4em;
+      padding: .58em 1em .64em;
+      font-size: clamp(10px, 3.05vw, 22px);
+      font-size: 3.05cqw;
+      font-weight: 700; line-height: 1.46;
+      text-align: center; text-wrap: balance;
+      letter-spacing: -.022em; word-break: keep-all; overflow-wrap: break-word;
+      box-shadow: 0 2px 9px rgba(15, 23, 42, .10);
+    }
+
+    /* 꼬리 — 말풍선에서 화자(인물) 쪽으로 뻗는 쐐기 */
+    .wt-b::after {
+      content: ""; position: absolute; box-sizing: border-box;
+      width: .92em; height: .92em; background: #fff;
+      transform: rotate(45deg);
+    }
+    .wt-b.t-dl::after { left: 1.5em; bottom: -.41em; border-right: 1.7px solid #111; border-bottom: 1.7px solid #111; border-bottom-right-radius: .12em; }
+    .wt-b.t-dr::after { right: 1.5em; bottom: -.41em; border-right: 1.7px solid #111; border-bottom: 1.7px solid #111; border-bottom-right-radius: .12em; }
+    .wt-b.t-ul::after { left: 1.5em; top: -.41em; border-left: 1.7px solid #111; border-top: 1.7px solid #111; border-top-left-radius: .12em; }
+    .wt-b.t-ur::after { right: 1.5em; top: -.41em; border-left: 1.7px solid #111; border-top: 1.7px solid #111; border-top-left-radius: .12em; }
+    /* 꼬리가 가운데를 향할 때 */
+    .wt-b.t-dc::after { left: 50%; margin-left: -.46em; bottom: -.41em; border-right: 1.7px solid #111; border-bottom: 1.7px solid #111; border-bottom-right-radius: .12em; }
+    .wt-b.t-uc::after { left: 50%; margin-left: -.46em; top: -.41em; border-left: 1.7px solid #111; border-top: 1.7px solid #111; border-top-left-radius: .12em; }
+
+    /* 옆으로 뻗는 꼬리 (아래쪽에 놓인 말풍선에서 옆 사람을 가리킬 때) */
+    .wt-b.t-r::after { right: -.4em; top: 50%; margin-top: -.46em; border-top: 1.7px solid #111; border-right: 1.7px solid #111; border-top-right-radius: .12em; }
+    .wt-b.t-l::after { left: -.4em; top: 50%; margin-top: -.46em; border-bottom: 1.7px solid #111; border-left: 1.7px solid #111; border-bottom-left-radius: .12em; }
+
+    /* 나레이션 — 깔끔한 사각 캡션 */
+    .wt-narr {
+      position: absolute; z-index: 2; margin: 0; box-sizing: border-box;
+      background: #fff; color: #111;
+      border: 1.5px solid #111; border-radius: 3px;
+      padding: .5em .72em .54em;
+      font-size: clamp(9.7px, 2.95vw, 21px);
+      font-size: 2.95cqw;
+      font-weight: 800; line-height: 1.5;
+      letter-spacing: -.025em; word-break: keep-all; overflow-wrap: break-word;
+      box-shadow: 0 2px 9px rgba(15, 23, 42, .08);
+    }
+    .wt-narr b { color: #a3281c; font-weight: 900; }
+
+
+    /* ── 회차 이동 (제3화 ↔ 제4화) ── */
+    .ep-nav { display: flex; gap: 8px; align-items: stretch; max-width: 720px; margin: 10px auto 0; padding: 0 12px; }
+    .ep-nav--top { margin: 8px auto 4px; }
+    .ep-nav a.ep-nav-link { flex: 0 1 auto; max-width: 78%; display: flex; align-items: center; justify-content: center; text-align: center;
+      padding: 11px 10px; border-radius: 12px; font-size: 13px; font-weight: 800; letter-spacing: -.02em;
+      background: rgba(15, 23, 42, .06); color: #111; border: 1px solid rgba(15, 23, 42, .12); text-decoration: none; }
+    .ep-nav a.ep-nav-link:active { transform: scale(.995); }
+    .ep-nav-ghost { flex: 1; }
+    html[data-theme="dark"] .ep-nav a.ep-nav-link { background: rgba(148, 163, 184, .12); color: #E2E8F0; border-color: rgba(148, 163, 184, .22); }
+
+
+    /* ── 수식 카드 (상단 가운데 이탤릭 + 기호 불릿) ── */
+    .wt-eqbox {
+      position: absolute; z-index: 2; box-sizing: border-box;
+      top: 2.4%; left: 3%; width: 94%;
+      background: rgba(255, 255, 255, .96); color: #111;
+      border: 1.5px solid #111; border-radius: 8px;
+      padding: .55em .85em .6em;
+      box-shadow: 0 2px 9px rgba(15, 23, 42, .08);
+      line-height: 1.4;
+    }
+    .wt-eqbox .fx-eq { padding: 0 0 .1em; font-size: 4.4cqw; }
+    .wt-eqbox .fx-vars { margin: .1em 0 0; display: block; }
+    .wt-eqbox .fx-vars li { font-size: 3.05cqw; line-height: 1.55; color: #1f2937; }
+
+    /* 표지 */
+    .wt-cover { position: relative; margin: 0 0 10px; overflow: hidden; line-height: 0; background: #0b1220; }
+    .wt-cover img { display: block; width: 100%; height: auto; }
+    .wt-cover .cover-scrim {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(180deg, rgba(8, 20, 44, 0.72) 0%, rgba(8, 20, 44, 0.42) 16%, rgba(8, 20, 44, 0.06) 30%, rgba(8, 20, 44, 0) 46%);
+    }
+    .cover-in { position: absolute; z-index: 2; left: 6%; right: 6%; top: 5.5%; color: #fff; line-height: 1.5; }
+    .cover-kicker {
+      display: inline-block; font-size: clamp(10px, 2.6vw, 11.5px); font-weight: 900;
+      letter-spacing: 0.14em; color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.7);
+      border-radius: 999px; padding: 4px 10px; line-height: 1.2;
+    }
+    .cover-in h1 {
+      margin: 12px 0 0; font-size: clamp(30px, 9vw, 50px); line-height: 1.14;
+      letter-spacing: -0.055em; font-weight: 900; text-shadow: 0 3px 20px rgba(4, 12, 30, 0.7);
+    }
+    .cover-sub {
+      margin: 10px 0 0; font-size: clamp(12.5px, 3.3vw, 15px); font-weight: 800;
+      color: #ffffff; letter-spacing: -0.02em; text-shadow: 0 2px 12px rgba(4, 12, 30, 0.85);
+    }
+    .cover-by {
+      margin: 10px 0 0; font-size: clamp(10.5px, 2.8vw, 12px); font-weight: 700;
+      color: rgba(255, 255, 255, 0.86); letter-spacing: -0.01em; text-shadow: 0 2px 10px rgba(4, 12, 30, 0.9);
+    }
+
+    /* 막 구분 */
+    .wt-act { display: flex; align-items: center; gap: 10px; margin: 22px 4px 6px; padding: 0 2px; }
+    .wt-act span {
+      font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
+      color: #ffd166; background: #101418; border-radius: 6px; padding: 4px 9px;
+    }
+    .wt-act b { font-size: clamp(13px, 3.4vw, 15px); font-weight: 900; letter-spacing: -0.03em; color: var(--text); }
+    .wt-act i { flex: 1; height: 1px; background: var(--line-2); }
+    html[data-theme="dark"] .wt-act b { color: #e2e8f0; }
+
+    /* 마무리 카드 · 푸터 */
+    .wt-end { max-width: 720px; margin: 0 auto; padding: 0 14px; }
+    .wt-end .card { padding: 18px 18px 16px; }
+    .wt-end h2 { margin: 0 0 8px; font-size: 14px; font-weight: 900; letter-spacing: -0.03em; }
+    .wt-end p { margin: 0 0 6px; font-size: 12.3px; line-height: 1.7; color: var(--ink-2); }
+    .wt-end p:last-child { margin-bottom: 0; }
+    .wt-end .src { font-size: 10.5px; line-height: 1.7; color: var(--ink-3); }
+    .next-ep {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--blue-l); border: 1px solid var(--blue-l2); color: #1e3a8a;
+      font-size: 12px; font-weight: 800;
+    }
+    html[data-theme="dark"] .next-ep { background: #1b2e4d; border-color: #2a4570; color: #bfdbfe; }
+    .to-top {
+      position: fixed; right: 14px; bottom: 14px; z-index: 30;
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border-radius: 50%; background: var(--card); border: 1.5px solid var(--line-2);
+      color: var(--ink-2); font-size: 17px; font-weight: 900; text-decoration: none;
+      box-shadow: 0 6px 18px -8px rgba(15, 23, 42, .5);
+    }
+    .fx-formula { margin: 14px 0 4px; text-align: center; }
+    .fx-eq { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic; font-size: clamp(19px, 4.6vw, 24px); font-weight: 600; letter-spacing: .01em; color: var(--text); padding: 6px 0 2px; }
+    .fx-vars { list-style: none; margin: 8px 0 0; padding: 0; text-align: left; display: inline-block; }
+    .fx-vars li { font-size: clamp(12.5px, 3.2vw, 14px); line-height: 1.75; color: var(--text-2, var(--text)); }
+    .fx-vars li::before { content: "• "; color: var(--ink-3, #64748b); }
+    .fx-vars li b { font-style: italic; font-family: "Cambria Math", "Times New Roman", serif; color: var(--text); }
+    .fx-ex { margin: 8px 0 0; font-size: clamp(12.5px, 3.2vw, 14px); color: var(--text-2, var(--text)); text-align: left; }
+
+    /* ── 비공개 전용: 연결 카드 · 상태줄 ── */
+    body { background-image: none; }
+    .pv-gate { max-width: 560px; margin: 16px auto 40px; padding: 0 14px; }
+    .pv-card {
+      background: var(--card); border: 1px solid var(--line-2); border-radius: 16px;
+      padding: 20px 18px 18px; box-shadow: 0 14px 34px -22px rgba(15, 23, 42, .45);
+    }
+    .pv-card h2 { margin: 8px 0 6px; font-size: 17px; font-weight: 900; letter-spacing: -.035em; color: var(--text); }
+    .pv-card p { margin: 0 0 10px; font-size: 12.8px; line-height: 1.66; color: var(--ink-2); word-break: keep-all; }
+    .pv-card p:last-child { margin-bottom: 0; }
+    .pv-kicker {
+      display: inline-block; font-size: 10.5px; font-weight: 900; letter-spacing: .1em;
+      color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+      border-radius: 999px; padding: 3px 9px;
+    }
+    html[data-theme="dark"] .pv-kicker { color: #bfdbfe; background: #1b2e4d; border-color: #2a4570; }
+    .pv-steps { margin: 0 0 14px; padding: 0; list-style: none; counter-reset: pvstep; }
+    .pv-steps li {
+      position: relative; padding: 0 0 8px 26px; font-size: 12.4px; line-height: 1.6;
+      color: var(--ink-2); word-break: keep-all;
+    }
+    .pv-steps li:last-child { padding-bottom: 0; }
+    .pv-steps li::before {
+      counter-increment: pvstep; content: counter(pvstep);
+      position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--blue); color: #fff; font-size: 10.5px; font-weight: 900;
+      display: grid; place-items: center; line-height: 1;
+    }
+    .pv-steps b { color: var(--text); font-weight: 800; }
+    .pv-steps code {
+      font: inherit; font-size: 12px; font-weight: 800; color: var(--blue-d);
+      background: var(--blue-l); border-radius: 5px; padding: 1px 5px;
+    }
+    html[data-theme="dark"] .pv-steps code { color: #bfdbfe; background: #1b2e4d; }
+    .pv-go { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px;
+      font-size: 12.5px; font-weight: 800; color: var(--blue-d); text-decoration: none;
+      border-bottom: 1.5px solid var(--blue-l2); padding-bottom: 2px; }
+    .pv-go:hover { border-bottom-color: var(--blue); }
+    .pv-tokrow { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pv-tokrow input {
+      flex: 1 1 190px; min-width: 0; height: 42px; padding: 0 12px; box-sizing: border-box;
+      border-radius: 10px; border: 1.5px solid var(--line-2); background: var(--bg);
+      color: var(--text); font: inherit; font-size: 13px; outline: none;
+    }
+    .pv-tokrow input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); }
+    .pv-btn {
+      height: 42px; padding: 0 16px; border-radius: 10px; border: 0; cursor: pointer;
+      background: linear-gradient(180deg, #3B82F6, #2563EB); color: #fff;
+      font: inherit; font-size: 13.5px; font-weight: 800; white-space: nowrap;
+    }
+    .pv-btn:active { transform: translateY(1px); }
+    .pv-btn[disabled] { opacity: .65; cursor: progress; }
+    .pv-btn--ghost {
+      background: transparent; border: 1.5px solid var(--line-2); color: var(--ink-2);
+      height: 32px; padding: 0 11px; font-size: 11.5px; border-radius: 9px;
+    }
+    .pv-msg { min-height: 17px; margin: 10px 0 0; font-size: 12px; font-weight: 700; color: var(--red-d); }
+    .pv-msg.ok { color: var(--green-d); }
+    html[data-theme="dark"] .pv-msg.ok { color: #86efac; }
+    .pv-note { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--line-2);
+      font-size: 10.8px; line-height: 1.6; color: var(--ink-3); word-break: keep-all; }
+
+    .pv-toolbar {
+      max-width: 720px; margin: 6px auto 0; padding: 0 12px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 11.3px; color: var(--ink-3);
+    }
+    .pv-toolbar .pv-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
+    .pv-toolbar .pv-repo { font-weight: 800; color: var(--ink-2); }
+    .pv-toolbar .pv-spacer { flex: 1 1 auto; }
+    .pv-status {
+      max-width: 720px; margin: 10px auto 0; padding: 0 14px;
+      font-size: 12px; font-weight: 700; color: var(--ink-3); text-align: center;
+    }
+    .pv-empty .pv-card h2 { color: var(--red-d); }
+    .pv-credits { margin-top: 8px !important; color: var(--ink-3) !important; }
+    .pv-imgfail { background: repeating-linear-gradient(45deg, #eef2f8, #eef2f8 10px, #e2e8f0 10px, #e2e8f0 20px); }
+    /* display:flex 인 요소도 hidden 속성이 실제로 감추도록 */
+    .pv-toolbar[hidden], .pv-status[hidden], .ep-nav[hidden], .arch-row[hidden], .wt-end[hidden], .pv-gate[hidden] { display: none !important; }
+    .nav-badge--private { background: #111827 !important; color: #FDE68A !important; border: 1px solid #374151 !important; }
+    .nav-badge--private.on { background: #FDE68A !important; color: #111827 !important; border-color: #B45309 !important; }
+  </style>
+  <script src="auth-gate.js?v=34"></script>
+</head>
+<body id="top">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="hub-top">
+        <span class="hub-logo" aria-hidden="true">🔒</span>
+        <div class="hub-brand">
+          <b data-nq>비공개 웹툰</b>
+          <em id="roundBadge" data-nq>fire-study-private · 비공개 작업실</em>
+        </div>
+        <span class="badge badge-sync" id="syncStatus" title="불러온 컷 수" style="background:var(--blue-l)!important;color:var(--blue-d)!important;border:1px solid var(--blue-l2)!important;padding:3px 9px;">🔒 비공개</span>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
+      </div>
+      <nav class="pagenav" aria-label="학습 페이지 이동">
+        <a class="nav-badge nav-badge--home" href="home.html">🏠 홈</a>
+        <a class="nav-badge" href="./?v=27">🔥 화안기 30문제</a>
+        <a class="nav-badge" href="pe.html?v=27">📝 기술사 30문제</a>
+        <a class="nav-badge" href="essay.html?v=27">✍️ 서술형</a>
+        <a class="nav-badge" href="study.html?v=27">📚 오늘의 공부</a>
+        <a class="nav-badge" href="radio.html?v=27">🎧 라디오 MP3</a>
+        <a class="nav-badge" href="preview.html?v=27">🎨 예습 웹툰</a>
+        <a class="nav-badge nav-badge--private on" href="preview-private.html" aria-current="page" title="비공개 저장소(fire-study-private)의 웹툰·시안">🔒 비공개 웹툰</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=27" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+        <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
+        <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
+      </nav>
+      <div class="pagenav-sub" aria-label="보조 시안">
+        <span class="sub-lbl">공개 사이트</span>
+        <a href="preview.html" title="공개 연재 웹툰(제1~5화)">🎨 공개 연재 웹툰</a>
+        <a href="webtoon-pilots-1205.html" title="요일별 웹툰 14종 비교 시안">🖼️ 요일별 웹툰 14종 시안</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="arch-row" id="pvArchRow" role="navigation" aria-label="발행호 이동" hidden>
+    <span class="lbl">발행호</span>
+  </div>
+
+  <main class="wt-viewer" id="pvMain">
+    <section class="pv-gate" id="pvConnect" hidden>
+      <article class="pv-card">
+        <span class="pv-kicker">비공개 전용 뷰어</span>
+        <h2>🔒 한 번만 연결하면 계속 열립니다</h2>
+        <p>이 화면은 <b>비공개 저장소</b> <code style="font:inherit;font-weight:800">insuyun0731/fire-study-private</code> 의 웹툰·시안만 불러옵니다. 이 저장소를 읽을 수 있는 <b>읽기 전용 토큰</b>을 이 기기에 한 번 붙여 두면, 다음부터는 바로 열립니다.</p>
+        <ol class="pv-steps">
+          <li><b>GitHub 토큰 발급 페이지</b>를 엽니다.</li>
+          <li>Repository access → <b>Only select repositories</b> → <b>insuyun0731/fire-study-private</b> 하나만 고릅니다.</li>
+          <li>Permissions → <b>Contents: Read-only</b> 만 <b>Read</b> 로 바꿉니다. (다른 권한은 그대로 두세요)</li>
+          <li><b>Generate token</b> → <code>github_pat_…</code> 를 복사해 아래에 붙여넣고 <b>연결하기</b>.</li>
+        </ol>
+        <a class="pv-go" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">🔗 GitHub 토큰 발급 페이지 열기 →</a>
+        <div class="pv-tokrow">
+          <input id="pvToken" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="github_pat_… (읽기 전용 토큰)" aria-label="GitHub 읽기 전용 토큰" />
+          <button type="button" class="pv-btn" id="pvSave">연결하기</button>
+        </div>
+        <p class="pv-msg" id="pvMsg" role="status" aria-live="polite"></p>
+        <p class="pv-note">토큰은 이 브라우저(localStorage)에만 저장되고, <b>api.github.com</b> 에만 보냅니다. 사이트 서버·공개 저장소에는 남지 않습니다. 연결을 끊으려면 위쪽 <b>연결 해제</b> 를 누르면 됩니다. 원문 코드에 토큰은 한 글자도 넣지 않았습니다.</p>
+      </article>
+    </section>
+
+    <div class="pv-toolbar" id="pvToolbar" hidden>
+      <span class="pv-dot" aria-hidden="true"></span>
+      <span class="pv-repo">fire-study-private</span>
+      <span>연결됨 · 읽기 전용</span>
+      <span class="pv-spacer"></span>
+      <button type="button" class="pv-btn pv-btn--ghost" id="pvReload">새로고침</button>
+      <button type="button" class="pv-btn pv-btn--ghost" id="pvDisconnect">연결 해제</button>
+    </div>
+
+    <p class="pv-status" id="pvStatus" hidden></p>
+
+    <nav class="ep-nav ep-nav--top" id="pvNavTop" aria-label="회차 이동" hidden></nav>
+    <div id="pvStory"></div>
+  </main>
+
+  <section class="wt-end" id="pvEnd" hidden></section>
+  <nav class="ep-nav" id="pvNavBottom" aria-label="회차 이동" hidden></nav>
+
+  <a class="to-top" href="#top" aria-label="맨 위로">↑</a>
+
+  <script src="fx.js?v=34"></script>
+  <script src="fx-offline.js?v=34"></script>
+  <script>
+  /* ============================================================
+     비공개 웹툰 뷰어 (preview-private.html)
+     ------------------------------------------------------------
+     · 공개 저장소(fire-quiz)에는 토큰·비밀키를 두지 않는다.
+     · 이 기기의 localStorage["fx_private_gh_token"] 에만 사용자가
+       한 번 붙여 둔 GitHub Fine-grained PAT(Contents: Read-only)를 쓴다.
+     · 그림은 GitHub API 로 받아 blob → URL.createObjectURL 로 그린다.
+       (원본 URL을 직접 <img src> 로 쓰지 않는다 — 비공개 저장소라 인증이 필요하다)
+     · 그림 바이트는 Cache Storage("fx-private-webtoon-v1")에 남겨
+       다시 열 때 API 를 다시 부르지 않는다.
+     · 렌더링 DOM 은 preview.html 과 같다 —
+       .wt-wrap 대신 .wt-viewer, .wt-page · .wt-cut · .wt-b(말풍선) ·
+       .wt-narr(나레이션) · .wt-act · .wt-end(기준·이력) · .ep-nav(앞뒤 회차)
+     ============================================================ */
+  (function () {
+    "use strict";
+
+    var OWNER = "insuyun0731";
+    var REPO = "fire-study-private";
+    var BRANCH = "main";
+    var TOKEN_KEY = "fx_private_gh_token";
+    var CACHE = "fx-private-webtoon-v1";
+    var API_REPO = "https://api.github.com/repos/" + OWNER + "/" + REPO;
+    var CONTENT = API_REPO + "/contents/";
+
+    var S = {
+      token: "",
+      ver: "0",
+      eps: [],
+      curId: "",
+      urls: [],
+      blobs: {},
+      busy: false
+    };
+
+    var $ = function (sel, root) { return (root || document).querySelector(sel); };
+    function el(tag, cls) { var n = document.createElement(tag); if (cls) n.className = cls; return n; }
+    function esc(t) {
+      return String(t == null ? "" : t)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+    /* 저장소의 대사에 <br>·<b> 만 허용하고 나머지는 글자로 보여 준다 */
+    function rich(t) {
+      return esc(t)
+        .replace(/&lt;br\s*\/?&gt;/gi, "<br>")
+        .replace(/&lt;(\/?b)&gt;/gi, "<$1>")
+        .replace(/\n/g, "<br>");
+    }
+    function toCss(v) {
+      if (!v) return "";
+      if (typeof v === "string") return v;
+      var out = [];
+      for (var k in v) {
+        if (!Object.prototype.hasOwnProperty.call(v, k)) continue;
+        var key = String(k).replace(/[A-Z]/g, function (c) { return "-" + c.toLowerCase(); });
+        var val = v[k];
+        if (val === null || val === undefined || val === "") continue;
+        if (typeof val === "number") val = val + (key === "z-index" ? "" : "%");
+        out.push(key + ":" + val);
+      }
+      return out.join(";");
+    }
+    function encPath(p) {
+      return String(p).replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/");
+    }
+    function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+    /* ── 토큰 ─────────────────────────────────────────── */
+    function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
+    function setToken(t) {
+      try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    }
+
+    /* ── GitHub API ───────────────────────────────────── */
+    function apiFetch(url, raw, token) {
+      return fetch(url, {
+        headers: {
+          "Authorization": "Bearer " + token,
+          "Accept": raw ? "application/vnd.github.raw" : "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28"
+        },
+        cache: "no-store"
+      }).then(function (res) {
+        if (res.ok) return res;
+        var e = new Error("HTTP " + res.status);
+        e.status = res.status;
+        return res.text().then(function (t) {
+          e.body = t;
+          try { e.json = JSON.parse(t); } catch (x) {}
+          throw e;
+        }, function () { throw e; });
+      });
+    }
+
+    function readJSON(path) {
+      return apiFetch(CONTENT + encPath(path) + "?ref=" + BRANCH, true, S.token)
+        .then(function (res) { return res.text(); })
+        .then(function (txt) {
+          try { return JSON.parse(txt); }
+          catch (e) { throw new Error("JSON 형식이 아닙니다: " + path); }
+        });
+    }
+
+    function readBlob(path) {
+      var url = CONTENT + encPath(path) + "?ref=" + BRANCH;
+      var key = url + "#" + S.ver;
+      if (S.blobs[key]) return Promise.resolve(S.blobs[key]);
+      var cached = null;
+      return Promise.resolve()
+        .then(function () {
+          if (!window.caches) return null;
+          return caches.open(CACHE).then(function (c) { return c.match(key); });
+        })
+        .then(function (hit) {
+          if (!hit) return null;
+          return hit.blob();
+        })
+        .catch(function () { return null; })
+        .then(function (blob) {
+          if (blob) { cached = blob; return cached; }
+          return apiFetch(url, true, S.token).then(function (res) { return res.blob(); });
+        })
+        .then(function (blob) {
+          S.blobs[key] = blob;
+          if (!cached && window.caches) {
+            caches.open(CACHE).then(function (c) {
+              c.put(key, new Response(blob, {
+                headers: { "Content-Type": blob.type || "application/octet-stream" }
+              })).catch(function () {});
+            }).catch(function () {});
+          }
+          return blob;
+        });
+    }
+
+    function blobURL(path) {
+      return readBlob(path).then(function (blob) {
+        var u = URL.createObjectURL(blob);
+        S.urls.push(u);
+        return u;
+      });
+    }
+
+    function releaseURLs() {
+      S.urls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+      S.urls = [];
+    }
+
+    function resolveSrc(base, src) {
+      var s = String(src || "").replace(/^\.\//, "");
+      if (!s) return "";
+      if (/^webtoons\//.test(s) || /^https?:/.test(s)) return s;
+      return base ? base + "/" + s : s;
+    }
+
+    /* ── 화면 조각 ─────────────────────────────────────── */
+    function setStatus(msg) {
+      var n = $("#pvStatus");
+      if (!msg) { n.hidden = true; n.textContent = ""; return; }
+      n.hidden = false; n.textContent = msg;
+    }
+
+    function showConnect(msg) {
+      $("#pvConnect").hidden = false;
+      $("#pvToolbar").hidden = true;
+      $("#pvStory").innerHTML = "";
+      $("#pvEnd").hidden = true;
+      $("#pvNavTop").hidden = true;
+      $("#pvNavBottom").hidden = true;
+      $("#pvArchRow").hidden = true;
+      setStatus("");
+      if (msg) {
+        var m = $("#pvMsg");
+        m.className = "pv-msg";
+        m.textContent = msg;
+      }
+      try { $("#pvToken").focus(); } catch (e) {}
+    }
+
+    function showEmpty() {
+      $("#pvConnect").hidden = true;
+      $("#pvToolbar").hidden = false;
+      $("#pvStory").innerHTML =
+        '<section class="pv-gate pv-empty"><article class="pv-card">' +
+        '<span class="pv-kicker">비어 있음</span>' +
+        '<h2>아직 비공개 웹툰이 없습니다</h2>' +
+        '<p>연결은 정상입니다. <b>webtoons/index.json</b> 에 회차를 등록하면 이 화면에 바로 나타납니다.</p>' +
+        '<p>규격(에피소드 JSON·컷·말풍선·나레이션 필드)은 저장소의 <b>webtoons/README.md</b> 에 있습니다.</p>' +
+        '</article></section>';
+      $("#pvEnd").hidden = true;
+      $("#pvNavTop").hidden = true;
+      $("#pvNavBottom").hidden = true;
+      $("#pvArchRow").hidden = true;
+      setStatus("");
+    }
+
+    function showError(err) {
+      var s = err && err.status;
+      var text;
+      if (s === 401) text = "토큰이 올바르지 않거나 만료되었습니다(401). 새 토큰을 만들어 다시 연결해 주세요.";
+      else if (s === 403) text = "권한이 없거나 호출 한도를 넘었습니다(403). 토큰의 Contents 권한이 Read-only인지, 저장소가 fire-study-private로 지정됐는지 확인해 주세요.";
+      else if (s === 404) text = "저장소나 파일을 찾을 수 없습니다(404). 토큰의 Repository access에 fire-study-private가 들어 있는지 확인해 주세요.";
+      else if (err && err.message) text = err.message;
+      else text = "불러오지 못했습니다.";
+      $("#pvConnect").hidden = true;
+      $("#pvToolbar").hidden = false;
+      $("#pvStory").innerHTML =
+        '<section class="pv-gate pv-empty"><article class="pv-card">' +
+        '<span class="pv-kicker">연결 확인 필요</span>' +
+        '<h2>비공개 웹툰을 열지 못했습니다</h2>' +
+        '<p>' + esc(text) + '</p>' +
+        '<p class="pv-note">위쪽 <b>연결 해제</b> 를 누른 뒤 새 토큰으로 다시 연결하면 됩니다.</p>' +
+        '</article></section>';
+      $("#pvEnd").hidden = true;
+      $("#pvNavTop").hidden = true;
+      $("#pvNavBottom").hidden = true;
+      setStatus("");
+    }
+
+    /* ── 발행호 칩 ────────────────────────────────────── */
+    function renderChips() {
+      var row = $("#pvArchRow");
+      while (row.children.length > 1) row.removeChild(row.lastChild);
+      S.eps.forEach(function (ep) {
+        var label = ep.chip || (ep.date ? String(ep.date).slice(5) : ep.id);
+        var node;
+        if (ep.id === S.curId) {
+          node = el("span", "nav-badge active");
+          node.setAttribute("aria-current", "page");
+          node.title = ep.title || ep.id;
+          node.innerHTML = esc(label) + ' <span class="now">지금</span>';
+        } else {
+          node = el("a", "nav-badge");
+          node.href = "?ep=" + encodeURIComponent(ep.id);
+          node.dataset.ep = ep.id;
+          node.title = ep.title || ep.id;
+          node.textContent = label;
+        }
+        row.appendChild(node);
+      });
+      row.hidden = !S.eps.length;
+      try { row.scrollLeft = row.scrollWidth; } catch (e) {}
+    }
+
+    function navHTML(prev, next, top) {
+      var h = '<nav class="ep-nav' + (top ? " ep-nav--top" : "") + '" aria-label="회차 이동">';
+      if (prev) {
+        h += '<a class="ep-nav-link" data-ep="' + esc(prev.id) + '" href="?ep=' + encodeURIComponent(prev.id) + '">← 이전 화 · ' +
+             esc(prev.title || prev.chip || prev.id) + '</a>';
+      } else {
+        h += '<span class="ep-nav-ghost"></span>';
+      }
+      if (next) {
+        h += '<a class="ep-nav-link" data-ep="' + esc(next.id) + '" href="?ep=' + encodeURIComponent(next.id) + '">다음 화 · ' +
+             esc(next.title || next.chip || next.id) + ' →</a>';
+      }
+      if (!prev && !next) h += '<span class="ep-nav-ghost"></span>';
+      h += '</nav>';
+      return h;
+    }
+
+    function navSet(prev, next) {
+      var t = $("#pvNavTop"), b = $("#pvNavBottom");
+      t.outerHTML = navHTML(prev, next, true);
+      b.outerHTML = navHTML(prev, next, false);
+    }
+
+    function indexOf(id) {
+      for (var i = 0; i < S.eps.length; i++) if (S.eps[i].id === id) return i;
+      return -1;
+    }
+
+    /* ── 그림 불러오기 (동시 4장) ─────────────────────── */
+    function loadImages(items, onProgress) {
+      return new Promise(function (resolve) {
+        var i = 0, active = 0, done = 0, MAX = 4, failed = 0;
+        if (!items.length) return resolve({ failed: 0 });
+        function tick() {
+          if (onProgress) onProgress(done, items.length, failed);
+        }
+        function next() {
+          while (active < MAX && i < items.length) {
+            (function (it) {
+              active++;
+              blobURL(it.path)
+                .then(function (u) { it.img.src = u; })
+                .catch(function () { failed++; it.img.classList.add("pv-imgfail"); it.img.alt = "그림을 불러오지 못했습니다"; })
+                .then(function () {
+                  active--; done++; tick();
+                  if (done >= items.length) resolve({ failed: failed });
+                  else next();
+                });
+            })(items[i++]);
+          }
+        }
+        next();
+      });
+    }
+
+    /* ── 한 화 그리기 ─────────────────────────────────── */
+    function render(ep, epPath, prev, next) {
+      releaseURLs();
+      var base = epPath.replace(/\/[^\/]*$/, "");
+      var cover = ep.cover || {};
+      var coverSrc = typeof cover === "string" ? cover : cover.src;
+
+      var story = $("#pvStory");
+      var frag = document.createDocumentFragment();
+      var items = [];
+
+      /* 표지 */
+      if (coverSrc) {
+        var fig = el("figure", "wt-cut wt-cover");
+        fig.id = "cover";
+        var cimg = el("img");
+        cimg.width = cover.width || 780;
+        cimg.height = cover.height || 1040;
+        cimg.alt = cover.alt || "";
+        cimg.setAttribute("fetchpriority", "high");
+        var scrim = el("div", "cover-scrim");
+        var cin = el("div", "cover-in");
+        var kick = el("span", "cover-kicker");
+        kick.textContent = cover.kicker || ep.kicker || "비공개 웹툰";
+        var h1 = el("h1");
+        h1.innerHTML = rich(cover.title || ep.title || "");
+        cin.appendChild(kick);
+        cin.appendChild(h1);
+        if (ep.subtitle) { var sub = el("p", "cover-sub"); sub.textContent = ep.subtitle; cin.appendChild(sub); }
+        if (ep.byline) { var by = el("p", "cover-by"); by.textContent = ep.byline; cin.appendChild(by); }
+        fig.appendChild(cimg);
+        fig.appendChild(scrim);
+        fig.appendChild(cin);
+        frag.appendChild(fig);
+        items.push({ img: cimg, path: resolveSrc(base, coverSrc) });
+      }
+
+      /* 컷 */
+      (ep.cuts || []).forEach(function (cut, idx) {
+        if (cut.act) frag.appendChild(actRow(cut.act));
+        var sec = el("section", "wt-page");
+        sec.id = cut.id || ("cut-" + pad2(idx + 1));
+        var box = el("div", "wt-cut");
+        var img = el("img");
+        img.width = cut.width || 780;
+        img.height = cut.height || 1040;
+        img.alt = cut.alt || "";
+        img.loading = idx < 3 ? "eager" : "lazy";
+        img.decoding = "async";
+        box.appendChild(img);
+        (cut.narrations || []).forEach(function (n) {
+          var p = el("p", "wt-narr");
+          p.innerHTML = rich(n.text);
+          var st = toCss(n.style);
+          if (st) p.setAttribute("style", st);
+          box.appendChild(p);
+        });
+        (cut.bubbles || []).forEach(function (b) {
+          var d = el("div", "wt-b " + (b.cls || "t-dc"));
+          d.innerHTML = rich(b.text);
+          if (b.speaker) d.setAttribute("data-speaker", b.speaker);
+          if (b.head) d.setAttribute("data-head", b.head);
+          var st = toCss(b.style);
+          if (st) d.setAttribute("style", st);
+          box.appendChild(d);
+        });
+        sec.appendChild(box);
+        frag.appendChild(sec);
+        items.push({ img: img, path: resolveSrc(base, cut.src) });
+      });
+
+      story.innerHTML = "";
+      story.appendChild(frag);
+
+      /* 마무리 카드 */
+      var end = $("#pvEnd");
+      var endHTML = "";
+      if (ep.standard || ep.next_ep || ep.credits) {
+        endHTML += '<article class="card">';
+        if (ep.standard) {
+          endHTML += '<h2>이 화에 쓴 기준</h2><p>' + rich(ep.standard) + '</p>';
+        }
+        if (ep.standard_src) endHTML += '<p class="src">' + rich(ep.standard_src) + '</p>';
+        if (ep.next_ep) endHTML += '<div class="next-ep">' + rich(ep.next_ep) + '</div>';
+        if (ep.credits) endHTML += '<p class="src pv-credits">' + rich(ep.credits) + '</p>';
+        endHTML += '</article>';
+      }
+      end.innerHTML = endHTML;
+      end.hidden = !endHTML;
+
+      /* 앞뒤 회차 */
+      var canNav = !!(prev || next);
+      $("#pvNavTop").hidden = !canNav;
+      $("#pvNavBottom").hidden = !canNav;
+      if (canNav) navSet(prev, next);
+
+      /* 머리말 */
+      var rb = $("#roundBadge");
+      if (rb) rb.textContent = ep.roundBadge || (ep.date ? ep.date + " · " + (ep.title || "") : ep.id);
+      document.title = "🔒 " + (ep.title || ep.id) + " · 비공개 웹툰";
+      var total = (ep.cuts || []).length;
+      var badge = $("#syncStatus");
+      if (badge) badge.textContent = "🎬 " + total + "컷";
+      $("#pvArchRow").hidden = false;
+      renderChips();
+
+      setStatus("그림 불러오는 중… 0/" + items.length);
+      loadImages(items, function (done, all, failed) {
+        if (done < all) setStatus("그림 불러오는 중… " + done + "/" + all);
+        else if (failed) setStatus(failed + "장을 불러오지 못했습니다. 새로고침 해 보세요.");
+        else setStatus("");
+      }).then(function (r) {
+        if (!r.failed) setStatus("");
+      });
+
+      try { window.scrollTo(0, 0); } catch (e) {}
+    }
+
+    function actRow(a) {
+      var d = el("div", "wt-act");
+      var s = el("span"); s.textContent = a.label || "";
+      var b = el("b"); b.textContent = a.title || "";
+      var i = el("i");
+      d.appendChild(s); d.appendChild(b); d.appendChild(i);
+      return d;
+    }
+
+    /* ── 회차 열기 ────────────────────────────────────── */
+    function sortEps(list) {
+      return list.slice().sort(function (a, b) {
+        var ka = String(a.date || "") + "|" + String(a.order == null ? "" : pad2(a.order)) + "|" + String(a.id);
+        var kb = String(b.date || "") + "|" + String(b.order == null ? "" : pad2(b.order)) + "|" + String(b.id);
+        return ka < kb ? -1 : ka > kb ? 1 : 0;
+      });
+    }
+
+    function openEpisode(id) {
+      if (S.busy) return;
+      var i = indexOf(id);
+      if (i < 0) i = S.eps.length - 1;
+      var entry = S.eps[i];
+      if (!entry) return showEmpty();
+      S.busy = true;
+      var epPath = entry.episode ? String(entry.episode).replace(/^\/+/, "") : "";
+      if (!epPath) epPath = entry.id + "/episode.json";
+      if (epPath.indexOf("webtoons/") !== 0) epPath = "webtoons/" + epPath;
+      setStatus("회차 정보 불러오는 중…");
+      var ready;
+      if (entry.cuts && entry.cuts.length) ready = Promise.resolve(entry);
+      else ready = readJSON(epPath);
+      ready.then(function (ep) {
+        S.curId = ep.id || entry.id;
+        render(ep, epPath, S.eps[i - 1], S.eps[i + 1]);
+        S.busy = false;
+      }).catch(function (err) {
+        S.busy = false;
+        showError(err);
+      });
+    }
+
+    function go(id, push) {
+      if (push !== false) {
+        try { history.pushState({ ep: id }, "", "?ep=" + encodeURIComponent(id)); } catch (e) {}
+      }
+      openEpisode(id);
+    }
+
+    /* ── 시작 ─────────────────────────────────────────── */
+    function boot() {
+      S.token = getToken();
+      if (!S.token) { showConnect(""); return; }
+      $("#pvConnect").hidden = true;
+      $("#pvToolbar").hidden = false;
+      setStatus("비공개 저장소 확인 중…");
+
+      readJSON("webtoons/index.json").then(function (idx) {
+        S.ver = String(idx.updated_at || idx.version || "0");
+        S.eps = sortEps((idx.episodes || []).map(function (e) {
+          return typeof e === "string" ? { id: e } : (e || {});
+        }));
+        if (!S.eps.length) return showEmpty();
+        var want = "";
+        try { want = new URLSearchParams(location.search).get("ep") || ""; } catch (e) {}
+        if (!want || indexOf(want) < 0) want = S.eps[S.eps.length - 1].id;
+        openEpisode(want);
+      }).catch(function (err) {
+        if (err && err.status === 404) {
+          /* index.json 이 아직 없는 경우 = 등록된 회차 없음 */
+          $("#pvToolbar").hidden = false;
+          $("#pvConnect").hidden = true;
+          return showEmpty();
+        }
+        showError(err);
+      });
+    }
+
+    /* ── 이벤트 ───────────────────────────────────────── */
+    document.addEventListener("click", function (ev) {
+      var a = ev.target.closest ? ev.target.closest("[data-ep]") : null;
+      if (a) {
+        ev.preventDefault();
+        go(a.getAttribute("data-ep"));
+        return;
+      }
+      if (ev.target && ev.target.id === "pvReload") {
+        location.reload();
+      }
+    });
+
+    window.addEventListener("popstate", function (ev) {
+      var id = (ev.state && ev.state.ep) || "";
+      if (!id) { try { id = new URLSearchParams(location.search).get("ep") || ""; } catch (e) {} }
+      if (id && indexOf(id) >= 0 && id !== S.curId) openEpisode(id);
+    });
+
+    var saveBtn = $("#pvSave");
+    if (saveBtn) {
+      var msg = $("#pvMsg");
+      function say(text, ok) {
+        msg.className = "pv-msg" + (ok ? " ok" : "");
+        msg.textContent = text || "";
+      }
+      function connect() {
+        var raw = String(($("#pvToken") || {}).value || "").trim();
+        if (!raw) return say("토큰을 붙여넣어 주세요.");
+        if (!/^(github_pat_[A-Za-z0-9_]+|ghp_[A-Za-z0-9]{20,})$/.test(raw)) {
+          return say("github_pat_… 또는 ghp_… 로 시작하는 값을 그대로 붙여넣어 주세요.");
+        }
+        saveBtn.disabled = true;
+        saveBtn.textContent = "확인 중…";
+        say("");
+        apiFetch(API_REPO, false, raw).then(function (res) { return res.json(); }).then(function (repo) {
+          if (!repo || repo.full_name !== OWNER + "/" + REPO) throw new Error("다른 저장소 토큰입니다.");
+          if (repo.private !== true) throw new Error("이 저장소가 비공개로 보이지 않습니다. 토큰 저장소 선택을 확인해 주세요.");
+          setToken(raw);
+          say("연결되었습니다. 여는 중…", true);
+          setTimeout(function () { location.reload(); }, 400);
+        }).catch(function (err) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "연결하기";
+          var s = err && err.status;
+          if (s === 401) say("토큰이 올바르지 않거나 만료되었습니다(401).");
+          else if (s === 403) say("권한이 없습니다(403). Contents: Read-only 인지 확인해 주세요.");
+          else if (s === 404 || (err && /다른 저장소/.test(err.message))) say("fire-study-private 를 읽을 수 없습니다. Repository access 선택을 확인해 주세요.");
+          else say((err && err.message) || "확인하지 못했습니다. 다시 시도해 주세요.");
+        });
+      }
+      saveBtn.addEventListener("click", connect);
+      $("#pvToken").addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter") { ev.preventDefault(); connect(); }
+      });
+    }
+
+    var dis = $("#pvDisconnect");
+    if (dis) {
+      dis.addEventListener("click", function () {
+        if (!confirm("이 기기에서 비공개 웹툰 연결을 해제할까요? 저장해 둔 그림 캐시도 지웁니다.")) return;
+        setToken("");
+        S.blobs = {};
+        if (window.caches && caches.delete) caches.delete(CACHE).catch(function () {});
+        location.href = "preview-private.html";
+      });
+    }
+
+    boot();
+  })();
+  </script>
+</body>
+</html>
