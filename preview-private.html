@@ -573,11 +573,14 @@
         row.appendChild(node);
       });
       row.hidden = !S.eps.length;
-      try { row.scrollLeft = row.scrollWidth; } catch (e) {}
+      try {
+        var act = row.querySelector(".nav-badge.active");
+        row.scrollLeft = act ? Math.max(0, act.offsetLeft - 10) : row.scrollWidth;
+      } catch (e) {}
     }
 
-    function navHTML(prev, next, top) {
-      var h = '<nav class="ep-nav' + (top ? " ep-nav--top" : "") + '" aria-label="회차 이동">';
+    function navInner(prev, next) {
+      var h = "";
       if (prev) {
         h += '<a class="ep-nav-link" data-ep="' + esc(prev.id) + '" href="?ep=' + encodeURIComponent(prev.id) + '">← 이전 화 · ' +
              esc(prev.title || prev.chip || prev.id) + '</a>';
@@ -588,15 +591,13 @@
         h += '<a class="ep-nav-link" data-ep="' + esc(next.id) + '" href="?ep=' + encodeURIComponent(next.id) + '">다음 화 · ' +
              esc(next.title || next.chip || next.id) + ' →</a>';
       }
-      if (!prev && !next) h += '<span class="ep-nav-ghost"></span>';
-      h += '</nav>';
       return h;
     }
 
     function navSet(prev, next) {
       var t = $("#pvNavTop"), b = $("#pvNavBottom");
-      t.outerHTML = navHTML(prev, next, true);
-      b.outerHTML = navHTML(prev, next, false);
+      if (t) t.innerHTML = navInner(prev, next);
+      if (b) b.innerHTML = navInner(prev, next);
     }
 
     function indexOf(id) {
