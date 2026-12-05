@@ -173,11 +173,12 @@
     bar.setAttribute("aria-hidden", "true");
     document.body.appendChild(bar);
 
-    /* 고정 탭바는 두 덩어리로 나눈다.
-       strip = 탭 띠 (🏠 홈부터 차례대로, 남은 폭 안에서 가로 스크롤)
+    /* 고정 탭바는 세 덩어리로 나눈다.
+       lead  = 🏠 홈 + ⏱️ 공부시간 (왼쪽에 붙박이 — 늘 한 번에 누른다)
+       strip = 나머지 탭 (남은 폭 안에서 가로 스크롤)
        tail  = ⏱ 초소형 타이머 (오른쪽에 붙박이 — 스크롤과 상관없이 같은 자리)
-       2026-12-05: 탭 순서를 페이지와 똑같이 지키려고 왼쪽 lead(공부시간·타이머)를
-       없애고, 타이머만 오른쪽 끝에 따로 세웠다. */
+       2026-12-05: 탭 순서는 페이지 그대로 [홈 → 공부시간 → 학습 6 → 보조 도구] 이고,
+       그중 앞의 두 탭만 띠 밖에 세워 스크롤과 상관없이 남겨 둔다. */
     var navShow = splitFixedNav(bar);   // ?v=27 — 탭 띠 가로 이동(터치·드래그·휠) 배선
 
     var on = false;
@@ -210,10 +211,18 @@
     paint();
   }
 
-  /** 고정 탭바를 [strip(탭 띠) | tail(타이머)] 로 재배치한다. */
+  /** 고정 탭바를 [lead(홈·공부시간) | strip(탭 띠) | tail(타이머)] 로 재배치한다.
+
+      2026-12-05: ⏱️ 공부시간을 🏠 홈 바로 옆(두 번째)으로 옮기면서, 이 두 탭만은
+      띠 밖 왼쪽에 붙박이로 세운다. 띠가 현재 탭을 가운데로 맞추려고 옆으로 넘어가도
+      홈·공부시간은 늘 같은 자리에 남아, 폰에서도 가로 스크롤 없이 한 번에 누를 수 있다.
+      (띠 안에 두면 📚 오늘의 공부·🎧 라디오 같은 페이지에서 띠가 오른쪽으로 넘어가
+       두 탭이 화면 밖으로 사라졌다 — 400px 실측 scrollLeft 385px.) */
   function splitFixedNav(bar) {
     var timer = bar.querySelector("[data-fx-st]");
 
+    var lead = document.createElement("div");
+    lead.className = "fx-nav-lead";
     var strip = document.createElement("div");
     strip.className = "fx-nav-scroll";
     var tail = document.createElement("div");
@@ -226,6 +235,12 @@
       if (kids[i] !== strip && kids[i] !== tail) strip.appendChild(kids[i]);
     }
 
+    // 🏠 홈 · ⏱️ 공부시간 만 띠에서 빼 왼쪽 붙박이로 (페이지 탭 순서 그대로)
+    var pinHome = strip.querySelector(".nav-badge--home");
+    var pinStudy = strip.querySelector(".nav-badge--study");
+    if (pinHome) lead.appendChild(pinHome);
+    if (pinStudy) lead.appendChild(pinStudy);
+
     // 탭 사이 공백 텍스트 노드는 flex 에서 무시되지만, 지워 두면 계산이 단순해진다
     for (var n = bar.firstChild; n; ) {
       var next = n.nextSibling;
@@ -233,6 +248,7 @@
       n = next;
     }
 
+    if (lead.children.length) bar.appendChild(lead);
     bar.appendChild(strip);
     if (timer) bar.appendChild(tail);
     return wireNavScroll(bar, strip);
