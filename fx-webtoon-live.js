@@ -1,6 +1,17 @@
 /* ============================================================
    예습 웹툰 — 연재·시안 하부탭 + 최신 회차 읽기 (fx-webtoon-live.js)
    ------------------------------------------------------------
+   v3 (2026-12-06) — 지시: "시안을 12a 12b 로 각각 나누지 말고,
+   시안 올린 스타일을 다 통합해서 참고용 A · 참고용 B,
+   강도상향 14컷 시안처럼 비슷한 것끼리 모아 볼 것."
+
+   · 시안 탭은 회차 단추를 20개로 늘어놓지 않고 **5묶음**으로 보여 준다.
+       참고용 A · 참고용 B · 강도상향 14컷 · 5컷 시안 · 스타일 맛보기
+     묶음을 고르면 그 묶음의 시안들이 요일·편 구분선과 함께
+     한 화면에 위에서부터 이어 그려져 세로로 비교할 수 있다.
+     분류는 아래 pilotGroupOf() 규칙으로 자동이라, 새 시안이 index.json 에
+     올라와도 같은 규칙이면 해당 묶음에 저절로 들어간다.
+
    v2 (2026-12-05) — 사용자 요청: "웹툰 누르면 자꾸 시안으로 가는데,
    같은 선상에 두지 말고, '비공개'라는 말도 빼고, 시안은 하부탭으로."
 
@@ -8,7 +19,7 @@
        [🎨 연재 웹툰]  ← 기본. 정적 회차(제5화)가 먼저 보인다.
                          저장소 webtoons/ 에 정식 연재분이 올라와 있으면
                          그 회차를 정적 회차 위에 그린다.
-       [🖼️ 시안]      ← 요일별 A/B 시안(12-07~13)을 그린다.
+       [🖼️ 시안]      ← 요일별 A/B 시안(12-07~13)을 묶음 단위로 그린다.
    · 상단 전역 탭바와 회차 단추 줄에는 시안 항목을 두지 않는다.
    · 회차 구분 (index.json 항목):
        kind/type/series/category/status 가 serial·main·daily·official·
@@ -65,7 +76,9 @@
     eps: [],
     serial: [],
     pilot: [],
+    groups: [],
     tab: "serial",
+    serialView: "live",
     cur: { serial: "", pilot: "" },
     ready: { serial: false, pilot: false },
     tried: { serial: false, pilot: false },
@@ -151,19 +164,27 @@
 
   /* 폴더 목록에서 파일별 blob sha 를 받아 둔다 — 같은 이름으로 그림이
      교체되면 sha 가 달라져 캐시 키가 바뀐다(옛 바이트 재사용 방지). */
-  function loadDirSha(tab, dir) {
-    if (!dir) { S.sha[tab] = {}; return Promise.resolve({}); }
+  function loadDirSha(tab, dir, merge) {
+    if (!merge) S.sha[tab] = {};
+    if (!dir) return Promise.resolve(S.sha[tab] || {});
     return apiFetch(CONTENT + encPath(dir) + "?ref=" + BRANCH, false, S.token)
       .then(function (res) { return res.json(); })
       .then(function (list) {
-        var map = {};
+        var map = S.sha[tab] || (S.sha[tab] = {});
         (Array.isArray(list) ? list : []).forEach(function (f) {
           if (f && f.path && f.sha) map[String(f.path)] = String(f.sha);
         });
-        S.sha[tab] = map;
         return map;
       })
-      .catch(function () { S.sha[tab] = {}; return {}; });
+      .catch(function () { return S.sha[tab] || (S.sha[tab] = {}); });
+  }
+
+  /* 시안 묶음은 회차 폴더가 여러 개라 sha 목록을 합쳐서 쓴다 */
+  function loadDirsSha(tab, dirs) {
+    S.sha[tab] = {};
+    if (!dirs || !dirs.length) return Promise.resolve({});
+    return Promise.all(dirs.map(function (d) { return loadDirSha(tab, d, true); }))
+      .then(function () { return S.sha[tab]; });
   }
 
   function dropOldCaches() {
@@ -251,6 +272,96 @@
       var kb = String(b.date || "") + "|" + String(b.order == null ? "" : pad2(b.order)) + "|" + String(b.id);
       return ka < kb ? -1 : ka > kb ? 1 : 0;
     });
+  }
+
+  /* ── 시안 묶음 (참고용 A · 참고용 B · 강도상향 14컷 · 5컷 · 맛보기) ──
+     새 시안이 index.json 에 올라와도 아래 규칙으로 저절로 분류된다.
+     항목에 group / group_key / section 값을 적으면(영문 key 또는 한글 이름)
+     그 값을 먼저 따르므로, 나중에 묶음을 손으로 정하고 싶을 때도 된다. */
+  var WD_KO = { mon: "월", tue: "화", wed: "수", thu: "목", fri: "금", sat: "토", sun: "일" };
+  var PILOT_GROUPS = [
+    { key: "ref-a", label: "참고용 A", note: "요일별 A 스타일" },
+    { key: "ref-b", label: "참고용 B", note: "요일별 B 스타일" },
+    { key: "upgrade", label: "강도상향 14컷", note: "14컷 강도 상향" },
+    { key: "five", label: "5컷 시안", note: "5컷 비교" },
+    { key: "taste", label: "스타일 맛보기", note: "수·목·토 A 맛보기" },
+    { key: "other", label: "그 밖의 시안", note: "분류 밖" }
+  ];
+
+  function groupDef(key) {
+    for (var i = 0; i < PILOT_GROUPS.length; i++) if (PILOT_GROUPS[i].key === key) return PILOT_GROUPS[i];
+    return null;
+  }
+
+  function groupKeyFromText(v) {
+    var t = norm(v);
+    if (!t) return "";
+    for (var i = 0; i < PILOT_GROUPS.length; i++) {
+      if (t === norm(PILOT_GROUPS[i].key) || t === norm(PILOT_GROUPS[i].label)) return PILOT_GROUPS[i].key;
+    }
+    return "";
+  }
+
+  function pilotGroupOf(ep) {
+    var explicit = groupKeyFromText(ep.group) || groupKeyFromText(ep.group_key) || groupKeyFromText(ep.section);
+    if (explicit) return explicit;
+    var id = norm(ep.id);
+    if (/^p5[-_]/.test(id)) return "five";                       /* p5-2026-12-07-mon-a */
+    if (/upgrade|14[-_]?cuts?|14\s*컷/.test(id)) return "upgrade"; /* 2026-12-05-upgrade-14cuts */
+    if (/sample|맛보기/.test(id)) return "taste";                 /* 2026-12-05-sample-wed-a */
+    var m = id.match(/^\d{4}-\d{2}-\d{2}-(mon|tue|wed|thu|fri|sat|sun)[-_](a|b)($|[-_])/);
+    if (m) return m[2] === "b" ? "ref-b" : "ref-a";            /* 2026-12-07-mon-a */
+    return "other";
+  }
+
+  /* 구분선에 쓸 요일·편 이름 — "월 A", "월 A · 5컷", "수 A · 맛보기" */
+  function epDayLabel(ep) {
+    var id = norm(ep.id);
+    var m = id.match(/(?:^|[-_])(mon|tue|wed|thu|fri|sat|sun)(?:[-_](a|b))?(?:$|[-_])/);
+    var base = "", tail = "";
+    if (m) { base = WD_KO[m[1]] || ""; if (m[2]) base += (base ? " " : "") + m[2].toUpperCase(); }
+    if (/^p5[-_]/.test(id)) tail = "5컷";
+    else if (/sample|맛보기/.test(id)) tail = "맛보기";
+    else if (/upgrade|14[-_]?cuts?|14\s*컷/.test(id)) tail = "14컷";
+    if (base && tail) return base + " · " + tail;
+    return base || tail;
+  }
+
+  function buildGroups(list) {
+    var by = {};
+    list.forEach(function (ep) {
+      var k = pilotGroupOf(ep);
+      if (!by[k]) by[k] = [];
+      by[k].push(ep);
+    });
+    var out = [];
+    PILOT_GROUPS.forEach(function (g) {
+      if (by[g.key] && by[g.key].length) {
+        out.push({ key: g.key, label: g.label, note: g.note, items: sortEps(by[g.key]) });
+      }
+      delete by[g.key];
+    });
+    Object.keys(by).forEach(function (k) {
+      if (!by[k].length) return;
+      out.push({ key: k, label: k, note: "", items: sortEps(by[k]) });
+    });
+    return out;
+  }
+
+  function findGroup(key) {
+    for (var i = 0; i < S.groups.length; i++) if (S.groups[i].key === key) return S.groups[i];
+    return null;
+  }
+
+  /* 회차 id·묶음 key 어느 쪽으로 들어와도 묶음 key 로 바꿔 준다 */
+  function resolveGroupRef(ref) {
+    var r = norm(ref);
+    if (!r) return "";
+    if (findGroup(r)) return r;
+    for (var i = 0; i < S.pilot.length; i++) {
+      if (norm(S.pilot[i].id) === r) return pilotGroupOf(S.pilot[i]);
+    }
+    return "";
   }
 
   function indexOf(list, id) {
@@ -360,16 +471,18 @@
       S.eps = sortEps(all);
       S.serial = S.eps.filter(function (e) { return kindOf(e) === "serial"; });
       S.pilot = S.eps.filter(function (e) { return kindOf(e) === "pilot"; });
+      S.groups = buildGroups(S.pilot);
       S.idxLoaded = true;
       updateCount();
       return S.eps;
     });
   }
 
+  /* 시안 탭 배지 숫자 = 회차 수가 아니라 묶음 수(5) */
   function updateCount() {
     var em = document.querySelector('[data-wt-tab="pilot"] em');
     if (!em) return;
-    var n = S.pilot.length;
+    var n = S.groups.length;
     em.textContent = n ? String(n) : "";
     em.hidden = !n;
   }
@@ -423,27 +536,26 @@
     return h;
   }
 
-  /* ── 한 화 그리기 ─────────────────────────────────── */
-  function render(tab, ep, epPath, prev, next, scrollTop) {
-    var conf = TAB[tab];
-    releaseURLs(tab);
+  /* ── 한 회차 그리기 (연재·묶음 공통) ────────────────────
+     한 화의 표지·컷·말풍선을 frag 에 붙이고, 그림 목록 items 에 넣는다. */
+  function appendEpisode(tab, ep, epPath, frag, items, opt) {
+    opt = opt || {};
+    var idBase = opt.idBase || tab;
+    var startAt = items.length;
     var base = epPath.replace(/\/[^\/]*$/, "");
     var cover = ep.cover || {};
     var coverSrc = typeof cover === "string" ? cover : cover.src;
 
-    var story = $(conf.story);
-    var frag = document.createDocumentFragment();
-    var items = [];
-
     /* 표지 */
     if (coverSrc) {
       var fig = el("figure", "wt-cut wt-cover");
-      fig.id = "cover-" + tab;
+      fig.id = "cover-" + idBase;
       var cimg = el("img");
       cimg.width = cover.width || 780;
       cimg.height = cover.height || 1040;
       cimg.alt = cover.alt || "";
-      cimg.setAttribute("fetchpriority", "high");
+      if (opt.lazy) cimg.loading = "lazy";
+      else cimg.setAttribute("fetchpriority", "high");
       var scrim = el("div", "cover-scrim");
       var cin = el("div", "cover-in");
       var kick = el("span", "cover-kicker");
@@ -465,13 +577,13 @@
     (ep.cuts || []).forEach(function (cut, idx) {
       if (cut.act) frag.appendChild(actRow(cut.act));
       var sec = el("section", "wt-page");
-      sec.id = tab + "-" + (cut.id || ("cut-" + pad2(idx + 1)));
+      sec.id = idBase + "-" + (cut.id || ("cut-" + pad2(idx + 1)));
       var box = el("div", "wt-cut");
       var img = el("img");
       img.width = cut.width || 780;
       img.height = cut.height || 1040;
       img.alt = cut.alt || "";
-      img.loading = idx < 3 ? "eager" : "lazy";
+      img.loading = (startAt + idx) < 3 ? "eager" : "lazy";
       img.decoding = "async";
       box.appendChild(img);
       (cut.narrations || []).forEach(function (n) {
@@ -494,7 +606,28 @@
       frag.appendChild(sec);
       items.push({ img: img, path: resolveSrc(base, cut.src) });
     });
+  }
 
+  function loadAndStatus(tab, items) {
+    setStatus(tab, "그림 불러오는 중… 0/" + items.length);
+    loadImages(tab, items, function (done, all, failed) {
+      if (done < all) setStatus(tab, "그림 불러오는 중… " + done + "/" + all);
+      else if (failed) setStatus(tab, failed + "장을 불러오지 못했습니다. '그림 새로고침'을 눌러 보세요.");
+      else setStatus(tab, "");
+    }).then(function (r) {
+      if (!r.failed) setStatus(tab, "");
+    });
+  }
+
+  /* ── 한 화 그리기 (연재) ─────────────────────────── */
+  function render(tab, ep, epPath, prev, next, scrollTop) {
+    var conf = TAB[tab];
+    releaseURLs(tab);
+
+    var story = $(conf.story);
+    var frag = document.createDocumentFragment();
+    var items = [];
+    appendEpisode(tab, ep, epPath, frag, items, {});
     story.innerHTML = "";
     story.appendChild(frag);
 
@@ -531,21 +664,104 @@
     renderChips(tab);
     updateCount();
 
-    setStatus(tab, "그림 불러오는 중… 0/" + items.length);
-    loadImages(tab, items, function (done, all, failed) {
-      if (done < all) setStatus(tab, "그림 불러오는 중… " + done + "/" + all);
-      else if (failed) setStatus(tab, failed + "장을 불러오지 못했습니다. '그림 새로고침'을 눌러 보세요.");
-      else setStatus(tab, "");
-    }).then(function (r) {
-      if (!r.failed) setStatus(tab, "");
+    loadAndStatus(tab, items);
+
+    if (scrollTop) { try { window.scrollTo(0, 0); } catch (e) {} }
+  }
+
+  function groupNav(prev, next) {
+    var h = "";
+    if (prev) {
+      h += '<a class="ep-nav-link" data-group="' + esc(prev.key) + '" href="?tab=pilot&amp;group=' + encodeURIComponent(prev.key) + '">← ' +
+           esc(prev.label) + '</a>';
+    } else {
+      h += '<span class="ep-nav-ghost"></span>';
+    }
+    if (next) {
+      h += '<a class="ep-nav-link" data-group="' + esc(next.key) + '" href="?tab=pilot&amp;group=' + encodeURIComponent(next.key) + '">' +
+           esc(next.label) + ' →</a>';
+    }
+    return h;
+  }
+
+  /* ── 시안 묶음 그리기 ─────────────────────────────
+     선택한 묶음의 시안들을 요일·편 구분선과 함께 한 화면에 위에서부터
+     이어 그린다. rows = [{entry, ep, path} | {entry, path, err}] */
+  function renderGroup(g, rows, scrollTop) {
+    var conf = TAB.pilot;
+    releaseURLs("pilot");
+    var story = $(conf.story);
+    var frag = document.createDocumentFragment();
+    var items = [];
+    var ok = 0, bad = 0;
+
+    rows.forEach(function (r, i) {
+      var ep = r.ep || {};
+      var head = el("header", "wt-gsep");
+      head.id = "gsep-" + g.key + "-" + i;
+      var day = el("span", "wt-gsep-day");
+      var b = el("b");
+      var em = el("em");
+      if (r.err) {
+        day.textContent = "불러오지 못함";
+        b.textContent = (r.entry && (r.entry.title || r.entry.id)) || "";
+        bad++;
+      } else {
+        var label = epDayLabel(ep) || String(ep.chip || "");
+        day.textContent = label || String(ep.date || "");
+        b.innerHTML = rich(ep.title || ep.id || (r.entry && r.entry.id) || "");
+        em.textContent = [ep.date ? String(ep.date).slice(5) : "", ((ep.cuts || []).length + "컷")]
+          .filter(Boolean).join(" · ");
+        ok++;
+      }
+      head.appendChild(day); head.appendChild(b); head.appendChild(em);
+      frag.appendChild(head);
+      if (r.err) return;
+      appendEpisode("pilot", ep, r.path, frag, items, {
+        idBase: "pilot-" + g.key + "-" + i,
+        lazy: true
+      });
     });
 
+    story.innerHTML = "";
+    story.appendChild(frag);
+
+    /* 머리말 */
+    var sync = "🖼️ " + ok + "편 · " + items.length + "장";
+    rememberHeader("pilot", "시안 · " + g.label, sync, "🎨 예습 웹툰 · 시안 · " + g.label);
+
+    /* 마무리 — 묶음 요약 */
+    var end = $(conf.end);
+    var html = '<article class="card"><h2>' + esc(g.label) + '</h2>';
+    html += '<p>' + ok + '편 · 그림 ' + items.length + '장을 한 화면에 이어 붙였습니다. 위에서부터 요일·편 구분선으로 나눠 비교해 보세요.</p>';
+    if (bad) html += '<p class="src">' + bad + '편은 회차 파일을 불러오지 못했습니다.</p>';
+    html += '</article>';
+    end.innerHTML = html;
+    end.hidden = false;
+
+    /* 앞뒤 묶음 */
+    var gi = -1;
+    for (var j = 0; j < S.groups.length; j++) if (S.groups[j].key === g.key) gi = j;
+    var prevG = gi > 0 ? S.groups[gi - 1] : null;
+    var nextG = (gi >= 0 && gi < S.groups.length - 1) ? S.groups[gi + 1] : null;
+    var canNav = !!(prevG || nextG);
+    $(conf.navT).hidden = !canNav;
+    $(conf.navB).hidden = !canNav;
+    if (canNav) {
+      var inner = groupNav(prevG, nextG);
+      $(conf.navT).innerHTML = inner;
+      $(conf.navB).innerHTML = inner;
+    }
+
+    renderChips("pilot");
+    loadAndStatus("pilot", items);
     if (scrollTop) { try { window.scrollTo(0, 0); } catch (e) {} }
   }
 
   function renderChips(tab) {
     var row = $(TAB[tab].chips);
     if (!row) return;
+    if (tab === "pilot") { renderGroupChips(row); return; }
     var list = S[TAB[tab].list];
     while (row.children.length > 1) row.removeChild(row.lastChild);
     list.forEach(function (ep) {
@@ -573,6 +789,34 @@
     } catch (e) {}
   }
 
+  /* 시안 탭 단추 = 회차가 아니라 묶음. 누르면 그 묶음을 이어 그린다. */
+  function renderGroupChips(row) {
+    while (row.children.length > 1) row.removeChild(row.lastChild);
+    S.groups.forEach(function (g) {
+      var n = String(g.items.length);
+      var node;
+      if (g.key === S.cur.pilot) {
+        node = el("span", "nav-badge active");
+        node.dataset.group = g.key;
+        node.setAttribute("aria-current", "true");
+        node.title = g.label + (g.note ? " · " + g.note : "") + " (" + n + "편)";
+        node.innerHTML = esc(g.label) + '<span class="fx-gn">' + n + '</span> <span class="now">지금</span>';
+      } else {
+        node = el("a", "nav-badge");
+        node.href = "?tab=pilot&group=" + encodeURIComponent(g.key);
+        node.dataset.group = g.key;
+        node.title = g.label + (g.note ? " · " + g.note : "") + " (" + n + "편)";
+        node.innerHTML = esc(g.label) + '<span class="fx-gn">' + n + '</span>';
+      }
+      row.appendChild(node);
+    });
+    row.hidden = S.groups.length < 2;
+    try {
+      var act = row.querySelector(".nav-badge.active");
+      row.scrollLeft = act ? Math.max(0, act.offsetLeft - 10) : 0;
+    } catch (e) {}
+  }
+
   /* ── 회차 열기 ────────────────────────────────────── */
   function epPathOf(entry) {
     var p = entry.episode ? String(entry.episode).replace(/^\/+/, "") : "";
@@ -586,11 +830,99 @@
     if (conf.stat) { var st = $(conf.stat); if (st) st.hidden = true; }
     if (conf.note) hideNote();
     if (conf.gate) { var g = $(conf.gate); if (g) g.hidden = true; }
+    if (tab === "serial") { setSerialView("live"); return; }
     var box = $(conf.box);
     if (box) box.hidden = false;
   }
 
+  /* ── 연재 탭 두 보기 ──────────────────────────────────
+     기존 정적 회차(11-29 ~ 12-05, pvSerialStatic)와 저장소에서 오는
+     새 연재(12-06 ~, pvSerialLive)를 사용자가 자유롭게 오간다.
+     새 연재를 열어도 전환 단추는 위에 그대로 남아 기존 회차를 다시 찾을 수 있다. */
+  function setSerialView(view) {
+    var wantLive = view === "live" && !!S.token && S.serial.length > 0;
+    S.serialView = wantLive ? "live" : "static";
+    var st = $("pvSerialStatic"), lv = $(TAB.serial.box), sw = $("pvSerialSwitch");
+    if (st) st.hidden = wantLive;
+    if (lv) lv.hidden = !wantLive;
+    var bS = $("pvSwStatic"), bL = $("pvSwLive");
+    if (bS) { bS.classList.toggle("on", !wantLive); bS.setAttribute("aria-pressed", String(!wantLive)); }
+    if (bL) { bL.classList.toggle("on", wantLive); bL.setAttribute("aria-pressed", String(wantLive)); }
+    if (sw) sw.hidden = !(S.token && S.serial.length);
+    if (!wantLive) { applyStaticHeader(); setStatus("serial", ""); }
+  }
+
+  function applyStaticHeader() {
+    var h = S.saved;
+    if (!h) return;
+    setText("roundBadge", h.badge);
+    setText("syncStatus", h.sync);
+    document.title = h.title;
+  }
+
+  /* 전환 단추가 마크업에 없는 옛 회차 페이지(예: preview-1205.html)에서도
+     같은 단추가 생기게 한다. 스타일도 이 파일이 함께 넣는다. */
+  function ensureSerialSwitch() {
+    var row = $("pvSerialSwitch");
+    if (row) return row;
+    var staticBox = $("pvSerialStatic"), liveBox = $(TAB.serial.box);
+    if (!staticBox || !liveBox) return null;
+    if (!document.getElementById("fxPvSwitchStyle")) {
+      var st = document.createElement("style");
+      st.id = "fxPvSwitchStyle";
+      st.textContent = ".fx-pv-switch{display:flex;gap:6px;max-width:720px;margin:10px auto 0;padding:0 12px}" +
+        ".fx-pv-switch[hidden]{display:none!important}" +
+        ".fx-pv-sw{flex:1 1 0;min-width:0;padding:9px 10px;border-radius:11px;border:1px solid rgba(15,23,42,.14);" +
+        "background:rgba(15,23,42,.045);color:#334155;font:inherit;font-size:12px;font-weight:800;" +
+        "letter-spacing:-.02em;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+        ".fx-pv-sw.on{background:#111827;color:#FDE68A;border-color:#111827}" +
+        ".fx-pv-sw-sub{font-size:.88em;font-weight:700;opacity:.72}" +
+        "html[data-theme=dark] .fx-pv-sw{background:rgba(148,163,184,.10);border-color:rgba(148,163,184,.22);color:#CBD5E1}" +
+        "html[data-theme=dark] .fx-pv-sw.on{background:#1d4ed8;color:#fff;border-color:#1d4ed8}" +
+        "@media(max-width:420px){.fx-pv-sw{font-size:11px;padding:8px 7px}}";
+      document.head.appendChild(st);
+    }
+    var chips = document.querySelectorAll("#pvSerialStatic .arch-row .nav-badge");
+    var first = chips.length ? String(chips[0].textContent || "").trim().split(/\s+/)[0] : "";
+    var last = chips.length ? String(chips[chips.length - 1].textContent || "").trim().split(/\s+/)[0] : "";
+    var range = first && last ? first + "~" + last : "기존 회차";
+
+    row = el("div", "fx-pv-switch");
+    row.id = "pvSerialSwitch";
+    row.hidden = true;
+    row.setAttribute("role", "group");
+    row.setAttribute("aria-label", "연재 보기 전환");
+    var bS = el("button", "fx-pv-sw on");
+    bS.type = "button"; bS.id = "pvSwStatic"; bS.setAttribute("aria-pressed", "true");
+    bS.innerHTML = "📚 기존 연재 <span class=\"fx-pv-sw-sub\">" + esc(range) + "</span>";
+    var bL = el("button", "fx-pv-sw");
+    bL.type = "button"; bL.id = "pvSwLive"; bL.setAttribute("aria-pressed", "false");
+    bL.innerHTML = "🎬 새 연재 <span class=\"fx-pv-sw-sub\" id=\"pvSwLiveN\">새 연재</span>";
+    row.appendChild(bS); row.appendChild(bL);
+    staticBox.parentNode.insertBefore(row, staticBox);
+    return row;
+  }
+
+  function bindSerialSwitch() {
+    ensureSerialSwitch();
+    var bS = $("pvSwStatic"), bL = $("pvSwLive");
+    if (bS) bS.addEventListener("click", function () {
+      setSerialView("static");
+      syncURL();
+      try { window.scrollTo(0, 0); } catch (e) {}
+    });
+    if (bL) bL.addEventListener("click", function () {
+      if (!S.token) { setNote("연결하면 새 연재분이 이 화면에 바로 표시됩니다."); return; }
+      if (!S.serial.length) { setNote("아직 새 연재분이 올라오지 않았습니다."); return; }
+      if (!S.ready.serial) { S.tried.serial = false; ensureSerial(S.cur.serial || ""); }
+      setSerialView("live");
+      syncURL();
+      try { window.scrollTo(0, 0); } catch (e) {}
+    });
+  }
+
   function openEp(tab, id, scrollTop) {
+    if (tab === "pilot") { openGroup(id, scrollTop); return; }
     var conf = TAB[tab];
     var list = S[conf.list];
     if (!list.length) { failTab(tab, ""); return; }
@@ -620,15 +952,48 @@
     });
   }
 
+  /* 시안 묶음 열기 — ref 는 묶음 key 또는 그 묶음에 속한 회차 id */
+  function openGroup(ref, scrollTop) {
+    if (!S.groups.length) { failTab("pilot", ""); return; }
+    var key = resolveGroupRef(ref) || S.groups[0].key;
+    var g = findGroup(key) || S.groups[0];
+    S.cur.pilot = g.key;
+    S.busy.pilot = true;
+
+    var dirs = [];
+    var jobs = g.items.map(function (entry) {
+      var path = epPathOf(entry);
+      var dir = path.replace(/\/[^\/]*$/, "");
+      if (dir && dirs.indexOf(dir) < 0) dirs.push(dir);
+      var ready = (entry.cuts && entry.cuts.length) ? Promise.resolve(entry) : readJSON(path);
+      return ready.then(function (ep) {
+        return { entry: entry, ep: ep || {}, path: path };
+      }, function (err) {
+        return { entry: entry, path: path, err: err };
+      });
+    });
+    /* 그림 sha 를 못 받는 경우를 대비한 판본 키 */
+    S.ver.pilot = [S.indexVer || "0", g.key].join("|");
+
+    Promise.all([Promise.all(jobs), loadDirsSha("pilot", dirs)]).then(function (both) {
+      S.busy.pilot = false;
+      S.ready.pilot = true;
+      showLive("pilot");
+      renderGroup(g, both[0], scrollTop);
+      syncURL();
+    }).catch(function (err) {
+      S.busy.pilot = false;
+      failTab("pilot", errText(err));
+    });
+  }
+
   function failTab(tab, msg) {
     var conf = TAB[tab];
     S.ready[tab] = false;
     if (tab === "serial") {
-      var box = $(conf.box); if (box) box.hidden = true;
-      var st = $(conf.stat); if (st) st.hidden = false;
-      setStatus("serial", "");
+      setSerialView("static");
       S.cur.serial = "";
-      applyHeader("serial");
+      applyStaticHeader();
       setNote(msg || "연재 회차를 불러오지 못했습니다.", !!msg);
       syncURL();
     } else {
@@ -651,28 +1016,29 @@
     openEp("serial", id, false);
   }
 
-  function ensurePilot(ep) {
+  function ensurePilot(ref) {
     if (!S.token) { showGate(""); return; }
     if (S.tried.pilot) {
-      if (ep && indexOf(S.pilot, ep) >= 0) openEp("pilot", ep, true);
+      if (ref) openGroup(ref, true);
       return;
     }
     S.tried.pilot = true;
-    if (!S.pilot.length) {
+    if (!S.groups.length) {
       showGate("!시안이 아직 올라오지 않았습니다. 저장소에 시안 회차를 올리면 이 탭에 바로 나타납니다.");
       return;
     }
-    var id = (ep && indexOf(S.pilot, ep) >= 0) ? ep : newestId(S.pilot);
-    openEp("pilot", id, false);
+    openGroup(ref || S.cur.pilot || S.groups[0].key, false);
   }
 
   /* ── 탭 ──────────────────────────────────────────── */
   function query() {
-    var out = { tab: "", ep: "" };
+    var out = { tab: "", ep: "", group: "", view: "" };
     try {
       var q = new URLSearchParams(location.search);
       out.tab = q.get("tab") || "";
       out.ep = q.get("ep") || "";
+      out.group = q.get("group") || "";
+      out.view = q.get("view") || "";
     } catch (e) {}
     return out;
   }
@@ -682,8 +1048,21 @@
     var id = S.cur[tab] || "";
     var q;
     try { q = new URLSearchParams(location.search); } catch (e) { return; }
-    if (tab === "pilot") q.set("tab", "pilot"); else q.delete("tab");
-    if (id) q.set("ep", id); else q.delete("ep");
+    if (tab === "pilot") {
+      q.set("tab", "pilot");
+      q.delete("ep");
+      if (id) q.set("group", id); else q.delete("group");
+    } else {
+      q.delete("tab");
+      q.delete("group");
+      if (S.serialView === "static") {
+        q.set("view", "static");
+        q.delete("ep");
+      } else {
+        q.delete("view");
+        if (id) q.set("ep", id); else q.delete("ep");
+      }
+    }
     var qs = q.toString();
     try {
       history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
@@ -710,7 +1089,7 @@
     applyHeader(tab);
     syncURL();
     if (!opts.silent) { try { window.scrollTo(0, 0); } catch (e) {} }
-    if (!opts.noActivate) activate(tab, opts.ep || "");
+    if (!opts.noActivate) activate(tab, tab === "pilot" ? (opts.group || opts.ep || "") : (opts.ep || ""));
   }
 
   function activate(tab, ep) {
@@ -791,8 +1170,14 @@
   }
 
   document.addEventListener("click", function (ev) {
-    var a = ev.target.closest ? ev.target.closest("[data-ep]") : null;
+    var a = ev.target.closest ? ev.target.closest("[data-group],[data-ep]") : null;
     if (!a) return;
+    var gk = a.getAttribute("data-group");
+    if (gk) {
+      ev.preventDefault();
+      openGroup(gk, true);
+      return;
+    }
     var id = a.getAttribute("data-ep");
     if (!id) return;
     ev.preventDefault();
@@ -805,8 +1190,13 @@
   window.addEventListener("popstate", function () {
     var q = query();
     var tab = q.tab === "pilot" ? "pilot" : "serial";
-    if (tab !== S.tab) setTab(tab, { ep: q.ep, silent: true });
-    else if (q.ep && q.ep !== S.cur[tab]) openEp(tab, q.ep, true);
+    var ref = tab === "pilot" ? (q.group || q.ep) : q.ep;
+    if (tab !== S.tab) setTab(tab, { ep: q.ep, group: q.group, silent: true });
+    else if (tab === "serial" && q.view === "static") { setSerialView("static"); }
+    else if (ref && ref !== S.cur[tab]) {
+      if (tab === "pilot") openGroup(ref, true);
+      else openEp(tab, ref, true);
+    }
   });
 
   /* ── 토큰 연결 (연재 안내 · 시안 카드) ─────────────── */
@@ -862,8 +1252,8 @@
     };
     S.head.serial = { badge: S.saved.badge, sync: S.saved.sync, title: S.saved.title };
     S.head.pilot = {
-      badge: "시안 · 요일별 A/B",
-      sync: "🖼️ 시안",
+      badge: "시안 · 참고용",
+      sync: "🖼️ 시안 묶음",
       title: "🎨 예습 웹툰 · 시안"
     };
 
@@ -872,6 +1262,7 @@
 
     bindTabs();
     bindRefresh();
+    bindSerialSwitch();
     bindConnect("fxPv", "serial");
     bindConnect("fxPl", "pilot");
 
@@ -887,7 +1278,19 @@
       return;
     }
     ensureIndex().then(function () {
-      activate(tab, q.ep);
+      var n = S.serial.length;
+      var lab = $("pvSwLiveN");
+      if (lab) {
+        var first = S.serial[0];
+        var d = first && first.date ? String(first.date).slice(5) : "";
+        lab.textContent = d ? d + "~" : "새 연재";
+      }
+      if (tab === "serial" && q.view === "static") {
+        setSerialView("static");
+        syncURL();
+        return;
+      }
+      activate(tab, tab === "pilot" ? (q.group || q.ep) : q.ep);
     }).catch(function (err) {
       if (tab === "serial") { S.tried.serial = true; setNote(errText(err), true); }
       else { S.tried.pilot = true; showGate(errText(err)); }

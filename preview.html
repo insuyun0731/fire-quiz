@@ -260,6 +260,42 @@
     .fx-pv-clear { flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(15, 23, 42, .16); background: rgba(15, 23, 42, .05); color: var(--ink-2, #334155); font: inherit; font-size: 10.8px; font-weight: 800; cursor: pointer; }
     .fx-pv-clear:disabled { opacity: .6; }
     .fx-pv-imgfail { background: repeating-linear-gradient(45deg, #eef2f8, #eef2f8 10px, #e2e8f0 10px, #e2e8f0 20px); }
+
+    /* ── 연재 보기 전환 (기존 연재 ↔ 새 연재) — 어느 쪽을 보든 위에 남는다 ── */
+    .fx-pv-switch { display: flex; gap: 6px; max-width: 720px; margin: 10px auto 0; padding: 0 12px; }
+    .fx-pv-switch[hidden] { display: none !important; }
+    .fx-pv-sw { flex: 1 1 0; min-width: 0; padding: 9px 10px; border-radius: 11px; border: 1px solid rgba(15, 23, 42, .14); background: rgba(15, 23, 42, .045); color: #334155; font: inherit; font-size: 12px; font-weight: 800; letter-spacing: -.02em; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fx-pv-sw.on { background: #111827; color: #FDE68A; border-color: #111827; }
+    .fx-pv-sw-sub { font-size: .88em; font-weight: 700; opacity: .72; }
+    html[data-theme="dark"] .fx-pv-sw { background: rgba(148, 163, 184, .10); border-color: rgba(148, 163, 184, .22); color: #CBD5E1; }
+    html[data-theme="dark"] .fx-pv-sw.on { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    @media (max-width: 420px) { .fx-pv-sw { font-size: 11px; padding: 8px 7px; } }
+
+    /* ── 시안 묶음 구분선 (요일·편별) ── */
+    .wt-gsep {
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+      max-width: 720px; margin: 20px auto 8px; padding: 9px 11px;
+      border-radius: 12px; border: 1px solid rgba(15, 23, 42, .13);
+      background: rgba(15, 23, 42, .045);
+      line-height: 1.4; color: #111;
+    }
+    .wt-gsep:first-child { margin-top: 6px; }
+    .wt-gsep-day {
+      flex: 0 0 auto; font-size: 11px; font-weight: 900; letter-spacing: -.01em;
+      color: #1d4ed8; background: #dbeafe; border: 1px solid #bfdbfe;
+      border-radius: 999px; padding: 2px 8px;
+    }
+    .wt-gsep b { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 900; letter-spacing: -.03em; word-break: keep-all; }
+    .wt-gsep em { flex: 0 0 auto; font-style: normal; font-size: 10.5px; font-weight: 800; color: #64748B; }
+    .fx-gn { margin-left: 3px; font-size: .86em; font-weight: 800; opacity: .62; }
+    .arch-row .nav-badge.active .fx-gn { opacity: .8; }
+    html[data-theme="dark"] .wt-gsep { border-color: rgba(148, 163, 184, .24); background: rgba(148, 163, 184, .10); color: #E2E8F0; }
+    html[data-theme="dark"] .wt-gsep-day { color: #bfdbfe; background: #1b2e4d; border-color: #2a4570; }
+    html[data-theme="dark"] .wt-gsep em { color: #94A3B8; }
+    @media (max-width: 480px) {
+      .wt-gsep { margin: 16px 12px 6px; padding: 8px 10px; }
+      .wt-gsep b { font-size: 12.4px; }
+    }
     html[data-theme="dark"] .fx-pv-note details { border-color: rgba(148, 163, 184, .24); background: rgba(148, 163, 184, .10); }
     html[data-theme="dark"] .fx-pv-note summary, html[data-theme="dark"] .fx-pv-note-body p, html[data-theme="dark"] .fx-pv-status, html[data-theme="dark"] .fx-pv-clear { color: #CBD5E1; }
     html[data-theme="dark"] .fx-pv-clear { border-color: rgba(148, 163, 184, .28); background: rgba(148, 163, 184, .12); }
@@ -317,6 +353,11 @@
       </div>
     </details>
   </section>
+
+  <div class="fx-pv-switch" id="pvSerialSwitch" role="group" aria-label="연재 보기 전환" hidden>
+    <button type="button" class="fx-pv-sw on" id="pvSwStatic" aria-pressed="true" title="11-29 ~ 12-05 기존 연재 회차">📚 기존 연재 <span class="fx-pv-sw-sub">11-29~12-05</span></button>
+    <button type="button" class="fx-pv-sw" id="pvSwLive" aria-pressed="false" title="저장소에 올라온 새 연재 회차">🎬 새 연재 <span class="fx-pv-sw-sub" id="pvSwLiveN">12-06~</span></button>
+  </div>
 
   <div id="pvSerialStatic">
   <div class="arch-row" role="navigation" aria-label="발행호 이동">
@@ -990,8 +1031,8 @@
     <section class="fx-pl-gate" id="fxPlGate" hidden>
       <article class="fx-pl-card">
         <span class="fx-pl-kicker">🖼️ 시안</span>
-        <h2>요일별 A/B 시안</h2>
-        <p>다음 주 월~일 저녁 연재에 쓸 <b>요일별 그림체 A/B 시안</b>입니다. 지금 올라온 편부터 차례로 보입니다.</p>
+        <h2>시안 5묶음 — 참고용 A·B · 14컷 · 5컷 · 맛보기</h2>
+        <p>다음 주 월~일 저녁 연재에 쓸 그림체 시안을 <b>비슷한 것끼리 다섯 묶음</b>으로 모았습니다. 묶음을 고르면 그 안의 시안이 <b>요일·편 구분선</b>과 함께 한 화면에 이어져 세로로 비교됩니다.</p>
         <p>시안은 <b>따로 관리하는 GitHub 저장소</b>에 있어서, 이 기기에 <b>읽기 전용 토큰</b>을 한 번 연결하면 이 탭에서 바로 열립니다.</p>
         <ol class="fx-pl-steps">
           <li><b>GitHub 토큰 발급 페이지</b>를 엽니다.</li>
@@ -1014,7 +1055,7 @@
         <span class="fx-pv-status" id="pvPilotStatus" hidden></span>
         <button type="button" class="fx-pv-clear" id="pvPilotRefresh" title="캐시에 남은 그림을 지우고 저장소에서 다시 받습니다">🔄 그림 새로고침</button>
       </div>
-      <div class="arch-row" id="pvPilotChips" role="navigation" aria-label="시안 회차 이동" hidden><span class="lbl">시안</span></div>
+      <div class="arch-row" id="pvPilotChips" role="navigation" aria-label="시안 묶음 선택" hidden><span class="lbl">참고</span></div>
       <nav class="ep-nav ep-nav--top" id="pvPilotNavTop" aria-label="회차 이동" hidden></nav>
       <div id="pvPilotStory"></div>
       <section class="wt-end" id="pvPilotEnd" hidden></section>
@@ -1027,7 +1068,7 @@
 
   <script src="fx.js?v=35"></script>
   <script src="fx-offline.js?v=35"></script>
-  <script src="fx-webtoon-live.js?v=2"></script>
+  <script src="fx-webtoon-live.js?v=3"></script>
 <script>document.addEventListener("DOMContentLoaded",function(){var r=document.querySelector(".arch-row");if(r){r.scrollLeft=r.scrollWidth;}});</script>
 </body>
 </html>
