@@ -174,9 +174,10 @@
     document.body.appendChild(bar);
 
     /* 고정 탭바는 두 덩어리로 나눈다.
-       lead  = ⏱️ 공부시간 + 공부 타이머 (왼쪽에 붙박이)
-       scroll = 나머지 탭 (남은 폭 안에서만 가로 스크롤)
-       400px 폰에서 탭바 자체가 넘치지 않고, 타이머는 늘 같은 자리에 있다. */
+       strip = 탭 띠 (🏠 홈부터 차례대로, 남은 폭 안에서 가로 스크롤)
+       tail  = ⏱ 초소형 타이머 (오른쪽에 붙박이 — 스크롤과 상관없이 같은 자리)
+       2026-12-05: 탭 순서를 페이지와 똑같이 지키려고 왼쪽 lead(공부시간·타이머)를
+       없애고, 타이머만 오른쪽 끝에 따로 세웠다. */
     var navShow = splitFixedNav(bar);   // ?v=27 — 탭 띠 가로 이동(터치·드래그·휠) 배선
 
     var on = false;
@@ -209,28 +210,20 @@
     paint();
   }
 
-  /** 고정 탭바를 [lead(공부시간·타이머) | scroll(탭들)] 로 재배치한다. */
+  /** 고정 탭바를 [strip(탭 띠) | tail(타이머)] 로 재배치한다. */
   function splitFixedNav(bar) {
-    var study = bar.querySelector(".nav-badge--study");
     var timer = bar.querySelector("[data-fx-st]");
-    var calc = bar.querySelector("[data-fx-calc-open]");
-    var aihub = bar.querySelector("[data-fx-aihub-open]");
-    /* ?v=27: 예전에는 고정 요소가 하나도 없으면 그냥 돌아갔는데, 그러면 탭 띠가
-       생기지 않아 넘치는 탭을 넘길 방법이 없었다. 이제는 항상 [lead | scroll] 로 나눈다. */
 
-    var lead = document.createElement("div");
-    lead.className = "fx-nav-lead";
-    var scroll = document.createElement("div");
-    scroll.className = "fx-nav-scroll";
+    var strip = document.createElement("div");
+    strip.className = "fx-nav-scroll";
+    var tail = document.createElement("div");
+    tail.className = "fx-nav-tail";
 
-    if (study) lead.appendChild(study);
-    if (timer) lead.appendChild(timer);
-    if (calc) lead.appendChild(calc);   /* 🧮 계산기 — 스크롤과 상관없이 늘 같은 자리 */
-    if (aihub) lead.appendChild(aihub); /* 💡 AI 해설 모음 — 계산기 옆 */
+    if (timer) tail.appendChild(timer);
 
     var kids = [].slice.call(bar.children);
     for (var i = 0; i < kids.length; i++) {
-      if (kids[i] !== lead && kids[i] !== scroll) scroll.appendChild(kids[i]);
+      if (kids[i] !== strip && kids[i] !== tail) strip.appendChild(kids[i]);
     }
 
     // 탭 사이 공백 텍스트 노드는 flex 에서 무시되지만, 지워 두면 계산이 단순해진다
@@ -240,9 +233,9 @@
       n = next;
     }
 
-    bar.appendChild(lead);
-    bar.appendChild(scroll);
-    return wireNavScroll(bar, scroll);
+    bar.appendChild(strip);
+    if (timer) bar.appendChild(tail);
+    return wireNavScroll(bar, strip);
   }
 
   /* ── 고정 탭바의 가로 이동 (?v=27) ──────────────────────────────────────
@@ -452,9 +445,10 @@
     if (nav.hasAttribute("data-fx-no-timer")) return;
     if (!nav.querySelector("[data-fx-st]")) {
       var box = stMarkup();
-      var study = nav.querySelector(".nav-badge--study");
-      if (study) study.insertAdjacentElement("afterend", box);
-      else nav.insertBefore(box, nav.firstChild);
+      /* 2026-12-05: 공부시간 바로 뒤가 아니라 탭 줄 맨 끝에 붙인다.
+         (순서: 홈 → 학습 6 → 보조 도구 → 타이머) 고정 탭바에서는 이 타이머만
+         오른쪽 끝에 붙박이로 선다. */
+      nav.appendChild(box);
     }
     stRender();
     if (!stUi.timer) stUi.timer = window.setInterval(stRender, 500);
@@ -1189,13 +1183,14 @@
       btn.setAttribute("aria-expanded", "false");
       btn.setAttribute("aria-controls", "fxCalc");
       btn.title = "계산기 (사칙·괄호·√·x²·log·ln)";
-      btn.innerHTML = '<span aria-hidden="true">🧮</span>';
+      btn.innerHTML = '<span aria-hidden="true">🧮</span> 계산기';
       var nav = document.querySelector(".pagenav");
       var toggle = document.querySelector("[data-theme-toggle]");
       if (nav) {
+        /* 보조 도구 자리 — 타이머(있다면) 바로 앞에 */
         var timer = nav.querySelector("[data-fx-st]");
-        if (timer && timer.parentNode) timer.insertAdjacentElement("afterend", btn);
-        else nav.insertBefore(btn, nav.firstChild);
+        if (timer && timer.parentNode === nav) nav.insertBefore(btn, timer);
+        else nav.appendChild(btn);
       } else if (toggle && toggle.parentNode) {
         /* 탭바가 없는 페이지(공부시간 트래커) — 헤더의 🌙 옆에 둔다 */
         btn.classList.add("fx-calc-btn--head");
@@ -2525,7 +2520,9 @@
         calc.insertAdjacentElement("afterend", btn);
         if (!nav) btn.classList.add("fx-aihub-btn--head");
       } else if (nav) {
-        nav.insertBefore(btn, nav.firstChild);
+        var timer2 = nav.querySelector("[data-fx-st]");
+        if (timer2 && timer2.parentNode === nav) nav.insertBefore(btn, timer2);
+        else nav.appendChild(btn);
       } else if (toggle && toggle.parentNode) {
         btn.classList.add("fx-aihub-btn--head");
         toggle.parentNode.insertBefore(btn, toggle);
@@ -3467,22 +3464,32 @@
 
   /* ── 예습 웹툰 → 요일별 3컷 시안 보기 (모든 회차 공통) ──────
      회차 페이지를 새로 갈아 끼울 때 이 링크가 빠져도, 웹툰 뷰어 페이지
-     (.wt-viewer)의 고정 탭바에 링크가 없으면 여기서 붙인다.
-     페이지 안에 이미 같은 링크가 있으면 그대로 둔다. */
+     (.wt-viewer)에 링크가 없으면 여기서 붙인다.
+     2026-12-05: 학습 탭 줄(.pagenav)에 끼워 넣지 않고, 그 아래 보조 줄
+     (.pagenav-sub — 보조 시안)에 넣는다. 페이지에 이미 있으면 그대로 둔다. */
   function initWebtoonPilotLink() {
     var PILOT = "webtoon-weekday-pilots.html";
     if (!document.querySelector(".wt-viewer")) return;
-    if (document.querySelector('a[href="' + PILOT + '"]')) return;
     var nav = document.querySelector(".pagenav");
     if (!nav) return;
+    if (document.querySelector('a[href="' + PILOT + '"]')) return;
+    var sub = document.querySelector(".pagenav-sub");
+    if (!sub) {
+      sub = document.createElement("div");
+      sub.className = "pagenav-sub";
+      sub.setAttribute("aria-label", "보조 시안");
+      var lbl = document.createElement("span");
+      lbl.className = "sub-lbl";
+      lbl.textContent = "보조 시안";
+      sub.appendChild(lbl);
+      if (nav.parentNode) nav.insertAdjacentElement("afterend", sub);
+      else return;
+    }
     var a = document.createElement("a");
-    a.className = "nav-badge";
     a.href = PILOT;
     a.title = "요일별 3컷 작화·연출 비교 시안";
-    a.textContent = "🎨 요일별 3컷 시안 보기";
-    var on = nav.querySelector(".nav-badge.on");
-    if (on && on.parentNode === nav) nav.insertBefore(a, on.nextSibling);
-    else nav.appendChild(a);
+    a.textContent = "🎨 요일별 3컷 시안";
+    sub.appendChild(a);
   }
 
   function boot() {

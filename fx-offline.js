@@ -290,7 +290,11 @@
     el.setAttribute("role", "status");
     el.setAttribute("aria-live", "polite");
     el.setAttribute("data-fq-base", "nav-badge fx-net-chip");
-    nav.insertBefore(el, nav.firstChild);
+    /* 2026-12-05: 탭 줄 맨 앞에 끼워 넣으면 🏠 홈보다 먼저 서서 '탭'처럼 보였다.
+       상태 칩이므로 보조 도구(계산기·해설) 뒤, 타이머 앞에 둔다. */
+    var timer = nav.querySelector("[data-fx-st]");
+    if (timer && timer.parentNode === nav) nav.insertBefore(el, timer);
+    else nav.appendChild(el);
   }
 
   function emit() {

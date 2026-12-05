@@ -248,10 +248,11 @@ html[data-theme="dark"] .tile .timer.danger { color: #F87171 !important; }
   box-shadow: 0 3px 0 var(--blue-d), 0 8px 14px -8px rgba(37, 99, 235, .9) !important;
 }
 
-/* ⏱️ 공부시간 — 별도 앱(공부시간 트래커)으로 가는 탭이라 탭바 맨 앞에서 눈에 띄게
-   (매일 교안을 다시 낳을 때 HTML에서 순서가 바뀌어도 order 로 맨 앞을 지킨다) */
+/* ⏱️ 공부시간 — 별도 앱(공부시간 트래커)으로 가는 탭.
+   2026-12-05: order:-1 로 맨 앞에 붙이던 것을 거두었다. 이제 탭 순서는
+   HTML 그대로 [🏠 홈 → 핵심 학습 6개 → 보조 도구] 이고, 공부시간은 보조 도구의
+   첫 칸이라 '공부' 탭들 바로 뒤에 노란 칩으로 서 있다. */
 .nav-badge--study {
-  order: -1;
   color: #4A2B00 !important;
   background: linear-gradient(180deg, #FFE49B 0%, #FBBF24 100%) !important;
   border: 1.5px solid #F59E0B !important;
@@ -274,6 +275,55 @@ html[data-theme="dark"] .nav-badge--study:active {
   background: linear-gradient(180deg, #FEF3C7 0%, #FCD34D 100%) !important;
   border-color: #FDE047 !important;
 }
+
+/* 보조 도구 칸 (🧮 계산기 · 💡 해설) — 핵심 학습 탭과 같은 칩 모양이되
+   글자는 한 톤 낮추고, <button> 이라 브라우저 기본 모양을 지운다. */
+.nav-badge--tool {
+  font-family: inherit !important;
+  font-size: 11px !important; font-weight: 700 !important; letter-spacing: -.35px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  color: var(--ink-2) !important; background: var(--card) !important;
+  border: 1.5px dashed var(--line) !important;
+  box-shadow: 0 2px 0 var(--line) !important;
+}
+.nav-badge--tool:hover, .nav-badge--tool:active { border-style: solid !important; }
+.nav-badge--tool[aria-expanded="true"] {
+  color: #1E3A8A !important; border-style: solid !important;
+  border-color: var(--blue-l2) !important; background: var(--blue-l) !important;
+}
+html[data-theme="dark"] .nav-badge--tool[aria-expanded="true"] {
+  color: #BFDBFE !important; background: #1E3355 !important; border-color: #2C4A7A !important;
+}
+
+/* 핵심 학습 탭 | 보조 도구 사이의 얇은 세로 구분선 */
+.nav-sep {
+  flex: 0 0 auto; align-self: center; width: 1px; height: 18px;
+  margin: 0 1px; background: var(--line-2, var(--line)); border-radius: 1px;
+  box-shadow: none;
+}
+html[data-theme="dark"] .nav-sep { background: #33415C; }
+
+/* 보조 줄 — 메인 학습 탭 줄 밑에 따로 서는 보조 시안 링크 (preview.html 등)
+   2026-12-05: '🎨 요일별 3컷 시안 보기' 처럼 학습 흐름과 무관한 링크를
+   메인 탭 줄에서 떼어 내 작은 보조 바로 옮겼다. */
+.pagenav-sub {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin: 7px 0 0; font-size: 11px; font-weight: 700; letter-spacing: -.3px;
+}
+.pagenav-sub > .sub-lbl { color: var(--ink-3); font-weight: 800; }
+.pagenav-sub > a {
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  color: var(--ink-3) !important; text-decoration: none;
+  background: transparent; border: 1px dashed var(--line);
+  border-radius: 9px; padding: 4px 8px;
+}
+.pagenav-sub > a:hover, .pagenav-sub > a:active, .pagenav-sub > a.on {
+  color: var(--blue-d) !important; border-style: solid; border-color: var(--blue-l2);
+  background: var(--blue-l);
+}
+html[data-theme="dark"] .pagenav-sub > a:hover,
+html[data-theme="dark"] .pagenav-sub > a:active,
+html[data-theme="dark"] .pagenav-sub > a.on { color: #BFDBFE !important; background: #1E3355; border-color: #2C4A7A; }
 
 /* 페이지 안쪽 탭 (오늘 시험 / 틀린 문제 / 한 달 기록) */
 .topbar .tabs {
@@ -1038,10 +1088,18 @@ html[data-theme="dark"] .fx-st-reset:hover { color: #FCA5A5 !important; border-c
 html[data-theme="dark"] .fx-st-undo { color: #FDBA74 !important; background: #2A1A0C !important; border-color: #7C2D12 !important; box-shadow: 0 2px 0 #5A200B !important; }
 .fx-st-reset[hidden], .fx-st-undo[hidden] { display: none !important; }
 
-/* 고정 탭바의 두 덩어리 */
+/* 고정 탭바의 두 덩어리 — 2026-12-05: 왼쪽 lead(공부시간·타이머)를 거두고
+   [탭 띠(가로 스크롤) | 오른쪽 tail(초소형 타이머)] 로 바꿨다.
+   탭 띠가 🏠 홈부터 순서대로 흐르고, 타이머만 늘 같은 자리에 붙박이로 남는다. */
 .fx-nav-lead {
   flex: 0 0 auto; display: flex; align-items: center; gap: 5px; min-width: 0;
 }
+.fx-nav-tail {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 4px; min-width: 0;
+  padding-left: 7px; margin-left: 1px;
+  border-left: 1px solid var(--line);
+}
+html[data-theme="dark"] .fx-nav-tail { border-left-color: #2F4059; }
 .fx-nav-scroll {
   flex: 1 1 auto; display: flex; align-items: center; gap: 6px; min-width: 0;
   overflow-x: auto; overflow-y: hidden;
@@ -1813,8 +1871,11 @@ html[data-theme="dark"] .arch-row .now { color: #94A3B8; }
      minmax(0,1fr) 과 overflow 규칙을 함께 둔다.
    ============================================================ */
 
-/* 탭 맨 앞 🏠 홈 — ⏱️ 공부시간(order:-1)보다 한 칸 더 앞으로 */
-.hm-nav-home { order: -2; }
+/* 탭 맨 앞 🏠 홈 — 2026-12-05: order 로 끌어올리지 않고 HTML 첫 칸으로 둔다.
+   (.hm-nav-home 은 옛 표기 — 새 마크업은 .nav-badge--home 을 쓴다) */
+.nav-badge--home,
+.hm-nav-home { order: 0; }
+.nav-badge--home.on,
 .hm-nav-home.on {
   color: #fff !important; border-color: var(--blue-d) !important;
   background: linear-gradient(180deg, #3B82F6, #2563EB) !important;

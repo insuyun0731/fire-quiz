@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-04s";
+const VERSION = "2026-12-05a";
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -45,6 +45,7 @@ const CORE_URLS = [
   "./archives/manifest.json",
   "./fx.css",
   "./fx.js",
+  "./auth-gate.js",
   "./fx-offline.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
