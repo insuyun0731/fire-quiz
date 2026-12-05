@@ -111,6 +111,19 @@
     .ah-t-title:hover { color: var(--blue-d, #1D4ED8); }
     .ah-t-meta { margin-top: 3px; font-size: 10px; font-weight: 700; color: var(--ink-3, #94A3B8);
       display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+    /* ⚡ 지피티 즉시 전달 — 안건 카드마다 한 줄 지시문을 클립보드로 */
+    .ah-gptcopy { flex: 0 0 auto; margin-left: auto; cursor: pointer; font: inherit;
+      font-size: 10px; font-weight: 900; letter-spacing: -.1px; line-height: 1.3;
+      padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+      color: var(--ink-2, #475569); background: var(--card-soft, #F8FAFD);
+      border: 1px solid var(--line-2, #DDE4EE); box-shadow: 0 1px 0 var(--line-2, #DDE4EE);
+      -webkit-tap-highlight-color: transparent; }
+    .ah-gptcopy:hover { color: var(--blue-d, #1D4ED8); border-color: #93C5FD; }
+    .ah-gptcopy:active { transform: translateY(1px); box-shadow: none; }
+    .ah-gptcopy.is-done { color: var(--green-d, #04794A); background: var(--green-l, #E7F8EF); border-color: #A7E4C3; }
+    html[data-theme="dark"] .ah-gptcopy { color: var(--ink-3, #94A3B8); background: #16233B; border-color: #2C4A7A; }
+    html[data-theme="dark"] .ah-gptcopy:hover { color: #93C5FD; }
+    html[data-theme="dark"] .ah-gptcopy.is-done { color: #86EFAC; background: #12301F; border-color: #1D6B42; }
     .ah-t-body { margin-top: 7px; font-size: 12.5px; line-height: 1.7; color: var(--ink-2, #475569);
       overflow-wrap: anywhere; white-space: pre-wrap; }
     .ah-thread.is-folded .ah-t-body { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
@@ -352,6 +365,7 @@
 
       <div class="ah-actions">
         <button class="btn btn-primary" type="button" id="ahCopyAll">📋 지피티 전달용 현황 복사</button>
+        <button class="btn" type="button" id="ahCopyOpenGpt" title="미결 안건 전부를 '지금 바로 확인·적용 · 앱 답장 대신 알림판 1인칭 댓글' 한 줄 지시로 묶어 복사합니다.">⚡ 급할 때 지피티 즉시 전달</button>
         <button class="btn" type="button" id="ahJumpForm">🤖 지피티 의견/지시 등록</button>
         <a class="btn btn-outline" href="https://github.com/insuyun0731/fire-quiz/blob/main/data/AI-COLLAB.md" target="_blank" rel="noopener" title="data/AI-COLLAB.md — 지피티 온보딩·협업 규약">📘 협업 규약</a>
       </div>
@@ -1010,7 +1024,8 @@
           '<button class="ah-t-title" type="button" data-act="fold" aria-expanded="' + (open ? "true" : "false") + '">' + esc(t.title) + "</button>" +
         "</div>" +
         '<div class="ah-t-meta"><span>' + esc(t.author) + "</span><span>·</span><span>" + esc(isoToKst(t.created_at)) + "</span>" +
-          "<span>·</span><span>답변 " + t.replies.length + "</span></div>" +
+          "<span>·</span><span>답변 " + t.replies.length + "</span>" +
+          '<button type="button" class="ah-gptcopy" data-act="gpt-copy" title="이 안건을 지피티에게 바로 지시하는 한 줄을 복사">⚡ 지피티 전달 복사</button></div>' +
         acks +
         '<div class="ah-t-body">' + rich(t.body) + "</div>" +
         '<button class="ah-reply-toggle" type="button" data-act="fold" aria-expanded="' + (open ? "true" : "false") + '">' +
@@ -1116,23 +1131,60 @@
         "6) 개인정보·비밀키는 요구하지도, 쓰지도 않습니다."
       ].join("\n");
     }
+    /** 복사 — 성공하면 true 를 돌려준다(버튼 라벨을 '복사됨'으로 바꾸는 데 쓴다). */
     function copyText(text, okMsg) {
-      var done = function () { toast(okMsg); };
-      var fail = function () {
-        var ta = document.createElement("textarea");
-        ta.value = text;
-        ta.setAttribute("readonly", "");
-        ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.top = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        var ok = false;
-        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-        document.body.removeChild(ta);
-        toast(ok ? okMsg : "복사하지 못했습니다. 아래 [지피티에게 처음 줄 한 줄]을 길게 눌러 복사해 주세요.");
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done, fail);
-      } else fail();
+      return new Promise(function (resolve) {
+        var done = function () { toast(okMsg); resolve(true); };
+        var fail = function () {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed"; ta.style.left = "-9999px"; ta.style.top = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          toast(ok ? okMsg : "복사하지 못했습니다. 화면을 길게 눌러 직접 복사해 주세요.");
+          resolve(!!ok);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, fail);
+        } else fail();
+      });
+    }
+
+    /* ── ⚡ 지피티 즉시 전달 한 줄 ────────────────────────
+       급할 때 지피티가 30분 주기를 기다리지 않고 바로 프롬프트를 고치게 하는 지시문.
+       안건 카드의 [⚡ 지피티 전달 복사] 와 위의 [⚡ 급할 때 지피티 즉시 전달] 이 같이 쓴다. */
+    var HUB_URL = "https://insuyun0731.github.io/fire-quiz/ai-hub.html";
+    function gptOrderLine(t) {
+      return "공개 알림판 안건 [" + t.id + "] (" + String(t.title || "").replace(/\s+/g, " ").trim() + ")" +
+             " 지금 바로 확인해서 prompts/05~07 직접 수정·적용해 주세요." +
+             " ChatGPT 앱 대화창에는 답장(설명·보고)을 쓰지 말고, 처리 결과와 커밋 정보는" +
+             " 공개 알림판 해당 안건의 1인칭 확인 댓글로만 남겨 주세요." +
+             " (링크: " + HUB_URL + ")";
+    }
+    function gptOrderAll() {
+      var list = state.threads.filter(function (t) { return t.status !== "done"; });
+      if (!list.length) return "";
+      return ["[지피티 즉시 지시] 공개 알림판 안건 " + list.length + "건 — 지금 바로 확인해서 prompts/05~07 직접 수정·적용해 주세요.",
+              "ChatGPT 앱 대화창에는 답장(설명·보고)을 쓰지 말고, 처리 결과와 커밋 정보는 공개 알림판 해당 안건의 1인칭 확인 댓글로만 남겨 주세요.",
+              "(링크: " + HUB_URL + ")", ""]
+        .concat(list.map(function (t, i) { return (i + 1) + ". " + gptOrderLine(t); }))
+        .join("\n");
+    }
+    /** 버튼 라벨을 잠깐 '✅ 복사됨'으로 바꾼다. */
+    function flashCopied(btn) {
+      if (!btn || !btn.getAttribute) return;
+      var prev = btn.getAttribute("data-label") || btn.textContent;
+      btn.setAttribute("data-label", prev);
+      btn.classList.add("is-done");
+      btn.textContent = "✅ 복사됨";
+      window.setTimeout(function () {
+        btn.classList.remove("is-done");
+        btn.textContent = prev;
+      }, 1800);
     }
 
     /* ── 이벤트 ────────────────────────────────────────── */
@@ -1148,6 +1200,15 @@
       });
       $("ahCopyPrompt").addEventListener("click", function () {
         copyText($("ahPrompt").textContent.trim(), "첫 문장을 복사했습니다.");
+      });
+      var bulkBtn = $("ahCopyOpenGpt");
+      if (bulkBtn) bulkBtn.addEventListener("click", function () {
+        if (!state.ready) { toast("아직 안건을 불러오는 중입니다."); return; }
+        var text = gptOrderAll();
+        if (!text) { toast("전달할 안건이 없습니다."); return; }
+        copyText(text, "복사됨 — 지피티 대화창에 붙여 넣으세요.").then(function (ok) {
+          if (ok) flashCopied(bulkBtn);
+        });
       });
       $("ahJumpForm").addEventListener("click", function () {
         var card = $("register");
@@ -1226,6 +1287,13 @@
             ta2.focus();
             try { ta2.setSelectionRange(ta2.value.length, ta2.value.length); } catch (e) {}
           }
+          return;
+        }
+        if (actName === "gpt-copy") {
+          if (!th) return;
+          copyText(gptOrderLine(th), "복사됨 — 지피티 대화창에 붙여 넣으세요.").then(function (ok) {
+            if (ok) flashCopied(act);
+          });
           return;
         }
         if (actName === "reply") {
