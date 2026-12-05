@@ -914,8 +914,13 @@
     if (bL) bL.addEventListener("click", function () {
       if (!S.token) { setNote("연결하면 새 연재분이 이 화면에 바로 표시됩니다."); return; }
       if (!S.serial.length) { setNote("아직 새 연재분이 올라오지 않았습니다."); return; }
-      if (!S.ready.serial) { S.tried.serial = false; ensureSerial(S.cur.serial || ""); }
-      setSerialView("live");
+      /* 단추를 누른 것이 '열어 달라'는 뜻이므로 여기서만 가장 최근 회차를 연다 */
+      if (!S.ready.serial) {
+        S.tried.serial = true;
+        openEp("serial", indexOf(S.serial, S.cur.serial) >= 0 ? S.cur.serial : newestId(S.serial), false);
+      } else {
+        setSerialView("live");
+      }
       syncURL();
       try { window.scrollTo(0, 0); } catch (e) {}
     });
@@ -1003,17 +1008,19 @@
 
   function ensureSerial(ep) {
     if (!S.token) { setNote("연결하면 오늘 연재분이 이 화면에 바로 표시됩니다."); return; }
-    if (S.tried.serial) {
-      if (ep && indexOf(S.serial, ep) >= 0) openEp("serial", ep, true);
-      return;
-    }
     S.tried.serial = true;
+    /* 들어오면 기존 연재(11-29~12-05)가 그대로 먼저 보인다.
+       저장소의 새 연재(12-06~)는 명시적으로 고를 때만 열고, 링크를 대신 옮기지 않는다.
+       (2026-12-06 사용자 지시: "웹툰탭 들어가면 기존 웹툰은 못보고 자동으로
+        지피티가 올린 신규 2건만 보도록 링크가 자꾸 이동하니 이 부분도 수정 바람") */
+    if (ep && indexOf(S.serial, ep) >= 0) { openEp("serial", ep, true); return; }
+    if (S.cur.serial && indexOf(S.serial, S.cur.serial) >= 0) { openEp("serial", S.cur.serial, false); return; }
     if (!S.serial.length) {
-      setNote("아직 오늘 연재분이 올라오지 않아 12-05 회차를 보여 줍니다.");
+      setSerialView("static");
+      setNote("아직 새 연재분이 올라오지 않아 12-05 회차를 보여 줍니다.");
       return;
     }
-    var id = (ep && indexOf(S.serial, ep) >= 0) ? ep : newestId(S.serial);
-    openEp("serial", id, false);
+    setSerialView("static");
   }
 
   function ensurePilot(ref) {
@@ -1056,7 +1063,7 @@
       q.delete("tab");
       q.delete("group");
       if (S.serialView === "static") {
-        q.set("view", "static");
+        q.delete("view");
         q.delete("ep");
       } else {
         q.delete("view");
