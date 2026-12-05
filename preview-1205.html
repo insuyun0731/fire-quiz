@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- PWA: 홈 화면 앱 설치 · 오프라인 캐시 -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="소방스터디" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <meta name="theme-color" content="#0B1220" />
+  <meta name="description" content="포소화설비 — 팽창비 · 혼합방식 · 방출구 · 수용성 위험물" />
+  <title>🎨 예습 웹툰 · 거품이 덮는 시간 — 포소화설비의 팽창비·혼합·방출 (제5화)</title>
+  <link rel="stylesheet" href="fx.css?v=34" />
+  <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
+  <style>
+    /* ── 웹툰 뷰어 · 1컷 1장 세로형 · 검은 테두리 둥근 타원 말풍선 ── */
+    body { background-image: none; }
+    .wt-viewer { max-width: 720px; margin: 0 auto; padding: 0 0 40px; }
+
+    .wt-page { margin: 0; background: #fff; padding-bottom: 2.4%; }
+    .wt-page + .wt-page, .wt-act + .wt-page { margin-top: 0; }
+    .wt-cut { position: relative; line-height: 0; background: #fff; container-type: inline-size; }
+    .wt-cut > img { display: block; width: 100%; height: auto; }
+
+    /* 말풍선 — 검은 테두리의 동글동글한 타원, 가운데 정렬, 2~3줄 */
+    .wt-b {
+      position: absolute; z-index: 2; box-sizing: border-box;
+      background: #fff; color: #111;
+      border: 1.7px solid #111;
+      border-radius: 2.4em;
+      padding: .58em 1em .64em;
+      font-size: clamp(10px, 3.05vw, 22px);
+      font-size: 3.05cqw;
+      font-weight: 700; line-height: 1.46;
+      text-align: center; text-wrap: balance;
+      letter-spacing: -.022em; word-break: keep-all; overflow-wrap: break-word;
+      box-shadow: 0 2px 9px rgba(15, 23, 42, .10);
+    }
+
+    /* 꼬리 — 말풍선에서 화자(인물) 쪽으로 뻗는 쐐기 */
+    .wt-b::after {
+      content: ""; position: absolute; box-sizing: border-box;
+      width: .92em; height: .92em; background: #fff;
+      transform: rotate(45deg);
+    }
+    .wt-b.t-dl::after { left: 1.5em; bottom: -.41em; border-right: 1.7px solid #111; border-bottom: 1.7px solid #111; border-bottom-right-radius: .12em; }
+    .wt-b.t-dr::after { right: 1.5em; bottom: -.41em; border-right: 1.7px solid #111; border-bottom: 1.7px solid #111; border-bottom-right-radius: .12em; }
+    .wt-b.t-ul::after { left: 1.5em; top: -.41em; border-left: 1.7px solid #111; border-top: 1.7px solid #111; border-top-left-radius: .12em; }
+    .wt-b.t-ur::after { right: 1.5em; top: -.41em; border-left: 1.7px solid #111; border-top: 1.7px solid #111; border-top-left-radius: .12em; }
+    /* 꼬리가 가운데를 향할 때 */
+    .wt-b.t-dc::after { left: 50%; margin-left: -.46em; bottom: -.41em; border-right: 1.7px solid #111; border-bottom: 1.7px solid #111; border-bottom-right-radius: .12em; }
+    .wt-b.t-uc::after { left: 50%; margin-left: -.46em; top: -.41em; border-left: 1.7px solid #111; border-top: 1.7px solid #111; border-top-left-radius: .12em; }
+
+    /* 옆으로 뻗는 꼬리 (아래쪽에 놓인 말풍선에서 옆 사람을 가리킬 때) */
+    .wt-b.t-r::after { right: -.4em; top: 50%; margin-top: -.46em; border-top: 1.7px solid #111; border-right: 1.7px solid #111; border-top-right-radius: .12em; }
+    .wt-b.t-l::after { left: -.4em; top: 50%; margin-top: -.46em; border-bottom: 1.7px solid #111; border-left: 1.7px solid #111; border-bottom-left-radius: .12em; }
+
+    /* 나레이션 — 깔끔한 사각 캡션 */
+    .wt-narr {
+      position: absolute; z-index: 2; margin: 0; box-sizing: border-box;
+      background: #fff; color: #111;
+      border: 1.5px solid #111; border-radius: 3px;
+      padding: .5em .72em .54em;
+      font-size: clamp(9.7px, 2.95vw, 21px);
+      font-size: 2.95cqw;
+      font-weight: 800; line-height: 1.5;
+      letter-spacing: -.025em; word-break: keep-all; overflow-wrap: break-word;
+      box-shadow: 0 2px 9px rgba(15, 23, 42, .08);
+    }
+    .wt-narr b { color: #a3281c; font-weight: 900; }
+
+
+    /* ── 회차 이동 (제3화 ↔ 제4화) ── */
+    .ep-nav { display: flex; gap: 8px; align-items: stretch; max-width: 720px; margin: 10px auto 0; padding: 0 12px; }
+    .ep-nav--top { margin: 8px auto 4px; }
+    .ep-nav a.ep-nav-link { flex: 0 1 auto; max-width: 78%; display: flex; align-items: center; justify-content: center; text-align: center;
+      padding: 11px 10px; border-radius: 12px; font-size: 13px; font-weight: 800; letter-spacing: -.02em;
+      background: rgba(15, 23, 42, .06); color: #111; border: 1px solid rgba(15, 23, 42, .12); text-decoration: none; }
+    .ep-nav a.ep-nav-link:active { transform: scale(.995); }
+    .ep-nav-ghost { flex: 1; }
+    html[data-theme="dark"] .ep-nav a.ep-nav-link { background: rgba(148, 163, 184, .12); color: #E2E8F0; border-color: rgba(148, 163, 184, .22); }
+
+
+    /* ── 수식 카드 (상단 가운데 이탤릭 + 기호 불릿) ── */
+    .wt-eqbox {
+      position: absolute; z-index: 2; box-sizing: border-box;
+      top: 2.4%; left: 3%; width: 94%;
+      background: rgba(255, 255, 255, .96); color: #111;
+      border: 1.5px solid #111; border-radius: 8px;
+      padding: .55em .85em .6em;
+      box-shadow: 0 2px 9px rgba(15, 23, 42, .08);
+      line-height: 1.4;
+    }
+    .wt-eqbox .fx-eq { padding: 0 0 .1em; font-size: 4.4cqw; }
+    .wt-eqbox .fx-vars { margin: .1em 0 0; display: block; }
+    .wt-eqbox .fx-vars li { font-size: 3.05cqw; line-height: 1.55; color: #1f2937; }
+
+    /* 표지 */
+    .wt-cover { position: relative; margin: 0 0 10px; overflow: hidden; line-height: 0; background: #0b1220; }
+    .wt-cover img { display: block; width: 100%; height: auto; }
+    .wt-cover .cover-scrim {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(180deg, rgba(8, 20, 44, 0.72) 0%, rgba(8, 20, 44, 0.42) 16%, rgba(8, 20, 44, 0.06) 30%, rgba(8, 20, 44, 0) 46%);
+    }
+    .cover-in { position: absolute; z-index: 2; left: 6%; right: 6%; top: 5.5%; color: #fff; line-height: 1.5; }
+    .cover-kicker {
+      display: inline-block; font-size: clamp(10px, 2.6vw, 11.5px); font-weight: 900;
+      letter-spacing: 0.14em; color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.7);
+      border-radius: 999px; padding: 4px 10px; line-height: 1.2;
+    }
+    .cover-in h1 {
+      margin: 12px 0 0; font-size: clamp(30px, 9vw, 50px); line-height: 1.14;
+      letter-spacing: -0.055em; font-weight: 900; text-shadow: 0 3px 20px rgba(4, 12, 30, 0.7);
+    }
+    .cover-sub {
+      margin: 10px 0 0; font-size: clamp(12.5px, 3.3vw, 15px); font-weight: 800;
+      color: #ffffff; letter-spacing: -0.02em; text-shadow: 0 2px 12px rgba(4, 12, 30, 0.85);
+    }
+    .cover-by {
+      margin: 10px 0 0; font-size: clamp(10.5px, 2.8vw, 12px); font-weight: 700;
+      color: rgba(255, 255, 255, 0.86); letter-spacing: -0.01em; text-shadow: 0 2px 10px rgba(4, 12, 30, 0.9);
+    }
+
+    /* 막 구분 */
+    .wt-act { display: flex; align-items: center; gap: 10px; margin: 22px 4px 6px; padding: 0 2px; }
+    .wt-act span {
+      font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
+      color: #ffd166; background: #101418; border-radius: 6px; padding: 4px 9px;
+    }
+    .wt-act b { font-size: clamp(13px, 3.4vw, 15px); font-weight: 900; letter-spacing: -0.03em; color: var(--text); }
+    .wt-act i { flex: 1; height: 1px; background: var(--line-2); }
+    html[data-theme="dark"] .wt-act b { color: #e2e8f0; }
+
+    /* 마무리 카드 · 푸터 */
+    .wt-end { max-width: 720px; margin: 0 auto; padding: 0 14px; }
+    .wt-end .card { padding: 18px 18px 16px; }
+    .wt-end h2 { margin: 0 0 8px; font-size: 14px; font-weight: 900; letter-spacing: -0.03em; }
+    .wt-end p { margin: 0 0 6px; font-size: 12.3px; line-height: 1.7; color: var(--ink-2); }
+    .wt-end p:last-child { margin-bottom: 0; }
+    .wt-end .src { font-size: 10.5px; line-height: 1.7; color: var(--ink-3); }
+    .next-ep {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--blue-l); border: 1px solid var(--blue-l2); color: #1e3a8a;
+      font-size: 12px; font-weight: 800;
+    }
+    html[data-theme="dark"] .next-ep { background: #1b2e4d; border-color: #2a4570; color: #bfdbfe; }
+    .to-top {
+      position: fixed; right: 14px; bottom: 14px; z-index: 30;
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border-radius: 50%; background: var(--card); border: 1.5px solid var(--line-2);
+      color: var(--ink-2); font-size: 17px; font-weight: 900; text-decoration: none;
+      box-shadow: 0 6px 18px -8px rgba(15, 23, 42, .5);
+    }
+    .fx-formula { margin: 14px 0 4px; text-align: center; }
+    .fx-eq { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic; font-size: clamp(19px, 4.6vw, 24px); font-weight: 600; letter-spacing: .01em; color: var(--text); padding: 6px 0 2px; }
+    .fx-vars { list-style: none; margin: 8px 0 0; padding: 0; text-align: left; display: inline-block; }
+    .fx-vars li { font-size: clamp(12.5px, 3.2vw, 14px); line-height: 1.75; color: var(--text-2, var(--text)); }
+    .fx-vars li::before { content: "• "; color: var(--ink-3, #64748b); }
+    .fx-vars li b { font-style: italic; font-family: "Cambria Math", "Times New Roman", serif; color: var(--text); }
+    .fx-ex { margin: 8px 0 0; font-size: clamp(12.5px, 3.2vw, 14px); color: var(--text-2, var(--text)); text-align: left; }
+
+    /* ── 하부탭 (🎨 연재 웹툰 ↔ 🖼️ 시안) ───────────────────────────────
+       · 예습 웹툰 탭을 누르면 연재가 기본. 시안은 이 페이지 안 하부탭으로만. */
+    .wt-tabs {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; gap: 5px; max-width: 720px; margin: 0 auto;
+      padding: 8px 12px 9px; box-sizing: border-box;
+      background: var(--bg); border-bottom: 1px solid var(--line);
+      box-shadow: 0 10px 18px -20px rgba(15, 23, 42, .55);
+    }
+    .wt-tab {
+      flex: 1 1 0; min-width: 0;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 8px; border-radius: 12px; border: 1px solid var(--line-2);
+      background: var(--card); color: var(--ink-2);
+      font-family: inherit; font-size: 12.5px; font-weight: 800; letter-spacing: -.02em;
+      cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .wt-tab em {
+      flex: none; font-style: normal; font-size: 10px; font-weight: 900;
+      padding: 1px 6px; border-radius: 999px;
+      background: var(--blue-l); color: var(--blue-d); border: 1px solid var(--blue-l2);
+    }
+    .wt-tab.on {
+      background: var(--blue); border-color: var(--blue); color: #fff;
+      box-shadow: 0 8px 18px -14px rgba(37, 99, 235, .95);
+    }
+    .wt-tab.on em { background: rgba(255, 255, 255, .2); color: #fff; border-color: rgba(255, 255, 255, .42); }
+    .mv-panel[hidden], .mv-live[hidden], .arch-row[hidden], .ep-nav[hidden], .wt-end[hidden],
+    .fx-pv-note[hidden], .fx-pl-gate[hidden], .wt-tab em[hidden] { display: none !important; }
+
+    /* ── 시안 탭 연결 카드 ─────────────────────────────────────────── */
+    .fx-pl-gate { max-width: 560px; margin: 14px auto 40px; padding: 0 14px; }
+    .fx-pl-card {
+      background: var(--card); border: 1px solid var(--line-2); border-radius: 16px;
+      padding: 20px 18px 16px; box-shadow: 0 14px 34px -24px rgba(15, 23, 42, .45);
+    }
+    .fx-pl-card h2 { margin: 8px 0 6px; font-size: 17px; font-weight: 900; letter-spacing: -.035em; color: var(--text); }
+    .fx-pl-card p { margin: 0 0 10px; font-size: 12.8px; line-height: 1.66; color: var(--ink-2); word-break: keep-all; }
+    .fx-pl-card p:last-child { margin-bottom: 0; }
+    .fx-pl-kicker {
+      display: inline-block; font-size: 10.5px; font-weight: 900; letter-spacing: .1em;
+      color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+      border-radius: 999px; padding: 3px 9px;
+    }
+    .fx-pl-steps { margin: 0 0 12px; padding: 0; list-style: none; counter-reset: fpl; }
+    .fx-pl-steps li {
+      position: relative; padding: 0 0 7px 24px; font-size: 12.3px; line-height: 1.6;
+      color: var(--ink-2); word-break: keep-all;
+    }
+    .fx-pl-steps li:last-child { padding-bottom: 0; }
+    .fx-pl-steps li::before {
+      counter-increment: fpl; content: counter(fpl);
+      position: absolute; left: 0; top: 1px; width: 17px; height: 17px; border-radius: 50%;
+      background: var(--blue); color: #fff; font-size: 10px; font-weight: 900;
+      display: grid; place-items: center; line-height: 1;
+    }
+    .fx-pl-steps b { color: var(--text); font-weight: 800; }
+    .fx-pl-steps code { font: inherit; font-size: 11.6px; font-weight: 800; color: var(--blue-d); background: var(--blue-l); border-radius: 5px; padding: 1px 5px; }
+    .fx-pl-go {
+      display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px;
+      font-size: 12.5px; font-weight: 800; color: var(--blue-d); text-decoration: none;
+      border-bottom: 1.5px solid var(--blue-l2); padding-bottom: 2px;
+    }
+    .fx-pl-go:hover { border-bottom-color: var(--blue); }
+    html[data-theme="dark"] .fx-pl-steps code { color: #bfdbfe; background: #1b2e4d; }
+    html[data-theme="dark"] .fx-pl-kicker { color: #bfdbfe; background: #1b2e4d; border-color: #2a4570; }
+    .fx-pl-more {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      max-width: 720px; margin: 10px auto 0; padding: 0 14px;
+      font-size: 11px; font-weight: 800; color: var(--ink-3);
+    }
+    .fx-pl-more a {
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      color: var(--ink-2) !important; text-decoration: none;
+      background: var(--card); border: 1px dashed var(--line-2);
+      border-radius: 9px; padding: 4px 8px; font-weight: 800;
+    }
+    .fx-pl-more a:hover, .fx-pl-more a:active { color: var(--blue-d) !important; border-style: solid; border-color: var(--blue-l2); background: var(--blue-l); }
+    .fx-pv-note { max-width: 720px; margin: 10px auto 2px; padding: 0 12px; }
+    .fx-pv-note details { border: 1px solid rgba(15, 23, 42, .13); background: rgba(15, 23, 42, .045); border-radius: 12px; }
+    .fx-pv-note summary { list-style: none; cursor: pointer; padding: 9px 12px; font-size: 12.2px; font-weight: 800; line-height: 1.5; color: var(--ink-2, #334155); }
+    .fx-pv-note summary::-webkit-details-marker { display: none; }
+    .fx-pv-note summary b { font-weight: 900; }
+    .fx-pv-note-msg { font-weight: 700; color: var(--ink-3, #64748B); }
+    .fx-pv-note-body { padding: 0 12px 12px; }
+    .fx-pv-note-body p { margin: 0 0 8px; font-size: 11.6px; line-height: 1.66; color: var(--ink-2, #334155); }
+    .fx-pv-tokrow { display: flex; gap: 6px; margin: 6px 0 2px; }
+    .fx-pv-tokrow input { flex: 1 1 auto; min-width: 0; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(15, 23, 42, .18); background: #fff; color: #111; font: inherit; font-size: 12px; }
+    .fx-pv-tokrow button { flex: 0 0 auto; padding: 9px 12px; border-radius: 10px; border: 1px solid rgba(15, 23, 42, .2); background: #111827; color: #FDE68A; font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+    .fx-pv-msg { margin: 4px 0 0 !important; font-size: 11.5px !important; font-weight: 700; color: #b91c1c !important; }
+    .fx-pv-msg.ok { color: #15803d !important; }
+    .fx-pv-more a { color: inherit; font-weight: 800; }
+    .fx-pv-livebar { display: flex; align-items: center; justify-content: flex-end; gap: 8px; max-width: 720px; margin: 8px auto 0; padding: 0 12px; }
+    .fx-pv-status { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 11.5px; font-weight: 700; color: var(--ink-3, #64748B); }
+    .fx-pv-clear { flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; border: 1px solid rgba(15, 23, 42, .16); background: rgba(15, 23, 42, .05); color: var(--ink-2, #334155); font: inherit; font-size: 10.8px; font-weight: 800; cursor: pointer; }
+    .fx-pv-clear:disabled { opacity: .6; }
+    .fx-pv-imgfail { background: repeating-linear-gradient(45deg, #eef2f8, #eef2f8 10px, #e2e8f0 10px, #e2e8f0 20px); }
+    html[data-theme="dark"] .fx-pv-note details { border-color: rgba(148, 163, 184, .24); background: rgba(148, 163, 184, .10); }
+    html[data-theme="dark"] .fx-pv-note summary, html[data-theme="dark"] .fx-pv-note-body p, html[data-theme="dark"] .fx-pv-status, html[data-theme="dark"] .fx-pv-clear { color: #CBD5E1; }
+    html[data-theme="dark"] .fx-pv-clear { border-color: rgba(148, 163, 184, .28); background: rgba(148, 163, 184, .12); }
+    html[data-theme="dark"] .fx-pv-tokrow input { background: #0B1220; color: #E2E8F0; border-color: rgba(148, 163, 184, .3); }
+  </style>
+  <script src="auth-gate.js?v=34"></script>
+</head>
+<body id="top">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="hub-top">
+        <span class="hub-logo" aria-hidden="true">🎨</span>
+        <div class="hub-brand">
+          <b data-nq>예습 웹툰</b>
+          <em id="roundBadge" data-nq>12-05(토) 예습 · 포소화설비</em>
+        </div>
+        <span class="badge badge-sync" id="syncStatus" title="세로 스크롤 100컷" style="background:var(--blue-l)!important;color:var(--blue-d)!important;border:1px solid var(--blue-l2)!important;padding:3px 9px;">🎬 100컷</span>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
+      </div>
+      <nav class="pagenav" aria-label="학습 페이지 이동">
+        <a class="nav-badge nav-badge--home" href="home.html">🏠 홈</a>
+        <a class="nav-badge" href="./?v=27">🔥 화안기 30문제</a>
+        <a class="nav-badge" href="pe.html?v=27">📝 기술사 30문제</a>
+        <a class="nav-badge" href="essay.html?v=27">✍️ 서술형</a>
+        <a class="nav-badge" href="study.html?v=27">📚 오늘의 공부</a>
+        <a class="nav-badge" href="radio.html?v=27">🎧 라디오 MP3</a>
+        <a class="nav-badge on" href="preview.html?v=29" aria-current="page">🎨 예습 웹툰</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=27" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+        <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
+        <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wt-tabs" role="tablist" aria-label="예습 웹툰 보기">
+    <button type="button" class="wt-tab on" id="mvTabSerial" role="tab" aria-selected="true" aria-controls="mvSerial" data-wt-tab="serial"><span aria-hidden="true">🎨</span> 연재 웹툰</button>
+    <button type="button" class="wt-tab" id="mvTabPilot" role="tab" aria-selected="false" aria-controls="mvPilot" tabindex="-1" data-wt-tab="pilot"><span aria-hidden="true">🖼️</span> 시안 <em hidden></em></button>
+  </div>
+
+  <main class="wt-viewer">
+  <div class="mv-panel" id="mvSerial" role="tabpanel" aria-labelledby="mvTabSerial">
+
+  <section class="fx-pv-note" id="fxPvNote" hidden>
+    <details>
+      <summary><span aria-hidden="true">🎨</span> <b>최신 연재 회차 보기</b> <span class="fx-pv-note-msg" id="fxPvNoteMsg"></span></summary>
+      <div class="fx-pv-note-body">
+        <p>오늘 연재분은 <b>따로 관리하는 GitHub 저장소</b>에서 이 탭으로 바로 불러옵니다. 이 기기에 <b>읽기 전용 토큰</b>을 한 번 연결해 두면 다음부터는 자동으로 열립니다. 토큰은 이 브라우저에만 저장되고 <b>api.github.com</b> 에만 보냅니다.</p>
+        <div class="fx-pv-tokrow">
+          <input id="fxPvToken" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="github_pat_… (읽기 전용)" aria-label="GitHub 읽기 전용 토큰" />
+          <button type="button" id="fxPvSave">연결하기</button>
+        </div>
+        <p class="fx-pv-msg" id="fxPvMsg" role="status" aria-live="polite"></p>
+        <p class="fx-pv-more"><a href="preview-private.html">🖼️ 시안 전용 뷰어로 열기</a> — 연결 단계가 적힌 화면입니다.</p>
+      </div>
+    </details>
+  </section>
+
+  <div id="pvSerialStatic">
+  <div class="arch-row" role="navigation" aria-label="발행호 이동">
+    <span class="lbl">발행호</span>
+    <a class="nav-badge" href="preview-1129.html" title="11-29 발행 · 11-30 예습 (쪽지시험판)">11-29</a>
+    <a class="nav-badge" href="preview-1130.html" title="11-30 발행 · 12-01 예습 (쪽지시험판)">11-30</a>
+    <a class="nav-badge" href="preview-1201.html" title="12-01 발행 · 12-02 예습 (교안판)">12-01</a>
+    <a class="nav-badge" href="preview-1202.html" title="12-02 발행 · 제1화 불의 시간, 사람의 시간">12-02</a>
+    <a class="nav-badge" href="preview-1203.html" title="12-03 발행 · 제2화 연기의 두 얼굴">12-03</a>
+    <a class="nav-badge" href="preview-1204-1.html" title="12-04 예습 · 제3화 물이 오는 시간">12-04 ①</a>
+    <a class="nav-badge" href="preview-1204-2.html" title="12-04 예습 · 제4화 물의 크기">12-04 ②</a>
+    <span class="nav-badge active" aria-current="page" title="12-05 예습 · 제5화 거품이 덮는 시간">12-05 <span class="now">지금</span></span>
+  </div>
+
+  <nav class="ep-nav ep-nav--top" aria-label="회차 이동"><a class="ep-nav-link" href="preview-1204-2.html">← 이전 화 · 제4화 물의 크기</a><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="preview" data-fx-report-round="2026-12-05" data-fx-report-label="예습 웹툰 · 제5화 거품이 덮는 시간" data-fx-report-context="웹툰 그림·대사·수치의 오류">⚠️ 오류 신고</button></nav>
+    <figure class="wt-cut wt-cover" id="cover">
+      <img src="images/webtoon/2026-12-04/ep5/p000.jpg" width="780" height="1040" alt="야간 석유 저장탱크 단지의 붉은 비상등 아래에 선 시설 엔지니어 지안과 작업 파트너 도혁" fetchpriority="high" />
+      <div class="cover-scrim"></div>
+      <div class="cover-in">
+        <span class="cover-kicker">현장 웹툰 · 제5화</span>
+        <h1>거품이<br>덮는 시간</h1>
+        <p class="cover-sub">포소화설비 — 팽창비 · 혼합방식 · 방출구 · 수용성 위험물</p>
+        <p class="cover-by">시설 엔지니어 지안 × 작업 파트너 도혁</p>
+      </div>
+    </figure>
+    <div class="wt-act"><span>1막</span><b>첫 충전 전야</b><i></i></div>
+    <section class="wt-page" id="cut-01">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p001.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">밤 11시 40분.<br>내일 아침, 이 탱크에 첫 기름이 들어온다.</p>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-02">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p002.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">충전 전 마지막 성능시험.<br>이 배관은 아직 한 번도 뿜어본 적이 없다.</p>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-03">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p003.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="56.3,44.3" style="bottom:65.1%;left:30.3%;width:52.0%">오늘 밤에 진짜로 뿜는 거지?</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-04">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p004.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="48.6,44.3" style="bottom:68.2%;left:22.6%;width:52.0%">내일 아침엔 기름이 찬다.<br>오늘 못 하면 기회는 없어.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-05">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p005.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="66.7,43.7" style="bottom:68.3%;left:40.7%;width:52.0%">여기서 제일 위험한 건 불이 아니야.<br>물이지.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-06">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p006.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="44.5,51.1" style="bottom:66.4%;left:29.0%;width:31.0%">물이요?</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-07">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p007.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="61.5,37.9" style="bottom:68.3%;left:35.5%;width:52.0%">기름 위에 물을 부으면<br>물은 가라앉고 기름은 떠서 계속 탄다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-08">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p008.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="38.9,42.0" style="bottom:70.1%;left:20.3%;width:37.2%">그럼 뭘 뿌립니까.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-09">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p009.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="49.4,55.9" style="bottom:60.2%;left:33.8%;width:31.2%">포. 거품이다.</div>
+      </div>
+    </section>
+    <div class="wt-act"><span>2막</span><b>거품이 하는 세 가지 일</b><i></i></div>
+    <section class="wt-page" id="cut-10">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p010.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+      </div>
+    </section>
+    <section class="wt-page" id="cut-11">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p011.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">쟁반 하나, 기름 한 컵.<br>실험은 늘 이렇게 작게 시작한다.</p>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-12">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p012.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="35.8,35.3" style="bottom:70.3%;left:18.7%;width:34.2%">물부터 붓습니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-13">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p013.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="59.4,45.5" style="bottom:66.6%;left:40.8%;width:37.2%">불이 더 커졌는데.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-14">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p014.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="45.2,40.0" style="bottom:68.3%;left:19.2%;width:52.0%">물이 기름보다 무거워서<br>밑으로 가라앉아요. 위의 기름은 그대로 타죠.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-15">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p015.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">물 1 L는 100 ℃에서 1,700 L의 증기가 된다.<br>그 힘이 기름을 위로 뿌린다.</p>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-16">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p016.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+      </div>
+    </section>
+    <section class="wt-page" id="cut-17">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p017.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="59.6,40.3" style="bottom:70.1%;left:33.6%;width:52.0%">이번엔 포. 덮으면 산소가 끊긴다. 질식.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-18">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p018.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="49.1,44.9" style="bottom:68.3%;left:23.1%;width:52.0%">포 안의 물이 기름을 식힌다. 냉각.<br>거품 막이 증기를 막는다. 증기 차단.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-19">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p019.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="62.0,40.4" style="bottom:70.4%;left:36.0%;width:52.0%">거품 하나가 세 가지를 하네.</div>
+      </div>
+    </section>
+    <div class="wt-act"><span>3막</span><b>팽창비 — 무게와 부피</b><i></i></div>
+    <section class="wt-page" id="cut-20">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p020.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="44.6,41.2" style="bottom:68.4%;left:24.5%;width:40.2%">팽창비부터 재봅니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-21">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p021.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">팽창비는 거품이 얼마나 부풀었는지를<br>숫자 하나로 만든 값이다.</p>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-22">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p022.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-eqbox">
+          <div class="fx-eq">팽창비 = V포 ÷ V수용액</div>
+          <ul class="fx-vars"><li><b>V<sub>포</sub></b> : 최종 발생한 포의 체적(㎥)</li><li><b>V<sub>수용액</sub></b> : 포 발생 전 포 수용액의 체적(㎥)</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-23">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p023.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="43.1,46.7" style="bottom:63.4%;left:17.1%;width:52.0%">물 1 L에 거품 12 L.<br>팽창비 12입니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-24">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p024.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="58.4,39.0" style="bottom:72.3%;left:38.3%;width:40.2%">20 이하면 저발포.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-25">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p025.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="63.6,55.4" style="bottom:62.9%;left:43.5%;width:40.2%">80 넘으면 고발포.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-26">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p026.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="41.2,52.3" style="bottom:60.5%;left:15.2%;width:52.0%">중발포는 기준에서 빠져 있어.<br>양 끝만 딱 잘라놨지.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-27">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p027.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+      </div>
+    </section>
+    <section class="wt-page" id="cut-28">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p028.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="46.8,45.7" style="bottom:65.1%;left:20.8%;width:52.0%">저발포는 무겁고 젖어요.<br>기름 표면에 달라붙어 숨통을 끊죠.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-29">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p029.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+      </div>
+    </section>
+    <section class="wt-page" id="cut-30">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p030.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="57.9,50.6" style="bottom:61.7%;left:33.3%;width:49.3%">고발포는 산처럼 부푸는데.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-31">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p031.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="41.4,45.8" style="bottom:65.4%;left:15.4%;width:52.0%">가벼워서 부피로 공간을 채워요.<br>산소가 있을 자리를 없애는 겁니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-32">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p032.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">표면을 덮어야 하면 무겁게,<br>공간을 채워야 하면 가볍게.</p>
+      </div>
+    </section>
+    <div class="wt-act"><span>4막</span><b>부피로 채우는 설비</b><i></i></div>
+    <section class="wt-page" id="cut-33">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p033.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="33.0,52.9" style="bottom:59.6%;left:7.0%;width:52.0%">이 창고, 바닥 500 ㎡에 높이 6 m다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-34">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p034.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="61.9,52.4" style="bottom:63.0%;left:35.9%;width:52.0%">관포체적은 바닥부터<br>방호대상물 높이보다 0.5 m 위까지예요.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-35">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p035.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-eqbox">
+          <div class="fx-eq">관포체적 = A × (h + 0.5 m)</div>
+          <ul class="fx-vars"><li><b>A</b> : 바닥면적(㎡)</li><li><b>h</b> : 방호대상물의 높이(m)</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-36">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p036.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="34.2,41.8" style="bottom:69.8%;left:8.2%;width:52.0%">500 ㎡ × 6.5 m = 3,250 ㎥.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-37">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p037.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="59.9,44.0" style="bottom:67.8%;left:33.9%;width:52.0%">팽창비 500이면 얼마나 뿌립니까.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-38">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p038.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="42.0,46.4" style="bottom:64.2%;left:16.0%;width:52.0%">1 ㎥당 0.18 L/min.<br>특수가연물 창고 기준입니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-39">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p039.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-eqbox">
+          <div class="fx-eq">3,250 ㎥ × 0.18 L/min·㎥ = 585 L/min</div>
+          <ul class="fx-vars"><li><b>3,250 ㎥</b> : 500 ㎡ × 6.5 m — 관포체적</li><li><b>0.18 L/min·㎥</b> : 팽창비 500~1,000 · 특수가연물 창고의 1 ㎥당 방출량</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-40">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p040.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="55.0,57.2" style="bottom:63.9%;left:36.4%;width:37.2%">1분에 585 L.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-41">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p041.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="64.8,52.7" style="bottom:61.0%;left:38.8%;width:52.0%">방출구 하나가 500 ㎡를 맡는다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-42">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p042.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="35.4,41.4" style="bottom:68.8%;left:9.4%;width:52.0%">최고 부분보다 높게 달아야죠.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-43">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p043.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="60.7,48.1" style="bottom:68.3%;left:34.7%;width:52.0%">밀어올릴 힘이 없으면,<br>500 ㎡마다 하나씩 더 단다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-44">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p044.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">포는 위에서 아래로 덮는다.<br>그래서 방출구는 늘 지붕에 있다.</p>
+      </div>
+    </section>
+    <div class="wt-act"><span>5막</span><b>섞는 네 가지 방식</b><i></i></div>
+    <section class="wt-page" id="cut-45">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p045.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="40.1,42.3" style="bottom:66.9%;left:14.1%;width:52.0%">포는 물에 약제를 섞어 만듭니다. 3%나 6%.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-46">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p046.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="49.4,48.8" style="bottom:65.8%;left:23.4%;width:52.0%">비율이 틀리면 거품이 안 만들어져요.<br>물이 세지면 약제가 모자라고, 약하면 넘칩니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-47">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p047.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">그래서 섞는 방식이 네 가지다.</p>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-48">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p048.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="34.5,40.5" style="bottom:68.3%;left:8.5%;width:52.0%">펌프 프로포셔너. 토출한 물 일부를<br>흡입기로 보내 약제를 빨아들입니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-49">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p049.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="60.5,44.0" style="bottom:66.7%;left:35.9%;width:49.3%">이건 벤추리로 빨면서<br>탱크 압력도 같이 씁니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-50">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p050.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="43.5,40.3" style="bottom:68.3%;left:17.5%;width:52.0%">라인 프로포셔너. 벤추리 하나로만.<br>구조가 제일 단순하죠.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-51">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p051.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="60.2,44.4" style="bottom:68.4%;left:34.2%;width:52.0%">이건 약제 펌프로 밀어 넣고.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-52">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p052.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="50.2,50.5" style="bottom:66.6%;left:24.2%;width:52.0%">빨아들이느냐, 밀어 넣느냐.<br>그 차이가 네 가지를 가릅니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-53">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p053.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">차압과 벤추리.<br>누가 약제를 움직이는지가 방식의 이름이다.</p>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-54">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p054.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="64.1,48.0" style="bottom:66.8%;left:44.0%;width:40.2%">어느 게 제일 좋아?</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-55">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p055.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="41.5,45.6" style="bottom:67.6%;left:15.5%;width:52.0%">위치가 정합니다.<br>먼 곳까지 보내면 압력이 먼저 죽어요.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-56">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p056.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="58.9,53.0" style="bottom:61.1%;left:32.9%;width:52.0%">그래서 압입이 마지막 카드고.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-57">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p057.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">좋은 방식은 없다.<br>그 배관에 맞는 방식이 있을 뿐이다.</p>
+      </div>
+    </section>
+    <div class="wt-act"><span>6막</span><b>헤드의 간격</b><i></i></div>
+    <section class="wt-page" id="cut-58">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p058.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="57.1,48.1" style="bottom:62.7%;left:31.1%;width:52.0%">성능시험 기록은 제가 직접 봅니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-59">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p059.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="38.9,35.1" style="bottom:74.6%;left:12.9%;width:52.0%">헤드 하나가 맡는 면적은 9 ㎡.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-60">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p060.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="37.9,41.8" style="bottom:68.3%;left:11.9%;width:52.0%">유효반경 2.1 m.<br>2 × 2.1 m × cos45° = 2.97 m.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-61">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p061.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-eqbox">
+          <div class="fx-eq">S = 2 × r × cos45°</div>
+          <ul class="fx-vars"><li><b>S</b> : 포헤드 상호간 거리(m)</li><li><b>r</b> : 유효반경(2.1 m)</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-62">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p062.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="55.2,46.3" style="bottom:68.3%;left:29.2%;width:52.0%">3 m 안으로 붙이라는 거네.<br>2.97 m를 제곱하면 9 ㎡고.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-63">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p063.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="37.3,39.9" style="bottom:70.7%;left:11.3%;width:52.0%">방사량은 수성막포로 3.7 L/min·㎡.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-64">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p064.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="55.7,52.3" style="bottom:65.0%;left:29.7%;width:52.0%">물보다 훨씬 적습니다. 왜죠.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-65">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p065.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="43.5,42.8" style="bottom:68.2%;left:17.5%;width:52.0%">포는 한 번 덮으면 다시 안 타요.<br>물처럼 계속 식힐 필요가 없죠.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-66">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p066.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">헤드의 숫자는 간격이 아니라,<br>거품이 덮는 면적에서 나온다.</p>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-67">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p067.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="66.4,39.4" style="bottom:69.2%;left:40.4%;width:52.0%">기록하겠습니다. 다음은 수원입니다.</div>
+      </div>
+    </section>
+    <div class="wt-act"><span>7막</span><b>십 분을 버티는 양</b><i></i></div>
+    <section class="wt-page" id="cut-68">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p068.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="44.3,43.2" style="bottom:66.1%;left:18.3%;width:52.0%">약제 저장량은 10분을 버티는 양.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-69">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p069.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-eqbox">
+          <div class="fx-eq">Q = A × Q₁ × T × S</div>
+          <ul class="fx-vars"><li><b>Q</b> : 포 소화약제의 양(L)</li><li><b>A</b> : 저장탱크의 액표면적(㎡)</li><li><b>Q₁</b> : 단위 포소화수용액의 양(L/㎡·min)</li><li><b>T</b> : 방출시간(min)</li><li><b>S</b> : 포 소화약제의 사용농도(%)</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-70">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p070.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="48.2,46.7" style="bottom:66.4%;left:22.2%;width:52.0%">A는 액표면적, Q₁는 단위 방사량,<br>T는 방출시간, S는 사용농도.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-71">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p071.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="62.2,50.7" style="bottom:64.0%;left:36.2%;width:52.0%">액표면적 200 ㎡, 6.5 L/min·㎡, 10분, 3%.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-72">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p072.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-eqbox">
+          <div class="fx-eq">200 ㎡ × 6.5 L/min·㎡ × 10 min × 0.03 = 390 L</div>
+          <ul class="fx-vars"><li><b>200 ㎡</b> : 저장탱크의 액표면적</li><li><b>6.5 L/min·㎡</b> : 단백포 기준 단위 방사량</li><li><b>10 min</b> : 방출시간</li><li><b>0.03</b> : 사용농도 3%</li></ul>
+        </div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-73">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p073.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="66.9,42.3" style="bottom:67.7%;left:43.8%;width:46.3%">390 L면 충분합니까.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-74">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p074.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="32.6,41.1" style="bottom:68.3%;left:6.6%;width:52.0%">송액관에 채울 양을 더합니다.<br>관이 길면 약제도 더 들어요.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-75">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p075.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">물은 10분을 설계하고,<br>약제는 그 10분의 농도만큼만 남긴다.</p>
+      </div>
+    </section>
+    <div class="wt-act"><span>8막</span><b>물과 섞이는 위험물</b><i></i></div>
+    <section class="wt-page" id="cut-76">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p076.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="46.4,47.4" style="bottom:61.0%;left:23.3%;width:46.3%">이 탱크는 알코올입니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-77">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p077.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="60.6,49.4" style="bottom:67.5%;left:45.1%;width:31.0%">알코올?</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-78">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p078.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="45.7,41.6" style="bottom:67.1%;left:19.7%;width:52.0%">물과 섞이는 위험물이에요.<br>알코올, 케톤 — 수용성이라고 부릅니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-79">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p079.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="54.3,50.8" style="bottom:65.6%;left:28.3%;width:52.0%">일반 포로 덮으면 어떻게 됩니까.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-80">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p080.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+      </div>
+    </section>
+    <section class="wt-page" id="cut-81">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p081.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="42.1,44.7" style="bottom:68.3%;left:16.1%;width:52.0%">거품 속 물이 알코올에 녹아요.<br>막이 사라지고 액면이 다시 드러납니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-82">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p082.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="57.2,50.7" style="bottom:66.9%;left:31.2%;width:52.0%">그럼 여기선 일반 포가 안 통하네.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-83">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p083.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="41.7,42.6" style="bottom:68.2%;left:15.7%;width:52.0%">내알코올포를 씁니다.<br>거품 표면에 고분자 막을 만듭니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-84">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p084.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="63.2,40.6" style="bottom:69.4%;left:37.2%;width:52.0%">그 막이 알코올을 막습니까.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-85">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p085.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="49.1,47.5" style="bottom:64.6%;left:26.0%;width:46.3%">막이 녹는 걸 늦춰요.<br>그 시간에 덮는 겁니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-86">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p086.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">수용성 위험물엔 포의 양보다<br>포의 종류가 먼저다.</p>
+      </div>
+    </section>
+    <div class="wt-act"><span>9막</span><b>새벽의 방출시험</b><i></i></div>
+    <section class="wt-page" id="cut-87">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p087.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">새벽 2시. 시험 방출.</p>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-88">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p088.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="40.6,44.4" style="bottom:67.5%;left:25.1%;width:31.0%">압력 올린다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-89">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p089.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="61.2,50.7" style="bottom:66.1%;left:35.2%;width:52.0%">농도 3%... 2.1%로 떨어졌어요.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-90">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p090.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="63.2,49.9" style="bottom:63.3%;left:47.7%;width:31.0%">막혔나.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-91">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p091.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="46.4,47.7" style="bottom:65.2%;left:20.4%;width:52.0%">라인 프로포셔너 오리피스에 이물질.<br>벤추리가 약해지면 약제를 못 빨어요.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-92">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p092.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="Y" data-head="62.2,41.9" style="bottom:67.1%;left:39.1%;width:46.3%">이대로 실제 화재였으면.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-93">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p093.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="41.8,49.8" style="bottom:63.2%;left:15.8%;width:52.0%">거품이 안 만들어졌을 겁니다.<br>물만 뿌렸겠죠.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-94">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p094.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="43.8,45.8" style="bottom:68.6%;left:17.8%;width:52.0%">다시 3.0%. 이번엔 맞습니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-95">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p095.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="M" data-head="58.5,46.7" style="bottom:66.3%;left:43.0%;width:31.0%">포 나온다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-96">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p096.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+      </div>
+    </section>
+    <section class="wt-page" id="cut-97">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p097.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="P" data-head="37.3,53.6" style="bottom:62.0%;left:20.2%;width:34.2%">이게 진짜 포다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-98">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p098.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <div class="wt-b t-dc" data-speaker="W" data-head="58.1,43.5" style="bottom:69.0%;left:32.1%;width:52.0%">포는 숫자로 만들고, 숫자로 확인합니다.</div>
+      </div>
+    </section>
+    <section class="wt-page" id="cut-99">
+      <div class="wt-cut">
+        <img src="images/webtoon/2026-12-04/ep5/p099.jpg" width="780" height="1040" alt="" loading="lazy" decoding="async">
+        <p class="wt-narr" style="top:2.6%;left:3.4%;width:76%">새벽 4시.<br>탱크는 기름을 기다리고, 배관은 답했다.</p>
+      </div>
+    </section>
+  <section class="wt-end">
+    <article class="card">
+      <h2>이 화에 쓴 기준</h2>
+      <p>포소화설비의 화재안전기술기준(NFTC 105, 시행 2024. 7. 1.)의 팽창비·혼합장치·포헤드·고정포방출구·수원 기준을 따랐습니다.</p>
+      <p class="src">팽창비 20 이하 저발포(포헤드)·80 이상 1,000 미만 고발포(고발포용 고정포방출구), 특수가연물 창고 팽창비 500~1,000에서 관포체적 1 ㎥당 0.18 L/min, 고정포방출구 500 ㎡마다 1개·최고부분보다 높은 위치, 혼합장치 4방식(펌프·프레셔·라인·프레셔사이드 프로포셔너), 포헤드 9 ㎡마다 1개·유효반경 2.1 m·S = 2r cos45° = 2.97 m, 차고·주차장 수성막포 3.7 L/min·㎡, Q = A × Q₁ × T × S(포헤드방식 10분), 알코올류·케톤류 압축공기포 설계방출밀도 2.3 L/min·㎡.</p>
+      <div class="next-ep">🎬 다음 화 · 제6화 · <b>내일 저녁 연재 예정</b> — 다음 소방시설 예습 편</div>
+    </article>
+  </section>
+  <nav class="ep-nav" aria-label="회차 이동"><a class="ep-nav-link" href="preview-1204-2.html">← 이전 화 · 제4화 물의 크기</a><span class="ep-nav-ghost"></span></nav>
+  </div><!-- /#pvSerialStatic -->
+
+  <div class="mv-live" id="pvSerialLive" hidden>
+    <div class="fx-pv-livebar">
+      <span class="fx-pv-status" id="pvSerialStatus" hidden></span>
+      <button type="button" class="fx-pv-clear" id="pvSerialRefresh" title="캐시에 남은 그림을 지우고 저장소에서 다시 받습니다">🔄 그림 새로고침</button>
+    </div>
+    <div class="arch-row" id="pvSerialChips" role="navigation" aria-label="연재 회차 이동" hidden><span class="lbl">회차</span></div>
+    <nav class="ep-nav ep-nav--top" id="pvSerialNavTop" aria-label="회차 이동" hidden></nav>
+    <div id="pvSerialStory"></div>
+    <section class="wt-end" id="pvSerialEnd" hidden></section>
+    <nav class="ep-nav" id="pvSerialNavBottom" aria-label="회차 이동" hidden></nav>
+  </div>
+  </div><!-- /#mvSerial -->
+
+  <div class="mv-panel" id="mvPilot" role="tabpanel" aria-labelledby="mvTabPilot" hidden>
+    <div class="fx-pl-more">
+      <span>지난 시안 비교</span>
+      <a href="webtoon-weekday-pilots.html" title="요일별 3컷 작화·연출 비교 시안">🎨 요일별 3컷</a>
+      <a href="webtoon-pilots-1205.html" title="요일별 웹툰 14종 · 70컷 비교 시안">🖼️ 요일별 14종</a>
+    </div>
+    <section class="fx-pl-gate" id="fxPlGate" hidden>
+      <article class="fx-pl-card">
+        <span class="fx-pl-kicker">🖼️ 시안</span>
+        <h2>요일별 A/B 시안</h2>
+        <p>다음 주 월~일 저녁 연재에 쓸 <b>요일별 그림체 A/B 시안</b>입니다. 지금 올라온 편부터 차례로 보입니다.</p>
+        <p>시안은 <b>따로 관리하는 GitHub 저장소</b>에 있어서, 이 기기에 <b>읽기 전용 토큰</b>을 한 번 연결하면 이 탭에서 바로 열립니다.</p>
+        <ol class="fx-pl-steps">
+          <li><b>GitHub 토큰 발급 페이지</b>를 엽니다.</li>
+          <li>Repository access → <b>Only select repositories</b> → <b>insuyun0731/fire-study-private</b> 하나만 고릅니다.</li>
+          <li>Permissions → <b>Contents: Read-only</b> 만 <b>Read</b> 로 바꿉니다. (다른 권한은 그대로 두세요)</li>
+          <li><b>Generate token</b> → <code>github_pat_…</code> 를 복사해 아래에 붙여넣고 <b>연결하기</b>.</li>
+        </ol>
+        <a class="fx-pl-go" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">🔗 GitHub 토큰 발급 페이지 열기 →</a>
+        <div class="fx-pv-tokrow">
+          <input id="fxPlToken" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="github_pat_… (읽기 전용 토큰)" aria-label="GitHub 읽기 전용 토큰" />
+          <button type="button" id="fxPlSave">연결하기</button>
+        </div>
+        <p class="fx-pv-msg" id="fxPlMsg" role="status" aria-live="polite"></p>
+        <p class="fx-pv-more"><a href="preview-private.html">🖼️ 시안 전용 뷰어로 열기</a> — 같은 내용을 연결 단계와 함께 보는 화면입니다.</p>
+      </article>
+    </section>
+
+    <div class="mv-live" id="pvPilotLive" hidden>
+      <div class="fx-pv-livebar">
+        <span class="fx-pv-status" id="pvPilotStatus" hidden></span>
+        <button type="button" class="fx-pv-clear" id="pvPilotRefresh" title="캐시에 남은 그림을 지우고 저장소에서 다시 받습니다">🔄 그림 새로고침</button>
+      </div>
+      <div class="arch-row" id="pvPilotChips" role="navigation" aria-label="시안 회차 이동" hidden><span class="lbl">시안</span></div>
+      <nav class="ep-nav ep-nav--top" id="pvPilotNavTop" aria-label="회차 이동" hidden></nav>
+      <div id="pvPilotStory"></div>
+      <section class="wt-end" id="pvPilotEnd" hidden></section>
+      <nav class="ep-nav" id="pvPilotNavBottom" aria-label="회차 이동" hidden></nav>
+    </div>
+  </div><!-- /#mvPilot -->
+  </main>
+
+  <a class="to-top" href="#top" aria-label="맨 위로">↑</a>
+
+  <script src="fx.js?v=34"></script>
+  <script src="fx-offline.js?v=34"></script>
+  <script src="fx-webtoon-live.js?v=2"></script>
+<script>document.addEventListener("DOMContentLoaded",function(){var r=document.querySelector(".arch-row");if(r){r.scrollLeft=r.scrollWidth;}});</script>
+</body>
+</html>
