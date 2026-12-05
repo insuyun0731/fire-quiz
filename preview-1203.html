@@ -128,6 +128,16 @@
       color: var(--ink-2); font-size: 17px; font-weight: 900; text-decoration: none;
       box-shadow: 0 6px 18px -8px rgba(15, 23, 42, .5);
     }
+    /* ── 회차 이동 (이전 화 ↔ 다음 화) ── */
+    .ep-nav { display: flex; gap: 8px; align-items: stretch; flex-wrap: wrap; max-width: 720px; margin: 10px auto 0; padding: 0 12px; }
+    .ep-nav--top { margin: 8px auto 4px; }
+    .ep-nav a.ep-nav-link { flex: 0 1 auto; max-width: 100%; display: flex; align-items: center; justify-content: center; text-align: center;
+      padding: 11px 10px; border-radius: 12px; font-size: 13px; font-weight: 800; letter-spacing: -.02em;
+      background: rgba(15, 23, 42, .06); color: #111; border: 1px solid rgba(15, 23, 42, .12); text-decoration: none; }
+    .ep-nav a.ep-nav-link:active { transform: scale(.995); }
+    .ep-nav-ghost { flex: 1; }
+    html[data-theme="dark"] .ep-nav a.ep-nav-link { background: rgba(148, 163, 184, .12); color: #E2E8F0; border-color: rgba(148, 163, 184, .22); }
+
   </style>
   <script src="auth-gate.js?v=34"></script>
 </head>
@@ -161,17 +171,18 @@
 
   <div class="arch-row" role="navigation" aria-label="발행호 이동">
     <span class="lbl">발행호</span>
-    <a class="nav-badge" href="preview-1129.html" title="11-29 발행 · 11-30 예습">11-29</a>
-    <a class="nav-badge" href="preview-1130.html" title="11-30 발행 · 12-01 예습">11-30</a>
+    <a class="nav-badge" href="preview-1129.html" title="11-29 발행 · 11-30 예습 (쪽지시험판)">11-29</a>
+    <a class="nav-badge" href="preview-1130.html" title="11-30 발행 · 12-01 예습 (쪽지시험판)">11-30</a>
     <a class="nav-badge" href="preview-1201.html" title="12-01 발행 · 12-02 예습 (교안판)">12-01</a>
-    <a class="nav-badge" href="preview-1202.html" title="12-02 발행 · ASET·RSET 제1화">12-02</a>
-    <a class="nav-badge" href="preview-1203.html" title="12-03 발행 · 제연설비 제2화">12-03</a>
-    <a class="nav-badge" href="preview-1204-1.html" title="12-04 발행 · 스프링클러설비 제3화">12-04 ①</a>
-    <a class="nav-badge" href="preview-1204-2.html" title="12-04 발행 · 스프링클러설비 제4화">12-04 ②</a>
-    <a class="nav-badge" href="preview.html" title="12-04 발행 · 포소화설비 제5화 — 지금">12-04 ③</a>
+    <a class="nav-badge" href="preview-1202.html" title="12-02 발행 · 제1화 불의 시간, 사람의 시간">12-02</a>
+    <span class="nav-badge active" aria-current="page" title="12-03 발행 · 제2화 연기의 두 얼굴">12-03</span>
+    <a class="nav-badge" href="preview-1204-1.html" title="12-04 예습 · 제3화 물이 오는 시간">12-04 ①</a>
+    <a class="nav-badge" href="preview-1204-2.html" title="12-04 예습 · 제4화 물의 크기">12-04 ②</a>
+    <a class="nav-badge" href="preview.html" title="12-05 예습 · 제5화 거품이 덮는 시간">12-05</a>
   </div>
 
   <main class="wt-viewer">
+  <nav class="ep-nav ep-nav--top" aria-label="회차 이동"><a class="ep-nav-link" href="preview-1202.html">← 이전 화 · 제1화 불의 시간, 사람의 시간</a><a class="ep-nav-link" href="preview-1204-1.html">다음 화 · 제3화 물이 오는 시간 →</a><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="preview" data-fx-report-round="2026-12-03" data-fx-report-label="예습 웹툰 · 제2화 연기의 두 얼굴" data-fx-report-context="웹툰 그림·대사·수치의 오류">⚠️ 오류 신고</button></nav>
     <figure class="wt-cut wt-cover" id="cover">
       <img src="images/webtoon/2026-12-03/panel/cover.jpg" width="780" height="1170" alt="저녁 하늘 아래 열두 층 사무빌딩을 올려다보는 강현수와 서준, 김하늘" fetchpriority="high" />
       <div class="cover-scrim"></div>
@@ -591,12 +602,15 @@
       <h2>이 화에 쓴 기준</h2>
       <p>제연설비의 화재안전기술기준(NFTC 501)의 제연구역·제연경계·배출량·배출구·공기유입 기준과, 특별피난계단의 계단실 및 부속실 제연설비의 화재안전기술기준(NFTC 501A)의 차압·방연풍속·과압방지 기준을 따랐습니다.</p>
       <p class="src">제연구역 1,000 ㎡·직경 60 m, 제연경계 폭 0.6 m 이상·수직거리 2 m 이내, 배출량 1 ㎥/min·㎡(최소 5,000 ㎥/h)·400 ㎡ 이상 40,000~45,000 ㎥/h, 배출구 수평거리 10 m, 유입구 35 ㎠/㎥/min, 차압 40 Pa(스프링클러 12.5 Pa), 개방력 110 N 이하, 방연풍속 0.5~0.7 m/s, 계단실·부속실 압력차 5 Pa 이하. 건물 규모와 조건에 따라 적용값이 달라질 수 있습니다.</p>
-      <div class="next-ep">🎬 다음 화 · <b>불을 끄는 물의 시간</b> — 스프링클러의 살수밀도와 개방시간</div>
+      <div class="next-ep">🎬 다음 화 · 제3화 · <b>물이 오는 시간 — 스프링클러설비의 네 가지 방식</b></div>
     </article>
   </section>
+
+  <nav class="ep-nav" aria-label="회차 이동"><a class="ep-nav-link" href="preview-1202.html">← 이전 화 · 제1화 불의 시간, 사람의 시간</a><a class="ep-nav-link" href="preview-1204-1.html">다음 화 · 제3화 물이 오는 시간 →</a></nav>
 
   <a class="to-top" href="#top" aria-label="맨 위로">↑</a>
 
   <script src="fx.js?v=34"></script>
+<script>document.addEventListener("DOMContentLoaded",function(){var r=document.querySelector(".arch-row");if(r){r.scrollLeft=r.scrollWidth;}});</script>
 </body>
 </html>
