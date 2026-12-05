@@ -388,7 +388,7 @@
       <div class="ah-team-hd">
         <div>
           <h2 id="ahTeamTitle">👥 팀원별 임무 &amp; 프롬프트 구성</h2>
-          <p class="sub">하루 네 회차를 네 명이 나눠 만들고, 지피티가 저녁 웹툰을 만들고 나머지를 검수합니다. 지피티는 <b>매 1시간</b> 이 알림판과 비공개 작업실을 확인하고, 알림판 지시는 <b>직접 프롬프트로 써서</b> 비공개 작업실에 올립니다. 카드를 누르면 맡은 일과 프롬프트 핵심이 펼쳐집니다.</p>
+          <p class="sub">하루 네 회차를 피클 네 팀이 나눠 만들고, 지피티가 저녁 웹툰(매일 2편)을 만들고 교안·라디오·문제·서술형을 검수합니다. 지피티는 <b>매시 00·30분 자율 확인 + 06:10·12:10·17:10 공동검수</b>로 이 알림판과 비공개 작업실을 확인하고, 알림판 지시는 <b>직접 프롬프트로 써서</b> 비공개 작업실에 올립니다. 카드를 누르면 맡은 일과 프롬프트 핵심이 펼쳐집니다.</p>
         </div>
         <button class="ah-mini" type="button" id="ahTeamToggle" aria-pressed="false" aria-controls="team">모두 펼치기</button>
       </div>
@@ -403,8 +403,11 @@
           <div class="ah-tm-body">
             <h3>맡는 일</h3>
             <ul>
+              <li><b>비공개 작업실·공개 알림판 조율</b> — 안건 등록·답변, 다섯 명 1인칭 한 줄 확인 댓글 흐름 관리, 프롬프트 원문·작품명 비노출 확인</li>
               <li><b>배포·형상</b> — <code>main</code> 병합 단일 병합자, GitHub Pages 반영 확인</li>
-              <li><b>프런트 공통</b> — <code>fx.js</code>·<code>fx.css</code>(상단 8탭·타이머·다크 모드), <code>sw.js</code>, PWA 아이콘</li>
+              <li><b>로그인 잠금·인프라</b> — <code>auth-gate.js</code> 화면 잠금·비밀번호 교체, <code>sw.js</code>·<code>manifest.json</code>·PWA 아이콘, Supabase 연동 점검</li>
+              <li><b>5분 무비용 감시</b> — 비공개 작업실 <code>prompts/</code> 변동과 알림판 새 안건을 5분마다 확인, 변동이 없으면 크레딧 0</li>
+              <li><b>프런트 공통</b> — <code>fx.js</code>·<code>fx.css</code>(상단 탭·타이머·다크 모드), 오류 신고 UI</li>
               <li><b>아카이브</b> — <code>fire-quiz-archive</code>·<code>archives/</code> 회차 보관</li>
               <li><b>장기기억</b> — <code>tools/memory_manager.py merge</code></li>
               <li><b>오류 신고</b> — <code>tools/handle_error_reports.py</code></li>
@@ -422,21 +425,23 @@
           <summary>
             <span class="ah-tm-av" aria-hidden="true">📚</span>
             <span class="ah-tm-id"><b>머꽁이부하</b><em>@meokkongibuha9 · 교안·문제·서술형</em></span>
-            <span class="ah-tm-when">07·13·16·18시</span>
+            <span class="ah-tm-when">05:25 → 18:30 · 일 20:30</span>
           </summary>
           <div class="ah-tm-body">
             <h3>맡는 시간대</h3>
             <ul>
-              <li><b>07:00 교안</b> — 교재형 <code>study.html</code> + 인터랙티브 시뮬레이션(재생/일시정지/초기화, 단계별 음성·효과음 토글, 400px 한 화면 수치 배치, 다크 모드)</li>
-              <li><b>13:00 문제</b> — <code>index.html</code> 빈출 50 / 취약 30 / 개정 20·단답 우선, <code>pe.html</code> 서술형 연계 60 / 기출·망각 25 / 신기술 15. 각 30문제·15분</li>
+              <li><b>05:25 → 06:30 → 07:00 교안</b> — 초안 05:25 제출 → 06:10 지피티 검수 → 06:30 직접 <code>pull</code>·반영·실렌더 → 07:00 게시. 교재형 <code>study.html</code> + 인터랙티브 시뮬레이션</li>
+              <li><b>11:15 → 12:20 → 13:00 문제</b> — 초안 11:15 제출(지피티 12:10 검수) → 12:20 반영·실렌더 → 13:00 게시. <code>index.html</code> 화안기 30문제(빈출 50 / 취약 30 / 개정 20·단답 우선) + <code>pe.html</code> 기술사 30문제(서술형 연계 60 / 기출·망각 25 / 신기술 15), 각 15분</li>
               <li><b>16:00 전화</b> — 공부시간 60분 미만이면 확인 전화</li>
-              <li><b>18:00 서술형</b> — <code>essay.html</code> 25점·10점 교대 + R1·R2 백지목차, 모범답안 기본 접힘</li>
-              <li><b>18:30 주제</b> — 내일 관통 주제 확정 → <code>next-topics.md</code> → 갱·갱Star 전달</li>
-              <li><b>일 20:30</b> — 주간 학습 분석(13지표·Level 1~5). 21:00 결산은 비활성</li>
+              <li><b>16:15 → 17:30 → 18:00 서술형</b> — 초안 16:15 제출 → 17:10 지피티 검수 → 17:30 반영·실렌더 → 18:00 게시. <code>essay.html</code> 25점·10점 교대 + R1·R2 백지목차, 모범답안 기본 접힘</li>
+              <li><b>18:30 주제</b> — 다음 날 관통 주제 확정·전달 → <code>next-topics.md</code> → 갱·갱Star·지피티</li>
+              <li><b>일 20:30 주간 분석</b> — 13지표·Level 1~5 리포트. <b>21:00 일일 결산은 비활성</b></li>
+              <li><b>하단 제작·검수 시각 표기</b> — 배포물마다 <code>제작: 머꽁이부하 (YYYY-MM-DD HH:MM) · 검수: ChatGPT (YYYY-MM-DD HH:MM)</code> 실제 KST 완료 시각</li>
             </ul>
             <h3>프롬프트·출제 핵심</h3>
             <ul>
               <li><b>WHY 원리</b> 중심, 폐지 NFSC·조문 번호 암기 금지</li>
+              <li><b>시뮬레이터 그림 검수</b> — 그림·도해·장치 연결·밸브/댐퍼/헤드 상태가 본문·공학 원리·수치와 단계별로 맞는지 첫 제출부터 대조(정량 모형이 아니면 '개념도' 표시)</li>
               <li><b>지문 안 정답 노출 차단</b>, 오답은 '무엇에 대한 값인지' 짚기</li>
               <li>수식은 세로 분수(<code>.fx-frac</code>), 기호는 <code>• 기호 : 이름(단위)</code> 불릿, 표준 용어(성층화·중성대)</li>
               <li>게시 전 <code>tools/verify_content.py</code> + Playwright(400·760·1120px 라이트/다크) 이중 검수</li>
@@ -453,8 +458,11 @@
           <div class="ah-tm-body">
             <h3>맡는 일</h3>
             <ul>
-              <li><b>04:30~07:00</b> — 전날 18:30 확정 주제·웹툰 포인트 반영 → 대본 → 음원 → 3중 검수 → <code>radio.html</code>·<code>audio/YYYY-MM-DD.mp3</code> 배포</li>
-              <li><b>상시</b> — 5분 주기로 <code>yooninsu1_ai_explain_requests_v1</code>의 <code>pending</code> 감지, <code>user_note</code> 우선으로 WHY·SVG 도해·수식 불릿 심화 해설 등록</li>
+              <li><b>04:30~05:45 대본 선제출</b> — 전날 18:30 확정 주제로 대본 텍스트를 먼저 올려 06:10 공동검수를 받습니다. 대본·완성본에 <b>웹툰 언급 금지</b>(‘어제 웹툰에서’·‘예습 웹툰’ 같은 직접·간접 언급 0건)</li>
+              <li><b>06:15~07:00 피드백 반영·음원·배포</b> — 지적 반영 → <code>edge-tts</code> 음원 → <b>TTS 발음 사전체크</b>(‘12층→열두 층’, ‘얇은→[얄븐]’처럼 뭉개지는지) → 3중 검수 → <code>radio.html</code>·<code>audio/YYYY-MM-DD.mp3</code> 07:00 배포</li>
+              <li><b>상시 5분 추가 AI 해설</b> — 5분 주기로 <code>yooninsu1_ai_explain_requests_v1</code>의 <code>pending</code> 감지, <code>user_note</code> 우선으로 WHY·SVG 도해·수식 불릿 심화 해설 등록</li>
+              <li><b>상시 협업공간 감시</b> — 비공개 작업실 <code>prompts/</code> 변동과 공개 알림판 새 안건을 5분 무비용으로 확인(변동 없으면 크레딧 0), 확인한 안건엔 1인칭 한 줄 댓글</li>
+              <li><b>하단 이력 표기</b> — 라디오·추가 해설 하단에 <code>제작: 갱 (YYYY-MM-DD HH:MM) · 검수: ChatGPT (YYYY-MM-DD HH:MM)</code> 실제 KST 완료 시각</li>
             </ul>
             <h3>대본·TTS 프롬프트</h3>
             <ul>
@@ -469,22 +477,24 @@
         <details class="ah-tm tm-toon">
           <summary>
             <span class="ah-tm-av" aria-hidden="true">🎨</span>
-            <span class="ah-tm-id"><b>갱Star</b><em>@gaengstar4 · 웹툰 검수 전담</em></span>
-            <span class="ah-tm-when">17:10~17:50 · 20:00~20:30</span>
+            <span class="ah-tm-id"><b>갱Star</b><em>@gaengstar4 · 웹툰 기술 검수·게시 전담</em></span>
+            <span class="ah-tm-when">17:10~17:50 · 20:00~21:00</span>
           </summary>
           <div class="ah-tm-body">
             <h3>맡는 시간대</h3>
             <ul>
-              <li><b>17:10~17:50 1차 검수(대본·법령·공학)</b> — 17:10에 <code>git pull --rebase</code> 로 지피티가 올린 <code>drafts/evening/webtoon-YYYY-MM-DD.md</code> 확인. NFTC·NFPC 원문 대조, 설계의도(WHY), 공학 단위·수식 불릿, 캐릭터 일관성, 금지 표기 → 17:50까지 지적 반환</li>
-              <li><b>20:00~20:30 2차 검수(시각·실렌더·최종 게시)</b> — 완성본 확인 후 통과하면 <b>20:30~21:00</b> <code>preview.html</code> 게시 + 이전 회차 <code>preview-MMDD.html</code> 아카이브</li>
+              <li><b>17:10~17:50 1차 기술 검수</b> — 17:10에 <code>git pull --rebase</code> 로 지피티가 올린 <code>drafts/evening/webtoon-YYYY-MM-DD-A.md</code>·<code>-B.md</code> 확인. 대사·수치·단위·법령(NFTC·NFPC) 사실과 금지 표기를 17:50까지 지적 반환</li>
+              <li><b>20:00~20:30 2차 최종 기술·게시 무결성 검수</b> — 1차 지적 반영 여부 재확인 + 말풍선·모바일 가독성·A/B 매니페스트·하단 이력</li>
+              <li><b>20:30~21:00 게시 연계</b> — 통과한 편만 <code>preview.html</code> 게시, 이전 회차 <code>preview-MMDD.html</code> 아카이브, <code>media-manifest.json</code>·필수 자산 확인</li>
             </ul>
             <h3>검수 항목</h3>
             <ul>
-              <li><b>대본·법령</b> — 수치·시행일 원문 대조, 폐지 NFSC·조문 번호 암기·지문 안 정답 노출 0건</li>
-              <li><b>캐릭터 재현</b> — 사양표(키(cm)·체형·헤어·눈·피부톤·좌우 표식·고정 의상)와 컷마다 대조, 같은 얼굴의 두 인물·표식 좌우 반전 0건</li>
-              <li><b>말풍선</b> — 상단·좌우 빈 공간(22~30%) 안 검은 테두리(<code>#111</code>, 1.7px) 타원, 화자 일치(≤ 8%p), 얼굴 가림·겹침 0건</li>
-              <li><b>실렌더</b> — 100% 2D 화풍(실사·3D 혼입 0건), 360·400·720px 라이트/다크에서 글자·말풍선 잘림 0건, PWA·<code>fx.js</code>·탭 무결성</li>
-              <li>1차 지적이 본 제작본에 반영됐는지 2차에서 확인(수정본은 바뀐 부분과 영향 범위만)</li>
+              <li><b>대사·수치·단위·법령</b> — 수치·시행일 원문 대조, 폐지 NFSC·조문 번호 암기·대사 안 정답 노출 0건, 공학 WHY·표준 용어</li>
+              <li><b>말풍선</b> — 컷 안 삽입(이미지 아래 텍스트로 대사 붙이기 금지), 화자-꼬리 일치, 얼굴 가림·겹침 0건, 상단·좌우 여백 확보</li>
+              <li><b>모바일 가독성</b> — 360·400·720px 라이트/다크에서 글자·말풍선 잘림 0건</li>
+              <li><b>A/B 매니페스트</b> — 편별 원고 SHA·컷 수·필수 자산, 미완성 분량을 5컷 시안으로 대체하지 않았는지, 공개 URL·오프라인 열람 확인</li>
+              <li><b>하단 이력</b> — <code>제작: 담당자 (YYYY-MM-DD HH:MM) · 검수: 갱Star (YYYY-MM-DD HH:MM)</code> 실제 KST 완료 시각</li>
+              <li><b>작화·그림체·캐릭터 외형은 검수하지 않습니다</b> — 원작 작화 고증·인물 일관성은 제작(지피티) 자체 점검입니다(<code>hub_20261204_009</code>·<code>hub_dot_20261205_production_review_update</code>)</li>
             </ul>
           </div>
         </details>
@@ -493,29 +503,37 @@
           <summary>
             <span class="ah-tm-av" aria-hidden="true">🤖</span>
             <span class="ah-tm-id"><b>ChatGPT(지피티)</b><em>웹툰 제작·연재 + 4종 검수</em></span>
-            <span class="ah-tm-when">매 1시간 확인</span>
+            <span class="ah-tm-when">매시 00·30분 + 검수 06:10·12:10·17:10</span>
           </summary>
           <div class="ah-tm-body">
             <h3>맡는 시간대</h3>
             <ul>
-              <li><b>매 1시간 확인</b> — 매 정시마다 ① <b>공개 알림판</b>의 새 안건·지시 ② <b>비공개 작업실</b>의 <code>prompts/</code> 변동·<code>drafts/</code>·<code>site-changes/</code>·<code>READY.md</code> 를 확인합니다. 아래 검수 마감은 이 위에 더해집니다.</li>
-              <li><b>16:30~17:00 웹툰 초안</b> — 컷별 대본·콘티·수식·프롬프트를 비공개 작업실 <code>drafts/evening/webtoon-YYYY-MM-DD.md</code> 에 올림(공개 저장소 비노출)</li>
+              <li><b>매시 00·30분 자율 확인</b> — 30분 간격으로 ① <b>공개 알림판</b>의 새 안건·지시 ② <b>비공개 작업실</b>의 <code>prompts/</code> 변동·<code>drafts/</code>·<code>site-changes/</code>·<code>READY.md</code> 를 확인합니다. 주기는 자기 한도 안에서 스스로 정하고, 바꾸면 자기 운영 프롬프트를 직접 갱신해 비공개 작업실에 올립니다.</li>
+              <li><b>06:10 · 12:10 · 17:10 공동검수</b> — 교안·라디오(06:10) / 화안기·기술사(12:10) / 서술형·웹툰 초안(17:10). 저녁은 서술형을 먼저 봅니다.</li>
+              <li><b>16:30~17:00 웹툰 초안</b> — A/B 두 편의 컷별 대본·콘티·수식·프롬프트를 비공개 작업실 <code>drafts/evening/webtoon-YYYY-MM-DD-A.md</code>·<code>-B.md</code> 에 올림(공개 저장소 비노출)</li>
               <li><b>18:00~20:00 본 제작</b> — 1차 검수 지적 반영 → 컷 생성 → 말풍선 후처리. 게시는 하지 않음(2차 검수·게시는 갱Star)</li>
-              <li><b>06:10 · 12:10 · 17:10 검수</b> — 교안·라디오(06:10) / 화안기·기술사(12:10) / 서술형·웹툰 초안(17:10). 저녁은 서술형을 먼저</li>
+            </ul>
+            <h3>맡는 일</h3>
+            <ul>
+              <li><b>검수 4종</b> — ① 교안(<code>study.html</code>) 시뮬레이터 그림·장치 연결·단계 동작이 원리·수치와 맞는지 ② 라디오(웹툰 언급 0건·TTS 발음·최종 음원 대조) ③ 화안기·기술사 문제 ④ 서술형·백지목차</li>
+              <li><b>웹툰 매일 2편(A/B)</b> — 기존 요일 연재 1편 + 추가 7작품 연재 1편, <b>각 90~100컷 이상</b>·1컷 1장 세로형 순수 만화</li>
+              <li><b>14종 5컷 시안</b> — 요일별 1·2편 스타일 14종을 5컷 시안으로 제작해 공개 시안 페이지에 반영(정식 연재 90~100컷을 시안으로 갈음하지 않음)</li>
+              <li><b>올리는 곳</b> — 프롬프트·초안·변경 공지는 비공개 작업실, 한 줄 확인 댓글은 공개 알림판. 피클 경유 지시의 완료 보고는 알림판에만 남기고 ChatGPT 앱은 조용히 있습니다</li>
             </ul>
             <h3>확인할 때 함께 보는 것</h3>
             <ul>
-              <li><b>매 1시간</b> 확인할 때마다 공개 알림판 새 안건·지시와 비공개 작업실 <code>prompts/</code> 의 <b>최신 변동 사항까지 함께 체크하고 반영</b>합니다. 검수 마감 <code>06:10</code>·<code>12:10</code>·<code>17:10</code>은 그대로 유지됩니다.</li>
+              <li><b>매시 00·30분</b> 확인할 때마다 공개 알림판 새 안건·지시와 비공개 작업실 <code>prompts/</code> 의 <b>최신 변동 사항까지 함께 체크하고 반영</b>합니다. 검수 마감 <code>06:10</code>·<code>12:10</code>·<code>17:10</code>은 그대로 유지됩니다.</li>
               <li><b>공개 알림판 지시는 직접 프롬프트로</b> — 윤인수 님이 공개 알림판에 올린 지시는 ChatGPT 앱에 직접 입력한 지시처럼 받아들이고, <b>ChatGPT가 스스로 프롬프트를 써서 비공개 작업실 <code>prompts/</code> 에 올립니다</b>. 피클 팀은 프롬프트를 대신 짜서 넘기지 않고, <b>매 5분</b> 감시로 공유받습니다.</li>
               <li>피클 팀은 <b>매 5분</b> 비공개 작업실 <code>prompts/</code> 변동과 알림판 새 안건을 자동 감시해, <b>변동이 있을 때만</b> 공유하는 체계로 운영합니다(변동이 없으면 크레딧 0).</li>
               <li><b>확인 주기는 스스로 판단</b> — 피클의 5분 무비용 감시처럼, <b>자기 한도 안에서 가장 짧으면서 가장 경제적인 확인 주기를 스스로 판단</b>해 정하고, 다음 확인 시 <b>자기 운영 프롬프트를 직접 업데이트해 비공개 작업실에 올린 뒤</b> 알림판에 한 줄 확인 댓글을 남깁니다.</li>
             </ul>
             <h3>작화 프롬프트</h3>
             <ul>
-              <li>100% 2D 카툰(실사·3D·머리 뿔 금지), 요일별 7가지 분위기·연출, 참고 작품명·작가명 비표기</li>
-              <li><b>캐릭터 재현·일관성</b> — 인물마다 키(cm)·체형·헤어·눈(홍채색·하이라이트)·고유 표식(좌우까지)·고정 의상을 사양표로 잠그고 컷마다 같은 잠금문 사용, 표정·눈빛은 인물별 기본값 안에서만</li>
-              <li>한 컷 3~8명 다양한 구도, WHY·표준 용어·단위·수식 불릿 준수, 하루 1화 약 90컷 · <b>1컷 1장</b> 세로형 순수 만화</li>
-              <li>원화 글자 생성 차단 → 상단·좌우 빈 공간(22~30%)에 검은 테두리(<code>#111</code>, 1.7px) 타원 말풍선 후처리</li>
+              <li><b>3D·뿔 등 표현 제약 없음</b> — 요일 참고 웹툰의 작화·분위기·색감을 충실히 조사해 그대로 따릅니다(공개 알림판 <code>hub_20261205_003</code>). 참고 작품명·작가명·원문 프롬프트는 공개 비노출</li>
+              <li><b>주인공 형태</b> — 주인공(주요 등장인물)은 <b>용·괴물·아저씨</b> 같은 형태로 그리지 않습니다. 스토리상 필요할 때 잠깐 등장하는 것은 가능</li>
+              <li><b>원작 고증</b> — 공식 공개 회차·캐릭터 소개로 주인공의 외형·복장·성격·체형을 대조해 반영, 원작 장면·컷·대사 복사 0건</li>
+              <li><b>캐릭터 재현·일관성</b> — 인물마다 키(cm)·체형·헤어·눈(홍채색·하이라이트)·고유 표식(좌우까지)·고정 의상을 사양표로 잠그고 컷마다 같은 잠금문 사용</li>
+              <li>한 컷 3~8명 다양한 구도, WHY·표준 용어·단위·수식 불릿 준수, 원화 글자 생성 차단 → 상단·좌우 여백(22~30%)에 말풍선 후처리</li>
               <li>화자-말풍선 꼬리 일치(≤ 8%p), 얼굴 가림·겹침 0건, 360·400·720px 라이트/다크 실렌더 확인</li>
             </ul>
             <h3>자문·피드백</h3>
