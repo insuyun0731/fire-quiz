@@ -1,23 +1,33 @@
 /* ============================================================
-   예습 웹툰 — 이 탭에서 비공개 최신 회차까지 (fx-webtoon-live.js)
+   예습 웹툰 — 연재·시안 하부탭 + 최신 회차 읽기 (fx-webtoon-live.js)
    ------------------------------------------------------------
-   · 확정 내용: 2026-12-05, 사용자가 예습 웹툰 탭(preview.html)
-     하나에서 최신 회차를 보기를 원했다. 별도 뷰어를 열지 않는다.
-   · 공개 저장소(fire-quiz)에는 그림·대사·작품명·작가명·토큰을 두지
-     않는다. 이 파일에는 "비공개 작업실에서 읽어 오는 코드"만 있다.
+   v2 (2026-12-05) — 사용자 요청: "웹툰 누르면 자꾸 시안으로 가는데,
+   같은 선상에 두지 말고, '비공개'라는 말도 빼고, 시안은 하부탭으로."
+
+   · 예습 웹툰(preview.html) 한 페이지 안에 하부탭 두 개를 둔다.
+       [🎨 연재 웹툰]  ← 기본. 정적 회차(제5화)가 먼저 보인다.
+                         저장소 webtoons/ 에 정식 연재분이 올라와 있으면
+                         그 회차를 정적 회차 위에 그린다.
+       [🖼️ 시안]      ← 요일별 A/B 시안(12-07~13)을 그린다.
+   · 상단 전역 탭바와 회차 단추 줄에는 시안 항목을 두지 않는다.
+   · 회차 구분 (index.json 항목):
+       kind/type/series/category/status 가 serial·main·daily·official·
+       published·연재·정식  → 연재
+       위 값이 pilot·sample·draft·planned·시안 → 시안
+       표시가 없으면 id 로 가른다 —
+         YYYY-MM-DD-<요일 약어>-<a|b>  → 시안
+         그 밖의 회차                    → 연재
+       `_` 로 시작하는 항목(규격 샘플)은 어느 탭에도 올리지 않는다.
    · 이 기기의 localStorage["fx_private_gh_token"] 에 사용자가 한 번
      붙여 둔 GitHub 읽기 전용 토큰을 그대로 쓴다. 매번 넣지 않는다.
-   · 토큰이 없거나 읽기에 실패하면, 페이지에 이미 박혀 있는 정적 회차를
-     그대로 보여 주고 위쪽에 조용한 안내 한 줄만 남긴다.
-     (기존 방문자 경험을 깨지 않는다)
+     토큰이 없거나 읽기에 실패하면 —
+       연재 탭: 정적 회차 그대로 + 위쪽 안내 한 줄
+       시안 탭: 연결 카드
    · 그림은 API 로 받아 blob → URL.createObjectURL 로 그리고,
      바이트는 Cache Storage("fx-private-webtoon-v2")에 남긴다.
      캐시 키에는 그 그림 파일의 blob sha(Contents API 폴더 목록)를 넣어,
      같은 파일명으로 그림이 교체되면 자동으로 새 바이트를 받는다.
-     (예전 v1 캐시는 열 때 지운다)
-   · 렌더링 DOM 규격은 preview-private.html 과 같다 —
-     .wt-page · .wt-cut · .wt-b(말풍선) · .wt-narr(나레이션) ·
-     .wt-act · .wt-end(기준·이력) · .ep-nav(앞뒤 회차) · .arch-row(회차 칩)
+   · 공개 저장소(fire-quiz)에는 그림·대사·작품명·작가명·토큰을 두지 않는다.
    ============================================================ */
 (function () {
   "use strict";
@@ -31,25 +41,46 @@
   var API_REPO = "https://api.github.com/repos/" + OWNER + "/" + REPO;
   var CONTENT = API_REPO + "/contents/";
 
-  var S = {
-    token: "",
-    ver: "0",
-    eps: [],
-    curId: "",
-    urls: [],
-    blobs: {},
-    sha: {},
-    globalVer: "0",
-    busy: false,
-    live: false,
-    box: null,
-    note: null,
-    archRow: null,
-    saved: { badge: "", sync: "", title: "" }
+  /* 탭별 DOM id — 두 탭이 같은 규격의 상자를 하나씩 가진다 */
+  var TAB = {
+    serial: {
+      list: "serial", panel: "mvSerial", box: "pvSerialLive", stat: "pvSerialStatic",
+      story: "pvSerialStory", end: "pvSerialEnd", navT: "pvSerialNavTop",
+      navB: "pvSerialNavBottom", chips: "pvSerialChips", status: "pvSerialStatus",
+      refresh: "pvSerialRefresh", note: "fxPvNote"
+    },
+    pilot: {
+      list: "pilot", panel: "mvPilot", box: "pvPilotLive", stat: "",
+      story: "pvPilotStory", end: "pvPilotEnd", navT: "pvPilotNavTop",
+      navB: "pvPilotNavBottom", chips: "pvPilotChips", status: "pvPilotStatus",
+      refresh: "pvPilotRefresh", gate: "fxPlGate"
+    }
   };
 
-  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var S = {
+    token: "",
+    indexVer: "0",
+    idxLoaded: false,
+    indexPromise: null,
+    eps: [],
+    serial: [],
+    pilot: [],
+    tab: "serial",
+    cur: { serial: "", pilot: "" },
+    ready: { serial: false, pilot: false },
+    tried: { serial: false, pilot: false },
+    busy: { serial: false, pilot: false },
+    ver: { serial: "0", pilot: "0" },
+    sha: { serial: {}, pilot: {} },
+    blobs: { serial: {}, pilot: {} },
+    urls: { serial: [], pilot: [] },
+    head: { serial: null, pilot: null },
+    saved: null
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls) { var n = document.createElement(tag); if (cls) n.className = cls; return n; }
+  function setText(sel, text) { var n = typeof sel === "string" ? $(sel) : sel; if (n) n.textContent = text == null ? "" : text; }
   function esc(t) {
     return String(t == null ? "" : t)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -80,6 +111,7 @@
     return String(p).replace(/^\/+/, "").split("/").map(encodeURIComponent).join("/");
   }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function norm(v) { return String(v == null ? "" : v).trim().toLowerCase(); }
 
   /* ── 토큰 ─────────────────────────────────────────── */
   function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
@@ -119,8 +151,8 @@
 
   /* 폴더 목록에서 파일별 blob sha 를 받아 둔다 — 같은 이름으로 그림이
      교체되면 sha 가 달라져 캐시 키가 바뀐다(옛 바이트 재사용 방지). */
-  function loadDirSha(dir) {
-    if (!dir) { S.sha = {}; return Promise.resolve({}); }
+  function loadDirSha(tab, dir) {
+    if (!dir) { S.sha[tab] = {}; return Promise.resolve({}); }
     return apiFetch(CONTENT + encPath(dir) + "?ref=" + BRANCH, false, S.token)
       .then(function (res) { return res.json(); })
       .then(function (list) {
@@ -128,10 +160,10 @@
         (Array.isArray(list) ? list : []).forEach(function (f) {
           if (f && f.path && f.sha) map[String(f.path)] = String(f.sha);
         });
-        S.sha = map;
+        S.sha[tab] = map;
         return map;
       })
-      .catch(function () { S.sha = {}; return {}; });
+      .catch(function () { S.sha[tab] = {}; return {}; });
   }
 
   function dropOldCaches() {
@@ -143,15 +175,15 @@
     }).catch(function () {});
   }
 
-  function readBlob(path) {
+  function readBlob(tab, path) {
     var url = CONTENT + encPath(path) + "?ref=" + BRANCH;
     /* 그림 판본 = 파일 sha(있으면) · 없으면 회차 판본 문자열
        ⚠ 캐시 키는 반드시 **쿼리**로 넣는다. "#해시" 로 붙이면
        Cache API 가 URL 매칭에서 프래그먼트를 버려 같은 키가 되고, 그림을
        제자리에서 바꿔도 옛 바이트가 계속 나온다(2026-12-05 사용자 증상의 원인). */
-    var ver = S.sha[String(path)] || S.ver;
+    var ver = S.sha[tab][String(path)] || S.ver[tab];
     var key = url + "&fxv=" + encodeURIComponent(ver);
-    if (S.blobs[key]) return Promise.resolve(S.blobs[key]);
+    if (S.blobs[tab][key]) return Promise.resolve(S.blobs[tab][key]);
     var cached = null;
     return Promise.resolve()
       .then(function () {
@@ -165,7 +197,7 @@
         return apiFetch(url, true, S.token).then(function (res) { return res.blob(); });
       })
       .then(function (blob) {
-        S.blobs[key] = blob;
+        S.blobs[tab][key] = blob;
         if (!cached && window.caches) {
           caches.open(CACHE).then(function (c) {
             c.put(key, new Response(blob, {
@@ -177,17 +209,17 @@
       });
   }
 
-  function blobURL(path) {
-    return readBlob(path).then(function (blob) {
+  function blobURL(tab, path) {
+    return readBlob(tab, path).then(function (blob) {
       var u = URL.createObjectURL(blob);
-      S.urls.push(u);
+      S.urls[tab].push(u);
       return u;
     });
   }
 
-  function releaseURLs() {
-    S.urls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
-    S.urls = [];
+  function releaseURLs(tab) {
+    (S.urls[tab] || []).forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+    S.urls[tab] = [];
   }
 
   function resolveSrc(base, src) {
@@ -197,143 +229,153 @@
     return base ? base + "/" + s : s;
   }
 
-  /* ── 안내 줄(정적 모드에서만 보인다) ───────────────── */
-  function setNote(msg, open) {
-    if (!S.note) return;
-    if (S.live) { hideNote(); return; }
-    S.note.hidden = false;
-    var m = $("#fxPvNoteMsg");
-    if (m) m.textContent = msg ? "· " + msg : "";
-    if (open) {
-      var d = S.note.querySelector("details");
-      if (d) d.open = true;
+  /* ── 회차 구분 (연재 / 시안) ──────────────────────── */
+  function kindOf(ep) {
+    var tags = [ep.kind, ep.type, ep.series, ep.category, ep.status].map(norm);
+    function has(set) {
+      for (var i = 0; i < tags.length; i++) if (set.indexOf(tags[i]) >= 0) return true;
+      return false;
     }
+    if (has(["serial", "main", "daily", "official", "published", "연재", "정식"])) return "serial";
+    if (has(["pilot", "sample", "draft", "planned", "시안"])) return "pilot";
+    var id = String(ep.id || "");
+    if (/^_/.test(id)) return "pilot";
+    if (/(^|[-_])(serial|main|daily|official)([-_]|$)/i.test(id) || /연재|정식/.test(id)) return "serial";
+    if (/^\d{4}-\d{2}-\d{2}-(mon|tue|wed|thu|fri|sat|sun)-[a-z0-9]+$/i.test(id)) return "pilot";
+    return "serial";
   }
-  function hideNote() { if (S.note) S.note.hidden = true; }
 
-  function statusEl() { return $("#fxPvStatus"); }
-  function setStatus(msg) {
-    var n = statusEl();
+  function sortEps(list) {
+    return list.slice().sort(function (a, b) {
+      var ka = String(a.date || "") + "|" + String(a.order == null ? "" : pad2(a.order)) + "|" + String(a.id);
+      var kb = String(b.date || "") + "|" + String(b.order == null ? "" : pad2(b.order)) + "|" + String(b.id);
+      return ka < kb ? -1 : ka > kb ? 1 : 0;
+    });
+  }
+
+  function indexOf(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return i;
+    return -1;
+  }
+
+  /* 처음 열 때 펼 회차 = 가장 최근에 올라온(updated_at) 회차.
+     발행 날짜가 앞선 회차를 나중에 올리면 날짜순만으로는 뒤로 밀리므로
+     올린 시각을 먼저 보고, 같으면 날짜·순서가 뒤인 것을 고른다. */
+  function newestId(list) {
+    var best = null;
+    list.forEach(function (e) {
+      if (!best) { best = e; return; }
+      var ua = String(e.updated_at || ""), ub = String(best.updated_at || "");
+      if (ua > ub) { best = e; return; }
+      if (ua === ub) {
+        var ka = String(e.date || "") + "|" + pad2(e.order == null ? 0 : e.order);
+        var kb = String(best.date || "") + "|" + pad2(best.order == null ? 0 : best.order);
+        if (ka > kb) best = e;
+      }
+    });
+    return best ? best.id : (list.length ? list[list.length - 1].id : "");
+  }
+
+  /* ── 안내·상태 ─────────────────────────────────────── */
+  function setStatus(tab, msg) {
+    var n = $(TAB[tab].status);
     if (!n) return;
     if (!msg) { n.hidden = true; n.textContent = ""; return; }
     n.hidden = false; n.textContent = msg;
   }
 
-  /* ── 화면 틀 만들기 ───────────────────────────────── */
-  function buildShell(main) {
-    var badge = "#roundBadge", sync = "#syncStatus";
-    S.saved.badge = ($(badge) && $(badge).textContent) || "";
-    S.saved.sync = ($(sync) && $(sync).textContent) || "";
-    S.saved.title = document.title;
-
-    /* 안내 — 접힌 한 줄. 펼치면 토큰 붙여넣기와 전용 뷰어 링크 */
-    var note = el("section", "fx-pv-note");
-    note.id = "fxPvNote";
-    note.hidden = true;
-    note.innerHTML =
-      '<details>' +
-        '<summary><span aria-hidden="true">🔒</span> <b>비공개 최신 회차 보기</b> <span class="fx-pv-note-msg" id="fxPvNoteMsg"></span></summary>' +
-        '<div class="fx-pv-note-body">' +
-          '<p>비공개 작업실에 올라온 회차를 <b>이 탭에서 그대로</b> 읽습니다. ' +
-            '이 기기에 <b>읽기 전용 토큰</b>을 한 번 연결해 두면 다음부터는 바로 열립니다. ' +
-            '토큰은 이 브라우저에만 저장되고 <b>api.github.com</b> 에만 보냅니다.</p>' +
-          '<div class="fx-pv-tokrow">' +
-            '<input id="fxPvToken" type="password" inputmode="text" autocomplete="off" spellcheck="false" placeholder="github_pat_… (읽기 전용)" aria-label="GitHub 읽기 전용 토큰" />' +
-            '<button type="button" id="fxPvSave">연결하기</button>' +
-          '</div>' +
-          '<p class="fx-pv-msg" id="fxPvMsg" role="status" aria-live="polite"></p>' +
-          '<p class="fx-pv-more"><a href="preview-private.html">🔒 비공개 전용 뷰어로 열기</a> — 토큰 발급 단계가 적힌 화면입니다.</p>' +
-        '</div>' +
-      '</details>';
-    main.insertBefore(note, main.firstChild);
-    S.note = note;
-
-    /* 비공개 회차가 그려질 자리 (정적 회차와 공존, 필요할 때만 보인다) */
-    var box = el("div");
-    box.id = "pvLive";
-    box.hidden = true;
-    box.innerHTML =
-      '<div class="fx-pv-livebar">' +
-        '<span class="fx-pv-status" id="fxPvStatus" hidden></span>' +
-        '<button type="button" class="fx-pv-clear" id="fxPvClear" title="캐시에 남은 그림을 지우고 비공개 저장소에서 다시 받습니다">🔄 그림 새로고침</button>' +
-      '</div>' +
-      '<nav class="ep-nav ep-nav--top" id="pvNavTop" aria-label="회차 이동" hidden></nav>' +
-      '<div id="pvStory"></div>' +
-      '<section class="wt-end" id="pvEnd" hidden></section>' +
-      '<nav class="ep-nav" id="pvNavBottom" aria-label="회차 이동" hidden></nav>';
-    main.appendChild(box);
-    S.box = box;
-
-    /* 회차 칩 줄 — 정적 '발행호' 줄 아래에 따로 붙인다 */
-    var row = el("div", "arch-row arch-row--live");
-    row.id = "pvArchRow";
-    row.setAttribute("role", "navigation");
-    row.setAttribute("aria-label", "비공개 회차 이동");
-    row.hidden = true;
-    row.innerHTML = '<span class="lbl">비공개</span>';
-    var staticRow = document.querySelector("body > .arch-row") || $(".arch-row", main);
-    if (staticRow && staticRow.parentNode) staticRow.parentNode.insertBefore(row, staticRow.nextSibling);
-    else main.parentNode.insertBefore(row, main);
-    S.archRow = row;
+  function setNote(msg, open) {
+    var note = $(TAB.serial.note);
+    if (!note) return;
+    note.hidden = false;
+    setText("fxPvNoteMsg", msg ? "· " + msg : "");
+    if (open) {
+      var d = note.querySelector("details");
+      if (d) d.open = true;
+    }
   }
+  function hideNote() { var n = $(TAB.serial.note); if (n) n.hidden = true; }
 
-  /* ── 발행호 칩 ────────────────────────────────────── */
-  function renderChips() {
-    var row = S.archRow;
-    if (!row) return;
-    while (row.children.length > 1) row.removeChild(row.lastChild);
-    S.eps.forEach(function (ep) {
-      var label = ep.chip || (ep.date ? String(ep.date).slice(5) : ep.id);
-      var node;
-      if (ep.id === S.curId) {
-        node = el("span", "nav-badge active");
-        node.setAttribute("aria-current", "page");
-        node.title = ep.title || ep.id;
-        node.innerHTML = esc(label) + ' <span class="now">지금</span>';
-      } else {
-        node = el("a", "nav-badge");
-        node.href = "?ep=" + encodeURIComponent(ep.id);
-        node.dataset.ep = ep.id;
-        node.title = ep.title || ep.id;
-        node.textContent = label;
+  function showGate(msg) {
+    var g = $(TAB.pilot.gate);
+    if (g) g.hidden = false;
+    var live = $(TAB.pilot.box);
+    if (live) live.hidden = true;
+    if (msg != null) {
+      var m = $("fxPlMsg");
+      if (m) {
+        m.className = "fx-pv-msg" + (msg && msg.charAt(0) === "!" ? " ok" : "");
+        m.textContent = msg && msg.charAt(0) === "!" ? msg.slice(1) : msg;
       }
-      row.appendChild(node);
+    }
+  }
+
+  function errText(err) {
+    var s = err && err.status;
+    if (s === 401) return "토큰이 올바르지 않거나 만료되었습니다(401). 아래에서 새 토큰을 연결해 주세요.";
+    if (s === 403) return "권한이 없거나 호출 한도를 넘었습니다(403). 토큰의 Contents 권한(Read-only)을 확인해 주세요.";
+    if (s === 404) return "저장소의 파일을 찾을 수 없습니다(404). 토큰의 저장소 선택을 확인해 주세요.";
+    if (err && err.message) return err.message;
+    return "회차를 불러오지 못했습니다.";
+  }
+
+  function applyHeader(tab) {
+    var h = S.head[tab] || S.head.serial;
+    if (!h) return;
+    setText("roundBadge", h.badge);
+    setText("syncStatus", h.sync);
+    document.title = h.title;
+  }
+
+  function rememberHeader(tab, badge, sync, title) {
+    S.head[tab] = { badge: badge, sync: sync, title: title };
+    setText("roundBadge", badge);
+    setText("syncStatus", sync);
+    document.title = title;
+  }
+
+  /* ── 저장소 목록 ───────────────────────────────────── */
+  function ensureIndex() {
+    if (S.idxLoaded) return Promise.resolve(S.eps);
+    if (S.indexPromise) return S.indexPromise;
+    S.indexPromise = loadIndex().then(function (x) {
+      S.indexPromise = null;
+      return x;
+    }, function (e) {
+      S.indexPromise = null;
+      throw e;
     });
-    row.hidden = !S.eps.length;
-    try {
-      var act = row.querySelector(".nav-badge.active");
-      row.scrollLeft = act ? Math.max(0, act.offsetLeft - 10) : row.scrollWidth;
-    } catch (e) {}
+    return S.indexPromise;
   }
 
-  function navInner(prev, next) {
-    var h = "";
-    if (prev) {
-      h += '<a class="ep-nav-link" data-ep="' + esc(prev.id) + '" href="?ep=' + encodeURIComponent(prev.id) + '">← 이전 화 · ' +
-           esc(prev.title || prev.chip || prev.id) + '</a>';
-    } else {
-      h += '<span class="ep-nav-ghost"></span>';
-    }
-    if (next) {
-      h += '<a class="ep-nav-link" data-ep="' + esc(next.id) + '" href="?ep=' + encodeURIComponent(next.id) + '">다음 화 · ' +
-           esc(next.title || next.chip || next.id) + ' →</a>';
-    }
-    return h;
+  function loadIndex() {
+    return readJSON("webtoons/index.json").then(function (idx) {
+      S.indexVer = String(idx.updated_at || idx.version || "0");
+      var all = (idx.episodes || []).map(function (e) {
+        return typeof e === "string" ? { id: e } : (e || {});
+      }).filter(function (e) {
+        var st = norm(e.status);
+        return st !== "sample" && !/^_/.test(String(e.id || ""));
+      });
+      S.eps = sortEps(all);
+      S.serial = S.eps.filter(function (e) { return kindOf(e) === "serial"; });
+      S.pilot = S.eps.filter(function (e) { return kindOf(e) === "pilot"; });
+      S.idxLoaded = true;
+      updateCount();
+      return S.eps;
+    });
   }
 
-  function navSet(prev, next) {
-    var t = $("#pvNavTop"), b = $("#pvNavBottom");
-    if (t) t.innerHTML = navInner(prev, next);
-    if (b) b.innerHTML = navInner(prev, next);
-  }
-
-  function indexOf(id) {
-    for (var i = 0; i < S.eps.length; i++) if (S.eps[i].id === id) return i;
-    return -1;
+  function updateCount() {
+    var em = document.querySelector('[data-wt-tab="pilot"] em');
+    if (!em) return;
+    var n = S.pilot.length;
+    em.textContent = n ? String(n) : "";
+    em.hidden = !n;
   }
 
   /* ── 그림 불러오기 (동시 4장) ─────────────────────── */
-  function loadImages(items, onProgress) {
+  function loadImages(tab, items, onProgress) {
     return new Promise(function (resolve) {
       var i = 0, active = 0, done = 0, MAX = 4, failed = 0;
       if (!items.length) return resolve({ failed: 0 });
@@ -342,7 +384,7 @@
         while (active < MAX && i < items.length) {
           (function (it) {
             active++;
-            blobURL(it.path)
+            blobURL(tab, it.path)
               .then(function (u) { it.img.src = u; })
               .catch(function () { failed++; it.img.classList.add("fx-pv-imgfail"); it.img.alt = "그림을 불러오지 못했습니다"; })
               .then(function () {
@@ -366,21 +408,37 @@
     return d;
   }
 
+  function navInner(prev, next, tab) {
+    var h = "";
+    if (prev) {
+      h += '<a class="ep-nav-link" data-ep="' + esc(prev.id) + '" data-tab="' + tab + '" href="?ep=' + encodeURIComponent(prev.id) + '">← 이전 화 · ' +
+           esc(prev.title || prev.chip || prev.id) + '</a>';
+    } else {
+      h += '<span class="ep-nav-ghost"></span>';
+    }
+    if (next) {
+      h += '<a class="ep-nav-link" data-ep="' + esc(next.id) + '" data-tab="' + tab + '" href="?ep=' + encodeURIComponent(next.id) + '">다음 화 · ' +
+           esc(next.title || next.chip || next.id) + ' →</a>';
+    }
+    return h;
+  }
+
   /* ── 한 화 그리기 ─────────────────────────────────── */
-  function render(ep, epPath, prev, next, scrollTop) {
-    releaseURLs();
+  function render(tab, ep, epPath, prev, next, scrollTop) {
+    var conf = TAB[tab];
+    releaseURLs(tab);
     var base = epPath.replace(/\/[^\/]*$/, "");
     var cover = ep.cover || {};
     var coverSrc = typeof cover === "string" ? cover : cover.src;
 
-    var story = $("#pvStory");
+    var story = $(conf.story);
     var frag = document.createDocumentFragment();
     var items = [];
 
     /* 표지 */
     if (coverSrc) {
       var fig = el("figure", "wt-cut wt-cover");
-      fig.id = "cover";
+      fig.id = "cover-" + tab;
       var cimg = el("img");
       cimg.width = cover.width || 780;
       cimg.height = cover.height || 1040;
@@ -389,7 +447,7 @@
       var scrim = el("div", "cover-scrim");
       var cin = el("div", "cover-in");
       var kick = el("span", "cover-kicker");
-      kick.textContent = cover.kicker || ep.kicker || "비공개 웹툰";
+      kick.textContent = cover.kicker || ep.kicker || "예습 웹툰";
       var h1 = el("h1");
       h1.innerHTML = rich(cover.title || ep.title || "");
       cin.appendChild(kick);
@@ -407,7 +465,7 @@
     (ep.cuts || []).forEach(function (cut, idx) {
       if (cut.act) frag.appendChild(actRow(cut.act));
       var sec = el("section", "wt-page");
-      sec.id = cut.id || ("cut-" + pad2(idx + 1));
+      sec.id = tab + "-" + (cut.id || ("cut-" + pad2(idx + 1)));
       var box = el("div", "wt-cut");
       var img = el("img");
       img.width = cut.width || 780;
@@ -441,7 +499,7 @@
     story.appendChild(frag);
 
     /* 마무리 카드 */
-    var end = $("#pvEnd");
+    var end = $(conf.end);
     var endHTML = "";
     if (ep.standard || ep.next_ep || ep.credits) {
       endHTML += '<article class="card">';
@@ -456,143 +514,237 @@
 
     /* 앞뒤 회차 */
     var canNav = !!(prev || next);
-    $("#pvNavTop").hidden = !canNav;
-    $("#pvNavBottom").hidden = !canNav;
-    if (canNav) navSet(prev, next);
+    $(conf.navT).hidden = !canNav;
+    $(conf.navB).hidden = !canNav;
+    if (canNav) {
+      var inner = navInner(prev, next, tab);
+      $(conf.navT).innerHTML = inner;
+      $(conf.navB).innerHTML = inner;
+    }
 
     /* 머리말 */
-    var rb = $("#roundBadge");
-    if (rb) rb.textContent = ep.roundBadge || (ep.date ? ep.date + " · " + (ep.title || "") : ep.id);
     var total = (ep.cuts || []).length;
-    var badge = $("#syncStatus");
-    if (badge) badge.textContent = "🔒 " + total + "컷";
-    document.title = "🎨 예습 웹툰 · " + (ep.title || ep.id);
-    renderChips();
+    var badge = ep.roundBadge || (ep.date ? ep.date + " · " + (ep.title || "") : ep.id);
+    var sync = (tab === "pilot" ? "🖼️ " : "🎬 ") + total + "컷";
+    var title = "🎨 예습 웹툰 · " + (tab === "pilot" ? "시안 · " : "") + (ep.title || ep.id);
+    rememberHeader(tab, badge, sync, title);
+    renderChips(tab);
+    updateCount();
 
-    setStatus("그림 불러오는 중… 0/" + items.length);
-    loadImages(items, function (done, all, failed) {
-      if (done < all) setStatus("그림 불러오는 중… " + done + "/" + all);
-      else if (failed) setStatus(failed + "장을 불러오지 못했습니다. '그림 새로고침'을 눌러 보세요.");
-      else setStatus("");
+    setStatus(tab, "그림 불러오는 중… 0/" + items.length);
+    loadImages(tab, items, function (done, all, failed) {
+      if (done < all) setStatus(tab, "그림 불러오는 중… " + done + "/" + all);
+      else if (failed) setStatus(tab, failed + "장을 불러오지 못했습니다. '그림 새로고침'을 눌러 보세요.");
+      else setStatus(tab, "");
     }).then(function (r) {
-      if (!r.failed) setStatus("");
+      if (!r.failed) setStatus(tab, "");
     });
 
     if (scrollTop) { try { window.scrollTo(0, 0); } catch (e) {} }
   }
 
-  function sortEps(list) {
-    return list.slice().sort(function (a, b) {
-      var ka = String(a.date || "") + "|" + String(a.order == null ? "" : pad2(a.order)) + "|" + String(a.id);
-      var kb = String(b.date || "") + "|" + String(b.order == null ? "" : pad2(b.order)) + "|" + String(b.id);
-      return ka < kb ? -1 : ka > kb ? 1 : 0;
-    });
-  }
-
-  /* 처음 열었을 때 펼 회차 = 가장 최근에 올라온(updated_at) 회차.
-     발행 날짜가 앞선 회차를 나중에 올리면 날짜순만으로는 그 회차가
-     뒤로 밀리기 때문에, 올린 시각을 먼저 본다. 같으면 날짜·순서가 뒤인 것. */
-  function newestId() {
-    var best = null;
-    S.eps.forEach(function (e) {
-      if (!best) { best = e; return; }
-      var ua = String(e.updated_at || ""), ub = String(best.updated_at || "");
-      if (ua > ub) { best = e; return; }
-      if (ua === ub) {
-        var ka = String(e.date || "") + "|" + pad2(e.order == null ? 0 : e.order);
-        var kb = String(best.date || "") + "|" + pad2(best.order == null ? 0 : best.order);
-        if (ka > kb) best = e;
+  function renderChips(tab) {
+    var row = $(TAB[tab].chips);
+    if (!row) return;
+    var list = S[TAB[tab].list];
+    while (row.children.length > 1) row.removeChild(row.lastChild);
+    list.forEach(function (ep) {
+      var label = ep.chip || (ep.date ? String(ep.date).slice(5) : ep.id);
+      var node;
+      if (ep.id === S.cur[tab]) {
+        node = el("span", "nav-badge active");
+        node.setAttribute("aria-current", "page");
+        node.title = ep.title || ep.id;
+        node.innerHTML = esc(label) + ' <span class="now">지금</span>';
+      } else {
+        node = el("a", "nav-badge");
+        node.href = "?ep=" + encodeURIComponent(ep.id);
+        node.dataset.ep = ep.id;
+        node.dataset.tab = tab;
+        node.title = ep.title || ep.id;
+        node.textContent = label;
       }
+      row.appendChild(node);
     });
-    return best ? best.id : (S.eps.length ? S.eps[S.eps.length - 1].id : "");
-  }
-
-  /* ── 상태 ─────────────────────────────────────────── */
-  function goLive() {
-    S.live = true;
-    document.body.classList.add("fx-live");
-    if (S.box) S.box.hidden = false;
-    hideNote();
-  }
-
-  function restoreStatic() {
-    S.live = false;
-    document.body.classList.remove("fx-live");
-    if (S.box) S.box.hidden = true;
-    if (S.archRow) S.archRow.hidden = true;
-    var story = $("#pvStory"); if (story) story.innerHTML = "";
-    var end = $("#pvEnd"); if (end) { end.innerHTML = ""; end.hidden = true; }
-    setStatus("");
-    releaseURLs();
-    var rb = $("#roundBadge"); if (rb) rb.textContent = S.saved.badge;
-    var badge = $("#syncStatus"); if (badge) badge.textContent = S.saved.sync;
-    document.title = S.saved.title;
-  }
-
-  function errText(err) {
-    var s = err && err.status;
-    if (s === 401) return "토큰이 올바르지 않거나 만료되었습니다(401). 아래에 새 토큰을 붙여넣어 다시 연결해 주세요.";
-    if (s === 403) return "권한이 없거나 호출 한도를 넘었습니다(403). 토큰의 Contents 권한(Read-only)을 확인해 주세요.";
-    if (s === 404) return "비공개 저장소의 파일을 찾을 수 없습니다(404). 토큰의 저장소 선택을 확인해 주세요.";
-    if (err && err.message) return err.message;
-    return "최신 회차를 불러오지 못했습니다.";
-  }
-
-  /* 회차를 읽는 중 한 화에서 실패 — 이미 비공개 모드면 화면 안에서 알린다 */
-  function failEpisode(msg) {
-    if (!S.live) { restoreStatic(); setNote(msg, true); return; }
-    var story = $("#pvStory");
-    if (!story) return;
-    setStatus("");
-    var end = $("#pvEnd"); if (end) { end.innerHTML = ""; end.hidden = true; }
-    story.innerHTML =
-      '<section class="fx-pv-card"><article class="card">' +
-        '<h2>회차를 열지 못했습니다</h2>' +
-        '<p>' + esc(msg) + '</p>' +
-        '<p class="src">아래 회차 칩이나 위쪽 <b>이전 화</b> 로 다른 회차를 열 수 있습니다. ' +
-          '토큰을 다시 연결하려면 <a href="preview-private.html">비공개 전용 뷰어</a>에서 해 주세요.</p>' +
-      '</article></section>';
+    row.hidden = list.length < 2;
+    try {
+      var act = row.querySelector(".nav-badge.active");
+      row.scrollLeft = act ? Math.max(0, act.offsetLeft - 10) : row.scrollWidth;
+    } catch (e) {}
   }
 
   /* ── 회차 열기 ────────────────────────────────────── */
-  function openEpisode(id, scrollTop) {
-    if (S.busy) return;
-    var i = indexOf(id);
-    if (i < 0) i = S.eps.length - 1;
-    var entry = S.eps[i];
-    if (!entry) { restoreStatic(); setNote("등록된 회차가 없습니다.", true); return; }
-    S.busy = true;
-    var epPath = entry.episode ? String(entry.episode).replace(/^\/+/, "") : "";
-    if (!epPath) epPath = entry.id + "/episode.json";
-    if (epPath.indexOf("webtoons/") !== 0) epPath = "webtoons/" + epPath;
-    var epDir = epPath.replace(/\/[^\/]*$/, "");
+  function epPathOf(entry) {
+    var p = entry.episode ? String(entry.episode).replace(/^\/+/, "") : "";
+    if (!p) p = entry.id + "/episode.json";
+    if (p.indexOf("webtoons/") !== 0) p = "webtoons/" + p;
+    return p;
+  }
+
+  function showLive(tab) {
+    var conf = TAB[tab];
+    if (conf.stat) { var st = $(conf.stat); if (st) st.hidden = true; }
+    if (conf.note) hideNote();
+    if (conf.gate) { var g = $(conf.gate); if (g) g.hidden = true; }
+    var box = $(conf.box);
+    if (box) box.hidden = false;
+  }
+
+  function openEp(tab, id, scrollTop) {
+    var conf = TAB[tab];
+    var list = S[conf.list];
+    if (!list.length) { failTab(tab, ""); return; }
+    var i = indexOf(list, id);
+    if (i < 0) i = indexOf(list, newestId(list));
+    if (i < 0) i = list.length - 1;
+    var entry = list[i];
+    var path = epPathOf(entry);
+    var dir = path.replace(/\/[^\/]*$/, "");
+    S.busy[tab] = true;
     /* 그림 sha 를 못 받는 경우를 대비한 회차 판본 키 */
-    S.ver = [S.globalVer || "0", entry.revision || "", entry.updated_at || ""].join("|");
+    S.ver[tab] = [S.indexVer || "0", entry.revision || "", entry.updated_at || ""].join("|");
     var ready;
     if (entry.cuts && entry.cuts.length) ready = Promise.resolve(entry);
-    else ready = readJSON(epPath);
-    Promise.all([ready, loadDirSha(epDir || ("webtoons/" + entry.id))]).then(function (both) {
-      var ep = both[0];
-      S.curId = ep.id || entry.id;
-      goLive();
-      render(ep, epPath, S.eps[i - 1], S.eps[i + 1], scrollTop);
-      S.busy = false;
+    else ready = readJSON(path);
+    Promise.all([ready, loadDirSha(tab, dir)]).then(function (both) {
+      var ep = both[0] || {};
+      S.busy[tab] = false;
+      S.ready[tab] = true;
+      S.cur[tab] = ep.id || entry.id;
+      showLive(tab);
+      render(tab, ep, path, list[i - 1], list[i + 1], scrollTop);
+      syncURL();
     }).catch(function (err) {
-      S.busy = false;
-      failEpisode(errText(err));
+      S.busy[tab] = false;
+      failTab(tab, errText(err));
     });
   }
 
-  function go(id) {
-    try { history.pushState({ ep: id }, "", "?ep=" + encodeURIComponent(id)); } catch (e) {}
-    openEpisode(id, true);
+  function failTab(tab, msg) {
+    var conf = TAB[tab];
+    S.ready[tab] = false;
+    if (tab === "serial") {
+      var box = $(conf.box); if (box) box.hidden = true;
+      var st = $(conf.stat); if (st) st.hidden = false;
+      setStatus("serial", "");
+      S.cur.serial = "";
+      applyHeader("serial");
+      setNote(msg || "연재 회차를 불러오지 못했습니다.", !!msg);
+      syncURL();
+    } else {
+      showGate(msg || "회차를 불러오지 못했습니다.");
+    }
   }
 
-  /* 그림 새로고침 — 캐시를 비우고 저장소에서 다시 받는다(토큰은 그대로) */
-  function refreshImages(btn) {
-    S.blobs = {};
-    releaseURLs();
-    setStatus("그림 캐시를 지우는 중…");
+  function ensureSerial(ep) {
+    if (!S.token) { setNote("연결하면 오늘 연재분이 이 화면에 바로 표시됩니다."); return; }
+    if (S.tried.serial) {
+      if (ep && indexOf(S.serial, ep) >= 0) openEp("serial", ep, true);
+      return;
+    }
+    S.tried.serial = true;
+    if (!S.serial.length) {
+      setNote("아직 오늘 연재분이 올라오지 않아 12-05 회차를 보여 줍니다.");
+      return;
+    }
+    var id = (ep && indexOf(S.serial, ep) >= 0) ? ep : newestId(S.serial);
+    openEp("serial", id, false);
+  }
+
+  function ensurePilot(ep) {
+    if (!S.token) { showGate(""); return; }
+    if (S.tried.pilot) {
+      if (ep && indexOf(S.pilot, ep) >= 0) openEp("pilot", ep, true);
+      return;
+    }
+    S.tried.pilot = true;
+    if (!S.pilot.length) {
+      showGate("!시안이 아직 올라오지 않았습니다. 저장소에 시안 회차를 올리면 이 탭에 바로 나타납니다.");
+      return;
+    }
+    var id = (ep && indexOf(S.pilot, ep) >= 0) ? ep : newestId(S.pilot);
+    openEp("pilot", id, false);
+  }
+
+  /* ── 탭 ──────────────────────────────────────────── */
+  function query() {
+    var out = { tab: "", ep: "" };
+    try {
+      var q = new URLSearchParams(location.search);
+      out.tab = q.get("tab") || "";
+      out.ep = q.get("ep") || "";
+    } catch (e) {}
+    return out;
+  }
+
+  function syncURL() {
+    var tab = S.tab;
+    var id = S.cur[tab] || "";
+    var q;
+    try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    if (tab === "pilot") q.set("tab", "pilot"); else q.delete("tab");
+    if (id) q.set("ep", id); else q.delete("ep");
+    var qs = q.toString();
+    try {
+      history.replaceState(history.state, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+    } catch (e) {}
+  }
+
+  function setTab(tab, opts) {
+    opts = opts || {};
+    if (tab !== "pilot") tab = "serial";
+    S.tab = tab;
+    document.body.classList.toggle("fx-tab-pilot", tab === "pilot");
+    document.body.classList.toggle("fx-tab-serial", tab === "serial");
+
+    var btns = document.querySelectorAll("[data-wt-tab]");
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute("data-wt-tab") === tab;
+      btns[i].classList.toggle("on", on);
+      btns[i].setAttribute("aria-selected", on ? "true" : "false");
+      btns[i].setAttribute("tabindex", on ? "0" : "-1");
+    }
+    var sp = $(TAB.serial.panel), pp = $(TAB.pilot.panel);
+    if (sp) sp.hidden = tab !== "serial";
+    if (pp) pp.hidden = tab !== "pilot";
+    applyHeader(tab);
+    syncURL();
+    if (!opts.silent) { try { window.scrollTo(0, 0); } catch (e) {} }
+    if (!opts.noActivate) activate(tab, opts.ep || "");
+  }
+
+  function activate(tab, ep) {
+    if (!S.token) {
+      if (tab === "serial") {
+        var note = $(TAB.serial.note);
+        if (note && note.hidden) setNote("연결하면 오늘 연재분이 이 화면에 바로 표시됩니다.");
+      } else {
+        showGate("");
+      }
+      return;
+    }
+    if (!ep) {
+      if (tab === "serial" && S.ready.serial) return;
+      if (tab === "pilot" && S.ready.pilot) return;
+      if (tab === "serial" && S.tried.serial && !S.ready.serial) return;
+      if (tab === "pilot" && S.tried.pilot && !S.ready.pilot) return;
+    }
+    var go = function () { if (tab === "serial") ensureSerial(ep); else ensurePilot(ep); };
+    if (S.idxLoaded) { go(); return; }
+    ensureIndex().then(go).catch(function (err) {
+      if (tab === "serial") { S.tried.serial = true; setNote(errText(err), true); }
+      else { S.tried.pilot = true; showGate(errText(err)); }
+    });
+  }
+
+  /* ── 그림 새로고침 ────────────────────────────────── */
+  function refreshTab(tab, btn) {
+    if (S.busy[tab]) return;
+    btn.disabled = true;
+    btn.textContent = "지우는 중…";
+    S.blobs[tab] = {};
+    releaseURLs(tab);
+    setStatus(tab, "그림 캐시를 지우는 중…");
     var jobs = [];
     if (window.caches && caches.delete) {
       jobs.push(caches.delete(CACHE));
@@ -600,102 +752,75 @@
     }
     Promise.all(jobs.map(function (p) { return p && p.catch ? p.catch(function () {}) : p; }))
       .then(function () {
-        setStatus("저장소에서 다시 받는 중…");
-        return load();
-      })
-      .catch(function () {
-        restoreStatic();
-        setNote("그림을 다시 불러오지 못했습니다. 잠시 뒤 새로고침 해 주세요.", true);
+        setStatus(tab, "저장소에서 다시 받는 중…");
+        S.tried[tab] = false;
+        S.ready[tab] = false;
+        return ensureIndex();
       })
       .then(function () {
-        if (btn) { btn.disabled = false; btn.textContent = "🔄 그림 새로고침"; }
+        if (tab === "serial") ensureSerial(S.cur.serial);
+        else ensurePilot(S.cur.pilot);
+      })
+      .catch(function (err) {
+        if (tab === "serial") setNote(errText(err), true);
+        else showGate(errText(err));
+      })
+      .then(function () {
+        btn.disabled = false;
+        btn.textContent = "🔄 그림 새로고침";
       });
-  }
-
-  function bindRefresh() {
-    var btn = $("#fxPvClear");
-    if (!btn) return;
-    btn.addEventListener("click", function () {
-      if (S.busy) return;
-      btn.disabled = true;
-      btn.textContent = "지우는 중…";
-      refreshImages(btn);
-    });
-  }
-
-  /* ── 시작 ─────────────────────────────────────────── */
-  function load() {
-    setNote("최신 회차 불러오는 중…");
-    readJSON("webtoons/index.json").then(function (idx) {
-      S.globalVer = String(idx.updated_at || idx.version || "0");
-      S.ver = S.globalVer;
-      S.eps = sortEps((idx.episodes || []).map(function (e) {
-        return typeof e === "string" ? { id: e } : (e || {});
-      }));
-      /* 규격 확인용 샘플(_sample)은 회차 칩에서 빼 둔다 */
-      var real = S.eps.filter(function (e) {
-        return String(e.status || "") !== "sample" && !/^_/.test(String(e.id || ""));
-      });
-      if (real.length) S.eps = real;
-      if (!S.eps.length) {
-        restoreStatic();
-        setNote("비공개 저장소에 아직 등록된 회차가 없습니다.", true);
-        return;
-      }
-      var want = "";
-      try { want = new URLSearchParams(location.search).get("ep") || ""; } catch (e) {}
-      if (!want || indexOf(want) < 0) want = newestId();
-      openEpisode(want, false);
-    }).catch(function (err) {
-      restoreStatic();
-      setNote(errText(err), true);
-    });
-  }
-
-  function boot() {
-    var main = document.querySelector("main.wt-viewer") || document.querySelector("main");
-    if (!main) return;
-    buildShell(main);
-
-    S.token = getToken();
-    dropOldCaches();
-    bindRefresh();
-    if (!S.token) {
-      setNote("연결하면 이 탭에서 바로 열립니다.");
-      bindConnect();
-      return;
-    }
-    bindConnect();
-    load();
   }
 
   /* ── 이벤트 ───────────────────────────────────────── */
+  function bindTabs() {
+    var btns = document.querySelectorAll("[data-wt-tab]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function (ev) {
+        var t = ev.currentTarget.getAttribute("data-wt-tab");
+        setTab(t, {});
+      });
+    }
+  }
+
+  function bindRefresh() {
+    ["serial", "pilot"].forEach(function (tab) {
+      var btn = $(TAB[tab].refresh);
+      if (!btn) return;
+      btn.addEventListener("click", function () { refreshTab(tab, btn); });
+    });
+  }
+
   document.addEventListener("click", function (ev) {
     var a = ev.target.closest ? ev.target.closest("[data-ep]") : null;
-    if (a && a.getAttribute("data-ep")) {
-      ev.preventDefault();
-      go(a.getAttribute("data-ep"));
-    }
+    if (!a) return;
+    var id = a.getAttribute("data-ep");
+    if (!id) return;
+    ev.preventDefault();
+    var tab = a.getAttribute("data-tab") || S.tab;
+    if (tab !== "pilot") tab = "serial";
+    if (S.tab !== tab) setTab(tab, { ep: id, silent: true });
+    else openEp(tab, id, true);
   });
 
-  window.addEventListener("popstate", function (ev) {
-    if (!S.live) return;
-    var id = (ev.state && ev.state.ep) || "";
-    if (!id) { try { id = new URLSearchParams(location.search).get("ep") || ""; } catch (e) {} }
-    if (id && indexOf(id) >= 0 && id !== S.curId) openEpisode(id, true);
+  window.addEventListener("popstate", function () {
+    var q = query();
+    var tab = q.tab === "pilot" ? "pilot" : "serial";
+    if (tab !== S.tab) setTab(tab, { ep: q.ep, silent: true });
+    else if (q.ep && q.ep !== S.cur[tab]) openEp(tab, q.ep, true);
   });
 
-  function bindConnect() {
-    var saveBtn = $("#fxPvSave");
+  /* ── 토큰 연결 (연재 안내 · 시안 카드) ─────────────── */
+  function bindConnect(prefix, tab) {
+    var saveBtn = $(prefix + "Save");
     if (!saveBtn) return;
-    var msg = $("#fxPvMsg");
+    var msg = $(prefix + "Msg");
     function say(text, ok) {
       if (!msg) return;
       msg.className = "fx-pv-msg" + (ok ? " ok" : "");
       msg.textContent = text || "";
     }
     function connect() {
-      var raw = String(($("#fxPvToken") || {}).value || "").trim();
+      var raw = String(($(prefix + "Token") || {}).value || "").trim();
       if (!raw) return say("토큰을 붙여넣어 주세요.");
       if (!/^(github_pat_[A-Za-z0-9_]+|ghp_[A-Za-z0-9]{20,})$/.test(raw)) {
         return say("github_pat_… 또는 ghp_… 로 시작하는 값을 그대로 붙여넣어 주세요.");
@@ -705,7 +830,7 @@
       say("");
       apiFetch(API_REPO, false, raw).then(function (res) { return res.json(); }).then(function (repo) {
         if (!repo || repo.full_name !== OWNER + "/" + REPO) throw new Error("다른 저장소 토큰입니다.");
-        if (repo.private !== true) throw new Error("이 저장소가 비공개로 보이지 않습니다. 토큰의 저장소 선택을 확인해 주세요.");
+        if (repo.private !== true) throw new Error("이 저장소에 접근할 수 없습니다. 토큰의 저장소 선택을 확인해 주세요.");
         setToken(raw);
         say("연결되었습니다. 여는 중…", true);
         setTimeout(function () { location.reload(); }, 400);
@@ -715,14 +840,57 @@
         var s = err && err.status;
         if (s === 401) say("토큰이 올바르지 않거나 만료되었습니다(401).");
         else if (s === 403) say("권한이 없습니다(403). Contents: Read-only 인지 확인해 주세요.");
-        else if (s === 404 || (err && /다른 저장소/.test(err.message))) say("비공개 저장소를 읽을 수 없습니다. Repository access 선택을 확인해 주세요.");
+        else if (s === 404 || (err && /다른 저장소/.test(err.message))) say("저장소를 읽을 수 없습니다. Repository access 선택을 확인해 주세요.");
         else say((err && err.message) || "확인하지 못했습니다. 다시 시도해 주세요.");
       });
     }
     saveBtn.addEventListener("click", connect);
-    var input = $("#fxPvToken");
+    var input = $(prefix + "Token");
     if (input) input.addEventListener("keydown", function (ev) {
       if (ev.key === "Enter") { ev.preventDefault(); connect(); }
+    });
+  }
+
+  /* ── 시작 ─────────────────────────────────────────── */
+  function boot() {
+    if (!$("mvSerial") || !$("mvPilot")) return;
+
+    S.saved = {
+      badge: ($("roundBadge") || {}).textContent || "",
+      sync: ($("syncStatus") || {}).textContent || "",
+      title: document.title
+    };
+    S.head.serial = { badge: S.saved.badge, sync: S.saved.sync, title: S.saved.title };
+    S.head.pilot = {
+      badge: "시안 · 요일별 A/B",
+      sync: "🖼️ 시안",
+      title: "🎨 예습 웹툰 · 시안"
+    };
+
+    S.token = getToken();
+    dropOldCaches();
+
+    bindTabs();
+    bindRefresh();
+    bindConnect("fxPv", "serial");
+    bindConnect("fxPl", "pilot");
+
+    var q = query();
+    var tab = q.tab === "pilot" ? "pilot" : "serial";
+    setTab(tab, { silent: true, noActivate: true });
+
+    if (!S.token) {
+      setNote("연결하면 오늘 연재분이 이 화면에 바로 표시됩니다.");
+      showGate("");
+      var m = $("fxPlMsg");
+      if (m) { m.className = "fx-pv-msg"; m.textContent = ""; }
+      return;
+    }
+    ensureIndex().then(function () {
+      activate(tab, q.ep);
+    }).catch(function (err) {
+      if (tab === "serial") { S.tried.serial = true; setNote(errText(err), true); }
+      else { S.tried.pilot = true; showGate(errText(err)); }
     });
   }
 

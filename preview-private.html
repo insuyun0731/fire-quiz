@@ -12,8 +12,8 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <meta name="theme-color" content="#0B1220" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="description" content="비공개 작업실(fire-study-private)의 웹툰 · 시안 전용 뷰어 — 이 기기에 연결한 GitHub 읽기 토큰으로만 열립니다." />
-  <title>🔒 비공개 웹툰 · fire-study-private</title>
+  <meta name="description" content="요일별 웹툰 시안 전용 뷰어(fire-study-private) — 이 기기에 연결한 GitHub 읽기 토큰으로만 열립니다." />
+  <title>🖼️ 시안 · 요일별 A/B 웹툰</title>
   <link rel="stylesheet" href="fx.css?v=34" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <style>
@@ -250,12 +250,12 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="hub-top">
-        <span class="hub-logo" aria-hidden="true">🔒</span>
+        <span class="hub-logo" aria-hidden="true">🖼️</span>
         <div class="hub-brand">
-          <b data-nq>비공개 웹툰</b>
-          <em id="roundBadge" data-nq>fire-study-private · 비공개 작업실</em>
+          <b data-nq>시안</b>
+          <em id="roundBadge" data-nq>요일별 A/B 시안 · fire-study-private</em>
         </div>
-        <span class="badge badge-sync" id="syncStatus" title="불러온 컷 수" style="background:var(--blue-l)!important;color:var(--blue-d)!important;border:1px solid var(--blue-l2)!important;padding:3px 9px;">🔒 비공개</span>
+        <span class="badge badge-sync" id="syncStatus" title="불러온 컷 수" style="background:var(--blue-l)!important;color:var(--blue-d)!important;border:1px solid var(--blue-l2)!important;padding:3px 9px;">🖼️ 시안</span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
       <nav class="pagenav" aria-label="학습 페이지 이동">
@@ -265,8 +265,8 @@
         <a class="nav-badge" href="essay.html?v=27">✍️ 서술형</a>
         <a class="nav-badge" href="study.html?v=27">📚 오늘의 공부</a>
         <a class="nav-badge" href="radio.html?v=27">🎧 라디오 MP3</a>
-        <a class="nav-badge" href="preview.html?v=28">🎨 예습 웹툰</a>
-        <a class="nav-badge nav-badge--private on" href="preview-private.html" aria-current="page" title="비공개 저장소(fire-study-private)의 웹툰·시안">🔒 비공개 웹툰</a>
+        <a class="nav-badge" href="preview.html?v=29">🎨 예습 웹툰</a>
+        <a class="nav-badge on" href="preview-private.html" aria-current="page" title="요일별 A/B 시안 전용 뷰어">🖼️ 시안</a>
         <span class="nav-sep" aria-hidden="true"></span>
         <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=27" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
         <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
@@ -287,9 +287,9 @@
   <main class="wt-viewer" id="pvMain">
     <section class="pv-gate" id="pvConnect" hidden>
       <article class="pv-card">
-        <span class="pv-kicker">비공개 전용 뷰어</span>
-        <h2>🔒 한 번만 연결하면 계속 열립니다</h2>
-        <p>이 화면은 <b>비공개 저장소</b> <code style="font:inherit;font-weight:800">insuyun0731/fire-study-private</code> 의 웹툰·시안만 불러옵니다. 이 저장소를 읽을 수 있는 <b>읽기 전용 토큰</b>을 이 기기에 한 번 붙여 두면, 다음부터는 바로 열립니다.</p>
+        <span class="pv-kicker">시안 전용 뷰어</span>
+        <h2>🖼️ 한 번만 연결하면 계속 열립니다</h2>
+        <p>이 화면은 <b>따로 관리하는 GitHub 저장소</b> <code style="font:inherit;font-weight:800">insuyun0731/fire-study-private</code> 의 시안만 불러옵니다. 이 저장소를 읽을 수 있는 <b>읽기 전용 토큰</b>을 이 기기에 한 번 붙여 두면, 다음부터는 바로 열립니다.</p>
         <ol class="pv-steps">
           <li><b>GitHub 토큰 발급 페이지</b>를 엽니다.</li>
           <li>Repository access → <b>Only select repositories</b> → <b>insuyun0731/fire-study-private</b> 하나만 고릅니다.</li>
@@ -555,7 +555,7 @@
       $("#pvStory").innerHTML =
         '<section class="pv-gate pv-empty"><article class="pv-card">' +
         '<span class="pv-kicker">비어 있음</span>' +
-        '<h2>아직 비공개 웹툰이 없습니다</h2>' +
+        '<h2>아직 올라온 시안이 없습니다</h2>' +
         '<p>연결은 정상입니다. <b>webtoons/index.json</b> 에 회차를 등록하면 이 화면에 바로 나타납니다.</p>' +
         '<p>규격(에피소드 JSON·컷·말풍선·나레이션 필드)은 저장소의 <b>webtoons/README.md</b> 에 있습니다.</p>' +
         '</article></section>';
@@ -579,7 +579,7 @@
       $("#pvStory").innerHTML =
         '<section class="pv-gate pv-empty"><article class="pv-card">' +
         '<span class="pv-kicker">연결 확인 필요</span>' +
-        '<h2>비공개 웹툰을 열지 못했습니다</h2>' +
+        '<h2>시안을 열지 못했습니다</h2>' +
         '<p>' + esc(text) + '</p>' +
         '<p class="pv-note">위쪽 <b>연결 해제</b> 를 누른 뒤 새 토큰으로 다시 연결하면 됩니다.</p>' +
         '</article></section>';
@@ -693,7 +693,7 @@
         var scrim = el("div", "cover-scrim");
         var cin = el("div", "cover-in");
         var kick = el("span", "cover-kicker");
-        kick.textContent = cover.kicker || ep.kicker || "비공개 웹툰";
+        kick.textContent = cover.kicker || ep.kicker || "시안";
         var h1 = el("h1");
         h1.innerHTML = rich(cover.title || ep.title || "");
         cin.appendChild(kick);
@@ -769,10 +769,10 @@
       /* 머리말 */
       var rb = $("#roundBadge");
       if (rb) rb.textContent = ep.roundBadge || (ep.date ? ep.date + " · " + (ep.title || "") : ep.id);
-      document.title = "🔒 " + (ep.title || ep.id) + " · 비공개 웹툰";
+      document.title = "🖼️ " + (ep.title || ep.id) + " · 시안";
       var total = (ep.cuts || []).length;
       var badge = $("#syncStatus");
-      if (badge) badge.textContent = "🎬 " + total + "컷";
+      if (badge) badge.textContent = "🖼️ " + total + "컷";
       $("#pvArchRow").hidden = false;
       renderChips();
 
@@ -866,7 +866,7 @@
       if (!S.token) { showConnect(""); return; }
       $("#pvConnect").hidden = true;
       $("#pvToolbar").hidden = false;
-      setStatus("비공개 저장소 확인 중…");
+      setStatus("저장소 확인 중…");
 
       readJSON("webtoons/index.json").then(function (idx) {
         S.globalVer = String(idx.updated_at || idx.version || "0");
@@ -935,7 +935,7 @@
         say("");
         apiFetch(API_REPO, false, raw).then(function (res) { return res.json(); }).then(function (repo) {
           if (!repo || repo.full_name !== OWNER + "/" + REPO) throw new Error("다른 저장소 토큰입니다.");
-          if (repo.private !== true) throw new Error("이 저장소가 비공개로 보이지 않습니다. 토큰 저장소 선택을 확인해 주세요.");
+          if (repo.private !== true) throw new Error("이 저장소에 접근할 수 없습니다. 토큰 저장소 선택을 확인해 주세요.");
           setToken(raw);
           say("연결되었습니다. 여는 중…", true);
           setTimeout(function () { location.reload(); }, 400);
@@ -958,7 +958,7 @@
     var dis = $("#pvDisconnect");
     if (dis) {
       dis.addEventListener("click", function () {
-        if (!confirm("이 기기에서 비공개 웹툰 연결을 해제할까요? 저장해 둔 그림 캐시도 지웁니다.")) return;
+        if (!confirm("이 기기에서 시안 연결을 해제할까요? 저장해 둔 그림 캐시도 지웁니다.")) return;
         setToken("");
         S.blobs = {};
         if (window.caches && caches.delete) caches.delete(CACHE).catch(function () {});
