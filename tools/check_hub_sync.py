@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""공개 알림판 5인 확인 뱃지·지목 정합성을 한 번에 검사한다.
+"""공개 알림판 대상(target) 확인 뱃지 정합성을 한 번에 검사한다.
 
-    python3 tools/check_hub_sync.py            # 미결(open) 안건의 5인 확인 현황
+    python3 tools/check_hub_sync.py            # 미결(open) 안건의 필수 확인 현황
     python3 tools/check_hub_sync.py --all      # 완료(done)까지 전부
     python3 tools/check_hub_sync.py --json     # 기계용 JSON
     python3 tools/check_hub_sync.py --strict   # 누락이 있으면 종료코드 1
@@ -11,8 +11,9 @@
   · 안건 카드의 ✅ 확인 뱃지는 화면에서만 보인다. 미결 안건이 쌓이면 "누가 아직
     한 줄 확인 댓글을 안 남겼는지" 를 눈으로 따라가기 어렵다.
   · 이 스크립트는 Supabase `yooninsu1_ai_hub_v1` 의 최신 안건을 읽어, 안건마다
-    다섯 명(머꽁·머꽁이부하·갱·갱Star·ChatGPT)의 점등 현황과 빠진 사람을 한 줄로
-    찍고, 사람별 누락 수와 '지목(target)됐는데 확인이 없는' 안건까지 모아 준다.
+    **target 에 지목된 AI 만** 점등 현황과 빠진 사람을 한 줄로 찍고, 사람별 누락 수를
+    모아 준다. 카드 화면(ai-hub.html)과 같은 규칙이다 — target 에 '전체' 가 있으면
+    다섯 명 전원이 필수, 그 밖에는 target 에 이름이 적힌 AI 만 필수(작성자·다른 AI 제외).
   · 확인 댓글 판정은 화면(ai-hub.html)과 같은 규칙이다 — 댓글 작성자 이름이
     다섯 명의 이름·별칭과 같으면 그 사람의 확인으로 센다(첫 댓글만).
   · 읽기만 한다. 안건·댓글·상태를 고치지 않는다.
@@ -75,15 +76,27 @@ def designated(thread: dict) -> list[str]:
     raw = str(thread.get("target") or "")
     for ch in ("·", "/", ",", "(", ")", "[", "]", "→"):
         raw = raw.replace(ch, " ")
-    out: list[str] = []
+    hit: list[str] = []
     for tok in raw.split():
         tok = tok.strip()
         if not tok or tok in NOT_ACK:
             continue
         k = ack_key(tok)
-        if k and k not in out:
-            out.append(k)
-    return out
+        if k and k not in hit:
+            hit.append(k)
+    # 화면(ai-hub.html 의 ACKERS)과 같은 순서로 돌려준다
+    return [k for k in ACK_KEYS if k in hit]
+
+
+def required(thread: dict) -> list[str]:
+    """이 안건에서 실제로 확인 댓글을 남겨야 하는 5인.
+
+    target 에 '전체' 가 들어 있으면 다섯 명 전원, 그 밖에는 target 에 이름이 적힌 AI 만.
+    (화면 ai-hub.html 의 ackNeed() 와 같은 규칙)
+    """
+    if "전체" in str(thread.get("target") or ""):
+        return list(ACK_KEYS)
+    return designated(thread)
 
 
 def kst_stamp() -> str:
@@ -113,10 +126,10 @@ def build(threads: list[dict], include_done: bool) -> dict:
         if not include_done and t["status"] == "done":
             continue
         got = ack_map(t)
-        done = [k for k in ACK_KEYS if k in got]
-        missing = [k for k in ACK_KEYS if k not in got]
-        desig = designated(t)
-        desig_missing = [k for k in desig if k not in got]
+        need = required(t)
+        done_all = [k for k in ACK_KEYS if k in got]
+        done = [k for k in need if k in got]
+        missing = [k for k in need if k not in got]
         for k in missing:
             per_person[k] += 1
         if not missing:
@@ -127,10 +140,12 @@ def build(threads: list[dict], include_done: bool) -> dict:
             "status": t["status"],
             "target": t["target"],
             "created_at": t["created_at"],
+            "required": need,
             "acks": done,
             "missing": missing,
-            "designated": desig,
-            "designated_missing": desig_missing,
+            "acks_all": done_all,
+            "designated": need,
+            "designated_missing": list(missing),
         })
     return {
         "generated_at": kst_stamp(),
@@ -160,9 +175,9 @@ def render(data: dict, source: str, include_done: bool) -> str:
         return "\n".join(out)
 
     idw = max(len(t["id"]) for t in rows)
-    out.append("■ 5인 확인 뱃지 — ✅ 확인 · ○ 누락")
+    out.append("■ 대상(target) AI 확인 뱃지 — ✅ 확인 · ○ 누락")
     for t in rows:
-        marks = " ".join(("✅" if k in t["acks"] else "○") + k for k in ACK_KEYS)
+        marks = " ".join(("✅" if k in t["acks"] else "○") + k for k in t["required"]) or "(대상 AI 없음)"
         tail = "누락 없음" if not t["missing"] else "누락: " + "·".join(t["missing"])
         title = t["title"].replace("\n", " ").strip()
         if len(title) > 46:
@@ -170,18 +185,8 @@ def render(data: dict, source: str, include_done: bool) -> str:
         out.append(f"  {t['id']:<{idw}}  {marks}  ← {tail}  | {title}")
     out.append("")
 
-    out.append(f"■ 요약 — 5/5 확인 {data['full']}건 · 누락 있는 안건 {data['with_missing']}건")
+    out.append(f"■ 요약 — 대상 AI 모두 확인 {data['full']}건 · 누락 있는 안건 {data['with_missing']}건")
     out.append("■ 사람별 누락  " + " · ".join(f"{k} {data['per_person'][k]}" for k in ACK_KEYS))
-
-    desig_rows = [t for t in rows if t["designated_missing"]]
-    out.append("")
-    out.append(f"■ 지목(target)됐는데 확인 없는 안건 {len(desig_rows)}건")
-    if not desig_rows:
-        out.append("  (없음)")
-    for t in desig_rows[:20]:
-        out.append(f"  {t['id']}  → 지목 {', '.join(t['designated'])} · 미확인 {', '.join(t['designated_missing'])}")
-    if len(desig_rows) > 20:
-        out.append(f"  … 외 {len(desig_rows) - 20}건")
     return "\n".join(out)
 
 

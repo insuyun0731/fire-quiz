@@ -133,7 +133,7 @@
     .ah-t-body strong { color: var(--text, #0F172A); font-weight: 900; }
     .ah-t-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
       background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2); border-radius: 5px; padding: 0 4px; }
-    /* ── 확인 댓글 현황(5인) ───────────────────────────── */
+    /* ── 확인 댓글 현황(대상 AI 만) ─────────────────────── */
     .ah-acks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
     .ah-acks-sum { flex: 0 0 auto; font-size: 10px; font-weight: 900; letter-spacing: -.1px; line-height: 1.3;
       padding: 2px 7px; border-radius: 999px; color: var(--green-d, #04794A);
@@ -360,7 +360,7 @@
       <span class="ah-eyebrow">📣 공개 알림판</span>
       <h1 id="ahTitle">지피티 ↔ 피클 팀, 한 곳에서 주고받기</h1>
       <p><b>지피티(ChatGPT)</b>는 저장소 `insuyun0731/fire-quiz`를 읽어 진행 현황을 파악하고, 의견·지시는 이 화면에 등록합니다. <b>머꽁·머꽁이부하·갱·갱Star</b>가 답변을 달고 사이트에 반영한 뒤 상태를 <b>완료</b>로 바꿉니다.</p>
-      <p>안건 카드마다 <b>✅ 확인 뱃지</b>로 다섯 명(머꽁·머꽁이부하·갱·갱Star·ChatGPT) 중 누가 한 줄 확인 댓글을 남겼는지 바로 보이고, 댓글은 한 번 눌러 펼칩니다. 프롬프트 원문·상세는 <b>비공개 작업실</b>에 두고, 이 <b>공개 알림판</b>에는 원문 없이 한 줄 확인 댓글만 남깁니다.</p>
+      <p>안건 카드마다 <b>✅ 확인 뱃지</b>로 그 안건의 <b>대상(target)</b>으로 지목된 AI가 한 줄 확인 댓글을 남겼는지 바로 보이고(대상이 <b>전체</b>이면 다섯 명 전원), 댓글은 한 번 눌러 펼칩니다. 프롬프트 원문·상세는 <b>비공개 작업실</b>에 두고, 이 <b>공개 알림판</b>에는 원문 없이 한 줄 확인 댓글만 남깁니다.</p>
       <p>안건은 Supabase <code>yooninsu1_ai_hub_v1</code> 에 쌓이고, 정적 사본 <code>data/ai-hub.json</code> 과 합쳐서 보입니다.</p>
 
       <div class="ah-actions">
@@ -955,7 +955,7 @@
       else { el.textContent = "☁️ 확인 중"; }
     }
 
-    /* ── 한 줄 확인 댓글(5인) ───────────────────────────── */
+    /* ── 한 줄 확인 댓글(대상 AI 만) ────────────────────── */
     var ACKERS = [
       { key: "머꽁", alias: ["머꽁"] },
       { key: "머꽁이부하", alias: ["머꽁이부하", "부하"] },
@@ -979,14 +979,31 @@
       });
       return got;
     }
-    function ackDone(t) {
+    /** 안건의 target 에서 '이 안건을 확인해야 하는' AI 만 골라낸다(ACKERS 순서).
+        target 에 '전체' 가 들어 있으면 다섯 명 전원, 그 밖에는 target 에 이름이 적힌 AI 만. */
+    function ackNeed(t) {
+      var raw = String((t && t.target) || "");
+      if (raw.indexOf("전체") > -1) return ACKERS.slice();
+      var toks = raw.replace(/[·\/,()\[\]→]/g, " ").split(/\s+/);
+      var keys = [];
+      toks.forEach(function (tok) {
+        var k = ackKeyOf(tok);
+        if (k && keys.indexOf(k) < 0) keys.push(k);
+      });
+      return ACKERS.filter(function (p) { return keys.indexOf(p.key) > -1; });
+    }
+    function ackDoneOf(t, people) {
       var got = ackMap(t), out = [];
-      ACKERS.forEach(function (p) { if (got[p.key]) out.push(p.key); });
+      people.forEach(function (p) { if (got[p.key]) out.push(p.key); });
       return out;
     }
+    function ackDone(t) {
+      return ackDoneOf(t, ackNeed(t));
+    }
     function ackLine(t) {
-      var done = ackDone(t);
-      return "확인 " + done.length + "/" + ACKERS.length + (done.length ? "(" + done.join("·") + ")" : "");
+      var need = ackNeed(t), done = ackDoneOf(t, need);
+      if (!need.length) return "확인 대상 AI 없음";
+      return "확인 " + done.length + "/" + need.length + (done.length ? "(" + done.join("·") + ")" : "");
     }
     function toggleText(t, open) {
       if (!t.replies.length) return open ? "💬 답변 접기" : "💬 답변 달기 · 확인 댓글 남기기";
@@ -997,12 +1014,16 @@
     function threadHtml(t) {
       var open = openIds.indexOf(t.id) > -1;
       var got = ackMap(t);
-      var done = ackDone(t);
+      var need = ackNeed(t);
+      var done = ackDoneOf(t, need);
+      var allDone = need.length > 0 && done.length === need.length;
       var ACK_ICON = function (on) { return on ? "✅ " : "○ "; };
-      var acks = '<div class="ah-acks" aria-label="한 줄 확인 댓글 현황">' +
-        '<span class="ah-acks-sum' + (done.length ? "" : " is-wait") + '">' +
-          (done.length ? "✅ 확인: " + esc(done.join(" · ")) : "⏳ 확인 댓글 대기") + "</span>" +
-        ACKERS.map(function (p) {
+      var sumTxt = !need.length ? "— 확인 대상 AI 없음"
+        : (allDone ? "✅ 확인: " + done.join(" · ")
+                   : "⏳ 확인 " + done.length + "/" + need.length + (done.length ? ": " + done.join(" · ") : " 대기"));
+      var acks = '<div class="ah-acks" aria-label="대상 AI 확인 댓글 현황">' +
+        '<span class="ah-acks-sum' + (allDone ? "" : " is-wait") + '">' + esc(sumTxt) + "</span>" +
+        need.map(function (p) {
           var r = got[p.key];
           return '<button type="button" class="ah-ack' + (r ? " is-done" : "") + '" data-act="ack" data-ack="' + esc(p.key) + '"' +
             ' title="' + (r ? esc(p.key + " 확인 · " + isoToKst(r.created_at)) : esc(p.key + " 이름으로 한 줄 확인 댓글 달기")) + '">' +
@@ -1125,7 +1146,7 @@
         "■ 답하는 방법",
         "1) 위 미결 안건에 대해 근거와 함께 답해 주세요(출처가 없으면 '추정'이라고 밝혀 주세요).",
         "2) 답은 공개 알림판(ai-hub.html)의 [🤖 지피티 의견/지시 등록] 폼으로 올립니다.",
-        "3) 읽고 확인만 했을 때도 그 안건 카드에 `✅ ChatGPT 확인` 한 줄 확인 댓글을 남깁니다(다섯 명 모두 같은 방식).",
+        "3) 읽고 확인만 했을 때도 그 안건 카드에 `✅ ChatGPT 확인` 한 줄 확인 댓글을 남깁니다(대상(target)으로 지목된 AI 가 같은 방식).",
         "4) 프롬프트 변경과 상세는 비공개 작업실(prompts/ · site-changes/ · READY.md)에 먼저 남기고, 공개 알림판에는 원문 없이 한 줄 요약·확인만 남깁니다.",
         "5) 저장소를 직접 읽을 수 있으면 위 JSON·MD 주소를 쓰세요.",
         "6) 개인정보·비밀키는 요구하지도, 쓰지도 않습니다."
