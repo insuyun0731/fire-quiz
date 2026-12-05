@@ -243,8 +243,6 @@
     .pv-imgfail { background: repeating-linear-gradient(45deg, #eef2f8, #eef2f8 10px, #e2e8f0 10px, #e2e8f0 20px); }
     /* display:flex 인 요소도 hidden 속성이 실제로 감추도록 */
     .pv-toolbar[hidden], .pv-status[hidden], .ep-nav[hidden], .arch-row[hidden], .wt-end[hidden], .pv-gate[hidden] { display: none !important; }
-    .nav-badge--private { background: #111827 !important; color: #FDE68A !important; border: 1px solid #374151 !important; }
-    .nav-badge--private.on { background: #FDE68A !important; color: #111827 !important; border-color: #B45309 !important; }
   </style>
   <script src="auth-gate.js?v=34"></script>
 </head>
@@ -267,7 +265,7 @@
         <a class="nav-badge" href="essay.html?v=27">✍️ 서술형</a>
         <a class="nav-badge" href="study.html?v=27">📚 오늘의 공부</a>
         <a class="nav-badge" href="radio.html?v=27">🎧 라디오 MP3</a>
-        <a class="nav-badge" href="preview.html?v=27">🎨 예습 웹툰</a>
+        <a class="nav-badge" href="preview.html?v=28">🎨 예습 웹툰</a>
         <a class="nav-badge nav-badge--private on" href="preview-private.html" aria-current="page" title="비공개 저장소(fire-study-private)의 웹툰·시안">🔒 비공개 웹툰</a>
         <span class="nav-sep" aria-hidden="true"></span>
         <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=27" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
@@ -314,6 +312,7 @@
       <span>연결됨 · 읽기 전용</span>
       <span class="pv-spacer"></span>
       <button type="button" class="pv-btn pv-btn--ghost" id="pvReload">새로고침</button>
+      <button type="button" class="pv-btn pv-btn--ghost" id="pvClear" title="캐시에 남은 그림을 지우고 저장소에서 다시 받습니다(토큰은 유지)">🔄 그림 새로고침</button>
       <button type="button" class="pv-btn pv-btn--ghost" id="pvDisconnect">연결 해제</button>
     </div>
 
@@ -339,8 +338,13 @@
        한 번 붙여 둔 GitHub Fine-grained PAT(Contents: Read-only)를 쓴다.
      · 그림은 GitHub API 로 받아 blob → URL.createObjectURL 로 그린다.
        (원본 URL을 직접 <img src> 로 쓰지 않는다 — 비공개 저장소라 인증이 필요하다)
-     · 그림 바이트는 Cache Storage("fx-private-webtoon-v1")에 남겨
+     · 그림 바이트는 Cache Storage("fx-private-webtoon-v2")에 남겨
        다시 열 때 API 를 다시 부르지 않는다.
+       캐시 키에는 그 그림 파일의 blob sha(Contents API 폴더 목록)를 넣는다 —
+       같은 파일명으로 그림이 제자리 교체되면 sha 가 달라져 새 바이트를 받는다.
+       (2026-12-05: v1 은 index.json 의 updated_at 만 썼기 때문에 제자리 교체를
+        놓쳤다. 캐시 키를 "#해시"로 붙이면 Cache API 가 프래그먼트를 버려
+        매칭이 같은 키가 되는 문제도 함께 고친다. v1 캐시는 열 때 지운다)
      · 렌더링 DOM 은 preview.html 과 같다 —
        .wt-wrap 대신 .wt-viewer, .wt-page · .wt-cut · .wt-b(말풍선) ·
        .wt-narr(나레이션) · .wt-act · .wt-end(기준·이력) · .ep-nav(앞뒤 회차)
@@ -352,13 +356,16 @@
     var REPO = "fire-study-private";
     var BRANCH = "main";
     var TOKEN_KEY = "fx_private_gh_token";
-    var CACHE = "fx-private-webtoon-v1";
+    var CACHE = "fx-private-webtoon-v2";
+    var OLD_CACHES = ["fx-private-webtoon-v1"];
     var API_REPO = "https://api.github.com/repos/" + OWNER + "/" + REPO;
     var CONTENT = API_REPO + "/contents/";
 
     var S = {
       token: "",
       ver: "0",
+      globalVer: "0",
+      sha: {},
       eps: [],
       curId: "",
       urls: [],
@@ -435,9 +442,40 @@
         });
     }
 
+    /* 폴더 목록에서 파일별 blob sha 를 받아 둔다 — 같은 이름으로 그림이
+       교체되면 sha 가 달라져 캐시 키가 바뀐다(옛 바이트 재사용 방지). */
+    function loadDirSha(dir) {
+      if (!dir) { S.sha = {}; return Promise.resolve({}); }
+      return apiFetch(CONTENT + encPath(dir) + "?ref=" + BRANCH, false, S.token)
+        .then(function (res) { return res.json(); })
+        .then(function (list) {
+          var map = {};
+          (Array.isArray(list) ? list : []).forEach(function (f) {
+            if (f && f.path && f.sha) map[String(f.path)] = String(f.sha);
+          });
+          S.sha = map;
+          return map;
+        })
+        .catch(function () { S.sha = {}; return {}; });
+    }
+
+    function dropOldCaches() {
+      if (!window.caches || !caches.keys) return;
+      caches.keys().then(function (keys) {
+        keys.forEach(function (k) {
+          if (OLD_CACHES.indexOf(k) >= 0) caches.delete(k).catch(function () {});
+        });
+      }).catch(function () {});
+    }
+
     function readBlob(path) {
       var url = CONTENT + encPath(path) + "?ref=" + BRANCH;
-      var key = url + "#" + S.ver;
+      /* 그림 판본 = 파일 sha(있으면) · 없으면 회차 판본 문자열
+         ⚠ 캐시 키는 반드시 **쿼리**로 넣는다. "#해시" 로 붙이면
+         Cache API 가 URL 매칭에서 프래그먼트를 버려 같은 키가 되고, 그림을
+         제자리에서 바꿔도 옛 바이트가 계속 나온다(2026-12-05 사용자 증상의 원인). */
+      var ver = S.sha[String(path)] || S.ver;
+      var key = url + "&fxv=" + encodeURIComponent(ver);
       if (S.blobs[key]) return Promise.resolve(S.blobs[key]);
       var cached = null;
       return Promise.resolve()
@@ -741,7 +779,7 @@
       setStatus("그림 불러오는 중… 0/" + items.length);
       loadImages(items, function (done, all, failed) {
         if (done < all) setStatus("그림 불러오는 중… " + done + "/" + all);
-        else if (failed) setStatus(failed + "장을 불러오지 못했습니다. 새로고침 해 보세요.");
+        if (failed) setStatus(failed + "장을 불러오지 못했습니다. '그림 새로고침'을 눌러 보세요.");
         else setStatus("");
       }).then(function (r) {
         if (!r.failed) setStatus("");
@@ -768,6 +806,24 @@
       });
     }
 
+    /* 처음 열었을 때 펼 회차 = 가장 최근에 올라온(updated_at) 회차.
+       발행 날짜가 앞선 회차를 나중에 올리면 날짜순만으로는 뒤로 밀리므로
+       올린 시각을 먼저 보고, 같으면 날짜·순서가 뒤인 것을 고른다. */
+    function newestId() {
+      var best = null;
+      S.eps.forEach(function (e) {
+        if (!best) { best = e; return; }
+        var ua = String(e.updated_at || ""), ub = String(best.updated_at || "");
+        if (ua > ub) { best = e; return; }
+        if (ua === ub) {
+          var ka = String(e.date || "") + "|" + pad2(e.order == null ? 0 : e.order);
+          var kb = String(best.date || "") + "|" + pad2(best.order == null ? 0 : best.order);
+          if (ka > kb) best = e;
+        }
+      });
+      return best ? best.id : (S.eps.length ? S.eps[S.eps.length - 1].id : "");
+    }
+
     function openEpisode(id) {
       if (S.busy) return;
       var i = indexOf(id);
@@ -779,10 +835,14 @@
       if (!epPath) epPath = entry.id + "/episode.json";
       if (epPath.indexOf("webtoons/") !== 0) epPath = "webtoons/" + epPath;
       setStatus("회차 정보 불러오는 중…");
+      var epDir = epPath.replace(/\/[^\/]*$/, "");
+      /* 그림 sha 를 못 받는 경우를 대비한 회차 판본 키 */
+      S.ver = [S.globalVer || "0", entry.revision || "", entry.updated_at || ""].join("|");
       var ready;
       if (entry.cuts && entry.cuts.length) ready = Promise.resolve(entry);
       else ready = readJSON(epPath);
-      ready.then(function (ep) {
+      Promise.all([ready, loadDirSha(epDir || ("webtoons/" + entry.id))]).then(function (both) {
+        var ep = both[0];
         S.curId = ep.id || entry.id;
         render(ep, epPath, S.eps[i - 1], S.eps[i + 1]);
         S.busy = false;
@@ -802,20 +862,27 @@
     /* ── 시작 ─────────────────────────────────────────── */
     function boot() {
       S.token = getToken();
+      dropOldCaches();
       if (!S.token) { showConnect(""); return; }
       $("#pvConnect").hidden = true;
       $("#pvToolbar").hidden = false;
       setStatus("비공개 저장소 확인 중…");
 
       readJSON("webtoons/index.json").then(function (idx) {
-        S.ver = String(idx.updated_at || idx.version || "0");
+        S.globalVer = String(idx.updated_at || idx.version || "0");
+        S.ver = S.globalVer;
         S.eps = sortEps((idx.episodes || []).map(function (e) {
           return typeof e === "string" ? { id: e } : (e || {});
         }));
+        /* 규격 확인용 샘플(_sample)은 회차 칩에서 빼 둔다 */
+        var real = S.eps.filter(function (e) {
+          return String(e.status || "") !== "sample" && !/^_/.test(String(e.id || ""));
+        });
+        if (real.length) S.eps = real;
         if (!S.eps.length) return showEmpty();
         var want = "";
         try { want = new URLSearchParams(location.search).get("ep") || ""; } catch (e) {}
-        if (!want || indexOf(want) < 0) want = S.eps[S.eps.length - 1].id;
+        if (!want || indexOf(want) < 0) want = newestId();
         openEpisode(want);
       }).catch(function (err) {
         if (err && err.status === 404) {
@@ -838,6 +905,9 @@
       }
       if (ev.target && ev.target.id === "pvReload") {
         location.reload();
+      }
+      if (ev.target && ev.target.id === "pvClear") {
+        clearImageCache(ev.target);
       }
     });
 
