@@ -6,6 +6,7 @@
     python3 tools/check_hub_sync.py --json     # 기계용 JSON
     python3 tools/check_hub_sync.py --strict   # 누락이 있으면 종료코드 1
     python3 tools/check_hub_sync.py --static   # 서버 대신 data/ai-hub.json
+    python3 tools/check_hub_sync.py --schedule # 016 타임라인에 없는 옛 시각 잔재
 
 왜 필요한가
   · 안건 카드의 ✅ 확인 뱃지는 화면에서만 보인다. 미결 안건이 쌓이면 "누가 아직
@@ -23,6 +24,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -51,6 +53,19 @@ ACK_KEYS = [k for k, _ in ACKERS]
 STATUS_LABEL = {"open": "미결", "in_progress": "진행중", "done": "완료"}
 # target 에 적혀도 확인 뱃지 대상이 아닌 이름
 NOT_ACK = {"전체", "사용자", "윤인수", "피클팀", "피클 팀", ""}
+# 하루 타임라인의 유일 기준 안건과, 그 표와 대조할 안건
+TIMELINE_ID = "hub_20261205_016"
+SCHEDULE_SCOPE = (
+    "hub_20261205_014",
+    "hub_20261205_015",
+    "hub_20261205_016",
+    "hub_20261205_017",
+    "hub_20261205_018",
+)
+# 016 하루 타임라인 밖에서 018 개정이 따로 정한 점검·서명 시각(잔재로 보지 않는다)
+EXEMPT_TIMES = {"21:15", "21:30", "21:40", "22:05"}
+TIME_RE = re.compile(r"(?<![0-9:])([01]?[0-9]|2[0-3]):([0-5][0-9])(?![0-9])")
+TABLE_TIME_RE = re.compile(r"\|\s*([01]?[0-9]|2[0-3]):([0-5][0-9])(?:\s*~\s*([01]?[0-9]|2[0-3]):([0-5][0-9]))?\s*\|")
 
 
 def ack_key(author: str) -> str:
@@ -97,6 +112,45 @@ def required(thread: dict) -> list[str]:
     if "전체" in str(thread.get("target") or ""):
         return list(ACK_KEYS)
     return designated(thread)
+
+
+def timeline_times(threads: list[dict]) -> tuple[set[str], bool]:
+    """유일 기준 안건(016)의 표에서 시각(HH:MM)을 뽑는다. (시각집합, 표를찾았는지)"""
+    for t in threads:
+        if t["id"] != TIMELINE_ID:
+            continue
+        times: set[str] = set()
+        for m in TABLE_TIME_RE.finditer(t.get("body") or ""):
+            times.add(f"{int(m.group(1)):02d}:{m.group(2)}")
+            if m.group(3):
+                times.add(f"{int(m.group(3)):02d}:{m.group(4)}")
+        return times, bool(times)
+    return set(), False
+
+
+def schedule_extras(threads: list[dict]) -> tuple[list[dict], set[str]]:
+    """지정 안건들의 본문·댓글에서 016 표에 없는 시각을 모은다(읽기 전용).
+
+    표에 없는 시각이 모두 틀린 것은 아니다(글 쓴 시각·날짜·개정 시각 등).
+    '옛 시각이 남았는지'를 눈으로 잡는 목록이며, 판정은 사람이 한다.
+    """
+    canon, found = timeline_times(threads)
+    rows = []
+    for t in threads:
+        if t["id"] not in SCHEDULE_SCOPE:
+            continue
+        where: dict[str, list[str]] = {}
+        for scope, text in [("본문", t.get("body") or "")] + [
+            (f"댓글:{r.get('author')}", r.get("body") or "") for r in (t.get("replies") or [])
+        ]:
+            for m in TIME_RE.finditer(str(text)):
+                hm = f"{int(m.group(1)):02d}:{m.group(2)}"
+                if hm in canon or hm in EXEMPT_TIMES:
+                    continue
+                where.setdefault(hm, []).append(scope)
+        if where:
+            rows.append({"id": t["id"], "title": t.get("title", ""), "extras": where})
+    return rows, canon if found else set()
 
 
 def kst_stamp() -> str:
@@ -196,6 +250,8 @@ def main() -> int:
     ap.add_argument("--json", dest="as_json", action="store_true", help="JSON 으로 출력")
     ap.add_argument("--strict", action="store_true", help="누락이 있으면 종료코드 1")
     ap.add_argument("--static", action="store_true", help="서버 대신 data/ai-hub.json 을 읽는다")
+    ap.add_argument("--schedule", action="store_true",
+                    help="016 타임라인 표에 없는 시각(옛 시각 잔재 후보)을 안건별로 보여 준다")
     args = ap.parse_args()
 
     threads, source = load(args)
@@ -203,6 +259,31 @@ def main() -> int:
         print("[check_hub_sync] 안건을 하나도 읽지 못했습니다.", file=sys.stderr)
         return 3
     data = build(threads, args.all)
+
+    if args.schedule:
+        rows, canon = schedule_extras(threads)
+        if args.as_json:
+            print(json.dumps({"source": source, "canonical": sorted(canon),
+                              "threads_with_extras": rows}, ensure_ascii=False, indent=2))
+        else:
+            print(f"[check_hub_sync --schedule] {kst_stamp()} · 출처 {source}")
+            print(f"기준 표: {TIMELINE_ID} · 표의 시각 {len(canon)}개 "
+                  f"({', '.join(sorted(canon)) if canon else '표를 찾지 못했습니다'})")
+            if not canon:
+                print("  ✗ 기준 표(016)를 읽지 못했습니다 — 대조할 수 없습니다.")
+                return 3
+            if not rows:
+                print("  ✓ 대상 안건 본문·댓글에 표에 없는 시각이 없습니다(잔재 0건).")
+            else:
+                print("\n■ 표에 없는 시각 — 옛 시각 잔재 후보(글 쓴 시각·개정 시각은 정상)")
+                for r in rows:
+                    bits = []
+                    for hm in sorted(r["extras"]):
+                        scopes = r["extras"][hm]
+                        bits.append(f"{hm}({len(scopes)}회: {', '.join(sorted(set(scopes))[:2])})")
+                    print(f"  {r['id']}  ← " + " · ".join(bits))
+            print("\n안내 — 016 이 유일 기준입니다. 옛 시각이 남았으면 그 안건 본문/댓글에서 정정하세요.")
+        return 0
 
     if args.as_json:
         data["source"] = source
