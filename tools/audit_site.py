@@ -29,8 +29,8 @@ PAGES = [
     "ai-hub.html", "review.html", "calc.html", "offline.html", "study-sim-demo.html",
     "webtoon-pilots-1205.html", "webtoon-weekday-pilots.html",
     "preview-1129.html", "preview-1130.html", "preview-1201.html", "preview-1202.html",
-    "preview-1203.html", "preview-1204-1.html", "preview-1204-2.html", "preview.html",
-    "preview-private.html",
+    "preview-1203.html", "preview-1204-1.html", "preview-1204-2.html", "preview-1205.html",
+    "preview.html", "preview-private.html",
 ]
 
 # 로컬 서버에서만 404인 요청 — 실제 배포지에서는 정상
