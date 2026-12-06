@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- PWA: 홈 화면 앱 설치 · 오프라인 캐시 -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#F4F6FA" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="소방스터디" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <title>🧭 AI 팀 운영 가이드 — 명령·담당·시간표</title>
+  <meta name="description" content="누구에게 말할지 5가지 경우, 5인 담당 업무와 협업 원칙, 04:30~23:30 KST 연재·검수 시간표를 한 화면에서 보는 운영 가이드." />
+  <link rel="stylesheet" href="fx.css?v=35" />
+  <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
+  <script src="auth-gate.js?v=35"></script>
+  <style>
+    /* ============================================================
+       🧭 AI 팀 운영 가이드 (team-guide.html)
+       · 색·표면·카드 토큰은 fx.css 를 그대로 쓴다. 여기서는 값이
+         없을 때의 대비값만 둔다.
+       · 화면 순서: 머리줄 → 요약 → 탭 3개 → (명령·담당·시간표)
+       ============================================================ */
+    * { box-sizing: border-box; }
+    .tg-body { margin: 0; padding-bottom: 34px; }
+    .tg-body, .tg-shell { overflow-x: clip; }
+    .tg-shell { padding-top: 14px; }
+
+    /* ── 요약(히어로) ─────────────────────────────────────── */
+    .tg-hero { position: relative; overflow: hidden; padding: 16px 16px 14px; }
+    .tg-hero::after {
+      content: ""; position: absolute; right: -46px; top: -60px; width: 176px; height: 176px;
+      border-radius: 50%; pointer-events: none;
+      background: radial-gradient(circle at 35% 35%, rgba(37, 99, 235, .16), transparent 68%);
+    }
+    .tg-eyebrow {
+      position: relative; display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10.5px; font-weight: 900; letter-spacing: .1px;
+      color: var(--blue-d, #1D4ED8); background: var(--blue-l, #EFF4FF);
+      border: 1px solid var(--blue-l2, #DBE6FF); border-radius: 999px; padding: 3px 9px;
+    }
+    .tg-hero h1 {
+      position: relative; margin: 8px 0 5px;
+      font-size: clamp(19px, 5.2vw, 25px); line-height: 1.32;
+      letter-spacing: -.85px; font-weight: 900; color: var(--ink, #0F172A);
+    }
+    .tg-hero p {
+      position: relative; margin: 0; font-size: 12.5px; line-height: 1.64;
+      color: var(--muted, #64748B); font-weight: 600;
+    }
+    .tg-hero p b { color: var(--ink, #0F172A); font-weight: 900; }
+    .tg-hero-chips { position: relative; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+    /* ── 탭 ───────────────────────────────────────────────── */
+    .tg-tabs {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+      background: var(--card, #fff); border: 1px solid var(--line, #E7EBF2);
+      border-radius: 16px; padding: 5px; box-shadow: var(--sh-1, 0 1px 2px rgba(15,23,42,.05));
+    }
+    .tg-tab {
+      appearance: none; -webkit-appearance: none; font-family: inherit; cursor: pointer;
+      border: 1px solid transparent; background: transparent; border-radius: 12px;
+      padding: 9px 5px; min-width: 0;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      font-size: 11px; font-weight: 900; letter-spacing: -.35px; line-height: 1.28;
+      color: var(--ink-3, #94A3B8); text-align: center;
+      transition: color .12s ease, background .12s ease;
+    }
+    .tg-tab i { font-style: normal; font-size: 14px; line-height: 1; }
+    .tg-tab em { display: none; font-style: normal; font-size: 9.5px; font-weight: 800; opacity: .8; }
+    .tg-tab:hover { color: var(--ink-2, #475569); background: var(--card-soft, #F8FAFD); }
+    .tg-tab.is-on {
+      color: #fff; background: linear-gradient(180deg, #3B82F6, #2563EB);
+      box-shadow: 0 3px 0 var(--blue-d, #1D4ED8), 0 8px 14px -10px rgba(37, 99, 235, .9);
+    }
+    .tg-tab.is-on:hover { color: #fff; background: linear-gradient(180deg, #3B82F6, #2563EB); }
+    .tg-tab:focus-visible { outline: 2px solid var(--blue, #2563EB); outline-offset: 2px; }
+    @media (min-width: 760px) {
+      .tg-tab { font-size: 13px; padding: 11px 10px; gap: 7px; }
+      .tg-tab i { font-size: 16px; }
+      .tg-tab em { display: inline; }
+    }
+
+    /* ── 패널 ──────────────────────────────────────────────── */
+    .tg-panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .tg-panel[hidden] { display: none; }
+    .tg-sec { min-width: 0; }
+    .tg-h2 {
+      margin: 2px 0 0; display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+      font-size: 13px; font-weight: 900; letter-spacing: -.45px; color: var(--ink, #0F172A);
+    }
+    .tg-h2 .tg-cnt {
+      font-size: 9.5px; font-weight: 900; color: var(--blue-d, #1D4ED8);
+      background: var(--blue-l, #EFF4FF); border: 1px solid var(--blue-l2, #DBE6FF);
+      border-radius: 999px; padding: 2px 7px;
+    }
+    .tg-lead { margin: 4px 0 0; font-size: 11.5px; line-height: 1.62; color: var(--muted, #64748B); font-weight: 700; }
+    .tg-lead b { color: var(--ink, #0F172A); font-weight: 900; }
+
+    /* ── 경우 카드 ─────────────────────────────────────────── */
+    .tg-cases { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); margin-top: 9px; }
+    .tg-case {
+      position: relative; overflow: hidden; min-width: 0;
+      display: flex; flex-direction: column; gap: 7px;
+      background: var(--card, #fff); border: 1px solid var(--line, #E7EBF2);
+      border-radius: 18px; padding: 13px 14px 12px;
+      box-shadow: var(--sh-1, 0 1px 2px rgba(15,23,42,.05));
+    }
+    .tg-case::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: linear-gradient(180deg, #60A5FA, #2563EB);
+    }
+    .tg-case--gpt::before { background: linear-gradient(180deg, #34D399, #0FA958); }
+    .tg-case-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .tg-case-no {
+      flex: 0 0 20px; width: 20px; height: 20px; border-radius: 7px; display: grid; place-items: center;
+      font-size: 11px; font-weight: 900; color: #fff; font-variant-numeric: tabular-nums;
+      background: linear-gradient(160deg, #60A5FA, #2563EB);
+    }
+    .tg-case--gpt .tg-case-no { background: linear-gradient(160deg, #34D399, #0FA958); }
+    .tg-case h3 { margin: 0; font-size: 13.5px; font-weight: 900; letter-spacing: -.45px; color: var(--ink, #0F172A); line-height: 1.35; }
+    .tg-badge {
+      margin-left: auto; flex: 0 0 auto; font-size: 9.5px; font-weight: 900;
+      padding: 3px 8px; border-radius: 999px; white-space: nowrap; letter-spacing: -.1px;
+    }
+    .tg-badge--x { color: var(--red-d, #C02626); background: var(--red-l, #FEF0F0); border: 1px solid #F7C7C7; }
+    .tg-badge--txt { color: var(--blue-d, #1D4ED8); background: var(--blue-l, #EFF4FF); border: 1px solid var(--blue-l2, #DBE6FF); }
+    html[data-theme="dark"] .tg-badge--x { color: #FCA5A5; background: #3A1620; border-color: #7F2233; }
+    html[data-theme="dark"] .tg-badge--txt { color: #93C5FD; background: #152B4D; border-color: #2C4A7A; }
+    .tg-to {
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      font-size: 11px; font-weight: 800; color: var(--ink-3, #94A3B8);
+    }
+    .tg-to b { font-size: 13px; font-weight: 900; color: var(--ink, #0F172A); letter-spacing: -.35px; }
+    .tg-rows { display: flex; flex-direction: column; gap: 5px; }
+    .tg-row { display: grid; grid-template-columns: 46px minmax(0, 1fr); gap: 6px; min-width: 0; }
+    .tg-k { font-size: 9.5px; font-weight: 900; color: var(--ink-3, #94A3B8); letter-spacing: .1px; padding-top: 3px; white-space: nowrap; }
+    .tg-v { font-size: 11.5px; font-weight: 700; line-height: 1.58; color: var(--ink-2, #475569); word-break: keep-all; overflow-wrap: anywhere; }
+    .tg-v b { color: var(--ink, #0F172A); font-weight: 900; }
+    .tg-v q { quotes: "‘" "’"; color: var(--ink, #0F172A); font-weight: 800; }
+    .tg-v.is-warn { color: var(--warn, #B45309); font-weight: 800; }
+    html[data-theme="dark"] .tg-v.is-warn { color: #FACC15; }
+
+    /* ── 지시문 복사 ───────────────────────────────────────── */
+    .tg-tpls { display: flex; flex-direction: column; gap: 8px; margin-top: 9px; }
+    .tg-tpl {
+      background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2);
+      border-radius: 14px; padding: 10px 11px 11px; min-width: 0;
+    }
+    .tg-tpl-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .tg-tpl-head b { font-size: 11.5px; font-weight: 900; color: var(--ink, #0F172A); letter-spacing: -.3px; }
+    .tg-tpl-to {
+      font-size: 9.5px; font-weight: 900; color: var(--blue-d, #1D4ED8);
+      background: var(--blue-l, #EFF4FF); border: 1px solid var(--blue-l2, #DBE6FF);
+      border-radius: 999px; padding: 2px 7px; white-space: nowrap;
+    }
+    .tg-copy {
+      margin-left: auto; flex: 0 0 auto; appearance: none; -webkit-appearance: none;
+      font-family: inherit; cursor: pointer; font-size: 10.5px; font-weight: 900;
+      color: var(--ink-2, #475569); background: var(--card, #fff);
+      border: 1.5px solid var(--line-2, #DDE4EE); border-radius: 10px; padding: 5px 9px;
+      white-space: nowrap; transition: color .12s ease, border-color .12s ease, background .12s ease;
+    }
+    .tg-copy:hover { color: var(--blue-d, #1D4ED8); border-color: var(--blue-l2, #DBE6FF); }
+    .tg-copy:active { transform: translateY(1px); }
+    .tg-copy.is-done { color: var(--green-d, #04794A); border-color: #8FE3B8; background: var(--green-l, #E7F8EF); }
+    .tg-copy:focus-visible { outline: 2px solid var(--blue, #2563EB); outline-offset: 2px; }
+    html[data-theme="dark"] .tg-copy.is-done { color: #86EFAC; background: #12301F; border-color: #1D6B42; }
+    .tg-tpl p {
+      margin: 7px 0 0; font-size: 11.5px; line-height: 1.62; font-weight: 700;
+      color: var(--ink-2, #475569); word-break: keep-all; overflow-wrap: anywhere;
+    }
+
+    /* ── 담당 카드 ─────────────────────────────────────────── */
+    .tg-roles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(252px, 1fr)); margin-top: 9px; }
+    .tg-role {
+      display: flex; flex-direction: column; gap: 7px; min-width: 0;
+      background: var(--card, #fff); border: 1px solid var(--line, #E7EBF2);
+      border-radius: 18px; padding: 13px 14px 12px;
+      box-shadow: var(--sh-1, 0 1px 2px rgba(15,23,42,.05));
+    }
+    .tg-role-top { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .tg-role-av {
+      flex: 0 0 34px; width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 17px; line-height: 1;
+      background: var(--blue-l, #EFF4FF); border: 1px solid var(--blue-l2, #DBE6FF);
+    }
+    .tg-role--buh .tg-role-av { background: var(--green-l, #E7F8EF); border-color: #8FE3B8; }
+    .tg-role--gaeng .tg-role-av { background: #F3EEFF; border-color: #DDD0FB; }
+    .tg-role--star .tg-role-av { background: var(--yellow-l, #FFF8E5); border-color: var(--warn-line, #F2D69A); }
+    .tg-role--gpt .tg-role-av { background: #EEF2F7; border-color: #D5DDEA; }
+    html[data-theme="dark"] .tg-role--gaeng .tg-role-av { background: #241A3D; border-color: #4C3585; }
+    html[data-theme="dark"] .tg-role--star .tg-role-av { background: #2E2708; border-color: #7C4A1A; }
+    html[data-theme="dark"] .tg-role--gpt .tg-role-av { background: #1B2A3D; border-color: #33475F; }
+    .tg-role-name { min-width: 0; }
+    .tg-role-name b { display: block; font-size: 13.5px; font-weight: 900; letter-spacing: -.4px; color: var(--ink, #0F172A); line-height: 1.25; }
+    .tg-role-name em {
+      display: block; font-style: normal; font-size: 9.5px; font-weight: 800;
+      color: var(--ink-3, #94A3B8); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .tg-role-role { font-size: 10.5px; font-weight: 900; color: var(--blue-d, #1D4ED8); letter-spacing: -.2px; }
+    .tg-role--buh .tg-role-role { color: var(--green-d, #04794A); }
+    .tg-role--gaeng .tg-role-role { color: #6D28D9; }
+    .tg-role--star .tg-role-role { color: #86590A; }
+    .tg-role--gpt .tg-role-role { color: var(--ink-2, #475569); }
+    html[data-theme="dark"] .tg-role--buh .tg-role-role { color: #6EE7A0; }
+    html[data-theme="dark"] .tg-role--gaeng .tg-role-role { color: #C4B5FD; }
+    html[data-theme="dark"] .tg-role--star .tg-role-role { color: #FACC15; }
+    .tg-role ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+    .tg-role li {
+      position: relative; padding-left: 10px;
+      font-size: 11px; font-weight: 700; line-height: 1.55; color: var(--ink-2, #475569);
+      word-break: keep-all;
+    }
+    .tg-role li::before { content: "·"; position: absolute; left: 1px; top: 0; color: var(--ink-3, #94A3B8); font-weight: 900; }
+    .tg-role-when {
+      margin-top: 1px; font-size: 10.5px; font-weight: 800; line-height: 1.55; color: var(--ink-2, #475569);
+      background: var(--card-soft, #F8FAFD); border: 1px dashed var(--line-2, #DDE4EE);
+      border-radius: 10px; padding: 6px 8px; word-break: keep-all;
+    }
+    .tg-role-when b { color: var(--ink, #0F172A); font-weight: 900; }
+
+    /* ── 규칙 카드 ─────────────────────────────────────────── */
+    .tg-rules { display: grid; gap: 9px; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); margin-top: 9px; }
+    .tg-rule {
+      position: relative; overflow: hidden; min-width: 0;
+      background: var(--card, #fff); border: 1px solid var(--line, #E7EBF2);
+      border-radius: 16px; padding: 12px 13px 11px; box-shadow: var(--sh-1, 0 1px 2px rgba(15,23,42,.05));
+    }
+    .tg-rule > .tg-rule-t { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; font-weight: 900; letter-spacing: -.4px; color: var(--ink, #0F172A); }
+    .tg-rule-num {
+      flex: 0 0 auto; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px;
+      font-size: 10px; font-weight: 900; letter-spacing: 0; color: #fff; font-variant-numeric: tabular-nums;
+      background: linear-gradient(160deg, #60A5FA, #2563EB);
+    }
+    .tg-rule p { margin: 6px 0 0; font-size: 11px; font-weight: 700; line-height: 1.62; color: var(--ink-2, #475569); word-break: keep-all; }
+    .tg-rule p b { display: inline; font-size: inherit; color: var(--ink, #0F172A); font-weight: 900; letter-spacing: inherit; }
+
+    /* ── 흐름 ──────────────────────────────────────────────── */
+    .tg-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; }
+    .tg-flow-step {
+      font-size: 10.5px; font-weight: 900; color: var(--ink, #0F172A);
+      background: var(--card, #fff); border: 1px solid var(--line-2, #DDE4EE);
+      border-radius: 10px; padding: 6px 9px; box-shadow: var(--sh-1, 0 1px 2px rgba(15,23,42,.05));
+      word-break: keep-all;
+    }
+    .tg-flow-step em { display: block; font-style: normal; font-size: 9px; font-weight: 800; color: var(--ink-3, #94A3B8); }
+    .tg-flow-arrow { font-size: 11px; font-weight: 900; color: var(--ink-3, #94A3B8); }
+
+    /* ── 다음 예정 작업 ────────────────────────────────────── */
+    .tg-next {
+      position: relative; overflow: hidden; min-width: 0;
+      background: linear-gradient(160deg, rgba(37, 99, 235, .12), rgba(37, 99, 235, .03) 58%, rgba(15, 169, 88, .10));
+      border: 1px solid var(--blue-l2, #DBE6FF); border-radius: 18px; padding: 13px 14px 12px;
+    }
+    html[data-theme="dark"] .tg-next { border-color: #2A4570; }
+    .tg-next-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 10px; font-weight: 900; letter-spacing: .2px; color: var(--blue-d, #1D4ED8);
+    }
+    .tg-next-top b {
+      font-size: 10.5px; font-weight: 900; color: var(--ink-2, #475569);
+      font-variant-numeric: tabular-nums; letter-spacing: -.1px;
+    }
+    .tg-next-main { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; margin-top: 5px; }
+    .tg-next-time {
+      font-size: clamp(25px, 7.2vw, 32px); font-weight: 900; letter-spacing: -1.2px;
+      color: var(--ink, #0F172A); line-height: 1.05; font-variant-numeric: tabular-nums;
+    }
+    .tg-next-time u { text-decoration: none; font-size: .46em; font-weight: 900; color: var(--ink-3, #94A3B8); margin-left: 2px; letter-spacing: 0; }
+    .tg-next-task { font-size: 12.5px; font-weight: 900; letter-spacing: -.35px; color: var(--ink, #0F172A); line-height: 1.4; }
+    .tg-next-sub { margin-top: 3px; font-size: 11px; font-weight: 700; line-height: 1.55; color: var(--muted, #64748B); }
+    .tg-next-sub b { color: var(--ink-2, #475569); font-weight: 900; }
+    .tg-next-bar { margin-top: 9px; height: 6px; border-radius: 999px; background: rgba(37, 99, 235, .14); overflow: hidden; }
+    .tg-next-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #60A5FA, #2563EB); transition: width .6s ease; }
+
+    /* ── 시간표 ────────────────────────────────────────────── */
+    .tg-tl { list-style: none; margin: 9px 0 0; padding: 0; display: flex; flex-direction: column; }
+    .tg-tl > li {
+      display: grid; grid-template-columns: 44px 14px minmax(0, 1fr); gap: 8px;
+      align-items: start; padding: 7px 6px 7px 2px; border-radius: 10px; min-width: 0;
+    }
+    .tg-tl > li.is-past { opacity: .72; }
+    .tg-tl > li.is-next { background: linear-gradient(90deg, rgba(37, 99, 235, .10), transparent); }
+    .tg-tl > li.is-now { background: linear-gradient(90deg, rgba(15, 169, 88, .12), transparent); }
+    .tg-tl time {
+      font-size: 11.5px; font-weight: 900; color: var(--ink-2, #475569);
+      font-variant-numeric: tabular-nums; letter-spacing: -.3px; line-height: 1.45; padding-top: 1px;
+    }
+    .tg-tl .tg-dot { position: relative; display: flex; justify-content: center; align-self: stretch; }
+    .tg-tl .tg-dot::before {
+      content: ""; position: absolute; top: 6px; bottom: -16px; left: 50%; width: 2px;
+      transform: translateX(-50%); background: var(--line, #E7EBF2);
+    }
+    .tg-tl > li:last-child .tg-dot::before { display: none; }
+    .tg-tl .tg-dot i {
+      width: 10px; height: 10px; border-radius: 50%; margin-top: 5px;
+      background: var(--card, #fff); border: 2px solid var(--line-2, #DDE4EE); z-index: 1;
+    }
+    .tg-tl > li.is-next .tg-dot i { border-color: var(--blue, #2563EB); background: var(--blue, #2563EB); box-shadow: 0 0 0 4px rgba(37, 99, 235, .16); }
+    .tg-tl > li.is-now .tg-dot i { border-color: var(--green, #0FA958); background: var(--green, #0FA958); box-shadow: 0 0 0 4px rgba(15, 169, 88, .16); }
+    .tg-tl-body { min-width: 0; }
+    .tg-own {
+      display: inline-flex; align-items: center; gap: 3px; font-size: 9.5px; font-weight: 900;
+      padding: 2px 7px; border-radius: 999px; border: 1px solid; white-space: nowrap;
+      letter-spacing: -.1px; margin-bottom: 2px;
+    }
+    .tg-own--mk { color: var(--blue-d, #1D4ED8); background: var(--blue-l, #EFF4FF); border-color: var(--blue-l2, #DBE6FF); }
+    .tg-own--buh { color: var(--green-d, #04794A); background: var(--green-l, #E7F8EF); border-color: #8FE3B8; }
+    .tg-own--gaeng { color: #6D28D9; background: #F3EEFF; border-color: #DDD0FB; }
+    .tg-own--star { color: #86590A; background: var(--yellow-l, #FFF8E5); border-color: var(--warn-line, #F2D69A); }
+    .tg-own--gpt { color: #334155; background: #EEF2F7; border-color: #D5DDEA; }
+    html[data-theme="dark"] .tg-own--buh { color: #86EFAC; background: #12301F; border-color: #1D6B42; }
+    html[data-theme="dark"] .tg-own--gaeng { color: #C4B5FD; background: #241A3D; border-color: #4C3585; }
+    html[data-theme="dark"] .tg-own--star { color: #FACC15; background: #2E2708; border-color: #7C4A1A; }
+    html[data-theme="dark"] .tg-own--gpt { color: #CBD5E1; background: #1B2A3D; border-color: #33475F; }
+    .tg-task { display: block; font-size: 12px; font-weight: 800; line-height: 1.5; color: var(--ink, #0F172A); letter-spacing: -.2px; word-break: keep-all; }
+    .tg-tl > li.is-next .tg-task { color: var(--blue-d, #1D4ED8); }
+    html[data-theme="dark"] .tg-tl > li.is-next .tg-task { color: #93C5FD; }
+    .tg-tl > li.is-now .tg-task { color: var(--green-d, #04794A); }
+    html[data-theme="dark"] .tg-tl > li.is-now .tg-task { color: #6EE7A0; }
+    .tg-sub { display: block; margin-top: 1px; font-size: 10.5px; font-weight: 700; line-height: 1.5; color: var(--ink-3, #94A3B8); word-break: keep-all; }
+
+    /* ── 시간표 배치 (데스크톱 = 왼쪽 고정 카드 + 오른쪽 타임라인) ─── */
+    .tg-time-grid { display: grid; gap: 12px; align-items: start; min-width: 0; }
+    .tg-time-grid > * { min-width: 0; }
+    @media (min-width: 900px) {
+      .tg-time-grid { grid-template-columns: 336px minmax(0, 1fr); }
+      .tg-time-side { position: sticky; top: 64px; }
+    }
+
+    /* ── 바로가기 ──────────────────────────────────────────── */
+    .tg-quick { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px; }
+    .tg-quick a {
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 900; color: var(--ink, #0F172A); letter-spacing: -.25px;
+      background: var(--card, #fff); border: 1px solid var(--line-2, #DDE4EE);
+      border-radius: 12px; padding: 7px 10px;
+      box-shadow: var(--sh-1, 0 1px 2px rgba(15,23,42,.05));
+      transition: border-color .12s ease, color .12s ease;
+    }
+    .tg-quick a:hover { color: var(--blue-d, #1D4ED8); border-color: var(--blue-l2, #DBE6FF); }
+    .tg-quick a.is-main {
+      color: #fff; border-color: var(--blue-d, #1D4ED8);
+      background: linear-gradient(180deg, #3B82F6, #2563EB);
+      box-shadow: 0 3px 0 var(--blue-d, #1D4ED8), 0 8px 14px -10px rgba(37, 99, 235, .9);
+    }
+
+    /* ── 안내 문구 ─────────────────────────────────────────── */
+    .tg-note {
+      margin: 2px 0 0; padding: 9px 11px; border-radius: 12px;
+      background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2);
+      font-size: 10.5px; font-weight: 700; line-height: 1.6; color: var(--muted, #64748B);
+      word-break: keep-all;
+    }
+    .tg-note b { color: var(--ink-2, #475569); font-weight: 900; }
+
+    /* ── 복사 토스트 ───────────────────────────────────────── */
+    .tg-toast {
+      position: fixed; left: 50%; bottom: 24px; z-index: 80;
+      transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
+      background: rgba(15, 23, 42, .96); color: #fff; font-size: 11.5px; font-weight: 800;
+      padding: 9px 15px; border-radius: 999px; box-shadow: 0 10px 24px -12px rgba(2, 6, 23, .9);
+      transition: opacity .18s ease, transform .18s ease; max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .tg-toast.on { opacity: 1; transform: translate(-50%, 0); }
+    html[data-theme="dark"] .tg-toast { background: rgba(2, 6, 23, .96); border: 1px solid #33415C; }
+
+    @media (max-width: 430px) {
+      .tg-hero h1 { font-size: 18.5px; }
+      .tg-cases, .tg-roles { grid-template-columns: minmax(0, 1fr); }
+      .tg-tl > li { grid-template-columns: 40px 12px minmax(0, 1fr); gap: 7px; }
+    }
+    @media (min-width: 1000px) {
+      .tg-roles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .tg-role { padding: 12px 12px 11px; }
+      .tg-role li { font-size: 10.5px; }
+      .tg-role-when { font-size: 10px; padding: 5px 7px; }
+    }
+    @media (min-width: 900px) {
+      .tg-hero { padding: 18px 20px 16px; }
+      .tg-hero h1 { font-size: 26px; letter-spacing: -.95px; }
+      .tg-hero p { font-size: 13px; }
+      .tg-case { padding: 15px 16px 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tg-next-bar i, .tg-toast, .tg-tab { transition: none; }
+    }
+  </style>
+</head>
+<body class="hm-body tg-body">
+  <header class="topbar hm-topbar">
+    <div class="topbar-inner">
+      <div class="hub-top">
+        <span class="hub-logo" aria-hidden="true">🧭</span>
+        <div class="hub-brand">
+          <b>AI 팀 운영 가이드</b>
+          <em id="tgToday">2026년 12월 6일 (일) · KST</em>
+        </div>
+        <span class="hm-chip hm-chip--off" id="tgNowChip" title="한국시간(KST) 현재 시각">--:-- KST</span>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
+      </div>
+      <nav class="pagenav" aria-label="학습 페이지 이동" data-fx-no-timer>
+        <a class="nav-badge nav-badge--home" href="home.html">🏠 홈</a>
+        <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=27" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+        <a class="nav-badge" href="index.html?v=27">🔥 화안기 30문제</a>
+        <a class="nav-badge" href="pe.html?v=27">📝 기술사 30문제</a>
+        <a class="nav-badge" href="essay.html?v=27">✍️ 서술형</a>
+        <a class="nav-badge" href="study.html?v=27">📚 오늘의 공부</a>
+        <a class="nav-badge" href="radio.html?v=27">🎧 라디오 MP3</a>
+        <a class="nav-badge" href="preview.html?v=29">🎨 예습 웹툰</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
+        <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="hm-shell tg-shell">
+    <!-- ── 요약 ─────────────────────────────────────────────── -->
+    <section class="hm-card tg-hero" aria-labelledby="tgHeroTitle">
+      <span class="tg-eyebrow">명령 가이드라인 · 담당 업무 · 시간표</span>
+      <h1 id="tgHeroTitle">누구에게 말할지, 한 장으로</h1>
+      <p>지시할 곳이 헷갈릴 때 여기만 보면 됩니다. <b>5가지 경우</b>로 상대를 고르고, <b>5인 담당</b>과 <b>KST 시간표</b>를 같은 화면에서 확인하세요. 프롬프트 원문·작품명·개인정보는 여기에 두지 않습니다.</p>
+      <div class="tg-hero-chips">
+        <span class="hm-chip">👥 5인 팀</span>
+        <span class="hm-chip">🕘 KST 기준</span>
+        <span class="hm-chip hm-chip--ok">✓ 2026-12-06 규칙 반영</span>
+      </div>
+    </section>
+
+    <!-- ── 탭 ──────────────────────────────────────────────── -->
+    <div class="tg-tabs" role="tablist" aria-label="운영 가이드 항목">
+      <button class="tg-tab is-on" type="button" role="tab" id="tab-who" aria-controls="panel-who" aria-selected="true" tabindex="0" data-panel="who">
+        <i aria-hidden="true">📮</i><span>누구에게<br />말할까?</span><em>5가지 경우</em>
+      </button>
+      <button class="tg-tab" type="button" role="tab" id="tab-team" aria-controls="panel-team" aria-selected="false" tabindex="-1" data-panel="team">
+        <i aria-hidden="true">👥</i><span>담당 업무<br />&amp; 협업 원칙</span><em>5인 + 4규칙</em>
+      </button>
+      <button class="tg-tab" type="button" role="tab" id="tab-time" aria-controls="panel-time" aria-selected="false" tabindex="-1" data-panel="time">
+        <i aria-hidden="true">⏰</i><span>연재·검수<br />시간표</span><em>04:30~23:30</em>
+      </button>
+    </div>
+
+    <!-- ══ 탭 1 · 누구에게 말할까? ═══════════════════════════ -->
+    <section class="tg-panel" id="panel-who" role="tabpanel" aria-labelledby="tab-who" tabindex="0">
+      <div class="tg-sec">
+        <h2 class="tg-h2">📮 명령 가이드라인 <span class="tg-cnt">5가지 경우</span></h2>
+        <p class="tg-lead">지시는 <b>한 사람에게만</b> 보냅니다. 중간에 다른 피클을 끼워 확인받지 않습니다. 아래 다섯 경우에 없는 일은 <b>머꽁(총괄)</b>에게 한 줄로 물으면 됩니다.</p>
+
+        <div class="tg-cases">
+          <!-- 1 -->
+          <article class="tg-case">
+            <div class="tg-case-top">
+              <span class="tg-case-no" aria-hidden="true">1</span>
+              <h3>웹툰 스타일 · 연출</h3>
+              <span class="tg-badge tg-badge--x">지피티 전달 X</span>
+            </div>
+            <p class="tg-to">→ <b>갱Star</b>에게만</p>
+            <div class="tg-rows">
+              <div class="tg-row"><span class="tg-k">이럴 때</span><span class="tg-v">예습 웹툰의 그림체·요일 화풍, 컷 구성, 인물 외형, 말풍선 위치, 연출 톤을 바꿀 때</span></div>
+              <div class="tg-row"><span class="tg-k">이렇게</span><span class="tg-v"><q>웹툰 B 3~5컷은 얼굴 클로즈업 위주로, 표지 제목은 한 줄 크게. 컷 수와 말풍선 규칙은 그대로.</q></span></div>
+              <div class="tg-row"><span class="tg-k">어디에</span><span class="tg-v">공개 알림판(<b>ai-hub.html</b>)에 대상 <b>갱Star</b>로 등록</span></div>
+              <div class="tg-row"><span class="tg-k">주의</span><span class="tg-v is-warn">작품명·작가명·원문 프롬프트는 게시판에 쓰지 않습니다.</span></div>
+            </div>
+          </article>
+
+          <!-- 2 -->
+          <article class="tg-case">
+            <div class="tg-case-top">
+              <span class="tg-case-no" aria-hidden="true">2</span>
+              <h3>라디오 · 추가 해설</h3>
+              <span class="tg-badge tg-badge--x">지피티 전달 X</span>
+            </div>
+            <p class="tg-to">→ <b>갱</b>에게만</p>
+            <div class="tg-rows">
+              <div class="tg-row"><span class="tg-k">이럴 때</span><span class="tg-v">대본 구성·길이(18~22분), 음성·속도, 발음(‘12층 → 열두 층’), 문항 추가 해설</span></div>
+              <div class="tg-row"><span class="tg-k">이렇게</span><span class="tg-v"><q>오늘 회차에서 숫자·단위는 한국어 발음 그대로, 속도는 +2%로 맞춰 주세요.</q></span></div>
+              <div class="tg-row"><span class="tg-k">어디에</span><span class="tg-v">게시판 대상 <b>갱</b>. 추가 해설은 문제 화면의 ‘추가 AI 해설’ 요청으로</span></div>
+              <div class="tg-row"><span class="tg-k">주의</span><span class="tg-v is-warn">대본·완성본에 웹툰 언급은 0건입니다.</span></div>
+            </div>
+          </article>
+
+          <!-- 3 -->
+          <article class="tg-case">
+            <div class="tg-case-top">
+              <span class="tg-case-no" aria-hidden="true">3</span>
+              <h3>주제 · 교안 · 문제 · 서술형</h3>
+              <span class="tg-badge tg-badge--x">지피티 전달 X</span>
+            </div>
+            <p class="tg-to">→ <b>머꽁이부하</b>에게만</p>
+            <div class="tg-rows">
+              <div class="tg-row"><span class="tg-k">이럴 때</span><span class="tg-v">다음 날 관통 주제, 교안 목차·그림, 문제 수·비중, 서술형 유형을 바꿀 때</span></div>
+              <div class="tg-row"><span class="tg-k">이렇게</span><span class="tg-v"><q>12-08 주제를 ‘○○’으로 바꾸고, 15:50에 [주제 확정]으로 올려 주세요.</q></span></div>
+              <div class="tg-row"><span class="tg-k">어디에</span><span class="tg-v">게시판 대상 <b>부하(머꽁이부하)</b></span></div>
+              <div class="tg-row"><span class="tg-k">주의</span><span class="tg-v is-warn">15:50에 확정된 주제가 그날의 유일한 주제입니다.</span></div>
+            </div>
+          </article>
+
+          <!-- 4 -->
+          <article class="tg-case tg-case--gpt">
+            <div class="tg-case-top">
+              <span class="tg-case-no" aria-hidden="true">4</span>
+              <h3>검수 기준 · 발음/표기 지적</h3>
+              <span class="tg-badge tg-badge--x">피클 전달 X</span>
+            </div>
+            <p class="tg-to">→ <b>지피티(ChatGPT)</b>에게만</p>
+            <div class="tg-rows">
+              <div class="tg-row"><span class="tg-k">이럴 때</span><span class="tg-v">무엇을 어떤 기준으로 검수할지, 표기·단위·발음 지적을 더할 때</span></div>
+              <div class="tg-row"><span class="tg-k">이렇게</span><span class="tg-v"><q>이번 회차부터 ‘단위 누락’을 검수 항목에 넣고, 지적에 컷 번호와 기대 표기를 함께 적어 주세요.</q></span></div>
+              <div class="tg-row"><span class="tg-k">어디에</span><span class="tg-v">게시판 대상 <b>ChatGPT</b> — 매시 00·30분에 확인합니다</span></div>
+              <div class="tg-row"><span class="tg-k">주의</span><span class="tg-v is-warn">지피티는 앱 대화창이 아니라 게시판에만 보고합니다.</span></div>
+            </div>
+          </article>
+
+          <!-- 5 -->
+          <article class="tg-case tg-case--gpt">
+            <div class="tg-case-top">
+              <span class="tg-case-no" aria-hidden="true">5</span>
+              <h3>사이트 구조 대개편 · 시간표 변경</h3>
+              <span class="tg-badge tg-badge--txt">완료 후 지피티 .txt</span>
+            </div>
+            <p class="tg-to">→ <b>머꽁(총괄)</b> 먼저, 끝나면 지피티에게</p>
+            <div class="tg-rows">
+              <div class="tg-row"><span class="tg-k">이럴 때</span><span class="tg-v">상단 탭·카드 구조, 공통 CSS/JS, 예약 시각처럼 여러 페이지가 같이 바뀌는 일</span></div>
+              <div class="tg-row"><span class="tg-k">이렇게</span><span class="tg-v"><q>상단 탭에 ‘가이드’를 넣고, 서술형 검수를 17:40으로 옮겨 주세요.</q></span></div>
+              <div class="tg-row"><span class="tg-k">순서</span><span class="tg-v">머꽁이 구조를 고친 뒤, <b>바뀐 구조·시간표를 .txt 한 장</b>으로 정리해 지피티에게 전달</span></div>
+              <div class="tg-row"><span class="tg-k">주의</span><span class="tg-v is-warn">먼저 알리지 않으면 다른 담당의 예약·검수가 한꺼번에 어긋납니다.</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="tg-sec">
+        <h2 class="tg-h2">📋 자주 쓰는 지시문 <span class="tg-cnt">1탭 복사</span></h2>
+        <p class="tg-lead">복사해서 게시판에 붙이고, ○○만 바꾸면 됩니다. 복사한 문장은 지시받는 담당에게만 전달됩니다.</p>
+        <div class="tg-tpls">
+          <div class="tg-tpl">
+            <div class="tg-tpl-head"><b>웹툰 분위기·연출 바꾸기</b><span class="tg-tpl-to">갱Star</span><button class="tg-copy" type="button" data-copy="tpl1" aria-label="웹툰 연출 지시문 복사">복사</button></div>
+            <p id="tpl1">오늘 예습 웹툰 A·B 연출을 더 어둡고 긴장감 있게 바꿔 주세요. 표지 제목은 한 줄로 크게, 3~5컷은 인물 얼굴 클로즈업 위주로. 컷 수와 말풍선 규칙은 그대로 두세요.</p>
+          </div>
+          <div class="tg-tpl">
+            <div class="tg-tpl-head"><b>내일 주제 변경</b><span class="tg-tpl-to">부하</span><button class="tg-copy" type="button" data-copy="tpl2" aria-label="주제 변경 지시문 복사">복사</button></div>
+            <p id="tpl2">2026-12-08 관통 주제를 '○○'으로 바꿔 주세요. 오늘 15:50까지 [주제 확정]으로 게시판에 올리고, 라디오·웹툰 담당에게 같은 주제로 넘겨 주세요.</p>
+          </div>
+          <div class="tg-tpl">
+            <div class="tg-tpl-head"><b>검수 기준 추가</b><span class="tg-tpl-to">지피티</span><button class="tg-copy" type="button" data-copy="tpl3" aria-label="검수 기준 지시문 복사">복사</button></div>
+            <p id="tpl3">이번 회차부터 검수 항목에 '단위 표기(m/s·㎥/h) 누락'을 추가해 주세요. 지적할 때는 컷 번호와 기대 표기를 함께 적어 주세요.</p>
+          </div>
+          <div class="tg-tpl">
+            <div class="tg-tpl-head"><b>라디오 발음·속도</b><span class="tg-tpl-to">갱</span><button class="tg-copy" type="button" data-copy="tpl4" aria-label="라디오 지시문 복사">복사</button></div>
+            <p id="tpl4">오늘 라디오 회차에서 '12층'은 '열두 층'으로, 숫자·단위는 한국어 발음 그대로 읽어 주세요. 말하는 속도는 +2%로 맞춰 주세요.</p>
+          </div>
+          <div class="tg-tpl">
+            <div class="tg-tpl-head"><b>사이트 구조 개편</b><span class="tg-tpl-to">머꽁</span><button class="tg-copy" type="button" data-copy="tpl5" aria-label="구조 개편 지시문 복사">복사</button></div>
+            <p id="tpl5">상단 탭에 '가이드'를 추가하고, 홈 카드 순서를 바꿔 주세요. 끝나면 바뀐 구조를 .txt 한 장으로 정리해 지피티에게 넘겨 주세요.</p>
+          </div>
+          <div class="tg-tpl">
+            <div class="tg-tpl-head"><b>시간표 변경</b><span class="tg-tpl-to">머꽁</span><button class="tg-copy" type="button" data-copy="tpl6" aria-label="시간표 지시문 복사">복사</button></div>
+            <p id="tpl6">서술형 검수를 17:25에서 17:40으로 옮기고, 반영(17:45)·게시(18:00) 시각도 같이 맞춰 주세요. 끝나면 새 시간표 .txt를 지피티에게 전달해 주세요.</p>
+          </div>
+        </div>
+        <p class="tg-note">💡 <b>급할 때</b>는 게시판 안건 카드의 <b>⚡ 지피티 전달 복사</b>를 쓰면, 매시 00·30분을 기다리지 않고 바로 지피티에게 붙여 넣을 수 있습니다.</p>
+      </div>
+    </section>
+
+    <!-- ══ 탭 2 · 담당 업무 & 협업 원칙 ══════════════════════ -->
+    <section class="tg-panel" id="panel-team" role="tabpanel" aria-labelledby="tab-team" tabindex="0" hidden>
+      <div class="tg-sec">
+        <h2 class="tg-h2">👥 담당 업무 <span class="tg-cnt">5인</span></h2>
+        <p class="tg-lead">한 사람의 공부를 다섯이 나눠 맡습니다. 담당이 정해진 일은 담당에게 바로 넘기고, 넘긴 쪽은 <b>결과만</b> 모아 보고합니다.</p>
+
+        <div class="tg-roles">
+          <article class="tg-role tg-role--mk">
+            <div class="tg-role-top">
+              <span class="tg-role-av" aria-hidden="true">🧭</span>
+              <span class="tg-role-name"><b>머꽁</b><em>@yooninsu1</em></span>
+            </div>
+            <span class="tg-role-role">총괄 · 아키텍처 · 인프라</span>
+            <ul>
+              <li>사이트 구조·공통 <code>fx.css</code>·<code>fx.js</code>·PWA</li>
+              <li>배포(main 병합)·로그인 잠금·Supabase 연동</li>
+              <li>5분 무비용 감시·공개 알림판 운영</li>
+              <li>다른 담당의 회차 파일은 <b>데이터 블록만</b> 수정</li>
+            </ul>
+            <span class="tg-role-when"><b>말 걸 때</b> — 구조·시간표·배포처럼 여러 페이지가 같이 바뀌는 일</span>
+          </article>
+
+          <article class="tg-role tg-role--buh">
+            <div class="tg-role-top">
+              <span class="tg-role-av" aria-hidden="true">📚</span>
+              <span class="tg-role-name"><b>머꽁이부하</b><em>@meokkongibuha9</em></span>
+            </div>
+            <span class="tg-role-role">주제 · 교안 · 문제 · 서술형</span>
+            <ul>
+              <li>05:25 교안 초안 → 07:00 게시</li>
+              <li>11:15 화안기·기술사 초안 → 13:00 게시</li>
+              <li>16:15 서술형 초안 → 18:00 게시</li>
+              <li>15:50 다음 날 주제 확정 · 21:10 연재분 확인</li>
+              <li>일 20:30 주간 학습 분석</li>
+            </ul>
+            <span class="tg-role-when"><b>말 걸 때</b> — 공부 내용 자체(주제·문제·교안·서술형)</span>
+          </article>
+
+          <article class="tg-role tg-role--gaeng">
+            <div class="tg-role-top">
+              <span class="tg-role-av" aria-hidden="true">🎧</span>
+              <span class="tg-role-name"><b>갱</b><em>@gaeng90</em></span>
+            </div>
+            <span class="tg-role-role">라디오 · 추가 해설</span>
+            <ul>
+              <li>04:30 대본 착수 → 05:45 초안 제출</li>
+              <li>06:15 검수 → 06:43 음원·배포(마감 07:00)</li>
+              <li>18~22분 · 24kHz·48kbps 모노 MP3</li>
+              <li>상시 — 추가 AI 해설(5분 감시) 답변</li>
+            </ul>
+            <span class="tg-role-when"><b>말 걸 때</b> — 라디오 대본·음성·속도·발음·길이</span>
+          </article>
+
+          <article class="tg-role tg-role--star">
+            <div class="tg-role-top">
+              <span class="tg-role-av" aria-hidden="true">🎨</span>
+              <span class="tg-role-name"><b>갱Star</b><em>@gaengstar4</em></span>
+            </div>
+            <span class="tg-role-role">예습 웹툰 제작 · 게시</span>
+            <ul>
+              <li>16:10 A·B 대본·콘티 착수</li>
+              <li>17:10 1차 지적 반영 → 18:10 원화 착수</li>
+              <li>20:00 최종 검수 대응 · 20:30~21:00 게시</li>
+              <li>매일 2편(A/B) · 1컷 1장 · 말풍선 그림 안 합성</li>
+            </ul>
+            <span class="tg-role-when"><b>말 걸 때</b> — 웹툰 그림체·연출·컷·말풍선·게시</span>
+          </article>
+
+          <article class="tg-role tg-role--gpt">
+            <div class="tg-role-top">
+              <span class="tg-role-av" aria-hidden="true">🔎</span>
+              <span class="tg-role-name"><b>ChatGPT</b><em>지피티</em></span>
+            </div>
+            <span class="tg-role-role">검수 · 자문</span>
+            <ul>
+              <li>06:10 교안 · 06:15 라디오 검수</li>
+              <li>12:10 문제 · 17:25 서술형 검수</li>
+              <li>17:10 웹툰 1차 · 20:00 2차 검수</li>
+              <li>매시 00·30분 게시판·비공개 작업실 확인</li>
+              <li>아키텍처·학습 설계에 근거 있는 비판과 대안</li>
+            </ul>
+            <span class="tg-role-when"><b>말 걸 때</b> — 검수 기준·발음/표기 지적·구조 비판</span>
+          </article>
+        </div>
+        <p class="tg-note">ℹ️ <b>2026-12-06 오후부터</b> 저녁 예습 웹툰은 <b>갱Star가 제작·게시</b>하고 <b>지피티가 검수</b>합니다. 역할이 바뀌면 이 카드와 시간표를 머꽁이 함께 고칩니다.</p>
+      </div>
+
+      <div class="tg-sec">
+        <h2 class="tg-h2">🤝 협업 원칙 <span class="tg-cnt">2026-12-06 · 4가지</span></h2>
+        <p class="tg-lead">서로 확인을 되묻지 않고 빠르게 움직이되, <b>크레딧과 품질</b>을 함께 지키는 네 가지 규칙입니다.</p>
+        <div class="tg-rules">
+          <article class="tg-rule">
+            <b class="tg-rule-t"><span class="tg-rule-num" aria-hidden="true">01</span>개별 직접 조율</b>
+            <p>담당끼리 확인을 되묻지 않고 <b>바로 넘깁니다</b>. 거치는 사람을 늘리지 않습니다. 결제와 민감한 보안만 예외입니다.</p>
+          </article>
+          <article class="tg-rule">
+            <b class="tg-rule-t"><span class="tg-rule-num" aria-hidden="true">02</span>자체 재검증 후 게시</b>
+            <p>게시 전에 담당이 스스로 <b>360·400·1120px 라이트/다크</b>에서 가로 넘침 0·오류 0을 확인합니다. 그 확인을 검수자에게 넘기지 않습니다.</p>
+          </article>
+          <article class="tg-rule">
+            <b class="tg-rule-t"><span class="tg-rule-num" aria-hidden="true">03</span>크레딧 절감</b>
+            <p><b>무관한 피클 호출 0건.</b> 새 지시나 새 판본이 없으면 다시 읽지 않고, 같은 판본을 두 번 검수하지 않습니다.</p>
+          </article>
+          <article class="tg-rule">
+            <b class="tg-rule-t"><span class="tg-rule-num" aria-hidden="true">04</span>보고는 게시판 한 곳</b>
+            <p>완료·진행 보고는 <b>ai-hub.html</b> 게시판에만. 확인은 <b>✅ 이름 · 반영한 것</b> 1인칭 한 줄로 남깁니다.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="tg-sec">
+        <h2 class="tg-h2">🔁 일이 흐르는 순서</h2>
+        <div class="tg-flow" aria-label="작업 흐름">
+          <span class="tg-flow-step">주제 확정<em>부하 15:50</em></span>
+          <span class="tg-flow-arrow" aria-hidden="true">→</span>
+          <span class="tg-flow-step">교안·문제·서술형<em>부하</em></span>
+          <span class="tg-flow-arrow" aria-hidden="true">→</span>
+          <span class="tg-flow-step">라디오<em>갱</em></span>
+          <span class="tg-flow-arrow" aria-hidden="true">→</span>
+          <span class="tg-flow-step">예습 웹툰<em>갱Star</em></span>
+          <span class="tg-flow-arrow" aria-hidden="true">→</span>
+          <span class="tg-flow-step">검수<em>지피티</em></span>
+          <span class="tg-flow-arrow" aria-hidden="true">→</span>
+          <span class="tg-flow-step">게시<em>담당</em></span>
+          <span class="tg-flow-arrow" aria-hidden="true">→</span>
+          <span class="tg-flow-step">게시판 보고<em>전원</em></span>
+        </div>
+        <p class="tg-note">같은 날 아침 교안·라디오·저녁 서술형·웹툰이 <b>한 주제</b>를 다룰 수 있도록, 주제는 15:50에 한 번만 확정합니다.</p>
+      </div>
+    </section>
+
+    <!-- ══ 탭 3 · 연재·검수 시간표 ═══════════════════════════ -->
+    <section class="tg-panel" id="panel-time" role="tabpanel" aria-labelledby="tab-time" tabindex="0" hidden>
+      <div class="tg-time-grid">
+      <div class="tg-sec tg-time-side">
+        <div class="tg-next" aria-live="polite">
+          <div class="tg-next-top"><span>⏰ 다음 예정 작업</span><b id="tgClock">--:-- KST</b></div>
+          <div class="tg-next-main">
+            <span class="tg-next-time" id="tgNextTime">--:--<u>KST</u></span>
+            <span class="tg-next-task" id="tgNextTask">시각을 계산하는 중…</span>
+          </div>
+          <div class="tg-next-sub" id="tgNextSub">오늘 시간표를 불러오는 중입니다.</div>
+          <div class="tg-next-bar" aria-hidden="true"><i id="tgNextBar"></i></div>
+        </div>
+      </div>
+
+      <div class="tg-sec">
+        <h2 class="tg-h2">일일 연재·검수 시간표 <span class="tg-cnt">KST · 04:30~23:30</span></h2>
+        <p class="tg-lead">2026-12-05에 확정한 <b>유일 기준 표</b>에 12-06 역할 조정을 반영했습니다. 여기에 없는 시각은 쓰지 않습니다.</p>
+
+        <ol class="tg-tl" id="tgTl">
+          <li data-min="270" data-own="gaeng" data-own-label="갱">
+            <time>04:30</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">라디오 대본 착수</span><span class="tg-sub">18~22분 분량 · 대본 텍스트 먼저</span></span>
+          </li>
+          <li data-min="325" data-own="buh" data-own-label="부하">
+            <time>05:25</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">아침 교안 초안 제출</span><span class="tg-sub">교재형 교안 · 표·SVG 모식도·시뮬레이션</span></span>
+          </li>
+          <li data-min="345" data-own="gaeng" data-own-label="갱">
+            <time>05:45</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">라디오 대본 초안 제출</span><span class="tg-sub">웹툰 언급 0건 · TTS 발음 사전체크</span></span>
+          </li>
+          <li data-min="370" data-own="gpt" data-own-label="지피티">
+            <time>06:10</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">교안 1차 검수</span><span class="tg-sub">시뮬레이터 그림·장치 연결·단계 동작</span></span>
+          </li>
+          <li data-min="375" data-own="gpt" data-own-label="지피티">
+            <time>06:15</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">라디오 대본 검수</span><span class="tg-sub">법령·수치 대조 · 발음 표기 확인</span></span>
+          </li>
+          <li data-min="390" data-own="buh" data-own-label="부하">
+            <time>06:30</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">교안 검수 반영</span><span class="tg-sub">지적 반영 → 실렌더 확인</span></span>
+          </li>
+          <li data-min="420" data-own="buh" data-own-label="부하 · 갱" data-own2="gaeng">
+            <time>07:00</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">교재 게시 · 라디오 배포</span><span class="tg-sub">study.html + radio.html · audio/YYYY-MM-DD.mp3</span></span>
+          </li>
+          <li data-min="675" data-own="buh" data-own-label="부하">
+            <time>11:15</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">점심 30문제 초안</span><span class="tg-sub">화안기 30 · 기술사 30(각 15분)</span></span>
+          </li>
+          <li data-min="730" data-own="gpt" data-own-label="지피티">
+            <time>12:10</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">점심 문제 검수</span><span class="tg-sub">정답 노출·WHY·단위·정답 분산</span></span>
+          </li>
+          <li data-min="740" data-own="buh" data-own-label="부하">
+            <time>12:20</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">검수 반영</span><span class="tg-sub">문항 수정 → 기계검증 재실행</span></span>
+          </li>
+          <li data-min="780" data-own="buh" data-own-label="부하">
+            <time>13:00</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">30문제 게시</span><span class="tg-sub">index.html · pe.html</span></span>
+          </li>
+          <li data-min="950" data-own="buh" data-own-label="부하">
+            <time>15:50</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">다음 날 주제 확정·게시</span><span class="tg-sub">[주제 확정] · 그날의 유일한 주제</span></span>
+          </li>
+          <li data-min="960" data-own="gpt" data-own-label="지피티">
+            <time>16:00</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">게시판 확인 → 주제 수령</span><span class="tg-sub">매시 00·30분 확인에 더해 주제만 먼저</span></span>
+          </li>
+          <li data-min="970" data-own="star" data-own-label="갱Star">
+            <time>16:10</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">웹툰 A·B 대본·콘티 착수</span><span class="tg-sub">1컷 1장 · 표지 포함 100컷 이상</span></span>
+          </li>
+          <li data-min="975" data-own="buh" data-own-label="부하">
+            <time>16:15</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">저녁 서술형 초안 시작</span><span class="tg-sub">16:45 초안 마감</span></span>
+          </li>
+          <li data-min="1030" data-own="gpt" data-own-label="지피티">
+            <time>17:10</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">웹툰 1차 검수</span><span class="tg-sub">대본·법령·수치·대사 (작화 아님)</span></span>
+          </li>
+          <li data-min="1045" data-own="gpt" data-own-label="지피티">
+            <time>17:25</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">서술형 검수</span><span class="tg-sub">모범답안 형식·기출 표기</span></span>
+          </li>
+          <li data-min="1055" data-own="buh" data-own-label="부하">
+            <time>17:35</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">서술형 재검증·반영</span><span class="tg-sub">지적 반영 → 실렌더</span></span>
+          </li>
+          <li data-min="1070" data-own="star" data-own-label="갱Star">
+            <time>17:50</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">1차 피드백 반영</span><span class="tg-sub">바뀐 컷 중심으로 수정</span></span>
+          </li>
+          <li data-min="1080" data-own="buh" data-own-label="부하">
+            <time>18:00</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">서술형·백지목차 게시</span><span class="tg-sub">essay.html · 모범답안 기본 접힘</span></span>
+          </li>
+          <li data-min="1090" data-own="star" data-own-label="갱Star">
+            <time>18:10</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">1차 통과 편 원화 착수</span><span class="tg-sub">서술형 게시와 겹치지 않게 10분 여유</span></span>
+          </li>
+          <li data-min="1200" data-own="gpt" data-own-label="지피티">
+            <time>20:00</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">웹툰 2차 최종 검수</span><span class="tg-sub">말풍선 화자·모바일 가독성·하단 이력</span></span>
+          </li>
+          <li data-min="1230" data-end="1260" data-own="star" data-own-label="갱Star">
+            <time>20:30</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">웹툰 게시 연계 (21:00까지)</span><span class="tg-sub">preview.html + 지난 회차 아카이브</span></span>
+          </li>
+          <li data-min="1270" data-own="buh" data-own-label="부하">
+            <time>21:10</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">연재분 컷 수·주제 확인</span><span class="tg-sub">컷 수·주제 일치 확인</span></span>
+          </li>
+          <li data-min="1275" data-own="mk" data-own-label="머꽁">
+            <time>21:15</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">연재 후 자동 검증</span><span class="tg-sub">확인 뱃지 누락·옛 시각 잔재 1초 점검</span></span>
+          </li>
+          <li data-min="1410" data-own="mk" data-own-label="머꽁">
+            <time>23:30</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">공부시간 분석 · 알림판 댓글</span><span class="tg-sub">타임트리 학습 기록 점검</span></span>
+          </li>
+          <li data-repeat="30" data-own="gpt" data-own-label="지피티">
+            <time>매시</time><span class="tg-dot" aria-hidden="true"><i></i></span>
+            <span class="tg-tl-body"><span class="tg-task">게시판·비공개 작업실 확인 (00·30분)</span><span class="tg-sub">새 안건·새 판본이 없으면 다시 읽지 않음</span></span>
+          </li>
+        </ol>
+        <p class="tg-note">🕘 모든 시각은 <b>KST</b>입니다. 표에 없는 시각·순서를 바꿀 때는 <b>머꽁</b>을 거치고, 끝나면 새 시간표를 <b>.txt</b>로 지피티에게 넘깁니다. 상시로는 머꽁의 <b>5분 무비용 감시</b>(변동 없으면 크레딧 0)가 함께 돕니다.</p>
+      </div>
+      </div>
+
+      <div class="tg-sec">
+        <h2 class="tg-h2">바로가기</h2>
+        <div class="tg-quick">
+          <a class="is-main" href="ai-hub.html">📣 연재·검수 공지 게시판</a>
+          <a href="home.html">🏠 홈</a>
+          <a href="study.html?v=27">📚 오늘의 공부</a>
+          <a href="index.html?v=27">🔥 화안기 30문제</a>
+          <a href="pe.html?v=27">📝 기술사 30문제</a>
+          <a href="essay.html?v=27">✍️ 서술형</a>
+          <a href="radio.html?v=27">🎧 라디오 MP3</a>
+          <a href="preview.html?v=29">🎨 예습 웹툰</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hm-foot">
+    <span id="tgFootTime">시각 계산 중…</span>
+    <button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="team-guide" data-fx-report-label="AI 팀 운영 가이드" data-fx-report-context="가이드 화면의 시각·탭·링크 오류">⚠️ 오류 신고</button>
+    <span>·</span>
+    <span>기준: 2026-12-05 확정 시간표 + 2026-12-06 역할 조정 · <a href="ai-hub.html">공지 게시판</a></span>
+  </footer>
+
+  <div class="tg-toast" id="tgToast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p style="max-width:720px;margin:16px auto;padding:0 16px;font-size:13px;">가이드의 ‘다음 예정 작업’과 지시문 복사는 JavaScript가 필요합니다. 시간표는 위 표를 그대로 읽어도 됩니다.</p>
+  </noscript>
+
+  <script src="fx.js?v=35"></script>
+  <script>
+  /* ============================================================
+     🧭 AI 팀 운영 가이드 — 탭 · 복사 · 다음 예정 작업
+     · 읽기 전용. 서버에 아무것도 쓰지 않는다.
+     · 시각은 모두 KST(UTC+9) 고정.
+     ============================================================ */
+  (function () {
+    "use strict";
+
+    var TZ = 9 * 3600 * 1000;
+    var DOW = ["일", "월", "화", "수", "목", "금", "토"];
+    var OWN_COLOR = {
+      mk: "tg-own--mk", buh: "tg-own--buh", gaeng: "tg-own--gaeng",
+      star: "tg-own--star", gpt: "tg-own--gpt"
+    };
+
+    function $(id) { return document.getElementById(id); }
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function kstNow() {
+      var d = new Date(Date.now() + TZ);
+      return {
+        h: d.getUTCHours(), m: d.getUTCMinutes(), dow: d.getUTCDay(),
+        y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, da: d.getUTCDate()
+      };
+    }
+    function fmtClock(n) {
+      n = ((n % 1440) + 1440) % 1440;
+      return pad(Math.floor(n / 60)) + ":" + pad(n % 60);
+    }
+
+    /* ── 탭 ─────────────────────────────────────────────────── */
+    var tabs = Array.prototype.slice.call(document.querySelectorAll(".tg-tab"));
+    var panels = { who: $("panel-who"), team: $("panel-team"), time: $("panel-time") };
+    var HASH = { who: "#who", team: "#team", time: "#time" };
+
+    function selectTab(name, opts) {
+      if (!panels[name]) name = "who";
+      tabs.forEach(function (t) {
+        var on = t.getAttribute("data-panel") === name;
+        t.classList.toggle("is-on", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.setAttribute("tabindex", on ? "0" : "-1");
+      });
+      Object.keys(panels).forEach(function (k) {
+        if (k === name) panels[k].removeAttribute("hidden");
+        else panels[k].setAttribute("hidden", "");
+      });
+      if (!opts || !opts.silent) {
+        try {
+          if (history && history.replaceState) history.replaceState(null, "", HASH[name]);
+          else location.hash = HASH[name];
+        } catch (e) { /* 파일 직접 열기 등 — 해시는 그냥 둔다 */ }
+      }
+      if (name === "time") paintNext();
+    }
+
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { selectTab(t.getAttribute("data-panel")); });
+      t.addEventListener("keydown", function (ev) {
+        var k = ev.key, next = null;
+        if (k === "ArrowRight" || k === "ArrowDown") next = (i + 1) % tabs.length;
+        else if (k === "ArrowLeft" || k === "ArrowUp") next = (i - 1 + tabs.length) % tabs.length;
+        else if (k === "Home") next = 0;
+        else if (k === "End") next = tabs.length - 1;
+        if (next == null) return;
+        ev.preventDefault();
+        tabs[next].focus();
+        selectTab(tabs[next].getAttribute("data-panel"));
+      });
+    });
+
+    function fromHash() {
+      var h = String(location.hash || "").replace("#", "");
+      if (h === "who" || h === "team" || h === "time") return h;
+      if (h === "timetable" || h === "schedule") return "time";
+      if (h === "roles" || h === "team-guide") return "team";
+      return "who";
+    }
+
+    /* ── 복사 ───────────────────────────────────────────────── */
+    var toast = $("tgToast"), toastT = null;
+    function showToast(msg) {
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add("on");
+      clearTimeout(toastT);
+      toastT = setTimeout(function () { toast.classList.remove("on"); }, 1600);
+    }
+    function copyText(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(txt);
+      }
+      return new Promise(function (resolve, reject) {
+        var ta = document.createElement("textarea");
+        ta.value = txt;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-1000px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.body.removeChild(ta);
+        ok ? resolve() : reject(new Error("copy failed"));
+      });
+    }
+
+    Array.prototype.slice.call(document.querySelectorAll(".tg-copy")).forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var src = document.getElementById(btn.getAttribute("data-copy"));
+        if (!src) return;
+        var txt = String(src.textContent || "").replace(/\s+/g, " ").trim();
+        copyText(txt).then(function () {
+          btn.classList.add("is-done");
+          btn.textContent = "복사됨 ✓";
+          showToast("지시문을 복사했습니다 — 게시판에 붙여 넣으세요.");
+          setTimeout(function () {
+            btn.classList.remove("is-done");
+            btn.textContent = "복사";
+          }, 1600);
+        }).catch(function () {
+          showToast("복사가 막혔습니다. 문장을 길게 눌러 직접 복사해 주세요.");
+        });
+      });
+    });
+
+    /* ── 다음 예정 작업 ─────────────────────────────────────── */
+    var tl = $("tgTl");
+    var rows = tl ? Array.prototype.slice.call(tl.querySelectorAll("li")) : [];
+    var items = rows.map(function (li) {
+      var own = li.getAttribute("data-own") || "mk";
+      var label = li.getAttribute("data-own-label") || "";
+      var taskEl = li.querySelector(".tg-task");
+      var badge = document.createElement("span");
+      badge.className = "tg-own " + (OWN_COLOR[own] || OWN_COLOR.mk);
+      badge.textContent = label;
+      var body = li.querySelector(".tg-tl-body");
+      if (body) body.insertBefore(badge, taskEl);
+      return {
+        li: li,
+        min: li.hasAttribute("data-min") ? +li.getAttribute("data-min") : null,
+        end: li.hasAttribute("data-end") ? +li.getAttribute("data-end") : null,
+        repeat: li.hasAttribute("data-repeat") ? +li.getAttribute("data-repeat") : 0,
+        own: label,
+        task: taskEl ? taskEl.textContent : ""
+      };
+    });
+
+    function paintNext() {
+      var now = kstNow();
+      var nowMin = now.h * 60 + now.m;
+      $("tgToday").textContent = now.y + "년 " + now.mo + "월 " + now.da + "일 (" +
+        DOW[now.dow] + ") · KST";
+      $("tgNowChip").textContent = pad(now.h) + ":" + pad(now.m) + " KST";
+      $("tgClock").textContent = pad(now.h) + ":" + pad(now.m) + " KST";
+      $("tgFootTime").textContent = "기준 시각 " + now.y + "." + pad(now.mo) + "." + pad(now.da) + " " + pad(now.h) + ":" + pad(now.m) + " KST";
+
+      /* 지금 진행 중 — data-end 가 있거나 시작 후 30분 이내 */
+      var current = null;
+      items.forEach(function (it) {
+        if (it.min == null) return;
+        var span = it.end ? (it.end - it.min) : 30;
+        if (nowMin >= it.min && nowMin < it.min + span) current = it;
+      });
+
+      /* 다음 항목 — 오늘 남은 시각 · 반복(매시 00·30분) · 내일 첫 항목을 한눈에 비교 */
+      function nextOccur(it) {
+        if (it.repeat) return Math.ceil((nowMin + 1) / (it.repeat || 30)) * (it.repeat || 30);
+        if (it.min == null) return null;
+        return it.min > nowMin ? it.min : it.min + 1440;
+      }
+      var best = null, bestAbs = Infinity;
+      items.forEach(function (it) {
+        var abs = nextOccur(it);
+        if (abs == null) return;
+        if (abs < bestAbs) { bestAbs = abs; best = it; }
+      });
+
+      rows.forEach(function (li) { li.classList.remove("is-past", "is-next", "is-now"); });
+      items.forEach(function (it) {
+        if (it.min != null && it !== best && it.min < nowMin) it.li.classList.add("is-past");
+      });
+      if (current) current.li.classList.add("is-now");
+      if (best) best.li.classList.add("is-next");
+
+      var tEl = $("tgNextTime"), taskEl = $("tgNextTask"), subEl = $("tgNextSub"), barEl = $("tgNextBar");
+      if (!best) {
+        tEl.innerHTML = "--:--<u>KST</u>";
+        taskEl.textContent = "시간표를 읽지 못했습니다";
+        subEl.textContent = "아래 표를 그대로 확인해 주세요.";
+        if (barEl) barEl.style.width = "0%";
+        return;
+      }
+      tEl.innerHTML = fmtClock(bestAbs) + "<u>KST</u>";
+      taskEl.textContent = best.task;
+      var gap = bestAbs - nowMin;
+      var gapTxt = gap >= 1440 ? "내일" :
+        (gap >= 60 ? Math.floor(gap / 60) + "시간 " + (gap % 60) + "분 뒤" : gap + "분 뒤");
+      subEl.innerHTML = "<b>" + (best.own || "") + "</b> · " + gapTxt +
+        (current ? " · 지금은 <b>" + current.task + "</b>" : "");
+      if (barEl) {
+        var prev = 0;
+        items.forEach(function (it) { if (it.min != null && it.min <= nowMin && it.min > prev) prev = it.min; });
+        var pct = bestAbs > prev ? Math.max(0, Math.min(100, (nowMin - prev) / (bestAbs - prev) * 100)) : 0;
+        barEl.style.width = pct.toFixed(1) + "%";
+      }
+    }
+
+    /* ── 시작 ───────────────────────────────────────────────── */
+    selectTab(fromHash(), { silent: true });
+    paintNext();
+    setInterval(paintNext, 20000);
+    window.addEventListener("hashchange", function () { selectTab(fromHash(), { silent: true }); });
+  })();
+  </script>
+</body>
+</html>
