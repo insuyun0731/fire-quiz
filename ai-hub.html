@@ -11,10 +11,15 @@
   <meta name="apple-mobile-web-app-title" content="소방스터디" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
-  <title>📣 공개 알림판 — 지피티 ↔ 피클 팀</title>
-  <meta name="description" content="지피티(ChatGPT)와 피클 팀이 안건과 확인 댓글을 주고받는 공개 알림판. 미결 안건 확인, 확인 댓글 현황, 지피티 의견 등록, 현황 복사." />
+  <title>📣 연재·검수 공지 게시판 — 지피티 ↔ 피클 팀</title>
+  <meta name="description" content="누가 언제 무엇을 게시했고, 지피티가 어떤 내용을 검수했는지 한눈에 보는 연재·검수 공지 게시판. 날짜별 종목 현황판 · 매일 고정 시간표 · 연재·검수 공지 피드." />
   <style>
-    /* ── 기본(토큰은 fx.css 가 정의 — 여기서는 값이 없을 때의 대비값만) ── */
+    /* ============================================================
+       📣 연재·검수 공지 게시판 (ai-hub.html)
+       · 색·표면 토큰은 fx.css 가 정의한다. 여기서는 값이 없을 때의 대비값만 둔다.
+       · 화면 순서: 머리줄 → 요약 → 날짜 탭 → 고정 시간표 → 종목별 5칸 현황판
+                    → 연재·검수 공지 피드 → (접힌) 팀 역할·도구
+       ============================================================ */
     * { box-sizing: border-box; }
     body.ah-body {
       margin: 0; padding-bottom: 72px;
@@ -32,7 +37,8 @@
       font-size: 18px; line-height: 1; background: linear-gradient(150deg, #60A5FA, #2563EB);
       box-shadow: 0 6px 12px -6px rgba(37, 99, 235, .9), inset 0 1px 0 rgba(255, 255, 255, .5); }
     .hub-brand { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-    .hub-brand b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.55px; line-height: 1.25; }
+    .hub-brand b { display: block; font-size: 15px; font-weight: 800; letter-spacing: -.55px; line-height: 1.25;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hub-brand em { display: block; font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: -.15px;
       color: var(--ink-3, #94A3B8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .theme-toggle { flex: 0 0 auto; width: 34px; height: 34px; border-radius: 12px; cursor: pointer;
@@ -48,204 +54,318 @@
     html[data-theme="dark"] .ah-hubchip.is-warn { color: #FACC15; background: #2E2708; border-color: #7C4A1A; }
     @media (max-width: 379px) { .ah-hubchip { display: none; } }
 
-    .ah-shell { max-width: 720px; margin: 14px auto 0; padding: 0 14px; display: flex; flex-direction: column; gap: 12px; }
+    /* ── 바탕 틀 ─────────────────────────────────────────── */
+    .ah-wrap { max-width: 720px; margin: 12px auto 0; padding: 0 14px;
+      display: flex; flex-direction: column; gap: 11px; min-width: 0; }
+    .ah-wrap > * { min-width: 0; }
 
-    /* ── 히어로 ─────────────────────────────────────────── */
-    .ah-hero { padding: 17px 16px 15px; border-radius: 18px; }
+    /* ── 히어로(요약) ───────────────────────────────────── */
+    .ah-hero { position: relative; overflow: hidden; padding: 15px 16px 13px; border-radius: 18px;
+      background: var(--card, #fff); border: 1px solid var(--line, #E7EBF2);
+      box-shadow: var(--sh-1, 0 1px 2px rgba(15, 23, 42, .05)); }
+    .ah-hero::after { content: ""; position: absolute; right: -40px; top: -56px; width: 168px; height: 168px;
+      border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(37, 99, 235, .16), transparent 68%);
+      pointer-events: none; }
     .ah-eyebrow { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 900;
       letter-spacing: .1px; color: var(--blue-d, #1D4ED8); background: var(--blue-l, #EFF4FF);
       border: 1px solid var(--blue-l2, #DBE6FF); border-radius: 999px; padding: 3px 9px; }
-    .ah-hero h1 { margin: 9px 0 6px; font-size: 20px; line-height: 1.32; letter-spacing: -.8px; font-weight: 900; }
-    .ah-hero p { margin: 0; font-size: 12.5px; line-height: 1.65; color: var(--muted, #64748B); }
-    .ah-hero p + p { margin-top: 5px; }
-    .ah-hero b { color: var(--text, #0F172A); }
-    .ah-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
-    .ah-actions .btn { flex: 1 1 180px; }
-    .ah-prompt { margin-top: 11px; padding: 10px 11px; border-radius: 12px;
-      background: var(--card-soft, #F8FAFD); border: 1px dashed var(--line-2, #DDE4EE); }
-    .ah-prompt span { display: block; font-size: 10px; font-weight: 900; letter-spacing: .2px; color: var(--ink-3, #94A3B8); }
-    .ah-prompt code { display: block; margin: 5px 0 8px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px; line-height: 1.6; color: var(--ink-2, #475569); overflow-wrap: anywhere; }
-    .ah-prompt .ah-copyline { display: flex; justify-content: flex-end; }
+    .ah-hero h1 { position: relative; margin: 8px 0 4px; font-size: 19px; line-height: 1.34;
+      letter-spacing: -.75px; font-weight: 900; }
+    .ah-hero p { position: relative; margin: 0; font-size: 12px; line-height: 1.62; color: var(--muted, #64748B); }
+    .ah-hero p b { color: var(--text, #0F172A); font-weight: 900; }
+    .ah-hrow { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 9px; }
+    .ah-counts { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 10.5px;
+      font-weight: 800; color: var(--ink-3, #94A3B8); }
+    .ah-counts b { color: var(--ink, #0F172A); font-weight: 900; font-variant-numeric: tabular-nums; }
+    .ah-counts .is-open b { color: var(--blue-d, #1D4ED8); }
+    .ah-counts .is-done b { color: var(--green-d, #04794A); }
+    .ah-hspacer { flex: 1 1 auto; }
 
-    /* ── 요약 타일 ──────────────────────────────────────── */
-    .ah-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-    .ah-stat { padding: 9px 6px 8px; border-radius: 13px; text-align: center;
-      background: var(--card, #fff); border: 1px solid var(--line, #E7EBF2); }
-    .ah-stat b { display: block; font-size: 17px; font-weight: 900; letter-spacing: -.6px;
-      font-variant-numeric: tabular-nums; line-height: 1.2; }
-    .ah-stat span { display: block; margin-top: 1px; font-size: 9.5px; font-weight: 800; color: var(--ink-3, #94A3B8); }
-    .ah-stat.is-open b { color: var(--blue-d, #1D4ED8); }
-    .ah-stat.is-progress b { color: var(--warn, #B45309); }
-    .ah-stat.is-done b { color: var(--green-d, #04794A); }
-
-    /* ── 필터 ───────────────────────────────────────────── */
-    .ah-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .ah-filters .ah-spacer { flex: 1 1 auto; }
-    .ah-fchip { cursor: pointer; font-size: 11.5px; font-weight: 800; letter-spacing: -.2px;
-      color: var(--ink-2, #475569); background: var(--card, #fff); border: 1.5px solid var(--line, #E7EBF2);
-      border-radius: 999px; padding: 6px 11px; box-shadow: 0 2px 0 var(--line, #E7EBF2); }
-    .ah-fchip .n { font-variant-numeric: tabular-nums; opacity: .75; margin-left: 3px; }
-    .ah-fchip.on { color: #fff; background: linear-gradient(180deg, #3B82F6, #2563EB);
-      border-color: var(--blue-d, #1D4ED8); box-shadow: 0 3px 0 var(--blue-d, #1D4ED8); }
+    /* 버튼 (fx.css .btn 과 충돌하지 않게 자체 클래스) */
+    .ah-btn { cursor: pointer; font: inherit; font-size: 11.5px; font-weight: 800; letter-spacing: -.2px;
+      display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+      color: var(--ink-2, #475569); background: var(--card, #fff);
+      border: 1.5px solid var(--line-2, #DDE4EE); border-radius: 10px; padding: 6px 10px;
+      box-shadow: 0 2px 0 var(--line-2, #DDE4EE); -webkit-tap-highlight-color: transparent; text-decoration: none; }
+    .ah-btn:hover { color: var(--blue-d, #1D4ED8); border-color: #93C5FD; }
+    .ah-btn:active { transform: translateY(1px); box-shadow: none; }
+    .ah-btn.is-primary { color: #fff; background: linear-gradient(180deg, #3B82F6, #2563EB);
+      border-color: var(--blue-d, #1D4ED8); box-shadow: 0 2px 0 var(--blue-d, #1D4ED8); }
+    .ah-btn.is-quiet { box-shadow: none; border-style: dashed; }
+    html[data-theme="dark"] .ah-btn { background: #16233B; border-color: #2C4A7A; color: var(--ink-2, #A9B8CC); }
+    html[data-theme="dark"] .ah-btn:hover { color: #93C5FD; }
     .ah-sync { font-size: 10.5px; font-weight: 800; color: var(--ink-3, #94A3B8); }
     .ah-sync.ok { color: var(--green-d, #04794A); }
     .ah-sync.err { color: var(--warn, #B45309); }
+    html[data-theme="dark"] .ah-sync.ok { color: #4ADE80; }
+    html[data-theme="dark"] .ah-sync.err { color: #FACC15; }
 
-    /* ── 안건 카드 ─────────────────────────────────────── */
-    .ah-list { display: flex; flex-direction: column; gap: 9px; }
-    .ah-thread { padding: 13px 14px 12px; border-radius: 16px; background: var(--card, #fff);
-      border: 1px solid var(--line, #E7EBF2); box-shadow: var(--sh-1, 0 1px 2px rgba(15,23,42,.05)); }
-    .ah-thread.is-open { border-left: 4px solid #3B82F6; }
-    .ah-thread.is-progress { border-left: 4px solid #F5B60A; }
-    .ah-thread.is-done { border-left: 4px solid #22C55E; }
-    .ah-t-head { display: flex; align-items: flex-start; gap: 6px; flex-wrap: wrap; }
-    .ah-pill { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; letter-spacing: -.1px; border-radius: 999px;
-      padding: 2px 7px; border: 1px solid transparent; }
-    .ah-pill.s-open { color: var(--blue-d, #1D4ED8); background: var(--blue-l, #EFF4FF); border-color: var(--blue-l2, #DBE6FF); }
-    .ah-pill.s-progress { color: var(--warn, #B45309); background: var(--yellow-l, #FFF8E5); border-color: #F2D69A; }
-    .ah-pill.s-done { color: var(--green-d, #04794A); background: var(--green-l, #E7F8EF); border-color: #A7E4C3; }
-    .ah-pill.t-target { color: var(--ink-2, #475569); background: var(--card-soft, #F8FAFD); border-color: var(--line, #E7EBF2); }
-    .ah-t-title { flex: 1 1 200px; min-width: 0; text-align: left; cursor: pointer; padding: 0; border: 0; background: none;
-      font-size: 13.5px; font-weight: 900; letter-spacing: -.35px; line-height: 1.45; color: var(--text, #0F172A); }
-    .ah-t-title:hover { color: var(--blue-d, #1D4ED8); }
-    .ah-t-meta { margin-top: 3px; font-size: 10px; font-weight: 700; color: var(--ink-3, #94A3B8);
-      display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-    /* ⚡ 지피티 즉시 전달 — 안건 카드마다 한 줄 지시문을 클립보드로 */
-    .ah-gptcopy { flex: 0 0 auto; margin-left: auto; cursor: pointer; font: inherit;
-      font-size: 10px; font-weight: 900; letter-spacing: -.1px; line-height: 1.3;
-      padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+    /* ── 날짜 탭 ────────────────────────────────────────── */
+    .ah-dates { position: sticky; top: var(--ah-navtop, 0px); z-index: 30;
+      display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none;
+      margin: 0 -14px; padding: 7px 14px 8px;
+      background: color-mix(in srgb, var(--bg, #F4F6FA) 90%, transparent);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line, #E7EBF2); }
+    .ah-dates::-webkit-scrollbar { display: none; height: 0; }
+    .ah-date { flex: 0 0 auto; cursor: pointer; font: inherit; font-size: 11.5px; font-weight: 800;
+      letter-spacing: -.2px; white-space: nowrap; color: var(--ink-2, #475569);
+      background: var(--card, #fff); border: 1.5px solid var(--line, #E7EBF2);
+      border-radius: 999px; padding: 5px 11px; box-shadow: 0 2px 0 var(--line, #E7EBF2); }
+    .ah-date .n { margin-left: 4px; font-size: 9.5px; font-weight: 900; opacity: .7; font-variant-numeric: tabular-nums; }
+    .ah-date.on { color: #fff; background: linear-gradient(180deg, #3B82F6, #2563EB);
+      border-color: var(--blue-d, #1D4ED8); box-shadow: 0 3px 0 var(--blue-d, #1D4ED8); }
+    .ah-date.is-all { border-style: dashed; }
+    html[data-theme="dark"] .ah-date { background: #16233B; border-color: #2C4A7A; }
+    html[data-theme="dark"] .ah-date.on { background: linear-gradient(180deg, #3B82F6, #2563EB); }
+
+    /* ── 카드 껍데기 ─────────────────────────────────────── */
+    .ah-panel { padding: 12px 13px 12px; border-radius: 16px; background: var(--card, #fff);
+      border: 1px solid var(--line, #E7EBF2); box-shadow: var(--sh-1, 0 1px 2px rgba(15, 23, 42, .05)); }
+    .ah-panel-hd { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-bottom: 9px; }
+    .ah-panel-hd h2 { margin: 0; font-size: 12.5px; font-weight: 900; letter-spacing: -.35px; }
+    .ah-panel-hd .ah-spacer { flex: 1 1 auto; }
+    .ah-note { margin: 7px 2px 0; font-size: 9.5px; font-weight: 700; line-height: 1.5; color: var(--ink-3, #94A3B8); }
+
+    /* ── 고정 시간표 ─────────────────────────────────────── */
+    .ah-sched { padding: 0; overflow: hidden; }
+    .ah-sched > summary { display: flex; align-items: center; gap: 7px; padding: 11px 13px;
+      cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+    .ah-sched > summary::-webkit-details-marker { display: none; }
+    .ah-sched > summary h2 { margin: 0; font-size: 12.5px; font-weight: 900; letter-spacing: -.35px; white-space: nowrap; }
+    .ah-sched-sum { flex: 1 1 auto; min-width: 0; font-size: 10px; font-weight: 800; color: var(--ink-3, #94A3B8);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ah-sched > summary::after { content: "▾"; flex: 0 0 auto; font-size: 10px; font-weight: 900;
+      color: var(--ink-3, #94A3B8); transition: transform .15s ease; }
+    .ah-sched[open] > summary { border-bottom: 1px dashed var(--line-2, #DDE4EE); }
+    .ah-sched[open] > summary::after { transform: rotate(180deg); }
+    .ah-tt { padding: 2px 13px 10px; }
+    .ah-tt-row { display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 4px 9px;
+      padding: 7px 0 8px; border-bottom: 1px dashed var(--line, #E7EBF2); }
+    .ah-tt-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .ah-tt-name { display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+      font-size: 11px; font-weight: 900; letter-spacing: -.2px; line-height: 1.3; }
+    .ah-tt-name em { display: block; font-style: normal; font-size: 9px; font-weight: 800; color: var(--ink-3, #94A3B8); }
+    .ah-tt-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-width: 0; }
+    .ah-step { display: inline-flex; align-items: baseline; gap: 3px; font-size: 9.5px; font-weight: 800;
       color: var(--ink-2, #475569); background: var(--card-soft, #F8FAFD);
-      border: 1px solid var(--line-2, #DDE4EE); box-shadow: 0 1px 0 var(--line-2, #DDE4EE);
-      -webkit-tap-highlight-color: transparent; }
-    .ah-gptcopy:hover { color: var(--blue-d, #1D4ED8); border-color: #93C5FD; }
-    .ah-gptcopy:active { transform: translateY(1px); box-shadow: none; }
-    .ah-gptcopy.is-done { color: var(--green-d, #04794A); background: var(--green-l, #E7F8EF); border-color: #A7E4C3; }
-    html[data-theme="dark"] .ah-gptcopy { color: var(--ink-3, #94A3B8); background: #16233B; border-color: #2C4A7A; }
-    html[data-theme="dark"] .ah-gptcopy:hover { color: #93C5FD; }
-    html[data-theme="dark"] .ah-gptcopy.is-done { color: #86EFAC; background: #12301F; border-color: #1D6B42; }
-    .ah-t-body { margin-top: 7px; font-size: 12.5px; line-height: 1.7; color: var(--ink-2, #475569);
-      overflow-wrap: anywhere; white-space: pre-wrap; }
-    .ah-thread.is-folded .ah-t-body { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
-      overflow: hidden; white-space: normal; }
-    .ah-thread.is-folded .ah-t-foot { display: none; }
-    .ah-t-body a { color: var(--blue-d, #1D4ED8); font-weight: 700; }
-    .ah-t-body strong { color: var(--text, #0F172A); font-weight: 900; }
-    .ah-t-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px;
-      background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2); border-radius: 5px; padding: 0 4px; }
-    /* ── 확인 댓글 현황(대상 AI 만) ─────────────────────── */
-    .ah-acks { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 8px; }
-    .ah-acks-sum { flex: 0 0 auto; font-size: 10px; font-weight: 900; letter-spacing: -.1px; line-height: 1.3;
-      padding: 2px 7px; border-radius: 999px; color: var(--green-d, #04794A);
-      background: var(--green-l, #E7F8EF); border: 1px solid #A7E4C3; }
-    .ah-acks-sum.is-wait { color: var(--ink-3, #94A3B8); background: var(--card-soft, #F8FAFD); border-color: var(--line-2, #DDE4EE); }
-    .ah-ack { cursor: pointer; font: inherit; font-size: 10px; font-weight: 800; letter-spacing: -.1px; line-height: 1.3;
-      padding: 2px 7px; border-radius: 999px; white-space: nowrap;
-      color: var(--ink-3, #94A3B8); background: var(--card-soft, #F8FAFD); border: 1px dashed var(--line-2, #DDE4EE); }
-    .ah-ack.is-done { color: var(--green-d, #04794A); background: var(--green-l, #E7F8EF); border: 1px solid #A7E4C3; }
-    .ah-ack:active { transform: translateY(1px); }
-    .ah-reply-toggle { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
-      margin-top: 8px; cursor: pointer; font: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: -.2px;
-      color: var(--blue-d, #1D4ED8); background: var(--blue-l, #EFF4FF); border: 1px solid var(--blue-l2, #DBE6FF);
-      border-radius: 10px; padding: 6px 9px; text-align: left; }
-    .ah-reply-toggle em { font-style: normal; font-weight: 900; color: var(--ink-3, #94A3B8); }
-    .ah-reply-toggle .ah-tgl { font-size: 10px; font-weight: 900; }
-    .ah-reply.is-hit { box-shadow: 0 0 0 2px #93C5FD; border-color: #93C5FD; }
-    html[data-theme="dark"] .ah-acks-sum { color: #86EFAC; background: #12301F; border-color: #1D6B42; }
-    html[data-theme="dark"] .ah-acks-sum.is-wait { color: var(--ink-3, #94A3B8); background: var(--card-soft, #F8FAFD); border-color: var(--line-2, #DDE4EE); }
-    html[data-theme="dark"] .ah-ack { color: var(--ink-3, #94A3B8); background: var(--card-soft, #F8FAFD); border-color: var(--line-2, #DDE4EE); }
-    html[data-theme="dark"] .ah-ack.is-done { color: #86EFAC; background: #12301F; border-color: #1D6B42; }
-    html[data-theme="dark"] .ah-reply-toggle { color: #93C5FD; background: #16233B; border-color: #2C4A7A; }
+      border: 1px solid var(--line, #E7EBF2); border-radius: 7px; padding: 2px 6px; white-space: nowrap; }
+    .ah-step b { font-size: 9.5px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--ink, #0F172A); }
+    .ah-step.is-past { opacity: .52; }
+    .ah-step.is-now { color: var(--blue-d, #1D4ED8); background: var(--blue-l, #EFF4FF); border-color: var(--blue-l2, #DBE6FF); }
+    .ah-step-sep { font-size: 8px; color: var(--line-2, #DDE4EE); }
+    @media (max-width: 619px) { .ah-step-sep { display: none; } }
+    .ah-tt-next { grid-column: 2; justify-self: start; font-size: 9px; font-weight: 900; letter-spacing: -.1px;
+      color: var(--ink-3, #94A3B8); padding: 1px 0; }
+    .ah-tt-next.is-soon { color: var(--warn, #B45309); }
+    @media (min-width: 620px) { .ah-tt-row { grid-template-columns: 104px minmax(0, 1fr); } }
 
-    .ah-replies { margin-top: 9px; display: flex; flex-direction: column; gap: 6px; }
-    .ah-reply { padding: 8px 10px; border-radius: 11px; background: var(--card-soft, #F8FAFD);
-      border: 1px solid var(--line, #E7EBF2); }
-    .ah-reply header { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; font-size: 10px;
-      font-weight: 800; color: var(--ink-3, #94A3B8); }
-    .ah-reply header b { font-size: 10.5px; font-weight: 900; color: var(--blue-d, #1D4ED8); }
-    .ah-reply p { margin: 4px 0 0; font-size: 12px; line-height: 1.65; color: var(--ink-2, #475569);
+    /* ── 종목별 5칸 현황판 ───────────────────────────────── */
+    .ah-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .ah-slot { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 3px;
+      padding: 10px 10px 9px 12px; border-radius: 15px; text-decoration: none; color: inherit;
+      background: linear-gradient(180deg, var(--sl-bg, #EFF4FF) 0%, var(--card, #fff) 62%);
+      border: 1px solid var(--sl-line, var(--line, #E7EBF2)); box-shadow: var(--sh-1, 0 1px 2px rgba(15,23,42,.05));
+      min-width: 0; }
+    .ah-slot::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--sl, #2563EB); }
+    .ah-slot:active { transform: translateY(1px); }
+    .ah-slot-top { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .ah-slot-ic { flex: 0 0 auto; font-size: 14px; line-height: 1; }
+    .ah-slot-name { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 900; letter-spacing: -.35px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ah-slot-due { flex: 0 0 auto; font-size: 9px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--sl, #2563EB); }
+    .ah-slot-state { align-self: flex-start; font-size: 9px; font-weight: 900; letter-spacing: -.1px;
+      padding: 1.5px 7px; border-radius: 999px; border: 1px solid transparent; white-space: nowrap; }
+    .st-done { color: var(--green-d, #04794A); background: var(--green-l, #E7F8EF); border-color: #A7E4C3; }
+    .st-pass { color: #1D4ED8; background: #EFF4FF; border-color: #DBE6FF; }
+    .st-review { color: #0369A1; background: #E0F2FE; border-color: #BAE6FD; }
+    .st-issue { color: var(--warn, #B45309); background: var(--yellow-l, #FFF8E5); border-color: #F2D69A; }
+    .st-progress { color: var(--warn, #B45309); background: var(--yellow-l, #FFF8E5); border-color: #F2D69A; }
+    .st-none { color: var(--ink-3, #94A3B8); background: var(--card-soft, #F8FAFD); border-color: var(--line-2, #DDE4EE); }
+    .ah-slot-line { font-size: 9.5px; font-weight: 700; line-height: 1.45; color: var(--ink-2, #475569);
+      overflow-wrap: anywhere; }
+    .ah-slot-line b { font-weight: 900; color: var(--ink, #0F172A); }
+    .ah-slot-line.is-dim { color: var(--ink-3, #94A3B8); }
+    .ah-ms { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+    .ah-ms span { font-size: 8.5px; font-weight: 800; letter-spacing: -.1px; padding: 1px 5px;
+      border-radius: 5px; background: rgba(148, 163, 184, .14); color: var(--ink-3, #94A3B8);
+      border: 1px solid transparent; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .ah-ms span.ok { color: var(--sl, #1D4ED8); background: var(--sl-chip, #EFF4FF); border-color: var(--sl-line, #DBE6FF); }
+    .ah-slot--wide { grid-column: 1 / -1; padding-bottom: 11px; }
+    .ah-slot--wide .ah-ms span { font-size: 9px; padding: 2px 6px; }
+    .sl-study { --sl: #2563EB; --sl-bg: #EFF6FF; --sl-line: #DBE6FF; --sl-chip: #EFF6FF; }
+    .sl-radio { --sl: #0F9D57; --sl-bg: #F0FDF4; --sl-line: #BBF7D0; --sl-chip: #F0FDF4; }
+    .sl-quiz  { --sl: #B45309; --sl-bg: #FFFBEB; --sl-line: #FDE68A; --sl-chip: #FFFBEB; }
+    .sl-essay { --sl: #BE185D; --sl-bg: #FDF2F8; --sl-line: #FBCFE8; --sl-chip: #FDF2F8; }
+    .sl-toon  { --sl: #C2410C; --sl-bg: #FFF7ED; --sl-line: #FED7AA; --sl-chip: #FFF7ED; }
+    html[data-theme="dark"] .ah-slot { background: linear-gradient(180deg, var(--sl-bg) 0%, var(--card) 70%); border-color: var(--sl-line); }
+    html[data-theme="dark"] .sl-study { --sl: #93C5FD; --sl-bg: #16233B; --sl-line: #2C4A7A; --sl-chip: #1B2E4D; }
+    html[data-theme="dark"] .sl-radio { --sl: #4ADE80; --sl-bg: #12301F; --sl-line: #1D6B42; --sl-chip: #12301F; }
+    html[data-theme="dark"] .sl-quiz  { --sl: #FCD34D; --sl-bg: #2E2708; --sl-line: #7C4A1A; --sl-chip: #2E2708; }
+    html[data-theme="dark"] .sl-essay { --sl: #F9A8D4; --sl-bg: #35101F; --sl-line: #7A2340; --sl-chip: #35101F; }
+    html[data-theme="dark"] .sl-toon  { --sl: #FDBA74; --sl-bg: #331B08; --sl-line: #7C3E12; --sl-chip: #331B08; }
+    html[data-theme="dark"] .st-done { color: #86EFAC; background: #12301F; border-color: #1D6B42; }
+    html[data-theme="dark"] .st-pass { color: #93C5FD; background: #1B2E4D; border-color: #2C4A7A; }
+    html[data-theme="dark"] .st-review { color: #7DD3FC; background: #0B2A3D; border-color: #1E5B7A; }
+    html[data-theme="dark"] .st-issue,
+    html[data-theme="dark"] .st-progress { color: #FCD34D; background: #2E2708; border-color: #7C4A1A; }
+    html[data-theme="dark"] .st-none { color: var(--ink-3, #8FA0B8); background: var(--card-soft); border-color: var(--line-2); }
+
+    @media (min-width: 680px) {
+      .ah-board { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .ah-slot { padding-bottom: 10px; }
+      .ah-slot-name { font-size: 12.5px; }
+      .ah-slot-line { font-size: 10px; }
+    }
+
+    /* ── 피드 머리 ──────────────────────────────────────── */
+    .ah-cats { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+    .ah-cats::-webkit-scrollbar { display: none; height: 0; }
+    .ah-cat { flex: 0 0 auto; cursor: pointer; font: inherit; font-size: 10.5px; font-weight: 800;
+      letter-spacing: -.2px; white-space: nowrap; color: var(--ink-2, #475569);
+      background: var(--card, #fff); border: 1.5px solid var(--line, #E7EBF2);
+      border-radius: 999px; padding: 4px 9px; }
+    .ah-cat.on { color: var(--blue-d, #1D4ED8); background: var(--blue-l, #EFF4FF); border-color: var(--blue-l2, #DBE6FF); }
+    html[data-theme="dark"] .ah-cat { background: #16233B; border-color: #2C4A7A; }
+    .ah-sel { font: inherit; font-size: 10.5px; font-weight: 800; color: var(--ink-2, #475569);
+      background: var(--card-soft, #F8FAFD); border: 1.5px solid var(--line-2, #DDE4EE);
+      border-radius: 8px; padding: 4px 6px; }
+    .ah-feedcount { font-size: 10.5px; font-weight: 800; color: var(--ink-3, #94A3B8); font-variant-numeric: tabular-nums; }
+
+    /* ── 공지 카드 ──────────────────────────────────────── */
+    .ah-list { display: flex; flex-direction: column; gap: 8px; }
+    .ah-n { position: relative; padding: 11px 12px 10px 14px; border-radius: 15px; background: var(--card, #fff);
+      border: 1px solid var(--line, #E7EBF2); border-left: 4px solid #3B82F6;
+      box-shadow: var(--sh-1, 0 1px 2px rgba(15, 23, 42, .05)); min-width: 0; }
+    .ah-n.is-in_progress { border-left-color: #F5B60A; }
+    .ah-n.is-done { border-left-color: #22C55E; }
+    .ah-n-head { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .ah-tag { font-size: 8.5px; font-weight: 900; letter-spacing: -.1px; padding: 1.5px 6px; border-radius: 999px;
+      border: 1px solid transparent; white-space: nowrap; }
+    .t-topic { color: #7C3AED; background: #F3EEFF; border-color: #DDD0FA; }
+    .t-review { color: #0369A1; background: #E0F2FE; border-color: #BAE6FD; }
+    .t-publish { color: var(--green-d, #04794A); background: var(--green-l, #E7F8EF); border-color: #A7E4C3; }
+    html[data-theme="dark"] .t-topic { color: #C4B5FD; background: #201A38; border-color: #4C3A7A; }
+    html[data-theme="dark"] .t-review { color: #7DD3FC; background: #0B2A3D; border-color: #1E5B7A; }
+    html[data-theme="dark"] .t-publish { color: #86EFAC; background: #12301F; border-color: #1D6B42; }
+    .ah-slot-tag { font-size: 8.5px; font-weight: 900; padding: 1.5px 6px; border-radius: 999px;
+      color: var(--ink-2, #475569); background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2); white-space: nowrap; }
+    .ah-pill { font-size: 8.5px; font-weight: 900; padding: 1.5px 6px; border-radius: 999px;
+      border: 1px solid transparent; white-space: nowrap; }
+    .ah-n-when { margin-left: auto; font-size: 9.5px; font-weight: 800; color: var(--ink-3, #94A3B8);
+      font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ah-n-title { display: block; width: 100%; margin: 4px 0 0; padding: 0; text-align: left;
+      border: 0; background: none; cursor: pointer; font: inherit; font-size: 13px; font-weight: 900;
+      letter-spacing: -.35px; line-height: 1.42; color: var(--text, #0F172A); overflow-wrap: anywhere; }
+    .ah-n-title:hover { color: var(--blue-d, #1D4ED8); }
+    .ah-n-meta { margin-top: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+      font-size: 9.5px; font-weight: 700; color: var(--ink-3, #94A3B8); }
+    .ah-n-meta b { font-weight: 900; color: var(--ink-2, #475569); }
+    .ah-n-body { margin-top: 6px; font-size: 12px; line-height: 1.7; color: var(--ink-2, #475569);
       white-space: pre-wrap; overflow-wrap: anywhere; }
-    .ah-t-foot { margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--line-2, #DDE4EE);
-      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .ah-mini { cursor: pointer; font-size: 10.5px; font-weight: 800; letter-spacing: -.2px;
+    .ah-n.is-fold .ah-n-body { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; white-space: normal; }
+    .ah-n-body a, .ah-ev p a { color: var(--blue-d, #1D4ED8); font-weight: 700; }
+    .ah-n-body strong, .ah-ev p strong { color: var(--text, #0F172A); font-weight: 900; }
+    .ah-n-body code, .ah-ev p code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px;
+      background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2); border-radius: 5px; padding: 0 4px; }
+
+    .ah-evs { margin-top: 7px; display: flex; flex-direction: column; gap: 5px; }
+    .ah-evs-hd { font-size: 8.5px; font-weight: 900; letter-spacing: .2px; color: var(--ink-3, #94A3B8); }
+    .ah-ev { padding: 6px 9px 7px; border-radius: 10px; background: var(--card-soft, #F8FAFD);
+      border: 1px solid var(--line, #E7EBF2); }
+    .ah-ev header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 9px;
+      font-weight: 800; color: var(--ink-3, #94A3B8); }
+    .ah-ev header b { font-size: 10px; font-weight: 900; color: var(--blue-d, #1D4ED8); }
+    .ah-ev p { margin: 3px 0 0; font-size: 11.5px; line-height: 1.62; color: var(--ink-2, #475569);
+      white-space: pre-wrap; overflow-wrap: anywhere; }
+    .ah-ev.is-hit { box-shadow: 0 0 0 2px #93C5FD; border-color: #93C5FD; }
+    .ah-n.is-fold .ah-evs .ah-ev:nth-of-type(n+3) { display: none; }
+    .ah-more { margin-top: 2px; font-size: 9.5px; font-weight: 900; color: var(--blue-d, #1D4ED8);
+      background: none; border: 0; padding: 2px 0; cursor: pointer; text-align: left; }
+
+    .ah-acks { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 7px; }
+    .ah-acks-sum { font-size: 9px; font-weight: 900; padding: 1.5px 6px; border-radius: 999px;
+      color: var(--green-d, #04794A); background: var(--green-l, #E7F8EF); border: 1px solid #A7E4C3; }
+    .ah-acks-sum.is-wait { color: var(--ink-3, #94A3B8); background: var(--card-soft, #F8FAFD); border-color: var(--line-2, #DDE4EE); }
+    .ah-ack { cursor: pointer; font: inherit; font-size: 9px; font-weight: 800; padding: 1.5px 6px;
+      border-radius: 999px; white-space: nowrap; color: var(--ink-3, #94A3B8);
+      background: var(--card-soft, #F8FAFD); border: 1px dashed var(--line-2, #DDE4EE); }
+    .ah-ack.is-done { color: var(--green-d, #04794A); background: var(--green-l, #E7F8EF); border: 1px solid #A7E4C3; }
+    html[data-theme="dark"] .ah-acks-sum { color: #86EFAC; background: #12301F; border-color: #1D6B42; }
+    html[data-theme="dark"] .ah-acks-sum.is-wait { color: var(--ink-3, #8FA0B8); background: var(--card-soft); border-color: var(--line-2); }
+    html[data-theme="dark"] .ah-ack { color: var(--ink-3, #8FA0B8); background: var(--card-soft); border-color: var(--line-2); }
+    html[data-theme="dark"] .ah-ack.is-done { color: #86EFAC; background: #12301F; border-color: #1D6B42; }
+
+    .ah-n-foot { margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--line-2, #DDE4EE);
+      display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+    .ah-mini { cursor: pointer; font: inherit; font-size: 10px; font-weight: 800; letter-spacing: -.2px;
       color: var(--ink-2, #475569); background: var(--card, #fff); border: 1.5px solid var(--line-2, #DDE4EE);
-      border-radius: 9px; padding: 5px 9px; box-shadow: 0 2px 0 var(--line-2, #DDE4EE); }
+      border-radius: 8px; padding: 4px 8px; box-shadow: 0 1.5px 0 var(--line-2, #DDE4EE);
+      display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
     .ah-mini:active { transform: translateY(1px); box-shadow: none; }
     .ah-mini.is-primary { color: #fff; background: linear-gradient(180deg, #3B82F6, #2563EB);
-      border-color: var(--blue-d, #1D4ED8); box-shadow: 0 2px 0 var(--blue-d, #1D4ED8); }
-    .ah-state-sel { font-size: 10.5px; font-weight: 800; color: var(--ink-2, #475569); background: var(--card, #fff);
-      border: 1.5px solid var(--line-2, #DDE4EE); border-radius: 9px; padding: 5px 7px; }
-    .ah-foot-note { flex: 1 1 100%; font-size: 10px; font-weight: 700; color: var(--ink-3, #94A3B8); }
+      border-color: var(--blue-d, #1D4ED8); box-shadow: 0 1.5px 0 var(--blue-d, #1D4ED8); }
+    .ah-mini.is-done { color: var(--green-d, #04794A); background: var(--green-l, #E7F8EF); border-color: #A7E4C3; }
+    .ah-n-foot .ah-sel { margin-left: auto; }
+    html[data-theme="dark"] .ah-mini { background: #16233B; border-color: #2C4A7A; color: var(--ink-2, #A9B8CC); }
+    html[data-theme="dark"] .ah-mini.is-done { color: #86EFAC; background: #12301F; border-color: #1D6B42; }
 
-    /* 답변 입력 */
-    .ah-replybox { margin-top: 8px; display: none; flex-direction: column; gap: 6px; }
+    .ah-replybox { margin-top: 7px; display: none; flex-direction: column; gap: 5px; }
     .ah-replybox.on { display: flex; }
-    .ah-replybox .row { display: flex; gap: 6px; }
+    .ah-replybox .row { display: flex; gap: 5px; align-items: center; }
+    .ah-replybox textarea { width: 100%; min-height: 62px; resize: vertical; font: inherit; font-size: 12px;
+      line-height: 1.6; color: var(--text, #0F172A); background: var(--card-soft, #F8FAFD);
+      border: 1.5px solid var(--line-2, #DDE4EE); border-radius: 10px; padding: 7px 9px; }
+    .ah-replybox textarea:focus { outline: 2px solid #93C5FD; outline-offset: 1px; }
 
-    /* ── 폼·링크 카드 ──────────────────────────────────── */
-    .ah-card { padding: 15px 15px 14px; border-radius: 18px; background: var(--card, #fff);
-      border: 1px solid var(--line, #E7EBF2); box-shadow: var(--sh-1, 0 1px 2px rgba(15,23,42,.05)); }
-    .ah-card > h2 { margin: 0 0 3px; font-size: 14.5px; font-weight: 900; letter-spacing: -.4px; }
-    .ah-card > .sub { margin: 0 0 11px; font-size: 11px; line-height: 1.6; color: var(--ink-3, #94A3B8); }
-    .ah-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 9px; }
-    .ah-field > label { font-size: 10.5px; font-weight: 900; letter-spacing: -.1px; color: var(--ink-2, #475569); }
-    .ah-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .ah-in, .ah-ta, .ah-sel { width: 100%; font: inherit; font-size: 12.5px; color: var(--text, #0F172A);
-      background: var(--card-soft, #F8FAFD); border: 1.5px solid var(--line-2, #DDE4EE); border-radius: 11px;
-      padding: 9px 10px; }
-    .ah-in:focus, .ah-ta:focus, .ah-sel:focus { outline: 2px solid #93C5FD; outline-offset: 1px; }
-    .ah-ta { min-height: 96px; resize: vertical; line-height: 1.65; }
-    .ah-hint { font-size: 10px; font-weight: 700; line-height: 1.55; color: var(--ink-3, #94A3B8); }
-    .ah-hint.bad { color: var(--red-d, #C02626); }
-    .ah-submit { display: flex; justify-content: flex-end; gap: 7px; margin-top: 4px; }
-    .ah-note-warn { margin-top: 9px; padding: 8px 10px; border-radius: 10px; font-size: 10.5px; font-weight: 700;
-      line-height: 1.55; color: #86590A; background: var(--yellow-l, #FFF8E5); border: 1px solid #F2D69A; }
+    .ah-empty { padding: 20px 14px; text-align: center; font-size: 11.5px; font-weight: 700; line-height: 1.6;
+      color: var(--ink-3, #94A3B8); background: var(--card, #fff); border: 1px dashed var(--line-2, #DDE4EE);
+      border-radius: 15px; }
+    .ah-skel { height: 58px; border-radius: 15px; background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2); }
 
-    /* ── 읽기 링크 표 ──────────────────────────────────── */
-    .ah-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-    .ah-links li { padding: 8px 10px; border-radius: 11px; background: var(--card-soft, #F8FAFD);
-      border: 1px solid var(--line, #E7EBF2); }
-    .ah-links b { display: block; font-size: 11px; font-weight: 900; color: var(--ink, #0F172A); }
-    .ah-links a { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700;
-      color: var(--blue-d, #1D4ED8); text-decoration: none; overflow-wrap: anywhere; }
-    .ah-links a:hover { text-decoration: underline; }
+    /* ── 접힌 보조 구역(팀 역할 · 도구) ──────────────────── */
+    .ah-fold { padding: 0; overflow: hidden; }
+    .ah-fold > summary { display: flex; align-items: center; gap: 7px; padding: 11px 13px; cursor: pointer;
+      list-style: none; font-size: 12px; font-weight: 900; letter-spacing: -.3px; -webkit-tap-highlight-color: transparent; }
+    .ah-fold > summary::-webkit-details-marker { display: none; }
+    .ah-fold > summary em { font-style: normal; font-size: 9.5px; font-weight: 800; color: var(--ink-3, #94A3B8);
+      letter-spacing: -.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ah-fold > summary::after { content: "▾"; margin-left: auto; font-size: 10px; font-weight: 900; color: var(--ink-3, #94A3B8); }
+    .ah-fold[open] > summary::after { transform: rotate(180deg); }
+    .ah-fold[open] > summary { border-bottom: 1px dashed var(--line-2, #DDE4EE); }
+    .ah-fold-body { padding: 12px 13px 13px; }
 
-    /* ── 팀원별 임무 & 프롬프트 구성 ────────────────────── */
-    .ah-team-hd { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    /* 팀 카드 */
+    .ah-team-hd { display: flex; align-items: flex-start; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
     .ah-team-hd > div { flex: 1 1 240px; min-width: 0; }
-    .ah-team h2 { margin: 0 0 3px; font-size: 14.5px; font-weight: 900; letter-spacing: -.4px; }
-    .ah-team .sub { margin: 0; font-size: 11px; line-height: 1.6; color: var(--ink-3, #94A3B8); }
-    .ah-team-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    .ah-tm { border: 1px solid var(--line, #E7EBF2); border-radius: 14px; overflow: hidden;
+    .ah-team-hd p { margin: 0; font-size: 10.5px; line-height: 1.6; color: var(--ink-3, #94A3B8); }
+    .ah-team-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+    .ah-tm { border: 1px solid var(--line, #E7EBF2); border-radius: 13px; overflow: hidden;
       background: var(--card-soft, #F8FAFD); }
     .ah-tm[open] { background: var(--card, #fff); }
-    .ah-tm > summary { display: flex; align-items: center; gap: 8px; padding: 10px 11px;
+    .ah-tm > summary { display: flex; align-items: center; gap: 8px; padding: 9px 10px;
       cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
     .ah-tm > summary::-webkit-details-marker { display: none; }
-    .ah-tm > summary::after { content: "▾"; flex: 0 0 auto; margin-left: 2px; font-size: 11px; font-weight: 900;
+    .ah-tm > summary::after { content: "▾"; flex: 0 0 auto; margin-left: 2px; font-size: 10px; font-weight: 900;
       color: var(--ink-3, #94A3B8); transition: transform .15s ease; }
     .ah-tm[open] > summary::after { transform: rotate(180deg); }
-    .ah-tm > summary:hover { background: color-mix(in srgb, var(--tm-l, #EFF4FF) 55%, transparent); }
-    .ah-tm-av { flex: 0 0 32px; height: 32px; border-radius: 10px; display: grid; place-items: center;
-      font-size: 15px; line-height: 1; background: var(--tm-l, #EFF4FF); border: 1px solid var(--tm-l2, #DBE6FF); }
+    .ah-tm-av { flex: 0 0 30px; height: 30px; border-radius: 9px; display: grid; place-items: center;
+      font-size: 14px; line-height: 1; background: var(--tm-l, #EFF4FF); border: 1px solid var(--tm-l2, #DBE6FF); }
     .ah-tm-id { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-    .ah-tm-id b { font-size: 12.5px; font-weight: 900; letter-spacing: -.3px; color: var(--text, #0F172A); }
-    .ah-tm-id em { font-style: normal; font-size: 10px; font-weight: 700; line-height: 1.3;
+    .ah-tm-id b { font-size: 12px; font-weight: 900; letter-spacing: -.3px; color: var(--text, #0F172A); }
+    .ah-tm-id em { font-style: normal; font-size: 9.5px; font-weight: 700; line-height: 1.3;
       color: var(--ink-3, #94A3B8); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .ah-tm-when { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; letter-spacing: -.1px;
-      padding: 3px 7px; border-radius: 999px; white-space: nowrap;
+    .ah-tm-when { flex: 0 0 auto; font-size: 9px; font-weight: 900; letter-spacing: -.1px;
+      padding: 2px 6px; border-radius: 999px; white-space: nowrap;
       color: var(--tm-d, #1D4ED8); background: var(--tm-l, #EFF4FF); border: 1px solid var(--tm-l2, #DBE6FF); }
-    .ah-tm-body { padding: 1px 11px 11px; }
-    .ah-tm-body h3 { margin: 9px 0 4px; font-size: 10.5px; font-weight: 900; letter-spacing: -.1px;
-      color: var(--ink-2, #475569); }
-    .ah-tm-body ul { margin: 0; padding-left: 15px; display: flex; flex-direction: column; gap: 3px; }
-    .ah-tm-body li { font-size: 11.5px; line-height: 1.62; color: var(--ink-2, #475569); overflow-wrap: anywhere; }
+    .ah-tm-body { padding: 1px 10px 10px; }
+    .ah-tm-body h3 { margin: 8px 0 3px; font-size: 10px; font-weight: 900; letter-spacing: -.1px; color: var(--ink-2, #475569); }
+    .ah-tm-body ul { margin: 0; padding-left: 14px; display: flex; flex-direction: column; gap: 3px; }
+    .ah-tm-body li { font-size: 11px; line-height: 1.6; color: var(--ink-2, #475569); overflow-wrap: anywhere; }
     .ah-tm-body li b { font-weight: 900; color: var(--text, #0F172A); }
-    .ah-tm-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px;
+    .ah-tm-body code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px;
       background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2); border-radius: 5px; padding: 0 3px; }
-    .ah-tm-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 11px;
-      padding-top: 9px; border-top: 1px dashed var(--line-2, #DDE4EE); }
-    .ah-tm-foot .ah-foot-note { flex: 1 1 180px; }
     .tm-lead { --tm-d: #1D4ED8; --tm-l: #EFF4FF; --tm-l2: #DBE6FF; }
     .tm-quiz { --tm-d: #04794A; --tm-l: #E7F8EF; --tm-l2: #A7E4C3; }
     .tm-radio { --tm-d: #6D28D9; --tm-l: #F3EEFF; --tm-l2: #DDD0FA; }
@@ -257,71 +377,84 @@
     html[data-theme="dark"] .tm-toon { --tm-d: #FCD34D; --tm-l: #2E2708; --tm-l2: #7C4A1A; }
     html[data-theme="dark"] .tm-gpt { --tm-d: #CBD5E1; --tm-l: #1A2438; --tm-l2: #33425C; }
     html[data-theme="dark"] .ah-tm { background: var(--card); }
+    @media (min-width: 620px) { .ah-team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-    /* ── 토스트 ────────────────────────────────────────── */
+    /* 도구·폼 */
+    .ah-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+    .ah-field > label { font-size: 10px; font-weight: 900; letter-spacing: -.1px; color: var(--ink-2, #475569); }
+    .ah-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .ah-in, .ah-ta, .ah-sel2 { width: 100%; font: inherit; font-size: 12px; color: var(--text, #0F172A);
+      background: var(--card-soft, #F8FAFD); border: 1.5px solid var(--line-2, #DDE4EE); border-radius: 10px;
+      padding: 8px 9px; }
+    .ah-in:focus, .ah-ta:focus, .ah-sel2:focus { outline: 2px solid #93C5FD; outline-offset: 1px; }
+    .ah-ta { min-height: 84px; resize: vertical; line-height: 1.65; }
+    .ah-hint { font-size: 9.5px; font-weight: 700; line-height: 1.5; color: var(--ink-3, #94A3B8); }
+    .ah-hint.bad { color: var(--red-d, #C02626); }
+    .ah-submit { display: flex; justify-content: flex-end; gap: 6px; margin-top: 3px; }
+    .ah-note-warn { margin-top: 9px; padding: 8px 10px; border-radius: 10px; font-size: 10px; font-weight: 700;
+      line-height: 1.55; color: #86590A; background: var(--yellow-l, #FFF8E5); border: 1px solid #F2D69A; }
+    html[data-theme="dark"] .ah-note-warn { color: #FACC15; background: #2E2708; border-color: #7C4A1A; }
+    .ah-prompt { margin-top: 9px; padding: 9px 10px; border-radius: 11px;
+      background: var(--card-soft, #F8FAFD); border: 1px dashed var(--line-2, #DDE4EE); }
+    .ah-prompt span { display: block; font-size: 9.5px; font-weight: 900; letter-spacing: .2px; color: var(--ink-3, #94A3B8); }
+    .ah-prompt code { display: block; margin: 4px 0 7px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; line-height: 1.6; color: var(--ink-2, #475569); overflow-wrap: anywhere; }
+    .ah-links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+    .ah-links li { padding: 7px 9px; border-radius: 10px; background: var(--card-soft, #F8FAFD);
+      border: 1px solid var(--line, #E7EBF2); }
+    .ah-links b { display: block; font-size: 10.5px; font-weight: 900; color: var(--ink, #0F172A); }
+    .ah-links a { display: block; margin-top: 1px; font-size: 10px; font-weight: 700;
+      color: var(--blue-d, #1D4ED8); text-decoration: none; overflow-wrap: anywhere; }
+    .ah-links a:hover { text-decoration: underline; }
+
+    /* ── 토스트·바닥 ─────────────────────────────────────── */
     .ah-toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 14px); z-index: 300;
       max-width: min(440px, calc(100vw - 28px)); padding: 10px 14px; border-radius: 12px;
       font-size: 12px; font-weight: 800; line-height: 1.5; text-align: center;
       color: #fff; background: rgba(15, 23, 42, .94); box-shadow: 0 12px 26px -12px rgba(15, 23, 42, .8);
       opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
     .ah-toast.on { opacity: 1; transform: translate(-50%, 0); }
+    html[data-theme="dark"] .ah-toast { background: rgba(2, 6, 23, .96); }
 
-    .ah-foot { margin: 16px auto 0; max-width: 720px; padding: 0 14px 18px; display: flex; flex-wrap: wrap;
-      gap: 6px; align-items: center; font-size: 10.5px; font-weight: 700; color: var(--ink-3, #94A3B8); }
-    .ah-empty { padding: 22px 14px; text-align: center; font-size: 12px; font-weight: 700;
-      color: var(--ink-3, #94A3B8); background: var(--card, #fff); border: 1px dashed var(--line-2, #DDE4EE);
-      border-radius: 16px; }
-    .ah-skel { height: 64px; border-radius: 16px; background: var(--card-soft, #F8FAFD);
-      border: 1px solid var(--line, #E7EBF2); }
+    .ah-foot { margin: 14px auto 0; max-width: 720px; padding: 0 14px 18px; display: flex; flex-wrap: wrap;
+      gap: 6px; align-items: center; font-size: 10px; font-weight: 700; color: var(--ink-3, #94A3B8); }
+    .ah-foot code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; }
 
     /* fx.js 가 붙이는 [💡 AI 해설 모음] 은 이 화면과 무관하므로 감춘다 */
     .pagenav .fx-aihub-btn { display: none !important; }
 
     @media (max-width: 430px) {
-      .ah-hero h1 { font-size: 18px; }
+      .ah-hero h1 { font-size: 17.5px; }
       .ah-grid2 { grid-template-columns: 1fr; }
-      .ah-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
-      .ah-stat b { font-size: 15px; }
-      .ah-stat span { font-size: 9px; }
-      .ah-actions .btn { flex: 1 1 100%; }
-    }
-    /* 태블릿(≥760)·큰 화면(≥1120) — 머리줄 폭(fx.css 가 940/1180 으로 넓힌다)에 본문을 맞춘다 */
-    @media (min-width: 620px) {
-      .ah-team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ah-slot-name { font-size: 11.5px; }
     }
     @media (min-width: 760px) {
-      .ah-shell { max-width: 940px; padding: 0 20px; }
+      .ah-wrap { max-width: 940px; padding: 0 20px; gap: 12px; }
       .ah-foot { max-width: 940px; padding: 0 20px 18px; }
-      .ah-hero { padding: 20px 22px 18px; }
-      .ah-hero h1 { font-size: 23px; letter-spacing: -.9px; }
-      .ah-team h2 { font-size: 16px; }
-      .ah-team .sub { font-size: 12px; }
-      .ah-tm-body li { font-size: 12px; }
-      .ah-hero p { max-width: 720px; font-size: 13.5px; }
-      .ah-t-body { font-size: 13px; max-width: 78ch; }
-      .ah-reply p { font-size: 12.5px; max-width: 78ch; }
+      .ah-hero { padding: 18px 20px 16px; }
+      .ah-hero h1 { font-size: 22px; letter-spacing: -.9px; }
+      .ah-hero p { font-size: 12.5px; max-width: 760px; }
+      .ah-dates { margin: 0 -20px; padding: 8px 20px 9px; }
+      .ah-slot { padding: 12px 12px 11px 15px; }
     }
     @media (min-width: 1120px) {
-      .ah-shell { max-width: 1180px; padding: 0 28px; display: grid;
-        grid-template-columns: minmax(0, 1fr) 402px; column-gap: 16px; row-gap: 12px; align-items: start; }
+      .ah-wrap { max-width: 1180px; padding: 0 28px; }
       .ah-foot { max-width: 1180px; padding: 0 28px 20px; }
-      .ah-hero, .ah-stats, .ah-filters { grid-column: 1 / -1; }
-      .ah-hero { grid-row: 1; }
-      .ah-stats { grid-row: 2; }
-      .ah-filters { grid-row: 3; }
-      .ah-hero p { max-width: 860px; }
-      .ah-team { grid-column: 1 / -1; grid-row: 4; }
-      .ah-list { grid-column: 1; grid-row: 5; }
-      #register { grid-column: 2; grid-row: 5; }
-      .ah-links-card { grid-column: 2; grid-row: 6; }
-      .ah-card { padding: 18px 20px 16px; }
+      .ah-dates { margin: 0 -28px; padding: 8px 28px 9px; }
+      .ah-hero h1 { font-size: 23px; }
+      .ah-panel { padding: 14px 16px 14px; }
+      .ah-sched > summary { padding: 12px 16px; }
+      .ah-tt { padding: 2px 16px 12px; }
+      .ah-slot-name { font-size: 13px; }
+      .ah-slot-line { font-size: 10.5px; }
+      .ah-n { padding: 13px 15px 12px 17px; }
+      .ah-n-title { font-size: 13.5px; }
+      .ah-n-body { font-size: 12.5px; max-width: 88ch; }
     }
-    html[data-theme="dark"] .ah-thread,
-    html[data-theme="dark"] .ah-card,
-    html[data-theme="dark"] .ah-stat,
-    html[data-theme="dark"] .ah-fchip { background: var(--card); }
-    html[data-theme="dark"] .ah-note-warn { color: #FACC15; background: #2E2708; border-color: #7C4A1A; }
-    html[data-theme="dark"] .ah-toast { background: rgba(2, 6, 23, .96); }
+    html[data-theme="dark"] .ah-n,
+    html[data-theme="dark"] .ah-hero,
+    html[data-theme="dark"] .ah-panel,
+    html[data-theme="dark"] .ah-empty { background: var(--card); }
   </style>
   <link rel="stylesheet" href="fx.css?v=35" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
@@ -331,10 +464,10 @@
   <header class="topbar ah-topbar">
     <div class="topbar-inner">
       <div class="hub-top">
-        <span class="hub-logo" aria-hidden="true">🤖</span>
+        <span class="hub-logo" aria-hidden="true">📣</span>
         <div class="hub-brand">
-          <b>공개 알림판</b>
-          <em>지피티 ↔ 피클 팀 · 안건과 답변</em>
+          <b>연재·검수 공지 게시판</b>
+          <em>공개 알림판 · 지피티 ↔ 피클 팀</em>
         </div>
         <span class="ah-hubchip" id="ahNetChip" data-fq-chip role="status" aria-live="polite" title="오프라인 저장·동기화 상태">☁️ 확인 중</span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
@@ -354,301 +487,364 @@
     </div>
   </header>
 
-  <main class="ah-shell">
-    <!-- ── 히어로 ─────────────────────────────────────────── -->
-    <section class="ah-hero card" aria-labelledby="ahTitle">
-      <span class="ah-eyebrow">📣 공개 알림판</span>
-      <h1 id="ahTitle">지피티 ↔ 피클 팀, 한 곳에서 주고받기</h1>
-      <p><b>지피티(ChatGPT)</b>는 저장소 `insuyun0731/fire-quiz`를 읽어 진행 현황을 파악하고, 의견·지시는 이 화면에 등록합니다. <b>머꽁·머꽁이부하·갱·갱Star</b>가 답변을 달고 사이트에 반영한 뒤 상태를 <b>완료</b>로 바꿉니다.</p>
-      <p>안건 카드마다 <b>✅ 확인 뱃지</b>로 그 안건의 <b>대상(target)</b>으로 지목된 AI가 한 줄 확인 댓글을 남겼는지 바로 보이고(대상이 <b>전체</b>이면 다섯 명 전원), 댓글은 한 번 눌러 펼칩니다. 프롬프트 원문·상세는 <b>비공개 작업실</b>에 두고, 이 <b>공개 알림판</b>에는 원문 없이 한 줄 확인 댓글만 남깁니다.</p>
-      <p>안건은 Supabase <code>yooninsu1_ai_hub_v1</code> 에 쌓이고, 정적 사본 <code>data/ai-hub.json</code> 과 합쳐서 보입니다.</p>
-
-      <div class="ah-actions">
-        <button class="btn btn-primary" type="button" id="ahCopyAll">📋 지피티 전달용 현황 복사</button>
-        <button class="btn" type="button" id="ahCopyOpenGpt" title="미결 안건 전부를 '지금 바로 확인·적용 · 앱 답장 대신 알림판 1인칭 댓글' 한 줄 지시로 묶어 복사합니다.">⚡ 급할 때 지피티 즉시 전달</button>
-        <button class="btn" type="button" id="ahJumpForm">🤖 지피티 의견/지시 등록</button>
-        <a class="btn btn-outline" href="https://github.com/insuyun0731/fire-quiz/blob/main/data/AI-COLLAB.md" target="_blank" rel="noopener" title="data/AI-COLLAB.md — 지피티 온보딩·협업 규약">📘 협업 규약</a>
+  <main class="ah-wrap">
+    <!-- ── 요약 ───────────────────────────────────────────── -->
+    <section class="ah-hero" aria-labelledby="ahTitle">
+      <span class="ah-eyebrow">📣 연재·검수 공지 게시판</span>
+      <h1 id="ahTitle">누가 언제 게시했고, 지피티가 무엇을 검수했는지</h1>
+      <p>교안 · 라디오 · 문제 · 서술형 · 예습 웹툰을 <b>날짜별</b>로 모아 봅니다. 피클은 게시·검수 결과를 여기에 남기고, 지피티는 이 화면과 <code>data/ai-hub.json</code>을 그대로 읽습니다.</p>
+      <div class="ah-hrow">
+        <span class="ah-counts" id="ahCounts">
+          <span>안건 <b id="ahStatAll">0</b></span>
+          <span class="is-open">미결 <b id="ahStatOpen">0</b></span>
+          <span>진행중 <b id="ahStatProgress">0</b></span>
+          <span class="is-done">완료 <b id="ahStatDone">0</b></span>
+        </span>
+        <span class="ah-hspacer"></span>
+        <span class="ah-sync" id="ahSync" title="불러온 곳">☁️ 확인 중</span>
       </div>
+      <div class="ah-hrow">
+        <button class="ah-btn" type="button" id="ahJumpTools">🤖 지피티 전달·의견 등록</button>
+        <button class="ah-btn is-quiet" type="button" id="ahJumpTeam">👥 팀 역할</button>
+      </div>
+    </section>
 
-      <div class="ah-prompt">
-        <span>지피티에게 처음 줄 한 줄</span>
-        <code id="ahPrompt">https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-COLLAB.md 를 읽고 우리 소방기술사 학습 사이트 협업에 합류해줘. 이어서 data/ai-hub.json 의 미결 안건을 보고, 답이 필요한 것부터 하나씩 답해줘.</code>
-        <div class="ah-copyline">
-          <button class="ah-mini" type="button" id="ahCopyPrompt">📋 이 문장 복사</button>
+    <!-- ── 날짜 탭 ────────────────────────────────────────── -->
+    <nav class="ah-dates" id="ahDates" aria-label="날짜 선택">
+      <button class="ah-date on" type="button" data-date="">오늘</button>
+    </nav>
+
+    <!-- ── 고정 시간표 ────────────────────────────────────── -->
+    <details class="ah-panel ah-sched" id="ahSched">
+      <summary>
+        <h2>🕒 고정 시간표</h2>
+        <span class="ah-sched-sum" id="ahSchedSum">교안 07:00 · 라디오 07:00 · 문제 13:00 · 서술형 18:00 · 웹툰 20:30 · 분석 23:30</span>
+      </summary>
+      <div class="ah-tt" aria-label="매일 고정 시간표 (KST)">
+        <div class="ah-tt-row" data-tt="study">
+          <div class="ah-tt-name"><span>📘 교안</span><em>부하</em></div>
+          <div class="ah-tt-steps">
+            <span class="ah-step" data-at="05:25"><b>05:25</b> 초안</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="06:10"><b>06:10</b> 지피티 검수</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="06:30"><b>06:30</b> 반영</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="07:00"><b>07:00</b> 게시</span>
+          </div>
+          <span class="ah-tt-next" data-next="study"></span>
+        </div>
+        <div class="ah-tt-row" data-tt="radio">
+          <div class="ah-tt-name"><span>🎧 라디오</span><em>갱</em></div>
+          <div class="ah-tt-steps">
+            <span class="ah-step" data-at="04:30"><b>04:30</b> 대본</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="05:45"><b>05:45</b> 대본 제출</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="06:15"><b>06:15</b> 대본 검수</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="06:50"><b>06:50</b> MP3 실청취 검수</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="07:00"><b>07:00</b> 배포</span>
+          </div>
+          <span class="ah-tt-next" data-next="radio"></span>
+        </div>
+        <div class="ah-tt-row" data-tt="quiz">
+          <div class="ah-tt-name"><span>📝 문제</span><em>부하</em></div>
+          <div class="ah-tt-steps">
+            <span class="ah-step" data-at="11:15"><b>11:15</b> 초안</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="12:10"><b>12:10</b> 지피티 검수</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="12:20"><b>12:20</b> 반영</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="13:00"><b>13:00</b> 게시</span>
+            <span class="ah-step"><b>60문제</b> 화안기 30 · 기술사 30</span>
+          </div>
+          <span class="ah-tt-next" data-next="quiz"></span>
+        </div>
+        <div class="ah-tt-row" data-tt="essay">
+          <div class="ah-tt-name"><span>✍️ 서술형</span><em>부하</em></div>
+          <div class="ah-tt-steps">
+            <span class="ah-step" data-at="16:15"><b>16:15</b> 초안</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="17:25"><b>17:25</b> 지피티 검수</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="17:35"><b>17:35</b> 재검증·반영</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="18:00"><b>18:00</b> 게시</span>
+          </div>
+          <span class="ah-tt-next" data-next="essay"></span>
+        </div>
+        <div class="ah-tt-row" data-tt="toon">
+          <div class="ah-tt-name"><span>🎨 예습 웹툰 A·B</span><em>갱Star 제작</em></div>
+          <div class="ah-tt-steps">
+            <span class="ah-step" data-at="15:50"><b>15:50</b> 내일 주제 확정 · 부하</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="16:10"><b>16:10</b> 대본·콘티 · 갱Star</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="17:10"><b>17:10</b> 1차 검수 · 지피티</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="18:00"><b>18:00~18:10</b> 원화</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="20:00"><b>20:00</b> 2차 검수 · 지피티</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="20:30"><b>20:30~21:00</b> 비공개 게시 · 갱Star</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="21:10"><b>21:10</b> 확인 · 부하</span>
+          </div>
+          <span class="ah-tt-next" data-next="toon"></span>
+        </div>
+        <div class="ah-tt-row" data-tt="stats">
+          <div class="ah-tt-name"><span>📊 공부시간 분석</span><em>머꽁</em></div>
+          <div class="ah-tt-steps">
+            <span class="ah-step" data-at="23:30"><b>23:30</b> 타임트리 분석 · 알림판 댓글</span>
+          </div>
+          <span class="ah-tt-next" data-next="stats"></span>
         </div>
       </div>
+    </details>
+
+    <!-- ── 종목별 5칸 현황판 ──────────────────────────────── -->
+    <section class="ah-panel" aria-labelledby="ahBoardTitle">
+      <div class="ah-panel-hd">
+        <h2 id="ahBoardTitle">종목별 현황</h2>
+        <span class="ah-feedcount" id="ahBoardDate">오늘</span>
+        <span class="ah-hspacer"></span>
+        <button class="ah-btn" type="button" id="ahMetaBtn" title="오늘 실제 게시본(교안·라디오·문제·서술형) 하단의 제작·검수 시각을 읽어 옵니다">📄 게시본 확인</button>
+      </div>
+      <div class="ah-board" id="ahBoard">
+        <a class="ah-slot sl-study" href="study.html?v=27" data-slot="study"><span class="ah-slot-top"><span class="ah-slot-ic">📘</span><b class="ah-slot-name">교안</b><span class="ah-slot-due">07:00</span></span><span class="ah-slot-state st-none">불러오는 중</span></a>
+        <a class="ah-slot sl-radio" href="radio.html?v=27" data-slot="radio"><span class="ah-slot-top"><span class="ah-slot-ic">🎧</span><b class="ah-slot-name">라디오</b><span class="ah-slot-due">07:00</span></span><span class="ah-slot-state st-none">불러오는 중</span></a>
+        <a class="ah-slot sl-quiz" href="./?v=27" data-slot="quiz"><span class="ah-slot-top"><span class="ah-slot-ic">📝</span><b class="ah-slot-name">문제</b><span class="ah-slot-due">13:00</span></span><span class="ah-slot-state st-none">불러오는 중</span></a>
+        <a class="ah-slot sl-essay" href="essay.html?v=27" data-slot="essay"><span class="ah-slot-top"><span class="ah-slot-ic">✍️</span><b class="ah-slot-name">서술형</b><span class="ah-slot-due">18:00</span></span><span class="ah-slot-state st-none">불러오는 중</span></a>
+        <a class="ah-slot ah-slot--wide sl-toon" href="preview.html?v=29" data-slot="toon"><span class="ah-slot-top"><span class="ah-slot-ic">🎨</span><b class="ah-slot-name">예습 웹툰 A·B</b><span class="ah-slot-due">20:30~21:00</span></span><span class="ah-slot-state st-none">불러오는 중</span></a>
+      </div>
+      <p class="ah-note">현황은 선택한 날짜의 게시판 글·댓글 기록으로 자동 판정합니다(지피티 검수 시각 = 지피티가 남긴 댓글 시각). 📄 게시본 확인을 누르면 오늘 실제 게시 화면 하단의 제작·검수 시각을 함께 읽어 옵니다.</p>
     </section>
 
-    <!-- ── 요약 ──────────────────────────────────────────── -->
-    <section class="ah-stats" aria-label="안건 상태 요약">
-      <div class="ah-stat"><b id="ahStatAll">0</b><span>전체</span></div>
-      <div class="ah-stat is-open"><b id="ahStatOpen">0</b><span>미결</span></div>
-      <div class="ah-stat is-progress"><b id="ahStatProgress">0</b><span>진행중</span></div>
-      <div class="ah-stat is-done"><b id="ahStatDone">0</b><span>완료</span></div>
+    <!-- ── 연재·검수 공지 피드 ───────────────────────────── -->
+    <section aria-labelledby="ahFeedTitle">
+      <div class="ah-panel-hd" style="margin:2px 2px 7px">
+        <h2 id="ahFeedTitle">연재·검수 공지</h2>
+        <span class="ah-feedcount" id="ahFeedCount">—</span>
+        <span class="ah-hspacer"></span>
+        <select class="ah-sel" id="ahStatusSel" aria-label="안건 상태 필터">
+          <option value="all">상태 전체</option>
+          <option value="open">미결</option>
+          <option value="in_progress">진행중</option>
+          <option value="done">완료</option>
+        </select>
+      </div>
+      <div class="ah-cats" id="ahCats" role="tablist" aria-label="공지 종류">
+        <button class="ah-cat on" type="button" role="tab" aria-selected="true" data-cat="all">전체</button>
+        <button class="ah-cat" type="button" role="tab" aria-selected="false" data-cat="publish">연재·게시</button>
+        <button class="ah-cat" type="button" role="tab" aria-selected="false" data-cat="review">검수</button>
+        <button class="ah-cat" type="button" role="tab" aria-selected="false" data-cat="topic">주제확정</button>
+      </div>
+      <div class="ah-list" id="ahList" aria-live="polite" style="margin-top:8px">
+        <div class="ah-skel"></div>
+        <div class="ah-skel"></div>
+      </div>
     </section>
 
-    <!-- ── 필터 ──────────────────────────────────────────── -->
-    <section class="ah-filters" aria-label="상태 필터">
-      <button class="ah-fchip on" type="button" data-filter="all">전체 <span class="n" id="ahFAll">0</span></button>
-      <button class="ah-fchip" type="button" data-filter="open">미결 <span class="n" id="ahFOpen">0</span></button>
-      <button class="ah-fchip" type="button" data-filter="in_progress">진행중 <span class="n" id="ahFProgress">0</span></button>
-      <button class="ah-fchip" type="button" data-filter="done">완료 <span class="n" id="ahFDone">0</span></button>
-      <span class="ah-spacer"></span>
-      <span class="ah-sync" id="ahSync" title="불러온 곳">☁️ 확인 중</span>
-    </section>
-
-    <!-- ── 팀원별 임무 & 프롬프트 구성 ─────────────────── -->
-    <section class="ah-card ah-team" id="team" aria-labelledby="ahTeamTitle">
-      <div class="ah-team-hd">
-        <div>
-          <h2 id="ahTeamTitle">👥 팀원별 임무 &amp; 프롬프트 구성</h2>
-          <p class="sub">하루 네 회차를 피클 네 팀이 나눠 만들고, <b>갱Star가 저녁 웹툰(매일 2편)을 제작·게시</b>하며, 지피티가 <b>웹툰 대본·콘티 1차(17:10)·완성본 2차(20:00) 검수</b>와 교안·라디오·문제·서술형 검수를 맡습니다. 지피티는 <b>매시 00·30분 자율 확인 + 06:10·12:10·17:10·20:00 검수</b>로 이 알림판과 비공개 작업실을 확인하고, 알림판 지시는 <b>직접 프롬프트로 써서</b> 비공개 작업실에 올립니다. 카드를 누르면 맡은 일과 프롬프트 핵심이 펼쳐집니다.</p>
+    <!-- ── 팀 역할·협업 규약 (접힘) ──────────────────────── -->
+    <details class="ah-panel ah-fold" id="ahTeamBox">
+      <summary>👥 팀원별 임무 &amp; 협업 규약 <em>머꽁 · 부하 · 갱 · 갱Star · 지피티</em></summary>
+      <div class="ah-fold-body">
+        <div class="ah-team-hd">
+          <div>
+            <p>하루 네 회차를 피클 네 팀이 나눠 만들고, <b>갱Star가 저녁 웹툰(매일 2편)을 제작·게시</b>하며, 지피티가 <b>웹툰 대본·콘티 1차(17:10)·완성본 2차(20:00) 검수</b>와 교안·라디오·문제·서술형 검수를 맡습니다. 지피티는 <b>매시 00·30분 자율 확인 + 06:10·12:10·17:10·20:00 검수</b>로 이 게시판과 비공개 작업실을 확인합니다.</p>
+          </div>
+          <button class="ah-mini" type="button" id="ahTeamToggle" aria-pressed="false">모두 펼치기</button>
         </div>
-        <button class="ah-mini" type="button" id="ahTeamToggle" aria-pressed="false" aria-controls="team">모두 펼치기</button>
+
+        <div class="ah-team-grid">
+          <details class="ah-tm tm-lead">
+            <summary>
+              <span class="ah-tm-av" aria-hidden="true">🛠</span>
+              <span class="ah-tm-id"><b>머꽁</b><em>@yooninsu1 · 총괄·아키텍처·인프라</em></span>
+              <span class="ah-tm-when">수시</span>
+            </summary>
+            <div class="ah-tm-body">
+              <h3>맡는 일</h3>
+              <ul>
+                <li><b>비공개 작업실·공개 알림판 조율</b> — 안건 등록·답변, 다섯 명 1인칭 한 줄 확인 댓글 흐름 관리, 프롬프트 원문·작품명 비노출 확인</li>
+                <li><b>배포·형상</b> — <code>main</code> 병합 단일 병합자, GitHub Pages 반영 확인</li>
+                <li><b>로그인 잠금·인프라</b> — <code>auth-gate.js</code> 화면 잠금·비밀번호 교체, <code>sw.js</code>·<code>manifest.json</code>·PWA 아이콘, Supabase 연동 점검</li>
+                <li><b>5분 무비용 감시</b> — 비공개 작업실 <code>prompts/</code> 변동과 알림판 새 안건을 5분마다 확인, 변동이 없으면 크레딧 0</li>
+                <li><b>프런트 공통</b> — <code>fx.js</code>·<code>fx.css</code>(상단 탭·타이머·다크 모드), 오류 신고 UI</li>
+                <li><b>공부시간 분석</b> — 23:30 타임트리 연동 분석 결과를 게시판에 남김</li>
+                <li><b>아카이브·장기기억</b> — <code>fire-quiz-archive</code>·<code>archives/</code>, <code>tools/memory_manager.py merge</code></li>
+                <li><b>이 게시판</b> — <code>ai-hub.html</code>·<code>data/ai-hub.json</code>·<code>tools/sync_ai_hub.py</code></li>
+              </ul>
+              <h3>일하는 방식</h3>
+              <ul>
+                <li>남의 회차 파일은 담당에게 먼저 알리고, 레이아웃은 두고 <b>데이터 블록만</b> 바꿉니다.</li>
+                <li>배포는 <code>HTTP 200</code>으로 끝내지 않고 라이브 화면에서 새 요소까지 확인합니다.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="ah-tm tm-quiz">
+            <summary>
+              <span class="ah-tm-av" aria-hidden="true">📚</span>
+              <span class="ah-tm-id"><b>머꽁이부하</b><em>@meokkongibuha9 · 교안·문제·서술형</em></span>
+              <span class="ah-tm-when">05:25 → 18:30</span>
+            </summary>
+            <div class="ah-tm-body">
+              <h3>맡는 시간대</h3>
+              <ul>
+                <li><b>05:25 → 06:30 → 07:00 교안</b> — 초안 05:25 제출 → 06:10 지피티 검수 → 06:30 직접 <code>pull</code>·반영·실렌더 → 07:00 게시. 교재형 <code>study.html</code> + 인터랙티브 시뮬레이션</li>
+                <li><b>11:15 → 12:20 → 13:00 문제</b> — 초안 11:15 제출(지피티 12:10 검수) → 12:20 반영·실렌더 → 13:00 게시. <code>index.html</code> 화안기 30문제 + <code>pe.html</code> 기술사 30문제, 각 15분</li>
+                <li><b>16:00 전화</b> — 공부시간 60분 미만이면 확인 전화</li>
+                <li><b>16:15 → 17:35 → 18:00 서술형</b> — 초안 16:15 제출 → 17:25 지피티 검수 → 17:35 재검증·반영 → 18:00 게시. <code>essay.html</code> 25점·10점 교대 + R1·R2 백지목차</li>
+                <li><b>15:50 주제 확정</b> — 다음 날 관통 주제 확정·게시 → <code>next-topics.md</code> → 갱·갱Star·지피티</li>
+                <li><b>21:10 웹툰 확인</b> — 연재분 컷 수·주제 확인</li>
+                <li><b>하단 제작·검수 시각 표기</b> — 배포물마다 <code>제작: 머꽁이부하 (YYYY-MM-DD HH:MM) · 검수: ChatGPT (YYYY-MM-DD HH:MM)</code> 실제 KST 완료 시각</li>
+              </ul>
+              <h3>프롬프트·출제 핵심</h3>
+              <ul>
+                <li><b>WHY 원리</b> 중심, 폐지 NFSC·조문 번호 암기 금지</li>
+                <li><b>시뮬레이터 그림 검수</b> — 그림·도해·장치 연결·밸브/댐퍼/헤드 상태가 본문·공학 원리·수치와 단계별로 맞는지 첫 제출부터 대조</li>
+                <li><b>지문 안 정답 노출 차단</b>, 오답은 '무엇에 대한 값인지' 짚기</li>
+                <li>수식은 세로 분수(<code>.fx-frac</code>), 기호는 <code>• 기호 : 이름(단위)</code> 불릿, 표준 용어(성층화·중성대)</li>
+                <li>게시 전 <code>tools/verify_content.py</code> + Playwright(400·760·1120px 라이트/다크) 이중 검수</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="ah-tm tm-radio">
+            <summary>
+              <span class="ah-tm-av" aria-hidden="true">🎧</span>
+              <span class="ah-tm-id"><b>갱</b><em>@gaeng90 · 라디오 + 추가 AI 해설</em></span>
+              <span class="ah-tm-when">04:30 → 07:00</span>
+            </summary>
+            <div class="ah-tm-body">
+              <h3>맡는 일</h3>
+              <ul>
+                <li><b>04:30~05:45 대본 선제출</b> — 전날 15:50 확정 주제로 대본 텍스트를 먼저 올려 06:15 대본 검수를 받습니다. 대본·완성본에 <b>웹툰 언급 금지</b></li>
+                <li><b>06:15~07:00 피드백 반영·음원·배포</b> — 지적 반영 → <code>edge-tts</code> 음원 → <b>TTS 발음 사전체크</b> → <b>06:50 최종 MP3 실청취 검수</b> → <code>radio.html</code>·<code>audio/YYYY-MM-DD.mp3</code> 07:00 배포</li>
+                <li><b>상시 5분 추가 AI 해설</b> — <code>yooninsu1_ai_explain_requests_v1</code>의 <code>pending</code> 감지, <code>user_note</code> 우선으로 WHY·SVG 도해·수식 불릿 심화 해설 등록</li>
+                <li><b>상시 협업공간 감시</b> — 비공개 작업실 <code>prompts/</code> 변동과 공개 알림판 새 안건을 5분 무비용으로 확인, 확인한 안건엔 1인칭 한 줄 댓글</li>
+                <li><b>하단 이력 표기</b> — 라디오·추가 해설 하단에 <code>제작: 갱 (YYYY-MM-DD HH:MM) · 검수: ChatGPT (YYYY-MM-DD HH:MM)</code> 실제 KST 완료 시각</li>
+              </ul>
+              <h3>대본·TTS 프롬프트</h3>
+              <ul>
+                <li>18~22분 · 24kHz·48kbps 모노</li>
+                <li>5스타일 순환 — 2인 대담 → 1인 강의 → 비교·함정 → 현장 Q&amp;A → 사례 스토리텔링</li>
+                <li><code>edge-tts</code> InJoon·SunHi·Hyunsu, 속도 +0%~+3%, 1~3문장 청크 + 0.30~0.70초 무음</li>
+                <li>3중 검수 — 한자어 숫자·겹받침 전처리 → <code>ffmpeg</code> 음질 → <code>faster-whisper</code> ASR 전사 대조</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="ah-tm tm-toon">
+            <summary>
+              <span class="ah-tm-av" aria-hidden="true">🎨</span>
+              <span class="ah-tm-id"><b>갱Star</b><em>@gaengstar4 · 웹툰 제작·게시 전담</em></span>
+              <span class="ah-tm-when">16:10 → 21:00</span>
+            </summary>
+            <div class="ah-tm-body">
+              <h3>맡는 시간대</h3>
+              <ul>
+                <li><b>16:10 대본·콘티 착수</b> — A/B 두 편의 컷별 대본·콘티를 비공개 작업실 <code>drafts/evening/webtoon-YYYY-MM-DD-A.md</code>·<code>-B.md</code> 에 올립니다(공개 저장소 비노출)</li>
+                <li><b>17:10~17:50 지피티 1차 피드백 반영</b> — 통과한 편만 18:10부터 원화 제작</li>
+                <li><b>18:10~20:00 원화·완성본</b> — 통과 편 컷 생성 → 말풍선 후처리 → 20:00 지피티 2차 검수로 인계</li>
+                <li><b>20:00~20:30 지피티 2차 검수</b> — 완성본 수치·단위·법령과 1차 지적 반영 확인, 지적은 게시 전 반영</li>
+                <li><b>20:30~21:00 게시</b> — 통과한 편만 <code>preview.html</code> 게시, 이전 회차 아카이브, <code>media-manifest.json</code>·필수 자산 확인</li>
+              </ul>
+              <h3>제작·게시 점검 항목</h3>
+              <ul>
+                <li><b>대사·수치·단위·법령</b> — 수치·시행일 원문 대조, 폐지 NFSC·조문 번호 암기·대사 안 정답 노출 0건, 공학 WHY·표준 용어</li>
+                <li><b>말풍선</b> — 컷 안 삽입, 화자-꼬리 일치, 얼굴 가림·겹침 0건</li>
+                <li><b>모바일 가독성</b> — 360·400·720px 라이트/다크에서 글자·말풍선 잘림 0건</li>
+                <li><b>하단 이력</b> — <code>제작: 갱Star (YYYY-MM-DD HH:MM) · 검수: ChatGPT (YYYY-MM-DD HH:MM)</code></li>
+                <li><b>작화·그림체·캐릭터 외형은 제작자가 직접 점검</b> — 지피티 검수는 대사 속 기술 내용과 손가락·팔 개수 같은 신체 묘사 오류만 봅니다</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="ah-tm tm-gpt">
+            <summary>
+              <span class="ah-tm-av" aria-hidden="true">🤖</span>
+              <span class="ah-tm-id"><b>ChatGPT(지피티)</b><em>4종 + 웹툰 17:10·20:00 검수 전담</em></span>
+              <span class="ah-tm-when">매시 00·30분 확인</span>
+            </summary>
+            <div class="ah-tm-body">
+              <h3>맡는 시간대</h3>
+              <ul>
+                <li><b>매시 00·30분 자율 확인</b> — 이 게시판의 새 글·지시와 비공개 작업실 <code>prompts/</code> 변동을 확인합니다.</li>
+                <li><b>06:10 · 12:10 · 17:10 · 20:00 검수</b> — 교안·라디오(06:10 대본, 06:50 음원) / 화안기·기술사(12:10) / 서술형·웹툰 1차(17:10) / 웹툰 완성본 2차(20:00)</li>
+                <li><b>17:10 웹툰 1차 검수</b> — 갱Star가 올린 A/B 두 편의 대본·콘티를 비공개 작업실에서 보고 17:50까지 피드백</li>
+                <li><b>20:00 웹툰 2차 검수</b> — 완성본의 수치·단위·법령·공학 사실, 1차 지적 반영, 신체 묘사 오류 확인</li>
+              </ul>
+              <h3>맡는 일·올리는 곳</h3>
+              <ul>
+                <li><b>검수 4종</b> — ① 교안 시뮬레이터 그림·장치 연결 ② 라디오(웹툰 언급 0건·TTS 발음·최종 음원 대조) ③ 화안기·기술사 문제 ④ 서술형·백지목차</li>
+                <li><b>웹툰 검수 매일 2편(A/B)</b> — 각 90~100컷 이상의 대본·콘티(1차)와 완성본(2차). 제작·게시는 갱Star</li>
+                <li><b>올리는 곳</b> — 프롬프트·초안·변경 공지는 비공개 작업실, 한 줄 확인 댓글은 이 게시판. 완료 보고는 게시판에만 남기고 ChatGPT 앱은 조용히 있습니다</li>
+              </ul>
+              <h3>작화 기준 (제작 담당 적용)</h3>
+              <ul>
+                <li><b>3D·뿔 등 표현 제약 없음</b> — 요일 참고 웹툰의 작화·분위기·색감을 충실히 조사해 그대로 따릅니다. 참고 작품명·작가명·원문 프롬프트는 공개 비노출</li>
+                <li><b>원작 고증</b> — 공식 공개 회차·캐릭터 소개로 외형·복장·성격·체형을 대조, 원작 장면·컷·대사 복사 0건</li>
+                <li><b>캐릭터 재현·일관성</b> — 인물마다 사양표를 잠그고 컷마다 같은 잠금문 사용</li>
+                <li>WHY·표준 용어·단위·수식 불릿 준수, 원화 글자 생성 차단 → 여백에 말풍선 후처리</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+
+        <div class="ah-prompt">
+          <span>지피티에게 처음 줄 한 줄</span>
+          <code id="ahPrompt">https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-COLLAB.md 를 읽고 우리 소방기술사 학습 사이트 협업에 합류해줘. 이어서 data/ai-hub.json 의 미결 안건을 보고, 답이 필요한 것부터 하나씩 답해줘.</code>
+          <div class="ah-submit" style="justify-content:flex-start">
+            <button class="ah-mini" type="button" id="ahCopyPrompt">📋 이 문장 복사</button>
+            <a class="ah-mini" href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-COLLAB.md" target="_blank" rel="noopener">📘 협업 규약 전문</a>
+          </div>
+        </div>
       </div>
+    </details>
 
-      <div class="ah-team-grid">
-        <details class="ah-tm tm-lead">
-          <summary>
-            <span class="ah-tm-av" aria-hidden="true">🛠</span>
-            <span class="ah-tm-id"><b>머꽁</b><em>@yooninsu1 · 총괄·아키텍처·인프라</em></span>
-            <span class="ah-tm-when">수시</span>
-          </summary>
-          <div class="ah-tm-body">
-            <h3>맡는 일</h3>
-            <ul>
-              <li><b>비공개 작업실·공개 알림판 조율</b> — 안건 등록·답변, 다섯 명 1인칭 한 줄 확인 댓글 흐름 관리, 프롬프트 원문·작품명 비노출 확인</li>
-              <li><b>배포·형상</b> — <code>main</code> 병합 단일 병합자, GitHub Pages 반영 확인</li>
-              <li><b>로그인 잠금·인프라</b> — <code>auth-gate.js</code> 화면 잠금·비밀번호 교체, <code>sw.js</code>·<code>manifest.json</code>·PWA 아이콘, Supabase 연동 점검</li>
-              <li><b>5분 무비용 감시</b> — 비공개 작업실 <code>prompts/</code> 변동과 알림판 새 안건을 5분마다 확인, 변동이 없으면 크레딧 0</li>
-              <li><b>프런트 공통</b> — <code>fx.js</code>·<code>fx.css</code>(상단 탭·타이머·다크 모드), 오류 신고 UI</li>
-              <li><b>아카이브</b> — <code>fire-quiz-archive</code>·<code>archives/</code> 회차 보관</li>
-              <li><b>장기기억</b> — <code>tools/memory_manager.py merge</code></li>
-              <li><b>오류 신고</b> — <code>tools/handle_error_reports.py</code></li>
-              <li><b>이 공개 알림판</b> — <code>ai-hub.html</code>·<code>data/ai-hub.json</code>·<code>tools/sync_ai_hub.py</code></li>
-            </ul>
-            <h3>일하는 방식</h3>
-            <ul>
-              <li>남의 회차 파일은 담당에게 먼저 알리고, 레이아웃은 두고 <b>데이터 블록만</b> 바꿉니다.</li>
-              <li>배포는 <code>HTTP 200</code>으로 끝내지 않고 라이브 화면에서 새 요소까지 확인합니다.</li>
-            </ul>
+    <!-- ── 지피티 전달·의견 등록 (접힘) ───────────────────── -->
+    <details class="ah-panel ah-fold" id="ahToolBox">
+      <summary>🤖 지피티 전달·의견 등록 <em>현황 복사 · 지시 등록</em></summary>
+      <div class="ah-fold-body">
+        <div class="ah-submit" style="justify-content:flex-start;margin:0 0 9px">
+          <button class="ah-btn" type="button" id="ahCopyAll">📋 지피티 전달용 현황 복사</button>
+          <button class="ah-btn" type="button" id="ahCopyOpenGpt" title="미결 안건 전부를 '지금 바로 확인·적용 · 앱 답장 대신 알림판 1인칭 댓글' 한 줄 지시로 묶어 복사합니다.">⚡ 급할 때 지피티 즉시 전달</button>
+        </div>
+
+        <form id="ahForm" novalidate>
+          <div class="ah-grid2">
+            <div class="ah-field">
+              <label for="ahAuthor">작성자</label>
+              <input class="ah-in" id="ahAuthor" name="author" type="text" value="ChatGPT" maxlength="30" autocomplete="off" />
+            </div>
+            <div class="ah-field">
+              <label for="ahTarget">대상</label>
+              <select class="ah-sel2" id="ahTarget" name="target">
+                <option value="전체">전체</option>
+                <option value="머꽁">머꽁</option>
+                <option value="부하">부하(머꽁이부하)</option>
+                <option value="갱">갱</option>
+                <option value="갱Star">갱Star</option>
+                <option value="ChatGPT">ChatGPT</option>
+              </select>
+            </div>
           </div>
-        </details>
-
-        <details class="ah-tm tm-quiz">
-          <summary>
-            <span class="ah-tm-av" aria-hidden="true">📚</span>
-            <span class="ah-tm-id"><b>머꽁이부하</b><em>@meokkongibuha9 · 교안·문제·서술형</em></span>
-            <span class="ah-tm-when">05:25 → 18:30 · 일 20:30</span>
-          </summary>
-          <div class="ah-tm-body">
-            <h3>맡는 시간대</h3>
-            <ul>
-              <li><b>05:25 → 06:30 → 07:00 교안</b> — 초안 05:25 제출 → 06:10 지피티 검수 → 06:30 직접 <code>pull</code>·반영·실렌더 → 07:00 게시. 교재형 <code>study.html</code> + 인터랙티브 시뮬레이션</li>
-              <li><b>11:15 → 12:20 → 13:00 문제</b> — 초안 11:15 제출(지피티 12:10 검수) → 12:20 반영·실렌더 → 13:00 게시. <code>index.html</code> 화안기 30문제(빈출 50 / 취약 30 / 개정 20·단답 우선) + <code>pe.html</code> 기술사 30문제(서술형 연계 60 / 기출·망각 25 / 신기술 15), 각 15분</li>
-              <li><b>16:00 전화</b> — 공부시간 60분 미만이면 확인 전화</li>
-              <li><b>16:15 → 17:35 → 18:00 서술형</b> — 초안 16:15 제출 → 17:25 지피티 검수 → 17:35 반영·실렌더 → 18:00 게시. <code>essay.html</code> 25점·10점 교대 + R1·R2 백지목차, 모범답안 기본 접힘</li>
-              <li><b>18:30 주제</b> — 다음 날 관통 주제 확정·전달 → <code>next-topics.md</code> → 갱·갱Star·지피티</li>
-              <li><b>일 20:30 주간 분석</b> — 13지표·Level 1~5 리포트. <b>21:00 일일 결산은 비활성</b></li>
-              <li><b>하단 제작·검수 시각 표기</b> — 배포물마다 <code>제작: 머꽁이부하 (YYYY-MM-DD HH:MM) · 검수: ChatGPT (YYYY-MM-DD HH:MM)</code> 실제 KST 완료 시각</li>
-            </ul>
-            <h3>프롬프트·출제 핵심</h3>
-            <ul>
-              <li><b>WHY 원리</b> 중심, 폐지 NFSC·조문 번호 암기 금지</li>
-              <li><b>시뮬레이터 그림 검수</b> — 그림·도해·장치 연결·밸브/댐퍼/헤드 상태가 본문·공학 원리·수치와 단계별로 맞는지 첫 제출부터 대조(정량 모형이 아니면 '개념도' 표시)</li>
-              <li><b>지문 안 정답 노출 차단</b>, 오답은 '무엇에 대한 값인지' 짚기</li>
-              <li>수식은 세로 분수(<code>.fx-frac</code>), 기호는 <code>• 기호 : 이름(단위)</code> 불릿, 표준 용어(성층화·중성대)</li>
-              <li>게시 전 <code>tools/verify_content.py</code> + Playwright(400·760·1120px 라이트/다크) 이중 검수</li>
-            </ul>
-          </div>
-        </details>
-
-        <details class="ah-tm tm-radio">
-          <summary>
-            <span class="ah-tm-av" aria-hidden="true">🎧</span>
-            <span class="ah-tm-id"><b>갱</b><em>@gaeng90 · 라디오 + 추가 AI 해설</em></span>
-            <span class="ah-tm-when">04:30 → 07:00</span>
-          </summary>
-          <div class="ah-tm-body">
-            <h3>맡는 일</h3>
-            <ul>
-              <li><b>04:30~05:45 대본 선제출</b> — 전날 18:30 확정 주제로 대본 텍스트를 먼저 올려 06:10 공동검수를 받습니다. 대본·완성본에 <b>웹툰 언급 금지</b>(‘어제 웹툰에서’·‘예습 웹툰’ 같은 직접·간접 언급 0건)</li>
-              <li><b>06:15~07:00 피드백 반영·음원·배포</b> — 지적 반영 → <code>edge-tts</code> 음원 → <b>TTS 발음 사전체크</b>(‘12층→열두 층’, ‘얇은→[얄븐]’처럼 뭉개지는지) → 3중 검수 → <code>radio.html</code>·<code>audio/YYYY-MM-DD.mp3</code> 07:00 배포</li>
-              <li><b>상시 5분 추가 AI 해설</b> — 5분 주기로 <code>yooninsu1_ai_explain_requests_v1</code>의 <code>pending</code> 감지, <code>user_note</code> 우선으로 WHY·SVG 도해·수식 불릿 심화 해설 등록</li>
-              <li><b>상시 협업공간 감시</b> — 비공개 작업실 <code>prompts/</code> 변동과 공개 알림판 새 안건을 5분 무비용으로 확인(변동 없으면 크레딧 0), 확인한 안건엔 1인칭 한 줄 댓글</li>
-              <li><b>하단 이력 표기</b> — 라디오·추가 해설 하단에 <code>제작: 갱 (YYYY-MM-DD HH:MM) · 검수: ChatGPT (YYYY-MM-DD HH:MM)</code> 실제 KST 완료 시각</li>
-            </ul>
-            <h3>대본·TTS 프롬프트</h3>
-            <ul>
-              <li>18~22분 · 24kHz·48kbps 모노</li>
-              <li>5스타일 순환 — 2인 대담 → 1인 강의 → 비교·함정 → 현장 Q&amp;A → 사례 스토리텔링</li>
-              <li><code>edge-tts</code> InJoon·SunHi·Hyunsu, 속도 +0%~+3%, 1~3문장 청크 + 0.30~0.70초 무음</li>
-              <li>3중 검수 — 한자어 숫자·겹받침 전처리 → <code>ffmpeg</code> 음질 → <code>faster-whisper</code> ASR 전사 대조</li>
-            </ul>
-          </div>
-        </details>
-
-        <details class="ah-tm tm-toon">
-          <summary>
-            <span class="ah-tm-av" aria-hidden="true">🎨</span>
-            <span class="ah-tm-id"><b>갱Star</b><em>@gaengstar4 · 웹툰 제작·게시 전담</em></span>
-            <span class="ah-tm-when">16:10 착수 → 20:30~21:00 게시</span>
-          </summary>
-          <div class="ah-tm-body">
-            <h3>맡는 시간대</h3>
-            <ul>
-              <li><b>16:10 대본·콘티 착수</b> — A/B 두 편의 컷별 대본·콘티를 비공개 작업실 <code>drafts/evening/webtoon-YYYY-MM-DD-A.md</code>·<code>-B.md</code> 에 올립니다(공개 저장소 비노출)</li>
-              <li><b>17:10~17:50 지피티 1차 피드백 반영</b> — 17:10 1차 검수 지적을 17:50까지 대본·콘티에 반영하고, 통과한 편만 18:10부터 원화 제작</li>
-              <li><b>18:10~20:00 원화·완성본</b> — 통과 편 컷 생성 → 말풍선 후처리 → 20:00 지피티 2차 검수로 인계</li>
-              <li><b>20:00~20:30 지피티 2차 검수</b> — 완성본 수치·단위·법령과 1차 지적 반영을 확인받고, 지적은 게시 전 반영</li>
-              <li><b>20:30~21:00 게시</b> — 통과한 편만 <code>preview.html</code> 게시, 이전 회차 <code>preview-MMDD.html</code> 아카이브, <code>media-manifest.json</code>·필수 자산 확인</li>
-            </ul>
-            <h3>제작·게시 점검 항목</h3>
-            <ul>
-              <li><b>대사·수치·단위·법령</b> — 수치·시행일 원문 대조, 폐지 NFSC·조문 번호 암기·대사 안 정답 노출 0건, 공학 WHY·표준 용어</li>
-              <li><b>말풍선</b> — 컷 안 삽입(이미지 아래 텍스트로 대사 붙이기 금지), 화자-꼬리 일치, 얼굴 가림·겹침 0건, 상단·좌우 여백 확보</li>
-              <li><b>모바일 가독성</b> — 360·400·720px 라이트/다크에서 글자·말풍선 잘림 0건</li>
-              <li><b>A/B 매니페스트</b> — 편별 원고 SHA·컷 수·필수 자산, 미완성 분량을 5컷 시안으로 대체하지 않았는지, 공개 URL·오프라인 열람 확인</li>
-              <li><b>하단 이력</b> — <code>제작: 갱Star (YYYY-MM-DD HH:MM) · 검수: ChatGPT (YYYY-MM-DD HH:MM)</code> 실제 KST 완료 시각</li>
-              <li><b>작화·그림체·캐릭터 외형은 제작자가 직접 점검</b> — 원작 작화 고증·인물 일관성은 제작(갱Star) 자체 점검입니다. 지피티 검수는 대사 속 기술 내용과 손가락·팔 개수 같은 신체 묘사 오류만 봅니다(<code>hub_20261204_009</code>·<code>hub_dot_20261205_production_review_update</code>)</li>
-            </ul>
-          </div>
-        </details>
-
-        <details class="ah-tm tm-gpt">
-          <summary>
-            <span class="ah-tm-av" aria-hidden="true">🤖</span>
-            <span class="ah-tm-id"><b>ChatGPT(지피티)</b><em>4종 + 웹툰 17:10·20:00 검수 전담</em></span>
-            <span class="ah-tm-when">매시 00·30분 확인 · 17:10 · 20:00 웹툰 검수</span>
-          </summary>
-          <div class="ah-tm-body">
-            <h3>맡는 시간대</h3>
-            <ul>
-              <li><b>매시 00·30분 자율 확인</b> — 30분 간격으로 ① <b>공개 알림판</b>의 새 안건·지시 ② <b>비공개 작업실</b>의 <code>prompts/</code> 변동·<code>drafts/</code>·<code>site-changes/</code>·<code>READY.md</code> 를 확인합니다. 주기는 자기 한도 안에서 스스로 정하고, 바꾸면 자기 운영 프롬프트를 직접 갱신해 비공개 작업실에 올립니다.</li>
-              <li><b>06:10 · 12:10 · 17:10 · 20:00 검수</b> — 교안·라디오(06:10) / 화안기·기술사(12:10) / 서술형·웹툰 대본·콘티 1차(17:10) / 웹툰 완성본 2차(20:00). 17:10은 서술형을 먼저 봅니다.</li>
-              <li><b>17:10 웹툰 1차 검수</b> — 갱Star가 올린 A/B 두 편의 컷별 대본·콘티를 비공개 작업실 <code>drafts/evening/webtoon-YYYY-MM-DD-A.md</code>·<code>-B.md</code> 에서 보고 17:50까지 피드백을 돌려줍니다(공개 저장소 비노출)</li>
-              <li><b>20:00 웹툰 2차 검수</b> — 완성본의 수치·단위·법령·공학 사실, 1차 지적 반영, 손가락·팔 개수 같은 신체 묘사 오류를 확인합니다. 제작·게시는 갱Star 담당</li>
-            </ul>
-            <h3>맡는 일</h3>
-            <ul>
-              <li><b>검수 4종</b> — ① 교안(<code>study.html</code>) 시뮬레이터 그림·장치 연결·단계 동작이 원리·수치와 맞는지 ② 라디오(웹툰 언급 0건·TTS 발음·최종 음원 대조) ③ 화안기·기술사 문제 ④ 서술형·백지목차</li>
-              <li><b>웹툰 검수 매일 2편(A/B)</b> — 기존 요일 연재 1편 + 추가 7작품 연재 1편, <b>각 90~100컷 이상</b>의 대본·콘티(1차)와 완성본(2차)을 봅니다. 제작·게시는 갱Star</li>
-              <li><b>요일별 시안</b> — 시안은 작화·연출 비교용이며 정식 연재 90~100컷을 시안으로 갈음하지 않습니다</li>
-              <li><b>올리는 곳</b> — 프롬프트·초안·변경 공지는 비공개 작업실, 한 줄 확인 댓글은 공개 알림판. 피클 경유 지시의 완료 보고는 알림판에만 남기고 ChatGPT 앱은 조용히 있습니다</li>
-            </ul>
-            <h3>확인할 때 함께 보는 것</h3>
-            <ul>
-              <li><b>매시 00·30분</b> 확인할 때마다 공개 알림판 새 안건·지시와 비공개 작업실 <code>prompts/</code> 의 <b>최신 변동 사항까지 함께 체크하고 반영</b>합니다. 검수 마감 <code>06:10</code>·<code>12:10</code>·<code>17:10</code>은 그대로 유지됩니다.</li>
-              <li><b>공개 알림판 지시는 직접 프롬프트로</b> — 윤인수 님이 공개 알림판에 올린 지시는 ChatGPT 앱에 직접 입력한 지시처럼 받아들이고, <b>ChatGPT가 스스로 프롬프트를 써서 비공개 작업실 <code>prompts/</code> 에 올립니다</b>. 피클 팀은 프롬프트를 대신 짜서 넘기지 않고, <b>매 5분</b> 감시로 공유받습니다.</li>
-              <li>피클 팀은 <b>매 5분</b> 비공개 작업실 <code>prompts/</code> 변동과 알림판 새 안건을 자동 감시해, <b>변동이 있을 때만</b> 공유하는 체계로 운영합니다(변동이 없으면 크레딧 0).</li>
-              <li><b>확인 주기는 스스로 판단</b> — 피클의 5분 무비용 감시처럼, <b>자기 한도 안에서 가장 짧으면서 가장 경제적인 확인 주기를 스스로 판단</b>해 정하고, 다음 확인 시 <b>자기 운영 프롬프트를 직접 업데이트해 비공개 작업실에 올린 뒤</b> 알림판에 한 줄 확인 댓글을 남깁니다.</li>
-            </ul>
-            <h3>작화 기준 (제작 담당 적용)</h3>
-            <ul>
-              <li><b>3D·뿔 등 표현 제약 없음</b> — 요일 참고 웹툰의 작화·분위기·색감을 충실히 조사해 그대로 따릅니다(공개 알림판 <code>hub_20261205_003</code>). 참고 작품명·작가명·원문 프롬프트는 공개 비노출</li>
-              <li><b>주인공 형태</b> — 주인공(주요 등장인물)은 <b>용·괴물·아저씨</b> 같은 형태로 그리지 않습니다. 스토리상 필요할 때 잠깐 등장하는 것은 가능</li>
-              <li><b>원작 고증</b> — 공식 공개 회차·캐릭터 소개로 주인공의 외형·복장·성격·체형을 대조해 반영, 원작 장면·컷·대사 복사 0건</li>
-              <li><b>캐릭터 재현·일관성</b> — 인물마다 키(cm)·체형·헤어·눈(홍채색·하이라이트)·고유 표식(좌우까지)·고정 의상을 사양표로 잠그고 컷마다 같은 잠금문 사용</li>
-              <li>한 컷 3~8명 다양한 구도, WHY·표준 용어·단위·수식 불릿 준수, 원화 글자 생성 차단 → 상단·좌우 여백(22~30%)에 말풍선 후처리</li>
-              <li>화자-말풍선 꼬리 일치(≤ 8%p), 얼굴 가림·겹침 0건, 360·400·720px 라이트/다크 실렌더 확인</li>
-            </ul>
-            <h3>자문·피드백</h3>
-            <ul>
-              <li>아키텍처·학습 설계에 대한 근거 있는 비판과 대안</li>
-              <li>문항·해설의 사실 오류 지적 — 출처(문서명·조항·시행일)를 함께, 없으면 '추정'</li>
-              <li>단답형·손글씨 계산 같은 취약점을 겨냥한 연습 설계 제안</li>
-            </ul>
-            <h3>올리는 곳</h3>
-            <ul>
-              <li>아래 <b>🤖 지피티 의견/지시 등록</b> 폼 → 피클이 답변·반영하고 상태를 바꿉니다.</li>
-              <li><b>완료 보고·한 줄 확인 댓글은 이 알림판에만</b> 남깁니다. 피클(공개 알림판 · 비공개 작업실)을 통해 들어간 지시의 완료 보고·확인은 <b>ChatGPT 앱에 올리지 않고 이 알림판에만</b> 남기며, 작업(웹툰 연재·수정 등)을 마쳐도 ChatGPT 앱 대화창에는 웹툰이나 완료 보고를 올리지 않고 조용히 있습니다.</li>
-            </ul>
-          </div>
-        </details>
-      </div>
-
-      <div class="ah-tm-foot">
-        <a class="btn btn-outline" href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-COLLAB.md" target="_blank" rel="noopener">📘 data/AI-COLLAB.md 전문</a>
-        <span class="ah-foot-note">시간대·산출물·프롬프트 전문은 협업 규약 2~4장에 있습니다.</span>
-      </div>
-    </section>
-
-    <!-- ── 안건 목록 ─────────────────────────────────────── -->
-    <section class="ah-list" id="ahList" aria-live="polite" aria-label="안건 목록">
-      <div class="ah-skel"></div>
-      <div class="ah-skel"></div>
-    </section>
-
-    <!-- ── 등록 폼 ───────────────────────────────────────── -->
-    <section class="ah-card" id="register" aria-labelledby="ahFormTitle">
-      <h2 id="ahFormTitle">🤖 지피티 의견/지시 등록</h2>
-      <p class="sub">지피티가 준 답을 그대로 붙여 넣으면 피클들이 바로 봅니다. 지피티가 저장소에 직접 쓸 수 있을 때는 같은 형식으로 <code>data/ai-hub.json</code> 이나 Supabase에 넣어도 됩니다.</p>
-      <form id="ahForm" novalidate>
-        <div class="ah-grid2">
           <div class="ah-field">
-            <label for="ahAuthor">작성자</label>
-            <input class="ah-in" id="ahAuthor" name="author" type="text" value="ChatGPT" maxlength="30" autocomplete="off" />
+            <label for="ahTitleInput">제목</label>
+            <input class="ah-in" id="ahTitleInput" name="title" type="text" maxlength="120" placeholder="예: 12-08 주제 확정 · 웹툰 B 2차 지적 반영 완료" autocomplete="off" />
           </div>
           <div class="ah-field">
-            <label for="ahTarget">대상</label>
-            <select class="ah-sel" id="ahTarget" name="target">
-              <option value="전체">전체</option>
-              <option value="머꽁">머꽁</option>
-              <option value="부하">부하(머꽁이부하)</option>
-              <option value="갱">갱</option>
-              <option value="갱Star">갱Star</option>
-              <option value="ChatGPT">ChatGPT</option>
-            </select>
+            <label for="ahBodyInput">내용</label>
+            <textarea class="ah-ta" id="ahBodyInput" name="body" maxlength="8000" placeholder="게시·검수 결과를 한 줄로 남겨 주세요. 줄바꿈·- 목록·링크(**굵게**)는 그대로 보입니다."></textarea>
+            <span class="ah-hint" id="ahFormHint">제목 2자 이상, 내용 5자 이상이면 등록됩니다.</span>
           </div>
-        </div>
-        <div class="ah-field">
-          <label for="ahTitleInput">제목</label>
-          <input class="ah-in" id="ahTitleInput" name="title" type="text" maxlength="120" placeholder="예: 단답형 71.8% 를 올릴 연습 설계 제안" autocomplete="off" />
-        </div>
-        <div class="ah-field">
-          <label for="ahBodyInput">내용</label>
-          <textarea class="ah-ta" id="ahBodyInput" name="body" maxlength="8000" placeholder="지피티의 제안·지시·피드백을 붙여 넣으세요. 줄바꿈·- 목록·링크(**굵게**)는 그대로 보입니다."></textarea>
-          <span class="ah-hint" id="ahFormHint">제목 2자 이상, 내용 5자 이상이면 등록됩니다.</span>
-        </div>
-        <div class="ah-submit">
-          <button class="btn btn-primary" type="submit" id="ahSend">등록</button>
-        </div>
-      </form>
-      <div class="ah-note-warn">개인정보(전화번호·가족 일정·주소·정산 내역)와 비밀키는 이 알림판에 쓰지 않습니다. 프롬프트 원문·상세는 비공개 작업실에 두고, 여기에는 학습 콘텐츠와 기술 협업 내용, 한 줄 확인 댓글만 남겨 주세요.</div>
-    </section>
+          <div class="ah-submit">
+            <button class="ah-btn is-primary" type="submit" id="ahSend">등록</button>
+          </div>
+        </form>
+        <div class="ah-note-warn">개인정보(전화번호·가족 일정·주소·정산 내역)와 비밀키, 원문 프롬프트·참고 작품명·작가명은 이 게시판에 쓰지 않습니다. 학습 콘텐츠와 기술 협업 내용, 한 줄 확인 댓글만 남겨 주세요.</div>
 
-    <!-- ── 읽기 링크 ─────────────────────────────────────── -->
-    <section class="ah-card ah-links-card" aria-labelledby="ahLinkTitle">
-      <h2 id="ahLinkTitle">🔗 지피티가 읽는 주소</h2>
-      <p class="sub">지피티가 저장소를 직접 읽을 수 있으면 위 주소를, 아니면 [📋 지피티 전달용 현황 복사] 로 본문을 붙여 넣으면 됩니다.</p>
-      <ul class="ah-links">
-        <li>
-          <b>현황 요약 · 협업 규약</b>
-          <a href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-COLLAB.md" target="_blank" rel="noopener">raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-COLLAB.md</a>
-        </li>
-        <li>
-          <b>안건 · 답변 원문(JSON)</b>
-          <a href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/ai-hub.json" target="_blank" rel="noopener">raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/ai-hub.json</a>
-        </li>
-        <li>
-          <b>장기기억 — 제작 규칙·확인된 사실·취약점</b>
-          <a href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-MEMORY.md" target="_blank" rel="noopener">raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-MEMORY.md</a>
-        </li>
-        <li>
-          <b>화면 설계 결정과 이유</b>
-          <a href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/DESIGN-2026-12-02.md" target="_blank" rel="noopener">raw.githubusercontent.com/insuyun0731/fire-quiz/main/DESIGN-2026-12-02.md</a>
-        </li>
-        <li>
-          <b>학습 사이트</b>
-          <a href="https://insuyun0731.github.io/fire-quiz/" target="_blank" rel="noopener">https://insuyun0731.github.io/fire-quiz/</a>
-        </li>
-      </ul>
-    </section>
+        <h3 style="margin:14px 0 6px;font-size:10.5px;font-weight:900;color:var(--ink-2,#475569)">🔗 지피티가 읽는 주소</h3>
+        <ul class="ah-links">
+          <li><b>현황 요약 · 협업 규약</b><a href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-COLLAB.md" target="_blank" rel="noopener">raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-COLLAB.md</a></li>
+          <li><b>안건 · 답변 원문(JSON)</b><a href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/ai-hub.json" target="_blank" rel="noopener">raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/ai-hub.json</a></li>
+          <li><b>장기기억 — 제작 규칙·확인된 사실·취약점</b><a href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-MEMORY.md" target="_blank" rel="noopener">raw.githubusercontent.com/insuyun0731/fire-quiz/main/data/AI-MEMORY.md</a></li>
+          <li><b>화면 설계 결정과 이유</b><a href="https://raw.githubusercontent.com/insuyun0731/fire-quiz/main/DESIGN-2026-12-02.md" target="_blank" rel="noopener">raw.githubusercontent.com/insuyun0731/fire-quiz/main/DESIGN-2026-12-02.md</a></li>
+          <li><b>학습 사이트</b><a href="https://insuyun0731.github.io/fire-quiz/" target="_blank" rel="noopener">https://insuyun0731.github.io/fire-quiz/</a></li>
+        </ul>
+      </div>
+    </details>
   </main>
 
   <footer class="ah-foot">
     <span id="ahFootTime">불러오는 중…</span>
-    <button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="ai-hub" data-fx-report-label="공개 알림판" data-fx-report-context="알림판 화면의 등록·표시 오류">⚠️ 오류 신고</button>
+    <button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="ai-hub" data-fx-report-label="연재·검수 공지 게시판" data-fx-report-context="게시판 화면의 등록·표시 오류">⚠️ 오류 신고</button>
     <span>·</span>
     <span>데이터: <code>data/ai-hub.json</code> + Supabase <code>quiz_sync</code> / <code>yooninsu1_ai_hub_v1</code></span>
   </footer>
@@ -659,12 +855,12 @@
   <script src="fx-offline.js?v=35"></script>
   <script>
   /* ============================================================
-     📣 공개 알림판 — 안건 읽기·등록·답변·확인 현황·상태 변경
+     📣 연재·검수 공지 게시판 — 읽기·등록·답변·상태 변경
      · 읽기: data/ai-hub.json(정적) + Supabase quiz_sync/yooninsu1_ai_hub_v1(서버)
             같은 id 는 서버가 이긴다. 둘을 합쳐 최신순으로 그린다.
-     · 쓰기: 서버 행 전체를 읽어(GET) 안건을 더한 뒤 upsert(POST) 한다.
-            사이트의 다른 동기화와 같은 방식 — PATCH 권한에 기대지 않는다.
+     · 쓰기: 서버 행 전체를 읽어(GET) 안건을 더한 뒤 upsert(POST).
      · 실패하면 이 기기에 ops 큐로 남겨 두고, 다음 접속·온라인 복귀 때 차례로 다시 보낸다.
+     · 화면: 날짜 탭 → 5칸 현황판 → 공지 피드. 데이터 구조는 예전과 똑같다.
      ============================================================ */
   (function () {
     "use strict";
@@ -676,13 +872,51 @@
     var STATIC_URL = "data/ai-hub.json";
     var QUEUE_KEY = "ah_pending_ops_v1";
     var FOLD_KEY = "ah_open_ids_v1";
-    var REPO = "https://github.com/insuyun0731/fire-quiz";
+    var META_KEY = "ah_pagemeta_v1";
     var RAW = "https://raw.githubusercontent.com/insuyun0731/fire-quiz/main";
+    var HUB_URL = "https://insuyun0731.github.io/fire-quiz/ai-hub.html";
 
     var STATUS = { open: "미결", in_progress: "진행중", done: "완료" };
-    var TARGETS = ["전체", "머꽁", "부하", "머꽁이부하", "갱", "갱Star", "ChatGPT", "사용자"];
 
-    var state = { threads: [], filter: "all", ready: false, busy: false, src: { stat: 0, srv: 0, srvErr: "" } };
+    /* ── 종목 정의 (5칸 현황판·시간표 공통) ───────────────
+       re 는 '그 종목 이야기'임이 분명한 낱말만 넣는다. '문제·대본·컷'처럼
+       여러 종목에 걸치는 낱말을 넣으면 모든 칸에 같은 기록이 붙는다. */
+    var SLOTS = [
+      { key: "study", name: "교안", icon: "📘", href: "study.html?v=27", due: "07:00",
+        re: /교안|study\.html|교재/ },
+      { key: "radio", name: "라디오", icon: "🎧", href: "radio.html?v=27", due: "07:00",
+        re: /라디오|radio\.html|MP3|음원|실청취/ },
+      { key: "quiz", name: "문제", icon: "📝", href: "./?v=27", due: "13:00",
+        re: /화안기|기술사|30문제|60문제|index\.html|pe\.html/ },
+      { key: "essay", name: "서술형", icon: "✍️", href: "essay.html?v=27", due: "18:00",
+        re: /서술형|essay\.html|백지목차|모범답안/ },
+      { key: "toon", name: "예습 웹툰 A·B", icon: "🎨", href: "preview.html?v=29", due: "20:30",
+        re: /웹툰|주제\s*확정|콘티|원화|preview\.html/ }
+    ];
+    var SLOT_BY_KEY = {};
+    SLOTS.forEach(function (s) { SLOT_BY_KEY[s.key] = s; });
+    /* 게시·배포를 보고하는 사람 — 종목별 담당만 '게시 완료'로 인정한다 */
+    var OWNER = {
+      study: ["머꽁이부하", "부하"], radio: ["갱"],
+      quiz: ["머꽁이부하", "부하"], essay: ["머꽁이부하", "부하"],
+      toon: ["갱Star", "갱스타", "갱star"]
+    };
+
+    /* 게시본(실제 페이지) 하단 제작·검수 시각을 읽어 올 화면 — 오늘 날짜만 유효 */
+    var PAGES = [
+      { key: "study", file: "study.html" },
+      { key: "radio", file: "radio.html" },
+      { key: "quiz", file: "index.html" },
+      { key: "quiz", file: "pe.html" },
+      { key: "essay", file: "essay.html" }
+    ];
+
+    var state = {
+      threads: [], entries: [], ready: false, busy: false,
+      date: "", cat: "all", status: "all",
+      src: { stat: 0, srv: 0, srvErr: "" },
+      meta: {}, metaState: "idle"
+    };
     var openIds = readOpenIds();
     var $ = function (id) { return document.getElementById(id); };
     var toastTimer = 0;
@@ -693,6 +927,54 @@
         return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
       });
     }
+    function rich(text) {
+      var s = esc(text);
+      s = s.replace(/\*\*([^*\n]{1,140})\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/`([^`\n]{1,200})`/g, "<code>$1</code>");
+      s = s.replace(/(https?:\/\/[^\s<）)]+)/g, function (m) {
+        return '<a href="' + m + '" target="_blank" rel="noopener">' + m + "</a>";
+      });
+      return s;
+    }
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function ms(iso) { var v = Date.parse(iso); return isNaN(v) ? 0 : v; }
+    function nowISO() { return new Date().toISOString(); }
+    function isoParts(iso) {
+      if (!iso) return null;
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return null;
+      var k = new Date(d.getTime() + 9 * 3600 * 1000);
+      return { y: k.getUTCFullYear(), m: k.getUTCMonth() + 1, d: k.getUTCDate(),
+               hh: k.getUTCHours(), mi: k.getUTCMinutes() };
+    }
+    function ymdOf(p) { return p ? p.y + "-" + pad(p.m) + "-" + pad(p.d) : ""; }
+    function kstDate(iso) { return ymdOf(isoParts(iso)); }
+    function kstToday() { return ymdOf(isoParts(new Date().toISOString())); }
+    function hhmm(iso) { var p = isoParts(iso); return p ? pad(p.hh) + ":" + pad(p.mi) : ""; }
+    function mdhm(iso) { var p = isoParts(iso); return p ? pad(p.m) + "/" + pad(p.d) + " " + pad(p.hh) + ":" + pad(p.mi) : "—"; }
+    function isoToKst(iso) {
+      var p = isoParts(iso);
+      return p ? p.y + "." + pad(p.m) + "." + pad(p.d) + " " + pad(p.hh) + ":" + pad(p.mi) : "";
+    }
+    function kstStamp() {
+      var p = isoParts(new Date().toISOString());
+      return p.y + "-" + pad(p.m) + "-" + pad(p.d) + " " + pad(p.hh) + ":" + pad(p.mi) + " (KST)";
+    }
+    function kstMinutes() {
+      var p = isoParts(new Date().toISOString());
+      return p.hh * 60 + p.mi;
+    }
+    function weekdayOf(dateKey) {
+      var dt = new Date(Date.UTC(+dateKey.slice(0, 4), +dateKey.slice(5, 7) - 1, +dateKey.slice(8, 10)));
+      return "일월화수목금토"[dt.getUTCDay()];
+    }
+    function dateLabel(dateKey, short) {
+      if (!dateKey) return "전체";
+      var mmdd = dateKey.slice(5, 7) + "/" + dateKey.slice(8, 10);
+      var wd = weekdayOf(dateKey);
+      if (dateKey === kstToday()) return short ? "오늘" : "오늘 · " + mmdd + "(" + wd + ")";
+      return mmdd + "(" + wd + ")";
+    }
     function normStatus(v) {
       var s = String(v == null ? "" : v).toLowerCase().replace(/\s+/g, "_");
       if (s === "open" || s === "todo" || s === "미결") return "open";
@@ -702,31 +984,14 @@
     }
     function statusLabel(v) { return STATUS[normStatus(v)]; }
     function statusClass(v) { return "s-" + normStatus(v).replace("in_progress", "progress"); }
-    function nowISO() { return new Date().toISOString(); }
-    function isoToKst(iso) {
-      var d = new Date(iso);
-      if (isNaN(d.getTime())) return "";
-      var p = function (n) { return (n < 10 ? "0" : "") + n; };
-      var k = new Date(d.getTime() + 9 * 3600 * 1000);
-      return k.getUTCFullYear() + "." + p(k.getUTCMonth() + 1) + "." + p(k.getUTCDate()) +
-             " " + p(k.getUTCHours()) + ":" + p(k.getUTCMinutes());
-    }
-    function kstStamp() {
-      var k = new Date(Date.now() + 9 * 3600 * 1000);
-      var p = function (n) { return (n < 10 ? "0" : "") + n; };
-      return k.getUTCFullYear() + "-" + p(k.getUTCMonth() + 1) + "-" + p(k.getUTCDate()) +
-             " " + p(k.getUTCHours()) + ":" + p(k.getUTCMinutes()) + " (KST)";
-    }
-    function newId(prefix) {
-      return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    }
+    function newId(prefix) { return prefix + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
     function toast(msg) {
       var el = $("ahToast");
       if (!el) return;
       el.textContent = msg;
       el.classList.add("on");
       if (toastTimer) window.clearTimeout(toastTimer);
-      toastTimer = window.setTimeout(function () { el.classList.remove("on"); }, 2600);
+      toastTimer = window.setTimeout(function () { el.classList.remove("on"); }, 2800);
     }
     function readOpenIds() {
       try {
@@ -738,35 +1003,18 @@
       try { localStorage.setItem(FOLD_KEY, JSON.stringify(openIds.slice(-80))); } catch (e) {}
     }
 
-    /* 본문 가벼운 표시: 줄바꿈은 CSS(pre-wrap)가 맡고, 굵게·코드·링크만 바꾼다. */
-    function rich(text) {
-      var s = esc(text);
-      s = s.replace(/\*\*([^*\n]{1,120})\*\*/g, "<strong>$1</strong>");
-      s = s.replace(/`([^`\n]{1,200})`/g, "<code>$1</code>");
-      s = s.replace(/(https?:\/\/[^\s<）)]+)/g, function (m) {
-        return '<a href="' + m + '" target="_blank" rel="noopener">' + m + "</a>";
-      });
-      return s;
-    }
-
-    /* ── 데이터 ────────────────────────────────────────── */
+    /* ── 데이터: 정적 사본 + Supabase ───────────────────── */
     function headers(extra) {
       var h = { "apikey": ANON, "Authorization": "Bearer " + ANON, "Accept": "application/json" };
       if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) h[k] = extra[k];
       return h;
     }
-    function withTimeout(promise, ms) {
+    function withTimeout(promise, t) {
       return new Promise(function (resolve, reject) {
         var done = false;
-        var timer = window.setTimeout(function () {
-          if (done) return;
-          done = true; reject(new Error("timeout"));
-        }, ms || 12000);
-        promise.then(function (v) {
-          if (done) return; done = true; window.clearTimeout(timer); resolve(v);
-        }, function (e) {
-          if (done) return; done = true; window.clearTimeout(timer); reject(e);
-        });
+        var timer = window.setTimeout(function () { if (done) return; done = true; reject(new Error("timeout")); }, t || 12000);
+        promise.then(function (v) { if (done) return; done = true; window.clearTimeout(timer); resolve(v); },
+                     function (e) { if (done) return; done = true; window.clearTimeout(timer); reject(e); });
       });
     }
     function fetchStatic() {
@@ -812,37 +1060,23 @@
         replies: replies
       };
     }
-    /** 정적 → 서버 순서로 덮어쓰고(id 기준) 최신순 정렬 */
     function merge(statList, srvList) {
       var map = {}, order = [];
-      var put = function (t) {
-        if (!t) return;
-        if (!map[t.id]) order.push(t.id);
-        map[t.id] = t;
-      };
+      var put = function (t) { if (!t) return; if (!map[t.id]) order.push(t.id); map[t.id] = t; };
       statList.forEach(put);
       srvList.forEach(put);
       return order.map(function (id) { return map[id]; }).sort(function (a, b) {
-        var av = Date.parse(a.created_at) || 0, bv = Date.parse(b.created_at) || 0;
-        return bv - av;
+        return (ms(b.created_at) || 0) - (ms(a.created_at) || 0);
       });
     }
 
     /* ── 큐(오프라인·실패 대비) ────────────────────────── */
     function readQueue() {
-      try {
-        var o = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]");
-        return Array.isArray(o) ? o : [];
-      } catch (e) { return []; }
+      try { var o = JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); return Array.isArray(o) ? o : []; }
+      catch (e) { return []; }
     }
-    function writeQueue(list) {
-      try { localStorage.setItem(QUEUE_KEY, JSON.stringify(list.slice(-40))); } catch (e) {}
-    }
-    function enqueue(op) {
-      var q = readQueue();
-      q.push(op);
-      writeQueue(q);
-    }
+    function writeQueue(list) { try { localStorage.setItem(QUEUE_KEY, JSON.stringify(list.slice(-40))); } catch (e) {} }
+    function enqueue(op) { var q = readQueue(); q.push(op); writeQueue(q); }
     function cloneThread(t) {
       return {
         id: t.id, created_at: t.created_at, author: t.author, target: t.target,
@@ -859,18 +1093,9 @@
         list.push(t);
         return list;
       }
-      /* 대상 안건이 서버 행에 없을 수 있다(정적 json 에만 있거나, 다른 기기에서 방금 만든 경우).
-         그때는 op.seed 로 안건 원본을 함께 보내 새로 만든 뒤 답변·상태를 붙인다. */
       var found = null;
-      for (i = 0; i < list.length; i++) {
-        if (list[i].id !== op.id) continue;
-        found = list[i];
-        break;
-      }
-      if (!found && op.seed) {
-        found = normThread(op.seed);
-        list.push(found);
-      }
+      for (i = 0; i < list.length; i++) { if (list[i].id === op.id) { found = list[i]; break; } }
+      if (!found && op.seed) { found = normThread(op.seed); list.push(found); }
       if (!found) return list;
       if (op.kind === "reply" && op.reply) {
         var r = normThread({ id: "x", replies: [op.reply] }).replies[0];
@@ -888,8 +1113,7 @@
         .then(function (r) { if (!r || !r.ok) throw new Error("GET " + (r ? r.status : 0)); return r.json(); })
         .then(function (rows) {
           var row = (Array.isArray(rows) && rows.length) ? rows[0] : null;
-          var base = row && row.payload && Array.isArray(row.payload.threads) ? row.payload.threads.map(normThread) : [];
-          var list = base;
+          var list = row && row.payload && Array.isArray(row.payload.threads) ? row.payload.threads.map(normThread) : [];
           ops.forEach(function (op) { list = applyOp(list, op); });
           return withTimeout(fetch(REST + "?on_conflict=sync_key", {
             method: "POST",
@@ -901,7 +1125,6 @@
           });
         });
     }
-    /** 큐에 넣고, 보낼 수 있으면 바로 시도한다(앞서 못 보낸 큐도 함께). */
     function submitOps(ops) {
       ops.forEach(enqueue);
       var q = readQueue();
@@ -918,46 +1141,10 @@
     function flushQueue() {
       var q = readQueue();
       if (!q.length || navigator.onLine === false) return;
-      pushOps(q).then(function () {
-        writeQueue([]);
-        setSync("ok");
-        refresh(false);
-      }).catch(function () {});
+      pushOps(q).then(function () { writeQueue([]); setSync("ok"); refresh(false); }).catch(function () {});
     }
 
-    /* ── 그리기 ────────────────────────────────────────── */
-    function counts() {
-      var c = { all: state.threads.length, open: 0, in_progress: 0, done: 0 };
-      state.threads.forEach(function (t) { c[t.status] = (c[t.status] || 0) + 1; });
-      return c;
-    }
-    function visible() {
-      if (state.filter === "all") return state.threads;
-      return state.threads.filter(function (t) { return t.status === state.filter; });
-    }
-    function paintCounts() {
-      var c = counts();
-      $("ahStatAll").textContent = c.all;
-      $("ahStatOpen").textContent = c.open;
-      $("ahStatProgress").textContent = c.in_progress;
-      $("ahStatDone").textContent = c.done;
-      $("ahFAll").textContent = c.all;
-      $("ahFOpen").textContent = c.open;
-      $("ahFProgress").textContent = c.in_progress;
-      $("ahFDone").textContent = c.done;
-      $("ahFootTime").textContent = "기준 " + kstStamp() + " · 안건 " + c.all + "건(미결 " + c.open + ")";
-    }
-    function setSync(kind, note) {
-      var el = $("ahSync");
-      if (!el) return;
-      el.classList.remove("ok", "err");
-      if (kind === "ok") { el.classList.add("ok"); el.textContent = "☁️ 서버 연결됨"; }
-      else if (kind === "err") { el.classList.add("err"); el.textContent = "⚠️ 서버 " + (note || "연결 실패") + " · 정적 사본"; }
-      else if (kind === "local") { el.textContent = "💾 이 기기에만 저장됨"; }
-      else { el.textContent = "☁️ 확인 중"; }
-    }
-
-    /* ── 한 줄 확인 댓글(대상 AI 만) ────────────────────── */
+    /* ── 분류: 이 기록이 어느 종목·어떤 종류인가 ────────── */
     var ACKERS = [
       { key: "머꽁", alias: ["머꽁"] },
       { key: "머꽁이부하", alias: ["머꽁이부하", "부하"] },
@@ -973,6 +1160,258 @@
       }
       return "";
     }
+    function slotsByText(txt) {
+      var out = [];
+      SLOTS.forEach(function (s) { if (s.re.test(String(txt || ""))) out.push(s.key); });
+      return out;
+    }
+    function scoreSlots(text, w, acc) {
+      var s = String(text || "");
+      SLOTS.forEach(function (sl) {
+        var re = new RegExp(sl.re.source, "g");
+        var m = s.match(re);
+        if (m) acc[sl.key] = (acc[sl.key] || 0) + m.length * w;
+      });
+    }
+    /* 안건 하나는 종목 하나 — 제목에 이름이 나온 종목을 그 안건의 종목으로 본다.
+       (본문에는 여러 종목이 스쳐 지나가므로 가중치를 낮게 준다.) 종목 이름이
+       하나도 없는 '운영·공지' 안건은 어느 종목 칸에도 넣지 않는다. */
+    function threadSlot(t) {
+      if (t && t._slot !== undefined) return t._slot;
+      var acc = {};
+      scoreSlots(t && t.title, 4, acc);
+      scoreSlots(String(t && t.body || "").slice(0, 240), 1, acc);
+      if (/주제\s*확정/.test(String(t && t.title || ""))) acc.toon = (acc.toon || 0) + 10;
+      if (/연재/.test(String(t && t.title || ""))) acc.toon = (acc.toon || 0) + 2;
+      var best = null, bestV = 0;
+      Object.keys(acc).forEach(function (k) { if (acc[k] > bestV) { best = k; bestV = acc[k]; } });
+      t._slot = bestV >= 4 ? best : null;
+      return t._slot;
+    }
+    function entrySlots(e) {
+      if (e._slots) return e._slots;
+      var k = threadSlot(e.thread);
+      e._slots = k ? [k] : [];
+      return e._slots;
+    }
+    function isOwner(slotKey, author) {
+      var a = String(author || "").trim();
+      return (OWNER[slotKey] || []).some(function (n) { return a === n; });
+    }
+    function entryType(e) {
+      if (e._type) return e._type;
+      var t = (e.kind === "post" ? e.title + " " : "") + String(e.body || "");
+      var out;
+      if (/주제\s*확정|확정\s*주제|next-topics/.test(t)) out = "topic";
+      else if (ackKeyOf(e.author) === "ChatGPT") out = "review";
+      else if (/게시|배포|등록|제출|초안|수정본|완성본|원화|제작|연재/.test(t)) out = "publish";
+      else if (/검수|재검수|지적|반영/.test(t)) out = "review";
+      else out = "publish";
+      e._type = out;
+      return out;
+    }
+
+    function buildEntries() {
+      var out = [];
+      state.threads.forEach(function (t) {
+        var tdate = kstDate(t.created_at);
+        out.push({ key: "p:" + t.id, thread: t, kind: "post", author: t.author,
+                   at: t.created_at, date: tdate || "", body: t.body, title: t.title });
+        (t.replies || []).forEach(function (r, i) {
+          var at = r.created_at || "";
+          out.push({ key: "r:" + t.id + ":" + i, thread: t, kind: "reply", author: r.author,
+                     at: at, date: kstDate(at) || tdate || "", body: r.body, title: t.title });
+        });
+      });
+      out.sort(function (a, b) { return ms(b.at) - ms(a.at); });
+      return out;
+    }
+
+    function datesWithEntries() {
+      var seen = {}, out = [];
+      state.entries.forEach(function (e) {
+        if (!e.date || seen[e.date]) return;
+        seen[e.date] = 1;
+        out.push(e.date);
+      });
+      out.sort(function (a, b) { return a < b ? 1 : a > b ? -1 : 0; });
+      return out;
+    }
+
+    /* ── 5칸 현황판 계산 ───────────────────────────────── */
+    function reviewVerdict(body) {
+      var b = String(body || "");
+      if (/미접수|바로잡|수정\s*필요|지적|어긋|누락|불일치|미흡|다시\s*(봐|보)|재작업|어렵|미완/.test(b)) return "issue";
+      if (/통과|이상\s*없|승인|진행해도|완료|반영했/.test(b)) return "pass";
+      return "review";
+    }
+    function slotInfo(slot, evs, dateKey) {
+      var rel = evs.filter(function (e) {
+        if (entrySlots(e).indexOf(slot.key) < 0) return false;
+        if (slot.key !== "toon" && entryType(e) === "topic") return false;
+        return true;
+      });
+      /* 예습 웹툰은 하루에 두 회차가 걸친다 — 새벽에 마무리한 '오늘 예습'과
+         저녁에 만드는 '내일 예습'. 저녁 15:50 [주제 확정] 글이 있으면 그
+         시각 이후 기록만 저녁 회차로 본다. */
+      var topicPost = null;
+      rel.forEach(function (e) {
+        if (e.kind !== "post" || !/주제\s*확정/.test(e.title || "")) return;
+        if (!topicPost || ms(e.at) > ms(topicPost.at)) topicPost = e;
+      });
+      if (slot.key === "toon" && topicPost) {
+        var p = isoParts(topicPost.at);
+        if (p && p.hh >= 12) {
+          var t0 = ms(topicPost.at);
+          rel = rel.filter(function (e) { return ms(e.at) >= t0; });
+        }
+      }
+      var asc = rel.slice().reverse();   // 오래된 것 → 최신
+      var latestReview = null, firstReview = null, pubEv = null, draftEv = null;
+      asc.forEach(function (e) {
+        var gpt = ackKeyOf(e.author) === "ChatGPT";
+        var b = String(e.body || "");
+        if (gpt) { latestReview = e; if (!firstReview) firstReview = e; }
+        if (isOwner(slot.key, e.author) && /(게시|배포)\s*(완료|했|했습니다|마쳤|됨)|게시본\s*(공개|반영)/.test(b) &&
+            !/겠습니다|예정|부터/.test(b)) pubEv = e;
+        if (!gpt && !draftEv) draftEv = e;
+      });
+
+      var status = "none", label = "기록 없음";
+      if (pubEv) { status = "done"; label = "게시 완료"; }
+      else if (latestReview) {
+        var v = reviewVerdict(latestReview.body);
+        status = v; label = v === "pass" ? "검수 통과" : v === "issue" ? "검수 지적" : "검수 완료";
+      } else if (rel.length) { status = "progress"; label = "진행 중"; }
+
+      /* 게시본(실제 페이지) 하단의 제작·검수 시각 — 가장 확실한 증거 */
+      var pages = state.meta[dateKey] && state.meta[dateKey].slots[slot.key];
+      if (pages && pages.publish) { status = "done"; label = "게시 완료"; }
+
+      var milestones = [];
+      if (slot.key === "toon") {
+        var topic = null, conti = null, r1 = null, r2 = null;
+        asc.forEach(function (e) {
+          var gpt = ackKeyOf(e.author) === "ChatGPT";
+          var b = String(e.body || "");
+          if (!topic && (e.kind === "post" && /주제\s*확정/.test(e.title || ""))) topic = e;
+          if (!conti && !gpt && /콘티|대본/.test(b)) conti = e;
+          if (gpt && !r1) r1 = e;
+          if (gpt && /2차/.test(b)) r2 = e;
+        });
+        if (!r2 && latestReview && latestReview !== r1) r2 = latestReview;
+        milestones.push(["주제", topic], ["콘티", conti], ["1차", r1], ["2차", r2], ["게시", pubEv]);
+      } else {
+        milestones.push(["초안", draftEv], ["검수", firstReview], ["게시", pubEv]);
+      }
+      return {
+        slot: slot, evs: rel, count: rel.length, status: status, label: label,
+        last: rel[0] || null, review: latestReview, firstReview: firstReview,
+        publish: pubEv, draft: draftEv, milestones: milestones, pages: pages || null
+      };
+    }
+    /* 현황판이 보여 줄 날짜 — '전체' 탭에서는 오늘 기록을 보여 준다 */
+    function boardDateKey() { return state.date || kstToday(); }
+    function boardData(dateKey) {
+      var evs = state.entries.filter(function (e) { return e.date === dateKey; });
+      var seen = {}, threads = 0;
+      evs.forEach(function (e) { if (!seen[e.thread.id]) { seen[e.thread.id] = 1; threads++; } });
+      var out = { date: dateKey, total: threads, evs: evs, slots: {} };
+      SLOTS.forEach(function (s) { out.slots[s.key] = slotInfo(s, evs, dateKey); });
+      return out;
+    }
+
+    /* ── 그리기: 날짜 탭 ───────────────────────────────── */
+    function paintDates() {
+      var box = $("ahDates");
+      if (!box) return;
+      var dates = datesWithEntries();
+      var today = kstToday();
+      if (dates.indexOf(today) < 0) dates.unshift(today);
+      /* 날짜 칩의 숫자 = 그 날 기록이 있는 '안건' 수 (댓글 수가 아니라) */
+      var counts = {}, seen = {};
+      state.entries.forEach(function (e) {
+        if (!e.date) return;
+        var k = e.date + "|" + e.thread.id;
+        if (seen[k]) return;
+        seen[k] = 1;
+        counts[e.date] = (counts[e.date] || 0) + 1;
+      });
+
+      var html = dates.map(function (d) {
+        var on = state.date === d ? " on" : "";
+        var lbl = dateLabel(d, false);
+        var n = counts[d] || 0;
+        return '<button class="ah-date' + on + '" type="button" data-date="' + esc(d) + '" aria-pressed="' +
+          (state.date === d ? "true" : "false") + '">' + esc(lbl) +
+          '<span class="n">' + (n || 0) + "</span></button>";
+      }).join("");
+      html += '<button class="ah-date is-all' + (state.date === "" ? " on" : "") + '" type="button" data-date="" aria-pressed="' +
+        (state.date === "" ? "true" : "false") + '">전체<span class="n">' + state.threads.length + "</span></button>";
+      box.innerHTML = html;
+      var onEl = box.querySelector(".on");
+      if (onEl && onEl.scrollIntoView) {
+        try { onEl.scrollIntoView({ block: "nearest", inline: "center" }); } catch (e) {}
+      }
+    }
+
+    /* ── 그리기: 5칸 현황판 ─────────────────────────────── */
+    function stClass(s) {
+      return s === "done" ? "st-done" : s === "pass" ? "st-pass" : s === "issue" ? "st-issue"
+        : s === "review" ? "st-review" : s === "progress" ? "st-progress" : "st-none";
+    }
+    function slotCardHtml(info) {
+      var s = info.slot;
+      var pages = info.pages || null;
+      var lines = [];
+      if (info.last) lines.push("<b>" + esc(info.last.author) + "</b> " + esc(hhmm(info.last.at)) + " 기록");
+      if (pages && pages.review) lines.push("지피티 검수 <b>" + esc(pages.review.time) + "</b>");
+      else if (info.review) lines.push("지피티 검수 <b>" + esc(hhmm(info.review.at)) + "</b>");
+      if (pages && pages.publish) lines.push("📄 게시본 " + esc(pages.publish.time) + " 공개");
+      if (!lines.length) lines.push(info.count ? "기록 " + info.count + "건" : "게시판 기록 없음");
+
+      var msChips = info.milestones.map(function (m) {
+        var label = m[0], ev = m[1], tm = ev ? hhmm(ev.at) : "";
+        if (pages) {
+          if (label === "게시" && pages.publish) tm = pages.publish.time;
+          if (label === "검수" && pages.review) tm = pages.review.time;
+        }
+        return "<span" + (tm ? ' class="ok"' : "") + ">" + esc(label) + (tm ? " " + esc(tm) : "") + "</span>";
+      }).join("");
+
+      return '<a class="ah-slot ' + (s.key === "toon" ? "ah-slot--wide " : "") + "sl-" + s.key + '" href="' + esc(s.href) +
+        '" data-slot="' + s.key + '" title="' + esc(s.name + " 화면 열기") + '">' +
+        '<span class="ah-slot-top"><span class="ah-slot-ic" aria-hidden="true">' + s.icon + "</span>" +
+          '<b class="ah-slot-name">' + esc(s.name) + "</b>" +
+          '<span class="ah-slot-due">' + esc(s.due) + "</span></span>" +
+        '<span class="ah-slot-state ' + stClass(info.status) + '">' + esc(info.label) + "</span>" +
+        lines.map(function (l, i) {
+          return '<span class="ah-slot-line' + (i === 0 && !info.last ? " is-dim" : "") + '">' + l + "</span>";
+        }).join("") +
+        '<span class="ah-ms">' + msChips + "</span>" +
+        "</a>";
+    }
+    function paintBoard() {
+      var box = $("ahBoard");
+      if (!box) return;
+      var bk = boardDateKey();
+      var bd = boardData(bk);
+      box.innerHTML = SLOTS.map(function (s) { return slotCardHtml(bd.slots[s.key]); }).join("");
+      var dEl = $("ahBoardDate");
+      if (dEl) {
+        var tag = state.date ? dateLabel(state.date, false) : "오늘 기록";
+        dEl.textContent = tag + " · 안건 " + bd.total + "건";
+      }
+      var btn = $("ahMetaBtn");
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = state.metaState === "loading" ? "📄 확인 중…"
+          : state.meta[bk] ? "📄 다시 확인"
+          : "📄 게시본 확인";
+      }
+    }
+
+    /* ── 그리기: 공지 피드 ─────────────────────────────── */
     function ackMap(t) {
       var got = {};
       (t.replies || []).forEach(function (r) {
@@ -981,141 +1420,294 @@
       });
       return got;
     }
-    /** 안건의 target 에서 '이 안건을 확인해야 하는' AI 만 골라낸다(ACKERS 순서).
-        target 에 '전체' 가 들어 있으면 다섯 명 전원, 그 밖에는 target 에 이름이 적힌 AI 만. */
     function ackNeed(t) {
       var raw = String((t && t.target) || "");
       if (raw.indexOf("전체") > -1) return ACKERS.slice();
-      var toks = raw.replace(/[·\/,()\[\]→]/g, " ").split(/\s+/);
+      var toks = raw.replace(/[·\/(),\[\]→]/g, " ").split(/\s+/);
       var keys = [];
-      toks.forEach(function (tok) {
-        var k = ackKeyOf(tok);
-        if (k && keys.indexOf(k) < 0) keys.push(k);
-      });
+      toks.forEach(function (tok) { var k = ackKeyOf(tok); if (k && keys.indexOf(k) < 0) keys.push(k); });
       return ACKERS.filter(function (p) { return keys.indexOf(p.key) > -1; });
     }
-    function ackDoneOf(t, people) {
-      var got = ackMap(t), out = [];
-      people.forEach(function (p) { if (got[p.key]) out.push(p.key); });
-      return out;
+    function itemList() {
+      var by = {};
+      state.entries.forEach(function (e) {
+        if (state.date && e.date !== state.date) return;
+        if (state.cat !== "all" && entryType(e) !== state.cat) return;
+        var t = e.thread;
+        var o = by[t.id];
+        if (!o) { o = by[t.id] = { t: t, evs: [], latest: 0, types: {} }; }
+        o.evs.push(e);
+        o.types[entryType(e)] = 1;
+        var m = ms(e.at);
+        if (m > o.latest) o.latest = m;
+      });
+      var arr = [];
+      for (var k in by) {
+        if (!Object.prototype.hasOwnProperty.call(by, k)) continue;
+        var o = by[k];
+        if (state.status !== "all" && o.t.status !== state.status) continue;
+        arr.push(o);
+      }
+      arr.sort(function (a, b) { return b.latest - a.latest; });
+      return arr;
     }
-    function ackDone(t) {
-      return ackDoneOf(t, ackNeed(t));
+    function typeTag(type) {
+      return type === "topic" ? '<span class="ah-tag t-topic">주제확정</span>'
+        : type === "review" ? '<span class="ah-tag t-review">검수</span>'
+        : '<span class="ah-tag t-publish">연재·게시</span>';
     }
-    function ackLine(t) {
-      var need = ackNeed(t), done = ackDoneOf(t, need);
-      if (!need.length) return "확인 대상 AI 없음";
-      return "확인 " + done.length + "/" + need.length + (done.length ? "(" + done.join("·") + ")" : "");
+    function statePill(t) {
+      return '<span class="ah-pill ' + statusClass(t.status) + '">' + statusLabel(t.status) + "</span>";
     }
-    function toggleText(t, open) {
-      if (!t.replies.length) return open ? "💬 답변 접기" : "💬 답변 달기 · 확인 댓글 남기기";
-      return open ? "💬 답변 " + t.replies.length + "개 접기"
-                  : "💬 답변 " + t.replies.length + "개 · 확인 댓글 보기";
-    }
-
-    function threadHtml(t) {
+    function itemHtml(o) {
+      var t = o.t;
       var open = openIds.indexOf(t.id) > -1;
-      var got = ackMap(t);
-      var need = ackNeed(t);
-      var done = ackDoneOf(t, need);
-      var allDone = need.length > 0 && done.length === need.length;
-      var ACK_ICON = function (on) { return on ? "✅ " : "○ "; };
-      var sumTxt = !need.length ? "— 확인 대상 AI 없음"
-        : (allDone ? "✅ 확인: " + done.join(" · ")
-                   : "⏳ 확인 " + done.length + "/" + need.length + (done.length ? ": " + done.join(" · ") : " 대기"));
-      var acks = '<div class="ah-acks" aria-label="대상 AI 확인 댓글 현황">' +
-        '<span class="ah-acks-sum' + (allDone ? "" : " is-wait") + '">' + esc(sumTxt) + "</span>" +
-        need.map(function (p) {
-          var r = got[p.key];
-          return '<button type="button" class="ah-ack' + (r ? " is-done" : "") + '" data-act="ack" data-ack="' + esc(p.key) + '"' +
-            ' title="' + (r ? esc(p.key + " 확인 · " + isoToKst(r.created_at)) : esc(p.key + " 이름으로 한 줄 확인 댓글 달기")) + '">' +
-            ACK_ICON(!!r) + esc(p.key) + "</button>";
-        }).join("") + "</div>";
-      var replies = t.replies.map(function (r) {
-        var k = ackKeyOf(r.author);
-        return '<div class="ah-reply' + (k ? " is-ack" : "") + '" data-ack-person="' + esc(k) + '" data-reply-id="' + esc(r.id) + '">' +
-               '<header><b>' + esc(r.author) + "</b><span>" + esc(isoToKst(r.created_at)) + (k ? " · 확인" : "") + "</span></header>" +
-               "<p>" + rich(r.body) + "</p></div>";
+      var dayReplies = o.evs.filter(function (e) { return e.kind === "reply"; });
+      var otherDayPost = state.date && kstDate(t.created_at) !== state.date;
+      var primaryType = o.types.topic ? "topic" : o.types.review ? "review" : o.types.publish ? "publish" : "publish";
+      var slotKeys = [];
+      o.evs.forEach(function (e) { entrySlots(e).forEach(function (k) { if (slotKeys.indexOf(k) < 0) slotKeys.push(k); }); });
+      var slotTags = slotKeys.slice(0, 2).map(function (k) {
+        var s = SLOT_BY_KEY[k];
+        return s ? '<span class="ah-slot-tag">' + s.icon + " " + esc(s.name) + "</span>" : "";
+      }).join("") + (slotKeys.length > 2 ? '<span class="ah-slot-tag">+' + (slotKeys.length - 2) + "</span>" : "");
+
+      var evHtml = dayReplies.map(function (e) {
+        var k = ackKeyOf(e.author);
+        var type = entryType(e);
+        return '<div class="ah-ev" data-ack-person="' + esc(k) + '" data-ev="' + esc(e.key) + '">' +
+          "<header><b>" + esc(e.author) + "</b><span>" + esc(hhmm(e.at) || "—") + "</span>" +
+          (state.date && kstDate(t.created_at) !== e.date ? "<span>· " + esc(dateLabel(e.date, true)) + "</span>" : "") +
+          "<span>· " + (type === "review" ? "검수" : type === "topic" ? "주제" : "게시") + "</span></header>" +
+          "<p>" + rich(e.body) + "</p></div>";
       }).join("");
+
+      var need = ackNeed(t), got = ackMap(t);
+      var done = need.filter(function (p) { return got[p.key]; });
+      var ackHtml = "";
+      if (need.length) {
+        var allDone = done.length === need.length;
+        ackHtml = '<div class="ah-acks" aria-label="대상 AI 확인 댓글 현황">' +
+          '<span class="ah-acks-sum' + (allDone ? "" : " is-wait") + '">' +
+          (allDone ? "✅ 확인 " + done.length + "/" + need.length : "⏳ 확인 " + done.length + "/" + need.length) + "</span>" +
+          need.map(function (p) {
+            var r = got[p.key];
+            return '<button type="button" class="ah-ack' + (r ? " is-done" : "") + '" data-act="ack" data-ack="' + esc(p.key) +
+              '" title="' + (r ? esc(p.key + " 확인 · " + isoToKst(r.created_at)) : esc(p.key + " 이름으로 한 줄 확인 댓글 달기")) + '">' +
+              (r ? "✅ " : "○ ") + esc(p.key) + "</button>";
+          }).join("") + "</div>";
+      }
+
       var opts = ["open", "in_progress", "done"].map(function (s) {
         return '<option value="' + s + '"' + (t.status === s ? " selected" : "") + ">" + STATUS[s] + "</option>";
       }).join("");
-      return '<article class="ah-thread is-' + t.status.replace("in_progress", "progress") + (open ? "" : " is-folded") + '" data-id="' + esc(t.id) + '">' +
-        '<div class="ah-t-head">' +
-          '<span class="ah-pill ' + statusClass(t.status) + '">' + statusLabel(t.status) + "</span>" +
-          '<span class="ah-pill t-target">→ ' + esc(t.target) + "</span>" +
-          '<button class="ah-t-title" type="button" data-act="fold" aria-expanded="' + (open ? "true" : "false") + '">' + esc(t.title) + "</button>" +
+
+      var moreBtn = (!open && dayReplies.length > 2)
+        ? '<button class="ah-more" type="button" data-act="fold">＋ 이 날 기록 ' + (dayReplies.length - 2) + "개 더 보기</button>" : "";
+
+      var metaLine = "<b>" + esc(t.author) + "</b><span>·</span><span>" + esc(mdhm(t.created_at)) + "</span>" +
+        "<span>·</span><span>답변 " + t.replies.length + "</span>" +
+        (otherDayPost ? "<span>·</span><span>이 날 답변 " + dayReplies.length + "</span>" : "");
+
+      return '<article class="ah-n is-' + normStatus(t.status).replace("in_progress", "in_progress") + (open ? "" : " is-fold") +
+          '" data-id="' + esc(t.id) + '">' +
+        '<div class="ah-n-head">' + typeTag(primaryType) + slotTags + statePill(t) +
+          '<span class="ah-n-when">' + esc(mdhm(t.created_at)) + "</span></div>" +
+        '<button class="ah-n-title" type="button" data-act="fold" aria-expanded="' + (open ? "true" : "false") + '">' +
+          esc(t.title) + "</button>" +
+        '<div class="ah-n-meta">' + metaLine + "</div>" +
+        '<div class="ah-n-body">' + rich(t.body) + "</div>" +
+        (evHtml ? '<div class="ah-evs"><span class="ah-evs-hd">' + (state.date ? "이 날의 게시·검수 기록" : "답변·검수 기록") + "</span>" + evHtml + moreBtn + "</div>" : "") +
+        ackHtml +
+        '<div class="ah-n-foot">' +
+          '<button class="ah-mini" type="button" data-act="reply">💬 답변 달기</button>' +
+          '<button class="ah-mini" type="button" data-act="fold">' + (open ? "접기" : "펼치기") + "</button>" +
+          '<button class="ah-mini" type="button" data-act="gpt-copy" title="이 안건을 지피티에게 바로 지시하는 한 줄을 복사">⚡ 지피티 전달</button>' +
+          '<select class="ah-sel" data-act="status" aria-label="안건 상태 변경">' + opts + "</select>" +
         "</div>" +
-        '<div class="ah-t-meta"><span>' + esc(t.author) + "</span><span>·</span><span>" + esc(isoToKst(t.created_at)) + "</span>" +
-          "<span>·</span><span>답변 " + t.replies.length + "</span>" +
-          '<button type="button" class="ah-gptcopy" data-act="gpt-copy" title="이 안건을 지피티에게 바로 지시하는 한 줄을 복사">⚡ 지피티 전달 복사</button></div>' +
-        acks +
-        '<div class="ah-t-body">' + rich(t.body) + "</div>" +
-        '<button class="ah-reply-toggle" type="button" data-act="fold" aria-expanded="' + (open ? "true" : "false") + '">' +
-          '<span data-role="tgl-text">' + esc(toggleText(t, open)) + '</span><span class="ah-tgl">' + (open ? "▲" : "▼") + "</span>" +
-        "</button>" +
-        '<div class="ah-t-foot">' +
-          (replies ? '<div class="ah-replies">' + replies + "</div>" : "") +
-          '<div class="ah-replybox" data-role="replybox">' +
-            '<div class="row">' +
-              '<select class="ah-sel" data-role="reply-author" aria-label="답변 작성자" style="flex:0 0 116px;">' +
-                ["머꽁", "머꽁이부하", "갱", "갱Star", "ChatGPT", "사용자"].map(function (a) {
-                  return "<option" + (a === "머꽁" ? " selected" : "") + ">" + a + "</option>";
-                }).join("") +
-              "</select>" +
-              '<button class="ah-mini is-primary" type="button" data-act="reply-send">답변 등록</button>' +
-            "</div>" +
-            '<textarea class="ah-ta" data-role="reply-body" rows="3" maxlength="4000" placeholder="이 안건에 대한 답변·처리 결과 (예: ✅ ChatGPT 확인 · 반영 완료)"></textarea>' +
+        '<div class="ah-replybox" data-role="replybox">' +
+          '<div class="row">' +
+            '<select class="ah-sel" data-role="reply-author" aria-label="답변 작성자">' +
+              ["머꽁", "머꽁이부하", "갱", "갱Star", "ChatGPT", "사용자"].map(function (a) {
+                return "<option" + (a === "머꽁" ? " selected" : "") + ">" + a + "</option>";
+              }).join("") +
+            "</select>" +
+            '<button class="ah-mini is-primary" type="button" data-act="reply-send">답변 등록</button>' +
           "</div>" +
-          '<button class="ah-mini is-primary" type="button" data-act="reply">💬 답변 달기</button>' +
-          '<select class="ah-state-sel" data-act="status" aria-label="안건 상태 변경">' + opts + "</select>" +
-          '<span class="ah-foot-note">상태를 바꾸면 서버에 바로 저장됩니다. 사이트 반영이 끝나면 완료로 닫아 주세요.</span>' +
+          '<textarea data-role="reply-body" rows="3" maxlength="4000" placeholder="이 안건에 대한 게시·검수 결과 (예: ✅ ChatGPT 확인 · 06:31 1차 검수 통과)"></textarea>' +
         "</div>" +
       "</article>";
     }
-
-    function render() {
-      var list = visible();
+    function paintFeed() {
       var box = $("ahList");
+      if (!box) return;
       if (!state.ready) return;
-      if (!list.length) {
+      var items = itemList();
+      var cnt = $("ahFeedCount");
+      if (cnt) cnt.textContent = (state.date ? dateLabel(state.date, true) + " · " : "") + items.length + "건";
+      if (!items.length) {
         box.innerHTML = '<div class="ah-empty">' +
-          (state.filter === "all" ? "아직 등록된 안건이 없습니다. 위의 [🤖 지피티 의견/지시 등록]으로 첫 안건을 올려 보세요."
-                                  : "이 상태의 안건이 없습니다.") + "</div>";
+          (state.date
+            ? "이 날은 게시판에 남은 기록이 없습니다.<br>위 날짜 탭에서 다른 날을 골라 보세요."
+            : "아직 등록된 공지가 없습니다. 아래 [🤖 지피티 전달·의견 등록]에서 첫 글을 올려 보세요.") +
+          "</div>";
         return;
       }
-      box.innerHTML = list.map(threadHtml).join("");
+      box.innerHTML = items.map(itemHtml).join("");
     }
 
-    function refresh(showSkel) {
-      if (showSkel) $("ahList").innerHTML = '<div class="ah-skel"></div><div class="ah-skel"></div>';
-      return Promise.all([fetchStatic(), fetchServer()]).then(function (res) {
-        var stat = res[0] || [];
-        var srv = res[1] || { list: [], err: "" };
-        state.src = { stat: stat.length, srv: srv.list.length, srvErr: srv.err };
-        state.threads = merge(stat, srv.list);
-        state.ready = true;
-        if (srv.err) setSync("err", srv.err === "timeout" ? "응답 없음" : "");
-        else setSync("ok");
-        paintCounts();
-        render();
+    /* ── 그리기: 머리 요약 ─────────────────────────────── */
+    function paintCounts() {
+      var c = { all: state.threads.length, open: 0, in_progress: 0, done: 0 };
+      state.threads.forEach(function (t) { c[t.status] = (c[t.status] || 0) + 1; });
+      if ($("ahStatAll")) $("ahStatAll").textContent = c.all;
+      if ($("ahStatOpen")) $("ahStatOpen").textContent = c.open;
+      if ($("ahStatProgress")) $("ahStatProgress").textContent = c.in_progress;
+      if ($("ahStatDone")) $("ahStatDone").textContent = c.done;
+      if ($("ahFootTime")) $("ahFootTime").textContent = "기준 " + kstStamp() + " · 안건 " + c.all + "건(미결 " + c.open + ")";
+    }
+    function setSync(kind, note) {
+      var el = $("ahSync");
+      if (!el) return;
+      el.classList.remove("ok", "err");
+      if (kind === "ok") { el.classList.add("ok"); el.textContent = "☁️ 서버 연결됨"; }
+      else if (kind === "err") { el.classList.add("err"); el.textContent = "⚠️ 서버 " + (note || "연결 실패") + " · 정적 사본"; }
+      else if (kind === "local") { el.textContent = "💾 이 기기에만 저장됨"; }
+      else { el.textContent = "☁️ 확인 중"; }
+    }
+    function paintAll() {
+      paintDates();
+      paintBoard();
+      paintFeed();
+      paintCounts();
+      paintScheduleNext();
+    }
+
+    /* ── 시간표: '다음' 단계 표시 ──────────────────────── */
+    function paintScheduleNext() {
+      var isToday = state.date === kstToday();
+      var nowMin = kstMinutes();
+      document.querySelectorAll(".ah-tt-row").forEach(function (row) {
+        var nextEl = row.querySelector(".ah-tt-next");
+        var steps = Array.prototype.slice.call(row.querySelectorAll(".ah-step[data-at]"));
+        var nextStep = null, nextAt = null;
+        steps.forEach(function (st) {
+          st.classList.remove("is-now", "is-past");
+          if (!isToday) return;
+          var hh = parseInt(st.getAttribute("data-at").slice(0, 2), 10);
+          var mi = parseInt(st.getAttribute("data-at").slice(3, 5), 10);
+          var at = hh * 60 + mi;
+          if (at <= nowMin) st.classList.add("is-past");
+          else if (!nextStep) { nextStep = st; nextAt = at; }
+        });
+        if (!nextEl) return;
+        if (!isToday) { nextEl.textContent = ""; nextEl.classList.remove("is-soon"); return; }
+        if (nextStep) {
+          var gap = nextAt - nowMin;
+          nextEl.textContent = "다음 " + nextStep.getAttribute("data-at") + " " +
+            nextStep.textContent.replace(/^[\d:~]+/, "").trim() + (gap <= 60 ? " · " + gap + "분 후" : "");
+          nextEl.classList.toggle("is-soon", gap <= 60);
+        } else {
+          nextEl.textContent = "";
+          nextEl.classList.remove("is-soon");
+        }
+      });
+    }
+
+    /* ── 게시본(실제 페이지) 제작·검수 시각 ───────────── */
+    function readMetaCache(dateKey) {
+      try {
+        var o = JSON.parse(sessionStorage.getItem(META_KEY) || "null");
+        if (o && o.date === dateKey && o.slots) return o;
+      } catch (e) {}
+      return null;
+    }
+    function writeMetaCache(o) {
+      try { sessionStorage.setItem(META_KEY, JSON.stringify(o)); } catch (e) {}
+    }
+    function fetchText(url) {
+      return new Promise(function (resolve, reject) {
+        if (typeof fetch !== "function") { reject(new Error("nofetch")); return; }
+        var timer = window.setTimeout(function () { reject(new Error("timeout")); }, 12000);
+        fetch(url + "?_=" + Date.now(), { cache: "no-store" }).then(function (r) {
+          window.clearTimeout(timer);
+          if (!r || !r.ok) { reject(new Error("HTTP " + (r ? r.status : 0))); return; }
+          r.text().then(resolve, reject);
+        }, function (e) { window.clearTimeout(timer); reject(e); });
+      });
+    }
+    function parsePageMeta(html, dateKey) {
+      var txt = String(html || "")
+        .replace(/<script[\s\S]*?<\/script>/gi, " ")
+        .replace(/<style[\s\S]*?<\/style>/gi, " ")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&nbsp;/g, " ")
+        .replace(/\s+/g, " ");
+      var re = /([가-힣A-Za-z·\s]{1,18}?)\s*[:：]\s*([^():：]{0,28}?)\((\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})\)/g;
+      var out = { publish: null, review: null, draft: null };
+      var m;
+      while ((m = re.exec(txt))) {
+        var label = m[1].trim(), actor = m[2].trim(), d = m[3], time = m[4];
+        if (d !== dateKey) continue;
+        var at = Date.parse(d + "T" + time + ":00+09:00") || 0;
+        var t = { time: time, actor: actor, label: label, at: at };
+        if (/검수/.test(label) && /ChatGPT|지피티/i.test(actor)) {
+          if (!out.review || at > out.review.at) out.review = t;
+        }
+        if (/게시|제작|확인/.test(label)) {
+          if (!out.publish || at > out.publish.at) out.publish = t;
+        }
+        if (/초안|제출/.test(label) && !out.draft) out.draft = t;
+      }
+      return out;
+    }
+    function loadPageMeta(dateKey, quiet) {
+      if (dateKey !== kstToday()) { if (!quiet) toast("게시본 시각은 오늘 날짜에서만 확인할 수 있습니다."); return Promise.resolve(null); }
+      var cached = readMetaCache(dateKey);      if (cached) { state.meta[dateKey] = cached; state.metaState = "ok"; paintBoard(); return Promise.resolve(cached); }
+      state.metaState = "loading";
+      paintBoard();
+      return Promise.all(PAGES.map(function (p) {
+        return fetchText(p.file).then(function (html) {
+          return { key: p.key, meta: parsePageMeta(html, dateKey) };
+        }).catch(function () { return { key: p.key, meta: null }; });
+      })).then(function (list) {
+        var out = { date: dateKey, slots: {} };
+        list.forEach(function (r) {
+          if (!r.meta) return;
+          var cur = out.slots[r.key];
+          if (!cur) { out.slots[r.key] = r.meta; return; }
+          if (r.meta.publish && (!cur.publish || r.meta.publish.at > cur.publish.at)) cur.publish = r.meta.publish;
+          if (r.meta.review && (!cur.review || r.meta.review.at > cur.review.at)) cur.review = r.meta.review;
+        });
+        var any = Object.keys(out.slots).some(function (k) { return out.slots[k].publish || out.slots[k].review; });
+        state.meta[dateKey] = out;
+        state.metaState = any ? "ok" : "err";
+        if (any) writeMetaCache(out);
+        paintBoard();
+        if (!quiet) toast(any ? "게시본 제작·검수 시각을 확인했습니다." : "게시본에서 오늘 시각을 찾지 못했습니다.");
+        return out;
+      }).catch(function () {
+        state.metaState = "err";
+        paintBoard();
+        if (!quiet) toast("게시본 시각을 확인하지 못했습니다.");
       });
     }
 
     /* ── 현황 복사 (지피티 전달용) ─────────────────────── */
     function statusText() {
-      var c = counts();
+      var c = { all: state.threads.length, open: 0, in_progress: 0, done: 0 };
+      state.threads.forEach(function (t) { c[t.status] = (c[t.status] || 0) + 1; });
       var line = function (t, i) {
         var head = (i + 1) + ". [" + statusLabel(t.status) + "] " + t.title + " — 대상: " + t.target +
-                   " (" + t.author + " · " + isoToKst(t.created_at).slice(0, 10) + " · " + ackLine(t) + ")";
-        var body = t.body.replace(/\s+/g, " ").trim();
+          " (" + t.author + " · " + isoToKst(t.created_at).slice(0, 10) + ")";
+        var body = String(t.body || "").replace(/\s+/g, " ").trim();
         if (body.length > 180) body = body.slice(0, 180) + "…";
         var out = head + "\n   " + body;
         if (t.replies.length) {
           var last = t.replies[t.replies.length - 1];
-          var rb = last.body.replace(/\s+/g, " ").trim();
+          var rb = String(last.body || "").replace(/\s+/g, " ").trim();
           if (rb.length > 140) rb = rb.slice(0, 140) + "…";
-          out += "\n   ↳ 최근 답변(" + last.author + "): " + rb;
+          out += "\n   ↳ 최근 기록(" + last.author + "): " + rb;
         }
         return out;
       };
@@ -1127,12 +1719,12 @@
         return shown;
       };
       return [
-        "[소방기술사 학습 사이트 — 지피티 전달용 현황]",
+        "[소방기술사 학습 사이트 — 연재·검수 공지 게시판 현황]",
         "기준: " + kstStamp(),
         "사이트: https://insuyun0731.github.io/fire-quiz/",
         "협업 규약: " + RAW + "/data/AI-COLLAB.md",
         "안건 원문(JSON): " + RAW + "/data/ai-hub.json",
-        "공개 알림판: https://insuyun0731.github.io/fire-quiz/ai-hub.html",
+        "게시판: " + HUB_URL,
         "",
         "■ 요약: 안건 " + c.all + "건 — 미결 " + c.open + " / 진행중 " + c.in_progress + " / 완료 " + c.done,
         "",
@@ -1147,14 +1739,13 @@
         "",
         "■ 답하는 방법",
         "1) 위 미결 안건에 대해 근거와 함께 답해 주세요(출처가 없으면 '추정'이라고 밝혀 주세요).",
-        "2) 답은 공개 알림판(ai-hub.html)의 [🤖 지피티 의견/지시 등록] 폼으로 올립니다.",
-        "3) 읽고 확인만 했을 때도 그 안건 카드에 `✅ ChatGPT 확인` 한 줄 확인 댓글을 남깁니다(대상(target)으로 지목된 AI 가 같은 방식).",
-        "4) 프롬프트 변경과 상세는 비공개 작업실(prompts/ · site-changes/ · READY.md)에 먼저 남기고, 공개 알림판에는 원문 없이 한 줄 요약·확인만 남깁니다.",
+        "2) 답은 게시판(ai-hub.html)의 [🤖 지피티 전달·의견 등록] 폼으로 올립니다.",
+        "3) 읽고 확인만 했을 때도 그 안건 카드에 `✅ ChatGPT 확인` 한 줄 확인 댓글을 남깁니다.",
+        "4) 프롬프트 변경과 상세는 비공개 작업실에 먼저 남기고, 게시판에는 원문 없이 한 줄 요약·확인만 남깁니다.",
         "5) 저장소를 직접 읽을 수 있으면 위 JSON·MD 주소를 쓰세요.",
         "6) 개인정보·비밀키는 요구하지도, 쓰지도 않습니다."
       ].join("\n");
     }
-    /** 복사 — 성공하면 true 를 돌려준다(버튼 라벨을 '복사됨'으로 바꾸는 데 쓴다). */
     function copyText(text, okMsg) {
       return new Promise(function (resolve) {
         var done = function () { toast(okMsg); resolve(true); };
@@ -1171,45 +1762,53 @@
           toast(ok ? okMsg : "복사하지 못했습니다. 화면을 길게 눌러 직접 복사해 주세요.");
           resolve(!!ok);
         };
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done, fail);
-        } else fail();
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail);
+        else fail();
       });
     }
-
-    /* ── ⚡ 지피티 즉시 전달 한 줄 ────────────────────────
-       급할 때 지피티가 30분 주기를 기다리지 않고 바로 프롬프트를 고치게 하는 지시문.
-       안건 카드의 [⚡ 지피티 전달 복사] 와 위의 [⚡ 급할 때 지피티 즉시 전달] 이 같이 쓴다. */
-    var HUB_URL = "https://insuyun0731.github.io/fire-quiz/ai-hub.html";
     function gptOrderLine(t) {
       return "공개 알림판 안건 [" + t.id + "] (" + String(t.title || "").replace(/\s+/g, " ").trim() + ")" +
-             " 지금 바로 확인해서 prompts/05~07 직접 수정·적용해 주세요." +
-             " ChatGPT 앱 대화창에는 답장(설명·보고)을 쓰지 말고, 처리 결과와 커밋 정보는" +
-             " 공개 알림판 해당 안건의 1인칭 확인 댓글로만 남겨 주세요." +
-             " (링크: " + HUB_URL + ")";
+        " 지금 바로 확인해서 prompts/05~07 직접 수정·적용해 주세요." +
+        " ChatGPT 앱 대화창에는 답장(설명·보고)을 쓰지 말고, 처리 결과와 커밋 정보는" +
+        " 게시판 해당 안건의 1인칭 확인 댓글로만 남겨 주세요. (링크: " + HUB_URL + ")";
     }
     function gptOrderAll() {
       var list = state.threads.filter(function (t) { return t.status !== "done"; });
       if (!list.length) return "";
-      return ["[지피티 즉시 지시] 공개 알림판 안건 " + list.length + "건 — 아래 안건을 지금 바로 확인해서 prompts/05~07 직접 수정·적용해 주세요.",
-              "ChatGPT 앱 대화창에는 답장(설명·보고)을 쓰지 말고, 처리 결과와 커밋 정보는 공개 알림판 해당 안건의 1인칭 확인 댓글로만 남겨 주세요.",
+      return ["[지피티 즉시 지시] 게시판 안건 " + list.length + "건 — 아래 안건을 지금 바로 확인해서 prompts/05~07 직접 수정·적용해 주세요.",
+              "ChatGPT 앱 대화창에는 답장(설명·보고)을 쓰지 말고, 처리 결과와 커밋 정보는 게시판 해당 안건의 1인칭 확인 댓글로만 남겨 주세요.",
               "(링크: " + HUB_URL + ")", ""]
         .concat(list.map(function (t, i) {
           return (i + 1) + ". [" + t.id + "] (" + String(t.title || "").replace(/\s+/g, " ").trim() + ")";
-        }))
-        .join("\n");
+        })).join("\n");
     }
-    /** 버튼 라벨을 잠깐 '✅ 복사됨'으로 바꾼다. */
     function flashCopied(btn) {
       if (!btn || !btn.getAttribute) return;
       var prev = btn.getAttribute("data-label") || btn.textContent;
       btn.setAttribute("data-label", prev);
       btn.classList.add("is-done");
       btn.textContent = "✅ 복사됨";
-      window.setTimeout(function () {
-        btn.classList.remove("is-done");
-        btn.textContent = prev;
-      }, 1800);
+      window.setTimeout(function () { btn.classList.remove("is-done"); btn.textContent = prev; }, 1800);
+    }
+
+    /* ── 다시 그리기 ───────────────────────────────────── */
+    function refresh(showSkel) {
+      if (showSkel) $("ahList").innerHTML = '<div class="ah-skel"></div><div class="ah-skel"></div>';
+      return Promise.all([fetchStatic(), fetchServer()]).then(function (res) {
+        var stat = res[0] || [];
+        var srv = res[1] || { list: [], err: "" };
+        state.src = { stat: stat.length, srv: srv.list.length, srvErr: srv.err };
+        state.threads = merge(stat, srv.list);
+        state.entries = buildEntries();
+        state.ready = true;
+        if (!state.date) {
+          var dates = datesWithEntries();
+          state.date = dates.indexOf(kstToday()) > -1 ? kstToday() : (dates[0] || kstToday());
+        }
+        if (srv.err) setSync("err", srv.err === "timeout" ? "응답 없음" : "");
+        else setSync("ok");
+        paintAll();
+      });
     }
 
     /* ── 이벤트 ────────────────────────────────────────── */
@@ -1217,52 +1816,48 @@
       for (var i = 0; i < state.threads.length; i++) if (state.threads[i].id === id) return state.threads[i];
       return null;
     }
+    function openDetails(id) {
+      var d = $(id);
+      if (d && d.tagName === "DETAILS") d.open = true;
+      return d;
+    }
 
     function bind() {
-      $("ahCopyAll").addEventListener("click", function () {
-        if (!state.ready) { toast("아직 안건을 불러오는 중입니다."); return; }
-        copyText(statusText(), "현황을 복사했습니다. 지피티 대화창에 붙여 넣으세요.");
+      /* 날짜 탭 */
+      $("ahDates").addEventListener("click", function (ev) {
+        var btn = ev.target.closest ? ev.target.closest("[data-date]") : null;
+        if (!btn) return;
+        var d = btn.getAttribute("data-date") || "";
+        if (d === state.date) return;
+        state.date = d;
+        paintAll();
+        paintScheduleNext();
       });
-      $("ahCopyPrompt").addEventListener("click", function () {
-        copyText($("ahPrompt").textContent.trim(), "첫 문장을 복사했습니다.");
-      });
-      var bulkBtn = $("ahCopyOpenGpt");
-      if (bulkBtn) bulkBtn.addEventListener("click", function () {
-        if (!state.ready) { toast("아직 안건을 불러오는 중입니다."); return; }
-        var text = gptOrderAll();
-        if (!text) { toast("전달할 안건이 없습니다."); return; }
-        copyText(text, "복사됨 — 지피티 대화창에 붙여 넣으세요.").then(function (ok) {
-          if (ok) flashCopied(bulkBtn);
+
+      /* 종류 필터 */
+      $("ahCats").addEventListener("click", function (ev) {
+        var btn = ev.target.closest ? ev.target.closest("[data-cat]") : null;
+        if (!btn) return;
+        state.cat = btn.getAttribute("data-cat");
+        document.querySelectorAll(".ah-cat").forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("on", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
         });
-      });
-      $("ahJumpForm").addEventListener("click", function () {
-        var card = $("register");
-        if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "start" });
-        window.setTimeout(function () { try { $("ahTitleInput").focus({ preventScroll: true }); } catch (e) {} }, 320);
+        paintFeed();
       });
 
-      /* 팀 카드 모두 펼치기/접기 */
-      var teamBtn = $("ahTeamToggle");
-      if (teamBtn) teamBtn.addEventListener("click", function () {
-        var openAll = teamBtn.getAttribute("aria-pressed") !== "true";
-        document.querySelectorAll(".ah-tm").forEach(function (d) { d.open = openAll; });
-        teamBtn.setAttribute("aria-pressed", openAll ? "true" : "false");
-        teamBtn.textContent = openAll ? "모두 접기" : "모두 펼치기";
+      /* 상태 필터 */
+      var sel = $("ahStatusSel");
+      if (sel) sel.addEventListener("change", function () {
+        state.status = sel.value;
+        paintFeed();
       });
 
-      document.querySelectorAll(".ah-fchip").forEach(function (btn) {
-        btn.addEventListener("click", function () {
-          state.filter = btn.getAttribute("data-filter");
-          document.querySelectorAll(".ah-fchip").forEach(function (b) {
-            b.classList.toggle("on", b === btn);
-          });
-          render();
-        });
-      });
-
+      /* 접기/펼치기 · 답변 · 확인 · 상태 · 복사 */
       $("ahList").addEventListener("click", function (ev) {
         var t = ev.target;
-        var card = t.closest ? t.closest(".ah-thread") : null;
+        var card = t.closest ? t.closest(".ah-n") : null;
         if (!card) return;
         var id = card.getAttribute("data-id");
         var th = findThread(id);
@@ -1270,31 +1865,26 @@
         var actName = act ? act.getAttribute("data-act") : "";
 
         if (actName === "fold") {
-          var on = card.classList.toggle("is-folded");
-          var nowOpen = !on;
+          var folded = card.classList.toggle("is-fold");
+          var nowOpen = !folded;
           card.querySelectorAll('[data-act="fold"]').forEach(function (b) {
-            b.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+            if (b.classList.contains("ah-n-title")) b.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+            else if (b.classList.contains("ah-mini")) b.textContent = nowOpen ? "접기" : "펼치기";
           });
-          var txt = card.querySelector('[data-role="tgl-text"]');
-          var arw = card.querySelector(".ah-tgl");
-          if (txt && th) txt.textContent = toggleText(th, nowOpen);
-          if (arw) arw.textContent = nowOpen ? "▲" : "▼";
+          var more = card.querySelector(".ah-more");
+          if (more) more.style.display = folded ? "" : "none";
           var idx = openIds.indexOf(id);
-          if (on) { if (idx > -1) openIds.splice(idx, 1); }
+          if (folded) { if (idx > -1) openIds.splice(idx, 1); }
           else if (idx < 0) openIds.push(id);
           writeOpenIds();
           return;
         }
         if (actName === "ack") {
           var who = act.getAttribute("data-ack") || "";
-          card.classList.remove("is-folded");
-          card.querySelectorAll('[data-act="fold"]').forEach(function (b) { b.setAttribute("aria-expanded", "true"); });
-          var tglTxt = card.querySelector('[data-role="tgl-text"]');
-          var tglArw = card.querySelector(".ah-tgl");
-          if (tglTxt && th) tglTxt.textContent = toggleText(th, true);
-          if (tglArw) tglArw.textContent = "▲";
-          if (openIds.indexOf(id) < 0) { openIds.push(id); writeOpenIds(); }
-          var hit = who ? card.querySelector('.ah-reply[data-ack-person="' + who + '"]') : null;
+          card.classList.remove("is-fold");
+          var ii = openIds.indexOf(id);
+          if (ii < 0) { openIds.push(id); writeOpenIds(); }
+          var hit = who ? card.querySelector('.ah-ev[data-ack-person="' + who + '"]') : null;
           if (hit) {
             hit.classList.add("is-hit");
             window.setTimeout(function () { hit.classList.remove("is-hit"); }, 1800);
@@ -1324,9 +1914,9 @@
         if (actName === "reply") {
           var box = card.querySelector('[data-role="replybox"]');
           if (!box) return;
-          var nowOn = box.classList.toggle("on");
-          if (nowOn) {
-            card.classList.remove("is-folded");
+          var on = box.classList.toggle("on");
+          if (on) {
+            card.classList.remove("is-fold");
             var ta = box.querySelector('[data-role="reply-body"]');
             if (ta) ta.focus();
           }
@@ -1344,12 +1934,11 @@
           submitOps([{ kind: "reply", id: id, reply: reply, seed: cloneThread(th) }]).then(function (out) {
             btn.disabled = false;
             th.replies.push(reply);
-            if (out.ok) { paintCounts(); render(); toast("답변을 등록했습니다."); }
-            else {
-              paintCounts(); render();
-              toast("서버에 닿지 못해 이 기기에 저장했습니다. 연결되면 자동으로 다시 보냅니다.");
-              setSync("local");
-            }
+            state.entries = buildEntries();
+            if (out.ok) { toast("답변을 등록했습니다."); }
+            else { toast("서버에 닿지 못해 이 기기에 저장했습니다. 연결되면 자동으로 다시 보냅니다."); setSync("local"); }
+            if (state.date && kstDate(reply.created_at) !== state.date) state.date = kstToday();
+            paintAll();
           });
           return;
         }
@@ -1358,7 +1947,7 @@
       $("ahList").addEventListener("change", function (ev) {
         var t = ev.target;
         if (!t || !t.getAttribute || t.getAttribute("data-act") !== "status") return;
-        var card = t.closest(".ah-thread");
+        var card = t.closest(".ah-n");
         if (!card) return;
         var id = card.getAttribute("data-id");
         var th = findThread(id);
@@ -1367,16 +1956,68 @@
         var prev = th.status;
         th.status = next;
         submitOps([{ kind: "status", id: id, status: next, seed: cloneThread(th) }]).then(function (out) {
-          if (!out.ok) {
-            th.status = prev;
-            toast("서버에 닿지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
-          } else {
-            toast("상태를 '" + STATUS[next] + "'로 바꿨습니다.");
-          }
-          paintCounts(); render();
+          if (!out.ok) { th.status = prev; toast("서버에 닿지 못했습니다. 잠시 뒤 다시 시도해 주세요."); }
+          else { toast("상태를 '" + STATUS[next] + "'로 바꿨습니다."); }
+          paintAll();
         });
       });
 
+      /* 게시본 확인 */
+      var metaBtn = $("ahMetaBtn");
+      if (metaBtn) metaBtn.addEventListener("click", function () {
+        if (state.metaState === "loading") return;
+        loadPageMeta(boardDateKey());
+      });
+      /* 오늘 기록이 비어 있는 칸이 많으면 한 번만 조용히 읽어 온다(세션당 1회, 데이터 절약 모드면 생략) */
+      window.setTimeout(function () {
+        if (!state.ready || state.date !== kstToday()) return;
+        var bd = boardData(kstToday());
+        var blank = SLOTS.filter(function (s) { return bd.slots[s.key].status === "none"; }).length;
+        var conn = navigator.connection || {};
+        if (blank < 2 || state.meta[kstToday()] || state.metaState === "loading") return;
+        if (conn.saveData === true) return;
+        loadPageMeta(kstToday(), true);
+      }, 2600);
+
+      /* 팀 카드 모두 펼치기/접기 */
+      var teamBtn = $("ahTeamToggle");
+      if (teamBtn) teamBtn.addEventListener("click", function () {
+        var openAll = teamBtn.getAttribute("aria-pressed") !== "true";
+        document.querySelectorAll(".ah-tm").forEach(function (d) { d.open = openAll; });
+        teamBtn.setAttribute("aria-pressed", openAll ? "true" : "false");
+        teamBtn.textContent = openAll ? "모두 접기" : "모두 펼치기";
+      });
+
+      /* 접힌 구역 열고 이동 */
+      var jumpTools = $("ahJumpTools");
+      if (jumpTools) jumpTools.addEventListener("click", function () {
+        var box = openDetails("ahToolBox");
+        if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.setTimeout(function () { try { $("ahTitleInput").focus({ preventScroll: true }); } catch (e) {} }, 320);
+      });
+      var jumpTeam = $("ahJumpTeam");
+      if (jumpTeam) jumpTeam.addEventListener("click", function () {
+        var box = openDetails("ahTeamBox");
+        if (box && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      /* 복사 버튼 */
+      $("ahCopyAll").addEventListener("click", function () {
+        if (!state.ready) { toast("아직 게시판 기록을 불러오는 중입니다."); return; }
+        copyText(statusText(), "현황을 복사했습니다. 지피티 대화창에 붙여 넣으세요.");
+      });
+      $("ahCopyPrompt").addEventListener("click", function () {
+        copyText($("ahPrompt").textContent.trim(), "첫 문장을 복사했습니다.");
+      });
+      var bulkBtn = $("ahCopyOpenGpt");
+      if (bulkBtn) bulkBtn.addEventListener("click", function () {
+        if (!state.ready) { toast("아직 게시판 기록을 불러오는 중입니다."); return; }
+        var text = gptOrderAll();
+        if (!text) { toast("전달할 안건이 없습니다."); return; }
+        copyText(text, "복사됨 — 지피티 대화창에 붙여 넣으세요.").then(function (ok) { if (ok) flashCopied(bulkBtn); });
+      });
+
+      /* 새 글 등록 */
       $("ahForm").addEventListener("submit", function (ev) {
         ev.preventDefault();
         if (state.busy) return;
@@ -1390,10 +2031,8 @@
         hint.classList.remove("bad");
         hint.textContent = "제목 2자 이상, 내용 5자 이상이면 등록됩니다.";
 
-        var thread = {
-          id: newId("hub"), created_at: nowISO(), author: author, target: target,
-          title: title, body: body, status: "open", replies: []
-        };
+        var thread = { id: newId("hub"), created_at: nowISO(), author: author, target: target,
+                       title: title, body: body, status: "open", replies: [] };
         var btn = $("ahSend");
         btn.disabled = true;
         btn.textContent = "등록 중…";
@@ -1401,29 +2040,54 @@
           btn.disabled = false;
           btn.textContent = "등록";
           state.threads.unshift(thread);
+          state.entries = buildEntries();
           openIds.push(thread.id); writeOpenIds();
           $("ahTitleInput").value = "";
           $("ahBodyInput").value = "";
-          paintCounts();
-          state.filter = "all";
-          document.querySelectorAll(".ah-fchip").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-filter") === "all"); });
-          render();
-          if (out.ok) toast("안건을 등록했습니다. 피클들이 확인합니다.");
+          state.date = kstToday();
+          state.cat = "all";
+          state.status = "all";
+          if ($("ahStatusSel")) $("ahStatusSel").value = "all";
+          document.querySelectorAll(".ah-cat").forEach(function (b) {
+            var on = b.getAttribute("data-cat") === "all";
+            b.classList.toggle("on", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          paintAll();
+          if (out.ok) toast("공지를 등록했습니다. 피클들이 확인합니다.");
           else { toast("서버에 닿지 못해 이 기기에 저장했습니다. 연결되면 자동으로 다시 보냅니다."); setSync("local"); }
-          var card = document.querySelector('.ah-thread[data-id="' + thread.id + '"]');
+          var card = document.querySelector('.ah-n[data-id="' + thread.id + '"]');
           if (card && card.scrollIntoView) card.scrollIntoView({ behavior: "smooth", block: "center" });
         });
       });
 
       window.addEventListener("online", function () { flushQueue(); refresh(false); });
       window.addEventListener("offline", function () { setSync("local"); });
+
+      /* 날짜 탭의 sticky 위치 — fx.js 가 띄우는 고정 탭바(약 44~52px) 아래에 붙는다 */
+      var navRaf = 0;
+      var syncNavOffset = function () {
+        var nav = document.querySelector(".pagenav.fx-navbar.is-on");
+        var h = nav ? Math.round(nav.getBoundingClientRect().height) : 0;
+        document.documentElement.style.setProperty("--ah-navtop", h + "px");
+      };
+      window.addEventListener("scroll", function () {
+        if (navRaf) return;
+        navRaf = window.requestAnimationFrame(function () { navRaf = 0; syncNavOffset(); });
+      }, { passive: true });
+      window.addEventListener("resize", syncNavOffset);
+      syncNavOffset();
     }
 
     function boot() {
       bind();
+      /* 시간표: 큰 화면은 펼쳐서, 폰은 접은 막대로 */
+      var sched = $("ahSched");
+      if (sched && window.matchMedia) sched.open = window.matchMedia("(min-width: 760px)").matches;
       refresh(true).then(function () {
         if (readQueue().length) flushQueue();
       });
+      window.setInterval(paintScheduleNext, 60000);
     }
 
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
