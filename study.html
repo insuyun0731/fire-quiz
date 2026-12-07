@@ -1718,7 +1718,7 @@
           return press >= SET - 0.001 && t > 4.6;
         }
         function reset() {
-          t = 0; press = 0; vented = 0; playing = false; stage = 0; saidStage = -1; doneFire = false;
+          t = 0; press = (mode === "lp") ? USE : 0; vented = 0; playing = false; stage = 0; saidStage = -1; doneFire = false;
           el.play.textContent = "▶ 재생"; el.play.classList.remove("on");
           el.no.textContent = "0"; el.stg.textContent = STAGES[0].s;
           el.clk.textContent = "0.0 s";
