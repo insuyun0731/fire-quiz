@@ -995,7 +995,7 @@ html[data-theme="dark"] .prev-wrong .rev-solved { color:#6EE7B7; background:#0E2
 html[data-theme="dark"] .fq-quick-bar { color:#FDE68A; background:linear-gradient(180deg,#2A2109,#3B2E0B); border-color:#7C4A1A; box-shadow:0 2px 0 #5A3608; }
 html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
 </style>
-  <link rel="stylesheet" href="fx.css?v=36" />
+  <link rel="stylesheet" href="fx.css?v=37" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
 </head>
@@ -1112,7 +1112,24 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
 
   <footer class="quiz-credit" style="max-width:680px; margin:18px auto 8px; padding:0 16px; font-size:11.5px; color:var(--muted); text-align:center; line-height:1.7;">
     제작: 머꽁이부하 (2026-12-07 12:23) · 검수: ChatGPT (2026-12-07 12:15) · 문구 정정: 2026-12-07 13:02
+    <div id="inspectionReportMount"></div>
   </footer>
+
+  <script type="application/json" id="fx-inspection-data">
+  {
+    "title": "2026-12-07 오후 · 기술사 30문제 검수표",
+    "updatedAt": "2026-12-07 12:23",
+    "summary": "오늘 낸 기술사 30문제를 어떤 항목으로 확인하고 무엇을 고쳤는지 정리했습니다. 서술형으로 이어지는 개념 위주로 봤습니다.",
+    "items": [
+      { "category": "공학 원리", "status": "수정", "target": "가스계 방출 원리", "detail": "'왜 물 대신 가스인가'를 묻는 문항에서 정답이 결과만 말하고 있던 해설에 산소 희석·열흡수·라디칼 억제의 구분을 넣었습니다." },
+      { "category": "단위·수식", "status": "확인", "target": "설계농도·약제량", "detail": "모든 수치에 단위를 붙였고, 식의 변수 뜻을 가운뎃점으로 몰아 쓰지 않고 한 줄씩 적었는지 봤습니다." },
+      { "category": "출제 비중", "status": "확인", "target": "30문항", "detail": "서술형 연계·기출·신기술 비중이 의도한 대로 나뉘었는지, 어제 틀린 개념이 같은 날 다시 나오지 않았는지 확인했습니다." },
+      { "category": "정답 노출", "status": "확인", "target": "지문·보기", "detail": "문제 문장이나 표 안에 정답 용어가 그대로 남은 곳이 없는지 다시 읽었습니다." },
+      { "category": "표·수식 렌더링", "status": "확인", "target": "400px 폰", "detail": "분수식과 비교표가 폰 화면에서 잘리지 않는지, 다크 모드에서 글자가 묻히지 않는지 봤습니다." },
+      { "category": "채점·복원", "status": "확인", "target": "이어풀기", "detail": "풀던 답이 새로고침 뒤에도 남는지, 제출 뒤 오답 해설이 다시 열리는지 확인했습니다." }
+    ]
+  }
+  </script>
 
   
   <script>
@@ -3080,7 +3097,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
       });
 
       // 복습에서 다시 맞힌 문제는 solvedAt 을 남긴다 — [이미 맞힌 문제 일괄 정리] 가
-      // 화면을 닫았다 열어도 이 기록을 보고 한 번에 비운다(2026-12-07 2차 패치 · ?v=36).
+      // 화면을 닫았다 열어도 이 기록을 보고 한 번에 비운다(2026-12-07 2차 패치 · ?v=37).
       if (solvedKeysInReview.size) markSolvedPersist(Array.from(solvedKeysInReview));
     }
 
@@ -3727,7 +3744,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
     initSync();
     loadArchiveManifest();   // 🗂 지난 회차 복습 링크 — 아카이브 목록을 받아 한 달 기록을 다시 그린다
   </script>
-  <script src="fx.js?v=36"></script>
-  <script src="fx-offline.js?v=36"></script>
+  <script src="fx.js?v=37"></script>
+  <script src="fx-offline.js?v=37"></script>
 </body>
 </html>

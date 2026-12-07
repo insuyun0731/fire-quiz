@@ -3773,6 +3773,262 @@
     sub.appendChild(a);
   }
 
+  /* ── 📋 검수표 — 하단 제작·검수 이력 옆 공통 모달 ─────────────
+     갱(radio) · 부하(study/index/pe/essay) · 갱Star(preview-private)가
+     같은 모양으로 쓴다. 페이지가 넘기는 데이터는 셋 중 아무거나:
+       ① window.FX_INSPECTION_REPORT = { title, updatedAt, summary, items[] }
+       ② <script type="application/json" id="fx-inspection-data">{…}</script>
+       ③ 아무것도 없으면 하단 제작·검수 이력 문장에서 자동으로 요약
+     · 버튼은 [data-inspection-btn] 하나로 붙는다(자동 배치: #inspectionReportMount).
+     · 표에는 '무엇을 확인했고 무엇을 고쳤는지'만 적는다 — 내부 프롬프트 이름,
+       커밋 해시, 파일 경로·저장소 이름은 넣지 않는다(넣어도 그리기 전에 가린다). */
+  var inspectUi = { el: null, opener: null, bound: false };
+
+  function inspectScrub(v) {
+    var s = String(v == null ? "" : v);
+    if (!s) return "";
+    s = s.replace(/`/g, "");
+    s = s.replace(/https?:\/\/\S+/g, " ");
+    s = s.replace(/(?:^|[\s(\[])(?:work|data|prompts?|site-changes|drafts|reviews|archives|audio|img|tools)\/[\w./%-]*/gi, " ");
+    s = s.replace(/[\w./-]*prompts?\/\d+[\w./-]*/gi, " ");
+    s = s.replace(/[\w./-]+\.(?:md|json|html?|js|css|py|ya?ml|txt|odt|mp3)\b/gi, " ");
+    s = s.replace(/\b(?:fire-quiz|fire-study-private|fire-quiz-archive|insuyun0731|github)\b/gi, " ");
+    s = s.replace(/\bhub_[0-9A-Za-z_]{4,}\b/g, " ");
+    /* 커밋 해시(7~40자, 영문 a~f 포함) */
+    s = s.replace(/\b(?=[0-9a-f]{7,40}\b)[0-9a-f]*[a-f][0-9a-f]*\b/gi, " ");
+    s = s.replace(/[ \t]{2,}/g, " ").replace(/\s+([,.·:;])/g, "$1").trim();
+    return s;
+  }
+
+  function inspectTone(status) {
+    var s = String(status || "");
+    if (/수정|보완|고침|정정|바로잡/.test(s)) return "is-fix";
+    if (/보류|미해당|안내|제외|해당 없/.test(s)) return "is-hold";
+    return "is-ok";
+  }
+
+  function inspectNorm(raw) {
+    var d = raw && typeof raw === "object" ? raw : {};
+    var title = inspectScrub(d.title) || "검수표";
+    var when = inspectScrub(d.updatedAt || d.updated_at || d.date || "");
+    var summary = inspectScrub(d.summary || d.note || "");
+    var src = d.items || d.rows || d.sheet || [];
+    var items = [];
+    (Array.isArray(src) ? src : []).forEach(function (row) {
+      if (!row) return;
+      if (typeof row === "string") { items.push({ category: "확인", status: "확인", target: "", detail: inspectScrub(row) }); return; }
+      var cat = inspectScrub(row.category || row.area || row.item || row.label || "확인");
+      var status = inspectScrub(row.status || row.result || "확인");
+      var target = inspectScrub(row.target || row.subject || "");
+      var detail = inspectScrub(row.detail || row.note || row.desc || row.text || "");
+      if (!cat && !status && !target && !detail) return;
+      items.push({ category: cat, status: status, target: target, detail: detail, tone: inspectTone(status) });
+    });
+    return { title: title, updatedAt: when, summary: summary, items: items };
+  }
+
+  /* 하단 제작·검수 이력 문장 → 자동 요약(데이터가 없을 때) */
+  function inspectFromPage() {
+    var nodes = document.querySelectorAll("footer.quiz-credit, .quiz-credit, .foot-note");
+    var line = "";
+    for (var i = 0; i < nodes.length; i++) {
+      var tx = String(nodes[i].textContent || "").replace(/\s+/g, " ").trim();
+      if (/제작|검수|대본|게시/.test(tx)) { line = tx; break; }
+    }
+    var items = [];
+    var re = /(제작|검수|대본 초안|대본 검수|최종 확인|최종 음원 검수[^:·]*|게시)\s*:\s*([^()·\n]{1,40}?)\s*\(([^)]{4,24})\)/g;
+    var m;
+    while ((m = re.exec(line))) {
+      items.push({ category: m[1].replace(/\s+/g, " "), status: "확인", target: m[2].trim(), detail: m[3].trim() + " 완료" });
+    }
+    var title = String(document.title || "검수표").replace(/^[^0-9A-Za-z가-힣]+\s*/, "").trim();
+    return {
+      title: (title ? title + " · " : "") + "검수표",
+      updatedAt: items.length ? items[items.length - 1].detail : "",
+      summary: items.length
+        ? "이 화면의 하단 제작·검수 이력을 그대로 옮긴 표입니다. 세부 검수 항목이 등록되면 항목별로 보여 줍니다."
+        : "이 화면에 등록된 검수 기록이 아직 없습니다.",
+      items: items
+    };
+  }
+
+  function inspectResolve(btn) {
+    var sel = btn && btn.getAttribute ? btn.getAttribute("data-inspection-src") : "";
+    if (sel) {
+      try { var node = document.querySelector(sel); if (node) return JSON.parse(node.textContent || "{}"); } catch (e) {}
+    }
+    if (window.FX_INSPECTION_REPORT) return window.FX_INSPECTION_REPORT;
+    var tag = document.getElementById("fx-inspection-data");
+    if (tag) {
+      try { return JSON.parse(tag.textContent || "{}"); } catch (e) {}
+    }
+    return inspectFromPage();
+  }
+
+  function inspectClose(keepFocus) {
+    if (!inspectUi.el) return;
+    var opener = inspectUi.opener;
+    if (inspectUi.el.parentNode) inspectUi.el.parentNode.removeChild(inspectUi.el);
+    inspectUi.el = null;
+    inspectUi.opener = null;
+    try { document.documentElement.classList.remove("fx-inspect-lock"); } catch (e) {}
+    if (!keepFocus) { try { opener && opener.focus && opener.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function inspectEl(tag, cls, text) {
+    var d = document.createElement(tag);
+    if (cls) d.className = cls;
+    if (text != null) d.textContent = text;
+    return d;
+  }
+
+  function openInspectionModal(raw, opener) {
+    var data = inspectNorm(raw);
+    inspectClose(true);
+
+    var wrap = inspectEl("div", "fx-inspect-modal");
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-labelledby", "fxInspectTitle");
+
+    var bd = inspectEl("div", "fx-inspect-backdrop");
+    bd.setAttribute("data-fx-inspect-close", "");
+    bd.setAttribute("aria-hidden", "true");
+
+    var panel = inspectEl("div", "fx-inspect-panel");
+
+    /* 머리 */
+    var head = inspectEl("div", "fx-inspect-head");
+    var headMain = inspectEl("div", "fx-inspect-head-main");
+    headMain.appendChild(inspectEl("span", "fx-inspect-kicker", "제작·검수 기록"));
+    var h2 = inspectEl("h2", "fx-inspect-title", data.title);
+    h2.id = "fxInspectTitle";
+    headMain.appendChild(h2);
+    if (data.updatedAt) headMain.appendChild(inspectEl("div", "fx-inspect-when", "최종 확인 " + data.updatedAt));
+    var x = inspectEl("button", "fx-inspect-x", "✕");
+    x.type = "button";
+    x.setAttribute("data-fx-inspect-close", "");
+    x.setAttribute("aria-label", "검수표 닫기");
+    x.title = "닫기 (Esc)";
+    head.appendChild(headMain);
+    head.appendChild(x);
+
+    /* 본문 */
+    var body = inspectEl("div", "fx-inspect-body");
+    if (data.summary) body.appendChild(inspectEl("p", "fx-inspect-sum", data.summary));
+
+    var fixCount = 0;
+    data.items.forEach(function (it) { if (it.tone === "is-fix") fixCount++; });
+    if (data.items.length) {
+      var stats = inspectEl("div", "fx-inspect-stats");
+      stats.appendChild(inspectEl("span", "fx-inspect-stat", "확인 항목 " + data.items.length));
+      if (fixCount) stats.appendChild(inspectEl("span", "fx-inspect-stat is-fix", "고친 항목 " + fixCount));
+      body.appendChild(stats);
+
+      var table = inspectEl("table", "fx-inspect-table");
+      var thead = document.createElement("thead");
+      var htr = document.createElement("tr");
+      ["검수 항목", "결과", "확인·수정한 내용"].forEach(function (t) {
+        var th = document.createElement("th");
+        th.textContent = t;
+        htr.appendChild(th);
+      });
+      thead.appendChild(htr);
+      table.appendChild(thead);
+      var tbody = document.createElement("tbody");
+      data.items.forEach(function (it) {
+        var tr = document.createElement("tr");
+        tr.className = it.tone || "is-ok";
+        tr.appendChild(inspectEl("td", "fx-inspect-cat", it.category || "확인"));
+        var tdS = document.createElement("td");
+        tdS.appendChild(inspectEl("span", "fx-inspect-pill " + (it.tone || "is-ok"), it.status || "확인"));
+        tr.appendChild(tdS);
+        var tdD = document.createElement("td");
+        if (it.target) tdD.appendChild(inspectEl("span", "fx-inspect-target", it.target));
+        if (it.detail) tdD.appendChild(inspectEl("span", "fx-inspect-detail", it.detail));
+        tr.appendChild(tdD);
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      body.appendChild(table);
+    } else {
+      body.appendChild(inspectEl("p", "fx-inspect-empty", "아직 등록된 검수 항목이 없습니다."));
+    }
+    body.appendChild(inspectEl("p", "fx-inspect-priv", "확인한 내용과 고친 내용만 적습니다. 내부 프롬프트·파일 경로·커밋 정보는 넣지 않습니다."));
+
+    /* 발밑 */
+    var foot = inspectEl("div", "fx-inspect-foot");
+    foot.appendChild(inspectEl("span", null, "제작·검수 이력 기준"));
+    foot.appendChild(inspectEl("span", null, "Esc · 바깥을 눌러 닫기"));
+
+    panel.appendChild(head);
+    panel.appendChild(body);
+    panel.appendChild(foot);
+    wrap.appendChild(bd);
+    wrap.appendChild(panel);
+    document.body.appendChild(wrap);
+
+    inspectUi.el = wrap;
+    inspectUi.opener = opener || null;
+    try { document.documentElement.classList.add("fx-inspect-lock"); } catch (e) {}
+    try { x.focus({ preventScroll: true }); } catch (e) { try { x.focus(); } catch (e2) {} }
+  }
+
+  function inspectMountButtons() {
+    var mounts = document.querySelectorAll("#inspectionReportMount, [data-inspection-mount]");
+    for (var i = 0; i < mounts.length; i++) {
+      var m = mounts[i];
+      if (m.querySelector("[data-inspection-btn]")) continue;
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "fx-inspect-btn";
+      b.setAttribute("data-inspection-btn", "");
+      b.setAttribute("aria-haspopup", "dialog");
+      b.textContent = "📋 검수표 보기";
+      m.appendChild(b);
+    }
+  }
+
+  function initInspection() {
+    if (inspectUi.bound) return;
+    inspectUi.bound = true;
+    inspectMountButtons();
+    document.addEventListener("click", function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest("[data-fx-inspect-close], [data-inspection-btn]") : null;
+      if (!t) return;
+      if (t.hasAttribute("data-fx-inspect-close")) { ev.preventDefault(); inspectClose(); return; }
+      ev.preventDefault();
+      openInspectionModal(inspectResolve(t), t);
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (!inspectUi.el) return;
+      if (ev.key === "Escape") { ev.preventDefault(); inspectClose(); return; }
+      if (ev.key !== "Tab") return;
+      var f = [].slice.call(inspectUi.el.querySelectorAll('button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])'));
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (!inspectUi.el.contains(document.activeElement)) { ev.preventDefault(); first.focus(); return; }
+      if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+      else if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+    });
+    /* 회차를 갈아 끼우거나 카드가 늦게 그려져도 버튼을 붙인다 */
+    if (window.MutationObserver && document.body) {
+      var queued = false;
+      var mo = new MutationObserver(function () {
+        if (queued) return;
+        queued = true;
+        window.setTimeout(function () { queued = false; inspectMountButtons(); }, 150);
+      });
+      mo.observe(document.body, { childList: true, subtree: true });
+    }
+  }
+
+  var FX = (window.FX = window.FX || {});
+  FX.openInspectionModal = openInspectionModal;
+  FX.closeInspectionModal = inspectClose;
+  FX.refreshInspection = inspectMountButtons;
+  FX.inspectionData = function () { return inspectNorm(inspectResolve(null)); };
+
   function boot() {
     initTheme();
     initModelToggle();
@@ -3784,6 +4040,7 @@
     initStudySections(); // 📚 오늘의 공부 해당 절 보기 — 해설 옆 칩 + 모달
     initAIExplain();    // 💡 추가 AI 해설 요청·📖 AI 답변 보기 (문제가 그려진 뒤 MutationObserver 가 채운다)
     initErrorReport();  // ⚠️ 오류 신고 — 문제 카드마다 작은 버튼(Phase 4)
+    initInspection();   // 📋 검수표 — 하단 제작·검수 이력 옆 공통 모달(자동 배치)
     initWebtoonPilotLink(); // 🎨 요일별 3컷 시안 보기 — 회차를 갈아도 빠지지 않게(복제 전에 넣는다)
     initStickyNav();
     initRadio();

@@ -475,7 +475,7 @@
       html[data-theme="dark"] .fig-box svg .tg { fill: #04794a !important; }
     }
   </style>
-  <link rel="stylesheet" href="fx.css?v=36" />
+  <link rel="stylesheet" href="fx.css?v=37" />
   <style>
     /* 교재 레이아웃 — 넓은 화면에서 읽기 폭을 지킨다 (fx.css 뒤에서 적용) */
     @media (min-width: 760px) {
@@ -1402,6 +1402,24 @@
         <br />
         제작·최종 확인: 머꽁이부하 (2026-12-07 06:44) · 초안 검수: ChatGPT (2026-12-07 06:15)
       </p>
+
+      <div id="inspectionReportMount"></div>
+
+      <script type="application/json" id="fx-inspection-data">
+      {
+        "title": "2026-12-07 아침 교안 · 가스계 소화설비 검수표",
+        "updatedAt": "2026-12-07 06:44",
+        "summary": "이산화탄소·할로겐화합물·불활성기체 교안을 어떤 항목으로 확인하고 무엇을 고쳤는지 정리했습니다. 수치·표는 국가법령정보센터 원문 표와 대조했습니다.",
+        "items": [
+          { "category": "법령·수치 대조", "status": "수정", "target": "이산화탄소 약제량 표", "detail": "표 2.2.1.1.1·2.4.1.3의 값을 원문 표 이미지와 한 칸씩 맞췄습니다. 149㎥에서 필요한 약제량을 134.1㎏으로 바로잡고, 구간 경계는 그 구간의 최저한도와 비교하도록 설명을 고쳤습니다." },
+          { "category": "공학 원리", "status": "확인", "target": "산소 희석·열흡수·라디칼", "detail": "가스를 쓰는 이유를 세 갈래로 나눠 적었고, 물을 쓰는 설비와의 차이가 결론까지 이어지는지 읽어 봤습니다." },
+          { "category": "인체 보호 설명", "status": "수정", "target": "보정계수·최대허용 설계농도", "detail": "34%는 보정계수 문턱이고 예시 농도는 균일 혼합을 가정한 값이라는 점을 덧붙였습니다. 최대허용 설계농도를 '안전 노출 허용치'로 읽히게 쓴 문장은 지웠습니다." },
+          { "category": "표·모식도 렌더링", "status": "확인", "target": "비교표·계통도", "detail": "표가 400px 폰에서 가로로 넘치지 않는지, 모식도의 밸브·댐퍼 라벨이 서로 겹치지 않는지 봤습니다." },
+          { "category": "시뮬레이터 동작", "status": "확인", "target": "방출 단계·농도·압력", "detail": "단계를 넘길 때 밸브·댐퍼 표시와 농도·압력 수치가 본문 순서대로 움직이는지, 재생·초기화·음성 토글이 정상인지 확인했습니다." },
+          { "category": "오탈자·문장", "status": "확인", "target": "본문 전체", "detail": "표준 용어(성층화·중성대)를 구분해 썼는지, 같은 문장이 두 번 들어간 곳은 없는지 훑었습니다." }
+        ]
+      }
+      </script>
 
       <script>
   (function () {
@@ -9174,7 +9192,7 @@
       try { syncStudyBar(); updateProgress(); } catch (e) {}
     });
   </script>
-  <script src="fx.js?v=36"></script>
-  <script src="fx-offline.js?v=36"></script>
+  <script src="fx.js?v=37"></script>
+  <script src="fx-offline.js?v=37"></script>
 </body>
 </html>

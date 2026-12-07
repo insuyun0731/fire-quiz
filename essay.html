@@ -372,7 +372,7 @@
     /* 답안 작성 안내 박스: 제목만 블록, 본문 안의 <b>는 문장 흐름대로 인라인 */
     .guide-box p b, .guide-box p strong { display: inline !important; }
   </style>
-  <link rel="stylesheet" href="fx.css?v=36" />
+  <link rel="stylesheet" href="fx.css?v=37" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
 </head>
@@ -448,8 +448,24 @@
   </main>
 
   <footer class="quiz-credit" style="max-width:680px; margin:18px auto 8px; padding:0 16px; font-size:11.5px; color:var(--muted); text-align:center; line-height:1.7;">
-    제작: 머꽁이부하 (2026-12-07 17:38) · 검수: ChatGPT (2026-12-07 17:25)<br/>초안 검수는 초안 단계의 지적이며, 게시본의 최종 채점·모바일 검수는 제작 담당이 따로 확인했습니다.    초안 검수는 초안 단계의 지적이며, 게시본의 최종 채점·모바일 검수는 제작 담당이 따로 확인했습니다.
+    제작: 머꽁이부하 (2026-12-07 17:38) · 검수: ChatGPT (2026-12-07 17:25)<br/>초안 검수는 초안 단계의 지적이며, 게시본의 최종 채점·모바일 검수는 제작 담당이 따로 확인했습니다.
+    <div id="inspectionReportMount"></div>
   </footer>
+
+  <script type="application/json" id="fx-inspection-data">
+  {
+    "title": "2026-12-07 저녁 · 서술형 검수표",
+    "updatedAt": "2026-12-07 17:38",
+    "summary": "가스계 소화설비 서술형 1문항과 백지 재현 2개를 어떤 항목으로 확인했는지 정리했습니다. 모범답안은 실제 답안지 형식으로 다시 썼습니다.",
+    "items": [
+      { "category": "기출·예상 구분", "status": "확인", "target": "문항 머리 표기", "detail": "실제 기출인지 예상 문항인지 문항 머리에 표기하고, 예상 문항은 근거를 함께 적었습니다." },
+      { "category": "모범답안 구성", "status": "수정", "target": "5장 답안", "detail": "개요 → 적용범위·비교표 → 수식과 변수 → 부위별 수치 → 결론 순서가 실제 답안지처럼 이어지는지 봤고, 요약만 남은 장은 다시 썼습니다." },
+      { "category": "수식·단위", "status": "확인", "target": "W·X 식, ㎏·㎥", "detail": "할로겐화합물 계산식의 변수 뜻과 단위를 한 줄씩 붙였고, 조건과 답이 같은 줄에 오지 않게 배치했습니다." },
+      { "category": "백지 재현", "status": "확인", "target": "R1·R2 (각 5분)", "detail": "답안을 가린 채 다시 그릴 수 있도록 목차와 도해 칸을 따로 두고, 시간 배지가 25·5·5분으로 맞는지 봤습니다." },
+      { "category": "화면·접힘", "status": "확인", "target": "모범답안 기본 접힘", "detail": "답안이 먼저 보이지 않게 접어 두고, 400px 폰에서 [모범답안 보기] 버튼과 표가 깨지지 않는지 봤습니다." }
+    ]
+  }
+  </script>
 
   <script>
     const ROUNDS =         [
@@ -1797,7 +1813,7 @@
       } catch (e) {}
     });
   </script>
-  <script src="fx.js?v=36"></script>
-  <script src="fx-offline.js?v=36"></script>
+  <script src="fx.js?v=37"></script>
+  <script src="fx-offline.js?v=37"></script>
 </body>
 </html>

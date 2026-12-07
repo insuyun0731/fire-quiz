@@ -14,7 +14,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="description" content="요일별 웹툰 시안 전용 뷰어(fire-study-private) — 이 기기에 연결한 GitHub 읽기 토큰으로만 열립니다." />
   <title>🖼️ 시안 · 요일별 A/B 웹툰</title>
-  <link rel="stylesheet" href="fx.css?v=36" />
+  <link rel="stylesheet" href="fx.css?v=37" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <style>
     /* ── 웹툰 뷰어 · 1컷 1장 세로형 · 검은 테두리 둥근 타원 말풍선 ── */
@@ -245,26 +245,6 @@
       justify-content: space-between; gap: 8px;
     }
     .pv-credits-row .pv-credits { margin-top: 0 !important; flex: 1 1 200px; }
-    .pv-review-btn {
-      display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
-      padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
-      background: #f8fafc; color: var(--ink-2); font-size: 12px; font-weight: 700;
-      line-height: 1.2; transition: background .15s, border-color .15s;
-    }
-    .pv-review-btn:hover { background: #eef2ff; border-color: #93c5fd; }
-    .pv-review-panel {
-      margin-top: 10px; padding: 12px; border-radius: 10px;
-      border: 1px solid #e2e8f0; background: #f8fafc; font-size: 13px; color: var(--ink-1);
-    }
-    .pv-review-panel[hidden] { display: none !important; }
-    .pv-review-summary { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
-    .pv-review-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    .pv-review-table th, .pv-review-table td {
-      padding: 7px 6px; border-top: 1px solid #e2e8f0; text-align: left; vertical-align: top; line-height: 1.45;
-    }
-    .pv-review-table th { color: var(--ink-3); font-weight: 700; border-top: 0; padding-top: 2px; }
-    .pv-review-area { white-space: nowrap; font-weight: 700; color: var(--ink-1); }
-    .pv-review-status { white-space: nowrap; font-weight: 700; color: var(--green); }
     .pv-imgfail { background: repeating-linear-gradient(45deg, #eef2f8, #eef2f8 10px, #e2e8f0 10px, #e2e8f0 20px); }
     /* display:flex 인 요소도 hidden 속성이 실제로 감추도록 */
     .pv-toolbar[hidden], .pv-status[hidden], .ep-nav[hidden], .arch-row[hidden], .wt-end[hidden], .pv-gate[hidden] { display: none !important; }
@@ -373,8 +353,8 @@
 
   <a class="to-top" href="#top" aria-label="맨 위로">↑</a>
 
-  <script src="fx.js?v=36"></script>
-  <script src="fx-offline.js?v=36"></script>
+  <script src="fx.js?v=37"></script>
+  <script src="fx-offline.js?v=37"></script>
   <script>
   /* ============================================================
      비공개 웹툰 뷰어 (preview-private.html)
@@ -817,7 +797,7 @@
       /* 마무리 카드 */
       var end = $("#pvEnd");
       var endHTML = "";
-      if (ep.standard || ep.next_ep || ep.credits) {
+      if (ep.standard || ep.next_ep || ep.credits || ep.review_sheet) {
         endHTML += '<article class="card">';
         if (ep.standard) {
           endHTML += '<h2>이 화에 쓴 기준</h2><p>' + rich(ep.standard) + '</p>';
@@ -827,44 +807,15 @@
         if (ep.credits || ep.review_sheet) {
           endHTML += '<div class="pv-credits-row">';
           if (ep.credits) endHTML += '<p class="src pv-credits">' + rich(ep.credits) + '</p>';
-          if (ep.review_sheet) {
-            endHTML += '<button type="button" class="pv-review-btn" id="pvReviewBtn" aria-expanded="false">📋 검수표 보기</button>';
-          }
+          /* 📋 검수표 — 공통 모달(fx.js)을 쓴다. 데이터는 아래에서 window.FX_INSPECTION_REPORT 로 넘긴다. */
+          endHTML += '<button type="button" class="fx-inspect-btn" data-inspection-btn aria-haspopup="dialog">📋 검수표 보기</button>';
           endHTML += '</div>';
-          if (ep.review_sheet) {
-            var rs = ep.review_sheet;
-            var rows = Array.isArray(rs) ? rs : (rs.items || []);
-            endHTML += '<div class="pv-review-panel" id="pvReviewPanel" hidden>';
-            if (!Array.isArray(rs) && rs.summary) {
-              endHTML += '<p class="pv-review-summary">' + rich(rs.summary) + '</p>';
-            }
-            if (rows.length) {
-              endHTML += '<table class="pv-review-table"><thead><tr><th>검수 항목</th><th>결과</th><th>확인·수정한 내용</th></tr></thead><tbody>';
-              rows.forEach(function (row) {
-                endHTML += '<tr>'
-                  + '<td class="pv-review-area">' + esc(row.area || '') + '</td>'
-                  + '<td class="pv-review-status">' + esc(row.status || '완료') + '</td>'
-                  + '<td>' + rich(row.note || '') + '</td>'
-                  + '</tr>';
-              });
-              endHTML += '</tbody></table>';
-            }
-            endHTML += '</div>';
-          }
         }
         endHTML += '</article>';
       }
       end.innerHTML = endHTML;
       end.hidden = !endHTML;
-      var rvBtn = $("#pvReviewBtn"), rvPanel = $("#pvReviewPanel");
-      if (rvBtn && rvPanel) {
-        rvBtn.addEventListener("click", function () {
-          var open = rvPanel.hidden;
-          rvPanel.hidden = !open;
-          rvBtn.setAttribute("aria-expanded", open ? "true" : "false");
-          rvBtn.textContent = open ? "📋 검수표 접기" : "📋 검수표 보기";
-        });
-      }
+      window.FX_INSPECTION_REPORT = reviewReport(ep);
 
       /* 앞뒤 회차 */
       var canNav = !!(prev || next);
@@ -892,6 +843,43 @@
       });
 
       try { window.scrollTo(0, 0); } catch (e) {}
+    }
+
+    /* 📋 검수표 — 회차의 review_sheet(배열 또는 {summary, items})를
+       공통 모달(fx.js) 데이터로 바꾼다. 항목이 등록되기 전에는 뷰어가
+       실제로 확인하는 화면 항목만 '안내'로 보여 준다. */
+    function reviewReport(ep) {
+      var rs = ep && ep.review_sheet;
+      var items = [];
+      var summary = "";
+      if (rs && !Array.isArray(rs)) summary = rs.summary || "";
+      var rows = Array.isArray(rs) ? rs : ((rs && rs.items) || []);
+      rows.forEach(function (r) {
+        if (!r) return;
+        items.push({
+          category: r.area || r.category || "확인",
+          status: r.status || "확인",
+          target: r.target || "",
+          detail: r.note || r.detail || ""
+        });
+      });
+      if (!items.length) {
+        summary = summary || "이 회차의 검수 항목은 아직 등록되지 않았습니다. 지금은 화면에서 확인하는 항목만 안내로 보여 드립니다.";
+        items = [
+          { category: "컷 구성", status: "안내", target: "1컷 1장", detail: "그림 한 장에 한 컷씩 그려지는지, 컷 사이에 설명 카드가 끼지 않는지 봅니다." },
+          { category: "말풍선 표시", status: "안내", target: "얼굴 가림", detail: "말풍선이 그림 위에 얹혀 인물 얼굴이나 수치를 가리지 않는지 확인합니다." },
+          { category: "그림 불러오기", status: "안내", target: "회차 전체", detail: "회차 그림이 빠짐없이 불러와지는지 세어 보고, 못 불러온 장은 [그림 새로고침]으로 다시 받습니다." },
+          { category: "모바일 가독성", status: "안내", target: "폰 폭", detail: "폰 폭에서 말풍선 글자와 컷이 잘리지 않는지 봅니다." },
+          { category: "오프라인 열람", status: "안내", target: "한 번 열어 본 회차", detail: "인터넷이 끊겨도 마지막에 본 회차가 열리는지 확인합니다." }
+        ];
+      }
+      var when = ep && ep.updated_at ? String(ep.updated_at).slice(0, 16).replace("T", " ") : ((ep && ep.date) || "");
+      return {
+        title: ((ep && ep.title) || (ep && ep.id) || "예습 웹툰") + " · 검수표",
+        updatedAt: when,
+        summary: summary,
+        items: items
+      };
     }
 
     function actRow(a) {
