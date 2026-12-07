@@ -986,8 +986,16 @@
       .explain .ex-table { font-size: 11px; }
       .explain .ex-table th, .explain .ex-table td { padding: 6px 6px; }
     }
-  </style>
-  <link rel="stylesheet" href="fx.css?v=35" />
+  .prev-wrong .rev-solved { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; font-size:10.5px; font-weight:900; color:#065F46; background:#D1FAE5; border:1px solid #6EE7B7; vertical-align:1px; }
+html[data-theme="dark"] .prev-wrong .rev-solved { color:#6EE7B7; background:#0E2C1F; border-color:#14532D; }
+.fq-quick-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between;
+  margin:0 0 12px; padding:10px 14px; border-radius:14px; font-size:13px; font-weight:800; letter-spacing:-.3px;
+  color:#7C2D12; background:linear-gradient(180deg,#FFF8E6,#FDECC8); border:1.5px solid #F2C777; box-shadow:0 2px 0 #E7B25A; }
+.fq-quick-bar a { color:#7C2D12; font-weight:900; text-decoration:underline; text-underline-offset:2px; }
+html[data-theme="dark"] .fq-quick-bar { color:#FDE68A; background:linear-gradient(180deg,#2A2109,#3B2E0B); border-color:#7C4A1A; box-shadow:0 2px 0 #5A3608; }
+html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
+</style>
+  <link rel="stylesheet" href="fx.css?v=36" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
 </head>
@@ -1083,7 +1091,8 @@
       <div class="card">
         <div class="q-head" style="margin-bottom:4px;">
           <span style="font-weight:800; font-size:16px;">📌 틀린 문제 오답 복습</span>
-          <div style="display:flex; gap:6px;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+            <button class="btn btn-outline btn-sm" onclick="clearSolvedAll()" title="복습에서 다시 맞힌 문제를 한 번에 정리합니다">이미 맞힌 문제 일괄 정리</button>
             <button class="btn btn-outline btn-sm" onclick="clearSolvedReview()">맞힌 문제 비우기</button>
             <button class="btn btn-primary btn-sm" onclick="gradeReview()">복습 채점하기</button>
           </div>
@@ -1289,7 +1298,7 @@
                       "②": "분자량은 농도를 정하는 직접 이유가 아닙니다.",
                       "④": "열흡수도 일부 있지만 40 %대 농도를 설명하지 못합니다."
                 },
-                "wrongDefaultHint": "불활성기체는 산소 희석과 로그식 모델 때문에 할로겐화합물보다 높은 농도를 요구합니다. (107A 2.4.1.2·표 2.4.2)"
+                "wrongDefaultHint": "불활성기체는 산소 희석과 로그식 모델 때문에 할로겐화합물보다 높은 농도를 요구합니다. (할로겐화합물 및 불활성기체소화설비 NFTC 107A 2.4.1.2·표 2.4.2)"
           },
           {
                 "id": 9,
@@ -1429,13 +1438,13 @@
                       "화재 확산은 별도 문제입니다.",
                       "과압은 배출구로 다룹니다."
                 ],
-                "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">약제 유출 → 소화효과 감소</span><span class=\"ex-src\">NFTC 106 2.11.1.2 · 107A 2.12.1.2</span></div><div class=\"ex-sec\"><div class=\"ex-h\">조항이 정한 조건</div><ul class=\"ex-list\"><li>106 2.11.1.2(이산화탄소)와 107A 2.12.1.2(할로겐화합물·불활성기체)는 개구부가 있거나 천장으로부터 1 m 이상 아래 부분, 또는 바닥으로부터 층 높이의 3분의 2 이내 부분에 통기구가 있어 \"소화약제의 유출에 따라 소화효과를 감소시킬 우려가 있는\" 경우 방출 전에 그 개구부·통기구를 폐쇄할 수 있도록 한다. 적용 대상은 이 두 설비이고, 높이 조건은 그 안에서 누설 우려가 큰 자리를 지목한 것이지 모든 가스계 설비에 일반화되는 기준이 아니다. 이유는 높이에 따른 기체의 뜨고 가라앉음이 아니라 약제 유출이다.</li></ul></div><div class=\"ex-sec\"><div class=\"ex-h\">왜 유출이 문제인가</div><ul class=\"ex-list\"><li>가스계는 방 안의 농도로 끈다. 통기구가 열려 있으면 방출 중과 방출 후에 약제가 계속 빠져나가 설계농도를 확보·유지하기 어려워진다. 통기구 위치를 위·아래로 적은 것은 누설이 일어나기 쉬운 자리를 지목한 것이다.</li></ul></div><div class=\"ex-sec\"><div class=\"ex-h\">함께 보는 것</div><ul class=\"ex-list\"><li>환기장치 정지, 개구부 폐쇄, 외부에서 복구 가능한 구조가 한 묶음이다. 닫는 장치를 방 안에서만 열 수 있으면 사고 뒤 사람이 들어가야 한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 소음·화재 확산·과압으로 바꿔 놓는다.</div>",
+                "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">약제 유출 → 소화효과 감소</span><span class=\"ex-src\">NFTC 106 2.11.1.2 · 할로겐화합물 및 불활성기체소화설비 NFTC 107A 2.12.1.2</span></div><div class=\"ex-sec\"><div class=\"ex-h\">조항이 정한 조건</div><ul class=\"ex-list\"><li>106 2.11.1.2(이산화탄소)와 107A 2.12.1.2(할로겐화합물·불활성기체)는 개구부가 있거나 천장으로부터 1 m 이상 아래 부분, 또는 바닥으로부터 층 높이의 3분의 2 이내 부분에 통기구가 있어 \"소화약제의 유출에 따라 소화효과를 감소시킬 우려가 있는\" 경우 방출 전에 그 개구부·통기구를 폐쇄할 수 있도록 한다. 적용 대상은 이 두 설비이고, 높이 조건은 그 안에서 누설 우려가 큰 자리를 지목한 것이지 모든 가스계 설비에 일반화되는 기준이 아니다. 이유는 높이에 따른 기체의 뜨고 가라앉음이 아니라 약제 유출이다.</li></ul></div><div class=\"ex-sec\"><div class=\"ex-h\">왜 유출이 문제인가</div><ul class=\"ex-list\"><li>가스계는 방 안의 농도로 끈다. 통기구가 열려 있으면 방출 중과 방출 후에 약제가 계속 빠져나가 설계농도를 확보·유지하기 어려워진다. 통기구 위치를 위·아래로 적은 것은 누설이 일어나기 쉬운 자리를 지목한 것이다.</li></ul></div><div class=\"ex-sec\"><div class=\"ex-h\">함께 보는 것</div><ul class=\"ex-list\"><li>환기장치 정지, 개구부 폐쇄, 외부에서 복구 가능한 구조가 한 묶음이다. 닫는 장치를 방 안에서만 열 수 있으면 사고 뒤 사람이 들어가야 한다.</li></ul></div><div class=\"ex-note\"><b>함정</b> 소음·화재 확산·과압으로 바꿔 놓는다.</div>",
                 "wrongHints": {
                       "②": "소음은 이유가 아닙니다.",
                       "③": "화재 확산은 별도 문제입니다.",
                       "④": "과압은 과압배출구로 다룹니다."
                 },
-                "wrongDefaultHint": "통기구로 약제가 빠져나가 소화효과가 줄 수 있으므로 방출 전에 폐쇄합니다. (106 2.11.1.2 · 107A 2.12.1.2)"
+                "wrongDefaultHint": "통기구로 약제가 빠져나가 소화효과가 줄 수 있으므로 방출 전에 폐쇄합니다. (이산화탄소소화설비 NFTC 106 2.11.1.2 · 할로겐화합물 및 불활성기체소화설비 NFTC 107A 2.12.1.2)"
           },
           {
                 "id": 16,
@@ -1732,11 +1741,11 @@
                       "X"
                 ],
                 "answerIndex": 0,
-                "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">O — 오래, 많이, 깊이</span><span class=\"ex-src\">소화 원리 · 심부화재</span></div><div class=\"ex-sec\"><div class=\"ex-h\">가스는 적시지 못한다</div><ul class=\"ex-list\"><li>물은 연료를 적셔 열을 빼앗지만, 가스는 표면을 덮고 산소를 낮출 뿐이다. 종이 뭉치·섬유 더미·케이블 피복 속의 열은 남는다.</li></ul></div><div class=\"ex-sec\"><div class=\"ex-h\">그래서 표가 다르다</div><ul class=\"ex-list\"><li>CO<sub>2</sub> 전역방출의 심부화재는 대상물별 1.3~2.7 ㎏/㎥로 표면화재 0.75~1.00보다 많고, 방출 시간도 7분까지 늘린다(106 표 2.2.1.2.1·2.5.2.2). 이 표와 시간은 CO<sub>2</sub> 기준이며, 할로겐화합물·불활성기체는 화재등급과 최소설계농도의 95 %로 방출 조건을 정하는 다른 체계다. 같은 문장을 모든 가스계에 옮겨 쓰지 않는다.</li></ul></div><div class=\"ex-sec\"><div class=\"ex-h\">재점화의 조건</div><ul class=\"ex-list\"><li>문을 열면 농도가 떨어지고 잔열이 남아 있으면 다시 붙는다. 그래서 재진입 전 확인과 필요 시 재방출·감시가 절차가 된다.</li></ul></div><div class=\"ex-note\"><b>함정</b> \"재점화 위험이 없다\"로 뒤집어 놓는다.</div>",
+                "explain": "<div class=\"ex-lead\"><span class=\"ex-answer\">O — 오래, 많이, 깊이</span><span class=\"ex-src\">소화 원리 · 심부화재</span></div><div class=\"ex-sec\"><div class=\"ex-h\">가스는 적시지 못한다</div><ul class=\"ex-list\"><li>물은 연료를 적셔 열을 빼앗지만, 가스는 표면을 덮고 산소를 낮출 뿐이다. 종이 뭉치·섬유 더미·케이블 피복 속의 열은 남는다.</li></ul></div><div class=\"ex-sec\"><div class=\"ex-h\">그래서 표가 다르다</div><ul class=\"ex-list\"><li>CO<sub>2</sub> 전역방출의 심부화재는 대상물별 1.3~2.7 ㎏/㎥로 표면화재 0.75~1.00보다 많고, 방출 시간도 7분까지 늘린다(이산화탄소소화설비 NFTC 106 표 2.2.1.2.1·2.5.2.2). 이 표와 시간은 CO<sub>2</sub> 기준이며, 할로겐화합물·불활성기체는 화재등급과 최소설계농도의 95 %로 방출 조건을 정하는 다른 체계다. 같은 문장을 모든 가스계에 옮겨 쓰지 않는다.</li></ul></div><div class=\"ex-sec\"><div class=\"ex-h\">재점화의 조건</div><ul class=\"ex-list\"><li>문을 열면 농도가 떨어지고 잔열이 남아 있으면 다시 붙는다. 그래서 재진입 전 확인과 필요 시 재방출·감시가 절차가 된다.</li></ul></div><div class=\"ex-note\"><b>함정</b> \"재점화 위험이 없다\"로 뒤집어 놓는다.</div>",
                 "wrongHints": {
                       "X": "가스는 연료를 적시지 못해 심부에 열이 남고 재점화될 수 있습니다."
                 },
-                "wrongDefaultHint": "CO₂ 전역방출의 심부화재는 재점화 위험 때문에 표면화재보다 많은 약제량과 긴 방출시간을 씁니다. (106 표 2.2.1.2.1·2.5.2.2)"
+                "wrongDefaultHint": "CO₂ 전역방출의 심부화재는 재점화 위험 때문에 표면화재보다 많은 약제량과 긴 방출시간을 씁니다. (이산화탄소소화설비 NFTC 106 표 2.2.1.2.1·2.5.2.2)"
           }
     ];
 
@@ -2503,7 +2512,7 @@
       saveWrongBank(Array.from(bankMap.values()));
 
       const spent = TOTAL_SECONDS - Math.max(0, remaining);
-      addHistory(score, QUESTIONS.length, spent, answerSheet, questionSignature());
+      if (!window.__FQ_QUICK) addHistory(score, QUESTIONS.length, spent, answerSheet, questionSignature());
       syncHistoryConfused(QUIZ_DATE);
       try {
         fqClearDraft();
@@ -2527,7 +2536,7 @@
       // 표시해 둔 헷갈림 문항은 채점 직후 카드 위에 깊이 해설을 펼쳐 보여 준다.
       QUESTIONS.forEach(q => paintConfuseToggle(q.id, isConfused(QUIZ_DATE, q.id)));
 
-      saveTodayResult({
+      if (!window.__FQ_QUICK) saveTodayResult({
         round: QUIZ_DATE,
         sig: questionSignature(),
         ts: Date.now(),
@@ -2908,7 +2917,7 @@
               <button class="btn btn-outline btn-sm" onclick="removeWrongItem('${safeKey}')">삭제</button>
             </div>
           </div>
-          <div class="prev-wrong">이전 입력: ${q.userAnswerText || "(미입력)"}</div>
+          <div class="prev-wrong">이전 입력: ${q.userAnswerText || "(미입력)"}${q.solvedAt ? ` <span class="rev-solved">✓ 복습에서 다시 맞힘</span>` : ""}</div>
           <p class="q-text">${q.prompt}</p>
           ${inputHtml}
           <div class="explain" id="rev-exp-${idx}">${sourceQuestion(q).explain || q.explain}</div>
@@ -3066,6 +3075,45 @@
         if (fbSlot) fbSlot.innerHTML = html;
         if (ok) solvedKeysInReview.add(q.key);
       });
+
+      // 복습에서 다시 맞힌 문제는 solvedAt 을 남긴다 — [이미 맞힌 문제 일괄 정리] 가
+      // 화면을 닫았다 열어도 이 기록을 보고 한 번에 비운다(2026-12-07 2차 패치 · ?v=36).
+      if (solvedKeysInReview.size) markSolvedPersist(Array.from(solvedKeysInReview));
+    }
+
+    /** 틀린 문제 항목에 solvedAt(복습에서 맞힌 시각)을 남긴다. */
+    function markSolvedPersist(keys) {
+      const set = new Set(keys || []);
+      if (!set.size) return;
+      const bank = getWrongBank();
+      let changed = false;
+      bank.forEach(it => {
+        if (it && set.has(it.key) && !it.solvedAt) { it.solvedAt = Date.now(); changed = true; }
+      });
+      if (changed) saveWrongBank(bank);
+    }
+
+    /** [이미 맞힌 문제 일괄 정리] — 복습에서 다시 맞힌 항목을 한 번에 비운다. */
+    function clearSolvedAll() {
+      const solved = getWrongBank().filter(it => it && it.solvedAt);
+      if (!solved.length) {
+        alert("이미 맞힌 문제가 없어요.\n[복습 채점하기]로 다시 풀어 맞힌 문제가 생기면 여기서 한 번에 정리할 수 있어요.");
+        return;
+      }
+      if (!confirm(`이미 맞힌 문제 ${solved.length}개를 틀린 문제 목록에서 지울까요?\n(기록·통계에는 영향이 없고, 이 목록에서만 사라집니다)`)) return;
+      const keys = solved.map(it => it.key);
+      if (typeof markWrongDeleted === "function") markWrongDeleted(keys);
+      const del = new Set(keys);
+      saveWrongBank(getWrongBank().filter(it => !del.has(it.key)));
+      solvedKeysInReview.clear();
+      try {
+        if (window.FQOffline) keys.forEach(k => {
+          window.FQOffline.enqueue("wrong.remove", {
+            page: FQ_PAGE, round: String(k).split("::")[0], key: k
+          }, { day: String(k).slice(0, 10), dedupeKey: "wrong-del:" + k });
+        });
+      } catch (e) {}
+      renderReview();
     }
 
     function removeWrongItem(encodedKey) {
@@ -3622,11 +3670,46 @@
       return null;
     };
 
+    /* ⏱️ 오늘 5분 최소 루틴 (?quick=5) — 2026-12-07 2차 패치
+       오늘 회차 앞 N문제만 5분으로 풀고, 틀린 문제는 그대로 [📌 틀린 문제]에 쌓는다.
+       점수 기록(history)·오늘 회차 저장(today result)에는 남기지 않는다 — 정답률 추이를 흐리지 않게. */
+    function fqQuickInit() {
+      var v = 0;
+      try { v = Number(new URLSearchParams(location.search).get("quick")); } catch (e) { return false; }
+      if (!(v >= 3 && v <= 10)) return false;
+      var n = Math.round(v);
+      if (!Array.isArray(QUESTIONS) || !QUESTIONS.length) return false;
+      window.__FQ_ALL_QUESTIONS = QUESTIONS.slice(0);
+      QUESTIONS.length = Math.min(n, QUESTIONS.length);
+      TOTAL_SECONDS = 300;
+      window.__FQ_QUICK = true;
+      try {
+        var intro = document.getElementById("introSection");
+        if (intro) {
+          var h1 = intro.querySelector("h1"), p = intro.querySelector("p"), btn = document.getElementById("startBtn");
+          if (h1) h1.textContent = "⏱️ 오늘 5분 최소 루틴 · " + QUESTIONS.length + "문제";
+          if (p) p.innerHTML = "바쁜 날을 위한 <b>5분 컷</b>입니다. 오늘 회차(" + QUIZ_DATE + ") 앞 " + QUESTIONS.length + "문제만 풀고, 틀린 문제는 그대로 <b>[📌 틀린 문제]</b>에 쌓입니다. 점수 기록·정답률 통계에는 남기지 않습니다.";
+          if (btn) btn.textContent = "5분 루틴 시작하기";
+          var pills = intro.querySelectorAll(".meta-pill");
+          if (pills && pills[0]) pills[0].textContent = "⏱ 제한시간 5분";
+        }
+        var host = document.getElementById("viewToday");
+        if (host) {
+          var bar = document.createElement("div");
+          bar.className = "fq-quick-bar";
+          bar.innerHTML = '<span>⏱️ <b>5분 최소 루틴</b> · ' + QUESTIONS.length + '문제 · ' + QUIZ_DATE + '</span><a href="pe.html">전체 30문제 풀기 →</a>';
+          host.insertBefore(bar, host.firstChild);
+        }
+      } catch (e) {}
+      return true;
+    }
+    window.__FQ_QUICK = fqQuickInit();
+
     maybeRestoreToday();     // 오늘 회차를 이미 풀었다면 비우지 않고 그 기록을 그대로 보여 준다
     initSync();
     loadArchiveManifest();   // 🗂 지난 회차 복습 링크 — 아카이브 목록을 받아 한 달 기록을 다시 그린다
   </script>
-  <script src="fx.js?v=35"></script>
-  <script src="fx-offline.js?v=35"></script>
+  <script src="fx.js?v=36"></script>
+  <script src="fx-offline.js?v=36"></script>
 </body>
 </html>

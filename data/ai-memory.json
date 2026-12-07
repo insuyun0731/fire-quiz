@@ -1,5 +1,5 @@
 {
-  "baseUpdatedAt": "2026-12-07T05:42:03.607698+00:00",
+  "baseUpdatedAt": "2026-12-07T08:29:12.446431+00:00",
   "corrections": [
     {
       "after": "교차배관 40 ㎜ · 수직배수배관 50 ㎜",
@@ -37,15 +37,15 @@
       "by_kind": {
         "fact": 14,
         "inference": 50,
-        "preference": 14
+        "preference": 18
       },
       "by_status": {
-        "active": 58,
+        "active": 62,
         "review": 20
       },
       "corrections": 2,
       "proposals_pending": 0,
-      "records": 78
+      "records": 82
     },
     "generator": "tools/memory_manager.py",
     "owner": "윤인수 (@yooninsu1)",
@@ -228,6 +228,79 @@
       "status": "merged",
       "title": "상시 5분 감시 중단 — 정해진 작업 시각에만 확인, AI 해설은 접수만",
       "topic": "주기감시-중단-정시확인"
+    },
+    {
+      "at": "2026-12-07T17:28:59+09:00",
+      "body": "해설·교안·서술형에서 '표 2.4.1.3'·'표 2.4.2' 같은 법령·기준 표 번호를 언급하면 번호만 적고 넘어가지 않는다. 그 표의 핵심 항목·수치를 실제 HTML <table class=ex-table>(머리글 무엇/조건/값, 해당 줄 tr.on)로 해설 안에 바로 표시하고, 표 아래 ex-list 불릿에 WHY를 쓴다. 문항이 묻는 줄 + 위·아래 비교 줄만 옮기면 되고, 원문을 확보하지 못한 표는 '확인 불가'로 적는다. 표 번호는 ex-src 에 근거로 남긴다.",
+      "confidence": 1.0,
+      "evidence": [
+        "user:2026-12-07 2차 패치 지시(handoffs/공부사이트·공부시간 2차 패치 실행 · drafts/fire-quiz-patch-plan-phase2-2026-12-07.md 안건 1)",
+        "doc:2026-12-07 fire-study-private prompts/01 §⓿ 해설·교안 공통 표기 규칙 신설",
+        "code:2026-12-07 index.html Q1 해설 ex-table(체적별 단위량·최저한도) + ex-src 표 2.2.1.1.1"
+      ],
+      "id": "prop_20261207172859_10",
+      "kind": "preference",
+      "merged_at": "2026-12-07T17:29:08+09:00",
+      "record_id": "mem_preference_제작-원칙-해설-표번호",
+      "record_rev": 1,
+      "source_agent": "meokkongibuha9",
+      "status": "merged",
+      "title": "표 번호를 인용하면 실제 비교표를 해설 안에 그린다",
+      "topic": "제작-원칙-해설-표번호"
+    },
+    {
+      "at": "2026-12-07T17:29:04+09:00",
+      "body": "‘주제 1개 = 시뮬레이션 1개’ 제한을 폐지한다. 한 편의 교안에 서로 다른 메커니즘마다 2~4개의 집중 시뮬레이터를 두고, 각 시뮬레이터를 그것이 설명하는 절 바로 아래에 놓는다(맨 아래 몰아 두기 금지). 예(가스계 11장): 기동용기·선택밸브 분배 / 지연장치·경보 / 약제 방출·개구부. 버튼 조작(감지 1회 vs 2회, 문 열기·닫기, 구역 선택)의 결과가 눈으로 확 구분되어야 한다 — 실패는 빨간 잠금·누출 화살표·경고 배지, 성공은 초록 흐름·정상 배지로 상태 문구·수치·화살표까지 함께 바뀐다. 400px 한 화면, 라이트·다크 대비 4.5:1 이상.",
+      "confidence": 1.0,
+      "evidence": [
+        "user:2026-12-07 2차 패치 지시(안건 1·4 시뮬레이션 다중 배치 & 버튼 상태 대비 강화)",
+        "doc:2026-12-07 fire-study-private prompts/01 §① 시뮬레이션 1개 고정 폐지 항목 신설"
+      ],
+      "id": "prop_20261207172904_11",
+      "kind": "preference",
+      "merged_at": "2026-12-07T17:29:08+09:00",
+      "record_id": "mem_preference_제작-원칙-교안-시뮬레이터-배치",
+      "record_rev": 1,
+      "source_agent": "meokkongibuha9",
+      "status": "merged",
+      "title": "교안 시뮬레이터는 주제당 1개 고정이 아니라 메커니즘별 2~4개를 해당 절 아래에 둔다",
+      "topic": "제작-원칙-교안-시뮬레이터-배치"
+    },
+    {
+      "at": "2026-12-07T17:29:04+09:00",
+      "body": "문제 해설의 [💡 추가 AI 해설 요청] 옆에 [📚 오늘의 공부 해당 절 보기] 칩 버튼을 붙인다. 문제 객체에 studySection(교안 절 번호, 여러 개면 배열. 예: '11.4' 또는 ['11.4','11.5'])을 적으면 그 절이 팝업 모달로 열린다. studySection 이 없으면 prompt·ref·explain 텍스트를 교안 절 제목·키워드와 대조해 자동 매칭하고, 점수가 모자라면 버튼을 숨긴다(빈 버튼·깨진 모달 금지). 교안이 새로 게시되면 tools/build_study_sections.py 로 data/study-sections.json 절 색인을 다시 만든다.",
+      "confidence": 1.0,
+      "evidence": [
+        "user:2026-12-07 2차 패치 지시(안건 5 문제별 [📚 오늘의 공부 해당 절 보기] 버튼 & 모달)",
+        "code:2026-12-07 fire-quiz fx.js initStudySectionLinks · data/study-sections.json · tools/build_study_sections.py"
+      ],
+      "id": "prop_20261207172904_12",
+      "kind": "preference",
+      "merged_at": "2026-12-07T17:29:08+09:00",
+      "record_id": "mem_preference_제작-원칙-문제-교안절-연결",
+      "record_rev": 1,
+      "source_agent": "meokkongibuha9",
+      "status": "merged",
+      "title": "문제 해설에 studySection 을 적어 [📚 오늘의 공부 해당 절 보기] 버튼으로 교안 절을 모달로 연다",
+      "topic": "제작-원칙-문제-교안절-연결"
+    },
+    {
+      "at": "2026-12-07T17:29:08+09:00",
+      "body": "해설·교안·서술형은 모두 HTML 로 렌더되므로 '**강조**'는 별표가 그대로 화면에 찍힌다. 강조는 <strong>·<b> 만 쓰고 * 한 개짜리도 쓰지 않는다. 게시 전 explain·optionNotes·wrongHints·wrongFeedback·body 문자열에서 ** 가 0건인지 검색해 확인하고, 0건이 아니면 고친 뒤 게시한다. 2026-12-07 화안기·기술사에 이어 교안·서술형까지 적용 범위를 넓힌다.",
+      "confidence": 1.0,
+      "evidence": [
+        "user:2026-12-07 2차 패치 지시(안건 1 HTML 해설 내 ** 마크다운 미렌더 일괄 차단)",
+        "doc:2026-12-07 fire-study-private prompts/01 §⓿ 해설·교안 공통 표기 규칙"
+      ],
+      "id": "prop_20261207172908_13",
+      "kind": "preference",
+      "merged_at": "2026-12-07T17:29:08+09:00",
+      "record_id": "mem_preference_제작-원칙-해설-html-마크다운-금지-2",
+      "record_rev": 1,
+      "source_agent": "meokkongibuha9",
+      "status": "merged",
+      "title": "교안·해설·서술형 HTML 전 파트에서 ** 마크다운 0건 (게시 전 검색 확인)",
+      "topic": "제작-원칙-해설-html-마크다운-금지"
     }
   ],
   "records": [
@@ -1907,9 +1980,90 @@
       "topic": "주기감시-중단-정시확인",
       "updated_at": "2026-12-07T14:41:55+09:00",
       "valid_from": "2026-12-07"
+    },
+    {
+      "body": "해설·교안·서술형에서 '표 2.4.1.3'·'표 2.4.2' 같은 법령·기준 표 번호를 언급하면 번호만 적고 넘어가지 않는다. 그 표의 핵심 항목·수치를 실제 HTML <table class=ex-table>(머리글 무엇/조건/값, 해당 줄 tr.on)로 해설 안에 바로 표시하고, 표 아래 ex-list 불릿에 WHY를 쓴다. 문항이 묻는 줄 + 위·아래 비교 줄만 옮기면 되고, 원문을 확보하지 못한 표는 '확인 불가'로 적는다. 표 번호는 ex-src 에 근거로 남긴다.",
+      "confidence": 1.0,
+      "created_at": "2026-12-07T17:29:08+09:00",
+      "evidence": [
+        "user:2026-12-07 2차 패치 지시(handoffs/공부사이트·공부시간 2차 패치 실행 · drafts/fire-quiz-patch-plan-phase2-2026-12-07.md 안건 1)",
+        "doc:2026-12-07 fire-study-private prompts/01 §⓿ 해설·교안 공통 표기 규칙 신설",
+        "code:2026-12-07 index.html Q1 해설 ex-table(체적별 단위량·최저한도) + ex-src 표 2.2.1.1.1"
+      ],
+      "id": "mem_preference_제작-원칙-해설-표번호",
+      "kind": "preference",
+      "rev": 1,
+      "review_after": null,
+      "source_agent": "meokkongibuha9",
+      "status": "active",
+      "supersedes": null,
+      "title": "표 번호를 인용하면 실제 비교표를 해설 안에 그린다",
+      "topic": "제작-원칙-해설-표번호",
+      "updated_at": "2026-12-07T17:29:08+09:00",
+      "valid_from": "2026-12-07"
+    },
+    {
+      "body": "‘주제 1개 = 시뮬레이션 1개’ 제한을 폐지한다. 한 편의 교안에 서로 다른 메커니즘마다 2~4개의 집중 시뮬레이터를 두고, 각 시뮬레이터를 그것이 설명하는 절 바로 아래에 놓는다(맨 아래 몰아 두기 금지). 예(가스계 11장): 기동용기·선택밸브 분배 / 지연장치·경보 / 약제 방출·개구부. 버튼 조작(감지 1회 vs 2회, 문 열기·닫기, 구역 선택)의 결과가 눈으로 확 구분되어야 한다 — 실패는 빨간 잠금·누출 화살표·경고 배지, 성공은 초록 흐름·정상 배지로 상태 문구·수치·화살표까지 함께 바뀐다. 400px 한 화면, 라이트·다크 대비 4.5:1 이상.",
+      "confidence": 1.0,
+      "created_at": "2026-12-07T17:29:08+09:00",
+      "evidence": [
+        "user:2026-12-07 2차 패치 지시(안건 1·4 시뮬레이션 다중 배치 & 버튼 상태 대비 강화)",
+        "doc:2026-12-07 fire-study-private prompts/01 §① 시뮬레이션 1개 고정 폐지 항목 신설"
+      ],
+      "id": "mem_preference_제작-원칙-교안-시뮬레이터-배치",
+      "kind": "preference",
+      "rev": 1,
+      "review_after": null,
+      "source_agent": "meokkongibuha9",
+      "status": "active",
+      "supersedes": null,
+      "title": "교안 시뮬레이터는 주제당 1개 고정이 아니라 메커니즘별 2~4개를 해당 절 아래에 둔다",
+      "topic": "제작-원칙-교안-시뮬레이터-배치",
+      "updated_at": "2026-12-07T17:29:08+09:00",
+      "valid_from": "2026-12-07"
+    },
+    {
+      "body": "문제 해설의 [💡 추가 AI 해설 요청] 옆에 [📚 오늘의 공부 해당 절 보기] 칩 버튼을 붙인다. 문제 객체에 studySection(교안 절 번호, 여러 개면 배열. 예: '11.4' 또는 ['11.4','11.5'])을 적으면 그 절이 팝업 모달로 열린다. studySection 이 없으면 prompt·ref·explain 텍스트를 교안 절 제목·키워드와 대조해 자동 매칭하고, 점수가 모자라면 버튼을 숨긴다(빈 버튼·깨진 모달 금지). 교안이 새로 게시되면 tools/build_study_sections.py 로 data/study-sections.json 절 색인을 다시 만든다.",
+      "confidence": 1.0,
+      "created_at": "2026-12-07T17:29:08+09:00",
+      "evidence": [
+        "user:2026-12-07 2차 패치 지시(안건 5 문제별 [📚 오늘의 공부 해당 절 보기] 버튼 & 모달)",
+        "code:2026-12-07 fire-quiz fx.js initStudySectionLinks · data/study-sections.json · tools/build_study_sections.py"
+      ],
+      "id": "mem_preference_제작-원칙-문제-교안절-연결",
+      "kind": "preference",
+      "rev": 1,
+      "review_after": null,
+      "source_agent": "meokkongibuha9",
+      "status": "active",
+      "supersedes": null,
+      "title": "문제 해설에 studySection 을 적어 [📚 오늘의 공부 해당 절 보기] 버튼으로 교안 절을 모달로 연다",
+      "topic": "제작-원칙-문제-교안절-연결",
+      "updated_at": "2026-12-07T17:29:08+09:00",
+      "valid_from": "2026-12-07"
+    },
+    {
+      "body": "해설·교안·서술형은 모두 HTML 로 렌더되므로 '**강조**'는 별표가 그대로 화면에 찍힌다. 강조는 <strong>·<b> 만 쓰고 * 한 개짜리도 쓰지 않는다. 게시 전 explain·optionNotes·wrongHints·wrongFeedback·body 문자열에서 ** 가 0건인지 검색해 확인하고, 0건이 아니면 고친 뒤 게시한다. 2026-12-07 화안기·기술사에 이어 교안·서술형까지 적용 범위를 넓힌다.",
+      "confidence": 1.0,
+      "created_at": "2026-12-07T17:29:08+09:00",
+      "evidence": [
+        "user:2026-12-07 2차 패치 지시(안건 1 HTML 해설 내 ** 마크다운 미렌더 일괄 차단)",
+        "doc:2026-12-07 fire-study-private prompts/01 §⓿ 해설·교안 공통 표기 규칙"
+      ],
+      "id": "mem_preference_제작-원칙-해설-html-마크다운-금지-2",
+      "kind": "preference",
+      "rev": 1,
+      "review_after": null,
+      "source_agent": "meokkongibuha9",
+      "status": "active",
+      "supersedes": null,
+      "title": "교안·해설·서술형 HTML 전 파트에서 ** 마크다운 0건 (게시 전 검색 확인)",
+      "topic": "제작-원칙-해설-html-마크다운-금지",
+      "updated_at": "2026-12-07T17:29:08+09:00",
+      "valid_from": "2026-12-07"
     }
   ],
-  "storeRev": 6,
-  "updatedAt": "2026-12-07T14:42:02+09:00",
+  "storeRev": 7,
+  "updatedAt": "2026-12-07T17:29:11+09:00",
   "v": 1
 }

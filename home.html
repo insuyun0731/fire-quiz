@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <title>🏠 홈 — 소방기술사 오늘의 학습</title>
   <meta name="description" content="오늘 공부한 시간, 제142회 필기 D-Day, 오늘의 학습 5종, 정답률 추이와 취약 분야를 한 화면에서." />
-  <link rel="stylesheet" href="fx.css?v=35" />
+  <link rel="stylesheet" href="fx.css?v=36" />
   <style>
     /* ── 🧭 AI 팀 운영 가이드 배너 (홈 하단 · 공지 게시판 옆) ─────
        공부 카드를 밀어내지 않도록 그리드의 마지막 줄에만 둔다. */
@@ -56,6 +56,40 @@
     .hm-guide-sub:hover, .hm-guide-sub:active { color: var(--blue-d); }
     @media (max-width: 430px) {
       .hm-guide-acts { margin-left: 0; width: 100%; justify-content: flex-end; }
+    }
+    /* ── ⏱️ 5분 최소 루틴 · 🧠 취약점 TOP 3 (2026-12-07 2차 패치) ── */
+    .hm-quick-lead { margin: 2px 0 10px; font-size: 12px; line-height: 1.65; font-weight: 700; color: var(--ink-2, #475569); word-break: keep-all; }
+    .hm-quick-acts { display: flex; flex-wrap: wrap; gap: 7px; }
+    .hm-quick-go {
+      display: inline-flex; align-items: center; gap: 5px; text-decoration: none;
+      padding: 9px 12px; border-radius: 11px; font-size: 12.5px; font-weight: 900; letter-spacing: -.3px;
+      color: var(--ink, #0F172A); background: var(--card, #fff);
+      border: 1.5px solid var(--line, #E7EBF2); box-shadow: 0 2px 0 var(--line, #E7EBF2);
+      transition: transform .08s ease, box-shadow .08s ease, background .12s ease;
+    }
+    .hm-quick-go:active { transform: translateY(1px); box-shadow: none; }
+    .hm-quick-go--fire { color: #9A3412; background: linear-gradient(180deg, #FFF1EA, #FFE4D6); border-color: #F7B79A; box-shadow: 0 2px 0 #EFC0A8; }
+    .hm-quick-go--pe { color: #1D4ED8; background: linear-gradient(180deg, #EFF4FF, #E2EBFF); border-color: #BFD3FF; box-shadow: 0 2px 0 #CBDCFF; }
+    .hm-quick-go--doc { color: #065F46; background: linear-gradient(180deg, #ECFDF3, #DDF7E9); border-color: #A7E3C1; box-shadow: 0 2px 0 #BCEBCF; }
+    html[data-theme="dark"] .hm-quick-go { background: #16233B; color: #E2E8F0; border-color: #2C4A7A; box-shadow: 0 2px 0 #1E3355; }
+    html[data-theme="dark"] .hm-quick-go--fire { color: #FDBA74; background: #2A1A0C; border-color: #7C2D12; }
+    html[data-theme="dark"] .hm-quick-go--pe { color: #A9C6FF; background: #14213A; border-color: #2C4A7A; }
+    html[data-theme="dark"] .hm-quick-go--doc { color: #86EFAC; background: #0E2C1F; border-color: #1D6B42; }
+    .hm-quick-note { margin: 9px 0 0; font-size: 11px; font-weight: 700; line-height: 1.6; color: var(--ink-3, #94A3B8); word-break: keep-all; }
+    .hm-memo-list { display: flex; flex-direction: column; gap: 7px; }
+    .hm-memo-row { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 11px; background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2); }
+    .hm-memo-rank { flex: 0 0 20px; width: 20px; height: 20px; border-radius: 7px; display: grid; place-items: center; font-size: 10.5px; font-weight: 900; color: #fff; background: linear-gradient(180deg, #7C3AED, #6D28D9); }
+    .hm-memo-body { min-width: 0; flex: 1 1 auto; }
+    .hm-memo-top { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+    .hm-memo-top b { font-size: 12px; font-weight: 900; letter-spacing: -.3px; color: var(--ink, #0F172A); word-break: keep-all; }
+    .hm-memo-top em { font-style: normal; font-size: 9.5px; font-weight: 900; color: #6D28D9; background: #F3EEFF; border: 1px solid #DDD0FB; border-radius: 999px; padding: 0 6px; }
+    .hm-memo-sub { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 700; line-height: 1.55; color: var(--ink-2, #475569); word-break: keep-all; }
+    html[data-theme="dark"] .hm-memo-row { background: #16233B; border-color: #2C3B52; }
+    html[data-theme="dark"] .hm-memo-top em { color: #C4B5FD; background: #241A3D; border-color: #4C3585; }
+    html[data-theme="dark"] .hm-memo-sub { color: #CBD5E1; }
+    @media (max-width: 620px) {
+      .hm-quick-go { flex: 1 1 calc(50% - 7px); justify-content: center; }
+      .hm-quick-go--doc { flex-basis: 100%; }
     }
   </style>
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
@@ -179,6 +213,32 @@
         <div class="hm-legend-note" id="hmTrendFoot">최근 8회</div>
       </section>
 
+      <!-- ── ⏱️ 오늘 5분 최소 루틴 (2026-12-07 2차 패치 ②) ───────────────
+           바쁜 날용 바로가기 — 5문제만 5분으로 끊고, 틀린 문제는 틀린 문제 탭에 쌓인다. -->
+      <section class="hm-card hm-quick hm-span-6" aria-label="오늘 5분 최소 루틴">
+        <div class="hm-card-head">
+          <h2><span>⏱️ 오늘 5분 최소 루틴</span></h2>
+          <span class="hm-card-meta">5문제 · 5분</span>
+        </div>
+        <p class="hm-quick-lead">시간이 없는 날은 <b>5문제만</b> 풀고 끝내세요. 틀린 문제는 그대로 <b>[📌 틀린 문제]</b>에 쌓여 다음 복습으로 이어집니다. 점수 기록·정답률 통계에는 남기지 않습니다.</p>
+        <div class="hm-quick-acts">
+          <a class="hm-quick-go hm-quick-go--fire" href="./?quick=5"><span aria-hidden="true">🔥</span> 화안기 5문제</a>
+          <a class="hm-quick-go hm-quick-go--pe" href="pe.html?quick=5"><span aria-hidden="true">📝</span> 기술사 5문제</a>
+          <a class="hm-quick-go hm-quick-go--doc" href="study.html"><span aria-hidden="true">📚</span> 오늘 교안 3줄</a>
+        </div>
+        <p class="hm-quick-note">교안 3줄은 오늘의 공부 맨 위 <b>이 장의 구성</b>에서 절 제목만 훑어도 됩니다. 5분이 남으면 그것만으로 충분합니다.</p>
+      </section>
+
+      <!-- ── 🧠 내 취약점 TOP 3 · 장기기억 (2026-12-07 2차 패치 ③) ──────── -->
+      <section class="hm-card hm-memo hm-span-6" aria-label="내 취약점 TOP 3 장기기억">
+        <div class="hm-card-head">
+          <h2><span>🧠 내 취약점 TOP 3 · 장기기억</span></h2>
+          <span class="hm-card-meta" id="hmMemoMeta">기억 확인 중…</span>
+        </div>
+        <div class="hm-memo-list" id="hmMemoList"><p class="hm-empty">장기기억을 불러오는 중입니다.</p></div>
+        <p class="hm-note">매주 일요일 20:30 주간 분석이 쌓은 <b>취약점 추론</b>입니다(근거 2건 이상 · 검토 완료). 최근 정정된 법령이 있으면 함께 표시합니다.</p>
+      </section>
+
       <!-- ── AI 취약 분야 TOP 5 ──────────────────────────────── -->
       <section class="hm-card hm-span-6" aria-label="AI 취약 분야 TOP 5">
         <div class="hm-card-head">
@@ -279,8 +339,8 @@
     <p style="max-width:720px;margin:16px auto;padding:0 16px;font-size:13px;">홈 대시보드는 기록을 불러와 그리므로 JavaScript가 필요합니다. <a href="./">화안기 30문제</a>로 이동해 주세요.</p>
   </noscript>
 
-  <script src="fx.js?v=35"></script>
-  <script src="fx-offline.js?v=35"></script>
+  <script src="fx.js?v=36"></script>
+  <script src="fx-offline.js?v=36"></script>
   <script>
   /* ============================================================
      🏠 홈 대시보드 — 기록을 읽어 화면을 그린다
@@ -684,6 +744,7 @@
             (match && memHit(rr.topic, match.topic))) corr = c;
       }
       return { count: act.length, weak: match || weakRecs[0] || null, correction: corr,
+        top3: weakRecs.slice(0, 3),
         prefs: act.filter(function (r) { return r.kind === "preference"; }).length,
         facts: act.filter(function (r) { return r.kind === "fact"; }).length,
         weaks: weakRecs.length };
@@ -928,6 +989,42 @@
       $("hmTrendFoot").textContent = foot;
     }
 
+    /* 🧠 내 취약점 TOP 3 · 장기기억 (2026-12-07 2차 패치 ③)
+       AI-MEMORY(active inference) 상위 3건을 그대로 보여 준다. 기록이 없으면 오답 순위로 대신한다. */
+    function paintMemTop(m) {
+      var list = $("hmMemoList"), meta = $("hmMemoMeta");
+      if (!list) return;
+      var mem = m.memory;
+      var rows = (mem && mem.top3) ? mem.top3 : [];
+      if (meta) {
+        meta.textContent = mem ? ("취약 " + mem.weaks + " · 기억 " + mem.count) : "기억 없음";
+        if (mem) meta.title = "장기기억 active " + mem.count + "건 (규칙 " + mem.prefs + " · 사실 " + mem.facts + " · 취약 " + mem.weaks + ")";
+      }
+      if (!rows.length) {
+        var alt = (m.weak && m.weak.list) ? m.weak.list.slice(0, 3) : [];
+        if (!alt.length) {
+          list.innerHTML = '<p class="hm-empty">아직 취약점 기억이 없습니다. 일요일 20:30 주간 분석이 끝나면 여기에 TOP 3가 쌓입니다.</p>';
+          return;
+        }
+        list.innerHTML = alt.map(function (r, i) {
+          return '<div class="hm-memo-row">' +
+            '<span class="hm-memo-rank">' + (i + 1) + '</span>' +
+            '<span class="hm-memo-body"><span class="hm-memo-top"><b>' + h(r.name) + '</b><em>오답 ' + r.count + '건</em></span>' +
+            '<span class="hm-memo-sub">' + h((r.top || []).join(" · ") || "표시된 항목") + '</span></span></div>';
+        }).join("");
+        return;
+      }
+      list.innerHTML = rows.map(function (r, i) {
+        var conf = Math.round((Number(r.confidence) || 0) * 100);
+        var badge = r.kind === "inference" ? "취약 " + conf + "%" : (r.kind || "기억");
+        var sub = clip(r.body, 96);
+        return '<div class="hm-memo-row">' +
+          '<span class="hm-memo-rank">' + (i + 1) + '</span>' +
+          '<span class="hm-memo-body"><span class="hm-memo-top"><b>' + h(r.topic || r.title) + '</b><em>' + h(badge) + '</em></span>' +
+          '<span class="hm-memo-sub">' + h(r.title && r.topic ? (r.title + " — " + sub) : sub) + '</span></span></div>';
+      }).join("");
+    }
+
     function paintWeak(m) {
       $("hmWeakTotal").textContent = String(m.weak.total);
       if (!m.weak.list.length) {
@@ -1076,6 +1173,7 @@
       paintItems(m);
       paintTrend(m);
       paintWeak(m);
+      paintMemTop(m);
       paintFocus(m);
       paintWeek(m);
       paintTop(st, !!st.live && !st.snap);

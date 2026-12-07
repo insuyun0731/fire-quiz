@@ -174,11 +174,11 @@
     document.body.appendChild(bar);
 
     /* 고정 탭바는 세 덩어리로 나눈다.
-       lead  = 🏠 홈 + ⏱️ 공부시간 (왼쪽에 붙박이 — 늘 한 번에 누른다)
+       lead  = 🏠 홈 + ⏱️ 공부시간 + ⏱ 타이머 (왼쪽에 붙박이 — 늘 한 번에 누른다)
        strip = 나머지 탭 (남은 폭 안에서 가로 스크롤)
-       tail  = ⏱ 초소형 타이머 (오른쪽에 붙박이 — 스크롤과 상관없이 같은 자리)
        2026-12-05: 탭 순서는 페이지 그대로 [홈 → 공부시간 → 학습 6 → 보조 도구] 이고,
-       그중 앞의 두 탭만 띠 밖에 세워 스크롤과 상관없이 남겨 둔다. */
+       그중 앞의 두 탭만 띠 밖에 세워 스크롤과 상관없이 남겨 둔다.
+       2026-12-07: 타이머를 오른쪽 끝에서 lead 로 옮겼다(스크롤·400px 에서 잘리지 않게). */
     var navShow = splitFixedNav(bar);   // ?v=27 — 탭 띠 가로 이동(터치·드래그·휠) 배선
 
     var on = false;
@@ -211,7 +211,7 @@
     paint();
   }
 
-  /** 고정 탭바를 [lead(홈·공부시간) | strip(탭 띠) | tail(타이머)] 로 재배치한다.
+  /** 고정 탭바를 [lead(홈·공부시간·타이머) | strip(탭 띠)] 로 재배치한다.
 
       2026-12-05: ⏱️ 공부시간을 🏠 홈 바로 옆(두 번째)으로 옮기면서, 이 두 탭만은
       띠 밖 왼쪽에 붙박이로 세운다. 띠가 현재 탭을 가운데로 맞추려고 옆으로 넘어가도
@@ -225,14 +225,15 @@
     lead.className = "fx-nav-lead";
     var strip = document.createElement("div");
     strip.className = "fx-nav-scroll";
-    var tail = document.createElement("div");
-    tail.className = "fx-nav-tail";
 
-    if (timer) tail.appendChild(timer);
+    /* 2026-12-07 (?v=36): 타이머를 오른쪽 끝(tail)에서 꺼내 왼쪽 붙박이(lead)의
+       ⏱️ 공부시간 바로 뒤로 옮긴다 — 스크롤과 상관없이 늘 보이고, 띠가 넘어가도
+       잘리지 않는다. (tail 덩어리는 없앴다: 남는 폭은 전부 탭 띠가 쓴다) */
+    if (timer && timer.parentNode) timer.parentNode.removeChild(timer);
 
     var kids = [].slice.call(bar.children);
     for (var i = 0; i < kids.length; i++) {
-      if (kids[i] !== strip && kids[i] !== tail) strip.appendChild(kids[i]);
+      if (kids[i] !== strip) strip.appendChild(kids[i]);
     }
 
     // 🏠 홈 · ⏱️ 공부시간 만 띠에서 빼 왼쪽 붙박이로 (페이지 탭 순서 그대로)
@@ -240,6 +241,7 @@
     var pinStudy = strip.querySelector(".nav-badge--study");
     if (pinHome) lead.appendChild(pinHome);
     if (pinStudy) lead.appendChild(pinStudy);
+    if (timer) lead.appendChild(timer);
 
     // 탭 사이 공백 텍스트 노드는 flex 에서 무시되지만, 지워 두면 계산이 단순해진다
     for (var n = bar.firstChild; n; ) {
@@ -250,7 +252,6 @@
 
     if (lead.children.length) bar.appendChild(lead);
     bar.appendChild(strip);
-    if (timer) bar.appendChild(tail);
     return wireNavScroll(bar, strip);
   }
 
@@ -461,10 +462,12 @@
     if (nav.hasAttribute("data-fx-no-timer")) return;
     if (!nav.querySelector("[data-fx-st]")) {
       var box = stMarkup();
-      /* 2026-12-05: 공부시간 바로 뒤가 아니라 탭 줄 맨 끝에 붙인다.
-         (순서: 홈 → 학습 6 → 보조 도구 → 타이머) 고정 탭바에서는 이 타이머만
-         오른쪽 끝에 붙박이로 선다. */
-      nav.appendChild(box);
+      /* 2026-12-07 (?v=36): 탭 줄 맨 끝(오른쪽 구석)에서 꺼내 ⏱️ 공부시간 바로 뒤에
+         세운다. 고정 탭바에서도 왼쪽 붙박이(lead) 안에 들어가 스크롤·400px 에서도
+         잘리지 않고 늘 같은 자리에 보인다. study-badge 가 없으면 줄 끝에 붙인다. */
+      var studyBadge = nav.querySelector(".nav-badge--study");
+      if (studyBadge && studyBadge.parentNode === nav) studyBadge.insertAdjacentElement("afterend", box);
+      else nav.appendChild(box);
     }
     stRender();
     if (!stUi.timer) stUi.timer = window.setInterval(stRender, 500);
@@ -640,16 +643,20 @@
           if (Object.prototype.hasOwnProperty.call(base, k)) out[k] = base[k];
         }
         if (!out.entries || typeof out.entries !== "object" || Object.prototype.toString.call(out.entries) !== "[object Object]") out.entries = {};
+        /* 2026-12-07 2차 패치 — 타이머 분은 '수동 입력'(entries)이 아니라
+           '사이트 자동 누적'(autoEntries)에 적는다. 트래커가 둘을 나눠 보여 주고
+           합산/제외를 고를 수 있다. */
+        if (!out.autoEntries || typeof out.autoEntries !== "object" || Object.prototype.toString.call(out.autoEntries) !== "[object Object]") out.autoEntries = {};
         if (!out.monthlyGoals || typeof out.monthlyGoals !== "object") out.monthlyGoals = {};
         if (!out.briefingsByDate || typeof out.briefingsByDate !== "object") out.briefingsByDate = {};
         out.baseUpdatedAt = out.baseUpdatedAt || null;
         out.resetAt = Math.max(0, Number(out.resetAt) || 0);
         out.pushedAt = Date.now();
 
-        var prev = out.entries[day];
+        var prev = out.autoEntries[day];
         var prevMin = (prev && typeof prev === "object") ? Number(prev.minutes) : Number(prev);
         if (!isFinite(prevMin) || prevMin < 0) prevMin = 0;
-        out.entries[day] = { minutes: Math.round(prevMin) + addMin, at: Date.now() };
+        out.autoEntries[day] = { minutes: Math.round(prevMin) + addMin, at: Date.now() };
 
         var putHeaders = {
           "apikey": ST_ANON,
@@ -1689,7 +1696,7 @@
       var label = answered ? AI_DONE_OK : (info.row ? AI_DONE_NOW : AI_DONE);
       if (reqBtn.textContent !== label) reqBtn.textContent = label;
       reqBtn.setAttribute("aria-label", "추가 해설 요청이 접수됐습니다");
-      reqBtn.title = "요청 저장 완료 · 급한 질문은 머꽁에게 말씀해 주세요";
+      reqBtn.title = "요청 저장 완료 · 5분 내 자동 답변 (급하면 머꽁에게 말씀해 주세요)";
     } else {
       if (reqBtn.textContent !== AI_LABEL) reqBtn.textContent = AI_LABEL;
       reqBtn.setAttribute("aria-label", "이 문제를 한 번 더 해설해 달라고 요청");
@@ -1722,7 +1729,7 @@
 
     if (note) {
       var msg = "";
-      if (waiting) msg = "요청 저장 완료 · 급한 질문은 머꽁에게 말씀해 주세요";
+      if (waiting) msg = "요청 저장 완료 · 5분 내 자동 답변 (급하면 머꽁에게 말씀해 주세요)";
       if (note.textContent !== msg) note.textContent = msg;
     }
   }
@@ -1827,6 +1834,8 @@
       aiPaintState(reqBtn, viewBtn, note, info);
       if (info.kind !== "ask") aiNoteOpen(slot, false);
     }
+    /* 📚 해당 절 보기 — 교안 절과 이어지는 문항에만 칩을 붙인다 */
+    try { secPaintSlots(); } catch (e) {}
   }
 
   function aiRequest(btn, userNote) {
@@ -1904,7 +1913,7 @@
       aiStoreSave(store);
       if (noteInput) noteInput.value = "";
       aiAns.rows = aiAnsMerge((aiAns.rows || []).concat([req]));
-      if (note) note.textContent = "요청 저장 완료 · 급한 질문은 머꽁에게 말씀해 주세요";
+      if (note) note.textContent = "요청 저장 완료 · 5분 내 자동 답변 (급하면 머꽁에게 말씀해 주세요)";
       aiPaintSlots();
       if (aiHub.el) aiHubRender();
     });
@@ -2517,6 +2526,262 @@
     if (opener && opener.focus) {
       try { opener.focus({ preventScroll: true }); } catch (e) { try { opener.focus(); } catch (e2) {} }
     }
+  }
+
+  /* ── 📚 오늘의 공부 해당 절 보기 (2026-12-07 2차 패치 · ?v=36) ──────
+     문제 해설의 [💡 추가 AI 해설 요청] 옆에 칩 하나를 붙인다. 누르면 교안
+     (study.html)의 그 절 본문·표·모식도를 페이지 이동 없이 모달로 보여 준다.
+
+     · 데이터: data/study-sections.json — tools/build_study_sections.py 가 study.html
+       의 회차 패널에서 절(h2 의 <span class="sn">11.4</span>)을 뽑아 만든다.
+       (교안이 새로 게시되면 그 스크립트를 다시 돌린다)
+     · 연결: 문제 객체의 studySection(문자열 또는 배열)을 먼저 믿고, 없으면
+       프롬프트·보기·해설 텍스트를 절 제목·키워드와 대조해 고른다(점수 부족하면 숨김).
+     · 매칭이 안 되면 버튼을 아예 만들지 않는다 — 빈 버튼·깨진 모달을 남기지 않는다. */
+  var SEC_URL = "data/study-sections.json";
+  var SEC_STORE = "fx_study_sections_v1";
+  var SEC_MIN_SCORE = 4;
+  var secState = { list: [], ready: false, loading: false, failed: false, el: null, opener: null, cur: null };
+  var secCache = {};
+
+  function secLoad() {
+    if (secState.ready || secState.loading) return;
+    secState.loading = true;
+    function apply(data) {
+      var rounds = (data && Array.isArray(data.rounds)) ? data.rounds : [];
+      var list = [];
+      for (var i = 0; i < rounds.length; i++) {
+        var r = rounds[i] || {};
+        var ss = Array.isArray(r.sections) ? r.sections : [];
+        for (var j = 0; j < ss.length; j++) {
+          var s = ss[j];
+          if (!s || !s.num) continue;
+          list.push({
+            round: String(r.round || s.round || ""),
+            label: String(r.label || ""),
+            num: String(s.num), id: String(s.id || ""), title: String(s.title || ""),
+            keywords: Array.isArray(s.keywords) ? s.keywords : [], html: String(s.html || "")
+          });
+        }
+      }
+      secState.list = list;
+      secState.ready = list.length > 0;
+      secState.loading = false;
+      try { aiPaintSlots(); } catch (e) {}
+    }
+    if (typeof fetch !== "function") { secState.loading = false; secState.failed = true; return; }
+    fetch(SEC_URL, { cache: "force-cache" })
+      .then(function (res) { if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0)); return res.json(); })
+      .then(function (data) {
+        apply(data);
+        try { localStorage.setItem(SEC_STORE, JSON.stringify({ at: Date.now(), data: data })); } catch (e) {}
+      })
+      .catch(function () {
+        secState.loading = false;
+        /* 오프라인 — 이 기기에 저장해 둔 사본으로 연다 */
+        try {
+          var raw = localStorage.getItem(SEC_STORE);
+          if (raw) { apply(JSON.parse(raw).data); return; }
+        } catch (e) {}
+        secState.failed = true;
+      });
+  }
+
+  function secFind(num) {
+    for (var i = 0; i < secState.list.length; i++) {
+      if (secState.list[i].num === String(num)) return secState.list[i];
+    }
+    return null;
+  }
+
+  /** 명시 매핑(studySection) 또는 키워드 대조로 절을 고른다. 못 고르면 null. */
+  function secMatch(qid) {
+    if (!secState.ready) return null;
+    if (Object.prototype.hasOwnProperty.call(secCache, qid)) return secCache[qid];
+
+    var pick = null;
+    /* ① 명시 매핑 — 문제 객체·틀린 문제 카드에 studySection 이 있으면 그대로 */
+    var explicit = null;
+    try {
+      var q = aiQuestion(qid);
+      if (q && q.studySection) explicit = q.studySection;
+    } catch (e) {}
+    if (!explicit) {
+      try {
+        if (typeof window.fxAIWrongItem === "function") {
+          var w = window.fxAIWrongItem(qid);
+          if (w && w.studySection) explicit = w.studySection;
+        }
+      } catch (e) {}
+    }
+    if (explicit) {
+      var nums = Array.isArray(explicit) ? explicit : [explicit];
+      for (var i = 0; i < nums.length; i++) {
+        var hit = secFind(nums[i]);
+        if (hit) { pick = hit; break; }
+      }
+      if (pick) { secCache[qid] = pick; return pick; }
+    }
+
+    /* ② 키워드 대조 — 프롬프트·보기·해설 텍스트 */
+    var data = null;
+    try { data = aiBuild(qid); } catch (e) { data = null; }
+    if (!data) { secCache[qid] = null; return null; }
+    var text = [data.question || "", (data.choices || []).join(" "), data.explain_text || ""].join(" ");
+    if (text.length < 8) { secCache[qid] = null; return null; }
+
+    var today = todayKey();
+    var best = null, bestScore = 0;
+    for (var k = 0; k < secState.list.length; k++) {
+      var s = secState.list[k];
+      var score = 0, hits = 0;
+      for (var m = 0; m < s.keywords.length; m++) {
+        var kw = String(s.keywords[m] || "");
+        if (kw.length < 2) continue;
+        if (text.indexOf(kw) > -1) { score += Math.min(kw.length, 6); hits++; }
+      }
+      if (hits < 2) continue;                       // 한 단어만 걸친 것은 우연이다
+      if (s.round === today) score += 3;            // 같은 날 교안을 먼저
+      if (score > bestScore) { bestScore = score; best = s; }
+    }
+    pick = (best && bestScore >= SEC_MIN_SCORE) ? best : null;
+    secCache[qid] = pick;
+    return pick;
+  }
+
+  function todayKey() {
+    try {
+      var v = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit"
+      }).format(new Date());
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    } catch (e) {}
+    return "";
+  }
+
+  /** 슬롯마다 [📚 …] 칩을 한 번만 만든다(매칭 실패면 만들지 않는다). */
+  function secPaintSlots() {
+    var slots = document.querySelectorAll(".ai-explain-slot[data-ai-q]");
+    if (!slots.length) return;
+    if (!secState.ready && !secState.loading && !secState.failed) secLoad();
+    if (!secState.ready) return;
+    for (var i = 0; i < slots.length; i++) {
+      var slot = slots[i];
+      var qid = slot.getAttribute("data-ai-q") || "";
+      if (!qid) continue;
+      if (slot.getAttribute("data-sec-done") === qid) continue;   // 이미 판정한 슬롯(80ms 마다 다시 돌지 않게)
+      var row = slot.querySelector(".ai-btn-row");
+      if (!row) continue;
+      slot.setAttribute("data-sec-done", qid);
+      var existing = row.querySelector(".fx-sec-btn");
+      var hit = secMatch(qid);
+      if (!hit) { if (existing) existing.parentNode.removeChild(existing); continue; }
+      if (existing) {
+        if (existing.getAttribute("data-sec-num") !== hit.num) existing.setAttribute("data-sec-num", hit.num);
+        continue;
+      }
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "fx-sec-btn";
+      btn.setAttribute("data-fx-sec-open", hit.num);
+      btn.setAttribute("data-sec-num", hit.num);
+      btn.setAttribute("aria-haspopup", "dialog");
+      btn.title = "교안 " + hit.num + " · " + hit.title + " 을 팝업으로 봅니다";
+      btn.innerHTML = '<span aria-hidden="true">📚</span><span class="fx-sec-label">해당 절 보기</span><span class="fx-sec-num">' + escapeHtml(hit.num) + '</span>';
+      row.appendChild(btn);
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function secModal() {
+    if (secState.el) return secState.el;
+    var wrap = document.createElement("div");
+    wrap.className = "fx-sec-modal";
+    wrap.setAttribute("data-fx-sec-modal", "");
+    wrap.setAttribute("role", "dialog");
+    wrap.setAttribute("aria-modal", "true");
+    wrap.setAttribute("aria-labelledby", "fxSecTitle");
+    wrap.hidden = true;
+    wrap.innerHTML =
+      '<div class="fx-sec-mask" data-fx-sec-close></div>' +
+      '<div class="fx-sec-box" role="document">' +
+        '<div class="fx-sec-head">' +
+          '<div class="fx-sec-head-t">' +
+            '<span class="fx-sec-kicker" data-fx-sec-kicker>📚 오늘의 공부</span>' +
+            '<h3 id="fxSecTitle" data-fx-sec-title>—</h3>' +
+          '</div>' +
+          '<button type="button" class="fx-sec-x" data-fx-sec-close aria-label="닫기">✕</button>' +
+        '</div>' +
+        '<div class="fx-sec-body" data-fx-sec-body></div>' +
+        '<div class="fx-sec-foot">' +
+          '<span class="fx-sec-note">교안 본문에서 발췌했습니다 · 표·그림의 전체 맥락은 교안에서 보세요</span>' +
+          '<a class="fx-sec-go" data-fx-sec-go href="study.html" target="_blank" rel="noopener">교안에서 전체 보기 →</a>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    secState.el = wrap;
+    return wrap;
+  }
+
+  function secOpen(num, opener) {
+    var s = secFind(num);
+    if (!s) return;
+    var el = secModal();
+    secState.cur = s;
+    secState.opener = opener || null;
+    var kick = el.querySelector("[data-fx-sec-kicker]");
+    var title = el.querySelector("[data-fx-sec-title]");
+    var body = el.querySelector("[data-fx-sec-body]");
+    var go = el.querySelector("[data-fx-sec-go]");
+    if (kick) kick.textContent = "📚 오늘의 공부 · " + s.num + " · " + (s.round || "");
+    if (title) title.textContent = s.title;
+    if (body) body.innerHTML = s.html || '<p class="fx-sec-empty">이 절의 본문을 찾지 못했습니다.</p>';
+    if (go) go.href = "study.html" + (s.id ? "#" + s.id : "");
+    el.hidden = false;
+    document.documentElement.classList.add("fx-sec-lock");
+    var box = el.querySelector(".fx-sec-box");
+    if (box) {
+      box.scrollTop = 0;
+      try { box.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+
+  function secClose() {
+    if (!secState.el) return;
+    secState.el.hidden = true;
+    document.documentElement.classList.remove("fx-sec-lock");
+    var op = secState.opener;
+    secState.opener = null;
+    if (op && op.focus) { try { op.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function initStudySections() {
+    secLoad();
+    if (document.body && !document.body.__fxSecBound) {
+      document.body.__fxSecBound = true;
+      document.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        var open = t.closest("[data-fx-sec-open]");
+        if (open) {
+          ev.preventDefault();
+          secOpen(open.getAttribute("data-fx-sec-open"), open);
+          return;
+        }
+        if (t.closest("[data-fx-sec-close]")) { ev.preventDefault(); secClose(); }
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && secState.el && !secState.el.hidden) { ev.preventDefault(); secClose(); }
+      });
+    }
+    /* 문제 카드가 새로 그려질 때마다 칩을 다시 채운다 —
+       이미 body 를 보고 있는 AI 해설 MutationObserver 가 aiPaintSlots() 를 부르고,
+       그 끝에서 secPaintSlots() 가 함께 돈다(관찰자를 하나 더 만들지 않는다). */
   }
 
   function initAIHub() {
@@ -3516,6 +3781,7 @@
     initStudyTimer();   // 탭바의 초소형 공부 타이머 — 복제(initStickyNav) 전에 넣어야 고정 탭바에도 함께 복사된다
     initCalc();         // 🧮 계산기 버튼도 같은 이유로 복제 전에 넣는다
     initAIHub();        // 💡 AI 해설 모음 버튼 — 🧮 옆(고정 탭바에도 함께 복제된다)
+    initStudySections(); // 📚 오늘의 공부 해당 절 보기 — 해설 옆 칩 + 모달
     initAIExplain();    // 💡 추가 AI 해설 요청·📖 AI 답변 보기 (문제가 그려진 뒤 MutationObserver 가 채운다)
     initErrorReport();  // ⚠️ 오류 신고 — 문제 카드마다 작은 버튼(Phase 4)
     initWebtoonPilotLink(); // 🎨 요일별 3컷 시안 보기 — 회차를 갈아도 빠지지 않게(복제 전에 넣는다)

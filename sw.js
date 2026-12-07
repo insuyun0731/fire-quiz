@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-07a";
+const VERSION = "2026-12-07b";   // 2차 패치(타이머 배치·📚 절 보기·5분 루틴·자동누적 분리)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -45,6 +45,7 @@ const CORE_URLS = [
   "./manifest.json",
   "./media-manifest.json",
   "./archives/manifest.json",
+  "./data/study-sections.json",   // 📚 문제 해설 → 교안 절 모달 (2차 패치)
   "./fx.css",
   "./fx.js",
   "./auth-gate.js",

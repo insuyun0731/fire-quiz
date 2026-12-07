@@ -14,7 +14,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="description" content="요일별 웹툰 시안 전용 뷰어(fire-study-private) — 이 기기에 연결한 GitHub 읽기 토큰으로만 열립니다." />
   <title>🖼️ 시안 · 요일별 A/B 웹툰</title>
-  <link rel="stylesheet" href="fx.css?v=35" />
+  <link rel="stylesheet" href="fx.css?v=36" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <style>
     /* ── 웹툰 뷰어 · 1컷 1장 세로형 · 검은 테두리 둥근 타원 말풍선 ── */
@@ -243,7 +243,23 @@
     .pv-imgfail { background: repeating-linear-gradient(45deg, #eef2f8, #eef2f8 10px, #e2e8f0 10px, #e2e8f0 20px); }
     /* display:flex 인 요소도 hidden 속성이 실제로 감추도록 */
     .pv-toolbar[hidden], .pv-status[hidden], .ep-nav[hidden], .arch-row[hidden], .wt-end[hidden], .pv-gate[hidden] { display: none !important; }
-  </style>
+      /* ── 본편 / 시안 탭 (2026-12-07 2차 패치) ───────────────────── */
+    .wt-tabs { display: flex; align-items: center; gap: 6px; max-width: 780px; margin: 10px auto 0; padding: 0 14px; }
+    .wt-tabs[hidden] { display: none !important; }
+    .wt-tab {
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+      font: inherit; font-size: 12px; font-weight: 900; letter-spacing: -.3px;
+      padding: 7px 12px; border-radius: 999px;
+      color: var(--ink-2, #475569); background: var(--card, #fff);
+      border: 1.5px solid var(--line, #E7EBF2); box-shadow: 0 2px 0 var(--line, #E7EBF2);
+    }
+    .wt-tab.on { color: #7C2D12; background: linear-gradient(180deg, #FFF8E6, #FDECC8); border-color: #F2C777; box-shadow: 0 2px 0 #E7B25A; }
+    .wt-tab-cnt { font-size: 10.5px; font-weight: 900; padding: 0 6px; border-radius: 999px; background: rgba(15,23,42,.08); font-variant-numeric: tabular-nums; }
+    .wt-tab.on .wt-tab-cnt { background: #fff; }
+    html[data-theme="dark"] .wt-tab { color: #CBD5E1; background: #16233B; border-color: #2C4A7A; box-shadow: 0 2px 0 #1E3355; }
+    html[data-theme="dark"] .wt-tab.on { color: #FDE68A; background: linear-gradient(180deg, #2A2109, #3B2E0B); border-color: #7C4A1A; box-shadow: 0 2px 0 #5A3608; }
+    html[data-theme="dark"] .wt-tab.on .wt-tab-cnt { background: #0B1420; }
+</style>
   <script src="auth-gate.js?v=35"></script>
 </head>
 <body id="top">
@@ -252,10 +268,10 @@
       <div class="hub-top">
         <span class="hub-logo" aria-hidden="true">🖼️</span>
         <div class="hub-brand">
-          <b data-nq>시안</b>
-          <em id="roundBadge" data-nq>요일별 A/B 시안 · fire-study-private</em>
+          <b data-nq>예습 웹툰</b>
+          <em id="roundBadge" data-nq>본편 · 시안 · fire-study-private</em>
         </div>
-        <span class="badge badge-sync" id="syncStatus" title="불러온 컷 수" style="background:var(--blue-l)!important;color:var(--blue-d)!important;border:1px solid var(--blue-l2)!important;padding:3px 9px;">🖼️ 시안</span>
+        <span class="badge badge-sync" id="syncStatus" title="불러온 컷 수" style="background:var(--blue-l)!important;color:var(--blue-d)!important;border:1px solid var(--blue-l2)!important;padding:3px 9px;">🎨 예습 웹툰</span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
       <nav class="pagenav" aria-label="학습 페이지 이동">
@@ -278,6 +294,12 @@
       </div>
     </div>
   </header>
+
+  <!-- 본편 / 시안 탭 (2026-12-07 2차 패치) — index.json 의 kind 로 나눈다 -->
+  <div class="wt-tabs" id="pvTabs" role="tablist" aria-label="본편 · 시안 보기" hidden>
+    <button type="button" class="wt-tab on" data-wt-tab="serial" role="tab" aria-selected="true">🎨 본편 <span class="wt-tab-cnt" data-wt-cnt="serial">0</span></button>
+    <button type="button" class="wt-tab" data-wt-tab="pilot" role="tab" aria-selected="false">🧪 시안 <span class="wt-tab-cnt" data-wt-cnt="pilot">0</span></button>
+  </div>
 
   <div class="arch-row" id="pvArchRow" role="navigation" aria-label="발행호 이동" hidden>
     <span class="lbl">발행호</span>
@@ -326,8 +348,8 @@
 
   <a class="to-top" href="#top" aria-label="맨 위로">↑</a>
 
-  <script src="fx.js?v=35"></script>
-  <script src="fx-offline.js?v=35"></script>
+  <script src="fx.js?v=36"></script>
+  <script src="fx-offline.js?v=36"></script>
   <script>
   /* ============================================================
      비공개 웹툰 뷰어 (preview-private.html)
@@ -369,7 +391,8 @@
       curId: "",
       urls: [],
       blobs: {},
-      busy: false
+      busy: false,
+      tab: "serial"          // 본편(serial) · 시안(pilot) — 2026-12-07 2차 패치
     };
 
     var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -588,12 +611,34 @@
       setStatus("");
     }
 
+    /* ── 본편 / 시안 탭 ───────────────────────────────── */
+    function renderTabs() {
+      var bar = $("#pvTabs");
+      if (!bar) return;
+      var counts = { serial: 0, pilot: 0 };
+      S.eps.forEach(function (e) { var k = kindOf(e); if (k === "serial" || k === "pilot") counts[k]++; });
+      bar.hidden = !(counts.serial || counts.pilot);
+      [].forEach.call(bar.querySelectorAll("[data-wt-tab]"), function (b) {
+        var k = b.getAttribute("data-wt-tab");
+        var on = k === S.tab;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        var c = b.querySelector("[data-wt-cnt]");
+        if (c) c.textContent = String(counts[k] || 0);
+      });
+    }
+
     /* ── 발행호 칩 ────────────────────────────────────── */
     function renderChips() {
       var row = $("#pvArchRow");
       while (row.children.length > 1) row.removeChild(row.lastChild);
-      S.eps.forEach(function (ep) {
-        var label = ep.chip || (ep.date ? String(ep.date).slice(5) : ep.id);
+      visibleEps().forEach(function (ep) {
+        var label;
+        if (kindOf(ep) === "pilot" && ep.label) {
+          label = String(ep.label).length > 16 ? String(ep.label).slice(0, 15) + "…" : String(ep.label);
+        } else {
+          label = ep.chip || (ep.date ? String(ep.date).slice(5) : ep.id);
+        }
         var node;
         if (ep.id === S.curId) {
           node = el("span", "nav-badge active");
@@ -638,7 +683,8 @@
     }
 
     function indexOf(id) {
-      for (var i = 0; i < S.eps.length; i++) if (S.eps[i].id === id) return i;
+      var vis = visibleEps();
+      for (var i = 0; i < vis.length; i++) if (vis[i].id === id) return i;
       return -1;
     }
 
@@ -805,12 +851,30 @@
       });
     }
 
+    /* ── 본편 / 시안 구분 (2026-12-07 2차 패치) ──────────────────────────
+       webtoons/index.json 의 kind("serial"|"pilot"|"sample")와 label 을 그대로 쓴다.
+       kind 가 없는 옛 항목은 id 로 짐작한다(pilot·ref-·upgrade·sample → 시안). */
+    function kindOf(e) {
+      var k = String((e && e.kind) || "").toLowerCase();
+      if (k === "serial" || k === "pilot" || k === "sample") return k;
+      var id = String((e && e.id) || "");
+      if (/^_/.test(id) || /sample/i.test(id)) return "sample";
+      return /pilot|ref-|upgrade/i.test(id) ? "pilot" : "serial";
+    }
+    function visibleEps() {
+      var want = S.tab === "pilot" ? "pilot" : "serial";
+      var list = S.eps.filter(function (e) { return kindOf(e) === want; });
+      if (list.length) return list;
+      /* 그 탭에 회차가 하나도 없으면 시안(또는 본편) 전체를 보여 준다 */
+      return S.eps.filter(function (e) { return kindOf(e) !== "sample"; });
+    }
+
     /* 처음 열었을 때 펼 회차 = 가장 최근에 올라온(updated_at) 회차.
        발행 날짜가 앞선 회차를 나중에 올리면 날짜순만으로는 뒤로 밀리므로
        올린 시각을 먼저 보고, 같으면 날짜·순서가 뒤인 것을 고른다. */
     function newestId() {
       var best = null;
-      S.eps.forEach(function (e) {
+      visibleEps().forEach(function (e) {
         if (!best) { best = e; return; }
         var ua = String(e.updated_at || ""), ub = String(best.updated_at || "");
         if (ua > ub) { best = e; return; }
@@ -820,13 +884,15 @@
           if (ka > kb) best = e;
         }
       });
-      return best ? best.id : (S.eps.length ? S.eps[S.eps.length - 1].id : "");
+      var vis = visibleEps();
+      return best ? best.id : (vis.length ? vis[vis.length - 1].id : "");
     }
 
     function openEpisode(id) {
       if (S.busy) return;
+      var vis = visibleEps();
       var i = indexOf(id);
-      if (i < 0) i = S.eps.length - 1;
+      if (i < 0) i = vis.length - 1;
       var entry = S.eps[i];
       if (!entry) return showEmpty();
       S.busy = true;
@@ -843,7 +909,7 @@
       Promise.all([ready, loadDirSha(epDir || ("webtoons/" + entry.id))]).then(function (both) {
         var ep = both[0];
         S.curId = ep.id || entry.id;
-        render(ep, epPath, S.eps[i - 1], S.eps[i + 1]);
+        render(ep, epPath, vis[i - 1], vis[i + 1]);
         S.busy = false;
       }).catch(function (err) {
         S.busy = false;
@@ -879,8 +945,16 @@
         });
         if (real.length) S.eps = real;
         if (!S.eps.length) return showEmpty();
+        /* 2026-12-07: 본편이 있으면 본편 탭으로 연다. ?ep= 가 시안이면 그 탭으로. */
+        S.tab = S.eps.some(function (e) { return kindOf(e) === "serial"; }) ? "serial" : "pilot";
         var want = "";
         try { want = new URLSearchParams(location.search).get("ep") || ""; } catch (e) {}
+        if (want) {
+          for (var wi = 0; wi < S.eps.length; wi++) {
+            if (S.eps[wi].id === want) { var wk = kindOf(S.eps[wi]); if (wk === "serial" || wk === "pilot") S.tab = wk; break; }
+          }
+        }
+        renderTabs();
         if (!want || indexOf(want) < 0) want = newestId();
         openEpisode(want);
       }).catch(function (err) {
@@ -900,6 +974,18 @@
       if (a) {
         ev.preventDefault();
         go(a.getAttribute("data-ep"));
+        return;
+      }
+      var tabBtn = ev.target.closest ? ev.target.closest("[data-wt-tab]") : null;
+      if (tabBtn) {
+        ev.preventDefault();
+        var tk = tabBtn.getAttribute("data-wt-tab");
+        if (tk && tk !== S.tab) {
+          S.tab = tk;
+          renderTabs();
+          var nid = newestId();
+          if (nid) go(nid);
+        }
         return;
       }
       if (ev.target && ev.target.id === "pvReload") {

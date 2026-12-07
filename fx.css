@@ -1155,13 +1155,61 @@ html[data-theme="dark"] .fx-st-undo { color: #FDBA74 !important; background: #2A
   border-right: 1px solid var(--line);
 }
 html[data-theme="dark"] .fx-nav-lead { border-right-color: #2F4059; }
-/* 셋째 덩어리(tail) — 오른쪽 끝 붙박이 ⏱ 초소형 타이머 */
+/* 2026-12-07 (?v=36) — tail 덩어리는 폐지. 타이머는 왼쪽 붙박이(lead)의
+   ⏱️ 공부시간 바로 뒤로 옮겼다. (규칙은 남겨 두되 쓰지 않는다) */
 .fx-nav-tail {
   flex: 0 0 auto; display: flex; align-items: center; gap: 4px; min-width: 0;
   padding-left: 7px; margin-left: 1px;
   border-left: 1px solid var(--line);
 }
 html[data-theme="dark"] .fx-nav-tail { border-left-color: #2F4059; }
+
+/* ── 18-b. 타이머를 눈에 띄게 (2026-12-07 2차 패치) ─────────────────
+   구석의 작은 단추가 아니라, 공부시간 옆에 놓인 ‘주 단추’로 보이게 한다.
+   숫자는 13px 고정폭, 바탕은 앰버(공부=불꽃) 계열, 다크에서는 밝은 앰버. */
+.fx-nav-lead .fx-st { gap: 4px; }
+.fx-nav-lead .fx-st-toggle {
+  min-width: 82px !important; padding: 5px 10px !important;
+  font-size: 12.5px !important; font-weight: 900 !important; letter-spacing: -.2px;
+  color: #7C2D12 !important;
+  background: linear-gradient(180deg, #FFF8E6, #FDECC8) !important;
+  border-color: #F2C777 !important;
+  box-shadow: 0 2px 0 #E7B25A, 0 6px 12px -9px rgba(180, 120, 0, .8) !important;
+}
+.fx-nav-lead .fx-st-clock { font-size: 12.5px; font-weight: 900; }
+.fx-nav-lead .fx-st.is-run .fx-st-toggle {
+  color: #fff !important;
+  background: linear-gradient(180deg, #10B981, #059669) !important;
+  border-color: #047857 !important;
+  box-shadow: 0 2px 0 #065F46, 0 6px 12px -8px rgba(5, 150, 105, .9) !important;
+}
+html[data-theme="dark"] .fx-nav-lead .fx-st-toggle {
+  color: #FDE68A !important;
+  background: linear-gradient(180deg, #2A2109, #3B2E0B) !important;
+  border-color: #7C4A1A !important;
+  box-shadow: 0 2px 0 #5A3608 !important;
+}
+html[data-theme="dark"] .fx-nav-lead .fx-st.is-run .fx-st-toggle {
+  color: #052E1B !important;
+  background: linear-gradient(180deg, #34D399, #10B981) !important;
+  border-color: #6EE7B7 !important;
+  box-shadow: 0 2px 0 #047857 !important;
+}
+/* 페이지 맨 위(고정 탭바가 아직 안 떴을 때)의 타이머도 같은 알약 크기로 */
+.pagenav:not(.fx-navbar) .fx-st-toggle {
+  min-width: 78px; padding: 5px 9px; font-size: 12px; font-weight: 900;
+  color: #7C2D12 !important; background: linear-gradient(180deg, #FFF8E6, #FDECC8) !important;
+  border-color: #F2C777 !important; box-shadow: 0 2px 0 #E7B25A !important;
+}
+html[data-theme="dark"] .pagenav:not(.fx-navbar) .fx-st-toggle {
+  color: #FDE68A !important; background: linear-gradient(180deg, #2A2109, #3B2E0B) !important;
+  border-color: #7C4A1A !important; box-shadow: 0 2px 0 #5A3608 !important;
+}
+.pagenav:not(.fx-navbar) .fx-st.is-run .fx-st-toggle,
+.pagenav:not(.fx-navbar) .fx-st.is-note .fx-st-toggle {
+  color: #fff !important; background: linear-gradient(180deg, #10B981, #059669) !important;
+  border-color: #047857 !important; box-shadow: 0 2px 0 #065F46 !important;
+}
 .fx-nav-scroll {
   flex: 1 1 auto; display: flex; align-items: center; gap: 6px; min-width: 0;
   overflow-x: auto; overflow-y: hidden;
@@ -1196,6 +1244,12 @@ html[data-theme="dark"] .fx-nav-tail { border-left-color: #2F4059; }
 /* 폰(≤420px): 한 줄 유지 — 글자·여백을 더 줄인다 */
 @media (max-width: 420px) {
   .fx-st-toggle { min-width: 54px; padding: 4px 6px; font-size: 10.5px; }
+  /* 400px: 왼쪽 붙박이(홈·공부시간·타이머)가 띠를 밀어내지 않게 폭을 조인다 */
+  .fx-nav-lead .fx-st-toggle, .pagenav:not(.fx-navbar) .fx-st-toggle { min-width: 64px !important; padding: 4px 7px !important; font-size: 11px !important; }
+  .fx-nav-lead .fx-st-clock { font-size: 11px; }
+  .fx-nav-lead .fx-st-save { padding: 4px 5px !important; font-size: 9.5px !important; }
+  .fx-nav-lead .fx-st-reset { min-width: 20px !important; width: 20px !important; }
+  .fx-nav-lead { gap: 3px; padding-right: 5px; }
   .fx-st-save { padding: 4px 5px !important; font-size: 10px !important; }
   .fx-st-reset { min-width: 22px; width: 22px; padding: 4px 0 !important; font-size: 11px !important; }
   .fx-st-undo { padding: 4px 5px !important; font-size: 9.5px !important; }
@@ -1563,6 +1617,108 @@ html[data-theme="dark"] .ai-view-btn:not(:disabled) {
 }
 html[data-theme="dark"] .ai-view-btn:disabled {
   color: #94A3B8; background: #16233B; border-color: #2C4A7A;
+}
+
+/* ── 📚 오늘의 공부 해당 절 보기 (2026-12-07 · ?v=36) ─────────
+   문제 해설의 [💡 추가 AI 해설 요청] 옆에 붙는 칩 + 교안 절 모달. */
+.fx-sec-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 34px; padding: 8px 13px; border-radius: 11px; cursor: pointer;
+  font: inherit; font-size: 12.5px; font-weight: 900; line-height: 1.25; letter-spacing: -.3px;
+  color: #14532D; background: linear-gradient(180deg, #ECFDF3, #DDF7E9);
+  border: 1.5px solid #7CD3A1; box-shadow: 0 2px 0 #A7E3C1;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .06s ease, background .12s ease, box-shadow .12s ease;
+}
+.fx-sec-btn:hover { background: linear-gradient(180deg, #E2FBEC, #CFF3E0); }
+.fx-sec-btn:active { transform: translateY(1px); box-shadow: none; }
+.fx-sec-btn:focus-visible { outline: 2px solid #059669; outline-offset: 2px; }
+.fx-sec-num {
+  font-size: 10.5px; font-weight: 900; letter-spacing: 0;
+  padding: 1px 5px; border-radius: 6px; color: #065F46;
+  background: #fff; border: 1px solid #A7E3C1; font-variant-numeric: tabular-nums;
+}
+html[data-theme="dark"] .fx-sec-btn {
+  color: #86EFAC; background: linear-gradient(180deg, #123A28, #0E2C1F);
+  border-color: #22C55E; box-shadow: 0 2px 0 #14532D;
+}
+html[data-theme="dark"] .fx-sec-btn:hover { background: linear-gradient(180deg, #16452F, #123526); }
+html[data-theme="dark"] .fx-sec-num { color: #6EE7B7; background: #0B1B12; border-color: #1D6B42; }
+@media (max-width: 420px) {
+  .fx-sec-btn { font-size: 11.5px; padding: 7px 10px; min-height: 32px; }
+  .fx-sec-label { font-size: 11.5px; }
+}
+
+/* ── 교안 절 모달 ──────────────────────────────────────── */
+html.fx-sec-lock, html.fx-sec-lock body { overflow: hidden !important; }
+.fx-sec-modal { position: fixed; inset: 0; z-index: 240; display: flex; align-items: flex-end; justify-content: center; }
+.fx-sec-modal[hidden] { display: none !important; }
+.fx-sec-mask { position: absolute; inset: 0; background: rgba(15, 23, 42, .55); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.fx-sec-box {
+  position: relative; display: flex; flex-direction: column;
+  width: min(760px, 100%); max-height: 88vh; max-height: 88dvh;
+  background: var(--card, #fff); color: var(--ink, #0F172A);
+  border: 1px solid var(--line, #E7EBF2); border-bottom: 0;
+  border-radius: 20px 20px 0 0; box-shadow: 0 -18px 48px -20px rgba(15, 23, 42, .55);
+  animation: fxSecIn .18s ease-out;
+  outline: none;
+}
+@keyframes fxSecIn { from { transform: translateY(14px); opacity: .6; } to { transform: none; opacity: 1; } }
+.fx-sec-head {
+  flex: 0 0 auto; display: flex; align-items: flex-start; gap: 10px;
+  padding: 14px 16px 11px; border-bottom: 1px solid var(--line, #E7EBF2);
+  background: linear-gradient(180deg, #F4FBF7, var(--card, #fff));
+  border-radius: 20px 20px 0 0;
+}
+.fx-sec-head-t { min-width: 0; flex: 1 1 auto; }
+.fx-sec-kicker { display: block; font-size: 10.5px; font-weight: 900; letter-spacing: -.2px; color: #04794A; }
+.fx-sec-head h3 { margin: 3px 0 0; font-size: 15.5px; font-weight: 900; letter-spacing: -.5px; line-height: 1.35; word-break: keep-all; }
+.fx-sec-x {
+  flex: 0 0 auto; width: 32px; height: 32px; border-radius: 10px; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 900; color: var(--ink-2, #475569);
+  background: var(--card, #fff); border: 1.5px solid var(--line, #E7EBF2); box-shadow: 0 2px 0 var(--line, #E7EBF2);
+}
+.fx-sec-x:active { transform: translateY(1px); box-shadow: none; }
+.fx-sec-body { flex: 1 1 auto; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 13px 16px 16px; font-size: 13.5px; line-height: 1.7; }
+.fx-sec-body > *:first-child { margin-top: 0; }
+.fx-sec-body p { margin: 9px 0; word-break: keep-all; }
+.fx-sec-body b, .fx-sec-body strong { font-weight: 900; }
+.fx-sec-body .tbl-cap { margin: 12px 0 5px; font-size: 11.5px; font-weight: 900; color: #04794A; }
+.fx-sec-body .tbl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line, #E7EBF2); border-radius: 12px; }
+.fx-sec-body table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 380px; }
+.fx-sec-body table th, .fx-sec-body table td { padding: 7px 9px; border-bottom: 1px solid var(--line, #E7EBF2); text-align: left; vertical-align: top; line-height: 1.55; }
+.fx-sec-body table thead th { background: #F1F7F3; font-size: 11px; font-weight: 900; color: var(--ink-2, #475569); white-space: nowrap; }
+.fx-sec-body table tr:last-child td { border-bottom: 0; }
+.fx-sec-body figure.fig { margin: 12px 0; }
+.fx-sec-body .fig-box { background: #F7FAFC; border: 1px solid var(--line, #E7EBF2); border-radius: 12px; padding: 6px; }
+.fx-sec-body figure svg { display: block; width: 100%; height: auto; }
+.fx-sec-body figcaption { margin-top: 5px; font-size: 11px; font-weight: 800; color: var(--ink-3, #94A3B8); text-align: center; }
+.fx-sec-empty { color: var(--muted, #94A3B8); font-weight: 700; }
+.fx-sec-foot {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 16px calc(11px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line, #E7EBF2); background: var(--card-soft, #F8FAFD);
+}
+.fx-sec-note { flex: 1 1 200px; font-size: 10.5px; font-weight: 700; color: var(--ink-3, #94A3B8); }
+.fx-sec-go {
+  flex: 0 0 auto; font-size: 12px; font-weight: 900; text-decoration: none;
+  padding: 8px 12px; border-radius: 10px; color: #fff; background: linear-gradient(180deg, #22A06B, #17835A);
+  border: 1.5px solid #146B4A; box-shadow: 0 2px 0 #0F5138;
+}
+.fx-sec-go:active { transform: translateY(1px); box-shadow: none; }
+html[data-theme="dark"] .fx-sec-box { background: #0F1A2B; border-color: #2C3B52; }
+html[data-theme="dark"] .fx-sec-head { background: linear-gradient(180deg, #12301F, #0F1A2B); border-bottom-color: #2C3B52; }
+html[data-theme="dark"] .fx-sec-kicker { color: #6EE7B7; }
+html[data-theme="dark"] .fx-sec-x { color: #CBD5E1; background: #16233B; border-color: #2C4A7A; box-shadow: 0 2px 0 #1E3355; }
+html[data-theme="dark"] .fx-sec-body .tbl-scroll { border-color: #2C3B52; }
+html[data-theme="dark"] .fx-sec-body table th, html[data-theme="dark"] .fx-sec-body table td { border-bottom-color: #2C3B52; }
+html[data-theme="dark"] .fx-sec-body table thead th { background: #16233B; color: #CBD5E1; }
+html[data-theme="dark"] .fx-sec-body .fig-box { background: #0B1420; border-color: #2C3B52; }
+html[data-theme="dark"] .fx-sec-foot { background: #0B1420; border-top-color: #2C3B52; }
+@media (min-width: 700px) {
+  .fx-sec-modal { align-items: center; }
+  .fx-sec-box { border-radius: 20px; border-bottom: 1px solid var(--line, #E7EBF2); max-height: 86vh; }
+  .fx-sec-head { border-radius: 20px 20px 0 0; }
 }
 
 /* ── 상단 💡 AI 해설 모음 버튼 (🧮 옆) ───────────────────── */

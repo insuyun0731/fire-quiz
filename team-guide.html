@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <title>🧭 AI 팀 운영 가이드 — 명령·담당·시간표</title>
   <meta name="description" content="누구에게 말할지 5가지 경우, 5인 담당 업무와 협업 원칙, 04:30~23:30 KST 연재·검수 시간표를 한 화면에서 보는 운영 가이드." />
-  <link rel="stylesheet" href="fx.css?v=35" />
+  <link rel="stylesheet" href="fx.css?v=36" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
   <style>
@@ -223,6 +223,27 @@
     }
     .tg-role-when b { color: var(--ink, #0F172A); font-weight: 900; }
 
+    /* ── 누가 무엇을 감시하는가 (2026-12-07) ───────────────── */
+    .tg-who-wrap { margin-top: 12px; background: var(--card, #fff); border: 1px solid var(--line, #E7EBF2); border-radius: 18px; padding: 12px 13px 13px; box-shadow: var(--sh-1, 0 1px 2px rgba(15,23,42,.05)); }
+    .tg-who-t { font-size: 12.5px; font-weight: 900; letter-spacing: -.4px; color: var(--ink, #0F172A); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tg-who-t em { font-style: normal; font-size: 10px; font-weight: 800; color: var(--ink-3, #94A3B8); }
+    .tg-who-scroll { margin-top: 8px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.tg-who { width: 100%; border-collapse: collapse; font-size: 11px; min-width: 520px; }
+    table.tg-who th, table.tg-who td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line, #E7EBF2); vertical-align: top; line-height: 1.55; word-break: keep-all; }
+    table.tg-who thead th { font-size: 10px; font-weight: 900; color: var(--ink-3, #94A3B8); letter-spacing: -.2px; border-bottom: 1.5px solid var(--line-2, #DDE4EE); white-space: nowrap; }
+    table.tg-who tbody th { font-size: 11.5px; font-weight: 900; color: var(--ink, #0F172A); white-space: nowrap; }
+    table.tg-who tbody th em { display: block; font-style: normal; font-size: 9px; font-weight: 800; color: var(--ink-3, #94A3B8); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    table.tg-who tr:last-child th, table.tg-who tr:last-child td { border-bottom: 0; }
+    table.tg-who td { color: var(--ink-2, #475569); font-weight: 700; }
+    .tg-who-badge { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 9.5px; font-weight: 900; white-space: nowrap; }
+    .tg-who-badge--on { color: #065F46; background: #D1FAE5; border: 1px solid #6EE7B7; }
+    .tg-who-badge--off { color: #475569; background: #F1F5F9; border: 1px solid #DDE4EE; }
+    html[data-theme="dark"] .tg-who-badge--on { color: #6EE7B7; background: #0E2C1F; border-color: #14532D; }
+    html[data-theme="dark"] .tg-who-badge--off { color: #94A3B8; background: #16233B; border-color: #2C4A7A; }
+    html[data-theme="dark"] .tg-who-wrap { background: #121C2E; border-color: #2C3B52; }
+    html[data-theme="dark"] table.tg-who th, html[data-theme="dark"] table.tg-who td { border-bottom-color: #2C3B52; }
+    @media (max-width: 620px) { table.tg-who { min-width: 460px; font-size: 10.5px; } }
+
     /* ── 규칙 카드 ─────────────────────────────────────────── */
     .tg-rules { display: grid; gap: 9px; grid-template-columns: repeat(auto-fit, minmax(232px, 1fr)); margin-top: 9px; }
     .tg-rule {
@@ -399,7 +420,8 @@
     @media (prefers-reduced-motion: reduce) {
       .tg-next-bar i, .tg-toast, .tg-tab { transition: none; }
     }
-  </style>
+      .tg-tpl--wide { grid-column: 1 / -1; }
+</style>
 </head>
 <body class="hm-body tg-body">
   <header class="topbar hm-topbar">
@@ -545,7 +567,7 @@
       </div>
 
       <div class="tg-sec">
-        <h2 class="tg-h2">📋 자주 쓰는 지시문 <span class="tg-cnt">1탭 복사</span></h2>
+        <h2 class="tg-h2">📋 자주 쓰는 지시문 <span class="tg-cnt">1탭 복사 · 10</span></h2>
         <p class="tg-lead">복사해서 게시판에 붙이고, ○○만 바꾸면 됩니다. 복사한 문장은 지시받는 담당에게만 전달됩니다.</p>
         <div class="tg-tpls">
           <div class="tg-tpl">
@@ -572,8 +594,27 @@
             <div class="tg-tpl-head"><b>시간표 변경</b><span class="tg-tpl-to">머꽁</span><button class="tg-copy" type="button" data-copy="tpl6" aria-label="시간표 지시문 복사">복사</button></div>
             <p id="tpl6">서술형 검수를 17:25에서 17:40으로 옮기고, 반영(17:45)·게시(18:00) 시각도 같이 맞춰 주세요. 끝나면 새 시간표 .txt를 지피티에게 전달해 주세요.</p>
           </div>
+
+          <!-- ── 웹툰·교안 1줄 피드백 (2026-12-07 2차 패치 ④) ──────────────
+               머꽁과의 채팅창에 그대로 붙여 넣는 한 줄. ○○만 바꿔 쓰면 된다. -->
+          <div class="tg-tpl tg-tpl--wide">
+            <div class="tg-tpl-head"><b>🎨 웹툰 1줄 피드백</b><span class="tg-tpl-to">머꽁에게 바로</span><button class="tg-copy" type="button" data-copy="tpl7" aria-label="웹툰 칭찬 1줄 복사">복사</button></div>
+            <p id="tpl7">오늘 예습 웹툰 좋았어. ○○컷 말풍선만 조금 위로 올려서 다시 올려줘.</p>
+          </div>
+          <div class="tg-tpl tg-tpl--wide">
+            <div class="tg-tpl-head"><b>🎨 웹툰 1줄 피드백 (고칠 때)</b><span class="tg-tpl-to">머꽁에게 바로</span><button class="tg-copy" type="button" data-copy="tpl8" aria-label="웹툰 수정 1줄 복사">복사</button></div>
+            <p id="tpl8">오늘 웹툰 ○○컷에서 얼굴이 말풍선에 가렸어. 그 컷만 다시 뽑아서 올려줘.</p>
+          </div>
+          <div class="tg-tpl tg-tpl--wide">
+            <div class="tg-tpl-head"><b>📚 교안 1줄 피드백</b><span class="tg-tpl-to">머꽁에게 바로</span><button class="tg-copy" type="button" data-copy="tpl9" aria-label="교안 칭찬 1줄 복사">복사</button></div>
+            <p id="tpl9">오늘 교안 ○○절 표 좋았어. 내일도 그 형식으로 표 먼저 넣어줘.</p>
+          </div>
+          <div class="tg-tpl tg-tpl--wide">
+            <div class="tg-tpl-head"><b>📚 교안 1줄 피드백 (고칠 때)</b><span class="tg-tpl-to">머꽁에게 바로</span><button class="tg-copy" type="button" data-copy="tpl10" aria-label="교안 수정 1줄 복사">복사</button></div>
+            <p id="tpl10">오늘 교안 ○○절이 아직 헷갈려. 그 절에 예시 계산 한 줄만 더 넣어줘.</p>
+          </div>
         </div>
-        <p class="tg-note">💡 <b>급할 때</b>는 게시판 안건 카드의 <b>⚡ 지피티 전달 복사</b>를 쓰면, 매시 00·30분을 기다리지 않고 바로 지피티에게 붙여 넣을 수 있습니다.</p>
+        <p class="tg-note">💡 <b>급할 때</b>는 게시판 안건 카드의 <b>⚡ 지피티 전달 복사</b>를 쓰면, 다음 검수 시각을 기다리지 않고 바로 지피티에게 붙여 넣을 수 있습니다.</p>
       </div>
     </section>
 
@@ -593,7 +634,8 @@
             <ul>
               <li>사이트 구조·공통 <code>fx.css</code>·<code>fx.js</code>·PWA</li>
               <li>배포(main 병합)·로그인 잠금·Supabase 연동</li>
-              <li>5분 무비용 감시·공개 알림판 운영</li>
+              <li>⏱️ 공부시간·🤖 AI 분석 요청 5분 무비용 감시</li>
+              <li>공개 알림판 운영 · 나머지는 정시 확인</li>
               <li>다른 담당의 회차 파일은 <b>데이터 블록만</b> 수정</li>
             </ul>
             <span class="tg-role-when"><b>말 걸 때</b> — 구조·시간표·배포처럼 여러 페이지가 같이 바뀌는 일</span>
@@ -655,13 +697,52 @@
               <li>06:10 교안 · 06:15 라디오 검수</li>
               <li>12:10 문제 · 17:25 서술형 검수</li>
               <li>17:10 웹툰 1차 · 20:00 2차 검수</li>
-              <li>매시 00·30분 게시판·비공개 작업실 확인</li>
+              <li>정시 검수 시각에만 게시판·비공개 작업실 확인</li>
               <li>아키텍처·학습 설계에 근거 있는 비판과 대안</li>
             </ul>
             <span class="tg-role-when"><b>말 걸 때</b> — 검수 기준·발음/표기 지적·구조 비판</span>
           </article>
         </div>
         <p class="tg-note">ℹ️ <b>2026-12-06 오후부터</b> 저녁 예습 웹툰은 <b>갱Star가 제작·게시</b>하고 <b>지피티가 검수</b>합니다. 역할이 바뀌면 이 카드와 시간표를 머꽁이 함께 고칩니다.</p>
+
+        <!-- ── 누가 무엇을 감시하는가 (2026-12-07 2차 패치) ─────────── -->
+        <div class="tg-who-wrap" id="tgWho">
+          <p class="tg-who-t">👀 누가 무엇을 감시하는가 <em>5분 무비용 감시는 두 가지뿐 · 나머지는 정시 확인</em></p>
+          <div class="tg-who-scroll">
+            <table class="tg-who">
+              <thead>
+                <tr><th scope="col">담당</th><th scope="col">5분 무비용 감시</th><th scope="col">정시 확인 · 담당 작업</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">머꽁<em>@yooninsu1 · 총괄</em></th>
+                  <td><span class="tg-who-badge tg-who-badge--on">⏱️ 공부시간</span> <span class="tg-who-badge tg-who-badge--on">🤖 AI 분석 요청</span><br/>5분마다 · 변동 없으면 크레딧 0</td>
+                  <td>매일 <b>23:30</b> 타임트리 연동 분석 · 사이트 UI/공통 <code>fx.css</code>·<code>fx.js</code> · 장기기억 병합</td>
+                </tr>
+                <tr>
+                  <th scope="row">갱<em>@gaeng90</em></th>
+                  <td><span class="tg-who-badge tg-who-badge--on">💡 추가 AI 해설 요청</span><br/>5분마다 · 변동 없으면 크레딧 0</td>
+                  <td>매일 <b>07:00</b> 라디오 제작·배포(04:30 대본 → 06:15 검수 → 06:43 음원)</td>
+                </tr>
+                <tr>
+                  <th scope="row">부하<em>@meokkongibuha9</em></th>
+                  <td><span class="tg-who-badge tg-who-badge--off">없음 · 정시 확인</span></td>
+                  <td><b>07:00</b> 교안 · <b>13:00</b> 화안기·기술사 문제 · <b>15:50</b> 내일 주제 확정 · <b>16:00</b> 공부시간 확인 전화 · <b>18:00</b> 서술형 · 일 <b>20:30</b> 주간 분석</td>
+                </tr>
+                <tr>
+                  <th scope="row">갱Star<em>@gaengstar4</em></th>
+                  <td><span class="tg-who-badge tg-who-badge--off">없음 · 정시 확인</span></td>
+                  <td><b>16:10~20:30</b> 예습 웹툰 제작·게시(17:10 1차 검수 · 20:00 2차 검수 · 20:30~21:00 게시)</td>
+                </tr>
+                <tr>
+                  <th scope="row">ChatGPT<em>지피티</em></th>
+                  <td><span class="tg-who-badge tg-who-badge--off">없음 · 정시 검수</span></td>
+                  <td><b>06:10 · 12:10 · 17:10 · 17:25 · 20:00</b> 검수</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </div>
 
       <div class="tg-sec">
@@ -837,7 +918,7 @@
             <span class="tg-tl-body"><span class="tg-task">게시판·비공개 작업실 확인 (00·30분)</span><span class="tg-sub">새 안건·새 판본이 없으면 다시 읽지 않음</span></span>
           </li>
         </ol>
-        <p class="tg-note">🕘 모든 시각은 <b>KST</b>입니다. 표에 없는 시각·순서를 바꿀 때는 <b>머꽁</b>을 거치고, 끝나면 새 시간표를 <b>.txt</b>로 지피티에게 넘깁니다. 상시로는 머꽁의 <b>5분 무비용 감시</b>(변동 없으면 크레딧 0)가 함께 돕니다.</p>
+        <p class="tg-note">🕘 모든 시각은 <b>KST</b>입니다. 표에 없는 시각·순서를 바꿀 때는 <b>머꽁</b>을 거치고, 끝나면 새 시간표를 <b>.txt</b>로 지피티에게 넘깁니다. 상시 5분 무비용 감시는 <b>머꽁의 ⏱️ 공부시간·🤖 AI 분석 요청</b>과 <b>갱의 💡 추가 AI 해설 요청</b> 두 가지뿐이고(변동 없으면 크레딧 0), 나머지 담당은 <b>정시 확인</b>입니다.</p>
       </div>
       </div>
 
@@ -870,7 +951,7 @@
     <p style="max-width:720px;margin:16px auto;padding:0 16px;font-size:13px;">가이드의 ‘다음 예정 작업’과 지시문 복사는 JavaScript가 필요합니다. 시간표는 위 표를 그대로 읽어도 됩니다.</p>
   </noscript>
 
-  <script src="fx.js?v=35"></script>
+  <script src="fx.js?v=36"></script>
   <script>
   /* ============================================================
      🧭 AI 팀 운영 가이드 — 탭 · 복사 · 다음 예정 작업

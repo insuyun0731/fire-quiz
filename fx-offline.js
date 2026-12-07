@@ -498,6 +498,9 @@
         for (var k in row.payload) if (Object.prototype.hasOwnProperty.call(row.payload, k)) payload[k] = row.payload[k];
       }
       payload.entries = isObj(payload.entries) ? payload.entries : {};
+      /* 2026-12-07 2차 패치 — 타이머 세션은 '사이트 자동 누적'(autoEntries)에 더한다.
+         entries 는 트래커에서 내가 직접 적는 수동 기록으로 남긴다. */
+      payload.autoEntries = isObj(payload.autoEntries) ? payload.autoEntries : {};
       payload.appliedSessions = isObj(payload.appliedSessions) ? payload.appliedSessions : {};
       var changed = false;
 
@@ -508,10 +511,10 @@
         var day = String(p.day || ev.day || todayKey());
         var min = Math.max(0, Math.round(Number(p.minutes) || 0));
         if (min > 0) {
-          var prev = payload.entries[day];
+          var prev = payload.autoEntries[day];
           var pm = (prev && typeof prev === "object") ? Number(prev.minutes) : Number(prev);
           if (!isFinite(pm) || pm < 0) pm = 0;
-          payload.entries[day] = { minutes: Math.round(pm) + min, at: Math.max(Number(p.at) || 0, Number(ev.ts) || 0) };
+          payload.autoEntries[day] = { minutes: Math.round(pm) + min, at: Math.max(Number(p.at) || 0, Number(ev.ts) || 0) };
         }
         payload.appliedSessions[sid] = { day: day, minutes: min, at: Number(ev.ts) || now() };
         changed = true;

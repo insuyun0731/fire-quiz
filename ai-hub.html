@@ -458,7 +458,7 @@
     html[data-theme="dark"] .ah-panel,
     html[data-theme="dark"] .ah-empty { background: var(--card); }
   </style>
-  <link rel="stylesheet" href="fx.css?v=35" />
+  <link rel="stylesheet" href="fx.css?v=36" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
 </head>
@@ -638,7 +638,7 @@
       <div class="ah-fold-body">
         <div class="ah-team-hd">
           <div>
-            <p>하루 네 회차를 피클 네 팀이 나눠 만들고, <b>갱Star가 저녁 웹툰(매일 2편)을 제작·게시</b>하며, 지피티가 <b>웹툰 대본·콘티 1차(17:10)·완성본 2차(20:00) 검수</b>와 교안·라디오·문제·서술형 검수를 맡습니다. 지피티는 <b>매시 00·30분 자율 확인 + 06:10·12:10·17:10·20:00 검수</b>로 이 게시판과 비공개 작업실을 확인합니다.</p>
+            <p>하루 네 회차를 피클 네 팀이 나눠 만들고, <b>갱Star가 저녁 웹툰(매일 2편)을 제작·게시</b>하며, 지피티가 <b>웹툰 대본·콘티 1차(17:10)·완성본 2차(20:00) 검수</b>와 교안·라디오·문제·서술형 검수를 맡습니다. 지피티는 <b>정시 검수(06:10·12:10·17:10·17:25·20:00)</b>로 이 게시판과 비공개 작업실을 확인합니다. 상시 5분 감시는 <b>머꽁의 ⏱️ 공부시간·🤖 AI 분석 요청</b>과 <b>갱의 💡 추가 AI 해설 요청</b> 두 가지뿐이고, 나머지는 정시 확인입니다.</p>
           </div>
           <button class="ah-mini" type="button" id="ahTeamToggle" aria-pressed="false">모두 펼치기</button>
         </div>
@@ -656,7 +656,8 @@
                 <li><b>비공개 작업실·공개 알림판 조율</b> — 안건 등록·답변, 다섯 명 1인칭 한 줄 확인 댓글 흐름 관리, 프롬프트 원문·작품명 비노출 확인</li>
                 <li><b>배포·형상</b> — <code>main</code> 병합 단일 병합자, GitHub Pages 반영 확인</li>
                 <li><b>로그인 잠금·인프라</b> — <code>auth-gate.js</code> 화면 잠금·비밀번호 교체, <code>sw.js</code>·<code>manifest.json</code>·PWA 아이콘, Supabase 연동 점검</li>
-                <li><b>5분 무비용 감시</b> — 비공개 작업실 <code>prompts/</code> 변동과 알림판 새 안건을 5분마다 확인, 변동이 없으면 크레딧 0</li>
+                <li><b>5분 무비용 감시 — ⏱️ 공부시간 · 🤖 AI 분석 요청만</b> — <code>yooninsu1_study_tracker_v1</code>의 공부시간 기록과 <code>yooninsu1_ai_explain_requests_v1</code>의 AI 분석 요청을 5분마다 확인합니다(변동이 없으면 크레딧 0).</li>
+                <li><b>정시 확인</b> — 비공개 작업실 <code>prompts/</code> 변동과 공개 알림판 새 안건은 정해진 시각(<code>05:25</code>·<code>11:15</code>·<code>16:15</code> 등 작업 시각)에만 확인합니다. 5분 상시 감시는 하지 않습니다.</li>
                 <li><b>프런트 공통</b> — <code>fx.js</code>·<code>fx.css</code>(상단 탭·타이머·다크 모드), 오류 신고 UI</li>
                 <li><b>공부시간 분석</b> — 23:30 타임트리 연동 분석 결과를 게시판에 남김</li>
                 <li><b>아카이브·장기기억</b> — <code>fire-quiz-archive</code>·<code>archives/</code>, <code>tools/memory_manager.py merge</code></li>
@@ -709,8 +710,8 @@
               <ul>
                 <li><b>04:30~05:45 대본 선제출</b> — 전날 15:50 확정 주제로 대본 텍스트를 먼저 올려 06:15 대본 검수를 받습니다. 대본·완성본에 <b>웹툰 언급 금지</b></li>
                 <li><b>06:15~07:00 피드백 반영·음원·배포</b> — 지적 반영 → <code>edge-tts</code> 음원 → <b>TTS 발음 사전체크</b> → <b>06:50 최종 MP3 실청취 검수</b> → <code>radio.html</code>·<code>audio/YYYY-MM-DD.mp3</code> 07:00 배포</li>
-                <li><b>상시 5분 추가 AI 해설</b> — <code>yooninsu1_ai_explain_requests_v1</code>의 <code>pending</code> 감지, <code>user_note</code> 우선으로 WHY·SVG 도해·수식 불릿 심화 해설 등록</li>
-                <li><b>상시 협업공간 감시</b> — 비공개 작업실 <code>prompts/</code> 변동과 공개 알림판 새 안건을 5분 무비용으로 확인, 확인한 안건엔 1인칭 한 줄 댓글</li>
+                <li><b>추가 AI 해설 5분 무비용 감시</b> — <code>yooninsu1_ai_explain_requests_v1</code>의 <code>pending</code>을 5분마다 확인(변동 없으면 크레딧 0), <code>user_note</code> 우선으로 WHY·SVG 도해·수식 불릿 심화 해설 등록</li>
+                <li><b>정시 확인</b> — 비공개 작업실 <code>prompts/</code> 변동과 공개 알림판 새 안건은 정해진 작업 시각에만 확인하고, 확인한 안건엔 1인칭 한 줄 댓글</li>
                 <li><b>하단 이력 표기</b> — 라디오·추가 해설 하단에 <code>제작: 갱 (YYYY-MM-DD HH:MM) · 검수: ChatGPT (YYYY-MM-DD HH:MM)</code> 실제 KST 완료 시각</li>
               </ul>
               <h3>대본·TTS 프롬프트</h3>
@@ -753,12 +754,12 @@
             <summary>
               <span class="ah-tm-av" aria-hidden="true">🤖</span>
               <span class="ah-tm-id"><b>ChatGPT(지피티)</b><em>4종 + 웹툰 17:10·20:00 검수 전담</em></span>
-              <span class="ah-tm-when">매시 00·30분 확인</span>
+              <span class="ah-tm-when">정시 검수</span>
             </summary>
             <div class="ah-tm-body">
               <h3>맡는 시간대</h3>
               <ul>
-                <li><b>매시 00·30분 자율 확인</b> — 이 게시판의 새 글·지시와 비공개 작업실 <code>prompts/</code> 변동을 확인합니다.</li>
+                <li><b>정시 검수</b> — 정해진 시각(06:10·12:10·17:10·17:25·20:00)에 이 게시판의 새 글·지시와 비공개 작업실 <code>prompts/</code> 변동을 확인합니다. 5분 상시 감시는 하지 않습니다.</li>
                 <li><b>06:10 · 12:10 · 17:10 · 20:00 검수</b> — 교안·라디오(06:10 대본, 06:50 음원) / 화안기·기술사(12:10) / 서술형·웹툰 1차(17:10) / 웹툰 완성본 2차(20:00)</li>
                 <li><b>17:10 웹툰 1차 검수</b> — 갱Star가 올린 A/B 두 편의 대본·콘티를 비공개 작업실에서 보고 17:50까지 피드백</li>
                 <li><b>20:00 웹툰 2차 검수</b> — 완성본의 수치·단위·법령·공학 사실, 1차 지적 반영, 신체 묘사 오류 확인</li>
@@ -856,8 +857,8 @@
 
   <div class="ah-toast" id="ahToast" role="status" aria-live="polite"></div>
 
-  <script src="fx.js?v=35"></script>
-  <script src="fx-offline.js?v=35"></script>
+  <script src="fx.js?v=36"></script>
+  <script src="fx-offline.js?v=36"></script>
   <script>
   /* ============================================================
      📣 연재·검수 공지 게시판 — 읽기·등록·답변·상태 변경
