@@ -259,19 +259,18 @@
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
       <nav class="pagenav" aria-label="학습 페이지 이동">
-        <a class="nav-badge nav-badge--home" href="home.html">🏠 홈</a>
-        <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=27" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
-        <a class="nav-badge" href="./?v=27">🔥 화안기 30문제</a>
-        <a class="nav-badge" href="pe.html?v=27">📝 기술사 30문제</a>
-        <a class="nav-badge" href="essay.html?v=27">✍️ 서술형</a>
-        <a class="nav-badge" href="study.html?v=27">📚 오늘의 공부</a>
-        <a class="nav-badge" href="radio.html?v=27">🎧 라디오 MP3</a>
-        <a class="nav-badge" href="preview.html?v=29">🎨 예습 웹툰</a>
-        <a class="nav-badge on" href="preview-private.html" aria-current="page" title="요일별 A/B 시안 전용 뷰어">🖼️ 시안</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
-        <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
-      </nav>
+      <a class="nav-badge nav-badge--home" href="home.html">🏠 홈</a>
+      <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=27" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+      <a class="nav-badge" href="study.html">📚 오늘의 공부</a>
+      <a class="nav-badge" href="radio.html">🎧 라디오</a>
+      <a class="nav-badge" href="./">🔥 화안기</a>
+      <a class="nav-badge" href="pe.html">📝 기술사</a>
+      <a class="nav-badge" href="essay.html">✍️ 서술형</a>
+      <a class="nav-badge on" href="preview-private.html" aria-current="page">🎨 예습 웹툰</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
+      <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
+    </nav>
       <div class="pagenav-sub" aria-label="보조 시안">
         <span class="sub-lbl">공개 사이트</span>
         <a href="preview.html" title="공개 연재 웹툰(제1~5화)">🎨 공개 연재 웹툰</a>
@@ -967,6 +966,28 @@
     }
 
     boot();
+  })();
+  </script>
+  <script>
+  /* 🏠 홈 '오늘의 루틴 6칸' — 오늘 예습 웹툰을 실제로 열어 본 것을 한 번만 남긴다.
+     (kind="webtoon" · id="preview" · KST 날짜) 홈은 이 값만 읽어 6번째 칸을 채운다.
+     연결 안내(gate)만 보고 나간 경우는 세지 않는다 — 회차 그림이 실제로 그려진 뒤에 기록한다. */
+  (function () {
+    try {
+      if (!(window.FQOffline && FQOffline.recordCheck && FQOffline.isDone)) return;
+      var d = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+      if (FQOffline.isDone("webtoon", d, "preview")) return;
+      var tries = 0;
+      var t = window.setInterval(function () {
+        tries++;
+        var box = document.getElementById("pvStory");
+        var drawn = !!(box && box.querySelector("img, .wt-cut, .wt-page, section"));
+        if (drawn || tries > 40) {
+          window.clearInterval(t);
+          if (drawn) { try { FQOffline.recordCheck("webtoon", d, "preview", true); } catch (e) {} }
+        }
+      }, 250);
+    } catch (e) {}
   })();
   </script>
 </body>

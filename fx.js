@@ -1316,8 +1316,8 @@
   var AI_STORE = "fx_ai_explain_req_v1";
   var AI_ANS_STORE = "fx_ai_explain_ans_v1";
   var AI_LABEL = "💡 추가 AI 해설 요청";
-  var AI_DONE = "✅ 추가 해설 요청됨 (라디오 피클 확인 중)";
-  var AI_DONE_NOW = "✅ 요청 접수됨 · 답변 정리 중";
+  var AI_DONE = "✅ 요청 저장 완료";
+  var AI_DONE_NOW = "✅ 요청 저장 완료 · 답변 대기";
   var AI_DONE_OK = "✅ 추가 해설 요청됨";
   var AI_VIEW = "📖 AI 답변 보기";
   var AI_VIEW_WAIT = "⏳ AI 답변 준비 중";
@@ -1689,7 +1689,7 @@
       var label = answered ? AI_DONE_OK : (info.row ? AI_DONE_NOW : AI_DONE);
       if (reqBtn.textContent !== label) reqBtn.textContent = label;
       reqBtn.setAttribute("aria-label", "추가 해설 요청이 접수됐습니다");
-      reqBtn.title = "요청이 서버에 저장됐어요.";
+      reqBtn.title = "요청 저장 완료 · 급한 질문은 머꽁에게 말씀해 주세요";
     } else {
       if (reqBtn.textContent !== AI_LABEL) reqBtn.textContent = AI_LABEL;
       reqBtn.setAttribute("aria-label", "이 문제를 한 번 더 해설해 달라고 요청");
@@ -1722,7 +1722,7 @@
 
     if (note) {
       var msg = "";
-      if (waiting) msg = info.row ? "답변 본문이 올라오면 [📖 AI 답변 보기]로 열립니다." : "요청이 서버에 저장됐어요 · 다음 라디오·해설에 반영됩니다.";
+      if (waiting) msg = "요청 저장 완료 · 급한 질문은 머꽁에게 말씀해 주세요";
       if (note.textContent !== msg) note.textContent = msg;
     }
   }
@@ -1904,7 +1904,7 @@
       aiStoreSave(store);
       if (noteInput) noteInput.value = "";
       aiAns.rows = aiAnsMerge((aiAns.rows || []).concat([req]));
-      if (note) note.textContent = "요청이 서버에 저장됐어요 · 다음 라디오·해설에 반영됩니다.";
+      if (note) note.textContent = "요청 저장 완료 · 급한 질문은 머꽁에게 말씀해 주세요";
       aiPaintSlots();
       if (aiHub.el) aiHubRender();
     });
