@@ -240,6 +240,31 @@
     }
     .pv-empty .pv-card h2 { color: var(--red-d); }
     .pv-credits { margin-top: 8px !important; color: var(--ink-3) !important; }
+    .pv-credits-row {
+      margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 8px;
+    }
+    .pv-credits-row .pv-credits { margin-top: 0 !important; flex: 1 1 200px; }
+    .pv-review-btn {
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+      padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e1;
+      background: #f8fafc; color: var(--ink-2); font-size: 12px; font-weight: 700;
+      line-height: 1.2; transition: background .15s, border-color .15s;
+    }
+    .pv-review-btn:hover { background: #eef2ff; border-color: #93c5fd; }
+    .pv-review-panel {
+      margin-top: 10px; padding: 12px; border-radius: 10px;
+      border: 1px solid #e2e8f0; background: #f8fafc; font-size: 13px; color: var(--ink-1);
+    }
+    .pv-review-panel[hidden] { display: none !important; }
+    .pv-review-summary { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-2); line-height: 1.5; }
+    .pv-review-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .pv-review-table th, .pv-review-table td {
+      padding: 7px 6px; border-top: 1px solid #e2e8f0; text-align: left; vertical-align: top; line-height: 1.45;
+    }
+    .pv-review-table th { color: var(--ink-3); font-weight: 700; border-top: 0; padding-top: 2px; }
+    .pv-review-area { white-space: nowrap; font-weight: 700; color: var(--ink-1); }
+    .pv-review-status { white-space: nowrap; font-weight: 700; color: var(--green); }
     .pv-imgfail { background: repeating-linear-gradient(45deg, #eef2f8, #eef2f8 10px, #e2e8f0 10px, #e2e8f0 20px); }
     /* display:flex 인 요소도 hidden 속성이 실제로 감추도록 */
     .pv-toolbar[hidden], .pv-status[hidden], .ep-nav[hidden], .arch-row[hidden], .wt-end[hidden], .pv-gate[hidden] { display: none !important; }
@@ -799,11 +824,47 @@
         }
         if (ep.standard_src) endHTML += '<p class="src">' + rich(ep.standard_src) + '</p>';
         if (ep.next_ep) endHTML += '<div class="next-ep">' + rich(ep.next_ep) + '</div>';
-        if (ep.credits) endHTML += '<p class="src pv-credits">' + rich(ep.credits) + '</p>';
+        if (ep.credits || ep.review_sheet) {
+          endHTML += '<div class="pv-credits-row">';
+          if (ep.credits) endHTML += '<p class="src pv-credits">' + rich(ep.credits) + '</p>';
+          if (ep.review_sheet) {
+            endHTML += '<button type="button" class="pv-review-btn" id="pvReviewBtn" aria-expanded="false">📋 검수표 보기</button>';
+          }
+          endHTML += '</div>';
+          if (ep.review_sheet) {
+            var rs = ep.review_sheet;
+            var rows = Array.isArray(rs) ? rs : (rs.items || []);
+            endHTML += '<div class="pv-review-panel" id="pvReviewPanel" hidden>';
+            if (!Array.isArray(rs) && rs.summary) {
+              endHTML += '<p class="pv-review-summary">' + rich(rs.summary) + '</p>';
+            }
+            if (rows.length) {
+              endHTML += '<table class="pv-review-table"><thead><tr><th>검수 항목</th><th>결과</th><th>확인·수정한 내용</th></tr></thead><tbody>';
+              rows.forEach(function (row) {
+                endHTML += '<tr>'
+                  + '<td class="pv-review-area">' + esc(row.area || '') + '</td>'
+                  + '<td class="pv-review-status">' + esc(row.status || '완료') + '</td>'
+                  + '<td>' + rich(row.note || '') + '</td>'
+                  + '</tr>';
+              });
+              endHTML += '</tbody></table>';
+            }
+            endHTML += '</div>';
+          }
+        }
         endHTML += '</article>';
       }
       end.innerHTML = endHTML;
       end.hidden = !endHTML;
+      var rvBtn = $("#pvReviewBtn"), rvPanel = $("#pvReviewPanel");
+      if (rvBtn && rvPanel) {
+        rvBtn.addEventListener("click", function () {
+          var open = rvPanel.hidden;
+          rvPanel.hidden = !open;
+          rvBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          rvBtn.textContent = open ? "📋 검수표 접기" : "📋 검수표 보기";
+        });
+      }
 
       /* 앞뒤 회차 */
       var canNav = !!(prev || next);
