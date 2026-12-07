@@ -135,6 +135,60 @@
     .wt-act i { flex: 1; height: 1px; background: var(--line-2); }
     html[data-theme="dark"] .wt-act b { color: #e2e8f0; }
 
+    /* ── 컷 아래 비교표 · 설명 카드 (2026-12-07 · cut.compare / cut.table / cut.note) ──
+       기준 수치를 한 컷에 하나만 적으면 다른 약제(IG-55·IG-541 등)와 견줄 수 없어,
+       그림을 가리지 않도록 컷 바로 아래 카드로 붙인다. 라이트·다크·400px 공통. */
+    .wt-extra { max-width: 720px; margin: 0 auto; padding: 8px 10px 14px; box-sizing: border-box; }
+    .wt-cmp {
+      margin: 0 0 10px; overflow: hidden;
+      background: var(--card, #fff); color: var(--text, #0F172A);
+      border: 1px solid var(--line-2, #DDE4EE); border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, .05);
+      font-size: clamp(12px, 3.1vw, 14px); line-height: 1.5;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .wt-cmp:last-child { margin-bottom: 0; }
+    .wt-cmp-title {
+      margin: 0; padding: 9px 12px 8px;
+      font-size: 1.02em; font-weight: 900; letter-spacing: -.02em;
+      background: var(--blue-l, #EFF4FF); color: var(--blue-d, #1D4ED8);
+      border-bottom: 1px solid var(--line-2, #DDE4EE);
+      text-align: left;
+    }
+    .wt-cmp-title b { color: inherit; }
+    .wt-cmp-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .wt-cmp-tbl {
+      width: 100%; border-collapse: collapse; table-layout: fixed;
+      font-variant-numeric: tabular-nums;
+    }
+    .wt-cmp-tbl th, .wt-cmp-tbl td {
+      padding: 7px 8px; text-align: left; vertical-align: top;
+      border-bottom: 1px solid var(--line, #E7EBF2);
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .wt-cmp-tbl thead th {
+      font-size: .94em; font-weight: 900; color: var(--ink-2, #475569);
+      background: var(--card-soft, #F8FAFD);
+      border-bottom: 1.5px solid var(--line-2, #DDE4EE);
+    }
+    .wt-cmp-tbl tbody td:first-child { font-weight: 800; color: var(--ink-2, #475569); }
+    .wt-cmp-tbl tr:last-child td, .wt-cmp-tbl tr:last-child th { border-bottom: 0; }
+    .wt-cmp-tbl tbody tr:nth-child(even) td { background: rgba(148, 163, 184, .07); }
+    .wt-cmp-note {
+      margin: 0; padding: 8px 12px 10px;
+      border-top: 1px dashed var(--line-2, #DDE4EE);
+      font-size: .92em; font-weight: 700; line-height: 1.55; color: var(--ink-2, #475569);
+    }
+    .wt-cmp-note b { color: var(--text, #0F172A); font-weight: 900; }
+    .wt-cmp--note { border-left: 3px solid var(--blue, #2563EB); }
+    .wt-cmp--note .wt-cmp-note { border-top: 0; }
+    html[data-theme="dark"] .wt-cmp { box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+    html[data-theme="dark"] .wt-cmp-tbl tbody tr:nth-child(even) td { background: rgba(255, 255, 255, .035); }
+    @media (max-width: 460px) {
+      .wt-extra { padding: 6px 8px 12px; }
+      .wt-cmp-tbl th, .wt-cmp-tbl td { padding: 6px 6px; }
+    }
+
     /* 마무리 카드 · 푸터 */
     .wt-end { max-width: 720px; margin: 0 auto; padding: 0 14px; }
     .wt-end .card { padding: 18px 18px 16px; }
@@ -903,6 +957,9 @@
           sec.appendChild(noteBox);
         }
         frag.appendChild(sec);
+        /* 컷 아래 비교표·설명 카드 (선택 항목이 있을 때만) */
+        var extra = cutExtra(cut);
+        if (extra) frag.appendChild(extra);
         items.push({ img: img, path: resolveSrc(base, cut.src) });
       });
 
@@ -1005,6 +1062,114 @@
       d.appendChild(s); d.appendChild(b); d.appendChild(i);
       return d;
     }
+
+    /* ── [cut-extra:start] 컷 아래 비교표 · 설명 카드 ─────────────────────
+       episode.json 의 한 컷에 선택 항목으로 붙인다.
+         cut.compare = { title, headers: ["항목", "IG-55", "IG-541"],
+                         rows: [["설계농도", "52%", "40%"]], note: "…" }
+         cut.table   = 위와 같은 모양 또는 행 배열만  — compare 의 다른 이름
+         cut.note    = "한 줄 설명"  ·  cut.compare_note = "한 줄 설명"
+       본문 글자는 모두 esc() 를 거치고 <br>·<b> 만 허용한다. 항목이 없으면 아무것도 그리지 않는다. */
+    function asList(v) {
+      return Object.prototype.toString.call(v) === "[object Array]" ? v : null;
+    }
+    function normCompare(v) {
+      if (v == null || v === false) return null;
+      if (typeof v === "string") return v.replace(/\s+$/, "") ? { note: v } : null;
+      var isObj = typeof v === "object";
+      var rows = asList(v) || asList(isObj && v.rows) || asList(isObj && v.data) || asList(isObj && v.body);
+      if (!isObj) return rows && rows.length ? { rows: rows } : null;
+      var headers = asList(v.headers) || asList(v.cols) || asList(v.columns);
+      var title = v.title != null ? v.title : v.name;
+      var note = v.note != null ? v.note : v.caption;
+      if (!(rows && rows.length) && !note) return null;
+      return { title: title, headers: headers, rows: rows || [], note: note };
+    }
+    function buildCompare(c) {
+      var card = el("figure", "wt-cmp");
+      if (c.title) {
+        var cap = el("figcaption", "wt-cmp-title");
+        cap.innerHTML = rich(c.title);
+        card.appendChild(cap);
+      }
+      var rows = c.rows || [];
+      var head = c.headers || [];
+      if (!rows.length && !head.length) card.className += " wt-cmp--note";
+      if (rows.length || head.length) {
+        var colN = head.length;
+        rows.forEach(function (r) { var n = asList(r) ? r.length : 1; if (n > colN) colN = n; });
+        var wrap = el("div", "wt-cmp-scroll");
+        var tbl = el("table", "wt-cmp-tbl");
+        if (head.length) {
+          var thead = el("thead");
+          var htr = el("tr");
+          for (var h = 0; h < colN; h++) {
+            var th = el("th");
+            th.setAttribute("scope", "col");
+            th.innerHTML = rich(head[h] == null ? "" : head[h]);
+            htr.appendChild(th);
+          }
+          thead.appendChild(htr);
+          tbl.appendChild(thead);
+        }
+        var tbody = el("tbody");
+        rows.forEach(function (r) {
+          var cells = asList(r) ? r : (r == null ? [] : [r]);
+          var tr = el("tr");
+          for (var i = 0; i < colN; i++) {
+            var td = el("td");
+            td.innerHTML = rich(cells[i] == null ? "" : cells[i]);
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        });
+        tbl.appendChild(tbody);
+        wrap.appendChild(tbl);
+        card.appendChild(wrap);
+      }
+      if (c.note) {
+        var p = el("p", "wt-cmp-note");
+        p.innerHTML = rich(c.note);
+        card.appendChild(p);
+      }
+      return card;
+    }
+    function buildNote(text, title) {
+      var card = el("figure", "wt-cmp wt-cmp--note");
+      if (title) {
+        var cap = el("figcaption", "wt-cmp-title");
+        cap.innerHTML = rich(title);
+        card.appendChild(cap);
+      }
+      var p = el("p", "wt-cmp-note");
+      p.innerHTML = rich(text || "");
+      card.appendChild(p);
+      return card;
+    }
+    function cutExtra(cut) {
+      if (!cut) return null;
+      var list = [];
+      if (cut.compare) list.push(cut.compare);
+      if (cut.table) list.push(cut.table);
+      if (asList(cut.compares)) list = list.concat(cut.compares);
+      var blocks = [];
+      list.forEach(function (v) {
+        var c = normCompare(v);
+        if (c) blocks.push(buildCompare(c));
+      });
+      var note = cut.note != null ? cut.note : cut.compare_note;
+      if (note && typeof note === "object") {
+        var nt = note.text != null ? note.text : note.note;
+        if (note.title || nt) blocks.push(buildNote(nt || "", note.title));
+      } else if (note) {
+        blocks.push(buildNote(note, cut.note_title));
+      }
+      if (!blocks.length) return null;
+      var box = el("div", "wt-extra");
+      blocks.forEach(function (b) { box.appendChild(b); });
+      return box;
+    }
+    /* ── [cut-extra:end] ─────────────────────────────────────────── */
 
     /* ── 회차 열기 ────────────────────────────────────── */
     function sortEps(list) {
