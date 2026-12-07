@@ -499,6 +499,53 @@ html[data-theme="dark"] .card.wrong { border-color: #6B2A2A !important; }
 .explain .ex-note { background: var(--yellow-l) !important; border: 1px solid var(--warn-line) !important; color: #86590A !important; border-radius: 10px; }
 html[data-theme="dark"] .explain .ex-note { color: #FCD34D !important; }
 
+/* ── 해설 속 비교표 (2026-12-07 패치 · 사용자 지시) ────────────────
+   대상·범위·수치가 여러 줄이면 문장으로 쉼표 나열하지 않고 표를 먼저 둔다.
+   · index.html·pe.html 인라인 .ex-table 과 같은 모양을 fx.css 에서도 잡고,
+     class 없는 <table> 도 같은 모양이 되게 한다(:not(.ex-table)).
+   · 색은 전부 토큰(var)이라 라이트·다크가 같이 맞는다.
+   · 400px: 머리글 nowrap 을 풀어 줄바꿈하고 여백·글자를 줄인다. */
+.explain .ex-tbl-wrap {
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  margin: 6px 0 2px; border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+}
+.explain table:not(.ex-table) {
+  width: 100%; border-collapse: collapse; font-size: 11.5px; line-height: 1.5;
+}
+.explain table:not(.ex-table) caption {
+  caption-side: top; text-align: left; padding: 0 2px 5px;
+  font-size: 10.5px; font-weight: 800; color: var(--ink-3);
+}
+.explain table:not(.ex-table) th {
+  background: var(--blue-l); color: var(--blue-d);
+  font-weight: 800; font-size: 11px; text-align: left;
+  padding: 6px 8px; border-bottom: 1px solid var(--line);
+}
+.explain table:not(.ex-table) td {
+  padding: 7px 8px; border-top: 1px solid var(--line);
+  vertical-align: top; color: var(--ink-2);
+}
+.explain table:not(.ex-table) tbody tr:first-child td { border-top: 0; }
+.explain table:not(.ex-table) tbody tr:nth-child(even) td { background: var(--card-soft); }
+.explain table:not(.ex-table) :is(th, td) { word-break: keep-all; overflow-wrap: anywhere; }
+.explain .ex-table :is(th, td) { word-break: keep-all; overflow-wrap: anywhere; }
+.explain table:not(.ex-table) td b,
+.explain table:not(.ex-table) td strong { color: var(--ink); }
+/* 표 바로 아래 WHY 설명은 한 칸 띄우고 붙인다 */
+.explain .ex-tbl-wrap + .ex-list,
+.explain .ex-tbl-wrap + ul,
+.explain table + .ex-list { margin-top: 8px; }
+
+@media (max-width: 430px) {
+  .explain table { font-size: 11px; }
+  .explain .ex-table th,
+  .explain table:not(.ex-table) th { font-size: 10.5px !important; padding: 6px 6px !important; white-space: normal !important; }
+  .explain .ex-table td,
+  .explain table:not(.ex-table) td { padding: 6px !important; }
+  .explain .ex-scroll,
+  .explain .ex-tbl-wrap { border-radius: 10px; }
+}
+
 /* 헷갈림(찍음) UI — 노란 계열 고대비 */
 .confuse-box { background: var(--yellow-l) !important; border: 1px solid var(--warn-line) !important; border-radius: 13px !important; }
 .confuse-title { color: #86590A !important; }
@@ -1933,6 +1980,69 @@ html[data-theme="dark"] .hm-card-meta b { color: var(--blue-d); }
 .hm-empty {
   font-size: 12px; color: var(--ink-3); font-weight: 700;
   padding: 14px 6px; text-align: center; line-height: 1.6;
+}
+
+/* ── 오늘의 루틴 6칸 체크바 (2026-12-07 패치 3번) ─────────────
+   홈 맨 위에서 오늘의 공부·라디오·화안기·기술사·서술형·예습 웹툰 6종의
+   완료 상태를 한 줄로 보여 준다. 400px 에서는 3칸 × 2줄, 760px 이상에서 6칸.
+   상태는 홈이 이미 읽는 값(서버 회차·기기 체크) 그대로라 새 저장소를 만들지 않는다. */
+.hm-routine {
+  background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: var(--sh-2); padding: 11px 12px 12px; min-width: 0;
+}
+.hm-routine-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  margin: 0 1px 8px; min-width: 0;
+}
+.hm-routine-head h2 {
+  margin: 0; font-size: 12.5px; font-weight: 900; letter-spacing: -.4px; color: var(--ink);
+  display: flex; align-items: center; gap: 5px;
+}
+.hm-routine-meta {
+  flex: 0 0 auto; font-size: 10.5px; font-weight: 800; color: var(--ink-3);
+  font-variant-numeric: tabular-nums; letter-spacing: -.1px;
+}
+.hm-routine-meta b { color: var(--green-d); font-weight: 900; }
+.hm-routine-bar {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.hm-rt-a {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  min-height: 58px; padding: 7px 3px 6px; border-radius: 12px;
+  background: var(--card-soft); border: 1.5px solid var(--line);
+  box-shadow: 0 2px 0 var(--line);
+  text-decoration: none; color: var(--ink-2) !important;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .1s ease, box-shadow .1s ease, border-color .12s ease;
+}
+.hm-rt-a:active { transform: translateY(1px); box-shadow: none; }
+.hm-rt-ic { font-size: 17px; line-height: 1.05; }
+.hm-rt-name {
+  font-size: 10.5px; font-weight: 800; letter-spacing: -.35px; white-space: nowrap;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+}
+.hm-rt-state {
+  font-size: 9.5px; font-weight: 800; letter-spacing: -.1px;
+  color: var(--ink-3); font-variant-numeric: tabular-nums;
+}
+.hm-rt.is-done .hm-rt-a {
+  background: var(--green-l); border-color: var(--ok-line); box-shadow: 0 2px 0 var(--ok-line);
+}
+.hm-rt.is-done .hm-rt-name { color: var(--green-d); }
+.hm-rt.is-done .hm-rt-state { color: var(--green-d); }
+.hm-rt.is-miss .hm-rt-a { border-style: dashed; }
+.hm-rt.is-miss .hm-rt-state { color: var(--ink-3); }
+html[data-theme="dark"] .hm-routine { box-shadow: none; }
+html[data-theme="dark"] .hm-rt-a { box-shadow: 0 2px 0 #26364D; }
+html[data-theme="dark"] .hm-rt.is-done .hm-rt-a {
+  background: #12301F; border-color: #2C7A4B; box-shadow: 0 2px 0 #2C7A4B;
+}
+html[data-theme="dark"] .hm-rt.is-done .hm-rt-name,
+html[data-theme="dark"] .hm-rt.is-done .hm-rt-state { color: #86EFAC; }
+@media (min-width: 760px) {
+  .hm-routine-bar { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
+  .hm-rt-a { min-height: 66px; }
 }
 
 /* ── 히어로 ───────────────────────────────────────────────── */

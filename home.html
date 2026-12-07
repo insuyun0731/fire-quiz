@@ -74,22 +74,35 @@
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
       <nav class="pagenav" aria-label="학습 페이지 이동">
-        <a class="nav-badge nav-badge--home on" href="home.html" aria-current="page">🏠 홈</a>
-        <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=27" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
-        <a class="nav-badge" href="./?v=27">🔥 화안기 30문제</a>
-        <a class="nav-badge" href="pe.html?v=27">📝 기술사 30문제</a>
-        <a class="nav-badge" href="essay.html?v=27">✍️ 서술형</a>
-        <a class="nav-badge" href="study.html?v=27">📚 오늘의 공부</a>
-        <a class="nav-badge" href="radio.html?v=27">🎧 라디오 MP3</a>
-        <a class="nav-badge" href="preview.html?v=29">🎨 예습 웹툰</a>
-        <span class="nav-sep" aria-hidden="true"></span>
-        <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
-        <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
-      </nav>
+      <a class="nav-badge nav-badge--home on" href="home.html" aria-current="page">🏠 홈</a>
+      <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=27" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+      <a class="nav-badge" href="study.html">📚 오늘의 공부</a>
+      <a class="nav-badge" href="radio.html">🎧 라디오</a>
+      <a class="nav-badge" href="./">🔥 화안기</a>
+      <a class="nav-badge" href="pe.html">📝 기술사</a>
+      <a class="nav-badge" href="essay.html">✍️ 서술형</a>
+      <a class="nav-badge" href="preview-private.html">🎨 예습 웹툰</a>
+      <span class="nav-sep" aria-hidden="true"></span>
+      <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
+      <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
+    </nav>
     </div>
   </header>
 
   <main class="hm-shell">
+    <!-- ── 오늘의 루틴 6칸 체크바 (2026-12-07 패치 3번) ───────────
+         오늘의 공부 · 라디오 · 화안기 · 기술사 · 서술형 · 예습 웹툰의
+         완료 상태를 맨 위에서 한눈에 본다. 값은 아래 대시보드가 읽는
+         서버 회차·기기 체크를 그대로 쓰고(새 저장소 없음), 상태가 바뀌면
+         같은 render() 안에서 다시 그린다. -->
+    <section class="hm-routine" id="hmRoutine" aria-label="오늘의 루틴 6칸">
+      <div class="hm-routine-head">
+        <h2><span>오늘의 루틴</span></h2>
+        <span class="hm-routine-meta"><b id="hmRoutineDone">0</b> / 6 완료</span>
+      </div>
+      <ol class="hm-routine-bar" id="hmRoutineBar"></ol>
+    </section>
+
     <!-- ── 히어로: 오늘의 공부 링 + D-Day + 상태 ───────────────── -->
     <section class="hm-hero" aria-label="오늘의 현황과 시험 D-Day">
       <div class="hm-hero-main">
@@ -297,6 +310,17 @@
     var BASE_JSON = "../study-tracker/data/study-log.json";
     var SNAP_KEY = "hm_snapshot_v1";
     var LOCAL_DONE = "hm_done_v1";
+
+    /* 오늘의 루틴 6칸 — 순서는 상단 탭의 하루 흐름과 같다.
+       값은 아래 대시보드의 items(서버 회차·기기 체크)와 웹툰 기기 체크를 그대로 쓴다. */
+    var ROUTINE_ITEMS = [
+      { id: "todaydoc", icon: "📚", name: "오늘의 공부", href: "study.html" },
+      { id: "radio", icon: "🎧", name: "라디오", href: "radio.html" },
+      { id: "quiz", icon: "🔥", name: "화안기", href: "./" },
+      { id: "pe", icon: "📝", name: "기술사", href: "pe.html" },
+      { id: "essay", icon: "✍️", name: "서술형", href: "essay.html" },
+      { id: "webtoon", icon: "🎨", name: "예습 웹툰", href: "preview-private.html" }
+    ];
     var TZ = 9 * 3600 * 1000;
 
     /* ── 작은 도우미 ───────────────────────────────────────── */
@@ -391,6 +415,17 @@
     function isLocalDone(id, today) {
       var o = localDone();
       return !!(o[today] && o[today][id]);
+    }
+    /* 🎨 예습 웹툰 — 웹툰 뷰어(preview-private.html·preview.html)가 오늘 처음 열릴 때
+       기기 체크 원장에 kind="webtoon" 으로 한 번 남긴다. 홈은 그 값만 읽는다. */
+    function webtoonDoneToday(today) {
+      if (isLocalDone("webtoon", today)) return true;
+      try {
+        if (window.FQOffline && window.FQOffline.isDone) {
+          return !!window.FQOffline.isDone("webtoon", today, "preview");
+        }
+      } catch (e) {}
+      return false;
     }
     function setLocalDone(id, today, on) {
       var o = localDone();
@@ -809,6 +844,31 @@
         : "—";
     }
 
+    /* 오늘의 루틴 6칸 — 홈 맨 위 */
+    function paintRoutine(m) {
+      var bar = $("hmRoutineBar");
+      if (!bar) return;
+      var byId = {};
+      (m.items || []).forEach(function (it) { byId[it.id] = it; });
+      var doneCount = 0;
+      var html = ROUTINE_ITEMS.map(function (r) {
+        var done = r.id === "webtoon" ? webtoonDoneToday(m.today) : !!(byId[r.id] && byId[r.id].done);
+        var miss = !done && (r.id === "quiz" || r.id === "pe");
+        var state = done ? "✓ 완료" : (miss ? "미응시" : "대기");
+        if (done) doneCount++;
+        return '<li class="hm-rt' + (done ? " is-done" : (miss ? " is-miss" : "")) + '">' +
+          '<a class="hm-rt-a" href="' + r.href + '"' + (r.id === "webtoon" ? ' title="오늘 웹툰을 열면 자동으로 체크돼요"' : '') +
+            ' aria-label="' + h(r.name + " · " + state) + '">' +
+            '<span class="hm-rt-ic" aria-hidden="true">' + r.icon + "</span>" +
+            '<span class="hm-rt-name">' + h(r.name) + "</span>" +
+            '<span class="hm-rt-state">' + h(state) + "</span>" +
+          "</a></li>";
+      }).join("");
+      bar.innerHTML = html;
+      var cnt = $("hmRoutineDone");
+      if (cnt) cnt.textContent = String(doneCount);
+    }
+
     function paintItems(m) {
       var done = m.items.filter(function (i) { return i.done; }).length;
       $("hmItemDone").textContent = String(done);
@@ -1010,6 +1070,7 @@
     function render(st) {
       window.__hmState = st;
       var m = buildModel(st);
+      paintRoutine(m);
       paintHero(m);
       paintTiles(m);
       paintItems(m);
