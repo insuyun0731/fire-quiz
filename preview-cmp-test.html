@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>검증 · 컷 아래 비교표</title>
+<link rel="stylesheet" href="fx.css?v=39">
+<style>
+
+    /* ── 웹툰 뷰어 · 1컷 1장 세로형 · 검은 테두리 둥근 타원 말풍선 ── */
+    body { background-image: none; }
+    .wt-viewer { max-width: 720px; margin: 0 auto; padding: 0 0 40px; }
+
+    .wt-page { margin: 0; background: #fff; padding-bottom: 2.4%; }
+    .wt-page + .wt-page, .wt-act + .wt-page { margin-top: 0; }
+    .wt-cut { position: relative; line-height: 0; background: #fff; container-type: inline-size; }
+    .wt-cut > img { display: block; width: 100%; height: auto; }
+
+    /* 말풍선 — 검은 테두리의 동글동글한 타원, 가운데 정렬, 2~3줄 */
+    .wt-b {
+      position: absolute; z-index: 2; box-sizing: border-box;
+      background: #fff; color: #111;
+      border: 1.7px solid #111;
+      border-radius: 2.4em;
+      padding: .58em 1em .64em;
+      font-size: clamp(10px, 3.05vw, 22px);
+      font-size: 3.05cqw;
+      font-weight: 700; line-height: 1.46;
+      text-align: center; text-wrap: balance;
+      letter-spacing: -.022em; word-break: keep-all; overflow-wrap: break-word;
+      box-shadow: 0 2px 9px rgba(15, 23, 42, .10);
+    }
+
+    /* 꼬리 — 말풍선에서 화자(인물) 쪽으로 뻗는 쐐기 */
+    .wt-b::after {
+      content: ""; position: absolute; box-sizing: border-box;
+      width: .92em; height: .92em; background: #fff;
+      transform: rotate(45deg);
+    }
+    .wt-b.t-dl::after { left: 1.5em; bottom: -.41em; border-right: 1.7px solid #111; border-bottom: 1.7px solid #111; border-bottom-right-radius: .12em; }
+    .wt-b.t-dr::after { right: 1.5em; bottom: -.41em; border-right: 1.7px solid #111; border-bottom: 1.7px solid #111; border-bottom-right-radius: .12em; }
+    .wt-b.t-ul::after { left: 1.5em; top: -.41em; border-left: 1.7px solid #111; border-top: 1.7px solid #111; border-top-left-radius: .12em; }
+    .wt-b.t-ur::after { right: 1.5em; top: -.41em; border-left: 1.7px solid #111; border-top: 1.7px solid #111; border-top-left-radius: .12em; }
+    /* 꼬리가 가운데를 향할 때 */
+    .wt-b.t-dc::after { left: 50%; margin-left: -.46em; bottom: -.41em; border-right: 1.7px solid #111; border-bottom: 1.7px solid #111; border-bottom-right-radius: .12em; }
+    .wt-b.t-uc::after { left: 50%; margin-left: -.46em; top: -.41em; border-left: 1.7px solid #111; border-top: 1.7px solid #111; border-top-left-radius: .12em; }
+
+    /* 옆으로 뻗는 꼬리 (아래쪽에 놓인 말풍선에서 옆 사람을 가리킬 때) */
+    .wt-b.t-r::after { right: -.4em; top: 50%; margin-top: -.46em; border-top: 1.7px solid #111; border-right: 1.7px solid #111; border-top-right-radius: .12em; }
+    .wt-b.t-l::after { left: -.4em; top: 50%; margin-top: -.46em; border-bottom: 1.7px solid #111; border-left: 1.7px solid #111; border-bottom-left-radius: .12em; }
+
+    /* 나레이션 — 깔끔한 사각 캡션 */
+    .wt-narr {
+      position: absolute; z-index: 2; margin: 0; box-sizing: border-box;
+      background: #fff; color: #111;
+      border: 1.5px solid #111; border-radius: 3px;
+      padding: .5em .72em .54em;
+      font-size: clamp(9.7px, 2.95vw, 21px);
+      font-size: 2.95cqw;
+      font-weight: 800; line-height: 1.5;
+      letter-spacing: -.025em; word-break: keep-all; overflow-wrap: break-word;
+      box-shadow: 0 2px 9px rgba(15, 23, 42, .08);
+    }
+    .wt-narr b { color: #a3281c; font-weight: 900; }
+
+
+    /* ── 회차 이동 (제3화 ↔ 제4화) ── */
+    .ep-nav { display: flex; gap: 8px; align-items: stretch; max-width: 720px; margin: 10px auto 0; padding: 0 12px; }
+    .ep-nav--top { margin: 8px auto 4px; }
+    .ep-nav a.ep-nav-link { flex: 0 1 auto; max-width: 78%; display: flex; align-items: center; justify-content: center; text-align: center;
+      padding: 11px 10px; border-radius: 12px; font-size: 13px; font-weight: 800; letter-spacing: -.02em;
+      background: rgba(15, 23, 42, .06); color: #111; border: 1px solid rgba(15, 23, 42, .12); text-decoration: none; }
+    .ep-nav a.ep-nav-link:active { transform: scale(.995); }
+    .ep-nav-ghost { flex: 1; }
+    html[data-theme="dark"] .ep-nav a.ep-nav-link { background: rgba(148, 163, 184, .12); color: #E2E8F0; border-color: rgba(148, 163, 184, .22); }
+
+
+    /* ── 수식 카드 (상단 가운데 이탤릭 + 기호 불릿) ── */
+    .wt-eqbox {
+      position: absolute; z-index: 2; box-sizing: border-box;
+      top: 2.4%; left: 3%; width: 94%;
+      background: rgba(255, 255, 255, .96); color: #111;
+      border: 1.5px solid #111; border-radius: 8px;
+      padding: .55em .85em .6em;
+      box-shadow: 0 2px 9px rgba(15, 23, 42, .08);
+      line-height: 1.4;
+    }
+    .wt-eqbox .fx-eq { padding: 0 0 .1em; font-size: 4.4cqw; }
+    .wt-eqbox .fx-vars { margin: .1em 0 0; display: block; }
+    .wt-eqbox .fx-vars li { font-size: 3.05cqw; line-height: 1.55; color: #1f2937; }
+
+    /* 표지 */
+    .wt-cover { position: relative; margin: 0 0 10px; overflow: hidden; line-height: 0; background: #0b1220; }
+    .wt-cover img { display: block; width: 100%; height: auto; }
+    .wt-cover .cover-scrim {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(180deg, rgba(8, 20, 44, 0.72) 0%, rgba(8, 20, 44, 0.42) 16%, rgba(8, 20, 44, 0.06) 30%, rgba(8, 20, 44, 0) 46%);
+    }
+    .cover-in { position: absolute; z-index: 2; left: 6%; right: 6%; top: 5.5%; color: #fff; line-height: 1.5; }
+    .cover-kicker {
+      display: inline-block; font-size: clamp(10px, 2.6vw, 11.5px); font-weight: 900;
+      letter-spacing: 0.14em; color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.7);
+      border-radius: 999px; padding: 4px 10px; line-height: 1.2;
+    }
+    .cover-in h1 {
+      margin: 12px 0 0; font-size: clamp(30px, 9vw, 50px); line-height: 1.14;
+      letter-spacing: -0.055em; font-weight: 900; text-shadow: 0 3px 20px rgba(4, 12, 30, 0.7);
+    }
+    .cover-sub {
+      margin: 10px 0 0; font-size: clamp(12.5px, 3.3vw, 15px); font-weight: 800;
+      color: #ffffff; letter-spacing: -0.02em; text-shadow: 0 2px 12px rgba(4, 12, 30, 0.85);
+    }
+    .cover-by {
+      margin: 10px 0 0; font-size: clamp(10.5px, 2.8vw, 12px); font-weight: 700;
+      color: rgba(255, 255, 255, 0.86); letter-spacing: -0.01em; text-shadow: 0 2px 10px rgba(4, 12, 30, 0.9);
+    }
+
+    /* 막 구분 */
+    .wt-act { display: flex; align-items: center; gap: 10px; margin: 22px 4px 6px; padding: 0 2px; }
+    .wt-act span {
+      font-size: 11px; font-weight: 900; letter-spacing: 0.08em;
+      color: #ffd166; background: #101418; border-radius: 6px; padding: 4px 9px;
+    }
+    .wt-act b { font-size: clamp(13px, 3.4vw, 15px); font-weight: 900; letter-spacing: -0.03em; color: var(--text); }
+    .wt-act i { flex: 1; height: 1px; background: var(--line-2); }
+    html[data-theme="dark"] .wt-act b { color: #e2e8f0; }
+
+    /* ── 컷 아래 비교표 · 설명 카드 (2026-12-07 · cut.compare / cut.table / cut.note) ──
+       기준 수치를 한 컷에 하나만 적으면 다른 약제(IG-55·IG-541 등)와 견줄 수 없어,
+       그림을 가리지 않도록 컷 바로 아래 카드로 붙인다. 라이트·다크·400px 공통. */
+    .wt-extra { max-width: 720px; margin: 0 auto; padding: 8px 10px 14px; box-sizing: border-box; }
+    .wt-cmp {
+      margin: 0 0 10px; overflow: hidden;
+      background: var(--card, #fff); color: var(--text, #0F172A);
+      border: 1px solid var(--line-2, #DDE4EE); border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, .05);
+      font-size: clamp(12px, 3.1vw, 14px); line-height: 1.5;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .wt-cmp:last-child { margin-bottom: 0; }
+    .wt-cmp-title {
+      margin: 0; padding: 9px 12px 8px;
+      font-size: 1.02em; font-weight: 900; letter-spacing: -.02em;
+      background: var(--blue-l, #EFF4FF); color: var(--blue-d, #1D4ED8);
+      border-bottom: 1px solid var(--line-2, #DDE4EE);
+      text-align: left;
+    }
+    .wt-cmp-title b { color: inherit; }
+    .wt-cmp-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .wt-cmp-tbl {
+      width: 100%; border-collapse: collapse; table-layout: fixed;
+      font-variant-numeric: tabular-nums;
+    }
+    .wt-cmp-tbl th, .wt-cmp-tbl td {
+      padding: 7px 8px; text-align: left; vertical-align: top;
+      border-bottom: 1px solid var(--line, #E7EBF2);
+      word-break: keep-all; overflow-wrap: anywhere;
+    }
+    .wt-cmp-tbl thead th {
+      font-size: .94em; font-weight: 900; color: var(--ink-2, #475569);
+      background: var(--card-soft, #F8FAFD);
+      border-bottom: 1.5px solid var(--line-2, #DDE4EE);
+    }
+    .wt-cmp-tbl tbody td:first-child { font-weight: 800; color: var(--ink-2, #475569); }
+    .wt-cmp-tbl tr:last-child td, .wt-cmp-tbl tr:last-child th { border-bottom: 0; }
+    .wt-cmp-tbl tbody tr:nth-child(even) td { background: rgba(148, 163, 184, .07); }
+    .wt-cmp-note {
+      margin: 0; padding: 8px 12px 10px;
+      border-top: 1px dashed var(--line-2, #DDE4EE);
+      font-size: .92em; font-weight: 700; line-height: 1.55; color: var(--ink-2, #475569);
+    }
+    .wt-cmp-note b { color: var(--text, #0F172A); font-weight: 900; }
+    .wt-cmp--note { border-left: 3px solid var(--blue, #2563EB); }
+    .wt-cmp--note .wt-cmp-note { border-top: 0; }
+    html[data-theme="dark"] .wt-cmp { box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+    html[data-theme="dark"] .wt-cmp-tbl tbody tr:nth-child(even) td { background: rgba(255, 255, 255, .035); }
+    @media (max-width: 460px) {
+      .wt-extra { padding: 6px 8px 12px; }
+      .wt-cmp-tbl th, .wt-cmp-tbl td { padding: 6px 6px; }
+    }
+
+    /* 마무리 카드 · 푸터 */
+    .wt-end { max-width: 720px; margin: 0 auto; padding: 0 14px; }
+    .wt-end .card { padding: 18px 18px 16px; }
+    .wt-end h2 { margin: 0 0 8px; font-size: 14px; font-weight: 900; letter-spacing: -0.03em; }
+    .wt-end p { margin: 0 0 6px; font-size: 12.3px; line-height: 1.7; color: var(--ink-2); }
+    .wt-end p:last-child { margin-bottom: 0; }
+    .wt-end .src { font-size: 10.5px; line-height: 1.7; color: var(--ink-3); }
+    .next-ep {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background: var(--blue-l); border: 1px solid var(--blue-l2); color: #1e3a8a;
+      font-size: 12px; font-weight: 800;
+    }
+    html[data-theme="dark"] .next-ep { background: #1b2e4d; border-color: #2a4570; color: #bfdbfe; }
+    .to-top {
+      position: fixed; right: 14px; bottom: 14px; z-index: 30;
+      width: 42px; height: 42px; display: grid; place-items: center;
+      border-radius: 50%; background: var(--card); border: 1.5px solid var(--line-2);
+      color: var(--ink-2); font-size: 17px; font-weight: 900; text-decoration: none;
+      box-shadow: 0 6px 18px -8px rgba(15, 23, 42, .5);
+    }
+    .fx-formula { margin: 14px 0 4px; text-align: center; }
+    .fx-eq { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic; font-size: clamp(19px, 4.6vw, 24px); font-weight: 600; letter-spacing: .01em; color: var(--text); padding: 6px 0 2px; }
+    .fx-vars { list-style: none; margin: 8px 0 0; padding: 0; text-align: left; display: inline-block; }
+    .fx-vars li { font-size: clamp(12.5px, 3.2vw, 14px); line-height: 1.75; color: var(--text-2, var(--text)); }
+    .fx-vars li::before { content: "• "; color: var(--ink-3, #64748b); }
+    .fx-vars li b { font-style: italic; font-family: "Cambria Math", "Times New Roman", serif; color: var(--text); }
+    .fx-ex { margin: 8px 0 0; font-size: clamp(12.5px, 3.2vw, 14px); color: var(--text-2, var(--text)); text-align: left; }
+
+    /* ── 비공개 전용: 연결 카드 · 상태줄 ── */
+    body { background-image: none; }
+    .pv-gate { max-width: 560px; margin: 16px auto 40px; padding: 0 14px; }
+    .pv-card {
+      background: var(--card); border: 1px solid var(--line-2); border-radius: 16px;
+      padding: 20px 18px 18px; box-shadow: 0 14px 34px -22px rgba(15, 23, 42, .45);
+    }
+    .pv-card h2 { margin: 8px 0 6px; font-size: 17px; font-weight: 900; letter-spacing: -.035em; color: var(--text); }
+    .pv-card p { margin: 0 0 10px; font-size: 12.8px; line-height: 1.66; color: var(--ink-2); word-break: keep-all; }
+    .pv-card p:last-child { margin-bottom: 0; }
+    .pv-kicker {
+      display: inline-block; font-size: 10.5px; font-weight: 900; letter-spacing: .1em;
+      color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+      border-radius: 999px; padding: 3px 9px;
+    }
+    html[data-theme="dark"] .pv-kicker { color: #bfdbfe; background: #1b2e4d; border-color: #2a4570; }
+    .pv-steps { margin: 0 0 14px; padding: 0; list-style: none; counter-reset: pvstep; }
+    .pv-steps li {
+      position: relative; padding: 0 0 8px 26px; font-size: 12.4px; line-height: 1.6;
+      color: var(--ink-2); word-break: keep-all;
+    }
+    .pv-steps li:last-child { padding-bottom: 0; }
+    .pv-steps li::before {
+      counter-increment: pvstep; content: counter(pvstep);
+      position: absolute; left: 0; top: 1px; width: 18px; height: 18px; border-radius: 50%;
+      background: var(--blue); color: #fff; font-size: 10.5px; font-weight: 900;
+      display: grid; place-items: center; line-height: 1;
+    }
+    .pv-steps b { color: var(--text); font-weight: 800; }
+    .pv-steps code {
+      font: inherit; font-size: 12px; font-weight: 800; color: var(--blue-d);
+      background: var(--blue-l); border-radius: 5px; padding: 1px 5px;
+    }
+    html[data-theme="dark"] .pv-steps code { color: #bfdbfe; background: #1b2e4d; }
+    .pv-go { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px;
+      font-size: 12.5px; font-weight: 800; color: var(--blue-d); text-decoration: none;
+      border-bottom: 1.5px solid var(--blue-l2); padding-bottom: 2px; }
+    .pv-go:hover { border-bottom-color: var(--blue); }
+    .pv-tokrow { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pv-tokrow input {
+      flex: 1 1 190px; min-width: 0; height: 42px; padding: 0 12px; box-sizing: border-box;
+      border-radius: 10px; border: 1.5px solid var(--line-2); background: var(--bg);
+      color: var(--text); font: inherit; font-size: 13px; outline: none;
+    }
+    .pv-tokrow input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, .18); }
+    .pv-btn {
+      height: 42px; padding: 0 16px; border-radius: 10px; border: 0; cursor: pointer;
+      background: linear-gradient(180deg, #3B82F6, #2563EB); color: #fff;
+      font: inherit; font-size: 13.5px; font-weight: 800; white-space: nowrap;
+    }
+    .pv-btn:active { transform: translateY(1px); }
+    .pv-btn[disabled] { opacity: .65; cursor: progress; }
+    .pv-btn--ghost {
+      background: transparent; border: 1.5px solid var(--line-2); color: var(--ink-2);
+      height: 32px; padding: 0 11px; font-size: 11.5px; border-radius: 9px;
+    }
+    .pv-msg { min-height: 17px; margin: 10px 0 0; font-size: 12px; font-weight: 700; color: var(--red-d); }
+    .pv-msg.ok { color: var(--green-d); }
+    html[data-theme="dark"] .pv-msg.ok { color: #86efac; }
+    .pv-note { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--line-2);
+      font-size: 10.8px; line-height: 1.6; color: var(--ink-3); word-break: keep-all; }
+
+    .pv-toolbar {
+      max-width: 720px; margin: 6px auto 0; padding: 0 12px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 11.3px; color: var(--ink-3);
+    }
+    .pv-toolbar .pv-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
+    .pv-toolbar .pv-repo { font-weight: 800; color: var(--ink-2); }
+    .pv-toolbar .pv-spacer { flex: 1 1 auto; }
+    .pv-status {
+      max-width: 720px; margin: 10px auto 0; padding: 0 14px;
+      font-size: 12px; font-weight: 700; color: var(--ink-3); text-align: center;
+    }
+    .pv-empty .pv-card h2 { color: var(--red-d); }
+    .pv-credits { margin-top: 8px !important; color: var(--ink-3) !important; }
+    .pv-credits-row {
+      margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 8px;
+    }
+    .pv-credits-row .pv-credits { margin-top: 0 !important; flex: 1 1 200px; }
+    .pv-imgfail { background: repeating-linear-gradient(45deg, #eef2f8, #eef2f8 10px, #e2e8f0 10px, #e2e8f0 20px); }
+    /* display:flex 인 요소도 hidden 속성이 실제로 감추도록 */
+    .pv-toolbar[hidden], .pv-status[hidden], .ep-nav[hidden], .arch-row[hidden], .wt-end[hidden], .pv-gate[hidden] { display: none !important; }
+      /* ── 본편 / 시안 탭 (2026-12-07 2차 패치) ───────────────────── */
+    .wt-tabs { display: flex; align-items: center; gap: 6px; max-width: 780px; margin: 10px auto 0; padding: 0 14px; }
+    .wt-tabs[hidden] { display: none !important; }
+    .wt-tab {
+      display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
+      font: inherit; font-size: 12px; font-weight: 900; letter-spacing: -.3px;
+      padding: 7px 12px; border-radius: 999px;
+      color: var(--ink-2, #475569); background: var(--card, #fff);
+      border: 1.5px solid var(--line, #E7EBF2); box-shadow: 0 2px 0 var(--line, #E7EBF2);
+    }
+    .wt-tab.on { color: #7C2D12; background: linear-gradient(180deg, #FFF8E6, #FDECC8); border-color: #F2C777; box-shadow: 0 2px 0 #E7B25A; }
+    .wt-tab-cnt { font-size: 10.5px; font-weight: 900; padding: 0 6px; border-radius: 999px; background: rgba(15,23,42,.08); font-variant-numeric: tabular-nums; }
+    .wt-tab.on .wt-tab-cnt { background: #fff; }
+    html[data-theme="dark"] .wt-tab { color: #CBD5E1; background: #16233B; border-color: #2C4A7A; box-shadow: 0 2px 0 #1E3355; }
+    html[data-theme="dark"] .wt-tab.on { color: #FDE68A; background: linear-gradient(180deg, #2A2109, #3B2E0B); border-color: #7C4A1A; box-shadow: 0 2px 0 #5A3608; }
+    html[data-theme="dark"] .wt-tab.on .wt-tab-cnt { background: #0B1420; }
+
+
+  body { padding: 8px; }
+  .tbox { margin: 0 0 14px; background: #fff; }
+  pre#out { white-space: pre-wrap; font-size: 11px; }
+</style></head>
+<body>
+<h1 style="font-size:14px">컷 아래 비교표 렌더 검증</h1>
+<div id="stage"></div>
+<pre id="out">measuring…</pre>
+<script>
+function el(tag, cls) { var n = document.createElement(tag); if (cls) n.className = cls; return n; }
+    function esc(t) {
+      return String(t == null ? "" : t)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+    /* 저장소의 대사에 <br>·<b> 만 허용하고 나머지는 글자로 보여 준다 */
+    function rich(t) {
+      return esc(t)
+        .replace(/&lt;br\s*\/?&gt;/gi, "<br>")
+        .replace(/&lt;(\/?b)&gt;/gi, "<$1>")
+        .replace(/\n/g, "<br>");
+    }
+    
+/* ── [cut-extra:start] 컷 아래 비교표 · 설명 카드 ─────────────────────
+       episode.json 의 한 컷에 선택 항목으로 붙인다.
+         cut.compare = { title, headers: ["항목", "IG-55", "IG-541"],
+                         rows: [["설계농도", "52%", "40%"]], note: "…" }
+         cut.table   = 위와 같은 모양 또는 행 배열만  — compare 의 다른 이름
+         cut.note    = "한 줄 설명"  ·  cut.compare_note = "한 줄 설명"
+       본문 글자는 모두 esc() 를 거치고 <br>·<b> 만 허용한다. 항목이 없으면 아무것도 그리지 않는다. */
+    function asList(v) {
+      return Object.prototype.toString.call(v) === "[object Array]" ? v : null;
+    }
+    function normCompare(v) {
+      if (v == null || v === false) return null;
+      if (typeof v === "string") return v.replace(/\s+$/, "") ? { note: v } : null;
+      var o = asList(v) ? {} : (v || {});
+      /* { table: { headers, rows }, text } 처럼 한 겹 더 감싼 모양도 받아 준다 */
+      var t = (o.table && typeof o.table === "object" && !asList(o.table)) ? o.table : null;
+      var rows = asList(v) || asList(o.table) || asList(o.rows) || asList(o.data) || asList(o.body) ||
+                 asList(t && t.rows) || asList(t && t.data) || asList(t && t.body);
+      var headers = asList(o.headers) || asList(o.cols) || asList(o.columns) ||
+                    asList(t && t.headers) || asList(t && t.cols) || asList(t && t.columns);
+      var title = o.title != null ? o.title : o.name;
+      var note = o.note != null ? o.note : (o.text != null ? o.text : o.caption);
+      if (note && typeof note === "object") note = note.text != null ? note.text : note.note;
+      if (!(rows && rows.length) && !note) return null;
+      return { title: title, headers: headers, rows: rows || [], note: note };
+    }
+    function buildCompare(c) {
+      var card = el("figure", "wt-cmp");
+      if (c.title) {
+        var cap = el("figcaption", "wt-cmp-title");
+        cap.innerHTML = rich(c.title);
+        card.appendChild(cap);
+      }
+      var rows = c.rows || [];
+      var head = c.headers || [];
+      if (!rows.length && !head.length) card.className += " wt-cmp--note";
+      if (rows.length || head.length) {
+        var colN = head.length;
+        rows.forEach(function (r) { var n = asList(r) ? r.length : 1; if (n > colN) colN = n; });
+        var wrap = el("div", "wt-cmp-scroll");
+        var tbl = el("table", "wt-cmp-tbl");
+        if (head.length) {
+          var thead = el("thead");
+          var htr = el("tr");
+          for (var h = 0; h < colN; h++) {
+            var th = el("th");
+            th.setAttribute("scope", "col");
+            th.innerHTML = rich(head[h] == null ? "" : head[h]);
+            htr.appendChild(th);
+          }
+          thead.appendChild(htr);
+          tbl.appendChild(thead);
+        }
+        var tbody = el("tbody");
+        rows.forEach(function (r) {
+          var cells = asList(r) ? r : (r == null ? [] : [r]);
+          var tr = el("tr");
+          for (var i = 0; i < colN; i++) {
+            var td = el("td");
+            td.innerHTML = rich(cells[i] == null ? "" : cells[i]);
+            tr.appendChild(td);
+          }
+          tbody.appendChild(tr);
+        });
+        tbl.appendChild(tbody);
+        wrap.appendChild(tbl);
+        card.appendChild(wrap);
+      }
+      if (c.note) {
+        var p = el("p", "wt-cmp-note");
+        p.innerHTML = rich(c.note);
+        card.appendChild(p);
+      }
+      return card;
+    }
+    function buildNote(text, title) {
+      var card = el("figure", "wt-cmp wt-cmp--note");
+      if (title) {
+        var cap = el("figcaption", "wt-cmp-title");
+        cap.innerHTML = rich(title);
+        card.appendChild(cap);
+      }
+      var p = el("p", "wt-cmp-note");
+      p.innerHTML = rich(text || "");
+      card.appendChild(p);
+      return card;
+    }
+    function cutExtra(cut) {
+      if (!cut) return null;
+      var list = [];
+      if (cut.compare) list.push(cut.compare);
+      if (cut.table) list.push(cut.table);
+      if (asList(cut.compares)) list = list.concat(cut.compares);
+      var blocks = [];
+      list.forEach(function (v) {
+        var c = normCompare(v);
+        if (c) blocks.push(buildCompare(c));
+      });
+      var note = cut.note != null ? cut.note : cut.compare_note;
+      if (note && typeof note === "object") {
+        var nt = note.text != null ? note.text : note.note;
+        if (note.title || nt) blocks.push(buildNote(nt || "", note.title));
+      } else if (note) {
+        blocks.push(buildNote(note, cut.note_title));
+      }
+      if (!blocks.length) return null;
+      var box = el("div", "wt-extra");
+      blocks.forEach(function (b) { box.appendChild(b); });
+      return box;
+    }
+    
+var SAMPLE = {
+  compare: {
+    title: '가스계 소화설비 — 설계농도·방출시간 비교',
+    headers: ['항목', 'CO₂ (FC-3-10)', 'IG-55', 'IG-541'],
+    rows: [
+      ['설계농도', '40%', '52%', '40%'],
+      ['방출시간(30초 기준)', '30초', '60초', '60초'],
+      ['과압배출장치', '필요', '필요', '필요']
+    ],
+    note: '같은 <b>40%</b>라도 가스마다 기준 표와 방출 조건이 다르다.'
+  }
+};
+var LONG = {
+  compare: {
+    title: '아주 긴 제목 — 이산화탄소소화설비와 불활성가스소화설비의 설계농도·방출시간·과압배출장치 설치 기준 비교표',
+    headers: ['구분', '이산화탄소소화설비', '불활성가스 IG-55', '불활성가스 IG-541'],
+    rows: [
+      ['설계농도', '40%(방호구역)', '52%(질소 50 + 아르곤 50)', '40%(질소 52 + 아르곤 40 + 이산화탄소 8)'],
+      ['방출시간', '60초 이내(방호구역)', '60초 이내', '60초 이내'],
+      ['과압배출장치', '설치', '설치', '설치']
+    ],
+    note: '교안 정본 표(2026-12-07) 기준. 수치는 방호구역 기준이다.'
+  }
+};
+var NOTE_ONLY = { note: 'IG-55는 52%, IG-541은 40% — 같은 표에서 함께 본다.' };
+
+var stage = document.getElementById('stage');
+var out = { cases: [] };
+
+function measure(label, width, cut, dark) {
+  var box = el('div', 'tbox');
+  box.style.width = width + 'px';
+  if (dark) box.style.background = '#0B1220';
+  var wrap = el('div', 'wt-viewer');
+  var extra = cutExtra(cut);
+  wrap.appendChild(extra);
+  box.appendChild(wrap);
+  stage.appendChild(box);
+  var card = box.querySelector('.wt-cmp');
+  var scroller = box.querySelector('.wt-cmp-scroll');
+  var tbl = box.querySelector('.wt-cmp-tbl');
+  var cell = box.querySelector('.wt-cmp-tbl tbody td');
+  var title = box.querySelector('.wt-cmp-title');
+  var note = box.querySelector('.wt-cmp-note');
+  var cs = getComputedStyle(card);
+  out.cases.push({
+    label: label,
+    dark: dark,
+    boxW: Math.round(box.getBoundingClientRect().width),
+    cardW: Math.round(card.getBoundingClientRect().width),
+    cardOverflow: card.scrollWidth - card.clientWidth,
+    scrollerOverflow: scroller ? scroller.scrollWidth - scroller.clientWidth : null,
+    tableW: tbl ? Math.round(tbl.getBoundingClientRect().width) : null,
+    cols: tbl ? tbl.querySelectorAll('thead th').length : null,
+    cardBg: cs.backgroundColor,
+    cellFont: cell ? getComputedStyle(cell).fontSize : null,
+    titleFont: title ? getComputedStyle(title).fontSize : null,
+    noteFont: note ? getComputedStyle(note).fontSize : null,
+    titleColor: title ? getComputedStyle(title).color : null,
+    noteColor: note ? getComputedStyle(note).color : null,
+    cards: box.querySelectorAll('.wt-cmp').length,
+    docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth
+  });
+}
+
+try {
+  measure('360 light', 360, SAMPLE, false);
+  measure('400 light', 400, SAMPLE, false);
+  measure('720 light', 720, SAMPLE, false);
+  measure('400 long light', 400, LONG, false);
+  measure('400 note only', 400, NOTE_ONLY, false);
+  document.documentElement.dataset.theme = 'dark';
+  measure('400 dark', 400, SAMPLE, true);
+  measure('360 dark long', 360, LONG, true);
+  document.documentElement.dataset.theme = '';
+  out.ok = true;
+} catch (e) {
+  out.ok = false;
+  out.error = String(e && e.stack || e);
+}
+document.getElementById('out').textContent = JSON.stringify(out, null, 1);
+</script>
+</body></html>
