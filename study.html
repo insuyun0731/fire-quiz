@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="소방스터디" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
-  <title>📚 오늘의 공부 (2026-12-06)</title>
+  <title>📚 오늘의 공부 (2026-12-08)</title>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -541,10 +541,1952 @@
   </header>
 
   <main class="container">
+    <!-- 2026-12-08 · 제12장 · 분말소화설비(NFTC 108) -->
+<section class="round-panel" data-round-id="2026-12-08">
+    <style>
+      /* ── 2026-12-08 · 분말소화설비 시뮬레이터 전용 (이 패널 안에서만) ── */
+      .pw-sim {
+        margin: 15px 0 4px; padding: 11px 11px 12px;
+        border: 1px solid var(--line); border-radius: 16px;
+        background: linear-gradient(180deg, var(--card-soft) 0%, var(--card) 100%);
+      }
+      .pw-hd { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .pw-hd > b { font-size: 13px; font-weight: 800; color: var(--ink); letter-spacing: -.2px; }
+      .pw-hd .pw-tag {
+        margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: .2px;
+        color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+        border-radius: 999px; padding: 2px 7px; white-space: nowrap; max-width: 60%;
+        overflow: hidden; text-overflow: ellipsis;
+      }
+      .pw-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
+      .pw-modes.two { grid-template-columns: repeat(2, 1fr); }
+      .pw-mode {
+        font-family: inherit; cursor: pointer; text-align: center;
+        border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+        border-radius: 10px; padding: 6px 3px; font-size: 11px; font-weight: 800;
+        letter-spacing: -.3px; line-height: 1.25; transition: border-color .15s, background .15s, color .15s;
+      }
+      .pw-mode small { display: block; font-size: 8.4px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; margin-top: 1px; }
+      .pw-mode.on { color: #fff; border-color: transparent; background: #2563eb; box-shadow: 0 4px 12px -6px rgba(37,99,235,.8); }
+      .pw-mode.on small { color: rgba(255,255,255,.82); }
+      .pw-mode[data-m="local"].on { background: #b45309; box-shadow: 0 4px 12px -6px rgba(180,83,9,.85); }
+      .pw-mode[data-m="hose"].on { background: #0e7490; box-shadow: 0 4px 12px -6px rgba(14,116,144,.85); }
+
+      .pw-stage { display: flex; align-items: center; gap: 6px; margin-top: 9px; min-width: 0; }
+      .pw-stage .n {
+        flex: 0 0 auto; width: 17px; height: 17px; border-radius: 5px; display: grid; place-items: center;
+        background: #1d4ed8; color: #fff; font-size: 9.5px; font-weight: 800;
+      }
+      .pw-stage .t { font-size: 11.6px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pw-stage .clk { margin-left: auto; flex: 0 0 auto; font-size: 9.4px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+      .pw-canvas { position: relative; margin-top: 7px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
+      .pw-canvas canvas { display: block; width: 100%; height: auto; }
+      .pw-ovl { position: absolute; left: 7px; top: 7px; display: flex; gap: 4px; flex-wrap: wrap; pointer-events: none; max-width: calc(100% - 14px); }
+      .pw-ovl span {
+        font-size: 9px; font-weight: 800; letter-spacing: -.2px; border-radius: 999px; padding: 2px 7px;
+        background: rgba(255,255,255,.9); color: #334155; border: 1px solid rgba(148,163,184,.55);
+      }
+      html[data-theme="dark"] .pw-ovl span { background: rgba(15,23,42,.82); color: #e2e8f0; border-color: #334155; }
+
+      .pw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; }
+      .pw-tile { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 5px 8px 6px; min-width: 0; }
+      .pw-tile i { display: block; font-style: normal; font-size: 8.5px; font-weight: 800; color: var(--ink-3); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pw-tile b { display: block; font-size: 15.5px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.5px; line-height: 1.25; }
+      .pw-tile b small { font-size: 9px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; }
+      .pw-tile.bad b { color: #dc2626; }
+      .pw-tile.ok b { color: #059669; }
+
+      .pw-ctl { display: flex; align-items: center; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+      .pw-btn {
+        font-family: inherit; cursor: pointer; border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+        border-radius: 9px; padding: 5px 9px; font-size: 10.6px; font-weight: 800; letter-spacing: -.2px;
+      }
+      .pw-btn.on { background: var(--blue); border-color: transparent; color: #fff; }
+      .pw-btn[data-act="play"] { background: #1d4ed8; border-color: transparent; color: #fff; }
+      .pw-btn[data-act="play"].on { background: #b45309; }
+      .pw-sp { flex: 1 1 auto; }
+
+      .pw-slider { margin-top: 7px; }
+      .pw-slider > label { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 9.8px; font-weight: 800; color: var(--ink-3); letter-spacing: -.1px; }
+      .pw-slider > label b { font-size: 10.4px; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .pw-slider input[type="range"] { width: 100%; margin: 2px 0 0; accent-color: #2563eb; height: 18px; }
+
+      .pw-verdict { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 7px; }
+      .pw-chip {
+        font-size: 9.6px; font-weight: 800; border-radius: 999px; padding: 3px 8px;
+        border: 1px solid var(--line); background: var(--card); color: var(--ink-3); letter-spacing: -.2px;
+      }
+      .pw-chip.ok { color: #04794a; background: #e7f8ef; border-color: #b7ebcd; }
+      .pw-chip.bad { color: #b42318; background: #fef0f0; border-color: #fbcfc9; }
+      .pw-chip.mid { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+      html[data-theme="dark"] .pw-chip { background: #111c2e; border-color: #2c3b52; color: #94a3b8; }
+      html[data-theme="dark"] .pw-chip.ok { background: #06281c; border-color: #14563a; color: #6ee7b7; }
+      html[data-theme="dark"] .pw-chip.bad { background: #2a0f10; border-color: #5f1d1d; color: #fca5a5; }
+      html[data-theme="dark"] .pw-chip.mid { background: #2a2110; border-color: #5c4413; color: #fcd34d; }
+
+      .pw-narr { margin-top: 7px; font-size: 11.2px; line-height: 1.6; color: var(--ink-2); letter-spacing: -.2px; min-height: 2.9em; }
+      .pw-narr b { color: var(--ink); font-weight: 800; }
+      .pw-note { margin: 6px 0 0; font-size: 9.6px; line-height: 1.55; color: var(--ink-3); }
+      .pw-table { width: 100%; border-collapse: collapse; font-size: 10.4px; margin-top: 6px; }
+      .pw-table th, .pw-table td { border: 1px solid var(--line); padding: 3px 5px; text-align: center; }
+      .pw-table th { background: var(--card-soft); font-weight: 800; color: var(--ink-2); font-size: 9.6px; }
+      @media (max-width: 420px) {
+        .pw-tile b { font-size: 14px; }
+        .pw-mode { font-size: 10.4px; padding: 5px 2px; }
+        .pw-narr { font-size: 10.6px; min-height: 3.2em; }
+      }
+    </style>
+
+    <article class="card">
+      <div class="sheet-head">
+        <span class="eyebrow">제12장 · 2026-12-08 (화)</span>
+        <h1>30초 동안 쏟아붓는다 — <em>분말소화설비</em>와 네 가지 가루</h1>
+        <p class="lede">
+          고체 가루를 압축된 가스로 밀어 불꽃에 부딪히게 하는 설비다. 주차장·도장 공정·보일러 앞·야외 배관처럼
+          <b>방을 비울 수 없는 자리</b>에서 일하려고 만들어졌지만, <b>전역방출에는 여전히 방출 전 폐쇄 의무가 붙는다</b>(2.11.1). 이 장은 충전비·정압작동장치·2상 이송·
+          세 가지 방출 방식·고결이 모두 <b>“약제가 고체다”</b>는 사실 하나에서 나오는 과정을 따라간다.
+        </p>
+        <div class="meta-row">
+          <span class="meta-pill">NFTC 108 · 시행 2023.2.10.</span>
+          <span class="meta-pill">12.1 ~ 12.8 · 표 10 · 도해 4</span>
+          <span class="meta-pill">시뮬레이터 3</span>
+          <span class="meta-pill">학습 25~30분</span>
+        </div>
+      </div>
+
+      <div class="ch-toc">
+        <b>이 장의 차례</b>
+        <ol>
+          <li><span>12.1</span>왜 가루인가 — 세 가지 상의 자리</li>
+          <li><span>12.2</span>네 가지 가루 — 주성분과 잔염</li>
+          <li><span>12.3</span>용기 안에서 — 가압·충전비·정압작동</li>
+          <li><span>12.4</span>2상 유동 — 배관이 급소인 이유</li>
+          <li><span>12.5</span>세 가지 방출 방식 — 30초와 약제량</li>
+          <li><span>12.6</span>계통과 안전 — 겹겹의 이유</li>
+          <li><span>12.7</span>가스계와 나란히 놓기</li>
+          <li><span>12.8</span>무너지는 자리 — 고결·누설·40 ℃</li>
+        </ol>
+      </div>
+
+      <!-- ══ 12.1 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s121">
+        <h2><span class="sn">12.1</span>왜 가루인가 — 세 가지 상(相)의 자리</h2>
+
+        <p>
+          물은 열을 빼앗고, 포는 연료를 덮고, 가스는 산소나 라디칼을 건드린다. 분말은 이 셋을 한꺼번에 흉내 낸다. 입자가 화염에 들어가면
+          ① 열을 빨아들이고(열분해 흡열), ② 분해되면서 물과 이산화탄소 같은 불연 기체를 내놓고(희석), ③ 남은 고체 잔류물이 표면을 덮고,
+          ④ 입자 표면에서 라디칼을 붙잡는다.
+        </p>
+        <p>
+          이 네 가지가 <b>동시에</b> 일어나려면 입자가 작아야 한다. 분말소화약제의 입자는 대략 10~30 ㎛ 수준으로, 같은 무게의 모래보다
+          표면적이 수백 배 넓다. 소화 능력을 무게보다 <b>표면적</b>이 크게 좌우한다는 점이, 뒤에 나오는 충전비·유동화·2상 이송 조항의 출발점이다.
+          다만 “분말이 언제나 가장 빠르다”는 식으로 일반화하면 틀린다. 표면 불꽃을 덮는 속도는 빠른 편이지만, 깊이 타는 화재나 식은 뒤
+          다시 타는 화재에서는 물·가스계가 유리한 자리가 따로 있다.
+        </p>
+
+        <div class="tbl-cap">표 12-1 · 네 가지 소화 방식의 자리</div>
+        <div class="tbl-scroll">
+          <table class="cmp dl wrap">
+            <thead><tr><th>설비</th><th>주로 끊는 다리</th><th>전역방출의 밀폐 조건</th><th>옥외·반개방</th><th>끄고 난 뒤 그 방</th></tr></thead>
+            <tbody>
+              <tr><td>물(스프링클러)</td><td data-l="다리">열</td><td data-l="밀폐">요구 없음</td><td data-l="옥외">가능(동결·비산 주의)</td><td data-l="뒤">젖는다</td></tr>
+              <tr><td>포</td><td data-l="다리">연료(액면)</td><td data-l="밀폐">낮음</td><td data-l="옥외">가능(바람 주의)</td><td data-l="뒤">거품이 남는다</td></tr>
+              <tr><td>가스계</td><td data-l="다리">산소·라디칼</td><td data-l="밀폐"><b>높음</b> — 개구부·과압배출까지 검증</td><td data-l="옥외">사실상 불가</td><td data-l="뒤">깨끗하다</td></tr>
+              <tr><td>분말</td><td data-l="다리">열·라디칼·표면 덮음</td><td data-l="밀폐"><b>방출 전 폐쇄가 원칙</b>(2.11.1). 닫지 못한 개구부는 저장량을 <b>가산</b>(2.3.2.1.2)</td><td data-l="옥외"><b>가능</b></td><td data-l="뒤">분진이 뒤덮는다</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure">
+          <div class="fig-box">
+            <svg viewBox="0 0 400 254" role="img" aria-label="제1종과 제3종이 불꽃과 연소면에 남기는 것의 차이 개념도">
+              <text x="8" y="14" class="tk" font-size="10.5">개념도 · 입자가 불꽃에서 하는 일과 남기는 것</text>
+              <rect x="8" y="24" width="184" height="200" rx="8" class="box" />
+              <rect x="208" y="24" width="184" height="200" rx="8" class="box" />
+              <text x="100" y="44" class="tk" font-size="10.5" text-anchor="middle">제1종 — 기체로 끈다</text>
+              <text x="300" y="44" class="tk" font-size="10.5" text-anchor="middle">제3종 — 덮어서 끝낸다</text>
+
+              <path d="M100 108 L120 182 L80 182 Z" class="f-flame" />
+              <path d="M300 108 L320 182 L280 182 Z" class="f-flame" />
+
+              <circle cx="72" cy="96" r="4" class="f-flame" />
+              <circle cx="100" cy="80" r="4" class="f-flame" />
+              <circle cx="128" cy="96" r="4" class="f-flame" />
+              <line x1="72" y1="104" x2="84" y2="128" class="ln-r" />
+              <line x1="100" y1="88" x2="100" y2="118" class="ln-r" />
+              <line x1="128" y1="104" x2="116" y2="128" class="ln-r" />
+              <circle cx="272" cy="96" r="4" class="f-flame" />
+              <circle cx="300" cy="80" r="4" class="f-flame" />
+              <circle cx="328" cy="96" r="4" class="f-flame" />
+              <line x1="272" y1="104" x2="284" y2="128" class="ln-r" />
+              <line x1="300" y1="88" x2="300" y2="118" class="ln-r" />
+              <line x1="328" y1="104" x2="316" y2="128" class="ln-r" />
+
+              <rect x="40" y="182" width="120" height="26" rx="3" class="box" />
+              <text x="100" y="199" class="tm" font-size="8.4" text-anchor="middle">연소면 · 잔염 남음</text>
+              <rect x="240" y="182" width="120" height="26" rx="3" class="box" />
+              <rect x="240" y="176" width="120" height="8" rx="4" class="f-smoke2" />
+              <text x="300" y="204" class="tm" font-size="8.4" text-anchor="middle">메타인산 유리질 피막</text>
+
+              <text x="16" y="72" class="tb" font-size="8.6">① 흡열</text>
+              <text x="16" y="126" class="tb" font-size="8.6">② 분해 기체</text>
+              <text x="16" y="168" class="tb" font-size="8.6">④ 라디칼 포집</text>
+              <text x="216" y="72" class="tg" font-size="8.6">③ 잔류물 피막</text>
+              <text x="216" y="126" class="tg" font-size="8.6">잔염 재발화 억제</text>
+              <text x="8" y="242" class="tm" font-size="8">※ 피막 설명은 교재·약제 성능 수준의 원리이며, 기준 조문이 등급을 정한 것은 아니다.</text>
+            </svg>
+          </div>
+          <figcaption>그림 12-1 · 입자가 하는 네 가지 일과, 제3종이 남기는 피막</figcaption>
+        </figure>
+
+        <p>
+          이 표에서 분말의 자리가 갈린다. <b>“깨끗한 소화”를 포기하고 “닫을 수 없는 자리에서도 되는 소화”를 얻은</b> 설비다. 그래서 전산실·정밀기기실·
+          문화재에는 쓰지 않고(가스계의 자리), 주차장·도장·용접·야적장처럼 물이 안 되고 가스가 안 되는 곳에 쓴다. 그러나 이것이
+          <b>“분말은 밀폐를 신경 쓰지 않는다”</b>는 뜻은 아니다. 전역방출로 설치하는 순간 2.11.1이 붙어, 환기장치를 멈추고 개구부·통기구를
+          방출 전에 닫아야 한다. 가산은 <b>저장량을 계산하는 규칙</b>이지 폐쇄 의무를 면제하는 조항이 아니다.
+        </p>
+
+        <p>
+          <b>분말다운 제약이 하나 더 있다.</b> 가스는 방에 채워 두면 농도가 유지되지만, 분말 구름은 공기 중에서 서서히 가라앉는다.
+          2.8.1.2가 전역방출에도 <b>30초 이내 방출</b>을 요구하는 이유를 기준은 적지 않지만, 오래 뿌리는 것보다 짧고 세게 한 번에
+          부딪히는 쪽이 이 약제의 성질에 맞는다는 해석이 가능하다. 다만 30초는 <b>법정 저장량을 내보내는 시간의 상한</b>이다.
+          그 안에 불이 꺼진다거나, 가루가 방 끝까지 도달한다거나, 바닥에 깔린 잔염까지 덮는다는 보증은 아니다.
+        </p>
+      </section>
+
+      <!-- ══ 12.2 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s122">
+        <h2><span class="sn">12.2</span>네 가지 가루 — 주성분이 먼저, 등급은 뒤</h2>
+
+        <p>
+          기준은 약제를 이름 대신 <b>주성분</b>으로 정의한다(1.7.1.12~1.7.1.15). 그리고 2.3.1에서 쓰는 약제를 네 종으로 못 박은 뒤,
+          <b>차고·주차장에 설치하는 분말소화설비의 소화약제는 제3종분말로</b> 하라는 단서를 둔다. 이 단서가 이 장에서 가장 시험에 잘 나오는
+          한 줄이다.
+        </p>
+
+        <div class="tbl-cap">표 12-2 · 제1~4종 분말의 주성분과 열분해</div>
+        <div class="tbl-scroll">
+          <table class="cmp dl wrap">
+            <thead><tr><th>종</th><th>주성분(원문 정의)</th><th>통상 색</th><th>열분해가 만드는 것</th><th>잘 끄는 화재(교재 설명)</th></tr></thead>
+            <tbody>
+              <tr><td>제1종</td><td data-l="성분">탄산수소나트륨</td><td data-l="색">백색</td><td data-l="분해">탄산나트륨 + 이산화탄소 + 물</td><td data-l="화재">액체·기체(B·C)</td></tr>
+              <tr><td>제2종</td><td data-l="성분">탄산수소칼륨</td><td data-l="색">담회색</td><td data-l="분해">탄산칼륨 + 이산화탄소 + 물</td><td data-l="화재">액체·기체(B·C)</td></tr>
+              <tr><td>제3종</td><td data-l="성분">인산염(제1인산암모늄)</td><td data-l="색">담홍색</td><td data-l="분해">메타인산의 유리질 피막 + 암모니아 + 물</td><td data-l="화재">고체·액체·기체(A·B·C)</td></tr>
+              <tr><td>제4종</td><td data-l="성분">탄산수소칼륨 + 요소</td><td data-l="색">담회색</td><td data-l="분해">탄산칼륨 + 이산화탄소 + 질소계 기체</td><td data-l="화재">액체·기체(B·C)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <b>왜 제2·3종이 제1종보다 적은 양으로 되는가.</b> 저장량 단가(표 2.3.2.1.1)가 제1종 0.60, 제2·3종 0.36 ㎏/㎥로 갈리는 것은
+          같은 체적을 채우는 데 필요한 양이 다르다는 뜻이다. 칼륨염이 나트륨염보다 분해가 빠르고 라디칼 포집이 활발하다는 설명이 교재에
+          흔하지만, <b>기준은 그 이유를 적지 않는다.</b> 표에 적힌 것은 결과 값이다.
+        </p>
+        <p>
+          <b>왜 제4종이 가장 적은 양(0.24 ㎏/㎥)인가.</b> 요소를 더한 제4종은 입자가 흐르기 쉽고 습기를 덜 머금는 쪽으로 알려져 있다.
+          같은 무게가 화염에 더 잘 도달한다는 설명이 여기에 붙는다. 이것도 <b>교재·실무 수준의 해석</b>이며, 기준은 수치만 정한다.
+        </p>
+        <p>
+          <b>제3종이 고체 화재에서 남는 이유.</b> 일반화재의 어려움은 불꽃이 아니라 <b>잔염</b>이다. 종이·섬유·목재는 겉불이 꺼져도 속에 열이 남아
+          다시 타오른다. 탄산수소염은 분해 기체로 불꽃을 끄지만 <b>연소면을 덮는 막을 남기지 않는다</b>. 인산염은 열분해 과정에서 메타인산의
+          유리질 막을 만들어 연소면에 달라붙고, 산소를 막아 잔염의 재발화를 억제한다. 다만 이 기작은 <b>조문에 적힌 것이 아니라</b> 약제 성능
+          시험과 교재에서 설명되는 원리다. 모든 고체 화재가 제3종만으로 끝난다는 뜻도 아니다 — 깊이 탄 더미는 물의 냉각이 필요하다.
+        </p>
+
+        <div class="ch-toc" style="margin-top:12px">
+          <b>주의해서 읽을 것 — 등급은 기준에 없다</b>
+          <p style="margin:0;font-size:11.8px;line-height:1.7;color:var(--ink-2)">
+            A·B·C급 구분은 <b>NFTC 108 본문에 없다.</b> 기준은 약제 종을 정하고, 차고·주차장은 제3종으로 하라는 단서(2.3.1)를 둘 뿐이다.
+            차고·주차장에 제3종을 요구하는 이유도 기준은 설명하지 않는다. 차량 화재가 연료(액체)·내장재(고체)·전장(기체 계통)이 겹치는
+            자리라는 점에서 추정할 수 있으나, <b>추정임을 밝히고</b> 서술한다.
+          </p>
+        </div>
+
+        <p>
+          <b>색은 성능이 아니라 식별표시다.</b> 백색·담회색·담홍색은 충전·점검 때 다른 약제를 섞는 사고를 막기 위한 것이다.
+          제2종과 제4종이 같은 담회색인 것도 원문 그대로이며, 이 둘은 용기 표시로 구분한다.
+        </p>
+      </section>
+
+      <!-- ══ 12.3 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s123">
+        <h2><span class="sn">12.3</span>용기 안에서 무슨 일이 일어나는가 — 가압, 충전비, 정압작동</h2>
+
+        <p>
+          분말은 스스로 나오지 않는다. 용기 안에서 <b>가스와 섞여 흐를 수 있는 상태</b>가 되어야 한다. 이 상태를 만드는 방식이 두 가지다.
+          둘은 같은 설비의 두 갈래이고, 조항도 압력도 요구 가스량도 다르다.
+        </p>
+
+        <div class="tbl-cap">표 12-3 · 가압식과 축압식</div>
+        <div class="tbl-scroll">
+          <table class="cmp dl wrap">
+            <thead><tr><th></th><th>가압식</th><th>축압식</th></tr></thead>
+            <tbody>
+              <tr><td>구조</td><td data-l="가압식">약제 용기 + <b>별도 가압용가스 용기</b>(2.2.1: 약제 저장용기에 접속)</td><td data-l="축압식">약제와 가압가스가 <b>한 용기</b>에 함께 들어 있다</td></tr>
+              <tr><td>상시 압력</td><td data-l="가압식">낮음(방출 직전 가압)</td><td data-l="축압식"><b>높음(항상 충전 상태)</b></td></tr>
+              <tr><td>안전밸브</td><td data-l="가압식">최고사용압력의 <b>1.8배 이하</b></td><td data-l="축압식">내압시험압력의 <b>0.8배 이하</b>(2.1.2.2)</td></tr>
+              <tr><td>압력 확인</td><td data-l="가압식">가스 용기 압력·압력조정기 점검</td><td data-l="축압식"><b>지시압력계 필수</b>(2.1.2.6)</td></tr>
+              <tr><td>질소 소요량</td><td data-l="가압식"><b>40 L/㎏</b> + 배관 청소분(2.2.4.2)</td><td data-l="축압식"><b>10 L/㎏</b> + 청소분(2.2.4.3)</td></tr>
+              <tr><td>이산화탄소</td><td data-l="가압식"><b>20 g/㎏</b> + 청소분</td><td data-l="축압식"><b>20 g/㎏</b> + 청소분</td></tr>
+              <tr><td>배관 재료</td><td data-l="가압식">일반 아연도금 배관용탄소강관</td><td data-l="축압식">20 ℃에서 <b>2.5~4.2 ㎫</b> 구간은 압력배관용탄소강관(KS D 3562) 스케줄 40 이상(2.6.1.2 단서)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          질소의 40 L와 10 L는 <b>“35 ℃에서 1기압의 압력상태로 환산한 것”</b>이다(2.2.4.2·2.2.4.3). 용기 안의 실제 부피가 아니라,
+          표준 상태로 되돌려 센 양이라는 뜻이다. 온도가 다르면 같은 질량이라도 부피가 달라지므로, 이 환산 조건을 빼고 외우면 숫자가
+          의미를 잃는다. 이산화탄소가 두 방식 모두 20 g인 것은 액체로 충전되어 기화하면서 스스로 부피를 만들기 때문이라는 설명이
+          가능하지만, <b>기준은 이유를 적지 않는다.</b> 가스 요구량이 4배 차이 나는 까닭도 마찬가지다. 가압식은 가스가 분말을 밀어내는
+          일과 배관을 청소하는 일을 겸하고, 축압식은 이미 압력이 걸린 용기에서 흐름만 만들면 된다는 설명은 <b>해석</b>이다.
+        </p>
+
+        <p>
+          <b>충전비 0.8 이상 — 상한이 아니라 하한이다.</b> 충전비는 <b>용기 내용적 ÷ 약제 중량</b>이다(1.7.1.4). 값이 크다는 것은 같은 무게에
+          더 넓은 용기를 쓴다는 뜻이다. 2.1.2.4는 이 값이 <b>0.8 이상</b>이어야 한다고 정하고, 2.1.2.1의 표가 약제 종류별 <b>1 ㎏당 최소 내용적</b>을
+          제1종 0.8 L, 제2·3종 1.0 L, 제4종 1.25 L로 구체화한다. 즉 충전비와 내용적은 <b>그 자체로 적합·부적합을 판정하는 기준</b>이다.
+          분말이 용기 벽까지 꽉 차면 가스가 입자 사이로 스며들 틈이 좁아져 흐름이 고르지 않을 수 있다는 것이 이 하한을 두는 이유로
+          설명되지만, 그 설명과 판정은 별개다.
+        </p>
+
+        <div class="tbl-cap">표 12-4 · 소화약제 종류에 따른 저장용기 내용적(표 2.1.2.1)과 충전비 하한</div>
+        <div class="tbl-scroll">
+          <table class="cmp dl">
+            <thead><tr><th>소화약제</th><th>1 ㎏당 최소 내용적</th><th>판정</th></tr></thead>
+            <tbody>
+              <tr><td>제1종(탄산수소나트륨)</td><td data-l="내용적">0.8 L</td><td data-l="판정">0.8 미만이면 기준 미달</td></tr>
+              <tr><td>제2종(탄산수소칼륨)</td><td data-l="내용적">1.0 L</td><td data-l="판정">1.0 미만이면 기준 미달</td></tr>
+              <tr><td>제3종(인산염)</td><td data-l="내용적">1.0 L</td><td data-l="판정">1.0 미만이면 기준 미달</td></tr>
+              <tr><td>제4종(탄산수소칼륨+요소)</td><td data-l="내용적">1.25 L</td><td data-l="판정">1.25 미만이면 기준 미달</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure">
+          <div class="fig-box">
+            <svg viewBox="0 0 400 250" role="img" aria-label="충전비 개념도 — 좁은 용기와 넓은 용기에 같은 무게의 분말을 넣었을 때">
+              <text x="8" y="14" class="tk" font-size="10.5">개념도 · 충전비 = 용기 내용적 ÷ 약제 중량 (하한 0.8)</text>
+              <rect x="40" y="60" width="70" height="150" rx="8" class="box" />
+              <rect x="48" y="76" width="54" height="126" rx="4" class="f-margin" />
+              <text x="75" y="52" class="tk" font-size="9.5" text-anchor="middle">좁은 용기</text>
+              <text x="75" y="224" class="tr" font-size="9" text-anchor="middle">충전비 0.6</text>
+              <text x="75" y="238" class="tm" font-size="8" text-anchor="middle">가스가 스밀 틈이 좁다</text>
+
+              <rect x="180" y="60" width="70" height="150" rx="8" class="box" />
+              <rect x="188" y="132" width="54" height="70" rx="4" class="f-margin" />
+              <text x="215" y="52" class="tk" font-size="9.5" text-anchor="middle">넓은 용기</text>
+              <text x="215" y="224" class="tg" font-size="9" text-anchor="middle">충전비 1.0</text>
+              <text x="215" y="238" class="tm" font-size="8" text-anchor="middle">상부에 가스 공간</text>
+
+              <rect x="300" y="60" width="70" height="150" rx="8" class="box" />
+              <rect x="308" y="152" width="54" height="50" rx="4" class="f-margin" />
+              <text x="335" y="52" class="tk" font-size="9.5" text-anchor="middle">제4종</text>
+              <text x="335" y="224" class="tg" font-size="9" text-anchor="middle">1.25 L/㎏</text>
+              <text x="335" y="238" class="tm" font-size="8" text-anchor="middle">가장 넓은 용적</text>
+
+              <text x="124" y="110" class="tm" font-size="9">같은 1 ㎏</text>
+              <line x1="112" y1="120" x2="176" y2="120" class="ln-mid" />
+              <text x="8" y="238" class="tm" font-size="8">※ 그림은 이해를 돕는 개념도이며, 실제 용기 형상·치수와 다르다.</text>
+            </svg>
+          </div>
+          <figcaption>그림 12-2 · 충전비는 “같은 무게에 얼마나 넓은 용기를 주었는가”</figcaption>
+        </figure>
+
+        <p>
+          <b>정압작동장치 — 왜 바로 쏘지 않는가.</b> 2.1.2.3은 “저장용기의 내부압력이 설정압력으로 되었을 때 <b>주밸브를 개방하는</b>
+          정압작동장치”를 요구한다. 열리는 조건은 <b>용기 내부압력이 설정값에 이르렀는가</b> 하나다. 그래서 이 장치는
+          <b>“압력이 오르는 것을 기다렸다가 밸브를 여는”</b> 장치로 읽어야 하고, <b>“분말이 다 유동화되었다는 확인”</b>으로 읽으면 안 된다.
+          기준은 유동화를 계측하는 장치를 요구하지 않는다. 마찬가지로 충전비가 0.8에 못 미친다고 해서 주밸브가 열리지 않는 것은 아니다.
+          충전비 미달은 <b>용량 설계의 부적합</b>이고, 밸브 개방은 <b>압력 조건</b>이다. 두 축을 한 줄로 이으면 시험에서도 현장에서도 틀린다.
+        </p>
+
+        <p>
+          <b>안전밸브의 두 숫자가 다른 이유.</b> 가압식은 평상시 저압이라 <b>최고사용압력의 1.8배</b>를 상한으로 잡고(사용압 기준의 여유),
+          축압식은 평상시가 이미 사용압이므로 <b>내압시험압력의 0.8배</b>를 상한으로 잡는다(용기 강도 기준). 같은 “안전”을 서로 다른
+          기준점에서 재는 것이다.
+        </p>
+
+        <p>
+          <b>청소장치와 청소용 가스.</b> 2.1.2.5는 저장용기와 배관에 <b>잔류 약제를 처리하는 청소장치</b>를 요구하고, 2.2.4.4는 청소에 필요한
+          가스를 <b>별도 용기</b>에 저장하라고 정한다. 방출이 끝나도 배관 안에는 분말이 남는다. 이것이 습기를 만나 <b>고결</b>하면 배관을 막는다.
+          청소는 미관 문제가 아니라 <b>다음 화재에 설비가 작동할 수 있는가</b>의 문제다(12.8).
+        </p>
+
+        <!-- ── 시뮬레이터 ① ───────────────────────────── -->
+        <div class="pw-sim" id="pw1">
+          <div class="pw-hd">
+            <b>시뮬레이터 ① 가압 → 정압작동 → 주밸브 개방</b>
+            <span class="pw-tag" id="pw1Tag">가압식 · 충전비·압력은 서로 다른 축</span>
+          </div>
+
+          <div class="pw-modes two" role="group" aria-label="가압 방식">
+            <button type="button" class="pw-mode on" data-p1m="hp">가압식<small>별도 가스용기 · 40 L/㎏</small></button>
+            <button type="button" class="pw-mode" data-p1m="lp">축압식<small>한 용기 · 10 L/㎏</small></button>
+          </div>
+
+          <div class="pw-stage">
+            <span class="n" id="pw1No">0</span>
+            <span class="t" id="pw1Stg">대기 — 주밸브 닫힘</span>
+            <span class="clk" id="pw1Clk">0.0 s</span>
+          </div>
+
+          <div class="pw-canvas">
+            <canvas id="pw1Cv" width="1000" height="470" role="img" aria-label="저장용기 단면에서 압력 상승과 주밸브 개방을 보여 주는 애니메이션"></canvas>
+            <div class="pw-ovl">
+              <span id="pw1Ovl1">주밸브 닫힘</span>
+              <span id="pw1Ovl2">배관 흐름 없음</span>
+            </div>
+          </div>
+
+          <div class="pw-grid">
+            <div class="pw-tile" id="pw1TP"><i>용기 압력</i><b><span id="pw1P">0.00</span> <small>㎫</small></b></div>
+            <div class="pw-tile" id="pw1TC"><i>충전비</i><b><span id="pw1C">0.90</span> <small>L/㎏</small></b></div>
+            <div class="pw-tile" id="pw1TG"><i>질소 환산량</i><b><span id="pw1G">40</span> <small>L/㎏</small></b></div>
+            <div class="pw-tile" id="pw1TQ"><i>방출 유량</i><b><span id="pw1Q">0.00</span> <small>㎏/s</small></b></div>
+          </div>
+
+          <div class="pw-verdict">
+            <span class="pw-chip" id="pw1ChipC">충전비 판정 —</span>
+            <span class="pw-chip" id="pw1ChipG">가스량 판정 —</span>
+            <span class="pw-chip" id="pw1ChipV">주밸브 —</span>
+          </div>
+
+          <div class="pw-slider">
+            <label>충전비 조절 <b><span id="pw1Cv2">0.90</span> L/㎏</b></label>
+            <input type="range" id="pw1Cr" min="0.6" max="1.4" step="0.01" value="0.90" aria-label="충전비 조절" />
+          </div>
+          <div class="pw-slider">
+            <label>가스 충전량 조절 <b><span id="pw1Gv">40</span> L/㎏</b></label>
+            <input type="range" id="pw1Gr" min="5" max="50" step="1" value="40" aria-label="질소 충전량 조절" />
+          </div>
+
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn" data-act="play" id="pw1Play">▶ 재생</button>
+            <button type="button" class="pw-btn" id="pw1Reset">↺ 초기화</button>
+            <span class="pw-sp"></span>
+            <button type="button" class="pw-btn on" id="pw1Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn on" id="pw1Sfx" aria-pressed="true">🎵 효과음</button>
+          </div>
+
+          <p class="pw-narr" id="pw1Narr">대기 상태입니다. 분말은 용기 안에 있고, 배관에는 흐름이 없습니다.</p>
+          <p class="pw-note">
+            화면의 압력·유량은 원리를 보이기 위한 <b>교육용 가정값</b>입니다. 설정압력과 유량은 기준이 정한 수치가 아닙니다.
+            충전비(2.1.2.4)와 가스량(2.2.4.2·.3)은 각각 따로 판정하며, 어느 것도 주밸브 개방 조건이 아닙니다.
+          </p>
+        </div>
+      </section>
+      <!-- ══ 12.4 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s124">
+        <h2><span class="sn">12.4</span>2상 유동 — 왜 배관이 이 설비의 급소인가</h2>
+
+        <p>
+          가스계 배관은 <b>단상</b>이다. 기체만 흐르므로 관 어디서나 비슷한 밀도로 간다. 분말 배관은 <b>2상</b>이다. 고체 입자와 기체가
+          섞여 흐르고, 그 섞임은 관의 방향·구경·곡률에 따라 계속 변한다. 그래서 같은 약제량을 배정받은 두 구역이라도 배관이 다르면
+          실제 도달량이 달라진다.
+        </p>
+
+        <p>
+          <b>수평관에서 입자는 왜 가라앉는가.</b> 입자가 가스에 끌려가려면 가스가 주는 <b>항력</b>이 입자의 무게를 이겨야 한다. 유속이 낮으면
+          항력이 모자라 입자가 바닥에 쌓인다. 이때 필요한 최소 유속을 이송유속이라 부르며, 입자 크기·밀도·관경에 따라 달라진다.
+          <b>NFTC 108은 이 값을 정하지 않는다.</b> 기준이 정하는 것은 “방출된 약제가 방호구역 전역에 균일하고 신속하게 확산할 수 있도록”
+          (2.8.1.1)과 “30초 이내 방출”(2.8.1.2)이라는 결과 조건뿐이고, 그 결과를 만드는 관경·유속·곡관 수는 설계자의 몫이다.
+        </p>
+
+        <div class="tbl-cap">표 12-5 · 2상 이송의 세 가지 함정과 대응</div>
+        <div class="tbl-scroll">
+          <table class="cmp dl wrap">
+            <thead><tr><th>함정</th><th>일어나는 일</th><th>결과</th><th>기준·설계의 대응</th></tr></thead>
+            <tbody>
+              <tr><td>침적</td><td data-l="일">유속이 낮아 입자가 수평관 바닥에 쌓인다</td><td data-l="결과">하류 유량이 줄어 30초 안에 저장량을 못 내보낸다</td><td data-l="대응">관경·유속 설계(기준은 결과만 규정)</td></tr>
+              <tr><td>편중</td><td data-l="일">곡관에서 입자가 관성으로 외벽에 몰린다</td><td data-l="결과">그 뒤 분기에서 두 갈래 유량비가 틀어진다</td><td data-l="대응">곡관 최소화·분기 위치 조정(실무 관행)</td></tr>
+              <tr><td>마모</td><td data-l="일">몰린 입자가 외벽을 계속 때린다</td><td data-l="결과">아연도금이 벗겨지고 관벽이 얇아진다</td><td data-l="대응">재료·두께 규정(2.6.1.2), 전용 배관(2.6.1.1)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <b>곡관이 두 번 나쁜 이유</b>가 이 표의 가운데와 아래 줄이다. 입자가 한쪽으로 몰리면 그 뒤에서 분배가 틀어지고, 몰린 입자가
+          외벽을 때리면 관이 얇아진다. 그래서 기준은 배관을 <b>전용</b>(2.6.1.1)으로 하고, 재료를 강도·내식성으로 묶고(2.6.1.2),
+          <b>분기 방식</b>까지 정의한다(1.7.1.6). 분기배관은 두 가지다. <b>비확관형</b>은 측면에 분기호칭내경 이상의 구멍을 뚫고 이음쇠를
+          용접한 것, <b>확관형</b>은 작은 구멍을 뚫고 소성가공으로 확관해 매끄러운 유로를 만든 것이다. 확관형을 쓰려면
+          <b>성능인증 제품</b>이어야 한다(2.6.1.6). 요철이 없어야 분체가 걸리지 않기 때문이다.
+        </p>
+
+        <p>
+          <b>선택밸브를 둘 때 생기는 함정.</b> 저장용기를 여러 구역이 공용하면 방호구역마다 선택밸브를 두고(2.7.1.1), 각 밸브에 구역을
+          표시한다(2.7.1.2). 여기서 <b>방출 경로가 길어진다.</b> 저장용기에서 먼 구역은 배관이 길고 곡관이 많아, 같은 30초 안에 더 많은 양을
+          밀어내야 한다. 그래서 약제량이 같은 두 구역이라도 <b>배관이 긴 쪽이 실제로는 더 불리하다.</b> 기준의 약제량은 구역 체적만 보지만,
+          성능은 배관이 결정한다.
+        </p>
+
+        <figure class="figure">
+          <div class="fig-box">
+            <svg viewBox="0 0 400 300" role="img" aria-label="2상 유동의 세 함정 — 수평관 침적, 곡관 편중과 마모, 분기 걸림 개념도">
+              <text x="8" y="16" class="tk" font-size="11">개념도 · 정량 축 없음</text>
+              <!-- 상: 수평관 -->
+              <rect x="14" y="34" width="372" height="34" rx="4" class="box" />
+              <line x1="14" y1="51" x2="386" y2="51" class="ln-mid" />
+              <path d="M28 60 L48 60 L48 64 L28 64 Z" class="f-flame" opacity="0.55" />
+              <path d="M96 58 L140 58 L140 65 L96 65 Z" class="f-flame" opacity="0.75" />
+              <path d="M214 56 L268 56 L268 65 L214 65 Z" class="f-flame" opacity="0.9" />
+              <text x="20" y="84" class="tm" font-size="9.5">유속 충분 — 입자가 단면에 고르게 흩어짐</text>
+              <text x="300" y="84" class="tr" font-size="9.5">유속 부족 → 침적</text>
+              <line x1="196" y1="34" x2="196" y2="68" class="ln-soft dash" />
+              <!-- 중: 곡관 -->
+              <path d="M40 112 L250 112 Q300 112 300 160 L300 186" class="ln-mid" stroke-width="10" stroke="#e6e9f0" />
+              <path d="M40 112 L250 112 Q300 112 300 160" class="ln" stroke-width="1.4" />
+              <path d="M262 112 Q300 112 300 152" class="ln-r dash" />
+              <text x="308" y="130" class="tr" font-size="9">마모(외벽)</text>
+              <text x="40" y="104" class="tm" font-size="9.5">곡관 — 입자가 외벽으로 몰린다(편중)</text>
+              <circle cx="286" cy="112" r="3" class="f-flame" />
+              <circle cx="296" cy="126" r="3" class="f-flame" />
+              <circle cx="300" cy="144" r="3" class="f-flame" />
+              <!-- 하: 분기 비교 -->
+              <line x1="120" y1="214" x2="200" y2="214" class="ln-thick" />
+              <line x1="200" y1="214" x2="200" y2="244" class="ln-ink2" />
+              <line x1="200" y1="244" x2="290" y2="244" class="ln-b" />
+              <line x1="250" y1="190" x2="330" y2="190" class="ln-mid" stroke-width="8" stroke="#eef1f6" />
+              <line x1="250" y1="190" x2="330" y2="190" class="ln-mid" />
+              <line x1="250" y1="190" x2="330" y2="194" class="ln-g" />
+              <text x="120" y="206" class="tm" font-size="9.5">비확관형 — 걸림</text>
+              <text x="240" y="182" class="tg" font-size="9.5">확관형 — 매끄러운 유로(성능인증)</text>
+              <text x="8" y="286" class="tm" font-size="9">※ 침적·편중·마모는 원리를 보이기 위한 개념도이며, 유속·곡률의 합격 기준을 뜻하지 않는다.</text>
+            </svg>
+          </div>
+          <figcaption>그림 12-3 · 2상 유동의 세 함정 — 침적, 편중, 마모</figcaption>
+        </figure>
+
+        <!-- ── 시뮬레이터 ② ───────────────────────────── -->
+        <div class="pw-sim" id="pw2">
+          <div class="pw-hd">
+            <b>시뮬레이터 ② 2상 이송 — 유속·곡관·분기</b>
+            <span class="pw-tag">하류 도달량은 저장량 방출과 다른 값</span>
+          </div>
+
+          <div class="pw-stage">
+            <span class="n" id="pw2No">0</span>
+            <span class="t" id="pw2Stg">대기 — 흐름 없음</span>
+            <span class="clk" id="pw2Clk">0.0 s</span>
+          </div>
+
+          <div class="pw-canvas">
+            <canvas id="pw2Cv" width="1000" height="500" role="img" aria-label="수평관 단면에서 입자 이송과 퇴적을 보여 주는 애니메이션"></canvas>
+            <div class="pw-ovl">
+              <span id="pw2Ovl1">퇴적 0 %</span>
+              <span id="pw2Ovl2">하류 도달 0 %</span>
+            </div>
+          </div>
+
+          <div class="pw-grid">
+            <div class="pw-tile" id="pw2TV"><i>유속</i><b><span id="pw2V">18</span> <small>m/s</small></b></div>
+            <div class="pw-tile" id="pw2TD"><i>퇴적 높이</i><b><span id="pw2D">0</span> <small>%</small></b></div>
+            <div class="pw-tile" id="pw2TQ"><i>하류 도달량</i><b><span id="pw2Q">0.0</span> <small>㎏</small></b></div>
+            <div class="pw-tile" id="pw2TT"><i>경과</i><b><span id="pw2T">0.0</span> <small>s / 30 s</small></b></div>
+          </div>
+
+          <div class="pw-verdict">
+            <span class="pw-chip" id="pw2Chip1">침적 —</span>
+            <span class="pw-chip" id="pw2Chip2">분기 분배 —</span>
+            <span class="pw-chip" id="pw2Chip3">30초 도달 —</span>
+          </div>
+
+          <div class="pw-slider">
+            <label>유속 <b><span id="pw2Vv">18</span> m/s</b></label>
+            <input type="range" id="pw2Vr" min="4" max="34" step="1" value="18" aria-label="유속 조절" />
+          </div>
+          <div class="pw-slider">
+            <label>곡관 수 <b><span id="pw2Ev">0</span> 개</b></label>
+            <input type="range" id="pw2Er" min="0" max="3" step="1" value="0" aria-label="곡관 수 조절" />
+          </div>
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn on" id="pw2B1">분기 · 비확관</button>
+            <button type="button" class="pw-btn" id="pw2B2">분기 · 확관</button>
+            <span class="pw-sp"></span>
+            <button type="button" class="pw-btn" data-act="play" id="pw2Play">▶ 재생</button>
+            <button type="button" class="pw-btn" id="pw2Reset">↺ 초기화</button>
+            <button type="button" class="pw-btn on" id="pw2Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn on" id="pw2Sfx" aria-pressed="true">🎵 효과음</button>
+          </div>
+
+          <p class="pw-narr" id="pw2Narr">대기 상태입니다. 재생을 누르면 관 안에서 입자가 흐르기 시작합니다.</p>
+          <p class="pw-note">
+            <b>퇴적 30 %는 교육용 가정값</b>이며 법정 임계치도 실측 기준도 아닙니다. 유속·퇴적·도달량은 원리를 보이기 위한 개념 모델입니다.
+            여기서 보는 값은 <b>하류 도달량</b>이고, 저장용기에서 나간 양(12.5의 30초 방출)과는 다른 값입니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- ══ 12.5 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s125">
+        <h2><span class="sn">12.5</span>세 가지 방출 방식 — 30초라는 상한과 약제량 산정</h2>
+
+        <div class="tbl-cap">표 12-6 · 전역·국소·호스릴 비교</div>
+        <div class="tbl-scroll">
+          <table class="cmp dl wrap">
+            <thead><tr><th></th><th>전역방출</th><th>국소방출</th><th>호스릴</th></tr></thead>
+            <tbody>
+              <tr><td>정의</td><td data-l="전역"><b>방호구역 안에</b> 방출(1.7.1)</td><td data-l="국소"><b>방호대상물(화점)에</b> 직접 방출</td><td data-l="호스릴">사람이 호스릴로 <b>직접</b> 방출</td></tr>
+              <tr><td>약제량</td><td data-l="전역">체적 × 표 2.3.2.1.1 (+ 개구부 가산)</td><td data-l="국소">식 (2.3.2.2) × <b>1.1</b></td><td data-l="호스릴">노즐당 표 2.3.2.3</td></tr>
+              <tr><td>방출 시간</td><td data-l="전역"><b>30초 이내</b>(2.8.1.2)</td><td data-l="국소"><b>30초 이내</b>(2.8.2.2)</td><td data-l="호스릴">규정 없음, <b>1분당 방출량</b>만(2.8.4.4)</td></tr>
+              <tr><td>개구부</td><td data-l="전역">방출 전 폐쇄 의무(2.11.1) + 못 닫은 개구부는 <b>가산</b></td><td data-l="국소">비산하지 않는 장소에 헤드(2.8.2.1)</td><td data-l="호스릴">설치 장소 자체를 제한(2.8.3)</td></tr>
+              <tr><td>사람</td><td data-l="전역">대피 전제</td><td data-l="국소">대피 전제</td><td data-l="호스릴"><b>사람이 조작</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <b>전역방출 — 체적에 단가를 곱하고, 닫지 못한 구멍에는 따로 값을 매긴다.</b>
+          방호구역 체적에 표 2.3.2.1.1의 단가를 곱하고, 자동폐쇄장치를 설치하지 않은 개구부가 있으면 <b>면적 × 표 2.3.2.1.2의 가산량</b>을
+          더한다(2.3.2.1.2). 예를 들어 제3종으로 200 ㎥ 구역을 채우면 200 × 0.36 = <b>72 ㎏</b>, 여기에 개구부 2 ㎡가 있으면
+          2 × 2.7 = 5.4 ㎏을 더해 <b>77.4 ㎏</b>이다. 30초 이내 방출이므로 평균 <b>2.58 ㎏/s</b>를 내보내야 한다.
+        </p>
+
+        <div class="tbl-cap">표 12-7 · 전역방출 체적 단가(표 2.3.2.1.1)와 개구부 가산량(표 2.3.2.1.2)</div>
+        <div class="tbl-scroll">
+          <table class="cmp dl">
+            <thead><tr><th>소화약제</th><th>체적 1 ㎥당</th><th>개구부 1 ㎡당 가산</th></tr></thead>
+            <tbody>
+              <tr><td>제1종 분말</td><td data-l="체적">0.60 ㎏/㎥</td><td data-l="가산">4.5 ㎏/㎡</td></tr>
+              <tr><td>제2종 또는 제3종 분말</td><td data-l="체적">0.36 ㎏/㎥</td><td data-l="가산">2.7 ㎏/㎡</td></tr>
+              <tr><td>제4종 분말</td><td data-l="체적">0.24 ㎏/㎥</td><td data-l="가산">1.8 ㎏/㎡</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <b>가산은 폐쇄 의무를 대신하지 않는다.</b> 분말 구름은 개구부로 빠져나가므로, 빠져나간 만큼 화염면에 도달하는 양이 줄어든다.
+          2.3.2.1.2의 가산은 <b>자동폐쇄장치를 설치하지 않은 개구부</b>가 있을 때 그만큼 저장량을 더 얹으라는 <b>산정 규칙</b>이다.
+          반면 2.11.1은 전역방출 설비에 대해 <b>환기장치를 방출 전에 정지</b>시키고, <b>개구부와 통기구를 방출 전에 폐쇄</b>하도록
+          별도로 요구한다. 즉 저장량을 더 실었다고 해서 문을 열어 둔 채 쏘아도 된다는 뜻이 아니고, 닫을 수 있는 개구부를 닫지 않는
+          설계가 정당해지지도 않는다. “분말은 밀폐가 필요 없다”는 말은 <b>옥외·반개방 같은 국소·호스릴 자리</b>에서만 성립한다.
+        </p>
+
+        <p>
+          <b>30초의 뜻.</b> 2.8.1.2와 2.8.2.2는 “기준저장량의 소화약제를 30초 이내에 방출할 수 있는 것”을 요구한다. 이 30초는
+          <b>법정 저장량을 내보내는 시간의 상한</b>이다. 그 안에 불이 꺼진다거나, 가루가 방 끝까지 도달한다거나, 바닥의 잔염까지 덮는다는
+          보증이 아니다. 그래서 저장량 방출(30초)과 하류 도달(배관 성능)은 <b>따로 봐야</b> 하고, 시뮬레이터 ②와 ③이 보는 값도 서로 다르다.
+          현장에서 “30초면 진압된다”고 말하면 이 조항을 두 번 틀리게 된다.
+        </p>
+
+        <h3>국소방출 — 벽이 많을수록 약제가 줄어드는 식</h3>
+
+        <p>
+          식 (2.3.2.2)는 방호공간 1 ㎥당 약제량 Q를 구하고 <b>1.1을 곱한다.</b> Q 안에는 방호대상물 주변에 설치된 벽면적 합계 a와
+          방호공간의 벽면적 합계 A의 비가 들어간다. 방호공간은 <b>방호대상물의 각 부분에서 0.6 m 떨어진 곳을 둘러싼 공간</b>이다.
+        </p>
+
+        <div class="fbox">
+          <div class="eqline eqline-math">
+            Q = X − Y × <span class="fx-frac"><span class="fx-num">a</span><span class="fx-den">A</span></span>
+            &nbsp;&nbsp;[㎏/㎥]
+          </div>
+          <div class="eqline" style="margin-top:6px">
+            최소 저장량 = 1.1 × Q × V &nbsp;&nbsp;[㎏]
+          </div>
+          <ul class="sym">
+            <li><span class="vs">Q</span> : 방호공간 1 ㎥당 약제량(㎏/㎥)</li>
+            <li><span class="vs">X</span> : 약제 종류별 기준값(㎏/㎥) — 아래 표 12-8</li>
+            <li><span class="vs">Y</span> : 약제 종류별 기준값(㎏/㎥) — 아래 표 12-8</li>
+            <li><span class="vs">a</span> : 방호대상물 주변에 설치된 벽면적의 합계(㎡)</li>
+            <li><span class="vs">A</span> : 방호공간의 벽면적 합계(㎡)</li>
+            <li><span class="vs">V</span> : 방호공간의 체적(㎥)</li>
+            <li>1.1 : 식으로 구한 양에 곱하는 계수</li>
+          </ul>
+          <p class="sym-eg">예) 제3종, V = 100 ㎥, a = 40 ㎡, A = 200 ㎡ → Q = 3.2 − 2.4 × (40 ÷ 200) = 2.72 ㎏/㎥ → 1.1 × 2.72 × 100 ≒ 299.2 ㎏</p>
+        </div>
+
+        <div class="tbl-cap">표 12-8 · 국소방출 식 (2.3.2.2)의 X·Y</div>
+        <div class="tbl-scroll">
+          <table class="cmp dl">
+            <thead><tr><th>소화약제</th><th>X(㎏/㎥)</th><th>Y(㎏/㎥)</th><th>a/A가 커질 때 Q</th></tr></thead>
+            <tbody>
+              <tr><td>제1종 분말</td><td data-l="X">5.2</td><td data-l="Y">3.9</td><td data-l="방향">줄어든다</td></tr>
+              <tr><td>제2종 또는 제3종 분말</td><td data-l="X">3.2</td><td data-l="Y">2.4</td><td data-l="방향">줄어든다</td></tr>
+              <tr><td>제4종 분말</td><td data-l="X">2.0</td><td data-l="Y">1.5</td><td data-l="방향">줄어든다</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <b>식 읽는 법.</b> 벽이 많아 a ÷ A가 커지면 Q가 줄어든다. 분말이 벽에 부딪혀 되돌아와 같은 양으로 더 오래 머문다는 설명이
+          붙지만, <b>이 방향 해석은 조문에 적힌 근거가 아니라 설명 가설</b>이다. 조문은 식과 값만 정한다. 그리고 A는 <b>벽이 없다고 0으로
+          놓는 값이 아니다.</b> 방호공간을 둘러싼 면 가운데 벽이 없는 쪽도 <b>벽이 있다고 가정한 면적</b>으로 넣어 계산한다. 그렇게 해야
+          벽이 하나도 없는 야외에서도 Q가 X를 넘지 않고, a/A가 1을 넘는 값이 나오지 않는다.
+        </p>
+
+        <h3>호스릴 — 사람이 조준하는 방식, 허용 조건이 먼저다</h3>
+
+        <p>
+          호스릴은 <b>아무 곳에나 놓지 않는다.</b> 연기가 차면 사람이 접근할 수 없기 때문이다. 2.8.3은 <b>화재 시 현저하게 연기가 찰 우려가
+          없는 장소</b>이면서 다음 <b>어느 하나</b>에 해당하는 장소에만 호스릴방식을 허용하고, <b>차고 또는 주차장은 제외</b>한다.
+        </p>
+
+        <ul class="checks">
+          <li data-n="①"><b>지상 1층·피난층 + 개구부 15 % 이상</b><span>지상 1층 및 피난층에 있는 부분으로서, 지상에서 수동 또는 원격조작으로 개방할 수 있는 개구부의 유효면적 합계가 <b>바닥면적의 15 % 이상</b>이 되는 부분(2.8.3.1)</span></li>
+          <li data-n="②"><b>전기·화기 부분이 1/5 미만</b><span>전기설비가 설치된 부분 또는 다량의 화기를 사용하는 부분(그 설비 주위 <b>5 m 이내</b> 포함)의 바닥면적이, 그 설비가 있는 <b>구획 바닥면적의 5분의 1 미만</b>이 되는 부분(2.8.3.2)</span></li>
+        </ul>
+
+        <p>
+          두 조건은 <b>연기가 빠지고(①) 불꽃이 국소에 갇히는(②)</b> 자리를 고르는 장치다. 여기에 노즐 하나당 약제량(표 2.3.2.3)과
+          1분당 방출량(표 2.8.4.4)이 붙는다.
+        </p>
+
+        <div class="tbl-cap">표 12-9 · 호스릴 노즐당 약제량과 분당 방출량 — 67초는 산술 예시</div>
+        <div class="tbl-scroll">
+          <table class="cmp dl">
+            <thead><tr><th>소화약제</th><th>노즐당 약제량</th><th>1분당 방출량</th><th>단순 나눗셈</th></tr></thead>
+            <tbody>
+              <tr><td>제1종 분말</td><td data-l="약제량">50 ㎏</td><td data-l="방출">45 ㎏/분</td><td data-l="계산">50 ÷ 45 ≒ 67초</td></tr>
+              <tr><td>제2종 또는 제3종 분말</td><td data-l="약제량">30 ㎏</td><td data-l="방출">27 ㎏/분</td><td data-l="계산">30 ÷ 27 ≒ 67초</td></tr>
+              <tr><td>제4종 분말</td><td data-l="약제량">20 ㎏</td><td data-l="방출">18 ㎏/분</td><td data-l="계산">20 ÷ 18 ≒ 67초</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          세 종 모두 67초가 되는 것은 표의 두 값이 같은 비율로 맞춰져 있기 때문이다. 그러나 이 67초는 <b>규정표의 저장량과 분당 방출량을
+          그대로 가정한 산술 예시</b>일 뿐, <b>법정 사용시간도 실제 방출 종료시각도 아니다.</b> 실제로는 압력이 떨어지며 방출률이 줄고,
+          사람이 쏘는 시간은 화재와 조준에 따라 달라진다. “호스릴 한 자루는 1분 7초”를 규정처럼 외우면 안 되는 자리다.
+        </p>
+
+        <p>
+          <b>자동폐쇄장치의 기준선이 왜 하부인가.</b> 2.11.1.2는 “천장으로부터 1 m 이상의 아랫부분 또는 <b>바닥으로부터 층고의 3분의 2 이내</b>”에
+          통기구가 있어 소화약제 유출로 소화효과가 줄 우려가 있으면 방출 전에 닫으라고 한다. 분말은 가스보다 무겁게 가라앉으므로 아래쪽
+          구멍으로 빠져나가기 쉽다. 가스계가 상부 개구부를 걱정하는 것과 반대다.
+        </p>
+
+        <!-- ── 시뮬레이터 ③ ───────────────────────────── -->
+        <div class="pw-sim" id="pw3">
+          <div class="pw-hd">
+            <b>시뮬레이터 ③ 세 방식의 약제량과 시간</b>
+            <span class="pw-tag" id="pw3Tag">전역 · 저장량을 30초 안에</span>
+          </div>
+
+          <div class="pw-modes" role="group" aria-label="방출 방식">
+            <button type="button" class="pw-mode on" data-p3m="total">전역<small>체적 × 단가 + 가산</small></button>
+            <button type="button" class="pw-mode" data-p3m="local">국소<small>Q × 1.1 × 체적</small></button>
+            <button type="button" class="pw-mode" data-p3m="hose">호스릴<small>약제량 ÷ 분당</small></button>
+          </div>
+
+          <div class="pw-stage">
+            <span class="n" id="pw3No">0</span>
+            <span class="t" id="pw3Stg">대기 — 방출 전</span>
+            <span class="clk" id="pw3Clk">0.0 s</span>
+          </div>
+
+          <div class="pw-canvas">
+            <canvas id="pw3Cv" width="1000" height="470" role="img" aria-label="세 가지 방출 방식의 약제량과 방출 진행을 보여 주는 애니메이션"></canvas>
+            <div class="pw-ovl">
+              <span id="pw3Ovl1">필요량 계산</span>
+              <span id="pw3Ovl2">방출 0 %</span>
+            </div>
+          </div>
+
+          <div class="pw-grid">
+            <div class="pw-tile" id="pw3TA"><i id="pw3L1">필요 약제량</i><b><span id="pw3A">77.4</span> <small>㎏</small></b></div>
+            <div class="pw-tile" id="pw3TB"><i id="pw3L2">방출된 양</i><b><span id="pw3B">0.0</span> <small>㎏</small></b></div>
+            <div class="pw-tile" id="pw3TC"><i id="pw3L3">방출 능력</i><b><span id="pw3C">2.58</span> <small id="pw3U3">㎏/s</small></b></div>
+            <div class="pw-tile" id="pw3TD"><i id="pw3L4">경과</i><b><span id="pw3D">0.0</span> <small>s</small></b></div>
+          </div>
+
+          <div class="pw-verdict">
+            <span class="pw-chip" id="pw3Chip1">계산 —</span>
+            <span class="pw-chip" id="pw3Chip2">조건 —</span>
+          </div>
+
+          <div id="pw3CtrlTotal">
+            <div class="pw-slider">
+              <label>방호구역 체적 <b><span id="pw3Vv">200</span> ㎥</b></label>
+              <input type="range" id="pw3Vr" min="50" max="400" step="10" value="200" aria-label="방호구역 체적" />
+            </div>
+            <div class="pw-slider">
+              <label>개구부 면적(자동폐쇄장치 없음) <b><span id="pw3Av">2.0</span> ㎡</b></label>
+              <input type="range" id="pw3Ar" min="0" max="5" step="0.5" value="2" aria-label="개구부 면적" />
+            </div>
+          </div>
+
+          <div id="pw3CtrlLocal" hidden>
+            <div class="pw-slider">
+              <label>방호공간 체적 V <b><span id="pw3LV">100</span> ㎥</b></label>
+              <input type="range" id="pw3LVr" min="10" max="300" step="10" value="100" aria-label="방호공간 체적" />
+            </div>
+            <div class="pw-slider">
+              <label>벽면적 a / A <b><span id="pw3LR">0.20</span></b></label>
+              <input type="range" id="pw3LRr" min="0" max="0.9" step="0.05" value="0.2" aria-label="벽면적 비" />
+            </div>
+          </div>
+
+          <div id="pw3CtrlHose" hidden>
+            <div class="pw-slider">
+              <label>노즐 1자루의 약제(종류) <b><span id="pw3Hv">제2·3종 30 ㎏ · 27 ㎏/분</span></b></label>
+              <input type="range" id="pw3Hr" min="0" max="2" step="1" value="0" aria-label="약제 종류" />
+            </div>
+          </div>
+
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn" id="pw3K1">제1종</button>
+            <button type="button" class="pw-btn on" id="pw3K2">제2·3종</button>
+            <button type="button" class="pw-btn" id="pw3K4">제4종</button>
+            <span class="pw-sp"></span>
+            <button type="button" class="pw-btn on" id="pw3Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn on" id="pw3Sfx" aria-pressed="true">🎵 효과음</button>
+          </div>
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn" data-act="play" id="pw3Play">▶ 재생</button>
+            <button type="button" class="pw-btn" id="pw3Reset">↺ 초기화</button>
+          </div>
+
+          <p class="pw-narr" id="pw3Narr">전역방출입니다. 먼저 체적과 개구부 면적으로 필요량을 계산합니다.</p>
+          <p class="pw-note">
+            전역은 <b>저장량을 30초 안에 내보내는지</b>를 봅니다. 30초는 방출시간의 상한이고 진압·도달 시간의 보장이 아닙니다.
+            호스릴의 67초는 표의 두 값을 나눈 <b>산술 예시</b>입니다. 국소의 a/A는 계산 편의를 위한 비율이며, A에는 벽이 없는 쪽도
+            벽이 있다고 가정한 면적이 들어갑니다.
+          </p>
+        </div>
+      </section>
+      <!-- ══ 12.6 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s126">
+        <h2><span class="sn">12.6</span>계통과 안전 — 왜 장치가 겹겹인가</h2>
+
+        <p>
+          분말은 <b>한 번 나가면 되돌릴 수 없다.</b> 가스도 마찬가지지만, 분말은 나간 뒤 방을 덮어 사람의 눈과 호흡을 빼앗는다.
+          그래서 계통은 “빨리 쏘는 것”보다 <b>“잘못 쏘지 않는 것”</b>에 무게를 둔다.
+        </p>
+
+        <p><b>감지에서 방출까지의 순서.</b></p>
+
+        <ul class="checks">
+          <li data-n="1"><b>교차회로</b><span>방호구역 안에 2 이상의 감지기 회로를 두고, <b>인접한 2 이상</b>이 감지해야 작동한다(1.7.1.7 정의, 2.9.1.2). 한 개의 오작동으로 약제가 나가지 않게 하는 첫 겹이다.</span></li>
+          <li data-n="2"><b>경보</b><span>자동식은 감지기와 연동해, 수동식은 조작 과정에서 울린다(2.10.1.1). 방출이 시작된 뒤 <b>1분 이상</b> 계속된다(2.10.1.2). 30초 방출보다 긴 이유를 기준은 적지 않지만, 분말이 가라앉는 동안에도 위험이 남는다는 설명이 붙는다.</span></li>
+          <li data-n="3"><b>자동폐쇄</b><span>환기장치를 먼저 멈추고(2.11.1.1), 개구부·통기구를 닫는다(2.11.1.2). 복구는 <b>구획 밖에서</b> 해야 한다(2.11.1.3). 방출 뒤 방 안은 분진으로 가득해 들어가서 조작할 수 없다.</span></li>
+          <li data-n="4"><b>기동</b><span>수동식 기동장치는 전역은 구역마다, 국소는 대상물마다(2.4.1.1), <b>출입구 부근 등 조작자가 쉽게 피난할 수 있는 곳</b>(2.4.1.2), 조작부 높이 <b>0.8~1.5 m</b>와 보호판(2.4.1.3), 표지(2.4.1.4), 전원표시등(2.4.1.5). 방출용스위치는 음향경보와 연동(2.4.1.6).</span></li>
+          <li data-n="5"><b>이중 개방</b><span>전기식 기동장치로 <b>7병 이상</b>을 동시에 열 때는 <b>2병 이상</b>에 전자개방밸브를 붙인다(2.4.2.2). 가압용가스가 3병 이상이면 2개 이상에 전자개방밸브(2.2.2). 하나가 걸려도 개방을 보장한다.</span></li>
+          <li data-n="6"><b>비상전원</b><span>상용전원이 끊겨도 <b>20분 이상</b> 유효하게 작동해야 한다(2.12.1.2).</span></li>
+        </ul>
+
+        <p>
+          <b>방출지연스위치 — 무엇을 미루는 장치인가.</b> 2.4.1은 수동식 기동장치의 부근에 <b>방출지연스위치</b>를 두라고 정한다.
+          원문의 정의는 “<b>자동복귀형 스위치로서 수동식 기동장치의 타이머를 순간 정지시키는 기능의 스위치</b>”다. 즉 기동장치 옆에서
+          <b>타이머를 잠깐 멈추는</b> 장치이고, 손을 떼면 원래대로 돌아간다. 이것을 <b>“방 안에 남아 이 스위치를 눌러 시간을 벌라”</b>는
+          안내로 쓰면 안 된다. 기동장치는 애초에 쉽게 피난할 수 있는 자리에 두고(2.4.1.2), 원칙은 <b>즉시 대피</b>다. 지연 시간의 숫자는
+          기준이 정하지 않는다. 회자되는 30초·20초는 설계·승인·제어반 설정에서 오는 값이지 조문의 값이 아니다.
+        </p>
+
+        <p>
+          <b>비상전원 20분은 그 자체의 기준이다.</b> 2.12.1.2는 “분말소화설비를 유효하게 20분 이상 작동할 수 있어야 한다”고만 정한다.
+          30초 방출에 1분 경보와 배연 시간을 더해 20분이 나왔다고 단정할 근거는 없다. 그렇게 읽으면 다른 설비의 비상전원 시간과
+          섞이기 시작한다.
+        </p>
+
+        <p>
+          <b>가스압력식 기동장치의 숫자들</b>은 이 계통이 얼마나 높은 압력을 다루는지를 보여준다. 기동용가스용기와 밸브는 <b>25 ㎫ 이상</b>을
+          견뎌야 하고(2.4.2.3.1), 내압시험압력의 0.8배부터 내압시험압력 이하에서 작동하는 안전장치를 둔다(2.4.2.3.2). 충전은 용적 5 L 이상에
+          비활성기체를 6.0 ㎫ 이상(21 ℃ 기준) 넣는 방식 등으로 정해진다(2.4.2.3.3). 작은 용기에 고압을 담는 쪽이 유리하기 때문이다.
+        </p>
+
+        <p>
+          <b>가압용가스의 압력조정기</b>는 <b>2.5 ㎫ 이하</b>에서 조정 가능해야 한다(2.2.3). 가스 용기의 고압을 배관과 분사헤드가 견디는
+          압력으로 낮추는 지점이다.
+        </p>
+
+        <figure class="figure">
+          <div class="fig-box">
+            <svg viewBox="0 0 400 320" role="img" aria-label="분말소화설비 계통도 — 저장용기, 가압용가스, 선택밸브, 분사헤드, 제어반">
+              <rect x="14" y="40" width="46" height="66" rx="5" class="box" />
+              <text x="37" y="60" class="tk" font-size="9.5" text-anchor="middle">저장</text>
+              <text x="37" y="72" class="tk" font-size="9.5" text-anchor="middle">용기</text>
+              <text x="37" y="96" class="tm" font-size="8" text-anchor="middle">3병</text>
+              <rect x="14" y="130" width="46" height="46" rx="5" class="box" />
+              <text x="37" y="150" class="tk" font-size="9" text-anchor="middle">가압</text>
+              <text x="37" y="162" class="tk" font-size="9" text-anchor="middle">가스</text>
+              <line x1="60" y1="73" x2="100" y2="73" class="ln-mid" />
+              <line x1="60" y1="153" x2="100" y2="153" class="ln-mid" />
+              <rect x="100" y="60" width="40" height="26" rx="4" class="box" />
+              <text x="120" y="77" class="tm" font-size="8" text-anchor="middle">체크밸브</text>
+              <rect x="100" y="140" width="40" height="26" rx="4" class="box" />
+              <text x="120" y="157" class="tm" font-size="8" text-anchor="middle">압력조정기</text>
+              <line x1="140" y1="73" x2="196" y2="73" class="ln-mid" />
+              <line x1="140" y1="153" x2="196" y2="153" class="ln-mid" />
+              <rect x="196" y="58" width="52" height="30" rx="4" class="box" />
+              <text x="222" y="77" class="tk" font-size="9" text-anchor="middle">선택밸브</text>
+              <line x1="248" y1="73" x2="300" y2="73" class="ln-mid" />
+              <line x1="300" y1="73" x2="300" y2="46" class="ln-mid" />
+              <line x1="300" y1="46" x2="352" y2="46" class="ln-mid" />
+              <line x1="300" y1="73" x2="300" y2="100" class="ln-mid" />
+              <line x1="300" y1="100" x2="352" y2="100" class="ln-mid" />
+              <text x="356" y="44" class="tk" font-size="8.5">A구역 헤드</text>
+              <text x="356" y="98" class="tk" font-size="8.5">B구역 헤드</text>
+              <rect x="196" y="140" width="52" height="26" rx="4" class="box" />
+              <text x="222" y="157" class="tm" font-size="8" text-anchor="middle">정압작동</text>
+              <line x1="222" y1="140" x2="222" y2="88" class="ln-mid dash" />
+              <rect x="100" y="210" width="92" height="44" rx="6" class="box" />
+              <text x="146" y="230" class="tk" font-size="9" text-anchor="middle">제어반</text>
+              <text x="146" y="244" class="tm" font-size="7.6" text-anchor="middle">교차회로 2회로</text>
+              <rect x="230" y="210" width="72" height="30" rx="5" class="box" />
+              <text x="266" y="229" class="tk" font-size="8.6" text-anchor="middle">수동기동</text>
+              <text x="266" y="240" class="tm" font-size="7.2" text-anchor="middle">0.8~1.5 m</text>
+              <line x1="230" y1="225" x2="192" y2="225" class="ln-mid" />
+              <rect x="310" y="210" width="76" height="30" rx="5" class="box" />
+              <text x="348" y="229" class="tk" font-size="8.4" text-anchor="middle">방출지연스위치</text>
+              <text x="348" y="240" class="tm" font-size="6.8" text-anchor="middle">자동복귀형</text>
+              <line x1="310" y1="225" x2="302" y2="225" class="ln-mid" />
+              <text x="14" y="286" class="tm" font-size="8.6">※ 개념도 — 정량 축 없음. 선택밸브가 해당 구역으로만 길을 열고,</text>
+              <text x="14" y="299" class="tm" font-size="8.6">   주밸브는 용기 압력이 설정값에 이를 때 열린다(시뮬레이터 ①과 대응).</text>
+            </svg>
+          </div>
+          <figcaption>그림 12-4 · 계통도 — 저장용기에서 선택밸브를 지나 방호구역으로</figcaption>
+        </figure>
+      </section>
+
+      <!-- ══ 12.7 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s127">
+        <h2><span class="sn">12.7</span>가스계와 나란히 놓기 — 무엇을 어디에 쓰는가</h2>
+
+        <div class="tbl-cap">표 12-10 · 가스계와 분말의 자리</div>
+        <div class="tbl-scroll">
+          <table class="cmp dl wrap">
+            <thead><tr><th>기준</th><th>가스계(CO₂·할로겐·불활성)</th><th>분말</th></tr></thead>
+            <tbody>
+              <tr><td>밀폐도</td><td data-l="가스">성능의 절반 — 개구부·과압배출·도어팬까지 검증</td><td data-l="분말">전역은 <b>방출 전 폐쇄가 원칙</b>, 닫지 못한 개구부는 가산</td></tr>
+              <tr><td>옥외·반개방</td><td data-l="가스">사실상 불가</td><td data-l="분말"><b>가능</b></td></tr>
+              <tr><td>표면 불꽃 제압</td><td data-l="가스">빠른 편(10초~1분 방출)</td><td data-l="분말">덮는 속도가 빠른 편 — 다만 30초는 <b>방출시간 상한</b>이지 진압 보장이 아니다</td></tr>
+              <tr><td>잔류물</td><td data-l="가스">없음</td><td data-l="분말"><b>분진 뒤덮음</b> — 전산·정밀기기 치명</td></tr>
+              <tr><td>심부화재</td><td data-l="가스">농도 유지·방출시간 연장으로 대응</td><td data-l="분말"><b>냉각이 없어 불리</b> — 재발화 감시 필요</td></tr>
+              <tr><td>인체</td><td data-l="가스">농도·시간으로 관리(상주 제한)</td><td data-l="분말">시야 상실·흡입 — 대피 전제</td></tr>
+              <tr><td>배관</td><td data-l="가스">단상, 계산 단순</td><td data-l="분말"><b>2상</b> — 침적·마모·분기 제약</td></tr>
+              <tr><td>유지관리</td><td data-l="가스">압력·충전밀도</td><td data-l="분말"><b>고결·가압가스 누설·분진 제거</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          선택의 갈림은 두 질문으로 정리된다. <b>“끄고 나서 그 방을 다시 써야 하는가?”</b> → 그렇다면 가스계. <b>“그 방을 닫을 수 있는가,
+          사람이 상주하는가?”</b> → 닫을 수 없거나 상주한다면 가스계의 전제가 무너지므로 분말 쪽으로 간다. 전산실·통신실·문화재는 앞의
+          질문이, 주차장·도장·용접·야적장은 뒤의 질문이 답을 정한다.
+        </p>
+      </section>
+
+      <!-- ══ 12.8 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s128">
+        <h2><span class="sn">12.8</span>무너지는 자리 — 고결, 누설, 그리고 40 ℃</h2>
+
+        <p>
+          <b>고결(Caking).</b> 탄산수소염은 흡습성이다. 용기 안 습도가 오르면 입자 표면에 물막이 생기고, 마르면서 입자 사이에 결정 가교가
+          만들어져 단단한 덩어리가 된다. 덩어리는 흐르지 않으므로 방출 실패로 직결된다. NFTC 108의 저장용기 조항 상당수가 이 하나를 겨눈다.
+        </p>
+
+        <ul class="checks">
+          <li data-n="①"><b>2.1.1.1 · 방호구역 밖 설치</b><span>방호구역 밖에 둔다. 안에 두는 경우에는 피난구 부근 등 정한 자리에 둔다. 화재 열과 소화수에 노출되지 않게 하려는 것이다.</span></li>
+          <li data-n="②"><b>2.1.1.2 · 40 ℃ 이하</b><span>온도가 <b>40 ℃ 이하</b>이고 온도 변화가 작은 곳에 둔다. 이 조항이 12.8의 제목이다.</span></li>
+          <li data-n="③"><b>2.1.1.3 · 직사광선·빗물</b><span>직사광선을 받거나 빗물이 스며들 우려가 없는 곳에 둔다. 수분 유입을 직접 막는 조항이다.</span></li>
+          <li data-n="④"><b>2.1.1.4 · 방화구획</b><span>방화문으로 방화구획된 실에 둔다. 화재 시 열을 차단하는 위치 조건이다.</span></li>
+          <li data-n="⑤"><b>2.1.1.6 · 용기 간격</b><span>용기 사이를 <b>3 ㎝ 이상</b> 띄운다. 무게·압력 점검 공간을 확보하는 조항이다.</span></li>
+          <li data-n="⑥"><b>2.2.4.4 · 청소용 가스</b><span>청소에 필요한 가스는 <b>별도 용기</b>에 저장한다. 잔류 약제를 밀어내는 가스와 방출용 가스를 섞지 않으려는 것이다.</span></li>
+        </ul>
+
+        <p>
+          <b>왜 하필 40 ℃인가.</b> 기준은 이유를 적지 않는다. 온도가 오르내리면 용기 안 공기가 팽창·수축하며 외부 공기를 드나들 수 있다는
+          설명(속칭 용기 호흡)이 실무에서 회자되지만, <b>“정상적으로 밀폐된 용기가 외부 습기를 반복 흡입한다”는 것은 확인된 사실이 아니다.</b>
+          기준이 함께 요구하는 것은 <b>온도 변화가 작은 곳</b>이라는 조건이고, 그 두 조건을 그대로 외우는 편이 안전하다.
+        </p>
+
+        <p>
+          <b>가압가스 누설.</b> 축압식은 상시 압력이므로 <b>지시압력계</b>(2.1.2.6)의 바늘이 유일한 조기 경보다. 가압식은 가압용가스 용기의
+          압력과 <b>압력조정기</b> 설정을 따로 확인해야 한다. 누설은 고결보다 발견이 늦다. 압력이 조금씩 빠져도 외관은 멀쩡하기 때문이다.
+        </p>
+
+        <p>
+          <b>방출 후의 분진.</b> 30초 동안 70 ㎏이 넘는 가루가 방에 뿌려지면, 방 안은 시야가 사라지고 바닥에 두꺼운 층이 남는다.
+          전기·전자 기기에는 치명적이고, 청소에는 며칠이 걸린다. 그래서 분말은 <b>“불을 끄는 비용”과 “방을 되찾는 비용”을 함께 계산해야 하는</b>
+          설비다. 이 비용이 설비 선택을 뒤집는 순간이 12.7의 두 질문이다.
+        </p>
+
+        <p>
+          <b>남는 위험은 재발화다.</b> 분말은 표면의 불꽃을 끄지만 심부의 열을 빼앗지 않는다. 방출이 끝난 뒤에도 <b>잔염 감시와 재진입 확인</b>이
+          필요하다. 이 절차는 기준에 수치로 정해져 있지 않다. 현장 절차(<b>환기 → 계측 → 권한자 확인</b>)로 남긴다.
+        </p>
+      </section>
+
+      <div class="ch-sum">
+        <b>제12장의 정리</b>
+        <p>① 충전비 0.8 이상(2.1.2.4)과 종류별 최소 내용적(2.1.2.1)은 <b>그 자체로 적합·부적합 판정</b>이고, 주밸브는 <b>용기 압력이 설정값에 이를 때</b> 열린다(정압작동장치). 두 축을 잇지 않는다.</p>
+        <p>② 질소 40 L/㎏(가압식)·10 L/㎏(축압식)은 <b>35 ℃·1기압 환산</b>이다. CO₂는 20 g/㎏에 배관 청소분을 더한다.</p>
+        <p>③ 전역의 개구부 가산(2.3.2.1.2)은 <b>저장량 산정 규칙</b>이고, 방출 전 폐쇄 의무(2.11.1)를 대신하지 않는다. 200 ㎥·제3종·개구부 2 ㎡ → <b>77.4 ㎏</b>, 평균 2.58 ㎏/s.</p>
+        <p>④ 30초는 <b>법정 저장량의 방출시간 상한</b>이다. 진압·부유·도달 시간을 보장하지 않는다.</p>
+        <p>⑤ 국소는 Q = X − Y(a/A) [㎏/㎥], 저장량 = 1.1 × Q × V [㎏]. X/Y는 제1종 5.2/3.9, 제2·3종 3.2/2.4, 제4종 2.0/1.5. <b>A는 벽이 없는 쪽도 벽이 있다고 가정한 면적</b>을 포함한다.</p>
+        <p>⑥ 호스릴은 <b>연기 우려가 없고 2.8.3.1 또는 .2에 해당</b>하는 곳에만(차고·주차장 제외). 67초는 <b>산술 예시</b>다.</p>
+        <p>⑦ 방출지연스위치는 <b>기동장치 옆 타이머를 순간 멈추는 자동복귀형</b> 장치다. 원칙은 즉시 대피. 비상전원 20분은 <b>그 자체의 기준</b>이다.</p>
+      </div>
+
+      <div class="study-bar">
+        <label class="check-label"><input type="checkbox" data-done="2026-12-08::1" onchange="onDone(this)"> 이 장 학습 완료</label>
+        <span class="save-state"></span>
+      </div>
+    </article>
+
+    <p class="foot-note">
+      참고 · NFTC 108(분말소화설비의 화재안전기술기준, 국립소방연구원공고 제2023-3호, 시행 2023.2.10.) §1.7 / §2.1~2.2 / §2.3~2.8 / §2.9~2.12 —
+      국가법령정보센터 원문 대조. 표 2.1.2.1·2.3.2.1.1·2.3.2.1.2·2.3.2.3·2.8.4.4 및 식 (2.3.2.2)의 X·Y는 원문 표와 대조했습니다.
+      시뮬레이터의 압력·유속·퇴적률·시간은 원리를 보이기 위한 <b>개념 모델·교육용 가정값</b>이며 기준 적합성 판정 도구가 아닙니다.
+      화면의 판정은 해당 기준 항목의 조건 충족만 표시하고, 소화 성능이나 안전성의 합격을 뜻하지 않습니다.
+      <br />
+      제작: 머꽁이부하 (2026-12-08 06:56) · 검수: ChatGPT (2026-12-08 06:26)
+    </p>
+
+    <div id="inspectionReportMount"></div>
+
+    <script type="application/json" id="fx-inspection-data">
+    {
+      "title": "2026-12-08 아침 교안·분말소화설비 검수표",
+      "updatedAt": "2026-12-08 06:56",
+      "summary": "분말소화설비 교안을 원문 조항과 대조하며 확인하고 고친 내용입니다. 수치는 국가법령정보센터의 기준 표와 맞췄습니다.",
+      "items": [
+        { "category": "충전비·정압작동", "status": "수정", "target": "12.3 본문·시뮬레이터 ①", "detail": "충전비 0.8 이상과 종류별 최소 내용적은 그 자체로 적합·부적합을 판정하는 기준이고, 주밸브는 용기 압력이 설정값에 이르렀을 때 열린다는 것을 따로 적었습니다. 충전비가 모자라면 밸브가 열리지 않는다는 식의 연결과, 설정압 도달을 흐름 준비 완료로 읽히게 한 문장을 없앴습니다. 밸브가 열리기 전에는 배관과 하류에 흐름이 그려지지 않습니다." },
+        { "category": "가스량 환산", "status": "수정", "target": "12.3 표·본문", "detail": "질소 40·10 L/㎏에 35 ℃·1기압 상태로 환산한 값이라는 조건을 붙였습니다. 가압식과 축압식의 요구량이 4배 차이 나는 설계 이유는 기준이 적지 않으므로 단정하지 않고 해석으로 구분했습니다." },
+        { "category": "개구부 가산", "status": "수정", "target": "12.1·12.5 전역", "detail": "자동폐쇄장치가 없는 개구부의 가산은 저장량을 계산하는 규칙이고, 방출 전에 환기를 멈추고 개구부·통기구를 닫아야 하는 의무를 대신하지 않는다고 나눠 적었습니다. '분말은 밀폐가 필요 없다', '열린 채로 계산한다'는 문장을 지웠습니다. 200 ㎥·제3종·개구부 2 ㎡의 77.4 ㎏과 평균 2.58 ㎏/s는 그대로 두었습니다." },
+        { "category": "30초의 뜻", "status": "수정", "target": "12.1·12.5·시뮬레이터 ③", "detail": "30초 이내 방출은 법정 저장량을 내보내는 시간의 상한이며 진압·부유·도달 시간을 보장하는 값이 아니라고 본문·표·시뮬레이터에 같이 적었습니다. 저장량 방출과 하류 도달량을 서로 다른 값으로 분리했습니다." },
+        { "category": "국소방출 식", "status": "수정", "target": "12.5 공식·표 12-8·시뮬레이터 ③", "detail": "Q의 단위(㎏/㎥)를 식과 결과까지 유지하고, X·Y를 제1종 5.2/3.9, 제2·3종 3.2/2.4, 제4종 2.0/1.5로 채웠습니다. 미확인으로 비워 두었던 표기를 없앴습니다. A는 벽이 없다고 0이 되는 값이 아니라 벽이 있다고 가정한 부분까지 포함한다는 점을 덧붙이고, 벽 반사 설명은 조문 근거가 아닌 설명 가설로 구분했습니다." },
+        { "category": "호스릴 허용 조건", "status": "수정", "target": "12.5 호스릴·표 12-9·시뮬레이터 ③", "detail": "연기가 현저하게 찰 우려가 없는 장소이면서 지상 1층·피난층 개구부 15 % 이상(2.8.3.1) 또는 전기·화기 부분이 구획의 1/5 미만(2.8.3.2)인 곳 중 하나라는 구조로 나누고, 차고·주차장 제외를 함께 적었습니다. 67초는 표의 저장량과 분당 방출량을 나눈 산술 예시일 뿐 법정 사용시간이 아니라고 서두·표·시뮬레이터에 같이 적었습니다." },
+        { "category": "안전 동작 안내", "status": "수정", "target": "12.6·12.8", "detail": "방출지연스위치는 수동식 기동장치 부근에서 타이머를 순간 멈추는 자동복귀형 장치로만 적고, 방 안에 남아 시간을 버는 안내로 쓰지 않았습니다. 비상전원 20분은 그 자체의 성능기준이며 방출·경보·배연 시간을 더한 값이라고 단정하지 않았습니다. 40 ℃ 상한과 온도 변화가 작은 곳은 기준으로 적고, 용기가 습기를 반복 흡입한다는 설명은 확인되지 않은 가설로 구분했습니다." },
+        { "category": "시뮬레이터·화면", "status": "확인", "target": "시뮬레이터 3개·표·도해", "detail": "퇴적 30 %를 '교육용 가정값'으로 화면에 표시하고 법정·실측 임계치로 쓰지 않았습니다. 재생·일시정지·초기화, 내레이션·효과음 토글이 동작하는지, 400px에서 시뮬레이터 무대와 핵심 수치가 한 화면에 들어오는지, 표와 도해가 가로로 넘치지 않는지 확인했습니다." }
+      ]
+    }
+    </script>
+    <script>
+    /* ── 2026-12-08 · 분말소화설비 시뮬레이터 3개 ───────────────────────────── */
+    (function () {
+      "use strict";
+
+      /* ══ 공통: 효과음 · 내레이션 ═════════════════════════ */
+      var AC = null;
+      function ac() {
+        if (!AC) {
+          try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+        }
+        if (AC && AC.state === "suspended") { try { AC.resume(); } catch (e) {} }
+        return AC;
+      }
+      function tone(freq, dur, type, vol) {
+        var c = ac(); if (!c) return;
+        try {
+          var o = c.createOscillator(), g = c.createGain();
+          o.type = type || "sine";
+          o.frequency.setValueAtTime(freq, c.currentTime);
+          g.gain.setValueAtTime(0.0001, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(vol || 0.06, c.currentTime + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+          o.connect(g); g.connect(c.destination);
+          o.start(); o.stop(c.currentTime + dur + 0.02);
+        } catch (e) {}
+      }
+      function noiseBurst(dur, vol) {
+        var c = ac(); if (!c) return;
+        try {
+          var n = Math.floor(c.sampleRate * dur);
+          var buf = c.createBuffer(1, n, c.sampleRate);
+          var d = buf.getChannelData(0);
+          for (var i = 0; i < n; i++) { d[i] = (Math.random() * 2 - 1) * (1 - i / n); }
+          var s = c.createBufferSource(), g = c.createGain();
+          s.buffer = buf; g.gain.value = vol || 0.07;
+          var f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1600; f.Q.value = 0.7;
+          s.connect(f); f.connect(g); g.connect(c.destination);
+          s.start();
+        } catch (e) {}
+      }
+      function say(text, on) {
+        if (!on || !window.speechSynthesis) return;
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(String(text).replace(/[<>&]/g, ""));
+          u.lang = "ko-KR"; u.rate = 1.02; u.pitch = 1.0;
+          var vs = window.speechSynthesis.getVoices() || [];
+          for (var i = 0; i < vs.length; i++) {
+            if (/ko(-|_)?KR/i.test(vs[i].lang)) { u.voice = vs[i]; break; }
+          }
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+      function stopSay() { if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
+      function isDark() { return document.documentElement.dataset.theme === "dark"; }
+      function P() {
+        var d = isDark();
+        return {
+          dark: d,
+          ink: d ? "#e2e8f0" : "#0f172a",
+          ink2: d ? "#94a3b8" : "#475569",
+          ink3: d ? "#64748b" : "#94a3b8",
+          line: d ? "#2c3b52" : "#e0e6ef",
+          card: d ? "#0d1626" : "#ffffff",
+          soft: d ? "#111f33" : "#f4f7fc",
+          blue: d ? "#60a5fa" : "#2563eb",
+          blueSoft: d ? "rgba(96,165,250,.16)" : "rgba(37,99,235,.10)",
+          green: d ? "#34d399" : "#059669",
+          red: d ? "#f87171" : "#dc2626",
+          amber: d ? "#fbbf24" : "#d97706",
+          powder: d ? "#d7a45a" : "#b45309",
+          powderSoft: d ? "rgba(215,164,90,.28)" : "rgba(180,83,9,.22)",
+          water: d ? "#7dd3fc" : "#38bdf8"
+        };
+      }
+      function roundRect(g, x, y, w, h, r) {
+        var rr = Math.min(r, w / 2, h / 2);
+        g.beginPath();
+        g.moveTo(x + rr, y);
+        g.lineTo(x + w - rr, y); g.quadraticCurveTo(x + w, y, x + w, y + rr);
+        g.lineTo(x + w, y + h - rr); g.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        g.lineTo(x + rr, y + h); g.quadraticCurveTo(x, y + h, x, y + h - rr);
+        g.lineTo(x, y + rr); g.quadraticCurveTo(x, y, x + rr, y);
+        g.closePath();
+      }
+      function label(g, txt, x, y, color, size, align, weight) {
+        g.save();
+        g.fillStyle = color; g.textAlign = align || "left"; g.textBaseline = "middle";
+        g.font = (weight || 700) + " " + (size || 22) + "px -apple-system, 'Apple SD Gothic Neo', 'Pretendard', sans-serif";
+        g.fillText(txt, x, y);
+        g.restore();
+      }
+
+      /* ══ 시뮬레이터 ① — 충전비 · 가스량 · 정압작동 ═════════ */
+      (function () {
+        var root = document.getElementById("pw1");
+        if (!root) return;
+        var cv = document.getElementById("pw1Cv"), g = cv.getContext("2d");
+        var W = 1000, H = 470;
+        var el = {
+          no: document.getElementById("pw1No"), stg: document.getElementById("pw1Stg"),
+          clk: document.getElementById("pw1Clk"), ov1: document.getElementById("pw1Ovl1"),
+          ov2: document.getElementById("pw1Ovl2"),
+          p: document.getElementById("pw1P"), c: document.getElementById("pw1C"),
+          gm: document.getElementById("pw1G"), q: document.getElementById("pw1Q"),
+          tP: document.getElementById("pw1TP"), tC: document.getElementById("pw1TC"),
+          tG: document.getElementById("pw1TG"), tQ: document.getElementById("pw1TQ"),
+          chipC: document.getElementById("pw1ChipC"), chipG: document.getElementById("pw1ChipG"),
+          chipV: document.getElementById("pw1ChipV"),
+          cr: document.getElementById("pw1Cr"), crv: document.getElementById("pw1Cv2"),
+          gr: document.getElementById("pw1Gr"), grv: document.getElementById("pw1Gv"),
+          play: document.getElementById("pw1Play"), reset: document.getElementById("pw1Reset"),
+          voice: document.getElementById("pw1Voice"), sfx: document.getElementById("pw1Sfx"),
+          narr: document.getElementById("pw1Narr"), tag: document.getElementById("pw1Tag")
+        };
+        var mode = "hp", cb = 0.90, gas = 40;
+        var t = 0, playing = false, voiceOn = true, sfxOn = true, last = 0;
+        var press = 0, mass = 30, vented = 0, doneFire = false;
+        var SET = 1.0;           /* 교육용 예시 설정압 */
+        var USE = 1.6;           /* 축압식 교육용 예시 사용압 */
+        var particles = [];
+        for (var i = 0; i < 90; i++) {
+          particles.push({ x: Math.random(), y: Math.random(), sp: 0.4 + Math.random() * 0.9, ph: Math.random() * 6.28 });
+        }
+        var STAGES = [
+          { s: "대기 — 주밸브 닫힘" },
+          { s: "가압 — 용기 압력 상승" },
+          { s: "설정압 도달 — 정압작동" },
+          { s: "주밸브 개방 — 방출" },
+          { s: "방출 — 배관·하류 흐름" },
+          { s: "방출 종료 — 청소(2.1.2.5)" }
+        ];
+        var stage = 0, saidStage = -1;
+
+        function req() { return mode === "lp" ? 10 : 40; }
+        function setStage(n) {
+          if (stage === n) return;
+          stage = n;
+          el.no.textContent = n;
+          el.stg.textContent = STAGES[n].s;
+          if (n === 2 && saidStage !== 2) { if (sfxOn) tone(660, 0.12, "triangle", 0.05); }
+          if (n === 3 && saidStage !== 3) { if (sfxOn) tone(300, 0.16, "square", 0.045); }
+          if (n === 5 && saidStage !== 5) { if (sfxOn) { tone(880, 0.13, "sine", 0.04); tone(1180, 0.16, "sine", 0.035); } }
+          narrate();
+        }
+        function narrate() {
+          var txt = "";
+          if (stage === 0) txt = "대기 상태입니다. 분말은 용기 안에 있고, 배관에는 흐름이 없습니다.";
+          else if (stage === 1) txt = (mode === "lp")
+            ? "축압식은 용기 안에 이미 압력이 걸려 있습니다. 기동하면 설정압을 넘은 상태이므로 압력을 올릴 필요가 없습니다."
+            : "가압용가스 용기에서 가스가 들어와 용기 압력이 올라갑니다. 아직 설정압에 이르지 않았습니다.";
+          else if (stage === 2) txt = "용기 내부압력이 설정압에 이르렀습니다. 정압작동장치가 주밸브를 열 준비를 합니다. 설정압 도달은 밸브가 열리는 조건이고, 흐름이 완전히 준비되었다는 보증은 아닙니다.";
+          else if (stage === 3) txt = "주밸브가 열렸습니다. 이제서야 배관에 분말이 들어갑니다. 충전비 " + cb.toFixed(2) + " L/㎏는 별도로 판정하는 값입니다.";
+          else if (stage === 4) txt = "분말과 가스가 섞여 배관을 지나 하류로 나갑니다. 배출된 양은 " + vented.toFixed(1) + " 킬로그램입니다.";
+          else txt = "방출이 끝났습니다. 배관에 남은 약제는 청소장치와 별도 청소용 가스로 처리합니다.";
+          el.narr.textContent = txt;
+          if (voiceOn && saidStage !== stage) { saidStage = stage; say(txt, true); }
+        }
+        function valveOpen() {
+          if (mode === "lp") return t > 0.9;
+          if (mode === "cmp") return t > 0.9 || press >= SET;
+          return press >= SET - 0.001 && t > 4.6;
+        }
+        function reset() {
+          t = 0; press = 0; vented = 0; playing = false; stage = 0; saidStage = -1; doneFire = false;
+          el.play.textContent = "▶ 재생"; el.play.classList.remove("on");
+          el.no.textContent = "0"; el.stg.textContent = STAGES[0].s;
+          el.clk.textContent = "0.0 s";
+          stopSay();
+          draw(); tiles();
+        }
+        function tiles() {
+          el.p.textContent = press.toFixed(2);
+          el.c.textContent = cb.toFixed(2);
+          el.gm.textContent = String(gas);
+          var q = (stage >= 3 && vented < mass) ? 1.20 : 0;
+          el.q.textContent = q.toFixed(2);
+          el.tP.className = "pw-tile" + (press >= SET ? " ok" : "");
+          el.tC.className = "pw-tile" + (cb >= 0.8 ? " ok" : " bad");
+          el.tG.className = "pw-tile" + (gas >= req() ? " ok" : " bad");
+          el.tQ.className = "pw-tile" + (q > 0 ? " ok" : "");
+          el.chipC.className = "pw-chip " + (cb >= 0.8 ? "ok" : "bad");
+          el.chipC.textContent = cb >= 0.8 ? "충전비 " + cb.toFixed(2) + " — 기준 충족(2.1.2.4)" : "충전비 " + cb.toFixed(2) + " — 기준 미달(2.1.2.4)";
+          el.chipG.className = "pw-chip " + (gas >= req() ? "ok" : "bad");
+          el.chipG.textContent = "질소 " + gas + " L/㎏ — " + (gas >= req() ? "요구 " + req() + " 이상" : "요구 " + req() + " 미달");
+          var vo = valveOpen();
+          el.chipV.className = "pw-chip " + (vo ? "ok" : "mid");
+          el.chipV.textContent = vo ? "주밸브 — 열림(설정압 도달)" : "주밸브 — 닫힘";
+          el.ov1.textContent = vo ? "주밸브 열림" : "주밸브 닫힘";
+          el.ov2.textContent = vo ? (vented < mass ? "배관 흐름 있음" : "방출 종료") : "배관 흐름 없음";
+          el.tag.textContent = (mode === "lp" ? "축압식" : mode === "cmp" ? "가압식 · 축압식 비교" : "가압식") + " · 충전비·압력은 다른 축";
+        }
+        function draw() {
+          var c = P();
+          g.clearRect(0, 0, W, H);
+          g.fillStyle = c.card; g.fillRect(0, 0, W, H);
+
+          var showTwo = (mode === "cmp");
+          var vx = 210, vy = 116, vw = 170, vh = 276;
+          var vo = valveOpen();
+
+          function vessel(ox, oy, w, h, isLP) {
+            /* 용기 본체 */
+            g.save();
+            roundRect(g, ox, oy, w, h, 18);
+            g.fillStyle = c.soft; g.fill();
+            g.lineWidth = 3; g.strokeStyle = c.ink2; g.stroke();
+            /* 분말 */
+            var fillRatio = Math.max(0.32, Math.min(1, 0.80 * (0.9 / cb)));
+            var ph = (h - 16) * fillRatio;
+            g.save();
+            roundRect(g, ox + 8, oy + h - 8 - ph, w - 16, ph, 12);
+            g.clip();
+            g.fillStyle = c.powderSoft; g.fillRect(ox, oy, w, h + 10);
+            for (var k = 0; k < particles.length; k++) {
+              var pt = particles[k];
+              var px = ox + 12 + pt.x * (w - 24);
+              var py = oy + h - 10 - pt.y * ph;
+              var rise = (vo ? Math.sin(t * 2.2 + pt.ph) * 4 : 0);
+              g.beginPath();
+              g.arc(px, py + rise, 2.6 + pt.sp * 1.1, 0, 6.283);
+              g.fillStyle = c.powder; g.globalAlpha = 0.55 + 0.35 * pt.sp; g.fill();
+              g.globalAlpha = 1;
+            }
+            g.restore();
+            /* 표면선 */
+            g.beginPath();
+            g.moveTo(ox + 9, oy + h - 8 - ph);
+            g.lineTo(ox + w - 9, oy + h - 8 - ph);
+            g.strokeStyle = c.powder; g.lineWidth = 2; g.setLineDash([7, 5]); g.stroke(); g.setLineDash([]);
+            /* 상단 어깨 · 주밸브 */
+            g.beginPath();
+            g.moveTo(ox + w * 0.32, oy); g.lineTo(ox + w * 0.32, oy - 34);
+            g.lineTo(ox + w * 0.68, oy - 34); g.lineTo(ox + w * 0.68, oy);
+            g.strokeStyle = c.ink2; g.lineWidth = 4; g.stroke();
+            /* 밸브 몸통 */
+            var bx = ox + w * 0.68, by = oy - 34;
+            g.save();
+            g.translate(bx, by);
+            g.rotate(vo ? -0.9 : 0);
+            roundRect(g, 0, -10, 40, 20, 6);
+            g.fillStyle = vo ? c.green : c.ink3; g.fill();
+            g.restore();
+            label(g, isLP ? "축압식 · 한 용기" : "가압식 · 약제 용기", ox + w / 2, oy + h + 26, c.ink2, 20, "center", 800);
+            return { ox: ox, oy: oy, w: w, h: h };
+          }
+
+          var V = vessel(vx, vy, vw, vh, mode === "lp");
+
+          /* 별도 가압용가스 용기 / 지시압력계 */
+          if (mode === "hp" || showTwo) {
+            var gx = 40, gy = vy + 70, gw = 74, gh = 150;
+            if (showTwo) { gx = 20; gy = vy + 60; gw = 46; gh = 110; }
+            roundRect(g, gx, gy, gw, gh, 14);
+            g.fillStyle = c.blueSoft; g.fill();
+            g.lineWidth = 3; g.strokeStyle = c.blue; g.stroke();
+            label(g, "가압용", gx + gw / 2, gy + gh / 2 - 12, c.blue, 15, "center", 800);
+            label(g, "가스", gx + gw / 2, gy + gh / 2 + 10, c.blue, 15, "center", 800);
+            g.beginPath();
+            g.moveTo(gx + gw, gy + gh / 2); g.lineTo(vx, gy + gh / 2);
+            g.strokeStyle = c.line; g.lineWidth = 4; g.stroke();
+            label(g, "압력조정기", (gx + gw + vx) / 2 + 4, gy + gh / 2 - 18, c.ink3, 13, "center", 700);
+          }
+          if (mode === "lp" || showTwo) {
+            var dx = (showTwo ? 230 : 400), dy = vy - 8;
+            g.beginPath(); g.arc(dx, dy, 30, 0, 6.283);
+            g.fillStyle = c.card; g.fill(); g.strokeStyle = c.ink2; g.lineWidth = 3; g.stroke();
+            var ang = -Math.PI * 0.75 + Math.min(1, press / 2.4) * Math.PI * 1.5;
+            g.beginPath(); g.moveTo(dx, dy); g.lineTo(dx + Math.cos(ang) * 22, dy + Math.sin(ang) * 22);
+            g.strokeStyle = c.red; g.lineWidth = 3; g.stroke();
+            label(g, "지시압력계", dx, dy + 46, c.ink3, 15, "center", 700);
+          }
+
+          /* 배관 · 분사헤드 */
+          var pipeY = vy - 42;
+          var px0 = vx + vw * 0.68 + 40;
+          g.beginPath();
+          g.moveTo(px0, pipeY); g.lineTo(W - 130, pipeY); g.lineTo(W - 130, pipeY + 150);
+          g.strokeStyle = c.line; g.lineWidth = 12; g.lineCap = "round"; g.stroke();
+          g.beginPath();
+          g.moveTo(px0, pipeY); g.lineTo(W - 130, pipeY); g.lineTo(W - 130, pipeY + 150);
+          g.strokeStyle = c.ink3; g.lineWidth = 2.4; g.stroke();
+
+          /* 배관 내 흐름 — 밸브 열린 뒤에만 */
+          if (vo && vented < mass) {
+            for (var m = 0; m < 26; m++) {
+              var u = ((t * 0.55 + m / 26) % 1);
+              var bx2 = px0 + u * (W - 130 - px0);
+              g.beginPath(); g.arc(bx2, pipeY + Math.sin(m * 1.7 + t * 3) * 4, 3.4, 0, 6.283);
+              g.fillStyle = c.powder; g.globalAlpha = 0.85; g.fill(); g.globalAlpha = 1;
+            }
+            var u2 = ((t * 0.9) % 1);
+            var by2 = pipeY + u2 * 150;
+            g.beginPath(); g.arc(W - 130, by2, 4, 0, 6.283); g.fillStyle = c.powder; g.fill();
+          }
+
+          /* 분사헤드 · 분무 */
+          var hx = W - 130, hy = pipeY + 150;
+          g.beginPath(); g.moveTo(hx - 12, hy); g.lineTo(hx + 12, hy); g.strokeStyle = c.ink2; g.lineWidth = 8; g.stroke();
+          if (vo && vented < mass) {
+            g.save();
+            g.globalAlpha = 0.35;
+            g.beginPath();
+            g.moveTo(hx - 8, hy); g.lineTo(hx - 80, hy + 120); g.lineTo(hx + 80, hy + 120); g.lineTo(hx + 8, hy);
+            g.closePath();
+            g.fillStyle = c.powderSoft; g.fill();
+            g.globalAlpha = 1;
+            for (var n = 0; n < 22; n++) {
+              var a = (n / 22) * Math.PI, rr = 20 + ((t * 90 + n * 17) % 90);
+              g.beginPath();
+              g.arc(hx + Math.cos(Math.PI + a) * rr, hy + Math.sin(a) * rr * 0.85 + 10, 2.8, 0, 6.283);
+              g.fillStyle = c.powder; g.globalAlpha = 0.7; g.fill(); g.globalAlpha = 1;
+            }
+            g.restore();
+          }
+
+          /* 설정압 기준선 · 압력 막대 */
+          var barX = 560, barY = 360, barW = 400, barH = 26;
+          roundRect(g, barX, barY, barW, barH, 13);
+          g.fillStyle = c.soft; g.fill();
+          var pr = Math.min(1, press / 2.4);
+          roundRect(g, barX, barY, Math.max(6, barW * pr), barH, 13);
+          g.fillStyle = press >= SET ? c.green : c.amber; g.fill();
+          var sx = barX + barW * (SET / 2.4);
+          g.beginPath(); g.moveTo(sx, barY - 12); g.lineTo(sx, barY + barH + 12);
+          g.strokeStyle = c.red; g.lineWidth = 2.5; g.setLineDash([6, 4]); g.stroke(); g.setLineDash([]);
+          label(g, "설정압 " + SET.toFixed(1) + " ㎫", sx, barY - 18, c.red, 16, "center", 800);
+          label(g, "용기 압력 " + press.toFixed(2) + " ㎫", barX + 2, barY + barH + 18, c.ink3, 16, "left", 700);
+
+          /* 상태 문구 */
+          var msg, col;
+          if (!vo) { msg = "밸브 닫힘 — 배관·하류에 흐름 없음"; col = c.amber; }
+          else if (vented >= mass) { msg = "방출 종료 — 배관 청소 단계"; col = c.ink2; }
+          else { msg = "주밸브 열림 — 분말이 배관으로"; col = c.green; }
+          label(g, msg, 40, H - 22, col, 20, "left", 800);
+
+          /* 교육용 가정값 표시 */
+          if (cb < 0.8) {
+            label(g, "※ 충전비 미달은 용량 설계의 부적합 — 밸브 개방 조건과 별개", 40, H - 54, c.red, 15, "left", 700);
+          }
+        }
+        function step(dt) {
+          t += dt;
+          el.clk.textContent = t.toFixed(1) + " s";
+          if (mode === "lp") {
+            press = USE;
+            if (t < 0.9) setStage(1); else if (t < 1.5) setStage(2); else setStage(3);
+            if (t > 1.5) setStage(4);
+          } else {
+            if (t < 0.6) { setStage(1); press = 0; }
+            else if (press < SET) {
+              setStage(1);
+              press = Math.min(SET, (t - 0.6) * (SET / 3.0));
+            } else if (t < 4.6) {
+              setStage(2); press = SET;
+            } else {
+              if (press < SET) press = SET;
+              setStage(t < 5.2 ? 3 : 4);
+            }
+          }
+          if (mode === "cmp" && press < SET) { /* 비교 모드에서도 가압식 곡선 */ }
+          if (valveOpen()) {
+            var q = 1.20;
+            vented = Math.min(mass, vented + q * dt);
+            if (vented >= mass) setStage(5);
+          }
+          tiles(); draw();
+        }
+        function loop(ts) {
+          if (!last) last = ts;
+          var dt = Math.min(0.06, (ts - last) / 1000);
+          last = ts;
+          if (playing) step(dt * 1.6);
+          requestAnimationFrame(loop);
+        }
+        el.play.addEventListener("click", function () {
+          playing = !playing;
+          el.play.textContent = playing ? "⏸ 일시정지" : "▶ 재생";
+          el.play.classList.toggle("on", playing);
+          if (!playing) stopSay();
+          if (playing) { ac(); if (sfxOn) tone(110, 0.5, "sine", 0.05); }
+        });
+        el.reset.addEventListener("click", reset);
+        el.cr.addEventListener("input", function () {
+          cb = parseFloat(this.value); el.crv.textContent = cb.toFixed(2); tiles(); draw();
+        });
+        el.gr.addEventListener("input", function () {
+          gas = parseInt(this.value, 10); el.grv.textContent = String(gas); tiles(); draw();
+        });
+        el.voice.addEventListener("click", function () {
+          voiceOn = !voiceOn; this.classList.toggle("on", voiceOn);
+          this.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+          this.textContent = voiceOn ? "🔊 내레이션" : "🔇 내레이션";
+          if (!voiceOn) stopSay(); else narrate();
+        });
+        el.sfx.addEventListener("click", function () {
+          sfxOn = !sfxOn; this.classList.toggle("on", sfxOn);
+          this.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+          this.textContent = sfxOn ? "🎵 효과음" : "🔕 효과음";
+        });
+        var mbtns = root.querySelectorAll("[data-p1m]");
+        for (var mi = 0; mi < mbtns.length; mi++) {
+          mbtns[mi].addEventListener("click", function () {
+            for (var j = 0; j < mbtns.length; j++) mbtns[j].classList.remove("on");
+            this.classList.add("on");
+            mode = this.dataset.p1m;
+            reset();
+            gas = mode === "lp" ? 10 : 40;
+            el.gr.value = String(gas); el.grv.textContent = String(gas);
+            tiles(); draw(); narrate();
+          });
+        }
+        document.addEventListener("click", function (e) {
+          if (e.target && e.target.closest && e.target.closest("[data-theme-toggle]")) {
+            setTimeout(function () { draw(); tiles(); }, 40);
+          }
+        });
+        reset();
+        requestAnimationFrame(loop);
+      })();
+
+      /* ══ 시뮬레이터 ② — 2상 이송 ═══════════════════════ */
+      (function () {
+        var root = document.getElementById("pw2");
+        if (!root) return;
+        var cv = document.getElementById("pw2Cv"), g = cv.getContext("2d");
+        var W = 1000, H = 500;
+        var el = {
+          no: document.getElementById("pw2No"), stg: document.getElementById("pw2Stg"),
+          clk: document.getElementById("pw2Clk"), ov1: document.getElementById("pw2Ovl1"),
+          ov2: document.getElementById("pw2Ovl2"),
+          v: document.getElementById("pw2V"), d: document.getElementById("pw2D"),
+          q: document.getElementById("pw2Q"), tt: document.getElementById("pw2T"),
+          tV: document.getElementById("pw2TV"), tD: document.getElementById("pw2TD"),
+          tQ: document.getElementById("pw2TQ"), tT: document.getElementById("pw2TT"),
+          c1: document.getElementById("pw2Chip1"), c2: document.getElementById("pw2Chip2"),
+          c3: document.getElementById("pw2Chip3"),
+          vr: document.getElementById("pw2Vr"), vv: document.getElementById("pw2Vv"),
+          er: document.getElementById("pw2Er"), ev: document.getElementById("pw2Ev"),
+          b1: document.getElementById("pw2B1"), b2: document.getElementById("pw2B2"),
+          play: document.getElementById("pw2Play"), reset: document.getElementById("pw2Reset"),
+          voice: document.getElementById("pw2Voice"), sfx: document.getElementById("pw2Sfx"),
+          narr: document.getElementById("pw2Narr")
+        };
+        var VMIN = 15;              /* 교육용 가정: 이 아래에서 퇴적이 자란다 */
+        var v = 18, elbows = 0, expander = false;
+        var dep = 0, delivered = 0, t = 0, playing = false, voiceOn = true, sfxOn = true, last = 0;
+        var NEED = 77.4, saidStage = -1;
+        var parts = [];
+        for (var i = 0; i < 70; i++) parts.push({ x: Math.random(), y: Math.random(), r: 2 + Math.random() * 2.2 });
+        var stage = 0;
+
+        function efficiency() {
+          var e = 1 - Math.min(0.62, dep / 100);
+          e -= 0.035 * elbows;
+          if (!expander) e -= 0.02 * Math.min(1, elbows);
+          return Math.max(0.12, e);
+        }
+        function narrate() {
+          var txt;
+          if (stage === 0) txt = "대기 상태입니다. 유속과 곡관 수를 바꾸고 재생을 누르세요.";
+          else if (stage === 1) txt = "유속 " + v + " 미터 매 초로 입자가 흐릅니다. 이 아래에서는 항력이 모자라 바닥에 쌓이기 시작합니다.";
+          else if (stage === 2) txt = "퇴적이 " + dep.toFixed(0) + " 퍼센트를 넘었습니다. 하류로 가는 양이 줄어듭니다. 30 퍼센트는 교육용 가정값입니다.";
+          else txt = "30초 동안 하류로 " + delivered.toFixed(1) + " 킬로그램이 도달했습니다. 저장량 방출과는 다른 값입니다.";
+          el.narr.textContent = txt;
+          if (voiceOn && saidStage !== stage) { saidStage = stage; say(txt, true); }
+        }
+        function reset() {
+          dep = 0; delivered = 0; t = 0; playing = false; stage = 0; saidStage = -1;
+          el.play.textContent = "▶ 재생"; el.play.classList.remove("on");
+          el.no.textContent = "0"; el.stg.textContent = "대기 — 흐름 없음"; el.clk.textContent = "0.0 s";
+          stopSay(); draw(); tiles();
+        }
+        function tiles() {
+          el.v.textContent = String(v);
+          el.d.textContent = dep.toFixed(0);
+          el.q.textContent = delivered.toFixed(1);
+          el.tt.textContent = t.toFixed(1);
+          el.tD.className = "pw-tile" + (dep >= 30 ? " bad" : dep > 0 ? "" : " ok");
+          el.tQ.className = "pw-tile" + (delivered >= NEED ? " ok" : "");
+          el.ov1.textContent = "퇴적 " + dep.toFixed(0) + " %(교육용 가정)";
+          el.ov2.textContent = "하류 도달 " + Math.min(100, Math.round(delivered / NEED * 100)) + " %";
+          el.c1.className = "pw-chip " + (dep >= 30 ? "bad" : "ok");
+          el.c1.textContent = dep >= 30 ? "침적 — 교육용 30 % 초과" : "침적 — 30 % 이하";
+          var skew = elbows === 0 ? 0 : Math.min(0.32, 0.10 * elbows + (expander ? -0.03 : 0));
+          el.c2.className = "pw-chip " + (skew > 0.12 ? "bad" : "ok");
+          el.c2.textContent = "분기 분배 — " + (skew > 0.12 ? "틀어짐 " + Math.round(skew * 100) + " %" : "고른 편");
+          el.c3.className = "pw-chip " + (delivered >= NEED ? "ok" : (t >= 30 ? "bad" : "mid"));
+          el.c3.textContent = "30초 도달 — " + delivered.toFixed(1) + " / " + NEED + " ㎏";
+        }
+        function draw() {
+          var c = P();
+          g.clearRect(0, 0, W, H);
+          g.fillStyle = c.card; g.fillRect(0, 0, W, H);
+
+          var px = 60, pw = 700, py = 170, ph = 110;
+          /* 관 본체 */
+          g.save();
+          roundRect(g, px, py, pw, ph, 8);
+          g.fillStyle = c.soft; g.fill();
+          g.lineWidth = 3; g.strokeStyle = c.ink3; g.stroke();
+          g.clip();
+          /* 퇴적층 */
+          var dh = ph * Math.min(0.72, dep / 100);
+          if (dh > 0.5) {
+            g.fillStyle = c.powderSoft;
+            g.fillRect(px, py + ph - dh, pw, dh);
+            g.strokeStyle = c.powder; g.lineWidth = 2;
+            g.beginPath();
+            for (var xx = 0; xx <= pw; xx += 12) {
+              g.lineTo(px + xx, py + ph - dh + Math.sin(xx * 0.09 + t * 2) * 3);
+            }
+            g.stroke();
+          }
+          /* 입자 */
+          if (playing) {
+            for (var i = 0; i < parts.length; i++) {
+              var p2 = parts[i];
+              p2.x += (v / 34) * 0.020;
+              if (p2.x > 1) { p2.x -= 1; p2.y = Math.random(); }
+              var yMax = 1 - (dh / ph) - 0.05;
+              if (p2.y > yMax) p2.y = yMax - Math.random() * 0.04;
+              var ax = px + 10 + p2.x * (pw - 20);
+              var ay = py + 12 + p2.y * (ph - 24 - dh);
+              g.beginPath(); g.arc(ax, ay, p2.r, 0, 6.283);
+              g.fillStyle = c.powder; g.globalAlpha = 0.85; g.fill(); g.globalAlpha = 1;
+            }
+          } else {
+            for (var j = 0; j < parts.length; j++) {
+              var p3 = parts[j];
+              g.beginPath();
+              g.arc(px + 10 + p3.x * (pw - 20), py + 12 + p3.y * (ph - 24 - dh), p3.r, 0, 6.283);
+              g.fillStyle = c.ink3; g.globalAlpha = 0.45; g.fill(); g.globalAlpha = 1;
+            }
+          }
+          g.restore();
+          label(g, "수평 이송관 · 단면", px, py - 22, c.ink2, 18, "left", 800);
+          if (dep >= 1) label(g, "퇴적 " + dep.toFixed(0) + " %", px + pw - 10, py + ph - 18, c.red, 17, "right", 800);
+
+          /* 곡관 구간 */
+          var ex = 800, ey = py + ph / 2;
+          for (var k = 0; k < 3; k++) {
+            var on = k < elbows;
+            g.beginPath();
+            g.arc(ex + 40 + k * 34, ey, 30, -Math.PI / 2, Math.PI / 2);
+            g.strokeStyle = on ? c.ink2 : c.line; g.lineWidth = 14; g.stroke();
+            if (on) {
+              g.beginPath();
+              g.arc(ex + 40 + k * 34, ey, 30, -Math.PI / 2, Math.PI / 2);
+              g.strokeStyle = c.red; g.globalAlpha = 0.35 + 0.2 * k; g.lineWidth = 16; g.stroke(); g.globalAlpha = 1;
+            }
+          }
+          label(g, "곡관 " + elbows , ex + 30, py - 22, c.ink2, 17, "left", 800);
+          if (elbows > 0) label(g, "외벽 마모", ex + 120, py + ph + 26, c.red, 16, "left", 700);
+
+          /* 분기 */
+          var bx = 560, bTop = py + 50, bBot = py + ph + 60;
+          g.beginPath(); g.moveTo(bx, py + ph); g.lineTo(bx, bBot);
+          g.strokeStyle = c.ink3; g.lineWidth = 3; g.stroke();
+          var skew = elbows === 0 ? 0 : Math.min(0.32, 0.10 * elbows + (expander ? -0.03 : 0));
+          var wTop = 10 + (1 - skew) * 12, wBot = 10 + skew * 22;
+          g.beginPath(); g.moveTo(bx, bBot); g.lineTo(bx + 300, bBot);
+          g.strokeStyle = c.blue; g.lineWidth = Math.max(3, wTop); g.globalAlpha = 0.75; g.stroke(); g.globalAlpha = 1;
+          g.beginPath(); g.moveTo(bx, bBot); g.lineTo(bx + 300, bBot + 46);
+          g.strokeStyle = c.amber; g.lineWidth = Math.max(3, wBot); g.globalAlpha = 0.75; g.stroke(); g.globalAlpha = 1;
+          label(g, expander ? "확관형 분기" : "비확관형 분기", bx + 6, bBot + 78, expander ? c.green : c.red, 16, "left", 800);
+          if (skew > 0.12) label(g, "두 갈래 유량비 틀어짐", bx + 150, bBot + 78, c.red, 16, "left", 700);
+
+          /* 30초 진행 막대 */
+          var barX = 60, barY = H - 96, barW = 560, barH = 18;
+          roundRect(g, barX, barY, barW, barH, 12);
+          g.fillStyle = c.soft; g.fill();
+          var prog = Math.min(1, t / 30);
+          roundRect(g, barX, barY, Math.max(6, barW * prog), barH, 12);
+          g.fillStyle = c.blue; g.fill();
+          var dprog = Math.min(1, delivered / NEED);
+          roundRect(g, barX, barY + barH + 8, Math.max(6, barW * dprog), barH, 12);
+          g.fillStyle = delivered >= NEED ? c.green : c.amber; g.fill();
+          label(g, "30초 경과", barX, barY - 14, c.ink3, 15, "left", 700);
+          label(g, "하류 도달 " + delivered.toFixed(1) + " / " + NEED + " ㎏", barX, barY + barH + 40, c.ink2, 17, "left", 800);
+        }
+        function step(dt) {
+          t = Math.min(30, t + dt);
+          el.clk.textContent = t.toFixed(1) + " s";
+          stage = t < 0.5 ? 1 : (dep >= 30 ? 2 : 1);
+          if (t >= 30) { stage = 3; playing = false; el.play.textContent = "▶ 재생"; el.play.classList.remove("on"); }
+          el.stg.textContent = stage === 1 ? "이송 — 입자가 흐름" : stage === 2 ? "침적 — 하류 유량 감소" : "30초 종료";
+          el.no.textContent = String(stage);
+          if (t > 0.3) {
+            var grow = (VMIN - v) / VMIN;
+            if (grow > 0) dep = Math.min(70, dep + grow * dt * 4.2);
+            else dep = Math.max(0, dep - dt * 1.6);
+            delivered += (NEED / 30) * efficiency() * dt;
+          }
+          if (stage === 2 && saidStage !== 2 && sfxOn) tone(220, 0.14, "square", 0.04);
+          tiles(); draw();
+        }
+        function loop(ts) {
+          if (!last) last = ts;
+          var dt = Math.min(0.06, (ts - last) / 1000);
+          last = ts;
+          if (playing) step(dt * 3.2);
+          requestAnimationFrame(loop);
+        }
+        el.play.addEventListener("click", function () {
+          if (t >= 30) reset();
+          playing = !playing;
+          el.play.textContent = playing ? "⏸ 일시정지" : "▶ 재생";
+          el.play.classList.toggle("on", playing);
+          if (!playing) stopSay();
+          if (playing) { ac(); stage = 1; narrate(); }
+        });
+        el.reset.addEventListener("click", reset);
+        el.vr.addEventListener("input", function () { v = parseInt(this.value, 10); el.vv.textContent = String(v); tiles(); draw(); narrate(); });
+        el.er.addEventListener("input", function () { elbows = parseInt(this.value, 10); el.ev.textContent = String(elbows); tiles(); draw(); });
+        el.b1.addEventListener("click", function () {
+          expander = false; this.classList.add("on"); el.b2.classList.remove("on"); tiles(); draw();
+        });
+        el.b2.addEventListener("click", function () {
+          expander = true; this.classList.add("on"); el.b1.classList.remove("on"); tiles(); draw();
+        });
+        el.voice.addEventListener("click", function () {
+          voiceOn = !voiceOn; this.classList.toggle("on", voiceOn);
+          this.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+          this.textContent = voiceOn ? "🔊 내레이션" : "🔇 내레이션";
+          if (!voiceOn) stopSay(); else narrate();
+        });
+        el.sfx.addEventListener("click", function () {
+          sfxOn = !sfxOn; this.classList.toggle("on", sfxOn);
+          this.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+          this.textContent = sfxOn ? "🎵 효과음" : "🔕 효과음";
+        });
+        reset();
+        requestAnimationFrame(loop);
+      })();
+
+      /* ══ 시뮬레이터 ③ — 세 방식의 약제량과 시간 ═════════ */
+      (function () {
+        var root = document.getElementById("pw3");
+        if (!root) return;
+        var cv = document.getElementById("pw3Cv"), g = cv.getContext("2d");
+        var W = 1000, H = 470;
+        var el = {
+          no: document.getElementById("pw3No"), stg: document.getElementById("pw3Stg"),
+          clk: document.getElementById("pw3Clk"), ov1: document.getElementById("pw3Ovl1"),
+          ov2: document.getElementById("pw3Ovl2"),
+          A: document.getElementById("pw3A"), B: document.getElementById("pw3B"),
+          C: document.getElementById("pw3C"), D: document.getElementById("pw3D"),
+          L1: document.getElementById("pw3L1"), L2: document.getElementById("pw3L2"),
+          L3: document.getElementById("pw3L3"), L4: document.getElementById("pw3L4"),
+          tA: document.getElementById("pw3TA"), tB: document.getElementById("pw3TB"),
+          tC: document.getElementById("pw3TC"), tD: document.getElementById("pw3TD"),
+          c1: document.getElementById("pw3Chip1"), c2: document.getElementById("pw3Chip2"), u3: document.getElementById("pw3U3"),
+          vr: document.getElementById("pw3Vr"), vv: document.getElementById("pw3Vv"),
+          ar: document.getElementById("pw3Ar"), av: document.getElementById("pw3Av"),
+          lvr: document.getElementById("pw3LVr"), lvv: document.getElementById("pw3LV"),
+          lrr: document.getElementById("pw3LRr"), lrv: document.getElementById("pw3LR"),
+          hr: document.getElementById("pw3Hr"), hv: document.getElementById("pw3Hv"),
+          k1: document.getElementById("pw3K1"), k2: document.getElementById("pw3K2"), k4: document.getElementById("pw3K4"),
+          play: document.getElementById("pw3Play"), reset: document.getElementById("pw3Reset"),
+          voice: document.getElementById("pw3Voice"), sfx: document.getElementById("pw3Sfx"),
+          narr: document.getElementById("pw3Narr"), tag: document.getElementById("pw3Tag"),
+          ctrlT: document.getElementById("pw3CtrlTotal"), ctrlL: document.getElementById("pw3CtrlLocal"),
+          ctrlH: document.getElementById("pw3CtrlHose")
+        };
+        var COEF = { "1": { t: 0.60, a: 4.5 }, "2": { t: 0.36, a: 2.7 }, "4": { t: 0.24, a: 1.8 } };
+        var XY = { "1": { X: 5.2, Y: 3.9 }, "2": { X: 3.2, Y: 2.4 }, "4": { X: 2.0, Y: 1.5 } };
+        var HOSE = { "1": { m: 50, r: 45 }, "2": { m: 30, r: 27 }, "4": { m: 20, r: 18 } };
+        var CAP = 2.58;             /* 교육용 설비 능력 */
+        var mode = "total", kind = "2";
+        var vol = 200, area = 2, lvol = 100, ratio = 0.20;
+        var need = 77.4, rel = 0, t = 0, playing = false, voiceOn = true, sfxOn = true, last = 0, saidKey = "";
+
+        function hoseTime() { var h = HOSE[kind]; return h.m / h.r * 60; }
+        function computeNeed() {
+          if (mode === "total") return vol * COEF[kind].t + area * COEF[kind].a;
+          if (mode === "local") {
+            var q = Math.max(0, XY[kind].X - XY[kind].Y * ratio);
+            return 1.1 * q * lvol;
+          }
+          return HOSE[kind].m;
+        }
+        function qLocal() { return Math.max(0, XY[kind].X - XY[kind].Y * ratio); }
+        function periodSec() { return mode === "hose" ? hoseTime() : 30; }
+        function narrate(force) {
+          var txt;
+          if (mode === "total") {
+            txt = "전역방출입니다. " + vol + " 세제곱미터에 " + COEF[kind].t.toFixed(2) + " 킬로그램씩 곱하고, 닫지 못한 개구부 " + area.toFixed(1) + " 제곱미터에 " + COEF[kind].a + " 킬로그램씩 더해 " + need.toFixed(1) + " 킬로그램입니다.";
+          } else if (mode === "local") {
+            txt = "국소방출입니다. Q는 " + XY[kind].X + " 빼기 " + XY[kind].Y + " 곱하기 " + ratio.toFixed(2) + ", 지금 " + qLocal().toFixed(2) + " 킬로그램 매 세제곱미터입니다. 여기에 1.1과 체적을 곱합니다.";
+          } else {
+            txt = "호스릴입니다. 노즐 한 자루 " + HOSE[kind].m + " 킬로그램을 분당 " + HOSE[kind].r + " 킬로그램으로 나누면 약 " + Math.round(hoseTime()) + "초입니다. 이 값은 산술 예시입니다.";
+          }
+          el.narr.textContent = txt;
+          if (voiceOn && saidKey !== txt) { saidKey = txt; say(txt, true); }
+        }
+        function reset() {
+          rel = 0; t = 0; playing = false; saidKey = "";
+          el.play.textContent = "▶ 재생"; el.play.classList.remove("on");
+          el.no.textContent = "0"; el.clk.textContent = "0.0 s";
+          stopSay(); tiles(); draw(); narrate(true);
+        }
+        function tiles() {
+          need = computeNeed();
+          var required = need / periodSec();
+          el.A.textContent = need.toFixed(1);
+          el.B.textContent = rel.toFixed(1);
+          el.C.textContent = mode === "hose" ? HOSE[kind].r.toFixed(0) : CAP.toFixed(2);
+          el.D.textContent = t.toFixed(1);
+          if (mode === "hose") {
+            el.L1.textContent = "노즐당 약제량";
+            el.L2.textContent = "나간 양";
+            el.L3.textContent = "분당 방출량";
+            el.u3.textContent = "㎏/분";
+            el.tC.className = "pw-tile";
+            el.L4.textContent = "경과(초)";
+            el.tag.textContent = "호스릴 · " + Math.round(hoseTime()) + "초는 산술 예시";
+            el.clk.textContent = t.toFixed(1) + " s";
+            el.c1.className = "pw-chip mid";
+            el.c1.textContent = "산술 " + Math.round(hoseTime()) + "초 — 법정 사용시간 아님";
+            el.c2.className = "pw-chip " + (rel >= need ? "ok" : "mid");
+            el.c2.textContent = rel >= need ? "약제 소진(가정)" : "남은 양 " + (need - rel).toFixed(1) + " ㎏";
+            el.ov1.textContent = "약제량 " + need.toFixed(0) + " ㎏";
+            el.ov2.textContent = "분당 " + HOSE[kind].r + " ㎏ 가정";
+          } else {
+            el.L1.textContent = mode === "local" ? "최소 저장량(1.1×Q×V)" : "필요 약제량";
+            el.L2.textContent = "방출된 양";
+            el.L3.textContent = "방출 능력";
+            el.u3.textContent = "㎏/s";
+            el.L4.textContent = "경과(초)";
+            el.tag.textContent = mode === "local" ? "국소 · 30초 이내 방출" : "전역 · 저장량을 30초 안에";
+            el.clk.textContent = t.toFixed(1) + " s / 30 s";
+            el.tA.className = "pw-tile";
+            el.c1.className = "pw-chip ok";
+            el.c1.textContent = mode === "local"
+              ? "Q " + qLocal().toFixed(2) + " ㎏/㎥ · 1.1 × Q × " + lvol + " ㎥"
+              : "체적 " + vol + " ㎥ + 개구부 " + area.toFixed(1) + " ㎡";
+            var ok = rel >= need - 0.05;
+            el.c2.className = "pw-chip " + (ok ? "ok" : (t >= 30 ? "bad" : "mid"));
+            el.c2.textContent = ok ? "30초 이내 방출 — 조건 충족" : (t >= 30 ? "30초 초과 — 저장량 미달" : "방출 중 — 30초 상한");
+            el.tC.className = "pw-tile" + (CAP >= required ? " ok" : " bad");
+            el.tB.className = "pw-tile" + (ok ? " ok" : "");
+            el.ov1.textContent = mode === "local" ? "Q " + qLocal().toFixed(2) + " ㎏/㎥" : "필요 " + need.toFixed(1) + " ㎏";
+            el.ov2.textContent = "방출 " + Math.min(100, Math.round(rel / need * 100)) + " %";
+          }
+        }
+        function draw() {
+          var c = P();
+          g.clearRect(0, 0, W, H);
+          g.fillStyle = c.card; g.fillRect(0, 0, W, H);
+          need = computeNeed();
+
+          if (mode === "total" || mode === "local") {
+            var rx = 60, ry = 84, rw = 480, rh = 232;
+            roundRect(g, rx, ry, rw, rh, 12);
+            g.fillStyle = c.soft; g.fill();
+            g.lineWidth = 3; g.strokeStyle = c.ink3; g.stroke();
+            label(g, mode === "local" ? "방호공간 (방호대상물 + 0.6 m)" : "방호구역 " + vol + " ㎥", rx + 12, ry + 24, c.ink2, 17, "left", 800);
+            /* 천장 헤드 · 분무 */
+            var hx = mode === "local" ? rx + rw * 0.62 : rx + rw / 2, hy = ry + 34;
+            g.beginPath(); g.moveTo(hx - 26, hy); g.lineTo(hx + 26, hy);
+            g.strokeStyle = c.ink2; g.lineWidth = 8; g.stroke();
+            if (rel > 0 && rel < need) {
+              g.save(); g.globalAlpha = 0.3;
+              g.beginPath(); g.moveTo(hx - 18, hy); g.lineTo(hx - 150, ry + rh - 10); g.lineTo(hx + 150, ry + rh - 10); g.lineTo(hx + 18, hy);
+              g.closePath(); g.fillStyle = c.powderSoft; g.fill(); g.restore();
+            }
+            /* 화점 */
+            if (mode === "local") {
+              g.beginPath(); g.ellipse(rx + rw * 0.62, ry + rh - 44, 46, 30, 0, 0, 6.283);
+              g.fillStyle = c.red; g.globalAlpha = 0.75; g.fill(); g.globalAlpha = 1;
+              label(g, "화점", rx + rw * 0.62, ry + rh - 10, c.ink3, 15, "center", 700);
+              /* 벽 */
+              g.beginPath(); g.moveTo(rx + rw * 0.30, ry + rh - 10); g.lineTo(rx + rw * 0.30, ry + rh - 150);
+              g.strokeStyle = c.ink2; g.lineWidth = 8; g.stroke();
+              label(g, "벽 a", rx + rw * 0.30 - 8, ry + rh - 166, c.ink3, 15, "right", 700);
+            }
+            /* 개구부 */
+            if (mode === "total" && area > 0) {
+              g.beginPath(); g.moveTo(rx + rw - 6, ry + rh - 80); g.lineTo(rx + rw - 6, ry + rh - 20);
+              g.strokeStyle = c.amber; g.lineWidth = 10; g.stroke();
+              label(g, "개구부 " + area.toFixed(1) + " ㎡", rx + rw - 12, ry + rh - 92, c.amber, 15, "right", 800);
+            }
+            /* 진행 막대 */
+            var bx = 600, by = 150, bw = 340, bh = 30;
+            roundRect(g, bx, by, bw, bh, 15); g.fillStyle = c.soft; g.fill();
+            roundRect(g, bx, by, Math.max(6, bw * Math.min(1, rel / need)), bh, 15);
+            g.fillStyle = rel >= need ? c.green : c.blue; g.fill();
+            label(g, "방출 " + rel.toFixed(1) + " / " + need.toFixed(1) + " ㎏", bx, by - 22, c.ink2, 17, "left", 800);
+            label(g, "30초 상한 · " + (CAP).toFixed(2) + " ㎏/s", bx, by + bh + 28, c.ink3, 15, "left", 700);
+          } else {
+            /* 호스릴 */
+            var nx = 180, ny = 250;
+            roundRect(g, 60, 170, 120, 180, 14);
+            g.fillStyle = c.soft; g.fill(); g.lineWidth = 3; g.strokeStyle = c.ink2; g.stroke();
+            label(g, "저장용기", 120, 200, c.ink2, 17, "center", 800);
+            label(g, need.toFixed(0) + " ㎏", 120, 232, c.ink, 24, "center", 800);
+            g.beginPath(); g.moveTo(180, ny); g.lineTo(nx + 120, ny - 60);
+            g.strokeStyle = c.ink2; g.lineWidth = 8; g.stroke();
+            label(g, "호스릴", 200, ny + 34, c.ink3, 16, "left", 700);
+            /* 분사 */
+            if (rel > 0 && rel < need) {
+              g.save(); g.globalAlpha = 0.35;
+              g.beginPath(); g.moveTo(nx + 120, ny - 60); g.lineTo(nx + 420, ny - 140); g.lineTo(nx + 420, ny + 20);
+              g.closePath(); g.fillStyle = c.powderSoft; g.fill(); g.restore();
+              for (var i = 0; i < 26; i++) {
+                var u = ((t * 0.5 + i / 26) % 1);
+                g.beginPath();
+                g.arc(nx + 120 + u * 300, ny - 60 - u * 80 + Math.sin(i * 1.3 + t * 3) * 12 * u, 3, 0, 6.283);
+                g.fillStyle = c.powder; g.globalAlpha = 0.8; g.fill(); g.globalAlpha = 1;
+              }
+            }
+            /* 진행 */
+            var bx2 = 560, by2 = 170, bw2 = 380, bh2 = 30;
+            roundRect(g, bx2, by2, bw2, bh2, 15); g.fillStyle = c.soft; g.fill();
+            roundRect(g, bx2, by2, Math.max(6, bw2 * Math.min(1, rel / need)), bh2, 15);
+            g.fillStyle = c.cyan || c.blue; g.fill();
+            label(g, "나간 양 " + rel.toFixed(1) + " / " + need.toFixed(1) + " ㎏", bx2, by2 - 22, c.ink2, 17, "left", 800);
+            label(g, Math.round(hoseTime()) + "초는 " + HOSE[kind].m + "÷" + HOSE[kind].r + " 의 산술 예시", bx2, by2 + bh2 + 30, c.ink3, 15, "left", 700);
+          }
+
+          /* 하단 상태 */
+          var msg, col;
+          if (rel >= need) { msg = mode === "hose" ? "약제 소진(가정) — 산술 예시 종료" : "저장량 방출 완료 — 진압 보장 아님"; col = c.green; }
+          else if (t >= periodSec()) { msg = "시간 상한 초과 — 저장량을 다 내보내지 못함"; col = c.red; }
+          else { msg = mode === "hose" ? "분사 중 — 사람이 조준" : "방출 중 — 30초 상한을 세고 있음"; col = c.blue; }
+          label(g, msg, 60, H - 26, col, 20, "left", 800);
+        }
+        function step(dt) {
+          var per = periodSec();
+          t = Math.min(per, t + dt);
+          if (t > 0 && rel < need) {
+            var rate = mode === "hose" ? (HOSE[kind].r / 60) : CAP;
+            rel = Math.min(need, rel + rate * dt);
+          }
+          if (t >= per && rel < need) { playing = false; el.play.textContent = "▶ 재생"; el.play.classList.remove("on"); if (sfxOn) tone(200, 0.2, "square", 0.045); }
+          if (rel >= need && playing) { playing = false; el.play.textContent = "▶ 재생"; el.play.classList.remove("on"); if (sfxOn) { tone(880, 0.12, "sine", 0.04); tone(1170, 0.15, "sine", 0.035); } }
+          el.no.textContent = String(Math.min(5, Math.max(1, Math.ceil(t / per * 5))));
+          tiles(); draw();
+        }
+        function loop(ts) {
+          if (!last) last = ts;
+          var dt = Math.min(0.06, (ts - last) / 1000);
+          last = ts;
+          if (playing) step(dt * (mode === "hose" ? 6 : 5));
+          requestAnimationFrame(loop);
+        }
+        el.play.addEventListener("click", function () {
+          if (rel >= need || t >= periodSec()) reset();
+          playing = !playing;
+          el.play.textContent = playing ? "⏸ 일시정지" : "▶ 재생";
+          el.play.classList.toggle("on", playing);
+          if (!playing) stopSay(); else { ac(); if (sfxOn) noiseBurst(0.35, 0.05); el.stg.textContent = mode === "hose" ? "분사 — 사람이 조준" : "방출 — 30초 상한"; }
+        });
+        el.reset.addEventListener("click", reset);
+        function setMode(m) {
+          mode = m;
+          var btns = root.querySelectorAll("[data-p3m]");
+          for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", btns[i].dataset.p3m === m);
+          el.ctrlT.hidden = m !== "total";
+          el.ctrlL.hidden = m !== "local";
+          el.ctrlH.hidden = m !== "hose";
+          el.stg.textContent = m === "hose" ? "대기 — 분사 전" : "대기 — 방출 전";
+          reset();
+        }
+        var mbtns = root.querySelectorAll("[data-p3m]");
+        for (var mi = 0; mi < mbtns.length; mi++) {
+          mbtns[mi].addEventListener("click", function () { setMode(this.dataset.p3m); });
+        }
+        function setKind(k) {
+          kind = k;
+          el.k1.classList.toggle("on", k === "1");
+          el.k2.classList.toggle("on", k === "2");
+          el.k4.classList.toggle("on", k === "4");
+          if (k === "1") el.hr.value = "0"; else if (k === "2") el.hr.value = "1"; else el.hr.value = "2";
+          el.hv.textContent = (k === "1" ? "제1종 50 ㎏ · 45 ㎏/분" : k === "2" ? "제2·3종 30 ㎏ · 27 ㎏/분" : "제4종 20 ㎏ · 18 ㎏/분");
+          reset();
+        }
+        el.k1.addEventListener("click", function () { setKind("1"); });
+        el.k2.addEventListener("click", function () { setKind("2"); });
+        el.k4.addEventListener("click", function () { setKind("4"); });
+        el.vr.addEventListener("input", function () { vol = parseInt(this.value, 10); el.vv.textContent = String(vol); tiles(); draw(); narrate(); });
+        el.ar.addEventListener("input", function () { area = parseFloat(this.value); el.av.textContent = area.toFixed(1); tiles(); draw(); narrate(); });
+        el.lvr.addEventListener("input", function () { lvol = parseInt(this.value, 10); el.lvv.textContent = String(lvol); tiles(); draw(); narrate(); });
+        el.lrr.addEventListener("input", function () { ratio = parseFloat(this.value); el.lrv.textContent = ratio.toFixed(2); tiles(); draw(); narrate(); });
+        el.hr.addEventListener("input", function () {
+          var i = parseInt(this.value, 10);
+          setKind(i === 0 ? "1" : i === 1 ? "2" : "4");
+        });
+        el.voice.addEventListener("click", function () {
+          voiceOn = !voiceOn; this.classList.toggle("on", voiceOn);
+          this.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+          this.textContent = voiceOn ? "🔊 내레이션" : "🔇 내레이션";
+          if (!voiceOn) stopSay(); else narrate(true);
+        });
+        el.sfx.addEventListener("click", function () {
+          sfxOn = !sfxOn; this.classList.toggle("on", sfxOn);
+          this.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+          this.textContent = sfxOn ? "🎵 효과음" : "🔕 효과음";
+        });
+        el.hv.textContent = "제2·3종 30 ㎏ · 27 ㎏/분";
+        el.hr.value = "1";
+        setMode("total");
+        requestAnimationFrame(loop);
+      })();
+
+      /* ══ 학습 완료 체크 (저장만; 서버 동기화는 사이트 스크립트가 맡는다) ══ */
+      window.onDone = function (elx) {
+        try {
+          var KEY = "fire_study_marks_v1";
+          var all = JSON.parse(localStorage.getItem(KEY) || "{}");
+          var k = elx.getAttribute("data-done") || "2026-12-08::1";
+          all[k] = { key: k, done: !!elx.checked, ts: Date.now() };
+          localStorage.setItem(KEY, JSON.stringify(all));
+          var st = elx.parentNode && elx.parentNode.parentNode ? elx.parentNode.parentNode.querySelector(".save-state") : null;
+          if (st) st.textContent = elx.checked ? "저장됨" : "";
+        } catch (e) {}
+      };
+
+      /* ══ 회차 칩 (한 회차짜리 화면) ══ */
+      (function () {
+        var el = document.getElementById("roundChips");
+        if (!el) return;
+        el.innerHTML = '<button type="button" class="round-chip active" data-round="2026-12-08">2026-12-08<span class="cnt">교재</span></button>';
+      })();
+    })();
+    </script>
+    </section>
+
     <!-- ══════════════════════════════════════════════════════════
          2026-12-07 · 제11장 · 가스계 소화설비(이산화탄소 NFTC 106 · 할로겐화합물 및 불활성기체 NFTC 107A)
          ══════════════════════════════════════════════════════════ -->
-    <section class="round-panel" data-round-id="2026-12-07">
+    <section class="round-panel" data-round-id="2026-12-07" hidden>
 
       <style>
         /* ── 2026-12-07 · 가스계 시뮬레이션 전용 (이 패널 안에서만) ── */
@@ -1402,26 +3344,6 @@
         <br />
         제작·최종 확인: 머꽁이부하 (2026-12-07 06:44) · 초안 검수: ChatGPT (2026-12-07 06:15)
       </p>
-
-      <div id="inspectionReportMount"></div>
-
-      <script type="application/json" id="fx-inspection-data">
-      {
-        "title": "2026-12-07 아침 교안·가스계 소화설비 검수표",
-        "updatedAt": "2026-12-07 06:44",
-        "summary": "이산화탄소·할로겐화합물·불활성기체 교안을 어떤 항목으로 확인하고 무엇을 고쳤는지 정리했습니다. 수치·표는 국가법령정보센터 원문 표와 대조했습니다.",
-        "items": [
-          { "category": "법령·수치 대조", "status": "수정", "target": "이산화탄소 약제량 표", "detail": "표 2.2.1.1.1·2.4.1.3의 값을 원문 표 이미지와 한 칸씩 맞췄습니다. 149㎥에서 필요한 약제량을 134.1㎏으로 바로잡고, 구간 경계는 그 구간의 최저한도와 비교하도록 설명을 고쳤습니다." },
-          { "category": "심부화재 방출 기준", "status": "수정", "target": "7분 이내 방출·2분 이내 30 %", "detail": "7분 이내에 정한 약제량을 내보내는 것과 2분 안에 체적농도 30 %에 도달하는 것은 다른 기준입니다. '설계농도의 30 %'로 읽히던 문장을 없애고, 본문과 시뮬레이터의 판정선을 30 %로 맞췄습니다." },
-          { "category": "공학 원리", "status": "수정", "target": "HFC 계열의 소화 기작", "detail": "HFC-125·HFC-227ea·FK-5-1-12를 브롬계 할론과 같은 라디칼 소거 약제로 묶지 않고, 브롬이 없다는 점과 열흡수를 중심으로 한 작용, 분해 부산물(HF 등)을 나눠 적었습니다." },
-          { "category": "인체 보호 설명", "status": "수정", "target": "보정계수·최대허용 설계농도", "detail": "34%는 보정계수 문턱이고 예시 농도는 균일 혼합을 가정한 값이라는 점을 덧붙였습니다. 최대허용 설계농도를 '안전 노출 허용치'로 읽히게 쓴 문장은 지웠습니다." },
-          { "category": "방출 후 재진입", "status": "수정", "target": "안내 문장·시뮬레이터 마지막 단계", "detail": "농도가 0이 되었거나 배출이 끝났다는 것만으로 '재진입 가능'을 표시하지 않습니다. 환기 뒤 현장 계측과 권한 있는 사람의 확인이 남는다는 안내에서 멈추도록 고쳤습니다." },
-          { "category": "표·모식도 렌더링", "status": "확인", "target": "비교표·계통도", "detail": "표가 400px 폰에서 가로로 넘치지 않는지, 모식도의 밸브·댐퍼 라벨이 서로 겹치지 않는지 봤습니다." },
-          { "category": "시뮬레이터 동작", "status": "확인", "target": "방출 단계·농도·압력", "detail": "단계를 넘길 때 밸브·댐퍼 표시와 농도·압력 수치가 본문 순서대로 움직이는지, 재생·초기화·음성 토글이 정상인지 확인했습니다." },
-          { "category": "오탈자·문장", "status": "확인", "target": "본문 전체", "detail": "표준 용어(성층화·중성대)를 구분해 썼는지, 같은 문장이 두 번 들어간 곳은 없는지 훑었습니다." }
-        ]
-      }
-      </script>
 
       <script>
   (function () {
@@ -8968,6 +10890,13 @@
   <script>
     // 회차 목록 — 새 날짜를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
     const ROUNDS = [
+      {
+        id: "2026-12-08",
+        label: "2026-12-08",
+        created: "2026-12-08",
+        order: 1,
+        lectures: 12
+      },
       {
         id: "2026-12-07",
         label: "2026-12-07",
