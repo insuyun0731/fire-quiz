@@ -264,6 +264,69 @@
     html[data-theme="dark"] .wt-tab { color: #CBD5E1; background: #16233B; border-color: #2C4A7A; box-shadow: 0 2px 0 #1E3355; }
     html[data-theme="dark"] .wt-tab.on { color: #FDE68A; background: linear-gradient(180deg, #2A2109, #3B2E0B); border-color: #7C4A1A; box-shadow: 0 2px 0 #5A3608; }
     html[data-theme="dark"] .wt-tab.on .wt-tab-cnt { background: #0B1420; }
+
+    /* ── 컷 아래 기준 수치 비교표 · 보충 설명 (2026-12-07) ── */
+    .wt-cut-note {
+      margin: 8px 12px 4px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      color: #0F172A;
+      font-size: 13px;
+      line-height: 1.55;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .wt-cut-note-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      margin: 0 0 6px;
+      color: #1E293B;
+    }
+    .wt-cut-note-text {
+      margin: 0;
+      font-size: 13px;
+      color: #334155;
+    }
+    .wt-cut-note-text + .wt-cut-note-table-wrap { margin-top: 8px; }
+    .wt-cut-note-table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .wt-cut-note-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .wt-cut-note-table th,
+    .wt-cut-note-table td {
+      padding: 6px 8px;
+      border: 1px solid #CBD5E1;
+      text-align: left;
+      vertical-align: top;
+    }
+    .wt-cut-note-table th {
+      background: #EEF2F6;
+      font-weight: 800;
+      color: #0F172A;
+      white-space: nowrap;
+    }
+    html[data-theme="dark"] .wt-page { background: #0B1220; }
+    html[data-theme="dark"] .wt-cut-note {
+      background: #131F36;
+      border-color: #273B63;
+      color: #E2E8F0;
+    }
+    html[data-theme="dark"] .wt-cut-note-title { color: #F8FAFC; }
+    html[data-theme="dark"] .wt-cut-note-text { color: #CBD5E1; }
+    html[data-theme="dark"] .wt-cut-note-table th,
+    html[data-theme="dark"] .wt-cut-note-table td { border-color: #2E446E; }
+    html[data-theme="dark"] .wt-cut-note-table th {
+      background: #1B2B4A;
+      color: #F1F5F9;
+    }
 </style>
   <script src="auth-gate.js?v=35"></script>
 </head>
@@ -787,6 +850,58 @@
           box.appendChild(d);
         });
         sec.appendChild(box);
+        var noteData = cut.note || cut.compare;
+        if (noteData) {
+          var noteBox = el("aside", "wt-cut-note");
+          if (typeof noteData === "string") {
+            var np = el("p", "wt-cut-note-text");
+            np.innerHTML = rich(noteData);
+            noteBox.appendChild(np);
+          } else {
+            if (noteData.title) {
+              var nt = el("div", "wt-cut-note-title");
+              nt.innerHTML = rich(noteData.title);
+              noteBox.appendChild(nt);
+            }
+            if (noteData.text) {
+              var np2 = el("p", "wt-cut-note-text");
+              np2.innerHTML = rich(noteData.text);
+              noteBox.appendChild(np2);
+            }
+            var tblObj = noteData.table || (noteData.headers || noteData.rows ? noteData : null);
+            if (tblObj && ((tblObj.headers && tblObj.headers.length) || (tblObj.rows && tblObj.rows.length))) {
+              var tw = el("div", "wt-cut-note-table-wrap");
+              var tbl = el("table", "wt-cut-note-table");
+              if (tblObj.headers && tblObj.headers.length) {
+                var thead = document.createElement("thead");
+                var htr = document.createElement("tr");
+                tblObj.headers.forEach(function (h) {
+                  var th = document.createElement("th");
+                  th.innerHTML = rich(h);
+                  htr.appendChild(th);
+                });
+                thead.appendChild(htr);
+                tbl.appendChild(thead);
+              }
+              if (tblObj.rows && tblObj.rows.length) {
+                var tbody = document.createElement("tbody");
+                tblObj.rows.forEach(function (row) {
+                  var tr = document.createElement("tr");
+                  (Array.isArray(row) ? row : [row]).forEach(function (cell) {
+                    var td = document.createElement("td");
+                    td.innerHTML = rich(cell);
+                    tr.appendChild(td);
+                  });
+                  tbody.appendChild(tr);
+                });
+                tbl.appendChild(tbody);
+              }
+              tw.appendChild(tbl);
+              noteBox.appendChild(tw);
+            }
+          }
+          sec.appendChild(noteBox);
+        }
         frag.appendChild(sec);
         items.push({ img: img, path: resolveSrc(base, cut.src) });
       });
