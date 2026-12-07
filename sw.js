@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-07b";   // 2차 패치(타이머 배치·📚 절 보기·5분 루틴·자동누적 분리)
+const VERSION = "2026-12-07c";   // 1안 D-1 스케줄(교안 단일 검수) 가이드·게시판 반영
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
