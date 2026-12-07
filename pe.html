@@ -2816,6 +2816,9 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
     // 오늘 시험 탭을 다시 눌렀을 때: 이 기기 기록 → 서버 기록 순서로 되살린다.
     function maybeRestoreToday() {
       if (attemptActive) return false;
+      /* ⏱️ 5분 최소 루틴(?quick)은 빈 화면에서 새로 푸는 연습 모드다 —
+         오늘 회차(전체 30문제)의 점수·답안을 5문제 화면에 되살리지 않는다. */
+      if (window.__FQ_QUICK) return false;
       // 다른 탭을 보고 있으면 화면을 끌고 오지 않는다 — [오늘 시험] 탭을 누를 때 복원한다.
       const todayView = document.getElementById("viewToday");
       if (todayView && todayView.classList.contains("hidden")) return false;
@@ -3692,6 +3695,20 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
           if (btn) btn.textContent = "5분 루틴 시작하기";
           var pills = intro.querySelectorAll(".meta-pill");
           if (pills && pills[0]) pills[0].textContent = "⏱ 제한시간 5분";
+          if (pills && pills[1]) {
+            var nb = 0, nc = 0, nox = 0;
+            QUESTIONS.forEach(function (q) {
+              if (q.type === "blank") nb++;
+              else if (q.type === "ox") nox++;
+              else nc++;
+            });
+            var bits = [];
+            if (nb) bits.push("빈칸 " + nb);
+            if (nc) bits.push("객관식 " + nc);
+            if (nox) bits.push("O/X " + nox);
+            pills[1].textContent = "📝 " + (bits.join(" · ") || (QUESTIONS.length + "문제"));
+          }
+          if (pills && pills[2]) pills[2].textContent = "💾 틀린 문제만 저장";
         }
         var host = document.getElementById("viewToday");
         if (host) {
