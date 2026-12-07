@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-07f";   // 검수표 모달 — 좁은 열 줄바꿈 정리(keep-all)·열 폭
+const VERSION = "2026-12-07g";   // 검수표 모달 — 항목 열 nowrap(열 폭 자동)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
