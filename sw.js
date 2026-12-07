@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-07c";   // 1안 D-1 스케줄(교안 단일 검수) 가이드·게시판 반영
+const VERSION = "2026-12-07d";   // 2안 최종 확정(웹툰 검수 폐지 · 4종 검수 유지) 가이드·게시판 반영
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
