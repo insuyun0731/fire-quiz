@@ -2501,6 +2501,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
             round: QUIZ_DATE,
             id: q.id,
             ref: q.ref,
+            studySection: q.studySection || null,
             type: q.type,
             prompt: q.prompt,
             choices: q.choices || null,
@@ -3679,7 +3680,9 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
             my_answer: String(it.userAnswerText || ""),
             ans_index: it.answerIndex != null ? it.answerIndex : null,
             correct_answer: badge ? String(badge.textContent || "").trim() : "",
-            explain_text: String(box.textContent || "").replace(/\s+/g, " ").trim().slice(0, 6000)
+            explain_text: String(box.textContent || "").replace(/\s+/g, " ").trim().slice(0, 6000),
+            ref: String(it.ref || sq.ref || ""),
+            studySection: it.studySection || sq.studySection || null
           };
         }
       } catch (e) {}
@@ -3740,7 +3743,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
     initSync();
     loadArchiveManifest();   // 🗂 지난 회차 복습 링크 — 아카이브 목록을 받아 한 달 기록을 다시 그린다
   </script>
-  <script src="fx.js?v=41"></script>
+  <script src="fx.js?v=42"></script>
   <script src="fx-offline.js?v=39"></script>
 </body>
 </html>

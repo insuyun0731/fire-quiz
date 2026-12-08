@@ -2716,20 +2716,27 @@
     }
   }
 
-  /* ── 📚 오늘의 공부 해당 절 보기 (2026-12-07 2차 패치 · ?v=36) ──────
+  /* ── 📚 오늘의 공부 해당 절 보기 (2026-12-08 3차 패치 · ?v=42) ──────
      문제 해설의 [💡 추가 AI 해설 요청] 옆에 칩 하나를 붙인다. 누르면 교안
      (study.html)의 그 절 본문·표·모식도를 페이지 이동 없이 모달로 보여 준다.
 
      · 데이터: data/study-sections.json — tools/build_study_sections.py 가 study.html
        의 회차 패널에서 절(h2 의 <span class="sn">11.4</span>)을 뽑아 만든다.
        (교안이 새로 게시되면 그 스크립트를 다시 돌린다)
-     · 연결: 문제 객체의 studySection(문자열 또는 배열)을 먼저 믿고, 없으면
-       프롬프트·보기·해설 텍스트를 절 제목·키워드와 대조해 고른다(점수 부족하면 숨김).
+     · 1순위는 문제 객체의 studySection(예: "12.3", 배열·"12.3·12.4" 도 가능)이다.
+       그 절이 이 교안 목록에 실제로 있을 때만 쓴다.
+     · 없으면 교안 절 제목 핵심어(head)·기준 코드(codes)·굵게 짚은 열쇠말(bold)로 대조한다.
+       · 회차 주제어(round.topic)와 하나도 닿지 않으면 그 회차 절로는 매칭하지 않는다
+         (위험물 지정수량·감전처럼 교안에 없는 분야가 엉뚱한 절에 붙던 문제).
+       · 제목 핵심어·코드가 걸리거나 열쇠말이 둘 이상 걸려야 하고, 서로 다른 낱말이
+         3개 이상, 점수 문턱(SEC_MIN_SCORE)을 넘겨야 한다.
      · 매칭이 안 되면 버튼을 아예 만들지 않는다 — 빈 버튼·깨진 모달을 남기지 않는다. */
-  var SEC_URL = "data/study-sections.json";
-  var SEC_STORE = "fx_study_sections_v1";
-  var SEC_MIN_SCORE = 4;
-  var secState = { list: [], ready: false, loading: false, failed: false, el: null, opener: null, cur: null };
+  var SEC_URL = "data/study-sections.json?v=2";
+  var SEC_STORE = "fx_study_sections_v2";
+  var SEC_MIN_SCORE = 18;      /* head 8 · code 10 · bold 5 · keyword 2(+긴 낱말 1) 의 합 */
+  var SEC_MIN_HITS = 3;        /* 서로 다른 낱말이 이만큼은 걸려야 한다 */
+  var SEC_STRICT_SCORE = 26;   /* 교안이 없는 회차에서 온 복습 문항 — 더 확실할 때만 */
+  var secState = { list: [], rounds: {}, ready: false, loading: false, failed: false, el: null, opener: null, cur: null };
   var secCache = {};
 
   function secLoad() {
@@ -2741,18 +2748,25 @@
       for (var i = 0; i < rounds.length; i++) {
         var r = rounds[i] || {};
         var ss = Array.isArray(r.sections) ? r.sections : [];
+        var topic = Array.isArray(r.topic) ? r.topic : [];
         for (var j = 0; j < ss.length; j++) {
           var s = ss[j];
           if (!s || !s.num) continue;
           list.push({
             round: String(r.round || s.round || ""),
             label: String(r.label || ""),
+            topic: topic,
             num: String(s.num), id: String(s.id || ""), title: String(s.title || ""),
+            head: Array.isArray(s.head) ? s.head : [],
+            codes: Array.isArray(s.codes) ? s.codes : [],
+            bold: Array.isArray(s.bold) ? s.bold : [],
             keywords: Array.isArray(s.keywords) ? s.keywords : [], html: String(s.html || "")
           });
         }
       }
       secState.list = list;
+      secState.rounds = {};
+      for (var n = 0; n < list.length; n++) secState.rounds[list[n].round] = 1;
       secState.ready = list.length > 0;
       secState.loading = false;
       try { aiPaintSlots(); } catch (e) {}
@@ -2782,59 +2796,135 @@
     return null;
   }
 
-  /** 명시 매핑(studySection) 또는 키워드 대조로 절을 고른다. 못 고르면 null. */
-  function secMatch(qid) {
-    if (!secState.ready) return null;
-    if (Object.prototype.hasOwnProperty.call(secCache, qid)) return secCache[qid];
-
-    var pick = null;
-    /* ① 명시 매핑 — 문제 객체·틀린 문제 카드에 studySection 이 있으면 그대로 */
-    var explicit = null;
+  /** 문제 객체(또는 틀린 문제 카드)의 studySection — "12.3" · "12.3, 12.4" · ["12.3"] */
+  function secExplicit(qid) {
+    var raw = null;
     try {
       var q = aiQuestion(qid);
-      if (q && q.studySection) explicit = q.studySection;
+      if (q && q.studySection) raw = q.studySection;
     } catch (e) {}
-    if (!explicit) {
+    if (!raw) {
       try {
         if (typeof window.fxAIWrongItem === "function") {
           var w = window.fxAIWrongItem(qid);
-          if (w && w.studySection) explicit = w.studySection;
+          if (w && w.studySection) raw = w.studySection;
         }
       } catch (e) {}
     }
-    if (explicit) {
-      var nums = Array.isArray(explicit) ? explicit : [explicit];
-      for (var i = 0; i < nums.length; i++) {
-        var hit = secFind(nums[i]);
-        if (hit) { pick = hit; break; }
-      }
-      if (pick) { secCache[qid] = pick; return pick; }
+    if (!raw) return [];
+    var arr = Array.isArray(raw) ? raw : String(raw).split(/[,;·/|]/);
+    var nums = [];
+    for (var i = 0; i < arr.length; i++) {
+      var n = String(arr[i] == null ? "" : arr[i]).replace(/^\s*제?\s*/, "").replace(/\s*절\s*$/, "").trim();
+      if (n && nums.indexOf(n) < 0) nums.push(n);
     }
+    return nums;
+  }
 
-    /* ② 키워드 대조 — 프롬프트·보기·해설 텍스트 */
+  function secHitIn(text, words) {
+    var out = [];
+    for (var i = 0; i < words.length; i++) {
+      var w = String(words[i] || "");
+      if (w.length < 2 || out.indexOf(w) > -1) continue;
+      if (text.indexOf(w) > -1) out.push(w);
+    }
+    return out;
+  }
+
+  /** 문제 ref 의 복습 표시 '(11-30 오전 ::6 · …)' → 원 회차 날짜(YYYY-MM-DD) */
+  function secSourceRound(ref, qid) {
+    var m = String(ref || "").match(/\((?:(\d{4})-)?(\d{2})-(\d{2})[^)]*?::/);
+    if (!m) return "";
+    var y = m[1] || (String(qid || "").match(/^(\d{4})-/) || [])[1] || "";
+    return y ? y + "-" + m[2] + "-" + m[3] : "";
+  }
+
+  function secTopicHit(text, topic) {
+    for (var i = 0; i < topic.length; i++) {
+      var t = String(topic[i] || "");
+      if (t.length >= 2 && text.indexOf(t) > -1) return true;
+    }
+    return false;
+  }
+
+  /** 매칭에 쓰는 글 — ref + 지문 + 보기 + 해설 */
+  function secTextOf(qid) {
     var data = null;
     try { data = aiBuild(qid); } catch (e) { data = null; }
-    if (!data) { secCache[qid] = null; return null; }
-    var text = [data.question || "", (data.choices || []).join(" "), data.explain_text || ""].join(" ");
-    if (text.length < 8) { secCache[qid] = null; return null; }
+    if (!data) return "";
+    var ref = "";
+    try {
+      var qq = aiQuestion(qid);
+      if (qq && qq.ref) ref = String(qq.ref);
+      else if (data.ref) ref = String(data.ref);
+    } catch (e) {}
+    return [ref, data.question || "", (data.choices || []).join(" "), data.explain_text || ""].join(" ");
+  }
 
-    var today = todayKey();
+  /** 명시 매핑(studySection) 또는 키워드 대조로 절을 고른다. 못 고르면 null. */
+  function secMatch(qid, textIn) {
+    if (!secState.ready) return null;
+
+    /* ① 명시 매핑 — 문제에 적힌 절 번호가 이 교안 목록에 있으면 그것이 정답이다 */
+    var nums = secExplicit(qid);
+    for (var i = 0; i < nums.length; i++) {
+      var hit = secFind(nums[i]);
+      if (hit) { secCache[qid] = hit; return hit; }
+    }
+    if (Object.prototype.hasOwnProperty.call(secCache, qid) && secCache[qid]) return secCache[qid];
+
+    /* ② 키워드 대조 — 문제 지문·ref·보기·해설(해설은 채점 뒤에 붙으므로 길이로 다시 본다) */
+    var text = (typeof textIn === "string") ? textIn : secTextOf(qid);
+    var ck = qid + "#" + text.length;
+    if (Object.prototype.hasOwnProperty.call(secCache, ck)) return secCache[ck];
+    if (!text || text.length < 8) { secCache[ck] = null; return null; }
+
+    var ref = "";
+    try {
+      var qq2 = aiQuestion(qid);
+      if (qq2 && qq2.ref) ref = String(qq2.ref);
+      else {
+        var d2 = null;
+        try { d2 = aiBuild(qid); } catch (e) { d2 = null; }
+        if (d2 && d2.ref) ref = String(d2.ref);
+      }
+    } catch (e) {}
+
     var best = null, bestScore = 0;
+    /* 복습 문항이 교안이 없는 회차에서 왔으면 더 확실한 근거(높은 점수)를 요구한다 —
+       11-30 건축 용어 문항이 12-02 방화구획 절에 붙던 식의 오매칭을 막는다. */
+    var src = secSourceRound(ref, qid);
+    var minScore = (src && !secState.rounds[src]) ? SEC_STRICT_SCORE : SEC_MIN_SCORE;
     for (var k = 0; k < secState.list.length; k++) {
       var s = secState.list[k];
-      var score = 0, hits = 0;
-      for (var m = 0; m < s.keywords.length; m++) {
-        var kw = String(s.keywords[m] || "");
-        if (kw.length < 2) continue;
-        if (text.indexOf(kw) > -1) { score += Math.min(kw.length, 6); hits++; }
+      /* 주제 게이트 — 이 회차의 주제어와 하나도 닿지 않으면 그 회차 절은 후보가 아니다 */
+      if (s.topic && s.topic.length && !secTopicHit(text, s.topic)) continue;
+
+      var heads = secHitIn(text, s.head || []);
+      var codes = secHitIn(text.replace(/\s+/g, ""), s.codes || []);
+      var bolds = secHitIn(text, s.bold || []);
+      /* 제목 핵심어·기준 코드가 걸리거나, 굵게 짚은 열쇠말이 둘 이상 걸려야 한다 */
+      if (!heads.length && !codes.length && bolds.length < 2) continue;
+
+      var seen = {};
+      var j, hits = 0;
+      for (j = 0; j < heads.length; j++) if (!seen[heads[j]]) { seen[heads[j]] = 1; hits++; }
+      for (j = 0; j < codes.length; j++) if (!seen[codes[j]]) { seen[codes[j]] = 1; hits++; }
+      for (j = 0; j < bolds.length; j++) if (!seen[bolds[j]]) { seen[bolds[j]] = 1; hits++; }
+      var kws = [];
+      for (j = 0; j < (s.keywords || []).length; j++) {
+        var kw = String(s.keywords[j] || "");
+        if (kw.length < 2 || seen[kw]) continue;
+        if (text.indexOf(kw) > -1) { seen[kw] = 1; kws.push(kw); hits++; }
       }
-      if (hits < 2) continue;                       // 한 단어만 걸친 것은 우연이다
-      if (s.round === today) score += 3;            // 같은 날 교안을 먼저
-      if (score > bestScore) { bestScore = score; best = s; }
+      if (hits < SEC_MIN_HITS) continue;
+
+      var score = heads.length * 8 + codes.length * 10 + bolds.length * 5 + kws.length * 2;
+      for (j = 0; j < kws.length; j++) if (kws[j].length >= 4) score += 1;
+      if (score >= minScore && score > bestScore) { bestScore = score; best = s; }
     }
-    pick = (best && bestScore >= SEC_MIN_SCORE) ? best : null;
-    secCache[qid] = pick;
-    return pick;
+    secCache[ck] = best;
+    return best;
   }
 
   function todayKey() {
@@ -2857,12 +2947,15 @@
       var slot = slots[i];
       var qid = slot.getAttribute("data-ai-q") || "";
       if (!qid) continue;
-      if (slot.getAttribute("data-sec-done") === qid) continue;   // 이미 판정한 슬롯(80ms 마다 다시 돌지 않게)
+      /* 해설이 나중에 붙으면 글 길이가 달라진다 — 그때는 다시 판정한다 */
+      var text = secTextOf(qid);
+      var stamp = qid + "#" + text.length;
+      if (slot.getAttribute("data-sec-done") === stamp) continue;   // 이미 판정한 슬롯(80ms 마다 다시 돌지 않게)
       var row = slot.querySelector(".ai-btn-row");
       if (!row) continue;
-      slot.setAttribute("data-sec-done", qid);
+      slot.setAttribute("data-sec-done", stamp);
       var existing = row.querySelector(".fx-sec-btn");
-      var hit = secMatch(qid);
+      var hit = secMatch(qid, text);
       if (!hit) { if (existing) existing.parentNode.removeChild(existing); continue; }
       if (existing) {
         if (existing.getAttribute("data-sec-num") !== hit.num) existing.setAttribute("data-sec-num", hit.num);
