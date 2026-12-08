@@ -507,3 +507,5 @@
 - 검증: `tools/verify_content.py --page pe --g2 advisory` **PUBLISH(exit 0)**(정보 I-REASK Q17·Q21 — 복습 재출제 유사도 89~94 %). 노출 0건, ✅ 위치 일치, Playwright 400·760·1120 × 라이트/다크 가로 넘침 0·채점 전 정답 배지 0건, 세로 분수(기 Q18) 정상.
 - 아카이브: `archives/pe/2026-12-08-pm.json` + manifest 22회차.
 - 검증 중 서버 push 사고와 복구는 `notes.md`의 같은 날 항목에 적었습니다(12-08 오후 기록·오답 30건 제거, 원래 값 복구).
+- **15:34 배포 후 정정(갱 비서 지적)**: 기술사 Q17 해설의 「압력이 높아지면 연소하한계가 낮아지는 방향으로 움직이지만, 상한계 변화는 상대적으로 작다」가 연소공학 정설과 반대여서 교체했습니다. 일반 탄화수소-공기 혼합기는 압력이 올라가도 **연소하한계가 거의 그대로**이고(천연가스 기준 10배 압력에서 약 0.7 vol% 감소), **연소상한계가 크게 올라 연소범위가 넓어진다**가 맞습니다(Zabetakis, USBM Bulletin 627 · KOSHA GUIDE D-46-2013 4.3.5 `U_P = U + 20.6(1 + log P)`). 수소·일산화탄소처럼 다른 거동을 보이는 기체가 있어 일반 탄화수소 기준임을 문장에 밝혔습니다. 반영 3곳: `pe.html`(QUESTIONS Q17 `explain`) · `archives/pe/2026-12-08-pm.json` · 비공개 초안 `drafts/lunch/quiz-2026-12-08.md`(기 Q17 해설). 하단 이력과 `#fx-inspection-data` 검수표에 「기술사 17번 압력의 영향」 1건을 추가했습니다.
+- 정정 후 검증: `tools/verify_content.py --page pe --g2 advisory` **PUBLISH(exit 0)**.
