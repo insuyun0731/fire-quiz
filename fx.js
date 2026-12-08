@@ -4458,7 +4458,9 @@
   }
 
   function hideMount() {
-    var host = document.querySelector(".round-panel:not([hidden]) .sheet-head .meta-row, .sheet-head .meta-row, .ch-cover .meta-row");
+    /* 교안(회차 패널이 있는 study.html)에서만 단다 — 문제·라우드·웹툰 화면에는 붙이지 않는다 */
+    if (!document.querySelector(".round-panel")) return;
+    var host = document.querySelector(".round-panel:not([hidden]) .sheet-head .meta-row, .round-panel:not([hidden]) .meta-row");
     if (!host || host.querySelector("[data-fx-hide-toggle]")) return;
     var b = document.createElement("button");
     b.type = "button";
