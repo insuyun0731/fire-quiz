@@ -4591,7 +4591,10 @@
     if (!targets.length) return;
     clauseLoad().then(function (d) {
       if (!d || !d.map) return;
-      targets.forEach(function (t) { clauseWrap(t, d.map); });
+      targets.forEach(function (t) {
+        clauseWrap(t, d.map);
+        weakMark(t);      /* 오답에 자주 나온 조문에 작은 점 (4차) */
+      });
     });
   }
 
@@ -4668,10 +4671,342 @@
     clauseScan();
   }
 
+  /* ── ⑥ 오답 약점 조문 자동 표시 (2026-12-08 4차) ────────────────
+     화안기·기술사에서 틀린 문제(localStorage fire_quiz_wrong_v1)의 지문·해설에
+     자주 등장하는 조문을 세어, 교안의 § 뱃지에 아주 작은 점으로 표시한다.
+     기록이 없거나 깨졌으면 아무 점도 찍지 않고 교안은 그대로 읽힌다. */
+  var WEAK_STORE = "fire_quiz_wrong_v1";
+  var WEAK_MIN = 2;
+  var weakUi = { counts: null, at: 0 };
+
+  function weakKeysIn(text) {
+    var out = [];
+    if (!text) return out;
+    var s = String(text);
+    var re = /((?:\d+\.){2,}\d+)/g, m;
+    while ((m = re.exec(s))) {
+      if (out.indexOf(m[1]) < 0) out.push(m[1]);
+    }
+    return out;
+  }
+
+  function weakCounts() {
+    var now = Date.now();
+    if (weakUi.counts && now - weakUi.at < 30000) return weakUi.counts;
+    var out = {};
+    try {
+      var list = JSON.parse(localStorage.getItem(WEAK_STORE) || "[]");
+      if (!Array.isArray(list)) list = [];
+      list.forEach(function (it) {
+        if (!it || typeof it !== "object") return;
+        /* 문항 하나가 같은 조문을 여러 번 인용해도 1회로 센다 */
+        weakKeysIn([it.prompt, it.explain, it.ref].join(" ")).forEach(function (k) {
+          out[k] = (out[k] || 0) + 1;
+        });
+      });
+    } catch (e) { out = {}; }
+    weakUi.counts = out;
+    weakUi.at = now;
+    return out;
+  }
+
+  function weakMark(root) {
+    var host = root || document.querySelector(".round-panel:not([hidden])");
+    if (!host || !host.querySelectorAll) return 0;
+    var counts = weakCounts();
+    var keys = Object.keys(counts);
+    var btns = host.querySelectorAll("[data-clause]");
+    if (!keys.length || !btns.length) return 0;
+    var n = 0;
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      var c = counts[b.getAttribute("data-clause")] || 0;
+      if (c < WEAK_MIN) continue;
+      if (!b.querySelector(".fx-weak-dot")) {
+        var dot = document.createElement("i");
+        dot.className = "fx-weak-dot";
+        dot.setAttribute("aria-hidden", "true");
+        b.insertBefore(dot, b.firstChild);
+      }
+      if (!b.getAttribute("data-base-title")) b.setAttribute("data-base-title", b.title || "");
+      b.setAttribute("data-weak", String(c));
+      b.title = (b.getAttribute("data-base-title") || "") + " · 약점: 틀린 문제에서 " + c + "회";
+      b.classList.add("is-weak");
+      n++;
+    }
+    return n;
+  }
+
+  /* ── ⑦ ⚡ 30초 암기 플래시카드 (2026-12-08 4차) ─────────────────
+     data/nftc-clauses.json + 지금 회차 교안의 점검 항목·요약으로 카드를 만든다.
+     서버·크레딧을 쓰지 않고, 오답 기록이 없어도 그대로 열린다. */
+  var fcUi = { cards: null, idx: 0, flip: false, bound: false, busy: false };
+
+  function fcNorm(s) {
+    return String(s == null ? "" : s).replace(/\s+/g, " ").trim();
+  }
+
+  function fcClauseCard(map, key, counts) {
+    var rec = map[key];
+    if (!rec) return null;
+    var c = counts[key] || 0;
+    var nm = fcNorm(rec.name || rec.topic || ("조문 " + key));
+    var tp = fcNorm(rec.topic || "");
+    return {
+      tag: "조문 " + key,
+      weak: c >= WEAK_MIN,
+      weakN: c,
+      q: nm,
+      sub: tp && tp !== nm ? tp : "원문을 떠올려 보세요.",
+      a: fcNorm(rec.text || "조문 원문을 불러오지 못했습니다."),
+      p: rec.point ? fcNorm(rec.point) : ""
+    };
+  }
+
+  function fcBuild(panel) {
+    var host = panel || document.querySelector(".round-panel:not([hidden])") || document.body;
+    return clauseLoad().then(function (d) {
+      var map = (d && d.map) || {};
+      var counts = weakCounts();
+      var cards = [], seenKey = {}, seenQ = {};
+
+      /* ① 지금 교안에 실제로 걸린 조문 — 본문 순서대로 */
+      var badges = host.querySelectorAll("[data-clause]");
+      for (var i = 0; i < badges.length; i++) {
+        var k = badges[i].getAttribute("data-clause");
+        if (!k || seenKey[k]) continue;
+        seenKey[k] = 1;
+        var c0 = fcClauseCard(map, k, counts);
+        if (c0) cards.push(c0);
+      }
+
+      /* ② 교안 점검 항목·요약 — 앞면 항목명, 뒷면 설명 */
+      var items = host.querySelectorAll(".checks > li, .ch-sum p");
+      for (var j = 0; j < items.length; j++) {
+        var li = items[j];
+        var headEl = li.querySelector("b, strong");
+        var head = headEl ? fcNorm(headEl.textContent) : "";
+        var all = fcNorm(li.textContent);
+        if (!head || all.length < 20 || seenQ[head]) continue;
+        var body = all.indexOf(head) === 0 ? all.slice(head.length).trim() : all;
+        if (body.length < 12) continue;
+        seenQ[head] = 1;
+        cards.push({
+          tag: "교안", weak: false, weakN: 0,
+          q: head, sub: "이 항목의 내용을 떠올려 보세요.", a: body, p: ""
+        });
+      }
+
+      /* ③ 교안에 없는 조문도 몇 장 — 카드가 너무 적을 때만 (전체 30장 상한) */
+      if (cards.length < 16) {
+        Object.keys(map).forEach(function (key) {
+          if (cards.length >= 30 || seenKey[key]) return;
+          seenKey[key] = 1;
+          var c = fcClauseCard(map, key, counts);
+          if (c) cards.push(c);
+        });
+      }
+      /* 약점 조문을 앞에 — 30초에 다 못 넘겨도 틀린 데를 먼저 본다 */
+      cards.sort(function (a, b) { return (b.weak ? 1 : 0) - (a.weak ? 1 : 0); });
+      return cards.slice(0, 30);
+    });
+  }
+
+  function fcStage(card) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "fx-fc-card";
+    b.setAttribute("data-fc-card", "");
+    b.setAttribute("aria-label", fcUi.flip ? "답 — 눌러서 문제로 돌아가기" : "문제 — 눌러서 답 보기");
+
+    var tag = document.createElement("span");
+    tag.className = "fx-fc-tag" + (card.weak ? " weak" : "");
+    tag.textContent = (fcUi.flip ? "답 · " : "") + card.tag + (card.weak ? " · 약점 " + card.weakN + "회" : "");
+    b.appendChild(tag);
+
+    if (!fcUi.flip) {
+      var q = document.createElement("span");
+      q.className = "fx-fc-q";
+      q.textContent = card.q;
+      b.appendChild(q);
+      if (card.sub) {
+        var sub = document.createElement("span");
+        sub.className = "fx-fc-sub";
+        sub.textContent = card.sub;
+        b.appendChild(sub);
+      }
+      var tip0 = document.createElement("span");
+      tip0.className = "fx-fc-tip";
+      tip0.textContent = "카드를 눌러 답을 봅니다 · ← → 로 넘기기";
+      b.appendChild(tip0);
+    } else {
+      var a = document.createElement("span");
+      a.className = "fx-fc-a";
+      a.textContent = card.a;
+      b.appendChild(a);
+      if (card.p) {
+        var p = document.createElement("span");
+        p.className = "fx-fc-p";
+        var pb = document.createElement("b");
+        pb.textContent = "요점 ";
+        p.appendChild(pb);
+        p.appendChild(document.createTextNode(card.p));
+        b.appendChild(p);
+      }
+      var tip1 = document.createElement("span");
+      tip1.className = "fx-fc-tip";
+      tip1.textContent = "눌러서 문제로 돌아갑니다";
+      b.appendChild(tip1);
+    }
+    return b;
+  }
+
+  function fcRender() {
+    var ov = document.querySelector("[data-fx-fc-modal]");
+    if (!ov) return;
+    var cards = fcUi.cards || [];
+    var n = cards.length;
+    var cnt = ov.querySelector(".fx-fc-count");
+    if (cnt) cnt.textContent = n ? (fcUi.idx + 1) + " / " + n : "0 / 0";
+    var bar = ov.querySelector(".fx-fc-prog i");
+    if (bar) bar.style.width = n ? Math.round(((fcUi.idx + 1) / n) * 100) + "%" : "0%";
+    var stage = ov.querySelector(".fx-fc-stage");
+    if (!stage) return;
+    stage.innerHTML = "";
+    if (!n) {
+      var e = document.createElement("div");
+      e.className = "fx-fc-empty";
+      e.textContent = "지금 회차에서 카드로 만들 내용을 찾지 못했습니다. 교안을 연 뒤 다시 열어 보세요.";
+      stage.appendChild(e);
+    } else {
+      stage.appendChild(fcStage(cards[fcUi.idx]));
+    }
+    var flipBtn = ov.querySelector("[data-fc-flip]");
+    if (flipBtn) flipBtn.textContent = fcUi.flip ? "문제로" : "답 보기";
+    var prev = ov.querySelector("[data-fc-prev]");
+    var next = ov.querySelector("[data-fc-next]");
+    if (prev) prev.disabled = fcUi.idx <= 0;
+    if (next) next.disabled = !n || fcUi.idx >= n - 1;
+  }
+
+  function fcStep(d) {
+    var n = (fcUi.cards || []).length;
+    if (!n) return;
+    var i = fcUi.idx + d;
+    if (i < 0) i = 0;
+    if (i > n - 1) i = n - 1;
+    fcUi.idx = i;
+    fcUi.flip = false;
+    fcRender();
+  }
+
+  function fcClose() {
+    var ov = document.querySelector("[data-fx-fc-modal]");
+    if (ov) ov.remove();
+    document.body.classList.remove("fx-fc-open");
+  }
+
+  function fcOpen() {
+    if (fcUi.busy) return;
+    if (document.querySelector("[data-fx-fc-modal]")) return;
+    fcUi.busy = true;
+    fcBuild().then(function (cards) {
+      fcUi.busy = false;
+      fcUi.cards = cards;
+      fcUi.idx = 0;
+      fcUi.flip = false;
+      fcClose();
+      var ov = document.createElement("div");
+      ov.className = "fx-fc-ov";
+      ov.setAttribute("data-fx-fc-modal", "");
+      ov.innerHTML =
+        '<div class="fx-fc-box" role="dialog" aria-modal="true" aria-label="30초 암기 플래시카드">' +
+          '<div class="fx-fc-hd">' +
+            '<span class="t">⚡ 30초 암기</span>' +
+            '<span class="fx-fc-count">1 / 1</span>' +
+            '<button type="button" class="fx-fc-x" data-fc-close aria-label="닫기">✕</button>' +
+          "</div>" +
+          '<div class="fx-fc-prog"><i></i></div>' +
+          '<div class="fx-fc-stage"></div>' +
+          '<div class="fx-fc-ft">' +
+            '<button type="button" data-fc-prev aria-label="이전 카드">◀</button>' +
+            '<button type="button" class="fx-fc-flip" data-fc-flip>답 보기</button>' +
+            '<button type="button" data-fc-next aria-label="다음 카드">▶</button>' +
+          "</div>" +
+        "</div>";
+      document.body.appendChild(ov);
+      document.body.classList.add("fx-fc-open");
+      fcRender();
+      var x = ov.querySelector("[data-fc-close]");
+      if (x) x.focus();
+    });
+  }
+
+  function fcMount() {
+    if (!document.querySelector(".round-panel")) return;
+    var host = document.querySelector(".round-panel:not([hidden]) .meta-row");
+    if (!host || host.querySelector("[data-fx-fc-open]")) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "fx-fc-btn";
+    b.setAttribute("data-fx-fc-open", "");
+    b.title = "지금 교안의 조문·핵심 항목을 넘겨 보는 암기 카드. 서버·크레딧을 쓰지 않습니다.";
+    b.innerHTML = "⚡ 30초 암기 <b>카드</b>";
+    host.appendChild(b);
+  }
+
+  function initFlashcards() {
+    fcMount();
+    if (!fcUi.bound) {
+      fcUi.bound = true;
+      document.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest("[data-fx-fc-open]")) { ev.preventDefault(); fcOpen(); return; }
+        if (t.closest("[data-fc-close]")) { ev.preventDefault(); fcClose(); return; }
+        var ov = t.classList && t.classList.contains("fx-fc-ov") ? t : null;
+        if (ov) { fcClose(); return; }
+        if (t.closest("[data-fc-card]") || t.closest("[data-fc-flip]")) {
+          ev.preventDefault();
+          fcUi.flip = !fcUi.flip;
+          fcRender();
+          return;
+        }
+        if (t.closest("[data-fc-next]")) { ev.preventDefault(); fcStep(1); return; }
+        if (t.closest("[data-fc-prev]")) { ev.preventDefault(); fcStep(-1); return; }
+      });
+      /* 카드가 열려 있는 동안은 Space 가 공부 타이머를 건드리지 않게 먼저 잡는다 */
+      document.addEventListener("keydown", function (ev) {
+        if (!document.querySelector("[data-fx-fc-modal]")) return;
+        var k = ev.key;
+        if (k === "Escape") { ev.preventDefault(); ev.stopPropagation(); fcClose(); return; }
+        if (k === "ArrowRight") { ev.preventDefault(); ev.stopPropagation(); fcStep(1); return; }
+        if (k === "ArrowLeft") { ev.preventDefault(); ev.stopPropagation(); fcStep(-1); return; }
+        if (k === " " || k === "Spacebar" || k === "Enter") {
+          var t = ev.target;
+          if (t && t.closest && t.closest("button, a, input, textarea, select")) return;
+          ev.preventDefault(); ev.stopPropagation();
+          fcUi.flip = !fcUi.flip; fcRender();
+        }
+      }, true);
+      try {
+        var mo = new MutationObserver(function () {
+          window.clearTimeout(fcUi.t);
+          fcUi.t = window.setTimeout(function () { fcMount(); weakMark(); }, 140);
+        });
+        document.querySelectorAll(".round-panel").forEach(function (p) {
+          mo.observe(p, { attributes: true, attributeFilter: ["hidden", "class"] });
+        });
+      } catch (e) {}
+    }
+  }
+
   var FX = (window.FX = window.FX || {});
   FX.scanClauses = clauseScan;
   FX.openClause = clauseOpen;
   FX.hideNumbers = hideApply;
+  FX.openFlashcards = fcOpen;
+  FX.weakClauses = weakCounts;
   FX.timerPull = stPull;
   FX.timerPush = stPush;
 
@@ -4696,6 +5031,7 @@
     initWebtoonPilotLink(); // 🎨 요일별 3컷 시안 보기 — 회차를 갈아도 빠지지 않게(복제 전에 넣는다)
     initHideNumbers();   // 🙈 핵심 수치 가리기 — 교안 상단 암기 토글 (2026-12-08 3차)
     initClauseBadges();  // § 조문 뱃지 → NFTC 원문 팝업 (2026-12-08 3차)
+    initFlashcards();    // ⚡ 30초 암기 카드 + 오답 약점 표시 (2026-12-08 4차)
     initStickyNav();
     initRadio();
     // 폰트·이미지 로드 후 한 번 더(진행 바 초기값)

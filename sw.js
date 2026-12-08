@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-08b";   // 3차 패치: 조문 뱃지·수치 가리기·라디오 점프/미디어세션·시뮬레이터 연동
+const VERSION = "2026-12-08c";   // 4차 패치: 조문 뱃지 위첨자·줄바꿈 교정·3색 강조·약점 표시·30초 암기 카드·라디오 요약 바·웹툰 원리 도해
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

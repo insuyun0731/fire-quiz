@@ -3003,15 +3003,18 @@ html.fx-hide-num .fx-kv:not(.is-shown):active { filter: blur(2px); }
 .fx-kv.is-shown { animation: fxKvPop .28s ease-out; }
 @keyframes fxKvPop { from { background: var(--blue-l); } to { background: transparent; } }
 
-/* ② 조문 뱃지 --------------------------------------------- */
+/* ② 조문 뱃지 — 본문 크기로 끼어들지 않게 작은 위첨자 알약(pill)으로 ---- */
 .fx-clause {
-  font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 2px;
+  font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 1px;
   border: 1px solid var(--blue-l2); background: var(--blue-l); color: var(--blue-d);
-  border-radius: 6px; padding: 0 5px; margin: 0 1px;
-  font-size: .92em; font-weight: 800; letter-spacing: -.2px; line-height: 1.5;
-  vertical-align: baseline; white-space: nowrap;
+  border-radius: 999px; padding: 1px 5px; margin: 0 2px;
+  font-size: .72em; font-weight: 800; letter-spacing: -.1px; line-height: 1;
+  vertical-align: super; white-space: nowrap; position: relative;
+  -webkit-text-size-adjust: none; text-size-adjust: none;
 }
-.fx-clause > span { font-size: .85em; opacity: .75; }
+/* 손가락이 닿는 넓이만 넓힌다(보이는 크기는 그대로) */
+.fx-clause::after { content: ""; position: absolute; inset: -7px -4px; border-radius: 999px; }
+.fx-clause > span { font-size: .9em; opacity: .8; }
 .fx-clause:hover { background: var(--blue-l2); }
 .fx-clause:focus-visible { outline: 2px solid var(--blue-d); outline-offset: 1px; }
 
@@ -3088,4 +3091,163 @@ body.fx-clause-open { overflow: hidden; }
 @media (max-width: 420px) {
   .ep-jump { font-size: 9.4px; padding: 2px 7px; }
   .ep-jump .lbl { display: none; }
+}
+
+/* ============================================================
+   2026-12-08 · 4차 패치 공통 UI
+   ① § 뱃지 위첨자화(위 항목에서 수정) · 줄바꿈 교정은 각 페이지 CSS
+   ② 라디오 핵심 요약 자막 바   ③ 교안 3색 의미 강조
+   ④ 오답 약점 표시 · ⚡ 30초 암기 플래시카드
+   ============================================================ */
+
+/* ③ 교안 3색 의미 강조 ---------------------------------------
+   .hl-num  핵심 수치(파랑)   .hl-exc  예외·단서(호박)   .hl-trap 함정·오답 포인트(빨강)
+   글줄 안에서 끊기지 않게 inline 으로만 칠하고, 여러 줄에 걸쳐도 칠이 이어지게 한다. */
+.hl-num, .hl-exc, .hl-trap {
+  font-weight: 800; border-radius: 3px; padding: 0 2px;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+.hl-num {
+  color: #1D4ED8 !important; background: rgba(37, 99, 235, .10) !important;
+  border-bottom: 1.5px solid rgba(37, 99, 235, .45); font-variant-numeric: tabular-nums;
+  /* 수치와 단위(`0.8~1.5 m`)가 줄 끝에서 갈라지지 않게 — hl-num 은 짧은 값 하나만 칠한다 */
+  white-space: nowrap;
+}
+.hl-exc {
+  color: #92400E !important; background: rgba(245, 182, 10, .16) !important;
+  border-bottom: 1.5px dashed rgba(180, 83, 9, .55);
+}
+.hl-trap {
+  color: #B42318 !important; background: rgba(239, 68, 68, .11) !important;
+  border-bottom: 1.5px solid rgba(192, 38, 38, .45);
+}
+/* 페이지의 `.ch-sec p b` 같은 규칙이 색을 덮지 않게 위 세 클래스는 !important 로 둔다.
+   줄 끝 고아 줄(한 단어만 남는 줄)도 줄여 준다 — 지원 브라우저에서만 적용된다. */
+.ch-sec p, .checks li span, .ch-sum p { text-wrap: pretty; }
+html[data-theme="dark"] .hl-num { color: #93C5FD !important; background: rgba(59, 130, 246, .2) !important; border-bottom-color: rgba(147, 197, 253, .6); }
+html[data-theme="dark"] .hl-exc { color: #FCD34D !important; background: rgba(245, 182, 10, .18) !important; border-bottom-color: rgba(252, 211, 77, .6); }
+html[data-theme="dark"] .hl-trap { color: #FCA5A5 !important; background: rgba(239, 68, 68, .2) !important; border-bottom-color: rgba(252, 165, 165, .6); }
+.hl-num .fx-clause, .hl-exc .fx-clause, .hl-trap .fx-clause { border-bottom: 0; }
+.hl-legend { margin: 7px 0 0; font-size: 10.8px; font-weight: 700; color: var(--ink-3); letter-spacing: -.1px; line-height: 1.6; }
+.hl-legend b { font-weight: 800; }
+
+/* ② 라디오 — 마당 핵심 요약을 자막 바처럼 -------------------------
+   구조(.kw-row > .kw)는 그대로 두고 겉모양만 '핵심 요약 자막 바'로 바꾼다.
+   fx.css 는 radio.html 의 <style> 뒤에 실리므로 같은 선택자로 덮어쓸 수 있다. */
+.part > .kw-row {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 0;
+  margin: 9px 0 0; padding: 0; overflow: hidden;
+  background: var(--card-soft) !important;
+  border: 1px solid var(--line) !important; border-left: 3px solid var(--blue) !important;
+  border-radius: 10px !important;
+}
+.part > .kw-row:has(.kw)::before {
+  content: "핵심 요약"; display: flex; align-items: center; flex: 0 0 auto;
+  padding: 5px 8px; background: var(--blue-l); color: var(--blue-d);
+  border-right: 1px solid var(--blue-l2);
+  font-size: 9.4px; font-weight: 900; letter-spacing: .04em; line-height: 1.2; white-space: nowrap;
+}
+.part > .kw-row .kw {
+  position: relative; display: inline-flex; align-items: center;
+  background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  padding: 5px 9px; font-size: 10.6px; font-weight: 800; line-height: 1.45;
+  color: var(--ink-2) !important; letter-spacing: -.1px;
+}
+.part > .kw-row .kw + .kw::before {
+  content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 1px;
+  background: var(--line-2);
+}
+.part > .kw-row .kw b { color: var(--ink); font-weight: 900; }
+html[data-theme="dark"] .part > .kw-row { background: var(--card-soft) !important; border-color: var(--line) !important; }
+html[data-theme="dark"] .part > .kw-row:has(.kw)::before { background: var(--blue-l); color: #BFDBFE; border-right-color: var(--blue-l2); }
+html[data-theme="dark"] .part > .kw-row .kw { color: var(--ink-2) !important; }
+@media (max-width: 420px) {
+  .part > .kw-row:has(.kw)::before { font-size: 8.6px; padding: 5px 6px; letter-spacing: 0; }
+  .part > .kw-row .kw { font-size: 10px; padding: 5px 7px; }
+}
+
+/* ④-1 오답 약점 표시 — 조문 뱃지에 아주 작은 점 ----------------- */
+.fx-clause .fx-weak-dot {
+  display: inline-block; width: 4px; height: 4px; margin-right: 2px;
+  border-radius: 50%; background: var(--red); box-shadow: 0 0 0 2px var(--red-l);
+  vertical-align: 1px;
+}
+html[data-theme="dark"] .fx-clause .fx-weak-dot { background: #F87171; box-shadow: 0 0 0 2px rgba(248, 113, 113, .25); }
+.fx-clause.is-weak { border-color: #F6C6C2; }
+html[data-theme="dark"] .fx-clause.is-weak { border-color: #7F3B36; }
+
+/* ④-2 ⚡ 30초 암기 버튼 ---------------------------------------- */
+.fx-fc-btn {
+  font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  border: 1.5px solid var(--blue-l2); background: var(--blue-l); color: var(--blue-d);
+  border-radius: 999px; padding: 3px 10px; font-size: 10.6px; font-weight: 800; letter-spacing: -.2px;
+  line-height: 1.35; white-space: nowrap; transition: background .15s, border-color .15s;
+}
+.fx-fc-btn:hover { background: var(--blue-l2); }
+.fx-fc-btn b { font-size: 9px; letter-spacing: .3px; color: var(--blue-d); opacity: .8; }
+
+.fx-fc-ov {
+  position: fixed; inset: 0; z-index: 9650;
+  background: rgba(15, 23, 42, .58); backdrop-filter: blur(2px);
+  display: flex; align-items: center; justify-content: center; padding: 14px;
+}
+.fx-fc-box {
+  width: min(520px, 100%); max-height: min(88vh, 740px); max-height: min(88dvh, 740px);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--line-2); border-radius: 18px;
+  box-shadow: 0 24px 60px -20px rgba(15, 23, 42, .5);
+}
+.fx-fc-hd { display: flex; align-items: center; gap: 8px; padding: 12px 13px 9px; border-bottom: 1px solid var(--line); }
+.fx-fc-hd .t { font-size: 13px; font-weight: 900; letter-spacing: -.35px; }
+.fx-fc-count { margin-left: auto; font-size: 10.4px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.fx-fc-x {
+  flex: 0 0 auto; cursor: pointer; font-family: inherit; width: 28px; height: 28px;
+  border: 1px solid var(--line-2); background: var(--card); color: var(--ink-2);
+  border-radius: 9px; font-size: 13px; line-height: 1;
+}
+.fx-fc-prog { height: 3px; background: var(--line); }
+.fx-fc-prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #60A5FA, #2563EB); transition: width .18s ease-out; }
+.fx-fc-stage { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 12px; display: flex; }
+.fx-fc-card {
+  flex: 1 1 auto; display: flex; flex-direction: column; gap: 9px; min-height: 210px;
+  padding: 14px 14px 12px; border: 1px solid var(--line-2); border-radius: 14px;
+  background: var(--card-soft); color: var(--ink);
+  font-family: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.fx-fc-card:focus-visible { outline: 2px solid var(--blue-d); outline-offset: 2px; }
+.fx-fc-tag {
+  align-self: flex-start; font-size: 9.4px; font-weight: 900; letter-spacing: .04em;
+  color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+  border-radius: 999px; padding: 2px 8px; line-height: 1.3;
+}
+.fx-fc-tag.weak { color: #B42318; background: var(--red-l); border-color: #F6C6C2; }
+html[data-theme="dark"] .fx-fc-tag.weak { color: #FCA5A5; background: rgba(239, 68, 68, .18); border-color: #7F3B36; }
+.fx-fc-q { font-size: 16.5px; font-weight: 900; letter-spacing: -.45px; line-height: 1.4; word-break: keep-all; }
+.fx-fc-sub { font-size: 11.6px; font-weight: 700; color: var(--ink-3); line-height: 1.55; word-break: keep-all; }
+.fx-fc-a { font-size: 13px; line-height: 1.72; color: var(--ink); word-break: keep-all; }
+.fx-fc-a b { font-weight: 900; }
+.fx-fc-p { font-size: 11.8px; line-height: 1.62; color: var(--ink-2); border-left: 3px solid var(--blue); padding-left: 9px; word-break: keep-all; }
+.fx-fc-p b { color: var(--blue-d); font-weight: 900; }
+.fx-fc-tip { margin-top: auto; font-size: 10.4px; font-weight: 700; color: var(--ink-3); line-height: 1.5; }
+.fx-fc-ft { display: flex; gap: 7px; padding: 9px 11px 11px; border-top: 1px solid var(--line); }
+.fx-fc-ft button {
+  font-family: inherit; cursor: pointer; font-weight: 800; border-radius: 11px; line-height: 1.3;
+  border: 1px solid var(--line-2); background: var(--card); color: var(--ink-2); padding: 9px 12px; font-size: 12px;
+}
+.fx-fc-ft button:disabled { opacity: .45; cursor: default; }
+.fx-fc-ft .fx-fc-flip {
+  flex: 1 1 auto; background: linear-gradient(180deg, #3B82F6, #2563EB); border-color: var(--blue-d);
+  color: #fff; font-size: 12.4px; letter-spacing: -.2px;
+}
+.fx-fc-ft .fx-fc-flip:active { transform: translateY(1px); }
+.fx-fc-empty { padding: 22px 8px; text-align: center; font-size: 12px; color: var(--ink-3); font-weight: 700; line-height: 1.6; }
+body.fx-fc-open { overflow: hidden; }
+@keyframes fxFcIn { from { opacity: 0; transform: translateY(6px) scale(.99); } to { opacity: 1; transform: none; } }
+.fx-fc-box { animation: fxFcIn .16s ease-out; }
+@media (max-width: 420px) {
+  .fx-fc-ov { padding: 8px; align-items: flex-end; }
+  .fx-fc-box { max-height: 90vh; max-height: 90dvh; border-radius: 16px; }
+  .fx-fc-q { font-size: 15.5px; }
+  .fx-fc-card { min-height: 190px; }
 }

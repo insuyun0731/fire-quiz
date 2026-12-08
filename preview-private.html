@@ -14,7 +14,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="description" content="요일별 웹툰 시안 전용 뷰어(fire-study-private) — 이 기기에 연결한 GitHub 읽기 토큰으로만 열립니다." />
   <title>🖼️ 시안 · 요일별 A/B 웹툰</title>
-  <link rel="stylesheet" href="fx.css?v=40" />
+  <link rel="stylesheet" href="fx.css?v=41" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <style>
     /* ── 웹툰 뷰어 · 1컷 1장 세로형 · 검은 테두리 둥근 타원 말풍선 ── */
@@ -184,6 +184,47 @@
     .wt-cmp--note .wt-cmp-note { border-top: 0; }
     html[data-theme="dark"] .wt-cmp { box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
     html[data-theme="dark"] .wt-cmp-tbl tbody tr:nth-child(even) td { background: rgba(255, 255, 255, .035); }
+
+    /* ── 원리 한눈 도해 카드 (2026-12-08 4차 · cut.diagram / cut.principle) ──
+       컷과 컷 사이에 끼어도 흐름을 끊지 않게 낮게 눌러 두고, 단계는 세로 흐름으로 읽는다. */
+    .wt-cmp--dia { border-left: 3px solid var(--blue, #2563EB); }
+    .wt-dia-title { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .wt-dia-badge {
+      flex: 0 0 auto; font-size: .76em; font-weight: 900; letter-spacing: .02em;
+      color: #fff; background: linear-gradient(180deg, #3B82F6, #2563EB);
+      border-radius: 999px; padding: 2px 8px; line-height: 1.4;
+    }
+    .wt-dia-t { font-size: 1em; font-weight: 900; letter-spacing: -.02em; }
+    .wt-dia-flow { list-style: none; margin: 0; padding: 9px 12px 5px; display: grid; gap: 7px; }
+    .wt-dia-flow li { position: relative; display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; }
+    .wt-dia-flow li + li::before {
+      content: ""; position: absolute; left: 9.5px; top: -7px; width: 1px; height: 7px;
+      background: var(--line-2, #DDE4EE);
+    }
+    .wt-dia-flow .n {
+      display: grid; place-items: center; width: 20px; height: 20px; border-radius: 7px;
+      background: var(--blue-l, #EFF4FF); color: var(--blue-d, #1D4ED8);
+      font-style: normal; font-size: .8em; font-weight: 900; line-height: 1;
+    }
+    .wt-dia-flow .t { font-size: .96em; line-height: 1.55; font-weight: 700; color: var(--ink-2, #475569); }
+    .wt-dia-flow .t b { color: var(--text, #0F172A); font-weight: 900; }
+    .wt-dia-eq {
+      margin: 2px 12px 9px; padding: 7px 10px; border-radius: 9px; text-align: center;
+      background: var(--card-soft, #F8FAFD); border: 1px dashed var(--line-2, #DDE4EE);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: .92em; font-weight: 800; color: var(--ink, #0F172A);
+      overflow-x: auto; white-space: nowrap; word-break: normal;
+    }
+    .wt-dia-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 0 12px 9px; font-size: .84em; font-weight: 800; color: var(--ink-2, #475569); }
+    .wt-dia-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    html[data-theme="dark"] .wt-cmp--dia { box-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+    html[data-theme="dark"] .wt-dia-flow .t b { color: #E2E8F0; }
+    html[data-theme="dark"] .wt-dia-eq { color: #E2E8F0; }
+    @media (max-width: 460px) {
+      .wt-dia-badge { font-size: .72em; }
+      .wt-dia-flow { padding: 8px 9px 4px; }
+      .wt-dia-eq { margin-left: 9px; margin-right: 9px; }
+    }
     @media (max-width: 460px) {
       .wt-extra { padding: 6px 8px 12px; }
       .wt-cmp-tbl th, .wt-cmp-tbl td { padding: 6px 6px; }
@@ -431,7 +472,7 @@
 
   <a class="to-top" href="#top" aria-label="맨 위로">↑</a>
 
-  <script src="fx.js?v=40"></script>
+  <script src="fx.js?v=41"></script>
   <script src="fx-offline.js?v=39"></script>
   <script>
   /* ============================================================
@@ -1080,13 +1121,89 @@
       card.appendChild(p);
       return card;
     }
+    /* ── 원리 한눈 도해 (4차) — cut.diagram / cut.principle ──────────────
+       모양:
+         "문장 하나"                                → 설명 카드
+         { title, steps: ["…", "…"], formula, note } → 단계 흐름 카드
+         steps 는 [{ k: "용어", v: "설명" }] 도 받는다.
+       글자는 모두 esc/rich 를 거치고 <br>·<b> 만 살린다. 내용이 없으면 아무것도 그리지 않는다. */
+    function normDiagram(v) {
+      if (v == null || v === false) return null;
+      var o;
+      if (typeof v === "string") o = { note: v };
+      else if (asList(v)) o = { steps: v };
+      else o = (v || {});
+      var steps = asList(o.steps) || asList(o.flow) || asList(o.items) || asList(o.chain) || [];
+      var title = o.title != null ? o.title : o.name;
+      var note = o.note != null ? o.note : (o.body != null ? o.body : (o.text != null ? o.text : o.caption));
+      var formula = o.formula || o.eq || o.eqline || "";
+      var legend = asList(o.legend) || [];
+      steps = steps.filter(function (s) { return s != null && String(s && s.v != null ? s.v : s).trim() !== ""; });
+      if (typeof note === "object" && note) note = note.text != null ? note.text : note.note;
+      if (!steps.length && !note && !formula && !title) return null;
+      return { title: title, steps: steps, formula: formula, note: note, legend: legend };
+    }
+    function buildDiagram(dg) {
+      var card = el("figure", "wt-cmp wt-cmp--dia");
+      var cap = el("figcaption", "wt-cmp-title wt-dia-title");
+      cap.innerHTML = '<span class="wt-dia-badge">원리 한눈 도해</span>' +
+        (dg.title ? '<span class="wt-dia-t">' + rich(dg.title) + '</span>' : "");
+      card.appendChild(cap);
+      if (dg.steps && dg.steps.length) {
+        var ol = el("ol", "wt-dia-flow");
+        dg.steps.forEach(function (s, i) {
+          var li = el("li");
+          var n = el("i", "n");
+          n.textContent = String(i + 1);
+          var tx = el("span", "t");
+          if (s && typeof s === "object" && !asList(s)) {
+            var k = s.k || s.name || s.label || s.title || "";
+            var v = s.v != null ? s.v : (s.text != null ? s.text : (s.desc != null ? s.desc : ""));
+            tx.innerHTML = (k ? '<b>' + esc(k) + '</b> ' : "") + rich(v);
+          } else {
+            tx.innerHTML = rich(s);
+          }
+          li.appendChild(n);
+          li.appendChild(tx);
+          ol.appendChild(li);
+        });
+        card.appendChild(ol);
+      }
+      if (dg.formula) {
+        var f = el("p", "wt-dia-eq");
+        f.innerHTML = rich(dg.formula);
+        card.appendChild(f);
+      }
+      if (dg.legend && dg.legend.length) {
+        var lg = el("div", "wt-dia-legend");
+        dg.legend.forEach(function (s) {
+          var it = el("span");
+          it.innerHTML = rich(s);
+          lg.appendChild(it);
+        });
+        card.appendChild(lg);
+      }
+      if (dg.note) {
+        var p = el("p", "wt-cmp-note");
+        p.innerHTML = rich(dg.note);
+        card.appendChild(p);
+      }
+      return card;
+    }
     function cutExtra(cut) {
       if (!cut) return null;
+      var blocks = [];
+      /* 2026-12-08 4차 — 원리 한눈 도해(cut.diagram / cut.principle): 컷 바로 아래에
+         단계 흐름 카드로 붙인다. 비교표·설명보다 먼저 놓아 '원리 → 수치' 순서로 읽힌다. */
+      var dia = cut.diagram != null ? cut.diagram : cut.principle;
+      try {
+        var dv = normDiagram(dia);
+        if (dv) blocks.push(buildDiagram(dv));
+      } catch (e) { /* 도해 데이터가 깨져도 컷은 그대로 보여 준다 */ }
       var list = [];
       if (cut.compare) list.push(cut.compare);
       if (cut.table) list.push(cut.table);
       if (asList(cut.compares)) list = list.concat(cut.compares);
-      var blocks = [];
       list.forEach(function (v) {
         var c = normCompare(v);
         if (c) blocks.push(buildCompare(c));
