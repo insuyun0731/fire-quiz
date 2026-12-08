@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-07h";   // 웹툰 컷 아래 비교표·설명 카드(cut.compare/table/note) + 기준 수치 병기 규칙
+const VERSION = "2026-12-08a";   // preview-private 시안 탭 회차 인덱스(vis[i]) 버그 수정
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
