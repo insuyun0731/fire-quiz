@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-08a";   // preview-private 시안 탭 회차 인덱스(vis[i]) 버그 수정
+const VERSION = "2026-12-08b";   // 3차 패치: 조문 뱃지·수치 가리기·라디오 점프/미디어세션·시뮬레이터 연동
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -46,6 +46,7 @@ const CORE_URLS = [
   "./media-manifest.json",
   "./archives/manifest.json",
   "./data/study-sections.json",   // 📚 문제 해설 → 교안 절 모달 (2차 패치)
+  "./data/nftc-clauses.json",     // § 조문 뱃지 → NFTC 원문 팝업 (3차 패치 · 오프라인에서도 열린다)
   "./fx.css",
   "./fx.js",
   "./auth-gate.js",

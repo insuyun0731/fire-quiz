@@ -404,7 +404,11 @@
       localStorage.setItem(ST_STORE, JSON.stringify({
         running: !!obj.running,
         startedAt: obj.startedAt || 0,
-        accumulatedMs: Math.max(0, Math.round(obj.accumulatedMs || 0))
+        accumulatedMs: Math.max(0, Math.round(obj.accumulatedMs || 0)),
+        /* 2026-12-08 3차 패치 — 기기 간 이어달리기에서 '어느 쪽이 최신인가'를
+           가리는 값. 기존 저장분에 없으면 지금 시각으로 채운다. */
+        updatedAt: Number(obj.updatedAt) || Date.now(),
+        sessionId: Number(obj.sessionId) || 0
       }));
     } catch (e) {}
   }
@@ -483,12 +487,32 @@
       if (el.closest("[data-fx-st-undo]")) { ev.preventDefault(); stUndo(); }
     });
     window.addEventListener("storage", function (ev) {
-      if (!ev || ev.key === ST_STORE) stRender();
+      if (!ev || ev.key === ST_STORE) { stRender(); stWakeSync(stRead().running); }
     });
-    window.addEventListener("pageshow", stRender);
+    /* 19번 (2026-12-08) — Space 키로 타이머 시작/정지
+       입력창·버튼·링크에 포커스가 있을 때는 브라우저 기본 동작(스크롤·버튼 누름)을 건드리지 않는다. */
+    document.addEventListener("keydown", function (ev) {
+      if (ev.code !== "Space" && ev.key !== " ") return;
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var t = ev.target;
+      if (t && t.closest) {
+        if (t.closest("input, textarea, select, [contenteditable=''], [contenteditable='true'], button, a, summary, [role='button'], [role='textbox']")) return;
+      }
+      if (ev.repeat) return;
+      ev.preventDefault();     // 페이지 스크롤 방지
+      stToggle();
+      stNote(stRead().running ? "Space · 시작" : "Space · 일시정지", 1600);
+    });
+    window.addEventListener("pageshow", function () { stRender(); stPull(true); });
     document.addEventListener("visibilitychange", function () {
-      if (document.visibilityState === "visible") stRender();
+      if (document.visibilityState !== "visible") return;
+      stRender();
+      stWakeSync(stRead().running);
+      stPull(true);          /* 폰에서 탭으로 돌아왔을 때 다른 기기 시간을 이어받는다 */
     });
+    stWakeBind();
+    stWakeSync(stRead().running);
+    stPull(true);            /* 새로고침·다른 기기 진입 시 서버 상태와 맞춘다 */
   }
 
   function stRender() {
@@ -549,9 +573,13 @@
     } else {
       s.running = true;
       s.startedAt = Date.now();
+      if (!stMeta.sessionId) stMeta.sessionId = Date.now();
     }
+    s.updatedAt = Date.now();
     stWrite(s);
     stRender();
+    stWakeSync(s.running);   // 재생 중에는 화면이 자동으로 꺼지지 않게
+    stPush();                // 다른 기기(탭↔폰)가 이어받도록 1회 기록
   }
 
   /* ↺ 초기화 — 실행 중인 타이머를 멈추고 지금 세션의 누적 시간을 0으로 되돌린다.
@@ -559,11 +587,19 @@
        아직 저장하지 않은 '이번에 흐른 시간'만 지운다.
      · 실수로 눌렀을 때를 위해 6초 동안 [되돌리기]로 직전 상태를 복구할 수 있다. */
   function stReset() {
+    /* 저장(서버 기록) 중이면 초기화하지 않는다 — 방금 보낸 분이 화면에서
+       사라지면 저장이 됐는지 안 됐는지 알 수 없게 된다. */
+    if (stUi.saving) { stNote("저장 중 — 끝난 뒤에 초기화", 2200); return; }
     var s = stRead();
     var ms = stElapsed(s);
     stUi.undo = ms >= 1000 ? { state: s, until: Date.now() + ST_UNDO_MS } : null;
-    stWrite({ running: false, startedAt: 0, accumulatedMs: 0 });
-    stNote("초기화됨", ms >= 1000 ? ST_UNDO_MS : 1800);
+    /* ↺ 는 '아직 저장하지 않은 이번 경과'만 지운다.
+       이미 저장해 공부시간에 더해 둔 누적 분은 서버·트래커에 그대로 남는다.
+       전체를 지우려면 공부시간 페이지에서 한다(길게 누르면 그 안내가 뜬다). */
+    stWrite({ running: false, startedAt: 0, accumulatedMs: 0, updatedAt: Date.now() });
+    stNote("초기화됨 · 저장분은 그대로", ms >= 1000 ? ST_UNDO_MS : 1800);
+    stWakeRelease();
+    stPush();
   }
 
   function stUndo() {
@@ -590,7 +626,9 @@
       stNote("저장 중", 60000);
       window.FQOffline.saveTimerSession(addMin, day, window.FQOffline.uuid(), Date.now())
         .then(function () {
-          stWrite({ running: false, startedAt: 0, accumulatedMs: 0 });
+          stWrite({ running: false, startedAt: 0, accumulatedMs: 0, updatedAt: Date.now() });
+          stWakeRelease();
+          stPush();
           stNote("+" + addMin + "분 저장 중", 60000);
           return window.FQOffline.flush();
         })
@@ -675,7 +713,9 @@
         if (watchdog) window.clearTimeout(watchdog);
         if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
         stUi.saving = false;
-        stWrite({ running: false, startedAt: 0, accumulatedMs: 0 });
+        stWrite({ running: false, startedAt: 0, accumulatedMs: 0, updatedAt: Date.now() });
+        stWakeRelease();
+        stPush();
         stNote("+" + addMin + "분 저장됨", 2600);
         window.setTimeout(stRender, 2700);
       })
@@ -872,6 +912,154 @@
     });
 
     paintLoop();
+
+    /* ── 2026-12-08 3차 패치 (11·16번) ───────────────────────────
+       · 각 마당 카드의 [▶ 여기부터] 버튼 → 그 지점으로 이동해 재생
+       · navigator.mediaSession — 안드로이드 알림바·잠금화면에서 재생/일시정지,
+         화면이 꺼진 뒤에도 재생이 유지되도록 메타데이터·핸들러를 등록한다
+       · 지금 보고 있는 회차만 preload="auto" 로 미리 받는다(10편 전체를
+         받으면 80 MB 를 넘으므로 나머지는 metadata 로 둔다)               */
+    /* 오디오가 아직 메타데이터·시크 구간을 준비하지 못했으면 currentTime 지정이
+       무시된다(안드로이드 크롬에서 흔하다). 준비될 때까지 기다렸다 다시 걸고,
+       재생이 시작된 뒤 목표 지점과 크게 어긋나면 한 번 더 맞춘다. */
+    function seekRadio(a, sec) {
+      var target = Math.max(0, sec || 0);
+      var tries = 0;
+      function set() {
+        try { a.currentTime = target; } catch (e) {}
+      }
+      function ensure() {
+        tries++;
+        set();
+        if (tries < 8 && Math.abs((a.currentTime || 0) - target) > 2.5) {
+          window.setTimeout(ensure, 220 * tries);
+        }
+      }
+      if (a.readyState >= 1) {
+        set();
+        try { var p1 = a.play(); if (p1 && p1.catch) p1.catch(function () {}); } catch (e) {}
+        window.setTimeout(ensure, 260);
+        return;
+      }
+      var once = function () {
+        a.removeEventListener("loadedmetadata", once);
+        a.removeEventListener("canplay", once);
+        try { var p2 = a.play(); if (p2 && p2.catch) p2.catch(function () {}); } catch (e) {}
+        ensure();
+      };
+      a.addEventListener("loadedmetadata", once);
+      a.addEventListener("canplay", once);
+      try { a.load(); } catch (e) {}
+    }
+
+    function itemOfEp(ep) {
+      if (!ep) return null;
+      for (var i = 0; i < items.length; i++) {
+        var host = items[i].audio.closest ? items[i].audio.closest(".ep") : null;
+        if (host && host.getAttribute("data-ep") === ep) return items[i];
+      }
+      return null;
+    }
+
+    function mediaTitle(item) {
+      var ep = item.audio.closest ? item.audio.closest(".ep") : null;
+      var t = "";
+      if (ep) {
+        var h = ep.querySelector(".player-title") || ep.querySelector("h1") || ep.querySelector(".part-title");
+        if (h) t = (h.textContent || "").replace(/\s+/g, " ").trim();
+      }
+      return t || "소방기술사 라디오";
+    }
+
+    function mediaSync(item) {
+      if (!("mediaSession" in navigator) || !window.MediaMetadata) return;
+      try {
+        var ep = item.audio.closest ? item.audio.closest(".ep") : null;
+        var date = ep ? String(ep.getAttribute("data-ep") || "") : "";
+        navigator.mediaSession.metadata = new window.MediaMetadata({
+          title: mediaTitle(item),
+          artist: "소방기술사 라디오 · 인준 낭독",
+          album: date ? (date + " · 07:00 회차") : "소방기술사 라디오",
+          artwork: [
+            { src: new URL("icons/icon-192.png", document.baseURI).href, sizes: "192x192", type: "image/png" },
+            { src: new URL("icons/icon-512.png", document.baseURI).href, sizes: "512x512", type: "image/png" }
+          ]
+        });
+      } catch (e) {}
+      try {
+        navigator.mediaSession.playbackState = item.audio.paused ? "paused" : "playing";
+      } catch (e) {}
+    }
+
+    function bindMediaSession() {
+      if (!("mediaSession" in navigator)) return;
+      try {
+        navigator.mediaSession.setActionHandler("play", function () { resumeLast(); });
+        navigator.mediaSession.setActionHandler("pause", function () { pauseAll(); });
+        navigator.mediaSession.setActionHandler("stop", function () { pauseAll(); });
+        navigator.mediaSession.setActionHandler("seekbackward", function (d) {
+          var it = current(); if (!it) return;
+          try { it.audio.currentTime = Math.max(0, it.audio.currentTime - ((d && d.seekOffset) || 15)); } catch (e) {}
+        });
+        navigator.mediaSession.setActionHandler("seekforward", function (d) {
+          var it = current(); if (!it) return;
+          try { it.audio.currentTime = Math.min(it.audio.duration || 1e9, it.audio.currentTime + ((d && d.seekOffset) || 30)); } catch (e) {}
+        });
+        navigator.mediaSession.setActionHandler("seekto", function (d) {
+          var it = current(); if (!it || !d) return;
+          try { it.audio.currentTime = d.seekTime; } catch (e) {}
+        });
+      } catch (e) {}
+    }
+
+    function current() {
+      for (var i = 0; i < items.length; i++) if (!items[i].audio.paused) return items[i];
+      var vis = document.querySelector(".ep:not([hidden]) audio[src]");
+      if (vis) for (var j = 0; j < items.length; j++) if (items[j].audio === vis) return items[j];
+      return null;
+    }
+    function pauseAll() { for (var i = 0; i < items.length; i++) { try { items[i].audio.pause(); } catch (e) {} } }
+    function resumeLast() {
+      var it = current();
+      if (!it) return;
+      try { var p = it.audio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    }
+
+    items.forEach(function (it) {
+      it.audio.addEventListener("play", function () { stMediaPing(it); });
+      it.audio.addEventListener("pause", function () { if ("mediaSession" in navigator) { try { navigator.mediaSession.playbackState = "paused"; } catch (e) {} } });
+      it.audio.addEventListener("loadedmetadata", function () { stMediaPing(it); });
+    });
+
+    function stMediaPing(item) {
+      mediaSync(item);
+      /* 화면이 꺼져도 이어지게 — 재생 중인 회차만 preload auto */
+      try { item.audio.preload = "auto"; } catch (e) {}
+    }
+
+    document.addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-seek]") : null;
+      if (!b) return;
+      var ep = b.getAttribute("data-seek-ep") || "";
+      var it = itemOfEp(ep);
+      if (!it) return;
+      ev.preventDefault();
+      var sec = Math.max(0, (Number(b.getAttribute("data-seek")) || 0) - 0.4);
+      try { it.audio.preload = "auto"; } catch (e) {}
+      seekRadio(it.audio, sec);
+      var stat = it.status;
+      if (stat) stat.textContent = "▶ " + clock(sec) + " 지점부터 재생";
+    });
+
+    /* 지금 열려 있는 회차만 미리 받아 둔다 */
+    (function () {
+      var pick = document.querySelector(".ep:not([hidden]) audio[src]");
+      for (var i = 0; i < items.length; i++) {
+        try { items[i].audio.preload = (items[i].audio === pick) ? "auto" : "metadata"; } catch (e) {}
+      }
+    })();
+
+    bindMediaSession();
 
     function saveAll() {
       for (var i = 0; i < items.length; i++) savePos(items[i]);
@@ -4023,6 +4211,468 @@
     }
   }
 
+  /* ── 2026-12-08 · 3차 패치 공통 모듈 ────────────────────────────────
+     ① 타이머 ↺ 는 미저장 시간만 (전체 초기화는 길게 눌러 안내)
+     ② Screen Wake Lock — 타이머 재생 중 화면 자동 꺼짐 방지
+     ③ 기기 간 타이머 이어달리기 — Supabase 1행(크레딧 0)
+     ④ 핵심 수치 가리기 — 교안에서 수치·단위만 블러, 누르면 공개
+     ⑤ 조문 뱃지 — 병기된 NFTC 조문·표 번호를 눌러 원문 팝업
+     ================================================================ */
+
+  /* ② 화면 켜 둠 — 타이머가 흐르는 동안만 */
+  var stWake = { lock: null, want: false, bound: false };
+
+  function stWakeSupported() {
+    return !!(navigator.wakeLock && typeof navigator.wakeLock.request === "function");
+  }
+
+  function stWakeRelease() {
+    stWake.want = false;
+    var l = stWake.lock;
+    stWake.lock = null;
+    if (l && typeof l.release === "function") {
+      try { l.release(); } catch (e) {}
+    }
+  }
+
+  function stWakeAcquire() {
+    if (!stWakeSupported()) return;
+    stWake.want = true;
+    if (stWake.lock) return;
+    if (document.visibilityState !== "visible") return;   // 숨은 화면에서는 요청이 거절된다
+    try {
+      navigator.wakeLock.request("screen").then(function (lock) {
+        if (!stWake.want) { try { lock.release(); } catch (e) {} return; }
+        stWake.lock = lock;
+        lock.addEventListener("release", function () {
+          if (stWake.lock === lock) stWake.lock = null;
+          // 브라우저가 임의로 놓았을 때(화면 회전·백그라운드) 돌아오면 다시 잡는다
+          if (stWake.want && document.visibilityState === "visible") stWakeAcquire();
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  function stWakeSync(running) {
+    if (running) stWakeAcquire();
+    else stWakeRelease();
+  }
+
+  function stWakeBind() {
+    if (stWake.bound) return;
+    stWake.bound = true;
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState !== "visible") return;
+      if (stWake.want) stWakeAcquire();
+    });
+  }
+
+  /* ③ 기기 간 이어달리기 — 같은 Supabase quiz_sync 테이블의 별도 행
+     (공부시간 트래커 행 yooninsu1_study_tracker_v1 은 건드리지 않는다) */
+  var ST_META_SYNC = "yooninsu1_study_timer_v1";
+  var stMeta = { lastPush: 0, pulling: false, applied: 0 };
+
+  function stMetaHeaders() {
+    return {
+      "apikey": ST_ANON,
+      "Authorization": "Bearer " + ST_ANON,
+      "Content-Type": "application/json"
+    };
+  }
+
+  function stPush() {
+    var s = stRead();
+    var payload = {
+      running: !!s.running,
+      startedAt: s.running ? s.startedAt : 0,
+      accumulatedMs: Math.max(0, Math.round(s.accumulatedMs + (s.running ? Date.now() - s.startedAt : 0) - (s.running ? Date.now() - s.startedAt : 0))),
+      /* 정지 상태에서는 accumulatedMs 가 곧 누적, 실행 중이면 accumulatedMs(직전 정지분)를 그대로 */
+      sessionId: stMeta.sessionId || 0,
+      updatedAt: Date.now(),
+      device: stDeviceTag()
+    };
+    if (s.running) payload.accumulatedMs = Math.max(0, Math.round(s.accumulatedMs));
+    stMeta.lastPush = payload.updatedAt;
+    try {
+      window.fetch(ST_REST + "?on_conflict=sync_key", {
+        method: "POST",
+        headers: (function () {
+          var h = stMetaHeaders();
+          h["Prefer"] = "resolution=merge-duplicates,return=minimal";
+          return h;
+        })(),
+        body: JSON.stringify([{ sync_key: ST_META_SYNC, payload: payload }]),
+        cache: "no-store",
+        keepalive: true
+      }).catch(function () {});
+    } catch (e) {}
+    // 기기 안에도 사본을 남겨 서버가 막혀도 다른 탭·앱 재실행에서 이어진다
+    try { localStorage.setItem(ST_META_SYNC, JSON.stringify(payload)); } catch (e) {}
+  }
+
+  function stDeviceTag() {
+    try {
+      var ua = navigator.userAgent || "";
+      if (/Android/i.test(ua)) return /Mobile/i.test(ua) ? "android-phone" : "android-tablet";
+      if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+      return "desktop";
+    } catch (e) { return "unknown"; }
+  }
+
+  function stAdopt(remote) {
+    if (!remote || typeof remote !== "object") return false;
+    var upd = Number(remote.updatedAt) || 0;
+    if (!upd || Date.now() - upd > 12 * 3600 * 1000) return false;   // 12시간 지난 상태는 되살리지 않는다
+    var local = stRead();
+    var localUpd = 0;
+    try { localUpd = Number((JSON.parse(localStorage.getItem(ST_STORE) || "{}") || {}).updatedAt) || 0; } catch (e) {}
+    if (upd <= localUpd) return false;
+    var run = !!remote.running;
+    var started = Number(remote.startedAt) || 0;
+    if (run && (started <= 0 || started > Date.now() + 60000)) run = false;
+    var acc = Math.max(0, Math.round(Number(remote.accumulatedMs) || 0));
+    if (local.running && !run) acc = Math.max(acc, stElapsed(local));   // 이 기기가 더 많이 흘렸으면 그만큼 지킨다
+    stMeta.sessionId = Number(remote.sessionId) || stMeta.sessionId || Date.now();
+    stWrite({ running: run, startedAt: run ? started : 0, accumulatedMs: acc, updatedAt: upd });
+    stMeta.applied = upd;
+    stRender();
+    stWakeSync(run);
+    return true;
+  }
+
+  function stPull(silent) {
+    if (stMeta.pulling) return;
+    stMeta.pulling = true;
+    var ctrl = null;
+    try { if (typeof AbortController === "function") ctrl = new AbortController(); } catch (e) {}
+    var t = window.setTimeout(function () { try { ctrl && ctrl.abort(); } catch (e) {} }, 6000);
+    window.fetch(ST_REST + "?sync_key=eq." + encodeURIComponent(ST_META_SYNC) + "&select=payload", {
+      headers: stMetaHeaders(),
+      cache: "no-store",
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      window.clearTimeout(t);
+      if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
+      return res.json();
+    }).then(function (rows) {
+      var row = (Array.isArray(rows) && rows.length) ? rows[0] : null;
+      var ok = stAdopt(row && row.payload);
+      stMeta.pulling = false;
+      if (ok && !silent) stNote("다른 기기 시간과 이어받음", 2200);
+    }).catch(function () {
+      window.clearTimeout(t);
+      stMeta.pulling = false;
+      try {
+        var raw = localStorage.getItem(ST_META_SYNC);
+        if (raw) stAdopt(JSON.parse(raw));
+      } catch (e) {}
+    });
+  }
+
+  /* ── ④ 핵심 수치 가리기 (암기 토글) ───────────────────────────── */
+  var HIDE_KEY = "fx_hide_num";
+  var hideUi = { on: false, bound: false, wrapped: [], cap: 3000 };
+
+  var NUM_RE = /(\d+(?:[.,]\d+)?\s*(?:%|㎏\/㎥|㎏\/s|㎏\/분|㎏|㎥|㎡|㎫|℃|㎜|㎛|L\/㎏|mL|L|ℓ|m\/s|초|분|시간|미터|g|배|개|병|종|층|m)(?![가-힣]))/g;
+
+  function hideToggled() {
+    try { return localStorage.getItem(HIDE_KEY) === "on"; } catch (e) { return false; }
+  }
+
+  function hideEligible(node) {
+    var p = node.parentNode;
+    if (!p || p.nodeType !== 1) return false;
+    if (p.closest("svg, script, style, button, input, select, textarea, .fx-kv, .fx-clause, .meta-row, .ch-toc, .sv, .fx-hide-skip")) return false;
+    if (p.closest("[data-fx-st], .pagenav, .fxr-row, .fx-st")) return false;
+    var v = node.nodeValue;
+    if (!v || v.length < 2) return false;
+    if (v.indexOf("\n") >= 0 && v.replace(/\s/g, "").length < 3) return false;
+    return true;
+  }
+
+  function hideWrap(root) {
+    if (!root || root.nodeType !== 1) return 0;
+    var made = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [];
+    var n;
+    while ((n = walker.nextNode())) {
+      if (nodes.length + made > hideUi.cap) break;
+      if (hideEligible(n)) nodes.push(n);
+    }
+    nodes.forEach(function (node) {
+      var txt = node.nodeValue;
+      NUM_RE.lastIndex = 0;
+      if (!NUM_RE.test(txt)) return;
+      NUM_RE.lastIndex = 0;
+      var frag = document.createDocumentFragment();
+      var last = 0, m;
+      while ((m = NUM_RE.exec(txt))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        var sp = document.createElement("span");
+        sp.className = "fx-kv";
+        sp.setAttribute("role", "button");
+        sp.setAttribute("tabindex", "0");
+        sp.setAttribute("data-fx-kv", "");
+        sp.setAttribute("aria-label", "가린 수치 — 눌러서 확인");
+        sp.textContent = m[1];
+        frag.appendChild(sp);
+        made++;
+        last = m.index + m[1].length;
+      }
+      if (!made) return;
+      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+      try {
+        node.parentNode.replaceChild(frag, node);
+        hideUi.wrapped.push(sp);
+      } catch (e) {}
+    });
+    return made;
+  }
+
+  function hideTargets() {
+    var out = [];
+    var act = document.querySelectorAll(".round-panel:not([hidden]) article.card");
+    if (act.length) { for (var i = 0; i < act.length; i++) out.push(act[i]); return out; }
+    var arts = document.querySelectorAll("article.card, main .card");
+    for (var j = 0; j < arts.length; j++) out.push(arts[j]);
+    return out;
+  }
+
+  function hideApply(on) {
+    hideUi.on = !!on;
+    try { localStorage.setItem(HIDE_KEY, on ? "on" : "off"); } catch (e) {}
+    document.documentElement.classList.toggle("fx-hide-num", !!on);
+    if (on) {
+      var ts = hideTargets();
+      for (var i = 0; i < ts.length; i++) hideWrap(ts[i]);
+    }
+    var btns = document.querySelectorAll("[data-fx-hide-toggle]");
+    for (var b = 0; b < btns.length; b++) {
+      btns[b].setAttribute("aria-pressed", on ? "true" : "false");
+      btns[b].classList.toggle("on", !!on);
+      btns[b].innerHTML = on ? "🙈 수치 가리기 <b>ON</b>" : "🙈 수치 가리기 <b>OFF</b>";
+    }
+    var note = document.querySelector("[data-fx-hide-note]");
+    if (note) note.hidden = !on;
+  }
+
+  function hideMount() {
+    var host = document.querySelector(".round-panel:not([hidden]) .sheet-head .meta-row, .sheet-head .meta-row, .ch-cover .meta-row");
+    if (!host || host.querySelector("[data-fx-hide-toggle]")) return;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "fx-hide-btn";
+    b.setAttribute("data-fx-hide-toggle", "");
+    b.setAttribute("aria-pressed", "false");
+    b.title = "법정 수치·단위를 가려 암기 모드로 봅니다. 가린 값을 누르면 하나씩 확인됩니다.";
+    b.innerHTML = "🙈 수치 가리기 <b>OFF</b>";
+    host.appendChild(b);
+    var note = document.createElement("p");
+    note.className = "fx-hide-note";
+    note.setAttribute("data-fx-hide-note", "");
+    note.hidden = true;
+    note.textContent = "암기 모드 — 가린 수치를 눌러 하나씩 확인하세요. 다시 누르면 원래대로 돌아갑니다.";
+    if (host.parentNode) host.parentNode.insertBefore(note, host.nextSibling);
+  }
+
+  function initHideNumbers() {
+    hideMount();
+    if (!hideUi.bound) {
+      hideUi.bound = true;
+      document.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest("[data-fx-hide-toggle]")) {
+          ev.preventDefault();
+          hideApply(!hideUi.on);
+          return;
+        }
+        var kv = t.closest("[data-fx-kv]");
+        if (kv) {
+          ev.preventDefault();
+          kv.classList.add("is-shown");
+          var n = kv.parentNode ? kv.parentNode.querySelectorAll("[data-fx-kv].is-shown") : [];
+          return;
+        }
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Enter" && ev.key !== " ") return;
+        var t = ev.target;
+        if (t && t.closest && t.closest("[data-fx-kv]")) { ev.preventDefault(); t.closest("[data-fx-kv]").classList.add("is-shown"); }
+      });
+    }
+    if (hideToggled()) hideApply(true);
+  }
+
+  /* ── ⑤ 조문 뱃지 → 원문 팝업 ─────────────────────────────────── */
+  var clauseUi = { data: null, loading: null, bound: false, ver: "20261208a" };
+
+  function clauseKeyOf(raw) {
+    if (!raw) return "";
+    var s = String(raw).replace(/\s+/g, " ").replace(/[（）]/g, function (c) { return c === "（" ? "(" : ")"; }).trim();
+    s = s.replace(/^표\s*/, "표 ");
+    return s;
+  }
+
+  function clauseLoad() {
+    if (clauseUi.data) return Promise.resolve(clauseUi.data);
+    if (clauseUi.loading) return clauseUi.loading;
+    var url = new URL("data/nftc-clauses.json?v=" + clauseUi.ver, document.baseURI).href;
+    clauseUi.loading = window.fetch(url, { cache: "force-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (j) {
+        var map = {};
+        (j.clauses || []).forEach(function (c) { if (c && c.key) map[c.key] = c; });
+        clauseUi.data = { meta: j, map: map };
+        try { localStorage.setItem("fx_clause_cache_v1", JSON.stringify(clauseUi.data)); } catch (e) {}
+        return clauseUi.data;
+      })
+      .catch(function () {
+        try {
+          var raw = localStorage.getItem("fx_clause_cache_v1");
+          if (raw) { clauseUi.data = JSON.parse(raw); return clauseUi.data; }
+        } catch (e) {}
+        return null;
+      });
+    return clauseUi.loading;
+  }
+
+  /* 텍스트 노드에서 (2.3.1) · 표 2.3.2.1.1 · 1.7.1.12~1.7.1.15 를 뱃지로 */
+  function clauseWrap(root, map) {
+    if (!root || root.nodeType !== 1 || !map) return 0;
+    var made = 0;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [], n;
+    while ((n = walker.nextNode())) {
+      var p = n.parentNode;
+      if (!p || !p.nodeType) continue;
+      if (p.closest("svg, script, style, button, a, textarea, .fx-clause, .fx-kv, .pagenav, .fx-tool")) continue;
+      if (/[0-9]/.test(n.nodeValue)) nodes.push(n);
+    }
+    var RE = /(표\s?(?:\d+\.)+\d+)|[(（]\s*((?:\d+\.){2,}\d+(?:\s*[~∼\-]\s*(?:\d+\.){2,}\d+)?)\s*[)）]/g;
+    nodes.forEach(function (node) {
+      var txt = node.nodeValue;
+      RE.lastIndex = 0;
+      if (!RE.test(txt)) return;
+      RE.lastIndex = 0;
+      var frag = document.createDocumentFragment();
+      var last = 0, m, hit = 0;
+      while ((m = RE.exec(txt))) {
+        var key = clauseKeyOf(m[1] || m[2] || "");
+        var rec = map[key];
+        if (!rec) continue;
+        if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "fx-clause";
+        b.setAttribute("data-clause", key);
+        b.title = rec.topic + " — 원문 보기";
+        b.innerHTML = '<span aria-hidden="true">§</span>' + (m[1] ? "표 " + m[1].replace(/^표\s?/, "") : key);
+        frag.appendChild(b);
+        hit++;
+        last = m.index + m[0].length;
+      }
+      if (!hit) return;
+      if (last < txt.length) frag.appendChild(document.createTextNode(txt.slice(last)));
+      try { node.parentNode.replaceChild(frag, node); made += hit; } catch (e) {}
+    });
+    return made;
+  }
+
+  function clauseScan(root) {
+    var targets = root ? [root] : [];
+    if (!root) {
+      var act = document.querySelectorAll(".round-panel:not([hidden]) article.card");
+      for (var i = 0; i < act.length; i++) targets.push(act[i]);
+    }
+    if (!targets.length) return;
+    clauseLoad().then(function (d) {
+      if (!d || !d.map) return;
+      targets.forEach(function (t) { clauseWrap(t, d.map); });
+    });
+  }
+
+  function clauseClose() {
+    var ov = document.querySelector("[data-fx-clause-modal]");
+    if (ov) ov.remove();
+    document.body.classList.remove("fx-clause-open");
+  }
+
+  function clauseOpen(key) {
+    clauseLoad().then(function (d) {
+      if (!d || !d.map[key]) return;
+      var rec = d.map[key];
+      clauseClose();
+      var ov = document.createElement("div");
+      ov.className = "fx-clause-ov";
+      ov.setAttribute("data-fx-clause-modal", "");
+      ov.setAttribute("role", "dialog");
+      ov.setAttribute("aria-modal", "true");
+      ov.setAttribute("aria-label", "조문 원문 — " + rec.name);
+      var body = String(rec.text || "").split("\n").map(function (line) {
+        if (/^\|/.test(line)) return '<span class="fx-clause-tr">' + line.replace(/\|/g, " │ ").replace(/^\s*│\s*/, "").replace(/\s*│\s*$/, "") + "</span>";
+        return '<span class="fx-clause-p">' + line + "</span>";
+      }).join("");
+      ov.innerHTML =
+        '<div class="fx-clause-box" role="document">' +
+          '<div class="fx-clause-hd">' +
+            '<div><span class="fx-clause-std">' + (d.meta && d.meta.standard ? d.meta.standard : "NFTC 108") + "</span>" +
+            "<b>" + rec.topic + "</b></div>" +
+            '<button type="button" class="fx-clause-x" data-clause-close aria-label="닫기">✕</button>' +
+          "</div>" +
+          '<div class="fx-clause-key">' + rec.key + " · " + rec.name + "</div>" +
+          '<div class="fx-clause-body">' + body + "</div>" +
+          (rec.point ? '<div class="fx-clause-point"><b>요점</b>' + rec.point + "</div>" : "") +
+          '<div class="fx-clause-ft">' +
+            '<span>' + (d.meta && d.meta.edition ? d.meta.edition : "") + "</span>" +
+            (d.meta && d.meta.source ? '<a href="' + d.meta.source + '" target="_blank" rel="noopener">국가법령정보센터 원문 ↗</a>' : "") +
+          "</div>" +
+        "</div>";
+      document.body.appendChild(ov);
+      document.body.classList.add("fx-clause-open");
+      var x = ov.querySelector("[data-clause-close]");
+      if (x) x.focus();
+    });
+  }
+
+  function initClauseBadges() {
+    if (!clauseUi.bound) {
+      clauseUi.bound = true;
+      document.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        var cl = t.closest("[data-clause]");
+        if (cl) { ev.preventDefault(); clauseOpen(cl.getAttribute("data-clause")); return; }
+        if (t.closest("[data-clause-close]") || (t.classList && t.classList.contains("fx-clause-ov"))) {
+          ev.preventDefault(); clauseClose();
+        }
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") clauseClose();
+      });
+      // 회차를 갈아 끼우면 새 패널을 다시 훑는다
+      try {
+        var mo = new MutationObserver(function () {
+          window.clearTimeout(clauseUi.t);
+          clauseUi.t = window.setTimeout(function () { clauseScan(); }, 120);
+        });
+        document.querySelectorAll(".round-panel").forEach(function (p) {
+          mo.observe(p, { attributes: true, attributeFilter: ["hidden"] });
+        });
+      } catch (e) {}
+      window.__fxClauseScan = clauseScan;
+    }
+    clauseScan();
+  }
+
+  var FX = (window.FX = window.FX || {});
+  FX.scanClauses = clauseScan;
+  FX.openClause = clauseOpen;
+  FX.hideNumbers = hideApply;
+  FX.timerPull = stPull;
+  FX.timerPush = stPush;
+
   var FX = (window.FX = window.FX || {});
   FX.openInspectionModal = openInspectionModal;
   FX.closeInspectionModal = inspectClose;
@@ -4042,6 +4692,8 @@
     initErrorReport();  // ⚠️ 오류 신고 — 문제 카드마다 작은 버튼(Phase 4)
     initInspection();   // 📋 검수표 — 하단 제작·검수 이력 옆 공통 모달(자동 배치)
     initWebtoonPilotLink(); // 🎨 요일별 3컷 시안 보기 — 회차를 갈아도 빠지지 않게(복제 전에 넣는다)
+    initHideNumbers();   // 🙈 핵심 수치 가리기 — 교안 상단 암기 토글 (2026-12-08 3차)
+    initClauseBadges();  // § 조문 뱃지 → NFTC 원문 팝업 (2026-12-08 3차)
     initStickyNav();
     initRadio();
     // 폰트·이미지 로드 후 한 번 더(진행 바 초기값)

@@ -196,6 +196,29 @@
     .wt-end p { margin: 0 0 6px; font-size: 12.3px; line-height: 1.7; color: var(--ink-2); }
     .wt-end p:last-child { margin-bottom: 0; }
     .wt-end .src { font-size: 10.5px; line-height: 1.7; color: var(--ink-3); }
+    /* 2026-12-08 3차 (10번) — 컷별 🔍 시험 포인트 접힘 태그 */
+    .wt-exam {
+      margin: -2px 0 14px; border: 1px dashed var(--line-2); border-radius: 12px;
+      background: var(--card); overflow: hidden;
+    }
+    .wt-exam > summary {
+      cursor: pointer; list-style: none; padding: 7px 11px;
+      font-size: 11.4px; font-weight: 800; color: var(--blue-d); letter-spacing: -.2px;
+      display: flex; align-items: center; gap: 5px;
+    }
+    .wt-exam > summary::-webkit-details-marker { display: none; }
+    .wt-exam > summary::after { content: "▾"; margin-left: auto; color: var(--ink-3); font-size: 10px; }
+    .wt-exam[open] > summary::after { content: "▴"; }
+    .wt-exam[open] > summary { border-bottom: 1px dashed var(--line-2); }
+    .wt-exam-body {
+      margin: 0; padding: 8px 11px 10px; font-size: 12px; line-height: 1.7; color: var(--ink-2);
+    }
+    .wt-exam-body b { color: var(--ink); }
+    html[data-theme="dark"] .wt-exam { background: #0d1626; }
+    @media (max-width: 420px) {
+      .wt-exam-body { font-size: 11.6px; }
+      .wt-exam > summary { font-size: 10.8px; }
+    }
     .next-ep {
       display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
       margin-top: 10px; padding: 10px 12px; border-radius: 10px;
@@ -846,6 +869,9 @@
         /* 컷 아래 비교표·설명 카드 (선택 항목이 있을 때만) */
         var extra = cutExtra(cut);
         if (extra) frag.appendChild(extra);
+        /* 🔍 시험 포인트 — 스토리 흐름을 끊지 않는 작은 접힘 태그 (2026-12-08 3차) */
+        var exam = examTag(cut.exam);
+        if (exam) frag.appendChild(exam);
         items.push({ img: img, path: resolveSrc(base, cut.src) });
       });
 
@@ -938,6 +964,24 @@
         summary: summary,
         items: items
       };
+    }
+
+    /* ── 🔍 시험 포인트 ─────────────────────────────────────────────
+       episode.json 한 컷에  cut.exam = "한 줄"  또는
+         cut.exam = { text: "한 줄", title: "선택 제목" }  으로 붙인다.
+       없으면 아무것도 그리지 않는다(태그가 비어 보이지 않게). */
+    function examTag(v) {
+      if (!v) return null;
+      var text = typeof v === "string" ? v : (v.text || v.point || v.note || "");
+      if (!String(text).replace(/\s+/g, "")) return null;
+      var d = el("details", "wt-exam");
+      var sm = el("summary");
+      sm.innerHTML = "🔍 시험 포인트" + (v && v.title ? " · " + esc(v.title) : "");
+      var b = el("p", "wt-exam-body");
+      b.innerHTML = rich(text);
+      d.appendChild(sm);
+      d.appendChild(b);
+      return d;
     }
 
     function actRow(a) {

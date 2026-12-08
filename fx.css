@@ -2965,3 +2965,127 @@ html[data-theme="dark"] .fx-inspect-x { background: #243450; border-color: #3B4E
   .fx-inspect-table tbody tr:last-child { margin-bottom: 0; }
   .fx-inspect-table tbody tr:last-child td { border-bottom: 0; }
 }
+
+/* ============================================================
+   2026-12-08 · 3차 패치 공통 UI
+   ① 🙈 핵심 수치 가리기  ② § 조문 뱃지 + 원문 팝업
+   ③ 라디오 [▶ 여기부터 듣기] 점프 버튼
+   ============================================================ */
+
+/* ① 핵심 수치 가리기 --------------------------------------- */
+.fx-hide-btn {
+  font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  border: 1.5px solid var(--line-2); background: var(--card); color: var(--ink-2);
+  border-radius: 999px; padding: 3px 10px; font-size: 10.6px; font-weight: 800; letter-spacing: -.2px;
+  line-height: 1.35; white-space: nowrap; transition: background .15s, border-color .15s, color .15s;
+}
+.fx-hide-btn b { font-size: 9px; letter-spacing: .3px; color: var(--ink-3); }
+.fx-hide-btn.on { background: var(--blue-l); border-color: var(--blue-l2); color: var(--blue-d); }
+.fx-hide-btn.on b { color: var(--blue-d); }
+.fx-hide-note {
+  margin: 6px 0 0; font-size: 10.6px; line-height: 1.55; color: var(--ink-3); font-weight: 700;
+}
+.fx-hide-note[hidden] { display: none; }
+
+.fx-kv {
+  cursor: pointer; border-radius: 4px; padding: 0 1px;
+  transition: filter .12s, background .12s;
+}
+html.fx-hide-num .fx-kv:not(.is-shown) {
+  filter: blur(5px);
+  background: var(--line);
+  color: transparent;
+  text-shadow: none;
+  user-select: none;
+}
+html.fx-hide-num .fx-kv:not(.is-shown)::selection { background: transparent; }
+html.fx-hide-num .fx-kv:not(.is-shown):active { filter: blur(2px); }
+.fx-kv.is-shown { animation: fxKvPop .28s ease-out; }
+@keyframes fxKvPop { from { background: var(--blue-l); } to { background: transparent; } }
+
+/* ② 조문 뱃지 --------------------------------------------- */
+.fx-clause {
+  font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 2px;
+  border: 1px solid var(--blue-l2); background: var(--blue-l); color: var(--blue-d);
+  border-radius: 6px; padding: 0 5px; margin: 0 1px;
+  font-size: .92em; font-weight: 800; letter-spacing: -.2px; line-height: 1.5;
+  vertical-align: baseline; white-space: nowrap;
+}
+.fx-clause > span { font-size: .85em; opacity: .75; }
+.fx-clause:hover { background: var(--blue-l2); }
+.fx-clause:focus-visible { outline: 2px solid var(--blue-d); outline-offset: 1px; }
+
+.fx-clause-ov {
+  position: fixed; inset: 0; z-index: 9600;
+  background: rgba(15,23,42,.55); backdrop-filter: blur(2px);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.fx-clause-box {
+  width: min(560px, 100%); max-height: min(84vh, 720px); overflow: auto;
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--line-2); border-radius: 16px;
+  box-shadow: 0 24px 60px -20px rgba(15,23,42,.5); padding: 15px 16px 13px;
+}
+.fx-clause-hd { display: flex; align-items: flex-start; gap: 10px; }
+.fx-clause-hd > div { min-width: 0; }
+.fx-clause-hd b { display: block; font-size: 14.5px; font-weight: 800; letter-spacing: -.3px; line-height: 1.4; }
+.fx-clause-std {
+  display: inline-block; font-size: 9.6px; font-weight: 800; letter-spacing: .3px;
+  color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+  border-radius: 999px; padding: 1px 7px; margin-bottom: 4px;
+}
+.fx-clause-x {
+  margin-left: auto; flex: 0 0 auto; cursor: pointer; font-family: inherit;
+  border: 1px solid var(--line-2); background: var(--card); color: var(--ink-2);
+  border-radius: 9px; width: 30px; height: 30px; font-size: 14px; line-height: 1;
+}
+.fx-clause-key {
+  margin-top: 9px; font-size: 10.4px; font-weight: 800; color: var(--ink-3); letter-spacing: -.1px;
+  border-top: 1px dashed var(--line-2); padding-top: 8px;
+}
+.fx-clause-body {
+  margin-top: 6px; font-size: 13px; line-height: 1.75; color: var(--ink);
+  background: var(--card-soft); border: 1px solid var(--line); border-radius: 10px; padding: 10px 11px;
+}
+.fx-clause-body .fx-clause-p { display: block; }
+.fx-clause-body .fx-clause-p + .fx-clause-p { margin-top: 5px; }
+.fx-clause-body .fx-clause-tr {
+  display: block; font-variant-numeric: tabular-nums;
+  padding: 2px 0; border-bottom: 1px dotted var(--line-2);
+}
+.fx-clause-body .fx-clause-tr:first-child { font-weight: 800; color: var(--ink-2); }
+.fx-clause-body .fx-clause-tr:last-child { border-bottom: 0; }
+.fx-clause-point {
+  margin-top: 9px; font-size: 12px; line-height: 1.65; color: var(--ink-2);
+  border-left: 3px solid var(--blue); padding: 2px 0 2px 9px;
+}
+.fx-clause-point b { display: inline-block; margin-right: 5px; color: var(--blue-d); font-size: 10.4px; letter-spacing: .2px; }
+.fx-clause-ft {
+  margin-top: 11px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  font-size: 9.8px; color: var(--ink-3); font-weight: 700;
+}
+.fx-clause-ft a { color: var(--blue-d); text-decoration: none; font-weight: 800; }
+.fx-clause-ft a:hover { text-decoration: underline; }
+body.fx-clause-open { overflow: hidden; }
+
+@media (max-width: 420px) {
+  .fx-clause-box { padding: 13px 12px 11px; border-radius: 14px; }
+  .fx-clause-body { font-size: 12.4px; line-height: 1.7; }
+  .fx-clause-ov { padding: 10px; align-items: flex-end; }
+  .fx-clause-box { max-height: 86vh; max-height: 86dvh; }
+}
+
+/* ③ 라디오 마당 점프 -------------------------------------- */
+.ep-jump {
+  font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  border: 1px solid var(--line-2); background: var(--card); color: var(--blue-d);
+  border-radius: 999px; padding: 2px 9px; font-size: 10px; font-weight: 800;
+  letter-spacing: -.2px; line-height: 1.5; white-space: nowrap;
+}
+.ep-jump:hover { background: var(--blue-l); border-color: var(--blue-l2); }
+.ep-jump b { font-variant-numeric: tabular-nums; color: var(--ink-2); font-weight: 800; }
+.part-head .ep-jump { margin-left: auto; flex: 0 0 auto; }
+@media (max-width: 420px) {
+  .ep-jump { font-size: 9.4px; padding: 2px 7px; }
+  .ep-jump .lbl { display: none; }
+}

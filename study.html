@@ -631,6 +631,28 @@
       .pw-table { width: 100%; border-collapse: collapse; font-size: 10.4px; margin-top: 6px; }
       .pw-table th, .pw-table td { border: 1px solid var(--line); padding: 3px 5px; text-align: center; }
       .pw-table th { background: var(--card-soft); font-weight: 800; color: var(--ink-2); font-size: 9.6px; }
+      .pw-mission {
+        margin: 7px 0 0; padding: 6px 9px; border-radius: 10px;
+        border: 1px dashed var(--line-2); background: var(--card-soft);
+        font-size: 10.4px; line-height: 1.55; color: var(--ink-2); font-weight: 700;
+      }
+      .pw-mission b { color: var(--ink); }
+      .pw-mission .st {
+        display: inline-block; margin-left: 4px; padding: 1px 6px; border-radius: 999px;
+        font-size: 9px; font-weight: 800; letter-spacing: .2px;
+        background: var(--line); color: var(--ink-3);
+      }
+      .pw-mission.done { border-style: solid; border-color: #b7ebcd; background: #e7f8ef; color: #04794a; }
+      .pw-mission.done .st { background: #04794a; color: #fff; }
+      html[data-theme="dark"] .pw-mission.done { background: #06281c; border-color: #14563a; color: #6ee7b7; }
+      .pw-gauge { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; }
+      .pw-gauge > div { border: 1px solid var(--line); border-radius: 9px; background: var(--card); padding: 4px 7px 5px; }
+      .pw-gauge i { display: block; font-style: normal; font-size: 8.4px; font-weight: 800; color: var(--ink-3); }
+      .pw-gauge .bar { height: 6px; border-radius: 999px; background: var(--line); margin-top: 4px; overflow: hidden; }
+      .pw-gauge .bar > span { display: block; height: 100%; width: 0; border-radius: 999px; background: var(--blue); transition: width .18s; }
+      .pw-gauge .lbl { font-size: 9.4px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .pw-gauge .bad .bar > span { background: #dc2626; }
+      .pw-gauge .bad .lbl { color: #dc2626; }
       @media (max-width: 420px) {
         .pw-tile b { font-size: 14px; }
         .pw-mode { font-size: 10.4px; padding: 5px 2px; }
@@ -743,13 +765,13 @@
         <p>
           이 표에서 분말의 자리가 갈린다. <b>“깨끗한 소화”를 포기하고 “닫을 수 없는 자리에서도 되는 소화”를 얻은</b> 설비다. 그래서 전산실·정밀기기실·
           문화재에는 쓰지 않고(가스계의 자리), 주차장·도장·용접·야적장처럼 물이 안 되고 가스가 안 되는 곳에 쓴다. 그러나 이것이
-          <b>“분말은 밀폐를 신경 쓰지 않는다”</b>는 뜻은 아니다. 전역방출로 설치하는 순간 2.11.1이 붙어, 환기장치를 멈추고 개구부·통기구를
+          <b>“분말은 밀폐를 신경 쓰지 않는다”</b>는 뜻은 아니다. 전역방출로 설치하는 순간 자동폐쇄장치 조항(2.11.1)이 붙어, 환기장치를 멈추고 개구부·통기구를
           방출 전에 닫아야 한다. 가산은 <b>저장량을 계산하는 규칙</b>이지 폐쇄 의무를 면제하는 조항이 아니다.
         </p>
 
         <p>
           <b>분말다운 제약이 하나 더 있다.</b> 가스는 방에 채워 두면 농도가 유지되지만, 분말 구름은 공기 중에서 서서히 가라앉는다.
-          2.8.1.2가 전역방출에도 <b>30초 이내 방출</b>을 요구하는 이유를 기준은 적지 않지만, 오래 뿌리는 것보다 짧고 세게 한 번에
+          30초 이내 방출 조항(2.8.1.2)이 전역방출에도 <b>30초 이내 방출</b>을 요구하는 이유를 기준은 적지 않지만, 오래 뿌리는 것보다 짧고 세게 한 번에
           부딪히는 쪽이 이 약제의 성질에 맞는다는 해석이 가능하다. 다만 30초는 <b>법정 저장량을 내보내는 시간의 상한</b>이다.
           그 안에 불이 꺼진다거나, 가루가 방 끝까지 도달한다거나, 바닥에 깔린 잔염까지 덮는다는 보증은 아니다.
         </p>
@@ -760,7 +782,7 @@
         <h2><span class="sn">12.2</span>네 가지 가루 — 주성분이 먼저, 등급은 뒤</h2>
 
         <p>
-          기준은 약제를 이름 대신 <b>주성분</b>으로 정의한다(1.7.1.12~1.7.1.15). 그리고 2.3.1에서 쓰는 약제를 네 종으로 못 박은 뒤,
+          기준은 약제를 이름 대신 <b>주성분</b>으로 정의한다(1.7.1.12~1.7.1.15). 그리고 소화약제의 종류를 정한 조항(2.3.1)에서 쓰는 약제를 네 종으로 못 박은 뒤,
           <b>차고·주차장에 설치하는 분말소화설비의 소화약제는 제3종분말로</b> 하라는 단서를 둔다. 이 단서가 이 장에서 가장 시험에 잘 나오는
           한 줄이다.
         </p>
@@ -844,7 +866,7 @@
 
         <p>
           <b>충전비 0.8 이상 — 상한이 아니라 하한이다.</b> 충전비는 <b>용기 내용적 ÷ 약제 중량</b>이다(1.7.1.4). 값이 크다는 것은 같은 무게에
-          더 넓은 용기를 쓴다는 뜻이다. 2.1.2.4는 이 값이 <b>0.8 이상</b>이어야 한다고 정하고, 2.1.2.1의 표가 약제 종류별 <b>1 ㎏당 최소 내용적</b>을
+          더 넓은 용기를 쓴다는 뜻이다. 충전비 조항(2.1.2.4)은 이 값이 <b>0.8 이상</b>이어야 한다고 정하고, 저장용기 내용적 표(표 2.1.2.1)가 약제 종류별 <b>1 ㎏당 최소 내용적</b>을
           제1종 0.8 L, 제2·3종 1.0 L, 제4종 1.25 L로 구체화한다. 즉 충전비와 내용적은 <b>그 자체로 적합·부적합을 판정하는 기준</b>이다.
           분말이 용기 벽까지 꽉 차면 가스가 입자 사이로 스며들 틈이 좁아져 흐름이 고르지 않을 수 있다는 것이 이 하한을 두는 이유로
           설명되지만, 그 설명과 판정은 별개다.
@@ -894,7 +916,7 @@
         </figure>
 
         <p>
-          <b>정압작동장치 — 왜 바로 쏘지 않는가.</b> 2.1.2.3은 “저장용기의 내부압력이 설정압력으로 되었을 때 <b>주밸브를 개방하는</b>
+          <b>정압작동장치 — 왜 바로 쏘지 않는가.</b> 정압작동장치 조항(2.1.2.3)은 “저장용기의 내부압력이 설정압력으로 되었을 때 <b>주밸브를 개방하는</b>
           정압작동장치”를 요구한다. 열리는 조건은 <b>용기 내부압력이 설정값에 이르렀는가</b> 하나다. 그래서 이 장치는
           <b>“압력이 오르는 것을 기다렸다가 밸브를 여는”</b> 장치로 읽어야 하고, <b>“분말이 다 유동화되었다는 확인”</b>으로 읽으면 안 된다.
           기준은 유동화를 계측하는 장치를 요구하지 않는다. 마찬가지로 충전비가 0.8에 못 미친다고 해서 주밸브가 열리지 않는 것은 아니다.
@@ -908,7 +930,7 @@
         </p>
 
         <p>
-          <b>청소장치와 청소용 가스.</b> 2.1.2.5는 저장용기와 배관에 <b>잔류 약제를 처리하는 청소장치</b>를 요구하고, 2.2.4.4는 청소에 필요한
+          <b>청소장치와 청소용 가스.</b> 청소장치 조항(2.1.2.5)은 저장용기와 배관에 <b>잔류 약제를 처리하는 청소장치</b>를 요구하고, 청소용 가스 조항(2.2.4.4)은 청소에 필요한
           가스를 <b>별도 용기</b>에 저장하라고 정한다. 방출이 끝나도 배관 안에는 분말이 남는다. 이것이 습기를 만나 <b>고결</b>하면 배관을 막는다.
           청소는 미관 문제가 아니라 <b>다음 화재에 설비가 작동할 수 있는가</b>의 문제다(12.8).
         </p>
@@ -970,9 +992,17 @@
           </div>
 
           <p class="pw-narr" id="pw1Narr">대기 상태입니다. 분말은 용기 안에 있고, 배관에는 흐름이 없습니다.</p>
+          <p class="pw-mission" data-pw-mission="1">
+            🎯 <b>실패 조건 체험</b> — 충전비를 0.8 아래로 내려도 주밸브는 <b>설정압에서</b> 열립니다.
+            <span class="st">미확인</span>
+          </p>
+          <div class="pw-gauge">
+            <div id="pw1G1"><i>용기 압력 / 설정압</i><div class="bar"><span></span></div><div class="lbl">0 %</div></div>
+            <div id="pw1G2"><i>질소 요구량 충족</i><div class="bar"><span></span></div><div class="lbl">—</div></div>
+          </div>
           <p class="pw-note">
             화면의 압력·유량은 원리를 보이기 위한 <b>교육용 가정값</b>입니다. 설정압력과 유량은 기준이 정한 수치가 아닙니다.
-            충전비(2.1.2.4)와 가스량(2.2.4.2·.3)은 각각 따로 판정하며, 어느 것도 주밸브 개방 조건이 아닙니다.
+            충전비 조항(2.1.2.4)과 가스량 조항(2.2.4.2·2.2.4.3)은 각각 따로 판정하며, 어느 것도 주밸브 개방 조건이 아닙니다.
           </p>
         </div>
       </section>
@@ -1110,6 +1140,10 @@
           </div>
 
           <p class="pw-narr" id="pw2Narr">대기 상태입니다. 재생을 누르면 관 안에서 입자가 흐르기 시작합니다.</p>
+          <p class="pw-mission" data-pw-mission="2">
+            🎯 <b>실패 조건 체험</b> — 유속을 15 m/s 아래로 낮춰 퇴적 30 %를 넘기고, 곡관을 늘려 <b>하류 도달량</b>이 줄어드는지 봅니다.
+            <span class="st">미확인</span>
+          </p>
           <p class="pw-note">
             <b>퇴적 30 %는 교육용 가정값</b>이며 법정 임계치도 실측 기준도 아닙니다. 유속·퇴적·도달량은 원리를 보이기 위한 개념 모델입니다.
             여기서 보는 값은 <b>하류 도달량</b>이고, 저장용기에서 나간 양(12.5의 30초 방출)과는 다른 값입니다.
@@ -1156,14 +1190,14 @@
 
         <p>
           <b>가산은 폐쇄 의무를 대신하지 않는다.</b> 분말 구름은 개구부로 빠져나가므로, 빠져나간 만큼 화염면에 도달하는 양이 줄어든다.
-          2.3.2.1.2의 가산은 <b>자동폐쇄장치를 설치하지 않은 개구부</b>가 있을 때 그만큼 저장량을 더 얹으라는 <b>산정 규칙</b>이다.
-          반면 2.11.1은 전역방출 설비에 대해 <b>환기장치를 방출 전에 정지</b>시키고, <b>개구부와 통기구를 방출 전에 폐쇄</b>하도록
+          개구부 가산 조항(2.3.2.1.2)의 가산은 <b>자동폐쇄장치를 설치하지 않은 개구부</b>가 있을 때 그만큼 저장량을 더 얹으라는 <b>산정 규칙</b>이다.
+          반면 자동폐쇄장치 조항(2.11.1)은 전역방출 설비에 대해 <b>환기장치를 방출 전에 정지</b>시키고, <b>개구부와 통기구를 방출 전에 폐쇄</b>하도록
           별도로 요구한다. 즉 저장량을 더 실었다고 해서 문을 열어 둔 채 쏘아도 된다는 뜻이 아니고, 닫을 수 있는 개구부를 닫지 않는
           설계가 정당해지지도 않는다. “분말은 밀폐가 필요 없다”는 말은 <b>옥외·반개방 같은 국소·호스릴 자리</b>에서만 성립한다.
         </p>
 
         <p>
-          <b>30초의 뜻.</b> 2.8.1.2와 2.8.2.2는 “기준저장량의 소화약제를 30초 이내에 방출할 수 있는 것”을 요구한다. 이 30초는
+          <b>30초의 뜻.</b> 전역·국소 분사헤드 조항(2.8.1.2와 2.8.2.2)은 “기준저장량의 소화약제를 30초 이내에 방출할 수 있는 것”을 요구한다. 이 30초는
           <b>법정 저장량을 내보내는 시간의 상한</b>이다. 그 안에 불이 꺼진다거나, 가루가 방 끝까지 도달한다거나, 바닥의 잔염까지 덮는다는
           보증이 아니다. 그래서 저장량 방출(30초)과 하류 도달(배관 성능)은 <b>따로 봐야</b> 하고, 시뮬레이터 ②와 ③이 보는 값도 서로 다르다.
           현장에서 “30초면 진압된다”고 말하면 이 조항을 두 번 틀리게 된다.
@@ -1172,7 +1206,7 @@
         <h3>국소방출 — 벽이 많을수록 약제가 줄어드는 식</h3>
 
         <p>
-          식 (2.3.2.2)는 방호공간 1 ㎥당 약제량 Q를 구하고 <b>1.1을 곱한다.</b> Q 안에는 방호대상물 주변에 설치된 벽면적 합계 a와
+          국소방출 산정식 (2.3.2.2)은 방호공간 1 ㎥당 약제량 Q를 구하고 <b>1.1을 곱한다.</b> Q 안에는 방호대상물 주변에 설치된 벽면적 합계 a와
           방호공간의 벽면적 합계 A의 비가 들어간다. 방호공간은 <b>방호대상물의 각 부분에서 0.6 m 떨어진 곳을 둘러싼 공간</b>이다.
         </p>
 
@@ -1186,8 +1220,8 @@
           </div>
           <ul class="sym">
             <li><span class="vs">Q</span> : 방호공간 1 ㎥당 약제량(㎏/㎥)</li>
-            <li><span class="vs">X</span> : 약제 종류별 기준값(㎏/㎥) — 아래 표 12-8</li>
-            <li><span class="vs">Y</span> : 약제 종류별 기준값(㎏/㎥) — 아래 표 12-8</li>
+            <li><span class="vs">X</span> : 약제 종류별 기준값(㎏/㎥) — 국소방출 계수표(표 12-8)의 X</li>
+            <li><span class="vs">Y</span> : 약제 종류별 기준값(㎏/㎥) — 국소방출 계수표(표 12-8)의 Y</li>
             <li><span class="vs">a</span> : 방호대상물 주변에 설치된 벽면적의 합계(㎡)</li>
             <li><span class="vs">A</span> : 방호공간의 벽면적 합계(㎡)</li>
             <li><span class="vs">V</span> : 방호공간의 체적(㎥)</li>
@@ -1218,7 +1252,7 @@
         <h3>호스릴 — 사람이 조준하는 방식, 허용 조건이 먼저다</h3>
 
         <p>
-          호스릴은 <b>아무 곳에나 놓지 않는다.</b> 연기가 차면 사람이 접근할 수 없기 때문이다. 2.8.3은 <b>화재 시 현저하게 연기가 찰 우려가
+          호스릴은 <b>아무 곳에나 놓지 않는다.</b> 연기가 차면 사람이 접근할 수 없기 때문이다. 호스릴방식 허용장소 조항(2.8.3)은 <b>화재 시 현저하게 연기가 찰 우려가
           없는 장소</b>이면서 다음 <b>어느 하나</b>에 해당하는 장소에만 호스릴방식을 허용하고, <b>차고 또는 주차장은 제외</b>한다.
         </p>
 
@@ -1251,7 +1285,7 @@
         </p>
 
         <p>
-          <b>자동폐쇄장치의 기준선이 왜 하부인가.</b> 2.11.1.2는 “천장으로부터 1 m 이상의 아랫부분 또는 <b>바닥으로부터 층고의 3분의 2 이내</b>”에
+          <b>자동폐쇄장치의 기준선이 왜 하부인가.</b> 개구부·통기구 폐쇄 조항(2.11.1.2)은 “천장으로부터 1 m 이상의 아랫부분 또는 <b>바닥으로부터 층고의 3분의 2 이내</b>”에
           통기구가 있어 소화약제 유출로 소화효과가 줄 우려가 있으면 방출 전에 닫으라고 한다. 분말은 가스보다 무겁게 가라앉으므로 아래쪽
           구멍으로 빠져나가기 쉽다. 가스계가 상부 개구부를 걱정하는 것과 반대다.
         </p>
@@ -1338,6 +1372,14 @@
           </div>
 
           <p class="pw-narr" id="pw3Narr">전역방출입니다. 먼저 체적과 개구부 면적으로 필요량을 계산합니다.</p>
+          <p class="pw-mission" data-pw-mission="3">
+            🎯 <b>실패 조건 체험</b> — 개구부를 <b>3 ㎡ 이상</b> 열어 누출 게이지를 올리고, 방 안에 남는 약제가 줄어드는지 봅니다.
+            <span class="st">미확인</span>
+          </p>
+          <div class="pw-gauge">
+            <div id="pw3G1"><i>방 안 채움(교육용)</i><div class="bar"><span></span></div><div class="lbl">0 %</div></div>
+            <div id="pw3G2"><i>개구부 누출(교육용)</i><div class="bar"><span></span></div><div class="lbl">0 %</div></div>
+          </div>
           <p class="pw-note">
             전역은 <b>저장량을 30초 안에 내보내는지</b>를 봅니다. 30초는 방출시간의 상한이고 진압·도달 시간의 보장이 아닙니다.
             호스릴의 67초는 표의 두 값을 나눈 <b>산술 예시</b>입니다. 국소의 a/A는 계산 편의를 위한 비율이며, A에는 벽이 없는 쪽도
@@ -1366,7 +1408,7 @@
         </ul>
 
         <p>
-          <b>방출지연스위치 — 무엇을 미루는 장치인가.</b> 2.4.1은 수동식 기동장치의 부근에 <b>방출지연스위치</b>를 두라고 정한다.
+          <b>방출지연스위치 — 무엇을 미루는 장치인가.</b> 수동식 기동장치 조항(2.4.1)은 수동식 기동장치의 부근에 <b>방출지연스위치</b>를 두라고 정한다.
           원문의 정의는 “<b>자동복귀형 스위치로서 수동식 기동장치의 타이머를 순간 정지시키는 기능의 스위치</b>”다. 즉 기동장치 옆에서
           <b>타이머를 잠깐 멈추는</b> 장치이고, 손을 떼면 원래대로 돌아간다. 이것을 <b>“방 안에 남아 이 스위치를 눌러 시간을 벌라”</b>는
           안내로 쓰면 안 된다. 기동장치는 애초에 쉽게 피난할 수 있는 자리에 두고(2.4.1.2), 원칙은 <b>즉시 대피</b>다. 지연 시간의 숫자는
@@ -1374,7 +1416,7 @@
         </p>
 
         <p>
-          <b>비상전원 20분은 그 자체의 기준이다.</b> 2.12.1.2는 “분말소화설비를 유효하게 20분 이상 작동할 수 있어야 한다”고만 정한다.
+          <b>비상전원 20분은 그 자체의 기준이다.</b> 비상전원 조항(2.12.1.2)은 “분말소화설비를 유효하게 20분 이상 작동할 수 있어야 한다”고만 정한다.
           30초 방출에 1분 경보와 배연 시간을 더해 20분이 나왔다고 단정할 근거는 없다. 그렇게 읽으면 다른 설비의 비상전원 시간과
           섞이기 시작한다.
         </p>
@@ -1477,12 +1519,12 @@
         </p>
 
         <ul class="checks">
-          <li data-n="①"><b>2.1.1.1 · 방호구역 밖 설치</b><span>방호구역 밖에 둔다. 안에 두는 경우에는 피난구 부근 등 정한 자리에 둔다. 화재 열과 소화수에 노출되지 않게 하려는 것이다.</span></li>
-          <li data-n="②"><b>2.1.1.2 · 40 ℃ 이하</b><span>온도가 <b>40 ℃ 이하</b>이고 온도 변화가 작은 곳에 둔다. 이 조항이 12.8의 제목이다.</span></li>
-          <li data-n="③"><b>2.1.1.3 · 직사광선·빗물</b><span>직사광선을 받거나 빗물이 스며들 우려가 없는 곳에 둔다. 수분 유입을 직접 막는 조항이다.</span></li>
-          <li data-n="④"><b>2.1.1.4 · 방화구획</b><span>방화문으로 방화구획된 실에 둔다. 화재 시 열을 차단하는 위치 조건이다.</span></li>
-          <li data-n="⑤"><b>2.1.1.6 · 용기 간격</b><span>용기 사이를 <b>3 ㎝ 이상</b> 띄운다. 무게·압력 점검 공간을 확보하는 조항이다.</span></li>
-          <li data-n="⑥"><b>2.2.4.4 · 청소용 가스</b><span>청소에 필요한 가스는 <b>별도 용기</b>에 저장한다. 잔류 약제를 밀어내는 가스와 방출용 가스를 섞지 않으려는 것이다.</span></li>
+          <li data-n="①"><b>방호구역 밖 설치(2.1.1.1)</b><span>방호구역 밖에 둔다. 안에 두는 경우에는 피난구 부근 등 정한 자리에 둔다. 화재 열과 소화수에 노출되지 않게 하려는 것이다.</span></li>
+          <li data-n="②"><b>40 ℃ 이하(2.1.1.2)</b><span>온도가 <b>40 ℃ 이하</b>이고 온도 변화가 작은 곳에 둔다. 이 조항이 12.8의 제목이다.</span></li>
+          <li data-n="③"><b>직사광선·빗물(2.1.1.3)</b><span>직사광선을 받거나 빗물이 스며들 우려가 없는 곳에 둔다. 수분 유입을 직접 막는 조항이다.</span></li>
+          <li data-n="④"><b>방화구획(2.1.1.4)</b><span>방화문으로 방화구획된 실에 둔다. 화재 시 열을 차단하는 위치 조건이다.</span></li>
+          <li data-n="⑤"><b>용기 간 간격(2.1.1.6)</b><span>용기 사이를 <b>3 ㎝ 이상</b> 띄운다. 무게·압력 점검 공간을 확보하는 조항이다.</span></li>
+          <li data-n="⑥"><b>청소용 가스(2.2.4.4)</b><span>청소에 필요한 가스는 <b>별도 용기</b>에 저장한다. 잔류 약제를 밀어내는 가스와 방출용 가스를 섞지 않으려는 것이다.</span></li>
         </ul>
 
         <p>
@@ -1745,6 +1787,29 @@
           el.ov1.textContent = vo ? "주밸브 열림" : "주밸브 닫힘";
           el.ov2.textContent = vo ? (vented < mass ? "배관 흐름 있음" : "방출 종료") : "배관 흐름 없음";
           el.tag.textContent = (mode === "lp" ? "축압식" : mode === "cmp" ? "가압식 · 축압식 비교" : "가압식") + " · 충전비·압력은 다른 축";
+
+          /* 2026-12-08 3차 — 실시간 게이지 · 체험 미션 */
+          var g1 = document.getElementById("pw1G1"), g2 = document.getElementById("pw1G2");
+          if (g1) {
+            var pr = Math.max(0, Math.min(100, Math.round(press / Math.max(0.01, SET) * 100)));
+            g1.querySelector(".bar > span").style.width = pr + "%";
+            g1.querySelector(".lbl").textContent = pr + " %";
+            g1.classList.toggle("bad", press < SET);
+          }
+          if (g2) {
+            var needL = req();
+            var gp = Math.max(0, Math.min(100, Math.round(gas / Math.max(1, needL) * 100)));
+            g2.querySelector(".bar > span").style.width = gp + "%";
+            g2.querySelector(".lbl").textContent = gas + " / " + needL + " L/㎏";
+            g2.classList.toggle("bad", gas < needL);
+          }
+          var ms1 = root.querySelector('[data-pw-mission="1"]');
+          if (ms1) {
+            var st1 = ms1.querySelector(".st");
+            var done1 = cb < 0.8 && vo;
+            ms1.classList.toggle("done", done1);
+            if (st1) st1.textContent = done1 ? "확인 — 두 축은 별개" : (cb < 0.8 ? "설정압까지 재생" : "충전비를 0.8 아래로");
+          }
         }
         function draw() {
           var c = P();
@@ -2043,6 +2108,16 @@
           el.c2.textContent = "분기 분배 — " + (skew > 0.12 ? "틀어짐 " + Math.round(skew * 100) + " %" : "고른 편");
           el.c3.className = "pw-chip " + (delivered >= NEED ? "ok" : (t >= 30 ? "bad" : "mid"));
           el.c3.textContent = "30초 도달 — " + delivered.toFixed(1) + " / " + NEED + " ㎏";
+
+          /* 2026-12-08 3차 — 체험 미션 상태 */
+          var ms2 = root.querySelector('[data-pw-mission="2"]');
+          if (ms2) {
+            var st2 = ms2.querySelector(".st");
+            var done2 = dep >= 30 && delivered < NEED;
+            ms2.classList.toggle("done", done2);
+            if (st2) st2.textContent = done2 ? "확인 — 퇴적이 도달량을 깎는다"
+              : (dep >= 30 ? "곡관을 늘려 도달량 감소 확인" : "유속을 15 m/s 아래로");
+          }
         }
         function draw() {
           var c = P();
@@ -2297,53 +2372,147 @@
             el.tC.className = "pw-tile" + (CAP >= required ? " ok" : " bad");
             el.tB.className = "pw-tile" + (ok ? " ok" : "");
             el.ov1.textContent = mode === "local" ? "Q " + qLocal().toFixed(2) + " ㎏/㎥" : "필요 " + need.toFixed(1) + " ㎏";
-            el.ov2.textContent = "방출 " + Math.min(100, Math.round(rel / need * 100)) + " %";
+            el.ov2.textContent = "방출 " + Math.min(100, Math.round(rel / Math.max(0.01, need) * 100)) + " %";
           }
+
+          /* 2026-12-08 3차 — 실시간 채움·누출 게이지 + 체험 미션 */
+          var leak = mode === "total" ? Math.min(0.5, 0.10 * area) : 0;
+          var fillPct = Math.min(100, Math.round(rel / Math.max(0.01, need) * (1 - leak) * 100));
+          var g1 = document.getElementById("pw3G1"), g2 = document.getElementById("pw3G2");
+          if (g1) {
+            g1.querySelector(".bar > span").style.width = fillPct + "%";
+            g1.querySelector(".lbl").textContent = fillPct + " %";
+            g1.classList.toggle("bad", rel >= need && fillPct < 80);
+          }
+          if (g2) {
+            var lp = Math.round(leak * 100);
+            g2.querySelector(".bar > span").style.width = Math.min(100, lp * 2) + "%";
+            g2.querySelector(".lbl").textContent = lp + " %";
+            g2.classList.toggle("bad", lp >= 30);
+          }
+          var ms3 = root.querySelector('[data-pw-mission="3"]');
+          if (ms3) {
+            var st3 = ms3.querySelector(".st");
+            var done3 = mode === "total" && area >= 3 && rel > 0;
+            ms3.classList.toggle("done", done3);
+            if (st3) st3.textContent = done3 ? "확인 — 누출이 커지면 남는 약제가 줄어든다"
+              : (mode !== "total" ? "전역 탭에서 확인" : (area >= 3 ? "재생을 눌러 방출" : "개구부를 3 ㎡ 이상으로"));
+          }
+        }
+        /* 2026-12-08 3차 패치 (9·13번) — 슬라이더 값이 그림에 그대로 반영된다.
+           · 방호구역 체적 → 방의 폭·높이           · 개구부 면적 → 오른쪽 벽의 틈 높이와 누출 분사
+           · 방출 진행 → 바닥부터 차오르는 약제 층  · 누출률 → 오른쪽 벽 밖으로 빠져나가는 입자
+           값 자체는 교육용 가정이며, 판정은 아래 타일·칩의 조건 문구로만 한다. */
+        function leakRate() {
+          if (mode !== "total") return 0;
+          return Math.min(0.5, 0.10 * area);      /* 개구부 1 ㎡당 10 %·최대 50 % (교육용 가정) */
+        }
+        function geom() {
+          if (mode === "local") {
+            var kl = Math.max(0, Math.min(1, (lvol - 10) / 290));
+            var wl = 260 + kl * 260;
+            var hl = 120 + kl * 150;
+            return { x: 50, w: wl, h: hl, y: 300 - hl };
+          }
+          var k = Math.max(0, Math.min(1, (vol - 50) / 350));
+          var w = 300 + k * 240;
+          var h = 130 + k * 150;
+          return { x: 50, w: w, h: h, y: 300 - h };
         }
         function draw() {
           var c = P();
           g.clearRect(0, 0, W, H);
           g.fillStyle = c.card; g.fillRect(0, 0, W, H);
           need = computeNeed();
+          var leak = leakRate();
+          var fill = need > 0 ? Math.min(1, rel / need) : 0;
 
           if (mode === "total" || mode === "local") {
-            var rx = 60, ry = 84, rw = 480, rh = 232;
+            var G = geom();
+            var rx = G.x, ry = G.y, rw = G.w, rh = G.h;
+            /* 방 — 체적이 커지면 넓고 높아진다 */
             roundRect(g, rx, ry, rw, rh, 12);
             g.fillStyle = c.soft; g.fill();
             g.lineWidth = 3; g.strokeStyle = c.ink3; g.stroke();
-            label(g, mode === "local" ? "방호공간 (방호대상물 + 0.6 m)" : "방호구역 " + vol + " ㎥", rx + 12, ry + 24, c.ink2, 17, "left", 800);
+            label(g, mode === "local" ? "방호공간 (방호대상물 + 0.6 m) " + lvol + " ㎥"
+                                      : "방호구역 " + vol + " ㎥", rx + 12, ry + 22, c.ink2, 17, "left", 800);
+
+            /* 바닥부터 차오르는 약제 층 — 방출 진행 × (1 − 누출) */
+            var keep = 1 - leak;
+            var fh = (rh - 16) * 0.92 * fill * keep;
+            if (fh > 1) {
+              g.save();
+              roundRect(g, rx + 5, ry + rh - 6 - fh, rw - 10, fh, 8);
+              g.clip();
+              g.fillStyle = c.powderSoft; g.fillRect(rx, ry, rw, rh + 10);
+              var dots = Math.max(8, Math.round(fh / 5));
+              for (var d = 0; d < dots; d++) {
+                var px = rx + 10 + ((d * 53 + Math.sin(d * 1.7) * 30 + 1000) % (rw - 20));
+                var py = ry + rh - 10 - ((d * 37 + (t * 24 * (0.5 + fill))) % Math.max(6, fh));
+                g.beginPath(); g.arc(px, py, 2 + (d % 3), 0, 6.283);
+                g.fillStyle = c.powder; g.globalAlpha = 0.55; g.fill(); g.globalAlpha = 1;
+              }
+              g.restore();
+              label(g, "방 안 약제 " + Math.round(fill * keep * 100) + " %", rx + rw - 12, ry + rh - 12 - fh - 14, c.amber, 15, "right", 800);
+            }
+
             /* 천장 헤드 · 분무 */
-            var hx = mode === "local" ? rx + rw * 0.62 : rx + rw / 2, hy = ry + 34;
-            g.beginPath(); g.moveTo(hx - 26, hy); g.lineTo(hx + 26, hy);
+            var hx = mode === "local" ? rx + rw * 0.62 : rx + rw / 2, hy = ry + 30;
+            g.beginPath(); g.moveTo(hx - 24, hy); g.lineTo(hx + 24, hy);
             g.strokeStyle = c.ink2; g.lineWidth = 8; g.stroke();
             if (rel > 0 && rel < need) {
-              g.save(); g.globalAlpha = 0.3;
-              g.beginPath(); g.moveTo(hx - 18, hy); g.lineTo(hx - 150, ry + rh - 10); g.lineTo(hx + 150, ry + rh - 10); g.lineTo(hx + 18, hy);
+              g.save(); g.globalAlpha = 0.28;
+              g.beginPath(); g.moveTo(hx - 16, hy); g.lineTo(hx - rw * 0.30, ry + rh - 8); g.lineTo(hx + rw * 0.30, ry + rh - 8); g.lineTo(hx + 16, hy);
               g.closePath(); g.fillStyle = c.powderSoft; g.fill(); g.restore();
             }
-            /* 화점 */
+
+            /* 화점 · 벽 */
             if (mode === "local") {
-              g.beginPath(); g.ellipse(rx + rw * 0.62, ry + rh - 44, 46, 30, 0, 0, 6.283);
-              g.fillStyle = c.red; g.globalAlpha = 0.75; g.fill(); g.globalAlpha = 1;
-              label(g, "화점", rx + rw * 0.62, ry + rh - 10, c.ink3, 15, "center", 700);
-              /* 벽 */
-              g.beginPath(); g.moveTo(rx + rw * 0.30, ry + rh - 10); g.lineTo(rx + rw * 0.30, ry + rh - 150);
+              g.beginPath(); g.ellipse(rx + rw * 0.62, ry + rh - 34, 40, 26, 0, 0, 6.283);
+              g.fillStyle = c.red; g.globalAlpha = 0.72; g.fill(); g.globalAlpha = 1;
+              label(g, "화점", rx + rw * 0.62, ry + rh - 6, c.ink3, 15, "center", 700);
+              var wx = rx + rw * (0.72 - 0.5 * ratio);
+              g.beginPath(); g.moveTo(wx, ry + rh - 8); g.lineTo(wx, ry + rh * 0.28);
               g.strokeStyle = c.ink2; g.lineWidth = 8; g.stroke();
-              label(g, "벽 a", rx + rw * 0.30 - 8, ry + rh - 166, c.ink3, 15, "right", 700);
+              label(g, "벽 a/A " + ratio.toFixed(2), wx - 8, ry + rh * 0.24, c.ink3, 15, "right", 700);
             }
-            /* 개구부 */
+
+            /* 개구부 — 면적이 커지면 틈이 높아지고, 밖으로 입자가 빠져나간다 */
             if (mode === "total" && area > 0) {
-              g.beginPath(); g.moveTo(rx + rw - 6, ry + rh - 80); g.lineTo(rx + rw - 6, ry + rh - 20);
-              g.strokeStyle = c.amber; g.lineWidth = 10; g.stroke();
-              label(g, "개구부 " + area.toFixed(1) + " ㎡", rx + rw - 12, ry + rh - 92, c.amber, 15, "right", 800);
+              var oh = 16 + (area / 5) * (rh * 0.55);
+              var oy = ry + rh - 8 - oh;
+              g.setLineDash([6, 5]);
+              g.beginPath(); g.moveTo(rx + rw, oy); g.lineTo(rx + rw, ry + rh - 8);
+              g.strokeStyle = c.amber; g.lineWidth = 3; g.stroke(); g.setLineDash([]);
+              label(g, "개구부 " + area.toFixed(1) + " ㎡", rx + rw - 8, oy - 8, c.amber, 15, "right", 800);
+              if (rel > 0 && leak > 0) {
+                var outN = Math.round(4 + leak * 26);
+                for (var e = 0; e < outN; e++) {
+                  var u = ((t * 0.9 + e / outN) % 1);
+                  var ex = rx + rw + 6 + u * (70 + leak * 90);
+                  var ey = oy + 6 + ((e * 17) % Math.max(8, oh - 10)) + Math.sin(e + t * 2) * 4;
+                  g.beginPath(); g.arc(ex, ey, 2.4, 0, 6.283);
+                  g.fillStyle = c.amber; g.globalAlpha = 0.75 * (1 - u); g.fill(); g.globalAlpha = 1;
+                }
+                label(g, "→ 누출 " + Math.round(leak * 100) + " %", rx + rw + 8, ry + rh - 10, c.red, 15, "left", 800);
+              }
             }
-            /* 진행 막대 */
-            var bx = 600, by = 150, bw = 340, bh = 30;
-            roundRect(g, bx, by, bw, bh, 15); g.fillStyle = c.soft; g.fill();
-            roundRect(g, bx, by, Math.max(6, bw * Math.min(1, rel / need)), bh, 15);
+
+            /* 진행 막대 · 누출 막대 */
+            var bx = 600, by = 120, bw = 340, bh = 26;
+            roundRect(g, bx, by, bw, bh, 13); g.fillStyle = c.soft; g.fill();
+            roundRect(g, bx, by, Math.max(4, bw * Math.min(1, rel / Math.max(0.01, need))), bh, 13);
             g.fillStyle = rel >= need ? c.green : c.blue; g.fill();
-            label(g, "방출 " + rel.toFixed(1) + " / " + need.toFixed(1) + " ㎏", bx, by - 22, c.ink2, 17, "left", 800);
-            label(g, "30초 상한 · " + (CAP).toFixed(2) + " ㎏/s", bx, by + bh + 28, c.ink3, 15, "left", 700);
+            label(g, "방출 " + rel.toFixed(1) + " / " + need.toFixed(1) + " ㎏", bx, by - 20, c.ink2, 17, "left", 800);
+            label(g, "30초 상한 · " + (CAP).toFixed(2) + " ㎏/s", bx, by + bh + 24, c.ink3, 15, "left", 700);
+
+            var ly = by + 76;
+            label(g, "개구부 누출(교육용)", bx, ly - 12, c.ink3, 15, "left", 700);
+            roundRect(g, bx, ly, bw, bh, 13); g.fillStyle = c.soft; g.fill();
+            roundRect(g, bx, ly, Math.max(4, bw * leak), bh, 13);
+            g.fillStyle = leak >= 0.3 ? c.red : c.amber; g.fill();
+            label(g, Math.round(leak * 100) + " %", bx + bw + 10, ly + bh / 2, leak >= 0.3 ? c.red : c.ink2, 17, "left", 800);
+            label(g, "가산은 저장량 규칙 — 폐쇄 의무를 대신하지 않는다", bx, ly + bh + 22, c.ink3, 14, "left", 700);
           } else {
             /* 호스릴 */
             var nx = 180, ny = 250;
@@ -2354,23 +2523,21 @@
             g.beginPath(); g.moveTo(180, ny); g.lineTo(nx + 120, ny - 60);
             g.strokeStyle = c.ink2; g.lineWidth = 8; g.stroke();
             label(g, "호스릴", 200, ny + 34, c.ink3, 16, "left", 700);
-            /* 분사 */
             if (rel > 0 && rel < need) {
               g.save(); g.globalAlpha = 0.35;
               g.beginPath(); g.moveTo(nx + 120, ny - 60); g.lineTo(nx + 420, ny - 140); g.lineTo(nx + 420, ny + 20);
               g.closePath(); g.fillStyle = c.powderSoft; g.fill(); g.restore();
               for (var i = 0; i < 26; i++) {
-                var u = ((t * 0.5 + i / 26) % 1);
+                var u2 = ((t * 0.5 + i / 26) % 1);
                 g.beginPath();
-                g.arc(nx + 120 + u * 300, ny - 60 - u * 80 + Math.sin(i * 1.3 + t * 3) * 12 * u, 3, 0, 6.283);
+                g.arc(nx + 120 + u2 * 300, ny - 60 - u2 * 80 + Math.sin(i * 1.3 + t * 3) * 12 * u2, 3, 0, 6.283);
                 g.fillStyle = c.powder; g.globalAlpha = 0.8; g.fill(); g.globalAlpha = 1;
               }
             }
-            /* 진행 */
             var bx2 = 560, by2 = 170, bw2 = 380, bh2 = 30;
             roundRect(g, bx2, by2, bw2, bh2, 15); g.fillStyle = c.soft; g.fill();
-            roundRect(g, bx2, by2, Math.max(6, bw2 * Math.min(1, rel / need)), bh2, 15);
-            g.fillStyle = c.cyan || c.blue; g.fill();
+            roundRect(g, bx2, by2, Math.max(4, bw2 * Math.min(1, rel / Math.max(0.01, need))), bh2, 15);
+            g.fillStyle = c.blue; g.fill();
             label(g, "나간 양 " + rel.toFixed(1) + " / " + need.toFixed(1) + " ㎏", bx2, by2 - 22, c.ink2, 17, "left", 800);
             label(g, Math.round(hoseTime()) + "초는 " + HOSE[kind].m + "÷" + HOSE[kind].r + " 의 산술 예시", bx2, by2 + bh2 + 30, c.ink3, 15, "left", 700);
           }
@@ -2725,7 +2892,7 @@
             <b>이 장의 구성</b>
             <ol>
               <li><span>11.1</span>왜 물이 아니라 가스인가 — 세 가지 소화 기작</li>
-              <li><span>11.2</span>이산화탄소 — 산소를 낮추는 설비, 사람은 장소로 막는다</li>
+              <li><span>11.2</span>이산화탄소 — 산소를 낮추는 설비, 사람이 머무는 곳에는 두지 않는다</li>
               <li><span>11.3</span>할로겐화합물과 불활성기체 — 상한이 곧 안전은 아니다</li>
               <li><span>11.4</span>약제량 산정 — 식의 각 항이 왜 있는가</li>
               <li><span>11.5</span>방호구역의 밀폐 — 성능의 절반은 벽과 문이다</li>
@@ -2789,7 +2956,7 @@
           </div>
 
           <p>
-            첫째 줄의 근거는 <b>산소가 21 %에서 얼마나 내려가면 불꽃이 유지되지 않는가</b>이고, 셋째 줄의 근거는 <b>불소계 화합물이 불꽃 속에서
+            질식(산소 희석)의 근거는 <b>산소가 21 %에서 얼마나 내려가면 불꽃이 유지되지 않는가</b>이고, 화학적 억제의 근거는 <b>불소계 화합물이 불꽃 속에서
             어떤 일을 하는가</b>다. 이 둘을 섞으면 두 가지 오해가 생긴다. 브롬계 할론(1301·1211)은 브롬 라디칼이 수소 라디칼을 잡아 연쇄반응을
             끊고 그 과정에서 <b>브롬화수소(HBr)</b>를 만든다. 그러나 지금 107A가 쓰는 HFC-125·HFC-227ea·FK-5-1-12에는 <b>브롬이 없다.</b>
             이 약제들은 ① 증발과 열분해에서 <b>열을 흡수</b>하고 ② 불소 라디칼이 불꽃의 연쇄반응에 개입하며 ③ 열분해 부산물로 <b>불화수소(HF)</b> 등
@@ -2807,7 +2974,7 @@
 
         <!-- ══ 11.2 ═════════════════════════════════════════ -->
         <section class="ch-sec" id="s112">
-          <h2><span class="sn">11.2</span>이산화탄소 — 산소를 낮추는 설비, 사람은 장소로 막는다</h2>
+          <h2><span class="sn">11.2</span>이산화탄소 — 산소를 낮추는 설비, 사람이 머무는 곳에는 두지 않는다</h2>
 
           <p>
             CO₂는 값싸고, 전기가 통하지 않고, 남는 잔여물이 없다. 그리고 <b>아주 강력하다.</b> 공기 중 산소가 21 %인데, CO₂를 채워 산소를
@@ -2824,8 +2991,9 @@
           </p>
 
           <p>
-            문제는 같은 CO₂가 <b>사람에게는 치명적</b>이라는 점이다. 그래서 106은 인체 허용농도를 두지 않고, 대신 <b>장소로 막는다.</b>
-            분사헤드를 <b>방재실·제어실처럼 사람이 상시 근무하는 장소</b>에 설치하지 못하게 하는 조항이 그 장치다. 농도 규정이 없는데도
+            문제는 같은 CO₂가 <b>사람에게는 치명적</b>이라는 점이다. 이산화탄소소화설비(NFTC 106)는 인체 허용농도를 정하지 않는 대신,
+            <b>사람이 상시 근무하는 장소에 분사헤드를 설치하는 것 자체를 금지</b>해 인명을 보호한다. 방재실·제어실처럼 사람이 상주하는 곳에
+            헤드를 달지 못하게 하는 조항이 그 장치다. 농도 규정이 없는데도
             안전한 이유는, 애초에 사람이 머무는 방에는 이 헤드를 달지 않기 때문이다. 여기에 세 겹이 더 붙는다.
           </p>
 
@@ -3017,18 +3185,23 @@
           <p><b>예시 계산(4) — 할로겐화합물 전역방출, 100 ㎥, 설계농도 7 %, 최소예상온도 20 ℃</b></p>
           <ul class="checks">
             <li data-n="1"><b>가정</b><span>S를 0.1372 ㎥/㎏으로 둔다(설명을 위한 가정값).</span></li>
-            <li data-n="2"><b>계산</b><span>W = (100 ÷ 0.1372) × (7 ÷ 93) = 728.9 × 0.0753 ≒ <b>54.9 ㎏</b></span></li>
-            <li data-n="3"><b>검산</b><span>54.9 ㎏의 부피는 54.9 × 0.1372 ≒ 7.53 ㎥. 공기 100 ㎥에 더하면 전체 107.53 ㎥의 <b>7.0 %</b>가 된다. 분모가 100 − C인 이유가 이 검산에 드러난다.</span></li>
+            <li data-n="2"><b>공식</b><span>W = (V ÷ S) × {C ÷ (100 − C)} — 체적을 선형상수로 나눈 값에, 남는 공기에 약제를 섞는 비율을 곱한다.</span></li>
+            <li data-n="3"><b>대입</b><span>V = 100 ㎥, S = 0.1372 ㎥/㎏, C = 7 %이므로<br/>
+              ① V ÷ S = 100 ÷ 0.1372 = 728.9 ㎏<br/>
+              ② 100 − C = 100 − 7 = <b>93</b> %<br/>
+              ③ C ÷ (100 − C) = 7 ÷ 93 = 0.0753</span></li>
+            <li data-n="4"><b>계산</b><span>W = 728.9 × 0.0753 ≒ <b>54.9 ㎏</b></span></li>
+            <li data-n="5"><b>검산</b><span>54.9 ㎏의 부피는 54.9 × 0.1372 ≒ 7.53 ㎥. 공기 100 ㎥에 더하면 전체 107.53 ㎥의 <b>7.0 %</b>가 된다. 분모가 100 − C인 이유가 이 검산에 드러난다.</span></li>
           </ul>
 
           <p>
-            다만 107A 2.4.1.1은 S를 “소화약제별 선형상수(K<sub>1</sub> + K<sub>2</sub> × t)”로 <b>정의만 하고 수치표를 두지 않는다.</b>
+            다만 할로겐화합물 및 불활성기체소화설비(NFTC 107A)의 약제량 식 (2.4.1.1)은 S를 “소화약제별 선형상수(K<sub>1</sub> + K<sub>2</sub> × t)”로 <b>정의만 하고 수치표를 두지 않는다.</b>
             실제 K<sub>1</sub>·K<sub>2</sub> 값은 제조업체 설계기준에서 온다. 위 계산은 7 %와 S를 가정한 <b>산식 예시</b>이며, 특정 약제의
             승인된 설계값이 아니다.
           </p>
 
           <p>
-            <b>⑦ 저장량은 구역마다 최대값.</b> 106은 방호구역이 둘 이상이면 각 구역별 산출량 <b>중 최대의 것</b>으로 저장량을 정할 수 있게 한다.
+            <b>⑦ 저장량은 구역마다 최대값.</b> 이산화탄소소화설비(NFTC 106)는 방호구역이 둘 이상이면 각 구역별 산출량 <b>중 최대의 것</b>으로 저장량을 정할 수 있게 한다.
             107A도 별도 독립방식에 해당하지 않는 경우 <b>가장 큰 방호구역</b>을 기준으로 한다. 설비 하나가 여러 방을 담당하는 구조 — 선택밸브로
             갈라 주는 구조 — 가 성립하는 근거가 이 문장이다. 대신 107A는 <b>배관 내용적이 약제 체적에 비해 제조업체 기준값 이상으로 크면</b>
             별도 독립방식을 요구한다. 배관 안에 약제가 남아 목표 농도에 못 미치는 것을 막는 조건이다.
