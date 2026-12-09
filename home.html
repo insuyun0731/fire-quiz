@@ -75,6 +75,11 @@
     html[data-theme="dark"] .hm-quick-go--fire { color: #FDBA74; background: #2A1A0C; border-color: #7C2D12; }
     html[data-theme="dark"] .hm-quick-go--pe { color: #A9C6FF; background: #14213A; border-color: #2C4A7A; }
     html[data-theme="dark"] .hm-quick-go--doc { color: #86EFAC; background: #0E2C1F; border-color: #1D6B42; }
+    .hm-toon-txt { margin: 2px 0 6px; font-size: 12.5px; line-height: 1.65; font-weight: 700; color: var(--ink-2); word-break: keep-all; }
+    .hm-toon-txt b { color: var(--ink); font-weight: 900; }
+    .hm-toon-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 4px; }
+    .hm-toon-chips span { font-size: 10.5px; font-weight: 800; color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2); border-radius: 999px; padding: 2px 8px; }
+    html[data-theme="dark"] .hm-toon-chips span { color: #A9C6FF; background: #14213A; border-color: #2C4A7A; }
     .hm-quick-note { margin: 9px 0 0; font-size: 11px; font-weight: 700; line-height: 1.6; color: var(--ink-3, #94A3B8); word-break: keep-all; }
     .hm-memo-list { display: flex; flex-direction: column; gap: 7px; }
     .hm-memo-row { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 11px; background: var(--card-soft, #F8FAFD); border: 1px solid var(--line, #E7EBF2); }
@@ -273,6 +278,21 @@
         <p class="hm-focus-txt" id="hmFocusTxt">오답 기록을 모으고 있습니다.</p>
         <div class="hm-focus-chips" id="hmFocusChips"></div>
         <a class="hm-focus-cta" id="hmFocusCta" href="pe.html?v=27">지금 풀러 가기 →</a>
+      </section>
+
+      <!-- ── 🎨 오답 단원 웹툰 복습 (5차 18번) ───────────────────
+           가장 약한 곳을 오늘 예습 웹툰·교안 절로 바로 잇는다. -->
+      <section class="hm-card hm-span-6" aria-label="오답 단원 웹툰 복습">
+        <div class="hm-card-head">
+          <h2><span>🎨 오답 단원 웹툰 복습</span></h2>
+          <span class="hm-card-meta" id="hmToonMeta">—</span>
+        </div>
+        <p class="hm-toon-txt" id="hmToonTxt">오답 기록을 모으고 있습니다.</p>
+        <div class="hm-toon-chips" id="hmToonChips"></div>
+        <div class="hm-quick-acts" style="margin-top:8px;">
+          <a class="hm-quick-go hm-quick-go--fire" id="hmToonGo" href="preview-private.html">🎨 예습 웹툰으로 복습</a>
+          <a class="hm-quick-go hm-quick-go--doc" id="hmToonDoc" href="study.html">📚 그 단원 교안 3줄</a>
+        </div>
       </section>
 
       <!-- ── 이번 주 리듬 ────────────────────────────────────── -->
@@ -1163,6 +1183,35 @@
       $("hmFocusCta").textContent = pageName + " 풀러 가기 →";
     }
 
+    /* 🎨 오답 단원 웹툰 복습 — 가장 약한 분야를 오늘 웹툰·교안으로 잇는다 */
+    function paintToon(m) {
+      var txt = $("hmToonTxt"), chips = $("hmToonChips"), meta = $("hmToonMeta");
+      var go = $("hmToonGo"), doc = $("hmToonDoc");
+      if (!txt || !go) return;
+      var top = (m.weak && m.weak.list && m.weak.list[0]) || null;
+      var mem = m.memory && m.memory.weak ? m.memory.weak : null;
+      var name = top ? top.name : (mem ? mem.topic : "");
+      var n = top ? top.count : (mem ? memN(mem) : 0);
+      var toon = "preview-private.html?date=" + m.today;
+      var docHref = "study.html#r-" + m.today;
+      if (!name) {
+        if (meta) meta.textContent = "오답 없음";
+        txt.textContent = "틀린 문제에 표시가 쌓이면, 그 단원의 예습 웹툰으로 바로 이어 드립니다.";
+        chips.innerHTML = "";
+        go.href = toon;
+        doc.href = docHref;
+        return;
+      }
+      if (meta) meta.textContent = top ? ("오답 " + n + "건") : "기억 " + n + "건";
+      txt.innerHTML = "가장 약한 곳은 <b>" + h(name) + "</b>입니다. 오늘 예습 웹툰과 교안에서 같은 원리를 다시 보고, " +
+        "저녁 서술형 3줄 골격으로 마무리하세요.";
+      chips.innerHTML = (top && top.top ? top.top.slice(0, 3) : []).map(function (t) { return "<span>" + h(t) + "</span>"; }).join("") ||
+        "<span>" + h(name) + "</span>";
+      go.href = toon;
+      go.textContent = "🎨 오늘 웹툰으로 복습";
+      doc.href = docHref;
+    }
+
     function paintWeek(m) {
       var max = Math.max(60, Math.max.apply(null, m.week.map(function (d) { return d.min; })));
       $("hmWeek").innerHTML = m.week.map(function (d) {
@@ -1258,6 +1307,7 @@
       paintWeak(m);
       paintMemTop(m);
       paintFocus(m);
+      paintToon(m);
       paintWeek(m);
       paintTop(st, !!st.live && !st.snap);
     }
