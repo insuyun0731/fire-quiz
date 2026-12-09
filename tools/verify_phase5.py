@@ -179,12 +179,11 @@ def main():
         fn = re.search(r"(function parseJSONish\(v\) \{[\s\S]*?)(?=function normCompare)", src)
         ok("parseJSONish 함수 존재", bool(fn))
         if fn:
-            broken = ""
-            try:
-                ep = json.load(open(os.path.join(PRIV_DIR, "webtoons/2026-12-10-serial-a/episode.json"), encoding="utf-8"))
-                broken = [c.get("diagram") for c in ep["cuts"] if isinstance(c.get("diagram"), str) and c["diagram"].strip().startswith("{")][2]
-            except Exception:
-                broken = ""
+            # 2026-12-09: 갱Star 가 12-10-serial-a 의 깨진 diagram 을 고쳤다(3655ddb).
+            # 실제 회차 파일에 기대면 회차가 고쳐질 때마다 시험이 흔들리므로,
+            # 같은 모양(따옴표 중복·닫는 괄호 없음)의 **합성 문자열**로 시험한다.
+            broken = ('{"title":"왜 1개만 시험하면 속는가",'
+                      '"steps":[{"k":"단독","v":"130 L/min"},{"k":"합동","v":"260 L/min"},')
             got = pg.evaluate(
                 "([brokenText]) => { " + fn.group(1) + """
                   const s = '{"title":"왜 1개만 시험하면 속는가","steps":[{"k":"단독","v":"130 L/min"}]}';
@@ -201,7 +200,7 @@ def main():
             ok("배열 JSON → 배열", got[2] is True)
             ok("일반 문장은 그대로", got[3] == "그냥 문장")
             ok("깨진 JSON 은 원문을 내보내지 않음(null)", got[4] is None)
-            ok("깨진 회차 JSON 도 제목·단계만 건져 카드로", bool(got[5]) and got[6] >= 2, json.dumps(got[5:], ensure_ascii=False))
+            ok("깨진 회차 JSON(합성) 도 제목·단계만 건져 카드로", bool(got[5]) and got[6] >= 2, json.dumps(got[5:], ensure_ascii=False))
         ctx.close()
 
         # ── 복습 카드: 해당 절·시뮬·서술형 1탭 + 근거 조항 먼저 ──

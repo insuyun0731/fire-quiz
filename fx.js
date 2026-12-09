@@ -5478,5 +5478,182 @@
     }
   }, true);
 
-  window.FX5 = { version: "5.0", search: search, clauses: clauses, hl: hl, norm: norm, esc: esc, debounce: debounce };
+  /* ══ 회차 목록 — 가로 칩 줄을 세로 접이식 목록으로 (2026-12-09) ══════════
+     대상: #roundChips (오늘의 공부·화안기·기술사·서술형·계산기의 회차 칩),
+           .ep-tabs    (라디오 회차 탭)
+     칩 버튼은 페이지가 만든 그대로 두고 **앞에 토글 한 줄만** 붙인다.
+       · 칩을 옮기거나 새로 만들지 않는다 → 페이지의 onclick·리스너·aria 그대로
+       · 접힌 상태 = 토글 줄만 (지금 회차 표시) / 펼치면 세로 목록
+       · 페이지가 innerHTML 로 칩을 다시 그리면 MutationObserver 가 토글을 다시 붙인다 */
+  var rtOpenState = {};
+  var rtBound = [];
+
+  function rtKey(box) {
+    return box.id || String(box.className || "ep-tabs").replace(/\s+/g, ".");
+  }
+  function rtHead(box) {
+    var n = box.firstElementChild;
+    return n && n.classList && n.classList.contains("rt-toggle") ? n : null;
+  }
+  function rtChips(box) {
+    var out = [];
+    for (var i = 0; i < box.children.length; i++) {
+      var n = box.children[i];
+      if (!n.classList || n.classList.contains("rt-toggle")) continue;
+      if (n.matches(".round-chip, .ep-tab")) out.push(n);
+    }
+    return out;
+  }
+  function rtIsOn(c) {
+    return c.classList.contains("active") || c.classList.contains("on");
+  }
+  /* 지금 회차 이름 — "2026-12-09 · 자동화재탐지설비 · 교재" · "11편 · 2026-12-09" */
+  function rtCurrent(chips) {
+    for (var i = 0; i < chips.length; i++) {
+      var c = chips[i];
+      if (!rtIsOn(c)) continue;
+      var labelled = String(c.getAttribute("data-label") || "").trim();
+      if (labelled) return labelled;
+      var cnt = c.querySelector(".cnt");
+      var cntTxt = cnt ? String(cnt.textContent || "").replace(/\s+/g, "").trim() : "";
+      /* 첫 글자 노드 = 회차/날짜 부분 ("2026-12-09" · "2026-12-09 저녁") */
+      var first = "";
+      for (var n = c.firstChild; n; n = n.nextSibling) {
+        if (n.nodeType === 3 && String(n.textContent || "").trim()) { first = String(n.textContent).trim(); break; }
+        if (n.nodeType === 1) break;
+      }
+      var rtEl = c.querySelector(".rt-t");
+      var rtTxt = rtEl ? String(rtEl.textContent || "").trim() : "";
+      var parts = [];
+      if (first) parts.push(first);
+      else {
+        var ds = String(c.getAttribute("data-round") || c.getAttribute("data-ep") || "").trim();
+        if (ds) parts.push(ds);
+      }
+      if (rtTxt) parts.push(rtTxt);
+      var out = parts.join(" · ");
+      if (cntTxt && cntTxt !== out) {
+        out = /^[\d\s,]+$/.test(cntTxt) ? out + " (" + cntTxt + ")" : (out ? out + " · " + cntTxt : cntTxt);
+      }
+      if (out) return out;
+    }
+    return "";
+  }
+  function rtRefresh(box) {
+    var head = rtHead(box);
+    if (!head) return;
+    var chips = rtChips(box);
+    var now = head.querySelector(".rt-now");
+    var lab = rtCurrent(chips);
+    if (now && now.textContent !== lab) now.textContent = lab;
+    var n = head.querySelector(".rt-n");
+    var nt = chips.length ? chips.length + "개" : "";
+    if (n && n.textContent !== nt) n.textContent = nt;
+  }
+  function rtSetOpen(box, on) {
+    var head = rtHead(box);
+    box.classList.toggle("is-open", !!on);
+    if (head) {
+      var v = on ? "true" : "false";
+      if (head.getAttribute("aria-expanded") !== v) head.setAttribute("aria-expanded", v);
+    }
+    rtOpenState[rtKey(box)] = !!on;
+    if (on) {
+      var act = box.querySelector(".round-chip.active, .ep-tab.on");
+      if (act && act.scrollIntoView) {
+        try { act.scrollIntoView({ block: "nearest" }); } catch (e) {}
+      }
+    }
+  }
+  function rtSync(box) {
+    if (!box || !box.children) return;
+    var chips = rtChips(box);
+    var head = rtHead(box);
+    if (!chips.length) {
+      box.classList.remove("is-vlist", "is-open");
+      if (head && head.parentNode) head.parentNode.removeChild(head);
+      return;
+    }
+    box.classList.add("is-vlist");
+    if (!head) {
+      head = document.createElement("button");
+      head.type = "button";
+      head.className = "rt-toggle";
+      head.setAttribute("aria-expanded", "false");
+      head.setAttribute("aria-label", "회차 목록 열기");
+      head.innerHTML =
+        '<span class="rt-ic" aria-hidden="true">📑</span>' +
+        '<span class="rt-lb">회차 목록</span>' +
+        '<span class="rt-now"></span>' +
+        '<span class="rt-n"></span>' +
+        '<span class="rt-caret" aria-hidden="true">▾</span>';
+      head.addEventListener("click", onRtToggle.bind(null, box));
+      box.insertBefore(head, box.firstChild);
+      rtSetOpen(box, !!rtOpenState[rtKey(box)]);
+    }
+    /* 라디오 — 칩 title("11편 · 2026-12-09 · 제목" 또는 "4편 · 2026-12-02 — 제목")에서
+       제목 한 줄을 붙인다. 교안(study)은 같은 회차 패널의 h1/em 에서 설비 이름을 가져온다. */
+    chips.forEach(function (c) {
+      if (c.querySelector(".rt-t")) return;
+      var sp = document.createElement("span");
+      sp.className = "rt-t";
+      var title = "";
+      if (c.classList.contains("ep-tab")) {
+        title = String(c.getAttribute("title") || "").trim()
+          .replace(/^\s*\d+\s*편\s*[·—\-]?\s*/, "")
+          .replace(/^\d{4}-\d{2}-\d{2}\s*[·—\-]?\s*/, "")
+          .trim();
+      } else {
+        var rid = String(c.getAttribute("data-round") || "");
+        if (rid) {
+          var panel = document.querySelector('.round-panel[data-round-id="' + rid.replace(/"/g, '\\"') + '"]');
+          var h1 = panel ? panel.querySelector(".ch-cover h1, h1") : null;
+          if (h1) {
+            var em = h1.querySelector("em");
+            title = (em ? em.textContent : h1.textContent) || "";
+            title = String(title).replace(/\s+/g, " ").trim();
+          }
+        }
+      }
+      if (!title) return;
+      sp.textContent = title;
+      c.insertBefore(sp, c.querySelector(".cnt"));
+    });
+    rtRefresh(box);
+  }
+  function onRtToggle(box, ev) {
+    ev.preventDefault();
+    var on = !box.classList.contains("is-open");
+    rtSetOpen(box, on);
+    var head = rtHead(box);
+    if (head) head.setAttribute("aria-label", on ? "회차 목록 접기" : "회차 목록 열기");
+  }
+  function rtBind(box) {
+    if (!box || rtBound.indexOf(box) >= 0) return;
+    rtBound.push(box);
+    rtSync(box);
+    if (!window.MutationObserver) return;
+    var queued = false;
+    var mo = new MutationObserver(function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        rtSync(box);
+      });
+    });
+    /* 칩 다시 그리기(childList) + 선택 회차 바뀜(class)만 본다 */
+    mo.observe(box, { childList: true, attributes: true, attributeFilter: ["class", "aria-selected"] });
+  }
+  function rtInit(root) {
+    var scope = root && root.querySelectorAll ? root : document;
+    var boxes = scope.querySelectorAll("#roundChips, .ep-tabs, .round-tabs");
+    for (var i = 0; i < boxes.length; i++) rtBind(boxes[i]);
+    if (root && root.matches && root.matches("#roundChips, .ep-tabs, .round-tabs")) rtBind(root);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", rtInit);
+  else rtInit();
+  window.addEventListener("load", rtInit);
+
+  window.FX5 = { version: "5.1", search: search, clauses: clauses, hl: hl, norm: norm, esc: esc, debounce: debounce, roundList: rtInit };
 })();

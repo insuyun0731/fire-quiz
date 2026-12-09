@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-09a";   // 5차 패치: 라디오 스트리밍 우선(초반 멈춤 해결)·미니 플레이어·북마크, 웹툰 세로 목록·도해 JSON 파싱, 교안 3줄 골격·숫자 짝
+const VERSION = "2026-12-09b";   // 6차: 전 탭 회차 목록 세로 통일·웹툰 세로 목록 실제 썸네일·머리말 동기화 칩 자리
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

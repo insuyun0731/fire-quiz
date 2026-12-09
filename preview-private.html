@@ -14,7 +14,7 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="description" content="요일별 웹툰 시안 전용 뷰어(fire-study-private) — 이 기기에 연결한 GitHub 읽기 토큰으로만 열립니다." />
   <title>🖼️ 시안 · 요일별 A/B 웹툰</title>
-  <link rel="stylesheet" href="fx.css?v=45" />
+  <link rel="stylesheet" href="fx.css?v=46" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <style>
     /* ── 웹툰 뷰어 · 1컷 1장 세로형 · 검은 테두리 둥근 타원 말풍선 ── */
@@ -364,11 +364,70 @@
     }
     .pv-credits-row .pv-credits { margin-top: 0 !important; flex: 1 1 200px; }
     .pv-imgfail { background: repeating-linear-gradient(45deg, #eef2f8, #eef2f8 10px, #e2e8f0 10px, #e2e8f0 20px); }
+    /* 회차 목록 썸네일 — 토큰으로 받은 대표 그림 / 받기 전에는 A·B 글자 */
+    .wt-thumb .wt-th-ph { display: block; line-height: 1; font-size: 17px; font-weight: 900; color: #9FB8DE; }
+    .wt-thumb.is-loaded { background: #0B1626; }
+    .wt-thumb.is-loaded .wt-th-ph { display: none; }
+    .wt-thumb img { animation: wtThumbIn .18s ease-out; }
+    @keyframes wtThumbIn { from { opacity: 0; } to { opacity: 1; } }
     /* display:flex 인 요소도 hidden 속성이 실제로 감추도록 */
     .pv-toolbar[hidden], .pv-status[hidden], .ep-nav[hidden], .arch-row[hidden], .wt-end[hidden], .pv-gate[hidden] { display: none !important; }
       /* ── 본편 / 시안 탭 (2026-12-07 2차 패치) ───────────────────── */
-    .wt-tabs { display: flex; align-items: center; gap: 6px; max-width: 780px; margin: 10px auto 0; padding: 0 14px; }
+    .wt-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; max-width: 780px; margin: 10px auto 0; padding: 0 14px; }
     .wt-tabs[hidden] { display: none !important; }
+    .wt-tab[hidden] { display: none !important; }
+
+    /* ── 요일 탭 · 작품 카드 · 뒤로 (2026-12-09 네이버 웹툰식) ───────── */
+    .wt-days {
+      display: flex; flex-wrap: nowrap; align-items: center; gap: 4px;
+      max-width: 780px; margin: 8px auto 0; padding: 0 14px;
+    }
+    .wt-days[hidden] { display: none !important; }
+    .wt-day {
+      flex: 1 1 0; min-width: 0; font-family: inherit; cursor: pointer; text-align: center;
+      font-size: 12px; font-weight: 800; letter-spacing: -.2px;
+      padding: 6px 2px; border-radius: 999px; color: var(--ink-2);
+      background: var(--card); border: 1.5px solid var(--line-2);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .wt-day[data-day="all"] { flex: 1.9 1 0; }
+    .wt-day.on { color: #fff; background: linear-gradient(180deg, #3B82F6, #2563EB); border-color: var(--blue-d); box-shadow: 0 2px 0 var(--blue-d); }
+    html[data-theme="dark"] .wt-day { background: #16233B; border-color: #2C4A7A; color: #CBD5E1; }
+    html[data-theme="dark"] .wt-day.on { color: #fff; background: linear-gradient(180deg, #3B82F6, #1D4ED8); border-color: #1E40AF; }
+
+    .wt-backrow { margin: 8px 2px 0; }
+    .wt-backrow[hidden] { display: none !important; }
+    .wt-back {
+      font-family: inherit; cursor: pointer; font-size: 11.5px; font-weight: 900; letter-spacing: -.2px;
+      color: var(--ink-2); background: var(--card); border: 1.5px solid var(--line-2);
+      border-radius: 999px; padding: 5px 11px;
+    }
+    .wt-back:active { transform: translateY(1px); }
+
+    .wt-list .wt-work { list-style: none; }
+    .wt-work-btn {
+      display: grid; grid-template-columns: 72px 1fr auto; gap: 11px; align-items: center;
+      width: 100%; font-family: inherit; text-align: left; cursor: pointer;
+      padding: 9px; border-radius: 15px; background: var(--card);
+      border: 1px solid var(--line-2); box-shadow: var(--sh-1); color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .wt-work-btn:hover, .wt-work-btn:active { border-color: var(--blue-l2); }
+    .wt-work-thumb { width: 72px !important; height: 96px !important; border-radius: 11px !important; font-size: 20px; }
+    .wt-work-body { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .wt-work-name { font-size: 14.5px; font-weight: 900; letter-spacing: -.45px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .wt-work-meta { font-size: 10.6px; font-weight: 900; color: var(--blue-d); }
+    .wt-work-latest { font-size: 10.3px; font-weight: 600; color: var(--ink-3); line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .wt-work-go { font-size: 20px; font-weight: 900; color: var(--ink-3); padding-right: 2px; }
+    html[data-theme="dark"] .wt-work-meta { color: #A9C6FF; }
+    .wt-li-ep.is-zero { color: #7C2D12; background: #FFF7ED; border-color: #FED7AA; }
+    html[data-theme="dark"] .wt-li-ep.is-zero { color: #FDBA74; background: #2A1A0C; border-color: #7C2D12; }
+    @media (max-width: 430px) {
+      .wt-day { font-size: 11.6px; padding: 5px 1px; }
+      .wt-work-btn { grid-template-columns: 64px 1fr auto; gap: 9px; }
+      .wt-work-thumb { width: 64px !important; height: 86px !important; }
+      .wt-work-name { font-size: 13.6px; }
+    }
     .wt-tab {
       display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
       font: inherit; font-size: 12px; font-weight: 900; letter-spacing: -.3px;
@@ -395,7 +454,7 @@
           <b data-nq>예습 웹툰</b>
           <em id="roundBadge" data-nq>본편 · 시안 · fire-study-private</em>
         </div>
-        <span class="badge badge-sync" id="syncStatus" title="불러온 컷 수" style="background:var(--blue-l)!important;color:var(--blue-d)!important;border:1px solid var(--blue-l2)!important;padding:3px 9px;">🎨 예습 웹툰</span>
+        <span class="badge badge-sync" id="pvSync" data-fq-chip data-fq-base="badge badge-sync" title="동기화 상태">☁️ 확인 중</span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
       <nav class="pagenav" aria-label="학습 페이지 이동">
@@ -419,11 +478,15 @@
     </div>
   </header>
 
-  <!-- 본편 / 시안 탭 (2026-12-07 2차 패치) — index.json 의 kind 로 나눈다 -->
-  <div class="wt-tabs" id="pvTabs" role="tablist" aria-label="본편 · 시안 보기" hidden>
+  <!-- 본편 / 시안 / 작품 소개 탭 (2026-12-07 2차 · 2026-12-09 guide) — index.json 의 kind 로 나눈다 -->
+  <div class="wt-tabs" id="pvTabs" role="tablist" aria-label="본편 · 시안 · 작품 소개 보기" hidden>
     <button type="button" class="wt-tab on" data-wt-tab="serial" role="tab" aria-selected="true">🎨 본편 <span class="wt-tab-cnt" data-wt-cnt="serial">0</span></button>
     <button type="button" class="wt-tab" data-wt-tab="pilot" role="tab" aria-selected="false">🧪 시안 <span class="wt-tab-cnt" data-wt-cnt="pilot">0</span></button>
+    <button type="button" class="wt-tab" data-wt-tab="guide" role="tab" aria-selected="false">📖 작품 소개 <span class="wt-tab-cnt" data-wt-cnt="guide">0</span></button>
   </div>
+
+  <!-- 요일 탭 (2026-12-09 · 네이버 웹툰식) — 본편 탭에서만 보인다 -->
+  <div class="wt-days" id="pvDays" role="tablist" aria-label="요일별 작품" hidden></div>
 
   <div class="arch-row" id="pvArchRow" role="navigation" aria-label="발행호 이동" hidden>
     <span class="lbl">발행호</span>
@@ -474,8 +537,11 @@
         </div>
         <span class="fx5-search-count" id="pvListCount">—</span>
       </div>
+      <div class="wt-backrow" id="pvListBackWrap" hidden>
+        <button type="button" class="wt-back" id="pvListBack">← 요일 작품 목록</button>
+      </div>
       <div class="wt-list-head">
-        <h2>회차 목록</h2>
+        <h2 id="pvListHead">회차 목록</h2>
         <em id="pvListSub">최신 회차부터</em>
       </div>
       <ul class="wt-list" id="pvListUl"></ul>
@@ -493,8 +559,8 @@
 
   <a class="to-top" href="#top" aria-label="맨 위로">↑</a>
 
-  <script src="fx.js?v=45"></script>
-  <script src="fx-offline.js?v=39"></script>
+  <script src="fx.js?v=46"></script>
+  <script src="fx-offline.js?v=40"></script>
   <script>
   /* ============================================================
      비공개 웹툰 뷰어 (preview-private.html)
@@ -537,7 +603,9 @@
       urls: [],
       blobs: {},
       busy: false,
-      tab: "serial",         // 본편(serial) · 시안(pilot) — 2026-12-07 2차 패치
+      tab: "serial",         // 본편(serial) · 시안(pilot) · 작품 소개(guide) — 2026-12-07 2차 · 12-09 guide
+      day: "all",            // 요일 탭 — all | mon … sun (2026-12-09)
+      series: "",            // 고른 작품 키 — mon-a … sun-b
       listOpen: false,       // ☰ 회차 목록 보기 (2026-12-09 5차)
       ep: null,              // 지금 열린 회차 JSON — 도구 패널이 다시 읽는다
       panel: ""              // 열려 있는 도구 패널 이름
@@ -787,50 +855,29 @@
     function renderTabs() {
       var bar = $("#pvTabs");
       if (!bar) return;
-      var counts = { serial: 0, pilot: 0 };
-      S.eps.forEach(function (e) { var k = kindOf(e); if (k === "serial" || k === "pilot") counts[k]++; });
-      bar.hidden = !(counts.serial || counts.pilot);
+      var counts = { serial: 0, pilot: 0, guide: 0 };
+      S.eps.forEach(function (e) { var k = kindOf(e); if (counts[k] != null) counts[k]++; });
+      bar.hidden = !(counts.serial || counts.pilot || counts.guide);
       [].forEach.call(bar.querySelectorAll("[data-wt-tab]"), function (b) {
         var k = b.getAttribute("data-wt-tab");
         var on = k === S.tab;
         b.classList.toggle("on", on);
         b.setAttribute("aria-selected", on ? "true" : "false");
+        /* 등록된 회차가 없는 종류의 탭은 감춘다(눌러도 비는 탭을 남기지 않는다) */
+        b.hidden = !counts[k];
         var c = b.querySelector("[data-wt-cnt]");
         if (c) c.textContent = String(counts[k] || 0);
       });
     }
 
-    /* ── 발행호 칩 ────────────────────────────────────── */
+    /* ── 발행호 칩 — 가로 칩 줄 없음 (2026-12-09)
+       회차 이동은 [☰ 회차 목록] 하나로 통일했다 — 상단 가로 스크롤 줄을 남기지 않는다.
+       (다른 탭도 같은 세로 목록으로 바뀌어 화면마다 같은 방식으로 움직인다) */
     function renderChips() {
       var row = $("#pvArchRow");
+      if (!row) return;
       while (row.children.length > 1) row.removeChild(row.lastChild);
-      visibleEps().forEach(function (ep) {
-        var label;
-        if (kindOf(ep) === "pilot" && ep.label) {
-          label = String(ep.label).length > 16 ? String(ep.label).slice(0, 15) + "…" : String(ep.label);
-        } else {
-          label = ep.chip || (ep.date ? String(ep.date).slice(5) : ep.id);
-        }
-        var node;
-        if (ep.id === S.curId) {
-          node = el("span", "nav-badge active");
-          node.setAttribute("aria-current", "page");
-          node.title = ep.title || ep.id;
-          node.innerHTML = esc(label) + ' <span class="now">지금</span>';
-        } else {
-          node = el("a", "nav-badge");
-          node.href = "?ep=" + encodeURIComponent(ep.id);
-          node.dataset.ep = ep.id;
-          node.title = ep.title || ep.id;
-          node.textContent = label;
-        }
-        row.appendChild(node);
-      });
-      row.hidden = !S.eps.length;
-      try {
-        var act = row.querySelector(".nav-badge.active");
-        row.scrollLeft = act ? Math.max(0, act.offsetLeft - 10) : row.scrollWidth;
-      } catch (e) {}
+      row.hidden = true;
     }
 
     /* ── ☰ 회차 목록 — 네이버 웹툰식 세로 리스트 (13번) ───────────── */
@@ -843,44 +890,422 @@
       if (o === 1) return "A";
       return "";
     }
+    /* ── 회차 목록 썸네일 — 실제 표지·첫 컷 그림 (2026-12-09)
+       ------------------------------------------------------------------
+       · 비공개 저장소 그림은 <img src> 로 바로 못 쓴다(인증 필요).
+         그래서 기존 토큰 fetch(readBlob → Cache Storage)로 받아 objectURL 로 그린다.
+       · 회차마다 episode.json 의 cover.src(없으면 cuts[0].src)를 대표 그림으로 쓴다.
+         한 번 알아낸 경로는 localStorage 에, 작은 썸네일(108×144 JPEG)은
+         Cache Storage(THUMB_CACHE)에 남겨 두 번째부터는 원본을 다시 받지 않는다.
+       · IntersectionObserver + 동시 3개 큐 — 목록에 보이는 회차만 받는다.
+       · 토큰 연결 전·그림 실패 시에만 A/B 글자 폴백을 그대로 둔다. */
+    var THUMB_CACHE = "fx-private-webtoon-thumb-v2";
+    var THUMB_MAP_KEY = "fx5_wt_thumbmap_v1";
+    var thumbMemo = {};      /* epId → { blob, url } (이 화면에서 이미 만든 썸네일) */
+    var thumbURLs = [];      /* 회수용 */
+    var thumbQueue = [];
+    var thumbRunning = 0;
+    var thumbIO = null;
+    var THUMB_MAX = 3;
+
+    function thumbMap() {
+      try { var o = JSON.parse(localStorage.getItem(THUMB_MAP_KEY) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; }
+    }
+    function thumbRemember(epId, ver, path) {
+      var m = thumbMap();
+      m[epId] = { v: String(ver || ""), s: String(path || "") };
+      try { localStorage.setItem(THUMB_MAP_KEY, JSON.stringify(m)); } catch (e) {}
+    }
+    function thumbRemembered(epId, ver) {
+      var r = thumbMap()[epId];
+      return r && String(r.v) === String(ver || "") ? String(r.s || "") : "";
+    }
+    function epById(id) {
+      for (var i = 0; i < S.eps.length; i++) if (String(S.eps[i].id) === String(id)) return S.eps[i];
+      return null;
+    }
+    function thumbCacheKey(ep) {
+      return "thumb|" + ep.id + "|" + String(ep.updated_at || ep.revision || ep.date || "");
+    }
+    function thumbCacheGet(key) {
+      if (!window.caches || !caches.open) return Promise.resolve(null);
+      return caches.open(THUMB_CACHE)
+        .then(function (c) { return c.match(key); })
+        .then(function (hit) { return hit ? hit.blob() : null; })
+        .catch(function () { return null; });
+    }
+    function thumbCachePut(key, blob) {
+      if (!window.caches || !caches.open) return Promise.resolve();
+      return caches.open(THUMB_CACHE).then(function (c) {
+        return c.put(key, new Response(blob, { headers: { "Content-Type": blob.type || "image/jpeg" } }));
+      }).catch(function () {});
+    }
+    /* 대표 그림 경로 — episode.json 의 cover.src → cuts[0].src */
+    function thumbPathOf(ep) {
+      var known = thumbRemembered(ep.id, ep.updated_at || ep.revision || "");
+      if (known) return Promise.resolve(known);
+      var p = ep.episode ? String(ep.episode).replace(/^\/+/, "") : (ep.id + "/episode.json");
+      if (p.indexOf("webtoons/") !== 0) p = "webtoons/" + p;
+      var base = p.replace(/\/[^\/]*$/, "");
+      return readJSON(p).then(function (epj) {
+        var cov = epj && epj.cover;
+        var src = typeof cov === "string" ? cov : (cov && cov.src) || "";
+        if (!src) {
+          var c0 = (epj && epj.cuts && epj.cuts[0]) || null;
+          src = c0 ? c0.src : "";
+        }
+        if (!src) return "";
+        var full = /^webtoons\//.test(src) || /^https?:/.test(src)
+          ? String(src)
+          : base + "/" + String(src).replace(/^\.\//, "");
+        thumbRemember(ep.id, ep.updated_at || ep.revision || "", full);
+        return full;
+      }).catch(function () { return ""; });
+    }
+    /* 큰 표지 → 144×192 JPEG (회차 줄 54×72 · 작품 카드 72×96 의 2배). 캔버스로 줄여 캐시에 남긴다. */
+    function shrinkThumb(url) {
+      return new Promise(function (resolve, reject) {
+        var im = new Image();
+        im.decoding = "async";
+        im.onload = function () {
+          try {
+            var W = 144, H = 192;   /* 54×72(회차 줄) · 72×96(작품 카드) @2x */
+            var cv = document.createElement("canvas");
+            cv.width = W; cv.height = H;
+            var g = cv.getContext("2d");
+            var sc = Math.max(W / (im.naturalWidth || W), H / (im.naturalHeight || H));
+            var dw = (im.naturalWidth || W) * sc, dh = (im.naturalHeight || H) * sc;
+            g.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
+            cv.toBlob(function (b) { b ? resolve(b) : reject(new Error("toBlob")); }, "image/jpeg", 0.76);
+          } catch (e) { reject(e); }
+        };
+        im.onerror = function () { reject(new Error("thumb image")); };
+        im.src = url;
+      });
+    }
+    function thumbLoad(ep) {
+      var key = thumbCacheKey(ep);
+      return thumbCacheGet(key).then(function (hit) {
+        if (hit) return hit;
+        return thumbPathOf(ep).then(function (path) {
+          if (!path) return null;
+          return readBlob(path).then(function (big) {
+            var u = URL.createObjectURL(big);
+            return shrinkThumb(u)
+              .then(function (small) { try { URL.revokeObjectURL(u); } catch (e) {} thumbCachePut(key, small); return small; },
+                    function (err) { try { URL.revokeObjectURL(u); } catch (e) {} throw err; });
+          });
+        });
+      });
+    }
+    function thumbPaint(span, rec) {
+      if (!span || !span.isConnected || !rec || !rec.url) return;
+      var img = new Image();
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.src = rec.url;
+      span.innerHTML = "";
+      span.appendChild(img);
+      var ab = span.getAttribute("data-thumb-ab");
+      if (ab) {
+        var tag = document.createElement("span");
+        tag.className = "ab";
+        tag.textContent = ab;
+        span.appendChild(tag);
+      }
+      span.classList.add("is-loaded");
+    }
+    function thumbPump() {
+      while (thumbRunning < THUMB_MAX && thumbQueue.length) {
+        (function (span) {
+          var id = span.getAttribute("data-thumb-ep");
+          if (thumbMemo[id]) { thumbPaint(span, thumbMemo[id]); return; }
+          thumbRunning++;
+          var ep = epById(id);
+          var job = ep ? thumbLoad(ep) : Promise.reject(new Error("no episode"));
+          job.then(function (blob) {
+            if (!blob) return;
+            var u = URL.createObjectURL(blob);
+            thumbURLs.push(u);
+            thumbMemo[id] = { blob: blob, url: u };
+            thumbPaint(span, thumbMemo[id]);
+          }).catch(function () {})
+            .then(function () { thumbRunning--; thumbPump(); });
+        })(thumbQueue.shift());
+      }
+    }
+    function thumbWant(span) {
+      if (!span || span.classList.contains("is-loaded") || span.getAttribute("data-thumb-queued")) return;
+      span.setAttribute("data-thumb-queued", "1");
+      thumbQueue.push(span);
+      thumbPump();
+    }
+    function thumbObserve(root) {
+      if (!root) return;
+      var spans = root.querySelectorAll(".wt-thumb[data-thumb-ep]:not(.is-loaded)");
+      if (!spans.length) return;
+      if (!("IntersectionObserver" in window)) {
+        [].forEach.call(spans, thumbWant);
+        return;
+      }
+      if (!thumbIO) {
+        thumbIO = new IntersectionObserver(function (ents) {
+          ents.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            thumbIO.unobserve(en.target);
+            thumbWant(en.target);
+          });
+        }, { root: null, rootMargin: "320px 0px", threshold: 0.01 });
+      }
+      [].forEach.call(spans, function (s) { thumbIO.observe(s); });
+    }
+    function thumbReset() {
+      thumbURLs.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+      thumbURLs = [];
+      thumbQueue = [];
+      thumbMemo = {};
+    }
+    function thumbHTML(ep, ab, extra) {
+      var rec = thumbMemo[ep.id];
+      var inner = rec && rec.url
+        ? '<img src="' + esc(rec.url) + '" alt="" loading="lazy" decoding="async">'
+        : '<span class="wt-th-ph" aria-hidden="true">' + esc(ab || "🎨") + "</span>";
+      return '<span class="wt-thumb' + (extra ? " " + extra : "") + (rec && rec.url ? " is-loaded" : "") + '" data-thumb-ep="' + esc(ep.id) + '" data-thumb-ab="' + esc(ab || "") + '">' +
+        inner + (ab ? '<span class="ab">' + esc(ab) + "</span>" : "") + "</span>";
+    }
+
+    /* ══ 네이버 웹툰식 요일 구조 (2026-12-09) ══════════════════════════
+       본편 탭에서 요일(월~일)을 고르면 그 요일의 작품 두 편(카드)이 서고,
+       카드를 누르면 그 작품의 회차(0화 소개 + 1화…)가 세로로 이어진다.
+       요일과 A/B는 회차 날짜의 요일 + order(1=A · 2=B)로 자동 매칭한다.
+       화면에는 요일+A/B 라벨을 쓰지 않고 공식 시리즈명만 보여 준다. */
+    var DAYS = [
+      { k: "mon", n: "월" }, { k: "tue", n: "화" }, { k: "wed", n: "수" },
+      { k: "thu", n: "목" }, { k: "fri", n: "금" }, { k: "sat", n: "토" },
+      { k: "sun", n: "일" }
+    ];
+    var DAY_BY_IDX = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+    /* 14종 공식 시리즈명 — 이 제목만 화면에 보여 준다 */
+    var SERIES_TITLE = {
+      "mon-a": "심야 라이브!", "mon-b": "블루 섀도우",
+      "tue-a": "비상사태", "tue-b": "드레스 코드",
+      "wed-a": "19층 밀실", "wed-b": "방과 후 실전반",
+      "thu-a": "야근 누아르", "thu-b": "특수팀 대리님",
+      "fri-a": "지하 3층 탈출기", "fri-b": "레드 스트라이크",
+      "sat-a": "옆집 연결음", "sat-b": "코드네임 제로",
+      "sun-a": "선데이 하우스", "sun-b": "매화당 일지"
+    };
+    function dayKeyOf(date) {
+      var m = String(date || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return "";
+      var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+      return DAY_BY_IDX[d.getUTCDay()] || "";
+    }
+    function dayName(k) {
+      for (var i = 0; i < DAYS.length; i++) if (DAYS[i].k === k) return DAYS[i].n;
+      return "";
+    }
+    /* 0화 · 작품 소개 (kind=intro / series 있음 / episode_no 0 / id 에 intro-요일-ab) */
+    function isIntroEp(ep) {
+      if (!ep) return false;
+      var k = String(ep.kind || "").toLowerCase();
+      if (k === "intro") return true;
+      if (ep.episode_no != null && Number(ep.episode_no) === 0) return true;
+      return /intro[-_](mon|tue|wed|thu|fri|sat|sun)[-_](a|b)/i.test(String(ep.id || ""));
+    }
+    /* 회차 → 작품 키("thu-a") */
+    function seriesOf(ep) {
+      if (!ep) return "";
+      var s = String(ep.series || "").toLowerCase();
+      var m = s.match(/^(mon|tue|wed|thu|fri|sat|sun)[-_]([ab])$/);
+      if (m) return m[1] + "-" + m[2];
+      if (isIntroEp(ep)) {
+        var mi = String(ep.id || "").match(/intro[-_](mon|tue|wed|thu|fri|sat|sun)[-_](a|b)/i);
+        if (mi) return mi[1].toLowerCase() + "-" + mi[2].toLowerCase();
+      }
+      var d = dayKeyOf(ep.date);
+      if (!d) return "";
+      var o = Number(ep.order);
+      if (o === 1) return d + "-a";
+      if (o === 2) return d + "-b";
+      return "";
+    }
+    /* 한 작품의 회차 — 0화 소개 먼저, 그 뒤 최신 화부터 */
+    function seriesEps(key) {
+      var list = S.eps.filter(function (e) { return seriesOf(e) === key; });
+      list.sort(function (a, b) {
+        var ia = isIntroEp(a) ? 0 : 1, ib = isIntroEp(b) ? 0 : 1;
+        if (ia !== ib) return ia - ib;
+        var ka = String(a.date || ""), kb = String(b.date || "");
+        if (ka !== kb) return ka < kb ? 1 : -1;   /* 최신 화가 위 */
+        return 0;
+      });
+      return list;
+    }
+    /* 몇 화인지 — 0화 = 소개, 그 외 오래된 화부터 1·2·3… */
+    function seriesNo(key, ep) {
+      if (isIntroEp(ep)) return 0;
+      var n = ep.episode_no;
+      if (n != null && Number(n) > 0) return Number(n);
+      var asc = seriesEps(key).filter(function (e) { return !isIntroEp(e); }).sort(function (a, b) {
+        var ka = String(a.date || ""), kb = String(b.date || "");
+        if (ka !== kb) return ka < kb ? -1 : 1;
+        return Number(a.order || 0) - Number(b.order || 0);
+      });
+      for (var i = 0; i < asc.length; i++) if (asc[i].id === ep.id) return i + 1;
+      return 0;
+    }
+    function renderDays() {
+      var bar = $("#pvDays");
+      if (!bar) return;
+      var show = S.tab === "serial";
+      bar.hidden = !show;
+      if (!show) return;
+      var html = '<button type="button" class="wt-day' + (S.day === "all" ? " on" : "") + '" data-day="all" role="tab" aria-selected="' + (S.day === "all") + '">전체</button>';
+      DAYS.forEach(function (d) {
+        var on = S.day === d.k;
+        html += '<button type="button" class="wt-day' + (on ? " on" : "") + '" data-day="' + d.k + '" role="tab" aria-selected="' + on + '">' + d.n + "</button>";
+      });
+      if (bar.innerHTML !== html) bar.innerHTML = html;
+    }
+
+    function rowHtml(ep, o) {
+      o = o || {};
+      var ab = o.noAb ? "" : epAb(ep);
+      var isNew = o.newest && ep.date === o.newest;
+      var on = ep.id === S.curId;
+      var chip = o.chip != null ? o.chip : (ep.chip || String(ep.date || "").slice(5) || ep.id);
+      var badge = ab ? '<span class="wt-li-badge ' + ab.toLowerCase() + '">' + ab + "편</span>" : "";
+      return '<li class="wt-li' + (on ? " is-on" : "") + '">' +
+        '<a href="?ep=' + encodeURIComponent(ep.id) + '" data-ep="' + esc(ep.id) + '">' +
+          thumbHTML(ep, ab) +
+          '<span class="wt-li-body">' +
+            '<span class="wt-li-top"><span class="wt-li-ep' + (o.intro ? " is-zero" : "") + '">' + esc(chip) + "</span>" +
+              '<span class="wt-li-date">' + esc(ep.date || "") + (isNew ? ' <span class="wt-li-new">NEW</span>' : "") + "</span></span>" +
+            '<span class="wt-li-title">' + esc(ep.title || ep.id) + "</span>" +
+            '<span class="wt-li-sub">' + esc(ep.subtitle || ep.roundBadge || "") + "</span>" +
+          "</span>" +
+          '<span class="wt-li-meta">' + badge + (on ? '<span class="wt-li-badge">보는 중</span>' : "") + "</span>" +
+        "</a></li>";
+    }
+    /* 요일 카드 — 작품 두 편. 공식 제목 + 누적 화수(연재 전이면 연재 예정) + 최신 화 */
+    function workCardHtml(key, day) {
+      var eps = seriesEps(key);
+      var serial = eps.filter(function (e) { return !isIntroEp(e); });
+      var intro = eps.filter(isIntroEp);
+      var rep = eps.length ? eps[0] : null;           /* 0화 소개가 있으면 그 표지 */
+      var title = SERIES_TITLE[key] || (dayName(day) + " 작품");
+      var meta = serial.length ? (serial.length + "화 연재 중") : "연재 예정";
+      if (intro.length) meta += " · 0화 소개";
+      var latest = serial.length
+        ? ("최신 " + String(serial[0].date || "").slice(5).replace("-", ".") + " · " + (serial[0].title || ""))
+        : "첫 화를 준비하고 있습니다";
+      var thumb = rep
+        ? thumbHTML(rep, "", "wt-work-thumb")
+        : '<span class="wt-thumb wt-work-thumb"><span class="wt-th-ph" aria-hidden="true">🎨</span></span>';
+      return '<li class="wt-work">' +
+        '<button type="button" class="wt-work-btn" data-series="' + esc(key) + '" aria-label="' + esc(title + " — " + meta) + '">' +
+          thumb +
+          '<span class="wt-work-body">' +
+            '<span class="wt-work-name">' + esc(title) + "</span>" +
+            '<span class="wt-work-meta">' + esc(meta) + "</span>" +
+            '<span class="wt-work-latest">' + esc(latest) + "</span>" +
+          "</span>" +
+          '<span class="wt-work-go" aria-hidden="true">\u203a</span>' +
+        "</button></li>";
+    }
     function renderList() {
       var ul = $("#pvListUl");
       if (!ul || !S.listOpen) return;
-      var vis = visibleEps().slice().reverse();  /* 최신 회차가 위 */
       var q = "";
       var input = $("#pvListQ");
       if (input) q = String(input.value || "").trim();
       var nq = q.toLowerCase().replace(/[\s·]/g, "");
-      var matched = vis.filter(function (ep) {
-        if (!nq) return true;
-        var hay = [ep.title, ep.subtitle, ep.roundBadge, ep.date, ep.chip, ep.label].join(" ").toLowerCase().replace(/[\s·]/g, "");
-        return hay.indexOf(nq) > -1;
-      });
-      var cnt = $("#pvListCount");
-      if (cnt) cnt.innerHTML = q ? "<b>" + matched.length + "</b>/" + vis.length + "건" : vis.length + "건";
-      var none = $("#pvListNone");
-      if (none) none.classList.toggle("on", !!q && !matched.length);
-      var newest = vis.length ? vis[0].date : "";
-      ul.innerHTML = matched.map(function (ep) {
-        var ab = epAb(ep);
-        var isNew = newest && ep.date === newest;
-        var on = ep.id === S.curId;
-        var badge = ab ? '<span class="wt-li-badge ' + ab.toLowerCase() + '">' + ab + "편</span>" : "";
-        var thumb = ep.thumb ? '<img src="' + esc(ep.thumb) + '" alt="" loading="lazy">' : (ab || "🎨");
-        return '<li class="wt-li' + (on ? " is-on" : "") + '">' +
-          '<a href="?ep=' + encodeURIComponent(ep.id) + '" data-ep="' + esc(ep.id) + '">' +
-            '<span class="wt-thumb">' + thumb + (ep.thumb && ab ? '<span class="ab">' + ab + "</span>" : "") + "</span>" +
-            '<span class="wt-li-body">' +
-              '<span class="wt-li-top"><span class="wt-li-ep">' + esc(ep.chip || String(ep.date || "").slice(5) || ep.id) + "</span>" +
-                '<span class="wt-li-date">' + esc(ep.date || "") + (isNew ? ' <span class="wt-li-new">NEW</span>' : "") + "</span></span>" +
-              '<span class="wt-li-title">' + esc(ep.title || ep.id) + "</span>" +
-              '<span class="wt-li-sub">' + esc(ep.subtitle || ep.roundBadge || "") + "</span>" +
-            "</span>" +
-            '<span class="wt-li-meta">' + badge + (on ? '<span class="wt-li-badge">보는 중</span>' : "") + "</span>" +
-          "</a></li>";
-      }).join("");
-      var sub = $("#pvListSub");
-      if (sub) sub.textContent = (S.tab === "pilot" ? "시안" : "본편") + " · 최신 회차부터";
+      var head = $("#pvListHead"), sub = $("#pvListSub"), cnt = $("#pvListCount");
+      var none = $("#pvListNone"), back = $("#pvListBackWrap");
+      var all = visibleEps().slice().reverse();   /* 최신 회차가 위 */
+      var html = "", subText = "", countText = "", headText = "회차 목록";
+      var showNone = false;
+
+      function hay(ep) {
+        return [ep.title, ep.subtitle, ep.roundBadge, ep.date, ep.chip, ep.label,
+                SERIES_TITLE[seriesOf(ep)] || ""].join(" ").toLowerCase().replace(/[\s·]/g, "");
+      }
+
+      if (nq) {
+        /* 검색 — 요일·작품 상태와 상관없이 전 회차 최신순 */
+        var matched = all.filter(function (ep) { return hay(ep).indexOf(nq) > -1; });
+        html = matched.map(function (ep) { return rowHtml(ep, { newest: all.length ? all[0].date : "" }); }).join("");
+        headText = "검색 결과";
+        subText = "전 회차 · 최신 회차부터";
+        countText = "<b>" + matched.length + "</b>/" + all.length + "건";
+        showNone = !matched.length;
+        if (back) back.hidden = true;
+      } else if (S.tab === "serial" && S.series) {
+        /* 한 작품 — 0화 소개 + 회차별 목록 */
+        var eps = seriesEps(S.series);
+        html = eps.map(function (ep) {
+          var no = seriesNo(S.series, ep);
+          return rowHtml(ep, { chip: no === 0 ? "0화" : no + "화", intro: no === 0, noAb: true, newest: "" });
+        }).join("");
+        headText = SERIES_TITLE[S.series] || "작품";
+        var serialN = eps.filter(function (e) { return !isIntroEp(e); }).length;
+        var introN = eps.length - serialN;
+        subText = (serialN ? serialN + "화" : "회차 준비 중") + (introN ? " + 0화 소개" : "") + (eps.length ? " · 최신 화부터" : "");
+        countText = eps.length + "건";
+        showNone = !eps.length;
+        if (back) back.hidden = false;
+      } else if (S.tab === "serial" && S.day !== "all") {
+        /* 요일 — 작품 2편 카드 */
+        html = ["a", "b"].map(function (ab) { return workCardHtml(S.day + "-" + ab, S.day); }).join("");
+        headText = dayName(S.day) + "요일 작품";
+        subText = "카드를 누르면 그 작품의 회차 목록";
+        countText = "2작품";
+        if (back) back.hidden = true;
+      } else {
+        html = all.map(function (ep) { return rowHtml(ep, { newest: all.length ? all[0].date : "" }); }).join("");
+        headText = S.tab === "serial" ? "전체 회차" : (TAB_NAME[S.tab] || "회차 목록");
+        subText = (TAB_NAME[S.tab] || "본편") + " · 최신 회차부터";
+        countText = all.length + "건";
+        showNone = !all.length;
+        if (back) back.hidden = true;
+      }
+      ul.innerHTML = html;
+      if (head) head.textContent = headText;
+      if (sub) sub.textContent = subText;
+      if (cnt) cnt.innerHTML = countText;
+      if (none) none.classList.toggle("on", !!showNone);
+      if (thumbIO) { try { thumbIO.disconnect(); } catch (e) {} }
+      thumbObserve(ul);
+    }
+    function selectDay(k) {
+      S.day = k || "all";
+      S.series = "";
+      renderDays();
+      if (S.listOpen) renderList();
+      syncListUrl();
+    }
+    function selectSeries(k) {
+      S.series = k || "";
+      if (S.series) {
+        var d = S.series.split("-")[0];
+        if (d) S.day = d;
+      }
+      renderDays();
+      if (S.listOpen) renderList();
+      syncListUrl();
+    }
+    function syncListUrl() {
+      try {
+        var u = new URL(location.href);
+        if (S.listOpen) u.searchParams.set("list", "1"); else u.searchParams.delete("list");
+        if (S.listOpen && S.tab === "serial" && S.day !== "all") u.searchParams.set("day", S.day);
+        else u.searchParams.delete("day");
+        if (S.listOpen && S.series) u.searchParams.set("series", S.series);
+        else u.searchParams.delete("series");
+        history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
+      } catch (e) {}
     }
     function setList(open, push) {
       S.listOpen = !!open;
@@ -901,13 +1326,7 @@
         $("#pvNavBottom").hidden = !canNav;
         $("#pvEnd").hidden = !$("#pvEnd").innerHTML;
       }
-      if (push !== false) {
-        try {
-          var u = new URL(location.href);
-          if (S.listOpen) u.searchParams.set("list", "1"); else u.searchParams.delete("list");
-          history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
-        } catch (e) {}
-      }
+      if (push !== false) syncListUrl();
     }
 
     function navInner(prev, next) {
@@ -1293,15 +1712,24 @@
       $("#pvNavTop").hidden = !canNav;
       $("#pvNavBottom").hidden = !canNav;
       if (canNav) navSet(prev, next);
+      /* 목록을 보고 있는 중에 회차가 늦게 그려져도 목록 화면을 가리지 않는다:
+         (2026-12-09 ?list=1 로 열면 아래에 앞뒤 회차·마무리 카드가 딸려 나오던 문제) */
+      if (S.listOpen) {
+        $("#pvNavTop").hidden = true;
+        $("#pvNavBottom").hidden = true;
+        end.hidden = true;
+      }
 
-      /* 머리말 */
+      /* 머리말 — 컷 수는 부제(roundBadge)에 붙인다.
+         상단 오른쪽 칩 자리는 다른 페이지와 같이 ☁️ 동기화 상태가 쓴다(2026-12-09). */
       var rb = $("#roundBadge");
-      if (rb) rb.textContent = ep.roundBadge || (ep.date ? ep.date + " · " + (ep.title || "") : ep.id);
-      document.title = "🖼️ " + (ep.title || ep.id) + " · 시안";
       var total = (ep.cuts || []).length;
-      var badge = $("#syncStatus");
-      if (badge) badge.textContent = "🖼️ " + total + "컷";
-      $("#pvArchRow").hidden = false;
+      if (rb) {
+        var line = ep.roundBadge || (ep.date ? ep.date + " · " + (ep.title || "") : ep.id);
+        rb.textContent = (total && String(line).indexOf("컷") < 0) ? line + " · 🖼️ " + total + "컷" : line;
+      }
+      document.title = "🖼️ " + (ep.title || ep.id) + " · 시안";
+      $("#pvArchRow").hidden = true;
       renderChips();
 
       setStatus("그림 불러오는 중… 0/" + items.length);
@@ -1623,13 +2051,17 @@
        kind 가 없는 옛 항목은 id 로 짐작한다(pilot·ref-·upgrade·sample → 시안). */
     function kindOf(e) {
       var k = String((e && e.kind) || "").toLowerCase();
-      if (k === "serial" || k === "pilot" || k === "sample") return k;
+      if (k === "serial" || k === "pilot" || k === "sample" || k === "guide") return k;
+      if (k === "intro") return "guide";   /* 0화 작품 소개 — 작품 소개 탭에 함께 보인다 */
       var id = String((e && e.id) || "");
       if (/^_/.test(id) || /sample/i.test(id)) return "sample";
+      if (/intro|guide/i.test(id) || /guide/i.test(String((e && e.category) || ""))) return "guide";
       return /pilot|ref-|upgrade/i.test(id) ? "pilot" : "serial";
     }
+    /* 탭 이름 — 목록·머리말에 쓴다 */
+    var TAB_NAME = { serial: "본편", pilot: "시안", guide: "작품 소개" };
     function visibleEps() {
-      var want = S.tab === "pilot" ? "pilot" : "serial";
+      var want = TAB_NAME[S.tab] ? S.tab : "serial";
       var list = S.eps.filter(function (e) { return kindOf(e) === want; });
       if (list.length) return list;
       /* 그 탭에 회차가 하나도 없으면 시안(또는 본편) 전체를 보여 준다 */
@@ -1713,15 +2145,24 @@
         if (real.length) S.eps = real;
         if (!S.eps.length) return showEmpty();
         /* 2026-12-07: 본편이 있으면 본편 탭으로 연다. ?ep= 가 시안이면 그 탭으로. */
-        S.tab = S.eps.some(function (e) { return kindOf(e) === "serial"; }) ? "serial" : "pilot";
+        S.tab = S.eps.some(function (e) { return kindOf(e) === "serial"; }) ? "serial" : (S.eps.some(function (e) { return kindOf(e) === "pilot"; }) ? "pilot" : "guide");
         var want = "";
         try { want = new URLSearchParams(location.search).get("ep") || ""; } catch (e) {}
         if (want) {
           for (var wi = 0; wi < S.eps.length; wi++) {
-            if (S.eps[wi].id === want) { var wk = kindOf(S.eps[wi]); if (wk === "serial" || wk === "pilot") S.tab = wk; break; }
+            if (S.eps[wi].id === want) { var wk = kindOf(S.eps[wi]); if (TAB_NAME[wk]) S.tab = wk; break; }
           }
         }
         renderTabs();
+        /* 요일·작품 상태 (?day=thu · ?series=thu-a) — 2026-12-09 */
+        try {
+          var sp = new URLSearchParams(location.search);
+          var wd = String(sp.get("day") || "").toLowerCase();
+          if (wd && DAYS.some(function (d) { return d.k === wd; })) S.day = wd;
+          var ws = String(sp.get("series") || "").toLowerCase();
+          if (/^(mon|tue|wed|thu|fri|sat|sun)-[ab]$/.test(ws)) { S.series = ws; S.day = ws.split("-")[0]; }
+        } catch (e) {}
+        renderDays();
         /* ?date=2026-12-09 — 홈의 '같은 날짜 콘텐츠' 1탭 이동 (5차) */
         var wantDate = "";
         try { wantDate = new URLSearchParams(location.search).get("date") || ""; } catch (e) {}
@@ -1759,11 +2200,32 @@
         var tk = tabBtn.getAttribute("data-wt-tab");
         if (tk && tk !== S.tab) {
           S.tab = tk;
+          S.day = "all";
+          S.series = "";
           renderTabs();
-          if (S.listOpen) { renderList(); return; }
+          renderDays();
+          if (S.listOpen) { renderList(); syncListUrl(); return; }
           var nid = newestId();
           if (nid) go(nid);
         }
+        return;
+      }
+      /* 요일 탭 · 작품 카드 · 뒤로 (2026-12-09 네이버 웹툰식) */
+      var dayBtn = ev.target.closest ? ev.target.closest("[data-day]") : null;
+      if (dayBtn) {
+        ev.preventDefault();
+        selectDay(dayBtn.getAttribute("data-day"));
+        return;
+      }
+      var workBtn = ev.target.closest ? ev.target.closest("[data-series]") : null;
+      if (workBtn) {
+        ev.preventDefault();
+        selectSeries(workBtn.getAttribute("data-series"));
+        return;
+      }
+      if (ev.target && ev.target.id === "pvListBack") {
+        ev.preventDefault();
+        selectSeries("");
         return;
       }
       if (ev.target && ev.target.id === "pvListBtn") {
@@ -1877,9 +2339,31 @@
         if (!confirm("이 기기에서 시안 연결을 해제할까요? 저장해 둔 그림 캐시도 지웁니다.")) return;
         setToken("");
         S.blobs = {};
-        if (window.caches && caches.delete) caches.delete(CACHE).catch(function () {});
+        thumbReset();
+        try { localStorage.removeItem(THUMB_MAP_KEY); } catch (e) {}
+        if (window.caches && caches.delete) { caches.delete(CACHE).catch(function () {}); caches.delete(THUMB_CACHE).catch(function () {}); }
         location.href = "preview-private.html";
       });
+    }
+
+    /* 🔄 그림 새로고침 — 캐시(그림 바이트·회차 목록 썸네일)를 비우고 저장소에서 다시 받는다.
+       (2026-12-09: 예전에는 부르는 함수가 없어 누르면 ReferenceError 가 났다) */
+    function clearImageCache(btn) {
+      if (btn) { btn.disabled = true; btn.textContent = "지우는 중…"; }
+      var finish = function () {
+        S.blobs = {};
+        thumbReset();
+        try { localStorage.removeItem(THUMB_MAP_KEY); } catch (e) {}
+        if (btn) { btn.disabled = false; btn.textContent = "🔄 그림 새로고침"; }
+        setStatus("그림 캐시를 비웠습니다 — 저장소에서 다시 받는 중…");
+        if (S.listOpen) renderList();
+        if (S.curId) openEpisode(S.curId);
+      };
+      if (!window.caches || !caches.delete) { finish(); return; }
+      Promise.all([
+        caches.delete(CACHE).catch(function () {}),
+        caches.delete(THUMB_CACHE).catch(function () {})
+      ]).then(finish, finish);
     }
 
     boot();

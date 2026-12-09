@@ -282,16 +282,28 @@
     if (document.getElementById("fxNetChip")) return;
     if (document.getElementById("hmChipSync")) return;   // 홈은 기존 칩을 쓴다
     if (document.querySelector("[data-fq-chip]")) return; // 페이지가 자기 칩을 내놓았다
-    var nav = document.querySelector(".pagenav");
-    if (!nav) return;
     var el = document.createElement("span");
     el.id = "fxNetChip";
-    el.className = "nav-badge fx-net-chip";
     el.setAttribute("role", "status");
     el.setAttribute("aria-live", "polite");
+    /* 2026-12-09: 상태 칩은 **머리말 오른쪽(다크 모드 버튼 바로 앞)** 에 둔다.
+       종전에는 탭 줄(.pagenav) 안 타이머 앞에 끼워 넣어, 탭 줄이
+       홈 · 공부시간 · ☁️ 온라인·동기화됨 · 00:00 · 오늘의 공부… 처럼
+       중간에 상태 칩이 섮인 모양이 됐다(예습 웹툰 등 자기 칩이 없는 페이지).
+       이제 study·radio·home 과 같은 자리(브랜드 오른쪽, 🌙 옆)에 선다. */
+    var top = document.querySelector(".hub-top");
+    var theme = top ? top.querySelector("[data-theme-toggle]")
+                     : document.querySelector(".topbar [data-theme-toggle]");
+    if (top && theme && theme.parentNode === top) {
+      el.className = "badge badge-sync";
+      el.setAttribute("data-fq-base", "badge badge-sync");
+      top.insertBefore(el, theme);
+      return;
+    }
+    var nav = document.querySelector(".pagenav");
+    if (!nav) return;
+    el.className = "nav-badge fx-net-chip";
     el.setAttribute("data-fq-base", "nav-badge fx-net-chip");
-    /* 2026-12-05: 탭 줄 맨 앞에 끼워 넣으면 🏠 홈보다 먼저 서서 '탭'처럼 보였다.
-       상태 칩이므로 보조 도구(계산기·해설) 뒤, 타이머 앞에 둔다. */
     var timer = nav.querySelector("[data-fx-st]");
     if (timer && timer.parentNode === nav) nav.insertBefore(el, timer);
     else nav.appendChild(el);
