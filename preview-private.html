@@ -1348,7 +1348,13 @@
         if (ob.length) return ob[0];
       }
       var vis = visibleEps();
-      return vis.length ? vis[vis.length - 1] : null;
+      if (!vis.length) return null;
+      /* 시안 탭이면 시행착오(0화 1차)보다 그 밖의 시안을 먼저 연다 */
+      if (S.tab === "pilot") {
+        var normal = vis.filter(function (e) { return pilotGroupOf(e) !== "trial"; });
+        if (normal.length) return normal[normal.length - 1];
+      }
+      return vis[vis.length - 1];
     }
     function syncListUrl() {
       try {
@@ -1388,7 +1394,7 @@
     function openFromList() {
       var first = S.curId ? null : firstEpOfContext();
       setList(false);
-      if (first) go(first.id, false);
+      if (first) go(first.id);
     }
 
     function navInner(prev, next) {
