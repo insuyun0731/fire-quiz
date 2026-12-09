@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-09c";   // 7차: 웹툰 상단 월~일+시안 한 줄·첫 진입 오늘 요일·옛 회차 시안 분리·0화 링크 튕김 수정
+const VERSION = "2026-12-09d";   // 8차: 웹툰 뒤로가기 히스토리 복원(요일→작품→회차 단계별) · 상단 관리 줄을 맨 아래 ⚙ 접이식으로
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

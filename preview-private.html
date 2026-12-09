@@ -344,9 +344,10 @@
     .pv-note { margin: 12px 0 0; padding-top: 10px; border-top: 1px dashed var(--line-2);
       font-size: 10.8px; line-height: 1.6; color: var(--ink-3); word-break: keep-all; }
 
+    /* 상단 줄 — 2026-12-09 8차: 관리 버튼은 맨 아래 ⚙ 로 접고, 여기에는 '☰ 회차 목록' 하나만 */
     .pv-toolbar {
-      max-width: 720px; margin: 6px auto 0; padding: 0 12px;
-      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      max-width: 720px; margin: 4px auto 0; padding: 0 12px;
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
       font-size: 11.3px; color: var(--ink-3);
     }
     .pv-toolbar .pv-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); flex: none; }
@@ -412,6 +413,31 @@
     }
     .wt-back:active { transform: translateY(1px); }
 
+    /* 맨 아래 보조 링크 — 상단은 요일 탭만, 공개 사이트 링크는 여기서 조용히 (2026-12-09 8차) */
+    .pv-foot {
+      max-width: 760px; margin: 28px auto 10px; padding: 15px 16px 26px;
+      border-top: 1px solid var(--line-2);
+    }
+    .pv-foot .pagenav-sub { margin: 0; justify-content: center; font-size: 10.5px; opacity: .82; }
+    .pv-foot .pagenav-sub > a { padding: 3px 8px; border-style: solid; border-color: transparent; }
+    .pv-foot .pagenav-sub > a:hover, .pv-foot .pagenav-sub > a:active { opacity: 1; }
+    /* 맨 아래 접이식 관리 영역 — 필요할 때만 연다 */
+    .pv-admin { font-size: 11px; color: var(--ink-3); }
+    .pv-admin > summary {
+      cursor: pointer; list-style: none; padding: 5px 2px; font-weight: 800; font-size: 11px;
+      color: var(--ink-3); text-align: center; letter-spacing: -.2px;
+    }
+    .pv-admin > summary::-webkit-details-marker { display: none; }
+    .pv-admin > summary:hover, .pv-admin[open] > summary { color: var(--ink-2); }
+    .pv-admin-row {
+      display: flex; align-items: center; justify-content: center; gap: 7px; flex-wrap: wrap;
+      padding: 4px 2px; font-size: 10.8px;
+    }
+    .pv-admin-row .pv-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+    .pv-admin-row .pv-repo { font-weight: 800; color: var(--ink-2); }
+    .pv-admin-btns { gap: 6px; padding-bottom: 8px; }
+    .pv-admin-btns .pv-btn { font-size: 10.8px; padding: 5px 9px; }
+
     .wt-list .wt-work { list-style: none; }
     .wt-work-btn {
       display: grid; grid-template-columns: 72px 1fr auto; gap: 11px; align-items: center;
@@ -446,7 +472,7 @@
         <span class="hub-logo" aria-hidden="true">🖼️</span>
         <div class="hub-brand">
           <b data-nq>예습 웹툰</b>
-          <em id="roundBadge" data-nq>본편 · 시안 · fire-study-private</em>
+          <em id="roundBadge" data-nq>본편 · 0화 · 시안</em>
         </div>
         <span class="badge badge-sync" id="pvSync" data-fq-chip data-fq-base="badge badge-sync" title="동기화 상태">☁️ 확인 중</span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
@@ -464,11 +490,6 @@
       <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
       <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
     </nav>
-      <div class="pagenav-sub" aria-label="보조 시안">
-        <span class="sub-lbl">공개 사이트</span>
-        <a href="preview.html" title="공개 연재 웹툰(제1~5화)">🎨 공개 연재 웹툰</a>
-        <a href="webtoon-pilots-1205.html" title="요일별 웹툰 14종 비교 시안">🖼️ 요일별 웹툰 14종 시안</a>
-      </div>
     </div>
   </header>
 
@@ -498,19 +519,15 @@
           <button type="button" class="pv-btn" id="pvSave">연결하기</button>
         </div>
         <p class="pv-msg" id="pvMsg" role="status" aria-live="polite"></p>
-        <p class="pv-note">토큰은 이 브라우저(localStorage)에만 저장되고, <b>api.github.com</b> 에만 보냅니다. 사이트 서버·공개 저장소에는 남지 않습니다. 연결을 끊으려면 위쪽 <b>연결 해제</b> 를 누르면 됩니다. 원문 코드에 토큰은 한 글자도 넣지 않았습니다.</p>
+        <p class="pv-note">토큰은 이 브라우저(localStorage)에만 저장되고, <b>api.github.com</b> 에만 보냅니다. 사이트 서버·공개 저장소에는 남지 않습니다. 연결을 끊으려면 맨 아래 <b>⚙ 관리·보조 링크</b> 안의 <b>연결 해제</b> 를 누르면 됩니다. 원문 코드에 토큰은 한 글자도 넣지 않았습니다.</p>
       </article>
     </section>
 
+    <!-- 상단 줄 — 2026-12-09 8차: 관리 버튼(연결 상태·새로고침·그림 새로고침·연결 해제)은
+         맨 아래 ⚙ 로 접고, 작품 보기 화면에도 '☰ 회차 목록' 하나만 남긴다.
+         목록 화면에서는 이 줄 자체를 숨겨 요일 탭 아래에 바로 검색창·작품 카드가 오게 한다. -->
     <div class="pv-toolbar" id="pvToolbar" hidden>
-      <span class="pv-dot" aria-hidden="true"></span>
-      <span class="pv-repo">fire-study-private</span>
-      <span>연결됨 · 읽기 전용</span>
-      <span class="pv-spacer"></span>
       <button type="button" class="pv-btn pv-btn--ghost" id="pvListBtn" aria-pressed="false" title="회차 목록 · 키워드 검색">☰ 회차 목록</button>
-      <button type="button" class="pv-btn pv-btn--ghost" id="pvReload">새로고침</button>
-      <button type="button" class="pv-btn pv-btn--ghost" id="pvClear" title="캐시에 남은 그림을 지우고 저장소에서 다시 받습니다(토큰은 유지)">🔄 그림 새로고침</button>
-      <button type="button" class="pv-btn pv-btn--ghost" id="pvDisconnect">연결 해제</button>
     </div>
 
     <p class="pv-status" id="pvStatus" hidden></p>
@@ -544,6 +561,29 @@
 
   <section class="wt-end" id="pvEnd" hidden></section>
   <nav class="ep-nav" id="pvNavBottom" aria-label="회차 이동" hidden></nav>
+
+  <!-- 보조 시안 링크 — 상단은 요일 탭만 깔끔하게 두고, 공개 사이트 쪽 링크는
+       맨 아래 작고 조용한 자리로 옮겼다 (2026-12-09 8차) -->
+  <footer class="pv-foot" id="pvFoot">
+    <details class="pv-admin" id="pvAdmin">
+      <summary>⚙ 관리·보조 링크</summary>
+      <div class="pv-admin-row">
+        <span class="pv-dot" aria-hidden="true"></span>
+        <span class="pv-repo">fire-study-private</span>
+        <span>연결됨 · 읽기 전용</span>
+      </div>
+      <div class="pv-admin-row pv-admin-btns">
+        <button type="button" class="pv-btn pv-btn--ghost" id="pvReload">새로고침</button>
+        <button type="button" class="pv-btn pv-btn--ghost" id="pvClear" title="캐시에 남은 그림을 지우고 저장소에서 다시 받습니다(토큰은 유지)">🔄 그림 새로고침</button>
+        <button type="button" class="pv-btn pv-btn--ghost" id="pvDisconnect">연결 해제</button>
+      </div>
+      <div class="pagenav-sub" aria-label="보조 시안">
+        <span class="sub-lbl">공개 사이트</span>
+        <a href="preview.html" title="공개 연재 웹툰(제1~5화)">🎨 공개 연재 웹툰</a>
+        <a href="webtoon-pilots-1205.html" title="요일별 웹툰 14종 비교 시안">🖼️ 요일별 웹툰 14종 비교 시안</a>
+      </div>
+    </details>
+  </footer>
 
   <a class="to-top" href="#top" aria-label="맨 위로">↑</a>
 
@@ -596,7 +636,8 @@
       series: "",            // 고른 작품 키 — mon-a … sun-b
       listOpen: false,       // ☰ 회차 목록 보기 (2026-12-09 5차)
       ep: null,              // 지금 열린 회차 JSON — 도구 패널이 다시 읽는다
-      panel: ""              // 열려 있는 도구 패널 이름
+      panel: "",             // 열려 있는 도구 패널 이름
+      nextId: ""             // 회차를 읽는 중에 또 골랐을 때 — 다 읽고 나서 연다 (2026-12-09 8차)
     };
 
     /* 컷 북마크 — 회차 id 별로 이 기기에만 남긴다 */
@@ -1325,7 +1366,7 @@
       S.series = "";
       renderTopTabs();
       if (S.listOpen) renderList();
-      syncListUrl();
+      syncListUrl("push");
     }
     function selectSeries(k) {
       S.tab = "serial";
@@ -1336,7 +1377,7 @@
       }
       renderTopTabs();
       if (S.listOpen) renderList();
-      syncListUrl();
+      syncListUrl("push");
     }
     /* 지금 보고 있는 요일·작품의 첫 회차 — 첫 화면에서 '◀ 작품 보기'를 누를 때 연다 */
     function firstEpOfContext() {
@@ -1356,25 +1397,104 @@
       }
       return vis[vis.length - 1];
     }
-    function syncListUrl() {
-      try {
-        var u = new URL(location.href);
-        if (S.listOpen) u.searchParams.set("list", "1"); else u.searchParams.delete("list");
-        if (S.listOpen && S.tab === "pilot") u.searchParams.set("tab", "pilot"); else u.searchParams.delete("tab");
-        if (S.listOpen && S.tab === "serial" && S.day !== "all") u.searchParams.set("day", S.day);
-        else u.searchParams.delete("day");
-        if (S.listOpen && S.tab === "serial" && S.series) u.searchParams.set("series", S.series);
-        else u.searchParams.delete("series");
-        history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
-      } catch (e) {}
+    /* ── 뒤로가기 — 화면 단계를 브라우저 히스토리에 쌓는다 (2026-12-09 8차)
+       --------------------------------------------------------------
+       · 예전에는 목록·요일·작품 전환이 모두 replaceState 였고 popstate 는 회차 id 만
+         되돌려서, 웹툰 안에서 어디까지 들어갔든 뒤로가기 한 번에 홈으로 나갔다.
+       · 지금은 (tab, day, series, listOpen, ep) 다섯 값을 '한 화면'으로 보고
+         값이 달라질 때만 pushState 로 한 칸 쌓는다.
+           요일 목록 → 작품 카드 → 회차 → 뒤로(작품 목록) → 뒤로(요일 목록) → 뒤로(홈)
+       · 리스트 화면에서는 ep 를 상태에 넣지 않는다 — 목록 주소가 회차에 끌려다니지 않게. */
+    var HIST = { state: null };
+
+    function snapState(ep) {
+      var open = !!S.listOpen;
+      return {
+        tab: S.tab || "serial",
+        day: S.day || "all",
+        series: S.series || "",
+        listOpen: open,
+        ep: open ? "" : (typeof ep === "string" ? ep : (S.curId || ""))
+      };
     }
+    function sameState(a, b) {
+      return !!a && !!b &&
+        a.tab === b.tab && a.day === b.day &&
+        String(a.series || "") === String(b.series || "") &&
+        !!a.listOpen === !!b.listOpen &&
+        String(a.ep || "") === String(b.ep || "");
+    }
+    function stateUrl(st) {
+      var q = [];
+      function add(k, v) { q.push(encodeURIComponent(k) + "=" + encodeURIComponent(v)); }
+      if (st.ep) add("ep", st.ep);
+      if (st.listOpen) add("list", "1");
+      if (st.tab === "pilot") add("tab", "pilot");
+      if (st.tab === "serial" && st.series) add("series", st.series);
+      else if (st.tab === "serial" && st.day && st.day !== "all") add("day", st.day);
+      return location.pathname + (q.length ? "?" + q.join("&") : "");
+    }
+    function recordState(mode, ep) {
+      var st = snapState(ep);
+      if (sameState(st, HIST.state)) return;
+      try {
+        if (mode === "replace") history.replaceState(st, "", stateUrl(st));
+        else history.pushState(st, "", stateUrl(st));
+      } catch (e) {}
+      HIST.state = st;
+    }
+    /* 목록·탭 상태가 바뀌었을 때 부른다 — 기본은 한 칸 쌓기(push) */
+    function syncListUrl(mode) { recordState(mode === "replace" ? "replace" : "push"); }
+
+    /* 주소만 보고 상태를 되살릴 때 (히스토리 state 가 없이 들어온 경우) */
+    function stateFromUrl() {
+      var sp = null;
+      try { sp = new URLSearchParams(location.search); } catch (e) { return null; }
+      var ep = String(sp.get("ep") || "");
+      var tab = String(sp.get("tab") || "").toLowerCase();
+      var day = String(sp.get("day") || "").toLowerCase();
+      var series = String(sp.get("series") || "").toLowerCase();
+      var listOpen = sp.get("list") === "1";
+      if (!ep && !listOpen && !tab && !day && !series) return null;
+      return { tab: tab === "pilot" ? "pilot" : "serial", day: day || "all",
+               series: series, listOpen: listOpen, ep: ep };
+    }
+
+    /* 뒤로/앞으로로 돌아온 상태를 화면에 그대로 되돌린다 */
+    function applyState(st) {
+      if (!st || !S.eps.length) return;
+      var tab = st.tab === "pilot" ? "pilot" : "serial";
+      S.tab = tab;
+      S.series = tab === "serial" ? String(st.series || "") : "";
+      if (S.series) {
+        var d0 = S.series.split("-")[0];
+        S.day = d0 || String(st.day || "all");
+      } else {
+        S.day = String(st.day || "all");
+      }
+      var ep = String(st.ep || "");
+      var hasEp = !!(ep && epById(ep));
+      if (st.listOpen || !hasEp) {
+        S.listOpen = true;
+        setList(true, false);
+      } else {
+        setList(false, false);
+        if (ep !== S.curId) openEpisode(ep);
+        else renderTopTabs();
+      }
+      HIST.state = snapState(hasEp ? ep : "");
+    }
+
     function setList(open, push) {
       S.listOpen = !!open;
       var list = $("#pvList"), story = $("#pvStory"), end = $("#pvEnd"), btn = $("#pvListBtn");
+      var bar = $("#pvToolbar");
+      /* 목록 화면에서는 상단 줄을 통째로 비운다 — 요일 탭 바로 아래에 검색창·작품 카드가 온다 */
+      if (bar) bar.hidden = S.listOpen;
       if (list) list.hidden = !S.listOpen;
       if (story) story.hidden = S.listOpen;
       if (end) end.hidden = S.listOpen ? true : end.hidden;
-      if (btn) { btn.setAttribute("aria-pressed", S.listOpen ? "true" : "false"); btn.textContent = S.listOpen ? "◀ 작품 보기" : "☰ 회차 목록"; }
+      if (btn) { btn.hidden = S.listOpen; btn.setAttribute("aria-pressed", "false"); btn.textContent = "☰ 회차 목록"; }
       renderTopTabs();
       if (S.listOpen) {
         $("#pvNavTop").hidden = true;
@@ -1387,14 +1507,15 @@
         $("#pvNavBottom").hidden = !canNav;
         $("#pvEnd").hidden = !$("#pvEnd").innerHTML;
       }
-      if (push !== false) syncListUrl();
+      if (push !== false) syncListUrl("push");
     }
     /* 목록만 보고 있다가 '◀ 작품 보기' — 고른 요일/작품의 첫 회차를 연다.
-       (목록에서 회차를 눌러 들어올 때는 이 함수를 쓰지 않는다 — 그 회차가 먼저 열려야 한다) */
+       (목록에서 회차를 눌러 들어올 때는 이 함수를 쓰지 않는다 — 그 회차가 먼저 열려야 한다)
+       회차를 새로 여는 경우에는 그 회차 상태 한 칸만 쌓는다 — 빈 화면 상태를 끼워 넣지 않는다. */
     function openFromList() {
       var first = S.curId ? null : firstEpOfContext();
-      setList(false);
-      if (first) go(first.id);
+      if (first) { setList(false, false); go(first.id); }
+      else setList(false, true);
     }
 
     function navInner(prev, next) {
@@ -2164,7 +2285,8 @@
     }
 
     function openEpisode(id) {
-      if (S.busy) return;
+      /* 회차를 읽는 중에 또 고르면(뒤로가기 연타) 다 읽은 뒤에 그 회차로 간다 */
+      if (S.busy) { S.nextId = id; return; }
       /* 회차를 전체 목록에서 찾는다 — 예전에는 지금 탭 목록에서만 찾다가 못 찾으면
          무조건 가장 최근 본편으로 튕겨서 0화를 눌러도 엉뚱한 화가 열렸다 (2026-12-09). */
       var entry = epById(id);
@@ -2198,16 +2320,22 @@
         S.curId = ep.id || entry.id;
         render(ep, epPath, nb.prev, nb.next);
         S.busy = false;
+        drainNextId();
       }).catch(function (err) {
         S.busy = false;
         showError(err);
+        drainNextId();
       });
+    }
+    /* 읽는 중에 밀려 있던 회차가 있으면 이어서 연다 */
+    function drainNextId() {
+      var nx = S.nextId || "";
+      S.nextId = "";
+      if (nx && nx !== S.curId) openEpisode(nx);
     }
 
     function go(id, push) {
-      if (push !== false) {
-        try { history.pushState({ ep: id }, "", "?ep=" + encodeURIComponent(id)); } catch (e) {}
-      }
+      if (push !== false) recordState("push", id);
       openEpisode(id);
     }
 
@@ -2262,12 +2390,15 @@
           /* ?ep= 직접 진입 — 해당 회차 뷰어를 바로 연다 */
           openEpisode(want);
           if (wantList) setList(true, false);
+          /* 지금 자리를 첫 히스토리 칸으로 기록 — 여기서부터 뒤로가기가 쌓인다 */
+          recordState("replace", want);
         } else {
           /* 기본 진입 — 목록 화면. 요일은 한국 시간 '오늘'이 기본 선택 */
           if (S.tab === "serial" && (!S.day || S.day === "all")) S.day = todayDayKey();
           S.listOpen = true;
           setList(true, false);
           setStatus("");
+          recordState("replace");
         }
       }).catch(function (err) {
         if (err && err.status === 404) {
@@ -2384,9 +2515,11 @@
     });
 
     window.addEventListener("popstate", function (ev) {
-      var id = (ev.state && ev.state.ep) || "";
-      if (!id) { try { id = new URLSearchParams(location.search).get("ep") || ""; } catch (e) {} }
-      if (id && epById(id) && id !== S.curId) openEpisode(id);
+      /* 뒤로/앞으로 — 쌓아 둔 화면 상태(tab·day·series·listOpen·ep)를 그대로 되돌린다.
+         (2026-12-09 8차) 예전에는 회차 id 만 되돌려서 목록 단계가 사라졌다. */
+      var st = (ev && ev.state && typeof ev.state === "object") ? ev.state : null;
+      if (!st) st = stateFromUrl();
+      applyState(st);
     });
 
     var saveBtn = $("#pvSave");
