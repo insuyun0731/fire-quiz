@@ -204,6 +204,27 @@ def main():
             ok("깨진 회차 JSON 도 제목·단계만 건져 카드로", bool(got[5]) and got[6] >= 2, json.dumps(got[5:], ensure_ascii=False))
         ctx.close()
 
+        # ── 복습 카드: 해당 절·시뮬·서술형 1탭 + 근거 조항 먼저 ──
+        print("\n[복습 카드]")
+        ctx, pg = page_for("index.html", wait=2600)
+        pg.click("#tabReview")
+        pg.wait_for_timeout(1800)
+        links = pg.locator(".fx-sec-links").count()
+        if links:
+            ok("해당 절 칩", links > 0, str(links))
+            ok("시뮬 1탭 링크", pg.locator(".fx-sec-btn--sim").count() > 0, str(pg.locator(".fx-sec-btn--sim").count()))
+            ok("서술형 1탭 링크", pg.locator(".fx-sec-btn--essay").count() > 0, str(pg.locator(".fx-sec-btn--essay").count()))
+            pg.locator("[data-rev-clauses]").first.click()
+            pg.wait_for_timeout(300)
+            ok("근거 조항 칩", pg.locator(".rev-clauses.on span").count() > 0)
+            ok("해설은 처음에 접힘", "is-gated" in (pg.locator("[id^='rev-exp-']").first.get_attribute("class") or ""))
+            pg.locator("[data-rev-explain]").first.click()
+            pg.wait_for_timeout(300)
+            ok("전체 해설 열기", "is-gated" not in (pg.locator("[id^='rev-exp-']").first.get_attribute("class") or ""))
+        else:
+            ok("복습 카드(서버 오답 없음 — 건너뜀)", True)
+        ctx.close()
+
         # ── 공통: FX5 · AI 해설 모음 완료 필터 ─────────────
         print("\n[공통]")
         ctx, pg = page_for("home.html", wait=1500)

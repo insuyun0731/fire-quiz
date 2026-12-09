@@ -2777,6 +2777,7 @@
       secState.ready = list.length > 0;
       secState.loading = false;
       try { aiPaintSlots(); } catch (e) {}
+      try { secRefreshUnitLinks(); } catch (e) {}
     }
     if (typeof fetch !== "function") { secState.loading = false; secState.failed = true; return; }
     fetch(SEC_URL, { cache: "force-cache" })
@@ -3014,6 +3015,7 @@
       fx5Units.ready = true;
       fx5Units.loading = false;
       try { secPaintSlots(); } catch (e) {}
+      try { secRefreshUnitLinks(); } catch (e) {}
     }
     try {
       var raw = localStorage.getItem(FX5_UNITS_STORE);
@@ -3035,6 +3037,23 @@
     if (byId) return byId;
     var byNum = fx5Units.map["num:" + hit.num] || fx5Units.map[hit.num];
     return byNum || null;
+  }
+
+  /* 이미 그려 둔 [📚 해당 절] 칩 옆에 시뮬·서술형 링크를 다시 붙인다.
+     (단원 메타가 칩보다 늦게 도착하는 경우 — 첫 화면에서 흔하다) */
+  function secRefreshUnitLinks() {
+    if (!fx5Units.ready) return;
+    var boxes = document.querySelectorAll(".fx-sec-links");
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var btn = box.querySelector(".fx-sec-btn[data-sec-num]");
+      if (!btn) continue;
+      var hit = secFind(btn.getAttribute("data-sec-num"));
+      if (!hit) continue;
+      var old = box.querySelectorAll("[data-fx5-unit-link]");
+      for (var j = 0; j < old.length; j++) box.removeChild(old[j]);
+      secPaintUnitLinks(box, hit);
+    }
   }
 
   function secPaintUnitLinks(box, hit) {
