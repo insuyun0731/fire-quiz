@@ -16,7 +16,8 @@
   if (!main || !document.querySelector(".round-panel")) return;
 
   var UNITS_URL = "data/study-units.json?v=1";
-  var WEAK_KEYS = ["yooninsu1_fire_quiz_v1", "yooninsu1_fire_pe_v1"];
+  /* 이 기기의 틀린 문제 원장 — index.html(fire_quiz_wrong_v1) · pe.html(fire_pe_wrong_v1) */
+  var WEAK_KEYS = ["fire_quiz_wrong_v1", "fire_pe_wrong_v1"];
   var units = {};
   var state = { q: "", weak: false, revised: false, weakNums: {} };
 
@@ -172,8 +173,10 @@
       var data = null;
       try { data = JSON.parse(localStorage.getItem(key) || "null"); } catch (e) { return; }
       if (!data) return;
-      var wrong = Array.isArray(data.wrong) ? data.wrong : [];
-      var confused = Array.isArray(data.confused) ? data.confused : [];
+      /* 저장 모양이 두 가지다 — ① 틀린 문제 목록은 배열 그 자체,
+         ② 그 밖의 기록은 { wrong:[…], confused:[…] } */
+      var wrong = Array.isArray(data) ? data : (Array.isArray(data.wrong) ? data.wrong : []);
+      var confused = !Array.isArray(data) && Array.isArray(data.confused) ? data.confused : [];
       wrong.concat(confused).forEach(function (w) {
         if (!w) return;
         var text = [w.round, w.ref, w.topic, w.prompt, w.q, w.key].filter(Boolean).join(" ");
@@ -187,9 +190,12 @@
           var sn = $(".sn", h2);
           var t = String(h2.textContent || "").replace(sn ? sn.textContent : "", "");
           var words = t.split(/[\s·,—\-()]+/).filter(function (x) { return x.length >= 2; });
-          var n = 0;
-          words.forEach(function (wd) { if (text.indexOf(wd) > -1) n++; });
-          if (n >= 2) {
+          var n = 0, best = 0;
+          words.forEach(function (wd) {
+            if (text.indexOf(wd) > -1) { n++; if (wd.length > best) best = wd.length; }
+          });
+          /* 서로 다른 낱말 2개 이상, 또는 '경계구역'처럼 긴 낱말 하나가 제목에 걸리면 약점 절로 본다 */
+          if (n >= 2 || (n >= 1 && best >= 3)) {
             var num = sn ? sn.textContent.trim() : "";
             if (num) hits[num] = (hits[num] || 0) + 1;
           }

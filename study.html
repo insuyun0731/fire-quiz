@@ -2143,7 +2143,9 @@
           chip(el.chipP, reacted ? "ok" : (pt === null ? "mid" : ""), "모델상 반응 — " + (reacted ? detectT.toFixed(1) + "초에 반응" : (pt === null ? "40초 내 미반응" : "반응 전")));
           chip(el.chipF, reacted ? "ok" : "", "경계구역 램프 — " + (reacted ? "점등" : "소등"));
           el.ov2.textContent = reacted ? "감지기 반응" : "감지기 미반응";
-          el.ov1.textContent = t > 0 ? ("화원 · " + gname(growth) + " 성장") : "화원 없음";
+          el.ov1.textContent = t > 0
+            ? ("화원 · " + gname(growth) + " 성장 · 폭 " + Math.round(44 * (0.72 + 0.3 * growth)) + " px급")
+            : "화원 없음";
           el.tag.textContent = DET[det].name + " · " + (L.ok ? "표 적합" : "표 부적합");
         }
         function narrate(force) {
@@ -2184,27 +2186,33 @@
             label(g, "연기층", roomX + 14, ceilY + Math.min(dropPx - 10, 24), c.ink2, 18, "left", 800);
           }
 
-          /* 화원 · 열기류 */
+          /* 화원 · 열기류 — 화재 성장 속도(growth)가 화원 크기와
+             화염·연기 기둥의 폭·높이에 그대로 비례한다 (2026-12-09 5차 22번) */
           var fx = roomX + roomW * 0.38;
-          var plumeTopW = 26 + 200 / (1 + h / 5);
+          var gScale = 0.72 + 0.30 * growth;            /* 완만 1.02 · 보통 1.32 · 급속 1.62 */
+          var baseHalf = 22 * gScale;                    /* 화원 바닥 폭 */
+          var plumeTopW = (26 + 200 / (1 + h / 5)) * gScale;
           var halfTop = plumeTopW / 2;
           var grd = g.createLinearGradient(fx, floorY, fx, ceilY);
           grd.addColorStop(0, "rgba(220,38,38,0.55)");
           grd.addColorStop(1, "rgba(220,38,38,0.05)");
           g.fillStyle = grd;
           g.beginPath();
-          g.moveTo(fx - 22, floorY - 6);
-          g.lineTo(fx + 22, floorY - 6);
+          g.moveTo(fx - baseHalf, floorY - 6);
+          g.lineTo(fx + baseHalf, floorY - 6);
           g.lineTo(fx + halfTop, ceilY + 6);
           g.lineTo(fx - halfTop, ceilY + 6);
           g.closePath(); g.fill();
           if (t > 0) {
+            /* 화염 — 성장 속도가 클수록 높고 넓게 타오른다 */
+            var flameH = (46 + 22 * (growth - 1)) * (0.55 + 0.45 * Math.min(1, t / 4));
+            var flameW = 16 * gScale;
             g.fillStyle = "rgba(249,115,22," + (0.55 + 0.35 * Math.min(1, t / 6)) + ")";
             g.beginPath();
-            g.moveTo(fx - 16, floorY - 8);
-            g.quadraticCurveTo(fx, floorY - 46 - 6 * Math.sin(t * 3), fx + 16, floorY - 8);
+            g.moveTo(fx - flameW, floorY - 8);
+            g.quadraticCurveTo(fx, floorY - flameH - 6 * Math.sin(t * 3), fx + flameW, floorY - 8);
             g.closePath(); g.fill();
-            arrow(g, fx, floorY - 60, fx, ceilY + 30, "rgba(220,38,38,0.55)", 3);
+            arrow(g, fx, floorY - flameH - 14, fx, ceilY + 30, "rgba(220,38,38,0.55)", 3);
           }
 
           /* 감지기 */
