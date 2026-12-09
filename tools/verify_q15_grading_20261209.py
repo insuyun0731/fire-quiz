@@ -14,7 +14,7 @@ from pathlib import Path
 import quickjs
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "index.html"
+SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "index.html"
 
 FUNCS = [
     "normalize",
