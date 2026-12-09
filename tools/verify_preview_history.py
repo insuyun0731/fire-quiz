@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""예습 웹툰(preview-private.html) 뒤로가기 히스토리 검증 — 2026-12-09 8차
+"""예습 웹툰(preview-private.html) 뒤로가기 히스토리 검증 — 2026-12-09 8차 · 9차 추가
 
 확인하는 것
   1) 홈 → 예습 웹툰(오늘=수요일 목록) → 작품 카드(19층 밀실) → 회차 보기
@@ -8,9 +8,20 @@
   2) ?ep= 로 바로 들어온 경우에도  ☰ 회차 목록 → 다른 회차 → 뒤로 → 목록 → 뒤로 → 이전 회차.
   3) 상단 정리 — .pagenav-sub(공개 사이트 링크)는 헤더에서 사라져 맨 아래 접이식
      ⚙ 관리·보조 링크 안에 있고, 목록 화면에서는 관리 줄(#pvToolbar)이 숨는다.
-  4) 스크린샷 — 상단(목록·작품 보기)·아래 접이식 영역을 파일로 남긴다.
+  4) 9차 — 상단 요일 탭은 월~일 7개만. 🧪 시안은 맨 아래 ⚙ 안의 버튼으로 들어가고
+     뒤로가기로 보던 화면에 돌아온다.
+  5) 9차 — ↕ 버튼(↓ 맨 아래·↑ 맨 위). ↓ 를 누르면 문서 최하단까지 간다.
+  6) 9차 — 컷 사이에 인라인 카드가 없고, 회차 맨 아래 「📚 이 화 시험포인트 · 비교표 모음」
+     한자리에 모인다(표 중복은 한 번만).
+  7) 9차 — 「📚 날짜별 시험포인트」 시트가 12-09·12-10 회차를 날짜별·편별로 읽어 보여 주고,
+     ✕·뒤로가기로 닫히며, 「그 컷 →」으로 그 회차 그 컷까지 간다.
+  8) 9차 — 회차 맨 아래 💬 댓글 — BEST 뱃지 3개 + 전체 10개, 없으면 안내 문구.
+  9) 스크린샷 — 상단(목록·작품 보기)·아래 접이식 영역·모음·댓글·날짜별 시트를 파일로 남긴다.
 
     python3 tools/verify_preview_history.py
+
+모든 검증은 로컬(http.server)에서 돌고, GitHub API 는 이 작업실의
+fire-study-private 폴더를 그대로 돌려주는 가짜 라우트로 물린다.
 """
 import json
 import mimetypes
@@ -142,6 +153,11 @@ def main():
             check("목록: 검색창 보임", vis(page, "#pvListQ"))
             check("헤더에 .pagenav-sub 없음", page.evaluate("() => !document.querySelector('.topbar .pagenav-sub')"))
             check("맨 아래 푸터에 .pagenav-sub 있음", page.evaluate("() => !!document.querySelector('footer.pv-foot .pagenav-sub')"))
+            # 9차 — 상단 탭은 월~일 7개만 (🧪 시안은 ⚙ 안으로)
+            tabs = page.eval_on_selector_all("#pvTabs button", "ns => ns.map(n => n.textContent.trim())")
+            check("상단 탭: 월~일 7개만", tabs == ["월", "화", "수", "목", "금", "토", "일"], tabs)
+            check("상단 탭: 🧪 없음", "🧪" not in page.eval_on_selector("#pvTabs", "n => n.innerHTML"))
+            check("⚙ 안에 🧪 시안 버튼", page.query_selector("#pvAdmin #pvPilotBtn") is not None)
             boxes = page.evaluate("""() => {
                 const t = document.querySelector('#pvTabs').getBoundingClientRect();
                 const q = document.querySelector('#pvListQ').closest('.fx5-search').getBoundingClientRect();
@@ -164,11 +180,59 @@ def main():
             page.wait_for_selector("#pvStory section.wt-page", timeout=20000)
             page.wait_for_timeout(1200)
             check("회차 보기: 주소 ep=", "ep=" in page.url, page.url)
-            check("회차 보기: 관리 줄 보임 · 버튼은 ☰ 하나", vis(page, "#pvToolbar") and vis(page, "#pvListBtn")
-                  and page.eval_on_selector("#pvToolbar", "n => n.querySelectorAll('button').length") == 1)
+            check("회차 보기: 관리 줄 보임 · 버튼은 📚·☰ 둘", vis(page, "#pvToolbar") and vis(page, "#pvListBtn")
+                  and page.eval_on_selector("#pvToolbar", "n => n.querySelectorAll('button').length") == 2
+                  and page.query_selector("#pvExamBtn") is not None)
             check("회차 보기: 옛 관리 버튼 상단에 없음",
                   page.evaluate("() => !document.querySelector('.topbar #pvReload, .topbar #pvDisconnect')"))
             page.screenshot(path=str(SHOT_DIR / "3-viewer-top.png"))
+
+            # ── 3-1) 9차 — 컷 사이 인라인 카드 없음 · 회차 끝 모음 · 댓글 · ↓ 버튼
+            n_inline = page.eval_on_selector("#pvStory", "n => n.querySelectorAll('.wt-cmp, .wt-exam, .wt-extra').length")
+            check("컷 사이 인라인 카드 없음", n_inline == 0, n_inline)
+            coll = page.evaluate("""() => {
+                const c = document.querySelector('#pvCollect');
+                if (!c) return null;
+                return { items: c.querySelectorAll('.pv-collect-item').length,
+                         cmps: c.querySelectorAll('.wt-cmp').length,
+                         head: (c.querySelector('.pv-collect-h') || {}).innerText || '' };
+            }""")
+            check("회차 끝: 📚 시험포인트 모음", bool(coll) and coll["items"] >= 5, coll)
+            check("회차 끝: 비교표 카드 포함", bool(coll) and coll["cmps"] >= 1, coll)
+            check("회차 끝: 모음 제목", bool(coll) and "이 화 시험포인트" in coll["head"], coll)
+            check("모음: 같은 표 중복 표시", page.evaluate(
+                "() => /같은 표가 컷/.test(document.querySelector('#pvCollect').innerText)"))
+            cm = page.evaluate("""() => {
+                const c = document.querySelector('#pvComment');
+                if (!c) return null;
+                const t = c.querySelector('.pv-cm-text');
+                return { items: c.querySelectorAll('.pv-cm-item').length,
+                         best: c.querySelectorAll('.pv-cm-best').length,
+                         re: c.querySelectorAll('.pv-cm-re').length,
+                         head: (c.querySelector('.pv-cm-h') || {}).innerText || '',
+                         text: t ? t.innerText.trim() : '' };
+            }""")
+            check("댓글: BEST 3개", bool(cm) and cm["best"] == 3, cm)
+            check("댓글: 전체 8개 이상", bool(cm) and cm["items"] >= 8, cm)
+            check("댓글: 대댓글 있음", bool(cm) and cm["re"] >= 3, cm)
+            check("댓글: 본문 렌더", bool(cm) and len(cm["text"]) > 10, cm)
+            check("댓글: 머리글", bool(cm) and "베스트 댓글" in cm["head"] and "전체 댓글" in cm["head"], cm)
+            check("↓ 버튼 있음", page.query_selector("#pvGoBottom") is not None)
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(200)
+            page.click("#pvGoBottom")
+            page.wait_for_timeout(2600)
+            pos = page.evaluate("""() => ({ y: Math.round(window.scrollY),
+                max: Math.round(document.documentElement.scrollHeight - window.innerHeight) })""")
+            check("↓: 문서 최하단까지 스크롤", pos["max"] - pos["y"] <= 4, pos)
+            page.evaluate("() => document.querySelector('#pvComment').scrollIntoView({block:'start'})")
+            page.wait_for_timeout(500)
+            page.screenshot(path=str(SHOT_DIR / "3a-comments.png"))
+            page.evaluate("() => document.querySelector('#pvCollect').scrollIntoView({block:'start'})")
+            page.wait_for_timeout(400)
+            page.screenshot(path=str(SHOT_DIR / "3b-collect.png"))
+            page.evaluate("() => window.scrollTo(0, 0)")
+            page.wait_for_timeout(300)
 
             # ── 4) 뒤로가기 1 → 작품 회차 목록
             page.go_back(wait_until="load")
@@ -215,12 +279,19 @@ def main():
             page.wait_for_timeout(900)
             check("직접 진입: ☰ 목록 열림", vis(page, "#pvList") and "list=1" in page.url, page.url)
             check("직접 진입: 작품 컨텍스트 유지", "series=wed-a" in page.url and "tab=pilot" not in page.url, page.url)
-            # 시안 탭으로 옮겨 다른 회차 열기 — 다단계 뒤로가기 확인
-            page.click('[data-wt-tab="pilot"]')
-            page.wait_for_timeout(900)
-            check("시안 탭: 주소 tab=pilot", "tab=pilot" in page.url, page.url)
+            # 시안 탭으로 옮겨 다른 회차 열기 — 다단계 뒤로가기 확인 (9차: 상단 → ⚙ 안 버튼)
+            page.evaluate("() => { document.querySelector('#pvAdmin').open = true; }")
+            page.wait_for_timeout(200)
+            page.click("#pvPilotBtn")
+            page.wait_for_timeout(1000)
+            check("시안: 목록 열림 · 주소 tab=pilot", vis(page, "#pvList") and "tab=pilot" in page.url, page.url)
+            check("시안: 머리말 시안", "시안" in txt(page, "#pvListHead"), txt(page, "#pvListHead"))
+            check("시안: ⚙ 접힘", page.evaluate("() => !document.querySelector('#pvAdmin').open"))
+            tabs2 = page.eval_on_selector_all("#pvTabs button", "ns => ns.map(n => n.textContent.trim())")
+            check("시안: 상단 탭도 7개만", tabs2 == ["월", "화", "수", "목", "금", "토", "일"], tabs2)
             rows2 = page.eval_on_selector("#pvListUl", "n => Array.from(n.querySelectorAll('a[data-ep]')).map(a => a.getAttribute('data-ep'))")
             check("시안 탭: 회차 줄 있음", len(rows2) > 0, rows2[:3])
+            page.screenshot(path=str(SHOT_DIR / "7-pilot-list.png"))
             page.click(f'#pvListUl a[data-ep="{rows2[0]}"]')
             page.wait_for_selector("#pvStory section.wt-page", timeout=20000)
             page.wait_for_timeout(1000)
@@ -254,6 +325,69 @@ def main():
             page.evaluate("() => { document.documentElement.dataset.theme = 'dark'; }")
             page.wait_for_timeout(300)
             page.screenshot(path=str(SHOT_DIR / "6-list-top-dark.png"))
+
+            # ── 10) 9차 — 📚 날짜별 시험포인트 시트
+            page.evaluate("() => { document.documentElement.dataset.theme = 'light'; }")
+            page.goto(f"{BASE}/preview-private.html?ep=2026-12-09-serial-a", wait_until="load")
+            page.wait_for_selector("#pvStory section.wt-page", timeout=20000)
+            page.wait_for_timeout(1200)
+            page.click("#pvExamBtn")
+            page.wait_for_timeout(2600)
+            check("시트: 열림 · 주소 exam=1", vis(page, "#pvExamSheet") and "exam=1" in page.url, page.url)
+            grp = page.evaluate("""() => Array.from(document.querySelectorAll('.pv-dg')).map(g => ({
+                date: g.getAttribute('data-exam-date'),
+                eps: g.querySelectorAll('.pv-ep').length,
+                rows: g.querySelectorAll('.pv-ep-li').length,
+                head: (g.querySelector('.pv-dg-h') || {}).innerText || '' }))""")
+            print("   날짜 묶음:", grp)
+            check("시트: 날짜 묶음 2개", len(grp) == 2, grp)
+            check("시트: 12-10·12-09 순서", [g["date"] for g in grp] == ["2026-12-10", "2026-12-09"], grp)
+            check("시트: 회차 4편", sum(g["eps"] for g in grp) == 4, grp)
+            check("시트: 날짜·편 머리글", "12월 10일 (목)" in grp[0]["head"] and "12월 9일 (수)" in grp[1]["head"], grp)
+            check("시트: 회차별 시험포인트 줄", grp[0]["rows"] >= 4 and grp[1]["rows"] >= 4, grp)
+            check("시트: 비교표·도해 접힘 있음",
+                  page.eval_on_selector_all("#pvExamBody .pv-ep-more", "ns => ns.length") >= 3)
+            page.screenshot(path=str(SHOT_DIR / "8-exam-sheet.png"))
+            page.click("#pvExamClose")
+            page.wait_for_timeout(900)
+            check("시트: ✕ 로 닫힘", not vis(page, "#pvExamSheet") and "exam=1" not in page.url, page.url)
+            page.click("#pvExamBtn")
+            page.wait_for_timeout(900)
+            check("시트: 다시 열기", vis(page, "#pvExamSheet"))
+            page.go_back(wait_until="load")
+            page.wait_for_timeout(900)
+            check("시트: 뒤로가기로 닫힘", not vis(page, "#pvExamSheet") and "exam=1" not in page.url, page.url)
+            check("시트: 닫혀도 회차는 그대로", vis(page, "#pvStory") and "ep=2026-12-09-serial-a" in page.url, page.url)
+            # 「그 컷 →」 — 12-10 B회차 컷으로
+            page.click("#pvExamBtn")
+            page.wait_for_timeout(2600)
+            jb = page.query_selector('[data-exam-ep="2026-12-10-serial-b"] .pv-ep-jump')
+            check("시트: 그 컷 버튼", jb is not None)
+            target = jb.get_attribute("data-exam-jump") if jb else ""
+            jb.click()
+            page.wait_for_selector("#pvStory section.wt-page", timeout=20000)
+            page.wait_for_timeout(2600)
+            check("시트→컷: 그 회차 열림", "ep=2026-12-10-serial-b" in page.url and vis(page, "#pvStory"), page.url)
+            check("시트→컷: 시트 닫힘", not vis(page, "#pvExamSheet"))
+            landed = page.evaluate("""(id) => { const t = document.getElementById(id);
+                return t ? Math.round(t.getBoundingClientRect().top) : null; }""", (target or "|").split("|")[1])
+            check("시트→컷: 그 컷 자리로 이동", landed is not None and abs(landed) <= 8, landed)
+            page.screenshot(path=str(SHOT_DIR / "9-sheet-jump.png"))
+            page.go_back(wait_until="load")
+            page.wait_for_timeout(1000)
+            check("시트→컷: 뒤로가면 모음으로", vis(page, "#pvExamSheet"), page.url)
+            page.click("#pvExamClose")
+            page.wait_for_timeout(800)
+
+            # ── 11) 9차 — 댓글 없는 회차는 안내 문구
+            page.goto(f"{BASE}/preview-private.html?ep=2026-12-10-serial-a", wait_until="load")
+            page.wait_for_selector("#pvStory section.wt-page", timeout=20000)
+            page.wait_for_timeout(1200)
+            check("댓글 없음: 안내 문구", page.evaluate(
+                "() => { const n = document.querySelector('#pvComment .pv-cm-none'); return !!n && n.innerText.length > 5; }"))
+            page.evaluate("() => document.querySelector('#pvComment').scrollIntoView({block:'start'})")
+            page.wait_for_timeout(400)
+            page.screenshot(path=str(SHOT_DIR / "10-comments-empty.png"))
 
             check("스크립트 예외 없음", not errs, "; ".join(errs[:3]))
             browser.close()
