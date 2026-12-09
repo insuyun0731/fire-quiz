@@ -372,28 +372,36 @@
     @keyframes wtThumbIn { from { opacity: 0; } to { opacity: 1; } }
     /* display:flex 인 요소도 hidden 속성이 실제로 감추도록 */
     .pv-toolbar[hidden], .pv-status[hidden], .ep-nav[hidden], .arch-row[hidden], .wt-end[hidden], .pv-gate[hidden] { display: none !important; }
-      /* ── 본편 / 시안 탭 (2026-12-07 2차 패치) ───────────────────── */
-    .wt-tabs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; max-width: 780px; margin: 10px auto 0; padding: 0 14px; }
-    .wt-tabs[hidden] { display: none !important; }
-    .wt-tab[hidden] { display: none !important; }
-
-    /* ── 요일 탭 · 작품 카드 · 뒤로 (2026-12-09 네이버 웹툰식) ───────── */
-    .wt-days {
+    /* ── 상단 탭 — 월·화·수·목·금·토·일 + 🧪 시안, 한 줄 (2026-12-09) ─────
+       본편/시안/작품 소개 하위 줄은 없앴다. 0화는 요일 작품 안에서 연다.
+       400px 폭에서도 한 줄에 들어가도록 요일은 1:1, 시안만 조금 넓게 나눈다. */
+    .wt-tabs {
       display: flex; flex-wrap: nowrap; align-items: center; gap: 4px;
       max-width: 780px; margin: 8px auto 0; padding: 0 14px;
     }
-    .wt-days[hidden] { display: none !important; }
+    .wt-tabs[hidden] { display: none !important; }
     .wt-day {
       flex: 1 1 0; min-width: 0; font-family: inherit; cursor: pointer; text-align: center;
-      font-size: 12px; font-weight: 800; letter-spacing: -.2px;
-      padding: 6px 2px; border-radius: 999px; color: var(--ink-2);
+      font-size: 12px; font-weight: 800; letter-spacing: -.2px; white-space: nowrap; overflow: hidden;
+      padding: 7px 2px; border-radius: 999px; color: var(--ink-2);
       background: var(--card); border: 1.5px solid var(--line-2);
       -webkit-tap-highlight-color: transparent;
     }
-    .wt-day[data-day="all"] { flex: 1.9 1 0; }
     .wt-day.on { color: #fff; background: linear-gradient(180deg, #3B82F6, #2563EB); border-color: var(--blue-d); box-shadow: 0 2px 0 var(--blue-d); }
+    .wt-day--pilot { flex: 1.9 1 0; font-size: 11.6px; letter-spacing: -.4px; }
+    .wt-day--pilot.on { color: #fff; background: linear-gradient(180deg, #F59E0B, #D97706); border-color: #B45309; box-shadow: 0 2px 0 #92400E; }
     html[data-theme="dark"] .wt-day { background: #16233B; border-color: #2C4A7A; color: #CBD5E1; }
     html[data-theme="dark"] .wt-day.on { color: #fff; background: linear-gradient(180deg, #3B82F6, #1D4ED8); border-color: #1E40AF; }
+    html[data-theme="dark"] .wt-day--pilot.on { color: #fff; background: linear-gradient(180deg, #B45309, #92400E); border-color: #7C2D12; }
+    @media (max-width: 430px) {
+      .wt-day { font-size: 11.4px; padding: 6px 1px; }
+      .wt-day--pilot { font-size: 11px; }
+    }
+    /* 시안 목록의 묶음 머리 (시행착오 / 그 밖의 시안) */
+    .wt-list-sep { list-style: none; margin: 13px 2px 2px; font-size: 11px; font-weight: 900; letter-spacing: -.25px; color: #92400E; }
+    html[data-theme="dark"] .wt-list-sep { color: #FCD34D; }
+    /* 아직 회차가 없는 작품 카드 — 누를 수 없는 상태 */
+    .wt-work-btn.is-soon { cursor: default; opacity: .74; }
 
     .wt-backrow { margin: 8px 2px 0; }
     .wt-backrow[hidden] { display: none !important; }
@@ -407,7 +415,7 @@
     .wt-list .wt-work { list-style: none; }
     .wt-work-btn {
       display: grid; grid-template-columns: 72px 1fr auto; gap: 11px; align-items: center;
-      width: 100%; font-family: inherit; text-align: left; cursor: pointer;
+      width: 100%; box-sizing: border-box; font-family: inherit; text-align: left; cursor: pointer;
       padding: 9px; border-radius: 15px; background: var(--card);
       border: 1px solid var(--line-2); box-shadow: var(--sh-1); color: inherit;
       -webkit-tap-highlight-color: transparent;
@@ -423,24 +431,10 @@
     .wt-li-ep.is-zero { color: #7C2D12; background: #FFF7ED; border-color: #FED7AA; }
     html[data-theme="dark"] .wt-li-ep.is-zero { color: #FDBA74; background: #2A1A0C; border-color: #7C2D12; }
     @media (max-width: 430px) {
-      .wt-day { font-size: 11.6px; padding: 5px 1px; }
       .wt-work-btn { grid-template-columns: 64px 1fr auto; gap: 9px; }
       .wt-work-thumb { width: 64px !important; height: 86px !important; }
       .wt-work-name { font-size: 13.6px; }
     }
-    .wt-tab {
-      display: inline-flex; align-items: center; gap: 5px; cursor: pointer;
-      font: inherit; font-size: 12px; font-weight: 900; letter-spacing: -.3px;
-      padding: 7px 12px; border-radius: 999px;
-      color: var(--ink-2, #475569); background: var(--card, #fff);
-      border: 1.5px solid var(--line, #E7EBF2); box-shadow: 0 2px 0 var(--line, #E7EBF2);
-    }
-    .wt-tab.on { color: #7C2D12; background: linear-gradient(180deg, #FFF8E6, #FDECC8); border-color: #F2C777; box-shadow: 0 2px 0 #E7B25A; }
-    .wt-tab-cnt { font-size: 10.5px; font-weight: 900; padding: 0 6px; border-radius: 999px; background: rgba(15,23,42,.08); font-variant-numeric: tabular-nums; }
-    .wt-tab.on .wt-tab-cnt { background: #fff; }
-    html[data-theme="dark"] .wt-tab { color: #CBD5E1; background: #16233B; border-color: #2C4A7A; box-shadow: 0 2px 0 #1E3355; }
-    html[data-theme="dark"] .wt-tab.on { color: #FDE68A; background: linear-gradient(180deg, #2A2109, #3B2E0B); border-color: #7C4A1A; box-shadow: 0 2px 0 #5A3608; }
-    html[data-theme="dark"] .wt-tab.on .wt-tab-cnt { background: #0B1420; }
 
 </style>
   <script src="auth-gate.js?v=35"></script>
@@ -478,15 +472,9 @@
     </div>
   </header>
 
-  <!-- 본편 / 시안 / 작품 소개 탭 (2026-12-07 2차 · 2026-12-09 guide) — index.json 의 kind 로 나눈다 -->
-  <div class="wt-tabs" id="pvTabs" role="tablist" aria-label="본편 · 시안 · 작품 소개 보기" hidden>
-    <button type="button" class="wt-tab on" data-wt-tab="serial" role="tab" aria-selected="true">🎨 본편 <span class="wt-tab-cnt" data-wt-cnt="serial">0</span></button>
-    <button type="button" class="wt-tab" data-wt-tab="pilot" role="tab" aria-selected="false">🧪 시안 <span class="wt-tab-cnt" data-wt-cnt="pilot">0</span></button>
-    <button type="button" class="wt-tab" data-wt-tab="guide" role="tab" aria-selected="false">📖 작품 소개 <span class="wt-tab-cnt" data-wt-cnt="guide">0</span></button>
-  </div>
-
-  <!-- 요일 탭 (2026-12-09 · 네이버 웹툰식) — 본편 탭에서만 보인다 -->
-  <div class="wt-days" id="pvDays" role="tablist" aria-label="요일별 작품" hidden></div>
+  <!-- 상단 탭 (2026-12-09) — 월·화·수·목·금·토·일 요일 + 🧪 시안, 한 줄.
+       목록을 보고 있을 때만 보이고, 내용은 renderTopTabs() 가 그린다. -->
+  <div class="wt-tabs" id="pvTabs" role="tablist" aria-label="요일별 작품 · 시안" hidden></div>
 
   <div class="arch-row" id="pvArchRow" role="navigation" aria-label="발행호 이동" hidden>
     <span class="lbl">발행호</span>
@@ -603,7 +591,7 @@
       urls: [],
       blobs: {},
       busy: false,
-      tab: "serial",         // 본편(serial) · 시안(pilot) · 작품 소개(guide) — 2026-12-07 2차 · 12-09 guide
+      tab: "serial",         // 본편(serial) · 시안(pilot) — 2026-12-09 정리
       day: "all",            // 요일 탭 — all | mon … sun (2026-12-09)
       series: "",            // 고른 작품 키 — mon-a … sun-b
       listOpen: false,       // ☰ 회차 목록 보기 (2026-12-09 5차)
@@ -851,23 +839,27 @@
       setStatus("");
     }
 
-    /* ── 본편 / 시안 탭 ───────────────────────────────── */
-    function renderTabs() {
+    /* ── 상단 탭 — 월·화·수·목·금·토·일 + 🧪 시안 한 줄 (2026-12-09) ──────
+       · 요일을 고르면 그 요일의 작품 카드가 서고, 카드를 누르면 그 작품 회차가 이어진다.
+       · 🧪 시안 은 12-01~12-08 옛 회차와 0화 1차(시행착오)만 모아 보는 자리다.
+       · 본편/작품 소개 하위 탭은 없앴다 — 0화는 요일 작품 안에서 연다.
+       · 목록 화면에서만 보이고, 작품을 보는 화면에서는 자리를 비운다. */
+    function renderTopTabs() {
       var bar = $("#pvTabs");
       if (!bar) return;
-      var counts = { serial: 0, pilot: 0, guide: 0 };
-      S.eps.forEach(function (e) { var k = kindOf(e); if (counts[k] != null) counts[k]++; });
-      bar.hidden = !(counts.serial || counts.pilot || counts.guide);
-      [].forEach.call(bar.querySelectorAll("[data-wt-tab]"), function (b) {
-        var k = b.getAttribute("data-wt-tab");
-        var on = k === S.tab;
-        b.classList.toggle("on", on);
-        b.setAttribute("aria-selected", on ? "true" : "false");
-        /* 등록된 회차가 없는 종류의 탭은 감춘다(눌러도 비는 탭을 남기지 않는다) */
-        b.hidden = !counts[k];
-        var c = b.querySelector("[data-wt-cnt]");
-        if (c) c.textContent = String(counts[k] || 0);
+      var show = !!S.listOpen && S.eps.length > 0;
+      bar.hidden = !show;
+      if (!show) return;
+      var html = "";
+      DAYS.forEach(function (d) {
+        var on = S.tab === "serial" && S.day === d.k;
+        html += '<button type="button" class="wt-day' + (on ? " on" : "") + '" data-day="' + d.k +
+          '" role="tab" aria-selected="' + on + '">' + d.n + "</button>";
       });
+      var pOn = S.tab === "pilot";
+      html += '<button type="button" class="wt-day wt-day--pilot' + (pOn ? " on" : "") +
+        '" data-wt-tab="pilot" role="tab" aria-selected="' + pOn + '">🧪 시안</button>';
+      if (bar.innerHTML !== html) bar.innerHTML = html;
     }
 
     /* ── 발행호 칩 — 가로 칩 줄 없음 (2026-12-09)
@@ -1131,9 +1123,11 @@
       if (o === 2) return d + "-b";
       return "";
     }
-    /* 한 작품의 회차 — 0화 소개 먼저, 그 뒤 최신 화부터 */
+    /* 한 작품의 회차 — 0화 소개 먼저, 그 뒤 최신 화부터
+       ⚠ 본편(kind=serial)만 모은다. 12-01~12-08 옛 회차와 0화 1차(시행착오)는
+          kind 가 pilot 이라 여기에 섞이지 않고 🧪 시안 쪽에만 남는다 (2026-12-09). */
     function seriesEps(key) {
-      var list = S.eps.filter(function (e) { return seriesOf(e) === key; });
+      var list = S.eps.filter(function (e) { return kindOf(e) === "serial" && seriesOf(e) === key; });
       list.sort(function (a, b) {
         var ia = isIntroEp(a) ? 0 : 1, ib = isIntroEp(b) ? 0 : 1;
         if (ia !== ib) return ia - ib;
@@ -1142,6 +1136,39 @@
         return 0;
       });
       return list;
+    }
+    /* 한 작품의 읽기 순서 — 0화 → 1화 → 2화 … (이전 화 ↔ 다음 화가 이 순서를 따른다) */
+    function seriesOrder(key) {
+      var list = seriesEps(key);
+      var intro = list.filter(isIntroEp);
+      var rest = list.filter(function (e) { return !isIntroEp(e); }).sort(function (a, b) {
+        var ka = String(a.date || ""), kb = String(b.date || "");
+        if (ka !== kb) return ka < kb ? -1 : 1;
+        return Number(a.order || 0) - Number(b.order || 0);
+      });
+      return intro.concat(rest);
+    }
+    /* 지금 회차의 앞뒤 — 같은 작품 안에서 먼저 찾는다(0화 ↔ 1화).
+       작품 키가 없는 회차(시안)는 지금 탭의 회차 순서를 따른다. */
+    function neighborsOf(ep) {
+      var key = kindOf(ep) === "serial" ? seriesOf(ep) : "";
+      if (key) {
+        var ord = seriesOrder(key);
+        for (var i = 0; i < ord.length; i++) {
+          if (ord[i].id === ep.id) return { prev: ord[i - 1] || null, next: ord[i + 1] || null };
+        }
+      }
+      var vis = visibleEps();
+      for (var j = 0; j < vis.length; j++) {
+        if (vis[j].id === ep.id) return { prev: vis[j - 1] || null, next: vis[j + 1] || null };
+      }
+      return { prev: null, next: null };
+    }
+    /* 시안 묶음 — 0화 1차는 시행착오로 따로 묶어 보여 준다 */
+    function pilotGroupOf(ep) {
+      if (!ep) return "";
+      if (String(ep.group || "").toLowerCase() === "trial") return "trial";
+      return /시행착오/.test([ep.chip, ep.label, ep.roundBadge, ep.title].join(" ")) ? "trial" : "";
     }
     /* 몇 화인지 — 0화 = 소개, 그 외 오래된 화부터 1·2·3… */
     function seriesNo(key, ep) {
@@ -1156,21 +1183,6 @@
       for (var i = 0; i < asc.length; i++) if (asc[i].id === ep.id) return i + 1;
       return 0;
     }
-    function renderDays() {
-      var bar = $("#pvDays");
-      if (!bar) return;
-      /* 요일 탭은 목록을 보고 있을 때만 — 작품을 보는 화면에서는 자리를 비운다 */
-      var show = S.tab === "serial" && S.listOpen;
-      bar.hidden = !show;
-      if (!show) return;
-      var html = '<button type="button" class="wt-day' + (S.day === "all" ? " on" : "") + '" data-day="all" role="tab" aria-selected="' + (S.day === "all") + '">전체</button>';
-      DAYS.forEach(function (d) {
-        var on = S.day === d.k;
-        html += '<button type="button" class="wt-day' + (on ? " on" : "") + '" data-day="' + d.k + '" role="tab" aria-selected="' + on + '">' + d.n + "</button>";
-      });
-      if (bar.innerHTML !== html) bar.innerHTML = html;
-    }
-
     function rowHtml(ep, o) {
       o = o || {};
       var ab = o.noAb ? "" : epAb(ep);
@@ -1205,14 +1217,19 @@
       var thumb = rep
         ? thumbHTML(rep, "", "wt-work-thumb")
         : '<span class="wt-thumb wt-work-thumb"><span class="wt-th-ph" aria-hidden="true">🎨</span></span>';
-      return '<li class="wt-work">' +
-        '<button type="button" class="wt-work-btn" data-series="' + esc(key) + '" aria-label="' + esc(title + " — " + meta) + '">' +
-          thumb +
-          '<span class="wt-work-body">' +
+      var body = '<span class="wt-work-body">' +
             '<span class="wt-work-name">' + esc(title) + "</span>" +
             '<span class="wt-work-meta">' + esc(meta) + "</span>" +
             '<span class="wt-work-latest">' + esc(latest) + "</span>" +
-          "</span>" +
+          "</span>";
+      /* 아직 올린 회차가 없는 작품은 누를 수 없게 둔다(빈 목록을 열지 않는다) */
+      if (!eps.length) {
+        return '<li class="wt-work"><div class="wt-work-btn is-soon" aria-label="' + esc(title + " — " + meta) + '">' +
+          thumb + body + '<span class="wt-work-go" aria-hidden="true">·</span></div></li>';
+      }
+      return '<li class="wt-work">' +
+        '<button type="button" class="wt-work-btn" data-series="' + esc(key) + '" aria-label="' + esc(title + " — " + meta) + '">' +
+          thumb + body +
           '<span class="wt-work-go" aria-hidden="true">\u203a</span>' +
         "</button></li>";
     }
@@ -1227,7 +1244,7 @@
       var none = $("#pvListNone"), back = $("#pvListBackWrap");
       var all = visibleEps().slice().reverse();   /* 최신 회차가 위 */
       var html = "", subText = "", countText = "", headText = "회차 목록";
-      var showNone = false;
+      var showNone = false, noneText = "검색어에 맞는 회차가 없습니다. 주제어를 줄여 보세요.";
 
       function hay(ep) {
         return [ep.title, ep.subtitle, ep.roundBadge, ep.date, ep.chip, ep.label,
@@ -1256,6 +1273,7 @@
         subText = (serialN ? serialN + "화" : "회차 준비 중") + (introN ? " + 0화 소개" : "") + (eps.length ? " · 최신 화부터" : "");
         countText = eps.length + "건";
         showNone = !eps.length;
+        noneText = "아직 올린 회차가 없습니다. 첫 화·0화가 올라오면 여기에 나옵니다.";
         if (back) back.hidden = false;
       } else if (S.tab === "serial" && S.day !== "all") {
         /* 요일 — 작품 2편 카드 */
@@ -1264,10 +1282,31 @@
         subText = "카드를 누르면 그 작품의 회차 목록";
         countText = "2작품";
         if (back) back.hidden = true;
+      } else if (S.tab === "pilot") {
+        /* 🧪 시안 — 12-01~12-08 옛 회차와 0화 1차(시행착오)만 모은다.
+           시행착오는 한 묶음으로 따로 머리말을 붙여 본다. */
+        var rows = [], prevG = "";
+        all.forEach(function (ep) {
+          var g = pilotGroupOf(ep);
+          if (g !== prevG) {
+            if (g === "trial") rows.push('<li class="wt-list-sep">🧪 시행착오 · 0화 1차 (본편 아님)</li>');
+            else if (prevG === "trial") rows.push('<li class="wt-list-sep">그 밖의 시안</li>');
+          }
+          prevG = g;
+          /* 0화 1차는 작품 A/B 표시를 달지 않는다 — 요일 작품 흐름이 아니라 보관용이다 */
+          rows.push(rowHtml(ep, { newest: "", noAb: g === "trial" }));
+        });
+        html = rows.join("");
+        headText = "시안";
+        subText = "12-01~12-08 옛 회차 · 0화 1차(시행착오) · 최신 먼저";
+        countText = all.length + "건";
+        showNone = !all.length;
+        noneText = "아직 모인 시안이 없습니다.";
+        if (back) back.hidden = true;
       } else {
         html = all.map(function (ep) { return rowHtml(ep, { newest: all.length ? all[0].date : "" }); }).join("");
-        headText = S.tab === "serial" ? "전체 회차" : (TAB_NAME[S.tab] || "회차 목록");
-        subText = (TAB_NAME[S.tab] || "본편") + " · 최신 회차부터";
+        headText = "본편 전체";
+        subText = "본편 · 최신 회차부터";
         countText = all.length + "건";
         showNone = !all.length;
         if (back) back.hidden = true;
@@ -1276,34 +1315,49 @@
       if (head) head.textContent = headText;
       if (sub) sub.textContent = subText;
       if (cnt) cnt.innerHTML = countText;
-      if (none) none.classList.toggle("on", !!showNone);
+      if (none) { none.textContent = noneText; none.classList.toggle("on", !!showNone); }
       if (thumbIO) { try { thumbIO.disconnect(); } catch (e) {} }
       thumbObserve(ul);
     }
     function selectDay(k) {
+      S.tab = "serial";
       S.day = k || "all";
       S.series = "";
-      renderDays();
+      renderTopTabs();
       if (S.listOpen) renderList();
       syncListUrl();
     }
     function selectSeries(k) {
+      S.tab = "serial";
       S.series = k || "";
       if (S.series) {
         var d = S.series.split("-")[0];
         if (d) S.day = d;
       }
-      renderDays();
+      renderTopTabs();
       if (S.listOpen) renderList();
       syncListUrl();
+    }
+    /* 지금 보고 있는 요일·작품의 첫 회차 — 첫 화면에서 '◀ 작품 보기'를 누를 때 연다 */
+    function firstEpOfContext() {
+      if (S.series) { var o = seriesOrder(S.series); if (o.length) return o[0]; }
+      if (S.day && S.day !== "all") {
+        var oa = seriesOrder(S.day + "-a");
+        if (oa.length) return oa[0];
+        var ob = seriesOrder(S.day + "-b");
+        if (ob.length) return ob[0];
+      }
+      var vis = visibleEps();
+      return vis.length ? vis[vis.length - 1] : null;
     }
     function syncListUrl() {
       try {
         var u = new URL(location.href);
         if (S.listOpen) u.searchParams.set("list", "1"); else u.searchParams.delete("list");
+        if (S.listOpen && S.tab === "pilot") u.searchParams.set("tab", "pilot"); else u.searchParams.delete("tab");
         if (S.listOpen && S.tab === "serial" && S.day !== "all") u.searchParams.set("day", S.day);
         else u.searchParams.delete("day");
-        if (S.listOpen && S.series) u.searchParams.set("series", S.series);
+        if (S.listOpen && S.tab === "serial" && S.series) u.searchParams.set("series", S.series);
         else u.searchParams.delete("series");
         history.replaceState(null, "", u.pathname + (u.search || "") + u.hash);
       } catch (e) {}
@@ -1315,20 +1369,26 @@
       if (story) story.hidden = S.listOpen;
       if (end) end.hidden = S.listOpen ? true : end.hidden;
       if (btn) { btn.setAttribute("aria-pressed", S.listOpen ? "true" : "false"); btn.textContent = S.listOpen ? "◀ 작품 보기" : "☰ 회차 목록"; }
-      renderDays();
+      renderTopTabs();
       if (S.listOpen) {
         $("#pvNavTop").hidden = true;
         $("#pvNavBottom").hidden = true;
         renderList();
       } else if (S.curId) {
-        var i = indexOf(S.curId);
-        var vis = visibleEps();
-        var canNav = !!(vis[i - 1] || vis[i + 1]);
+        var nb = neighborsOf(epById(S.curId) || { id: S.curId });
+        var canNav = !!(nb.prev || nb.next);
         $("#pvNavTop").hidden = !canNav;
         $("#pvNavBottom").hidden = !canNav;
         $("#pvEnd").hidden = !$("#pvEnd").innerHTML;
       }
       if (push !== false) syncListUrl();
+    }
+    /* 목록만 보고 있다가 '◀ 작품 보기' — 고른 요일/작품의 첫 회차를 연다.
+       (목록에서 회차를 눌러 들어올 때는 이 함수를 쓰지 않는다 — 그 회차가 먼저 열려야 한다) */
+    function openFromList() {
+      var first = S.curId ? null : firstEpOfContext();
+      setList(false);
+      if (first) go(first.id, false);
     }
 
     function navInner(prev, next) {
@@ -1352,11 +1412,6 @@
       if (b) b.innerHTML = navInner(prev, next);
     }
 
-    function indexOf(id) {
-      var vis = visibleEps();
-      for (var i = 0; i < vis.length; i++) if (vis[i].id === id) return i;
-      return -1;
-    }
 
     /* ── 그림 불러오기 (동시 4장) ─────────────────────── */
     function loadImages(items, onProgress) {
@@ -2048,26 +2103,39 @@
       });
     }
 
-    /* ── 본편 / 시안 구분 (2026-12-07 2차 패치) ──────────────────────────
-       webtoons/index.json 의 kind("serial"|"pilot"|"sample")와 label 을 그대로 쓴다.
-       kind 가 없는 옛 항목은 id 로 짐작한다(pilot·ref-·upgrade·sample → 시안). */
+    /* ── 본편 / 시안 구분 (2026-12-07 2차 → 2026-12-09 정리) ────────────
+       webtoons/index.json 의 kind("serial"|"pilot"|"sample")를 그대로 쓴다.
+       0화(kind=intro)는 따로 '작품 소개' 탭을 두지 않고 본편 요일 작품 흐름 안에서 연다
+       (예전 김에 intro→guide 로 빼 두었던 것이 0화 링크가 엉뚱한 화로 튕기던 원인이었다).
+       kind 가 없는 옛 항목은 id 로 짐작한다(pilot·ref-·upgrade·sample → 시안, intro → 본편). */
     function kindOf(e) {
       var k = String((e && e.kind) || "").toLowerCase();
-      if (k === "serial" || k === "pilot" || k === "sample" || k === "guide") return k;
-      if (k === "intro") return "guide";   /* 0화 작품 소개 — 작품 소개 탭에 함께 보인다 */
+      if (k === "serial" || k === "pilot" || k === "sample") return k;
+      if (k === "intro" || k === "guide") return "serial";
       var id = String((e && e.id) || "");
       if (/^_/.test(id) || /sample/i.test(id)) return "sample";
-      if (/intro|guide/i.test(id) || /guide/i.test(String((e && e.category) || ""))) return "guide";
-      return /pilot|ref-|upgrade/i.test(id) ? "pilot" : "serial";
+      if (/intro/i.test(id)) return "serial";
+      return /pilot|ref-|upgrade|guide/i.test(id) ? "pilot" : "serial";
     }
-    /* 탭 이름 — 목록·머리말에 쓴다 */
-    var TAB_NAME = { serial: "본편", pilot: "시안", guide: "작품 소개" };
+    /* 탭 이름 — 목록·머리말에 쓴다 (본편 · 시안 둘뿐) */
+    var TAB_NAME = { serial: "본편", pilot: "시안" };
     function visibleEps() {
       var want = TAB_NAME[S.tab] ? S.tab : "serial";
       var list = S.eps.filter(function (e) { return kindOf(e) === want; });
       if (list.length) return list;
       /* 그 탭에 회차가 하나도 없으면 시안(또는 본편) 전체를 보여 준다 */
       return S.eps.filter(function (e) { return kindOf(e) !== "sample"; });
+    }
+    /* 오늘의 요일 — 한국 시간(Asia/Seoul) 기준 (2026-12-09) */
+    var DAY_BY_WD = { Sun: "sun", Mon: "mon", Tue: "tue", Wed: "wed", Thu: "thu", Fri: "fri", Sat: "sat" };
+    function todayDayKey() {
+      try {
+        var wd = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", weekday: "short" }).format(new Date());
+        if (DAY_BY_WD[wd]) return DAY_BY_WD[wd];
+      } catch (e) {}
+      /* Intl 이 막힌 브라우저 — UTC+9 로 직접 계산 */
+      var d = new Date(Date.now() + 9 * 3600 * 1000);
+      return DAY_BY_IDX[d.getUTCDay()] || "";
     }
 
     /* 처음 열었을 때 펼 회차 = 가장 최근에 올라온(updated_at) 회차.
@@ -2091,11 +2159,23 @@
 
     function openEpisode(id) {
       if (S.busy) return;
-      var vis = visibleEps();
-      var i = indexOf(id);
-      if (i < 0) i = vis.length - 1;
-      var entry = vis[i];
+      /* 회차를 전체 목록에서 찾는다 — 예전에는 지금 탭 목록에서만 찾다가 못 찾으면
+         무조건 가장 최근 본편으로 튕겨서 0화를 눌러도 엉뚱한 화가 열렸다 (2026-12-09). */
+      var entry = epById(id);
+      if (!entry) {
+        var vis0 = visibleEps();
+        entry = vis0.length ? vis0[vis0.length - 1] : null;
+      }
       if (!entry) return showEmpty();
+      /* 고른 회차에 맞춰 탭·요일·작품을 맞춘다 — 목록으로 돌아오면 그 작품 회차가 선다 */
+      var ek = kindOf(entry);
+      if (TAB_NAME[ek] && S.tab !== ek) S.tab = ek;
+      if (ek === "serial") {
+        var ekey = seriesOf(entry);
+        if (ekey) { S.day = ekey.split("-")[0]; S.series = ekey; }
+      }
+      renderTopTabs();
+      var nb = neighborsOf(entry);
       S.busy = true;
       var epPath = entry.episode ? String(entry.episode).replace(/^\/+/, "") : "";
       if (!epPath) epPath = entry.id + "/episode.json";
@@ -2110,7 +2190,7 @@
       Promise.all([ready, loadDirSha(epDir || ("webtoons/" + entry.id))]).then(function (both) {
         var ep = both[0];
         S.curId = ep.id || entry.id;
-        render(ep, epPath, vis[i - 1], vis[i + 1]);
+        render(ep, epPath, nb.prev, nb.next);
         S.busy = false;
       }).catch(function (err) {
         S.busy = false;
@@ -2146,36 +2226,43 @@
         });
         if (real.length) S.eps = real;
         if (!S.eps.length) return showEmpty();
-        /* 2026-12-07: 본편이 있으면 본편 탭으로 연다. ?ep= 가 시안이면 그 탭으로. */
-        S.tab = S.eps.some(function (e) { return kindOf(e) === "serial"; }) ? "serial" : (S.eps.some(function (e) { return kindOf(e) === "pilot"; }) ? "pilot" : "guide");
-        var want = "";
-        try { want = new URLSearchParams(location.search).get("ep") || ""; } catch (e) {}
-        if (want) {
-          for (var wi = 0; wi < S.eps.length; wi++) {
-            if (S.eps[wi].id === want) { var wk = kindOf(S.eps[wi]); if (TAB_NAME[wk]) S.tab = wk; break; }
-          }
-        }
-        renderTabs();
-        /* 요일·작품 상태 (?day=thu · ?series=thu-a) — 2026-12-09 */
-        try {
-          var sp = new URLSearchParams(location.search);
-          var wd = String(sp.get("day") || "").toLowerCase();
-          if (wd && DAYS.some(function (d) { return d.k === wd; })) S.day = wd;
-          var ws = String(sp.get("series") || "").toLowerCase();
-          if (/^(mon|tue|wed|thu|fri|sat|sun)-[ab]$/.test(ws)) { S.series = ws; S.day = ws.split("-")[0]; }
-        } catch (e) {}
-        renderDays();
-        /* ?date=2026-12-09 — 홈의 '같은 날짜 콘텐츠' 1탭 이동 (5차) */
-        var wantDate = "";
-        try { wantDate = new URLSearchParams(location.search).get("date") || ""; } catch (e) {}
+
+        /* ── 진입 상태 (2026-12-09) ──────────────────────────
+           · ?ep= 가 있으면 그 회차 뷰어를 바로 연다.
+           · 없으면 목록 화면 + 한국 시간 '오늘의 요일'을 기본으로 연다.
+           · ?tab=pilot 이면 시안 목록, ?day= · ?series= 는 그 자리를 그대로 연다. */
+        var sp = null;
+        try { sp = new URLSearchParams(location.search); } catch (e) { sp = new URLSearchParams(); }
+        var want = String(sp.get("ep") || "");
+        var wantDate = String(sp.get("date") || "");
+        var wantList = sp.get("list") === "1";
+        var wantTab = String(sp.get("tab") || "").toLowerCase();
+        var wantDay = String(sp.get("day") || "").toLowerCase();
+        var wantSeries = String(sp.get("series") || "").toLowerCase();
+
+        var hasSerial = S.eps.some(function (e) { return kindOf(e) === "serial"; });
+        S.tab = (wantTab === "pilot" || !hasSerial) ? "pilot" : "serial";
+        if (/^(mon|tue|wed|thu|fri|sat|sun)-[ab]$/.test(wantSeries)) { S.series = wantSeries; S.day = wantSeries.split("-")[0]; }
+        else if (DAYS.some(function (d) { return d.k === wantDay; })) S.day = wantDay;
+
+        /* 홈의 '같은 날짜 콘텐츠' — ?date=2026-12-09 로 바로 그 회차 */
         if (!want && wantDate) {
           var hit = null;
           visibleEps().forEach(function (e) { if (String(e.date || "") === wantDate) hit = e; });
           if (hit) want = hit.id;
         }
-        if (!want || indexOf(want) < 0) want = newestId();
-        openEpisode(want);
-        try { if (new URLSearchParams(location.search).get("list") === "1") setList(true, false); } catch (e) {}
+
+        if (want && epById(want)) {
+          /* ?ep= 직접 진입 — 해당 회차 뷰어를 바로 연다 */
+          openEpisode(want);
+          if (wantList) setList(true, false);
+        } else {
+          /* 기본 진입 — 목록 화면. 요일은 한국 시간 '오늘'이 기본 선택 */
+          if (S.tab === "serial" && (!S.day || S.day === "all")) S.day = todayDayKey();
+          S.listOpen = true;
+          setList(true, false);
+          setStatus("");
+        }
       }).catch(function (err) {
         if (err && err.status === 404) {
           /* index.json 이 아직 없는 경우 = 등록된 회차 없음 */
@@ -2204,8 +2291,7 @@
           S.tab = tk;
           S.day = "all";
           S.series = "";
-          renderTabs();
-          renderDays();
+          renderTopTabs();
           if (S.listOpen) { renderList(); syncListUrl(); return; }
           var nid = newestId();
           if (nid) go(nid);
@@ -2232,7 +2318,7 @@
       }
       if (ev.target && ev.target.id === "pvListBtn") {
         ev.preventDefault();
-        setList(!S.listOpen);
+        if (S.listOpen) openFromList(); else setList(true);
         return;
       }
       var tool = ev.target.closest ? ev.target.closest("[data-wt-panel]") : null;
@@ -2288,13 +2374,13 @@
       if (ev.target && ev.target.id === "pvListQ") renderList();
     });
     document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape" && S.listOpen) setList(false);
+      if (ev.key === "Escape" && S.listOpen) openFromList();
     });
 
     window.addEventListener("popstate", function (ev) {
       var id = (ev.state && ev.state.ep) || "";
       if (!id) { try { id = new URLSearchParams(location.search).get("ep") || ""; } catch (e) {} }
-      if (id && indexOf(id) >= 0 && id !== S.curId) openEpisode(id);
+      if (id && epById(id) && id !== S.curId) openEpisode(id);
     });
 
     var saveBtn = $("#pvSave");
