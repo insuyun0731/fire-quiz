@@ -458,7 +458,7 @@
     html[data-theme="dark"] .ah-panel,
     html[data-theme="dark"] .ah-empty { background: var(--card); }
   </style>
-  <link rel="stylesheet" href="fx.css?v=41" />
+  <link rel="stylesheet" href="fx.css?v=45" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
 </head>
@@ -521,7 +521,7 @@
     <details class="ah-panel ah-sched" id="ahSched">
       <summary>
         <h2>🕒 고정 시간표</h2>
-        <span class="ah-sched-sum" id="ahSchedSum">교안 07:00(전날 잠금) · 라디오 07:00 · 문제 13:00 · 서술형 18:00 · 웹툰 21:00 · 분석 23:30</span>
+        <span class="ah-sched-sum" id="ahSchedSum">교안 07:00(전날 잠금) · 라디오 07:00 · 문제 13:00 · 서술형 18:00 · 웹툰 20:00 · 분석 23:30</span>
       </summary>
       <div class="ah-tt" aria-label="매일 고정 시간표 (KST)">
         <div class="ah-tt-row" data-tt="study">
@@ -572,7 +572,7 @@
             <span class="ah-step" data-at="05:25"><b>05:25</b> 주제 확정 · 부하 (D-1)</span><span class="ah-step-sep">›</span>
             <span class="ah-step" data-at="06:30"><b>06:30~07:00</b> 교안 정본 잠금 (D-1)</span><span class="ah-step-sep">›</span>
             <span class="ah-step" data-at="09:00"><b>09:00~12:00</b> 제작·자체 전수 검수 · 갱Star (D-1)</span><span class="ah-step-sep">›</span>
-            <span class="ah-step" data-at="20:30"><b>20:30~21:00</b> 비공개 게시 · 21:00 공개 (D-1)</span><span class="ah-step-sep">›</span>
+            <span class="ah-step" data-at="20:00"><b>20:00</b> 정시 공개 · index.json 등록 (D-1)</span><span class="ah-step-sep">›</span>
             <span class="ah-step" data-at="21:10"><b>21:10</b> 확인 · 부하</span>
           </div>
           <span class="ah-tt-next" data-next="toon"></span>
@@ -639,7 +639,7 @@
       <div class="ah-fold-body">
         <div class="ah-team-hd">
           <div>
-            <p>하루 네 회차를 피클 네 팀이 나눠 만들고, <b>갱Star가 예습 웹툰(매일 2편)을 D-1 09:00에 제작해 21:00에 게시</b>합니다. 지피티는 <b>교안·라디오·30문제·서술형 4종</b>을 정시에 검수합니다 — D-1 <code>06:10</code> 교안 · <code>06:15</code> 라디오 대본(06:50은 갱 자체 발음 검수), D일 <code>12:10</code> 30문제 · <code>17:25</code> 서술형. <b>웹툰 검수는 폐지</b>했고, 갱Star가 <b>D-1 06:30~07:00에 잠근 교안 정본</b>을 기준으로 제작해 자체 전수 검수로 끝냅니다. 네 회차 모두 그 교안 정본이 유일 기준입니다. 상시 5분 감시는 <b>머꽁의 ⏱️ 공부시간·🤖 AI 분석 요청</b>과 <b>갱의 💡 추가 AI 해설 요청</b> 두 가지뿐이고, 나머지는 작업 시각 확인입니다.</p>
+            <p>하루 네 회차를 피클 네 팀이 나눠 만들고, <b>갱Star가 예습 웹툰(매일 2편)을 D-1 09:00~12:00에 제작·검수해 20:00에 게시</b>합니다. 지피티는 <b>교안·라디오·30문제·서술형 4종</b>을 정시에 검수합니다 — D-1 <code>06:10</code> 교안 · <code>06:15</code> 라디오 대본(06:50은 갱 자체 발음 검수), D일 <code>12:10</code> 30문제 · <code>17:25</code> 서술형. <b>웹툰 검수는 폐지</b>했고, 갱Star가 <b>D-1 06:30~07:00에 잠근 교안 정본</b>을 기준으로 제작해 자체 전수 검수로 끝냅니다. 네 회차 모두 그 교안 정본이 유일 기준입니다. 상시 5분 감시는 <b>머꽁의 ⏱️ 공부시간·🤖 AI 분석 요청</b>과 <b>갱의 💡 추가 AI 해설 요청</b> 두 가지뿐이고, 나머지는 작업 시각 확인입니다.</p>
           </div>
           <button class="ah-mini" type="button" id="ahTeamToggle" aria-pressed="false">모두 펼치기</button>
         </div>
@@ -729,7 +729,7 @@
             <summary>
               <span class="ah-tm-av" aria-hidden="true">🎨</span>
               <span class="ah-tm-id"><b>갱Star</b><em>@gaengstar4 · 웹툰 제작·게시 전담</em></span>
-              <span class="ah-tm-when">D-1 09:00 → 21:00</span>
+              <span class="ah-tm-when">D-1 09:00 → 20:00</span>
             </summary>
             <div class="ah-tm-body">
               <h3>맡는 시간대</h3>
@@ -738,7 +738,7 @@
                 <li><b>원화·말풍선·편집</b> — 컷 생성 → 말풍선 후처리 → 1컷 1장 세로형(3:4) · 스토리 흐름에 맞게 80~100컷대 유동(90여 컷 전후 · 억지 분량 채우기 금지)</li>
                 <li><b>고정되는 것 / 고정하지 않는 것</b> — <b>요일별 A·B 작화 스타일과 확정 등장인물(팀)만 고정</b>합니다. <b>연재 내용은 고정하지 않습니다</b> — A = 사고·작동 원리 / B = 시공 불량 같은 역할 틀 없이, 그날 교안의 설계의도·핵심 원리를 각 편 전개에 맞게 자연스럽게 풀이합니다</li>
                 <li><b>자체 전수 검수</b> — 전 컷 육안(신체 오류·얼굴 가림·겹침·컷 안 글자), NFTC·NFPC·KFS 원문과 교안 정본 대조, 360·400px 가독성</li>
-                <li><b>D-1 20:30~21:00 비공개 게시(21:00 공개)</b> — <code>preview.html</code> 게시, 이전 회차 아카이브, <code>media-manifest.json</code>·필수 자산 확인. 지피티 검수 대기 없음</li>
+                <li><b>D-1 20:00 정시 공개</b> — <code>preview-private.html</code> · <code>webtoons/index.json</code> 등록은 20:00에만, 이전 회차 아카이브, <code>media-manifest.json</code>·필수 자산 확인. 지피티 검수 대기 없음</li>
               </ul>
               <h3>제작·게시 점검 항목</h3>
               <ul>
@@ -856,7 +856,7 @@
 
   <div class="ah-toast" id="ahToast" role="status" aria-live="polite"></div>
 
-  <script src="fx.js?v=42"></script>
+  <script src="fx.js?v=45"></script>
   <script src="fx-offline.js?v=39"></script>
   <script>
   /* ============================================================
@@ -895,7 +895,7 @@
         re: /화안기|기술사|30문제|60문제|index\.html|pe\.html/ },
       { key: "essay", name: "서술형", icon: "✍️", href: "essay.html?v=27", due: "18:00",
         re: /서술형|essay\.html|백지목차|모범답안/ },
-      { key: "toon", name: "예습 웹툰 A·B", icon: "🎨", href: "preview.html?v=29", due: "21:00",
+      { key: "toon", name: "예습 웹툰 A·B", icon: "🎨", href: "preview.html?v=29", due: "20:00",
         re: /웹툰|주제\s*확정|콘티|원화|preview\.html/ }
     ];
     var SLOT_BY_KEY = {};
@@ -1256,7 +1256,7 @@
         if (slot.key !== "toon" && entryType(e) === "topic") return false;
         return true;
       });
-      /* 예습 웹툰은 D-1 09:00에 제작해 21:00에 한 회차를 게시한다(D일 주제). 2안 전환 전의
+      /* 예습 웹툰은 D-1 09:00~12:00에 제작·검수해 20:00에 한 회차를 게시한다(D일 주제). 2안 전환 전의
          저녁 회차 기록이 섞였을 때를 위해, 주제 확정 글이 정오 이후에 올라온
          경우에만 그 시각 이후 기록을 그 회차로 본다. */
       var topicPost = null;

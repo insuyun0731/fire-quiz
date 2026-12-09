@@ -995,7 +995,7 @@ html[data-theme="dark"] .prev-wrong .rev-solved { color:#6EE7B7; background:#0E2
 html[data-theme="dark"] .fq-quick-bar { color:#FDE68A; background:linear-gradient(180deg,#2A2109,#3B2E0B); border-color:#7C4A1A; box-shadow:0 2px 0 #5A3608; }
 html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
 </style>
-  <link rel="stylesheet" href="fx.css?v=41" />
+  <link rel="stylesheet" href="fx.css?v=45" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
 </head>
@@ -2603,6 +2603,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
         card.classList.add(ok ? "correct" : "wrong");
         mountExplain(q, exp);
         exp.classList.add("show");
+        exp.classList.remove("is-gated");
         if (fbSlot) fbSlot.innerHTML = gradedFeedbackHtml(q, ok, userAnswerText, chosenIdx, feedback);
       });
 
@@ -3020,7 +3021,15 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
           <div class="prev-wrong">이전 입력: ${q.userAnswerText || "(미입력)"}${q.solvedAt ? ` <span class="rev-solved">✓ 복습에서 다시 맞힘</span>` : ""}</div>
           <p class="q-text">${q.prompt}</p>
           ${inputHtml}
-          <div class="explain" id="rev-exp-${idx}">${sourceQuestion(q).explain || q.explain}</div>
+          <div class="rev-hint" data-rev-hint="${idx}">
+            <div class="rev-hint-bar">
+              <button type="button" class="rev-hint-btn" data-rev-clauses="${idx}" aria-pressed="false">1️⃣ 근거 조항 번호만 먼저</button>
+              <button type="button" class="rev-hint-btn" data-rev-explain="${idx}" aria-expanded="false">2️⃣ 전체 해설 보기</button>
+              <span class="rev-hint-note">조항을 먼저 떠올린 뒤 해설을 여세요</span>
+            </div>
+            <div class="rev-clauses" id="rev-cl-${idx}" data-clause-ref="${esc(JSON.stringify((Array.isArray(sourceQuestion(q).clauseRef) ? sourceQuestion(q).clauseRef : (Array.isArray(q.clauseRef) ? q.clauseRef : []))))}"></div>
+            <div class="explain is-gated" id="rev-exp-${idx}">${sourceQuestion(q).explain || q.explain}</div>
+          </div>
           <div class="ai-explain-slot" data-ai-q="${esc(reviewRoundOf(q))}::${esc(q.id)}"></div>
           <div id="rev-fb-${idx}">${q.wrongFeedback && q.wrongFeedback.body ? fbHtml({ label: q.wrongFeedback.label || q.userAnswerText, body: q.wrongFeedback.body }, true) : ""}</div>
         </div>
@@ -3826,7 +3835,8 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
     initSync();
     loadArchiveManifest();   // 🗂 지난 회차 복습 링크 — 아카이브 목록을 받아 한 달 기록을 다시 그린다
   </script>
-  <script src="fx.js?v=42"></script>
+  <script src="fx.js?v=45"></script>
   <script src="fx-offline.js?v=39"></script>
+  <script src="fx5-quiz-search.js?v=1" defer></script>
 </body>
 </html>

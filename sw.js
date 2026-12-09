@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-08c";   // 4차 패치: 조문 뱃지 위첨자·줄바꿈 교정·3색 강조·약점 표시·30초 암기 카드·라디오 요약 바·웹툰 원리 도해
+const VERSION = "2026-12-09a";   // 5차 패치: 라디오 스트리밍 우선(초반 멈춤 해결)·미니 플레이어·북마크, 웹툰 세로 목록·도해 JSON 파싱, 교안 3줄 골격·숫자 짝
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -47,6 +47,11 @@ const CORE_URLS = [
   "./archives/manifest.json",
   "./data/study-sections.json",   // 📚 문제 해설 → 교안 절 모달 (2차 패치)
   "./data/nftc-clauses.json",     // § 조문 뱃지 → NFTC 원문 팝업 (3차 패치 · 오프라인에서도 열린다)
+  "./data/study-units.json",      // 단원 메타 — 3줄 골격·숫자 짝·계산·개정 뱃지 (5차)
+  "./data/radio-mini.json",       // 라디오 접이식 수치 비교 미니표 (5차)
+  "./fx5-radio.js",               // 라디오 플레이어 부품 (5차)
+  "./fx5-study.js",               // 교안 부품 (5차)
+  "./fx5-quiz-search.js",         // 60문제 검색 (5차)
   "./fx.css",
   "./fx.js",
   "./auth-gate.js",
@@ -253,6 +258,13 @@ async function staleWhileRevalidate(req, url) {
    따로 한 번 받아 캐시에 채워 둔다(그래야 오프라인에서도 재생된다). */
 const fetchingMedia = new Set();
 const mediaHits = new Map();   // 파일별 부분 요청 횟수(재생 중인지 판단하는 힌트)
+/* 2026-12-09 5차 (14번) — 재생 초반 2초 멈춤의 원인은 재생 스트리밍과
+   통째 백그라운드 다운로드가 같은 대역폭을 나눠 쓰는 것이었다.
+   이제 재생 중에는 통째로 받지 않고, 마지막 요청 뒤 15초가 조용하면
+   requestIdleCallback 으로 한 번만 받아 둔다. */
+const mediaActive = new Map();   // key → 마지막 미디어 요청 시각
+const idleQueue = new Set();
+let idleTimer = null;
 
 async function mediaResponse(req, url) {
   const key = norm(url);
@@ -276,12 +288,40 @@ async function mediaResponse(req, url) {
     if (m && m[1] === "0" && Number(m[2]) === Number(m[3]) - 1) {
       // 첫 바이트부터 끝까지 한 번에 온 206 = 파일 전체다. 다시 받지 않고 그대로 저장
       storeMedia(cache, key, res, Number(m[3]));
-    } else if (bumpMediaHits(key) >= 2) {
-      // 앞부분만 여러 번 잘라 오는 중 = 실제 재생 중 — 뒤에서 전체를 한 번 받아 둠
-      cacheFullMedia(key);
+    } else {
+      // 앞부분만 여러 번 잘라 오는 중 = 실제 재생 중.
+      // 지금 통째로 받으면 스트리밍과 경합하므로, 조용해진 뒤로 미룬다.
+      noteMedia(key);
     }
   }
+  if (range) noteMedia(key);
   return res;
+}
+
+/* 재생 중 표시 + 유휴 캐시 예약 (5차 14번) */
+function noteMedia(key) {
+  mediaActive.set(key, Date.now());
+  if (mediaActive.size > 40) mediaActive.delete(mediaActive.keys().next().value);
+  idleQueue.add(key);
+  scheduleIdle();
+}
+function scheduleIdle() {
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(runIdleCache, 15000);
+}
+function runIdleCache() {
+  const run = async () => {
+    const now = Date.now();
+    for (const key of Array.from(idleQueue)) {
+      // 최근 4초 안에 요청이 있었으면 아직 재생 중 — 다음 유휴에 다시 본다
+      if (now - (mediaActive.get(key) || 0) < 4000) continue;
+      idleQueue.delete(key);
+      await cacheFullMedia(key);
+    }
+    if (idleQueue.size) scheduleIdle();
+  };
+  if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 20000 });
+  else run();
 }
 
 function bumpMediaHits(key) {
@@ -298,7 +338,7 @@ function storeMedia(cache, key, res, expectedLength) {
   res.clone().arrayBuffer()
     .then((buf) => {
       if (expectedLength && buf.byteLength !== expectedLength) {
-        cacheFullMedia(key);
+        noteMedia(key);   // 잘린 사본 — 조용해진 뒤 전체를 다시 받는다
         return;
       }
       const full = new Response(buf, {
@@ -312,11 +352,13 @@ function storeMedia(cache, key, res, expectedLength) {
       return cache.put(key, full);
     })
     .then(() => trimMedia())
-    .catch(() => { cacheFullMedia(key); });
+    .catch(() => { noteMedia(key); });
 }
 
 async function cacheFullMedia(key) {
   if (fetchingMedia.has(key)) return;
+  // 아직 재생 중이면 받지 않는다(대역폭 경합 = 초반 멈춤)
+  if (Date.now() - (mediaActive.get(key) || 0) < 4000) { idleQueue.add(key); scheduleIdle(); return; }
   // 데이터 절약 모드면 굳이 통째로 받지 않는다
   const conn = navigator.connection;
   if (conn && conn.saveData) return;

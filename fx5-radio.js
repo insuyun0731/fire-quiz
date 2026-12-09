@@ -1,0 +1,558 @@
+/* ============================================================
+   fx5-radio.js — 소방기술사 라디오 플레이어 (2026-12-09 5차 대개편)
+   ------------------------------------------------------------
+   5번  배속 1.0x → 1.25x → 1.5x · [🔁 이 마당 반복]
+   17번 스크롤 미니 플레이어 · ↺15초/↻15초 · 현재 마당 강조·청취 완료 체크
+   24번 ⭐ 구간 북마크(초 단위) · 수면 타이머(10/20분·이번 편 끝)
+        · MediaSession(잠금화면·이어폰 이전/다음 = 마당 이동, ±15초)
+        · 접이식 수치 비교 미니표(data/radio-mini.json)
+   13번 회차·마당 키워드 검색
+
+   · 회차(편)는 radio.html 의 <section class="ep" data-ep="YYYY-MM-DD"> 하나.
+   · 마당(구간)은 그 안의 <div class="part"> 이고, 시작 초는 .ep-jump[data-seek].
+   · 저장은 이 기기 localStorage 만 쓴다(서버 없음).
+   ============================================================ */
+(function () {
+  "use strict";
+  if (!document.querySelector("section.ep")) return;
+
+  var SPEED_KEY = "fx5_radio_speed";
+  var HEARD_KEY = "fx5_radio_heard_v1";
+  var BM_KEY = "fx5_radio_bm_v1";
+  /* 갱이 대본과 함께 올리는 회차 메타(5차 확정 규격)
+     · data/radio/radio-YYYY-MM-DD.meta.json  (권장 · 같은 이름으로 공개 사본)
+     · 없으면 data/radio-mini.json 의 같은 날짜 키로 대신한다(옛 회차 호환) */
+  var META_DIR = "data/radio/";
+  var MINI_URL = "data/radio-mini.json?v=1";
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function mmss(t) {
+    t = Math.max(0, Math.floor(Number(t) || 0));
+    var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60;
+    return (h ? h + ":" + pad(m) : m + ":" + pad(s));
+  }
+  function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function load(k, d) {
+    try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; }
+  }
+  function dateOf(sec) { return sec.getAttribute("data-ep") || ""; }
+  function titleOf(sec) {
+    var t = $(".player-title", sec) || $("h1", sec);
+    return t ? String(t.textContent || "").replace(/\s+/g, " ").trim() : dateOf(sec);
+  }
+
+  /* ── 마당 목록 ───────────────────────────────────────── */
+  function partsOf(sec) {
+    var out = [];
+    $$(".part", sec).forEach(function (p, i) {
+      var jump = $(".ep-jump[data-seek]", p);
+      var start = jump ? parseInt(jump.getAttribute("data-seek"), 10) : null;
+      var titleEl = $(".part-title", p) || $(".part-head", p);
+      out.push({
+        i: i,
+        el: p,
+        start: isFinite(start) ? start : null,
+        title: titleEl ? String(titleEl.textContent || "").replace(/\s+/g, " ").trim() : "마당 " + (i + 1)
+      });
+    });
+    out.forEach(function (p, i) {
+      p.end = (i + 1 < out.length && out[i + 1].start != null) ? out[i + 1].start : null;
+    });
+    return out;
+  }
+
+  /* ── 청취 완료 ───────────────────────────────────────── */
+  function heardAll() { var o = load(HEARD_KEY, {}); return o && typeof o === "object" ? o : {}; }
+  function heardOf(d) { var a = heardAll(); return Array.isArray(a[d]) ? a[d].slice() : []; }
+  function markHeard(d, i) {
+    var a = heardAll();
+    var list = Array.isArray(a[d]) ? a[d] : [];
+    if (list.indexOf(i) < 0) { list.push(i); a[d] = list; store(HEARD_KEY, a); }
+    return a[d];
+  }
+
+  /* ── 북마크 ─────────────────────────────────────────── */
+  function bmAll() { var o = load(BM_KEY, {}); return o && typeof o === "object" ? o : {}; }
+  function bmOf(d) { var a = bmAll(); return Array.isArray(a[d]) ? a[d].slice() : []; }
+  function bmSave(d, list) { var a = bmAll(); a[d] = list; store(BM_KEY, a); }
+
+  /* ── 미니표 데이터 ───────────────────────────────────── */
+  var miniData = null, miniLoading = false;
+  function loadMini() {
+    if (miniData || miniLoading || typeof fetch !== "function") return Promise.resolve(miniData);
+    miniLoading = true;
+    return fetch(MINI_URL, { cache: "force-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { miniData = d || {}; return miniData; })
+      .catch(function () { miniData = {}; return miniData; });
+  }
+  /* 회차 메타 — numbers(수치 미니표) · recall(60초 구술 인출) · trap */
+  var metaCache = {};
+  var metaIndex = null;   // data/radio/index.json — 메타가 있는 날짜 목록
+  function loadMetaIndex() {
+    if (metaIndex || typeof fetch !== "function") return Promise.resolve(metaIndex || []);
+    return fetch(META_DIR + "index.json?v=1", { cache: "force-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { metaIndex = (d && Array.isArray(d.episodes)) ? d.episodes : []; return metaIndex; })
+      .catch(function () { metaIndex = []; return metaIndex; });
+  }
+  function loadMeta(date) {
+    if (metaCache[date]) return Promise.resolve(metaCache[date]);
+    if (typeof fetch !== "function") return Promise.resolve(null);
+    return loadMetaIndex().then(function (list) {
+      if (list.indexOf(date) < 0) return null;
+      return fetch(META_DIR + "radio-" + date + ".meta.json?v=1", { cache: "force-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { if (d) metaCache[date] = d; return d; })
+        .catch(function () { return null; });
+    });
+  }
+
+  var SPEEDS = [1, 1.25, 1.5];
+  var players = [];
+
+  function build(sec) {
+    var audio = $("audio", sec);
+    if (!audio) return null;
+    var wrap = $(".audio-wrap", sec);
+    if (!wrap) return null;
+    var date = dateOf(sec);
+    var parts = partsOf(sec);
+
+    /* 도구 줄 */
+    var bar = document.createElement("div");
+    bar.className = "fx5-rp";
+    bar.setAttribute("data-rp", date);
+    bar.innerHTML =
+      '<button type="button" class="fx5-rp-btn" data-rp-play aria-label="재생·일시정지">▶ 재생</button>' +
+      '<button type="button" class="fx5-rp-btn" data-rp-skip="-15" title="15초 뒤로">↺15초</button>' +
+      '<button type="button" class="fx5-rp-btn" data-rp-skip="15" title="15초 앞으로">↻15초</button>' +
+      '<button type="button" class="fx5-rp-btn" data-rp-repeat aria-pressed="false" title="지금 듣는 마당을 끝까지 반복">🔁 이 마당 반복</button>' +
+      '<select class="fx5-rp-sel" data-rp-speed aria-label="재생 배속">' +
+        SPEEDS.map(function (s) { return '<option value="' + s + '">' + (s === 1 ? "1.0x" : s + "x") + "</option>"; }).join("") +
+      "</select>" +
+      '<select class="fx5-rp-sel" data-rp-sleep aria-label="수면 타이머">' +
+        '<option value="0">😴 타이머 끔</option>' +
+        '<option value="10">😴 10분 뒤 정지</option>' +
+        '<option value="20">😴 20분 뒤 정지</option>' +
+        '<option value="end">😴 이번 편 끝에 정지</option>' +
+      "</select>" +
+      '<button type="button" class="fx5-rp-btn" data-rp-bm title="지금 듣는 지점을 북마크">⭐ 구간 저장</button>' +
+      '<span class="fx5-rp-time" data-rp-time>0:00</span>';
+    wrap.parentNode.insertBefore(bar, wrap.nextSibling);
+
+    var bmList = document.createElement("div");
+    bmList.className = "fx5-bm-list";
+    bmList.setAttribute("data-rp-bmlist", date);
+    bar.parentNode.insertBefore(bmList, bar.nextSibling);
+
+    var miniBox = document.createElement("details");
+    miniBox.className = "fx-radio-mini";
+    miniBox.setAttribute("data-radio-mini", date);
+    miniBox.hidden = true;
+    bar.parentNode.insertBefore(miniBox, bmList.nextSibling);
+
+    var el = {
+      sec: sec, audio: audio, date: date, parts: parts,
+      play: $("[data-rp-play]", bar), repeat: $("[data-rp-repeat]", bar),
+      speed: $("[data-rp-speed]", bar), sleep: $("[data-rp-sleep]", bar),
+      bm: $("[data-rp-bm]", bar), time: $("[data-rp-time]", bar),
+      bmList: bmList, miniBox: miniBox,
+      repeatOn: false, timer: 0, timerMode: "0", card: wrap.closest(".player-card") || wrap
+    };
+    players.push(el);
+
+    /* 배속 */
+    var sp = Number(load(SPEED_KEY, 1));
+    if (SPEEDS.indexOf(sp) < 0) sp = 1;
+    el.speed.value = String(sp);
+    audio.playbackRate = sp;
+    el.speed.addEventListener("change", function () {
+      var v = Number(this.value) || 1;
+      audio.playbackRate = v;
+      store(SPEED_KEY, v);
+    });
+
+    /* 재생 */
+    el.play.addEventListener("click", function () {
+      if (audio.paused) {
+        var p = Promise.resolve(audio.play());
+        if (p && p.catch) p.catch(function () {});
+      } else audio.pause();
+    });
+
+    /* ±15초 */
+    $$("[data-rp-skip]", bar).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var d = parseInt(b.getAttribute("data-rp-skip"), 10) || 0;
+        var end = audio.duration || 1e9;
+        audio.currentTime = Math.max(0, Math.min(end - 0.2, (audio.currentTime || 0) + d));
+      });
+    });
+
+    /* 마당 반복 */
+    el.repeat.addEventListener("click", function () {
+      el.repeatOn = !el.repeatOn;
+      el.repeat.classList.toggle("on", el.repeatOn);
+      el.repeat.setAttribute("aria-pressed", el.repeatOn ? "true" : "false");
+    });
+
+    /* 수면 타이머 */
+    el.sleep.addEventListener("change", function () {
+      el.timerMode = this.value;
+      clearTimeout(el.timer);
+      if (el.timerMode === "0") return;
+      if (el.timerMode === "end") return;   /* ended 에서 정지 */
+      el.timer = setTimeout(function () {
+        try { audio.pause(); } catch (e) {}
+        el.sleep.value = "0";
+        el.timerMode = "0";
+      }, Number(el.timerMode) * 60000);
+    });
+
+    /* 북마크 */
+    el.bm.addEventListener("click", function () {
+      var t = Math.floor(audio.currentTime || 0);
+      var label = currentPart(el) ? currentPart(el).title : "지점";
+      var list = bmOf(date);
+      list.push({ t: t, label: String(label).slice(0, 60) });
+      list.sort(function (a, b) { return a.t - b.t; });
+      bmSave(date, list);
+      paintBm(el);
+    });
+
+    paintBm(el);
+
+    /* 진행 */
+    audio.addEventListener("play", function () {
+      el.play.textContent = "⏸ 정지";
+      el.play.classList.add("on");
+      setSession(el);
+      paintMini();
+    });
+    audio.addEventListener("pause", function () {
+      el.play.textContent = "▶ 재생";
+      el.play.classList.remove("on");
+      paintMini();
+    });
+    audio.addEventListener("ended", function () {
+      if (el.timerMode === "end") { el.sleep.value = "0"; el.timerMode = "0"; }
+      el.play.textContent = "▶ 재생";
+      el.play.classList.remove("on");
+      paintMini();
+    });
+    audio.addEventListener("timeupdate", function () {
+      el.time.textContent = mmss(audio.currentTime) + " / " + (isFinite(audio.duration) ? mmss(audio.duration) : "--:--");
+      var cur = currentPart(el);
+      if (cur) {
+        el.parts.forEach(function (p) { p.el.classList.toggle("is-now", p === cur); });
+        /* 지난 마당은 들은 것으로 남긴다 */
+        var upto = cur.i;
+        if (cur.end != null && audio.currentTime >= cur.end) upto = cur.i + 1;
+        for (var i = 0; i < upto; i++) {
+          if (!cur.el.parentNode) break;
+          if (!el.parts[i].el.classList.contains("is-heard")) {
+            markHeard(date, el.parts[i].i);
+            el.parts[i].el.classList.add("is-heard");
+            stampPart(el.parts[i].el);
+          }
+        }
+        if (el.repeatOn && cur.end != null && audio.currentTime >= cur.end - 0.15) {
+          audio.currentTime = cur.start || 0;
+        }
+      }
+      paintMini();
+      setSession(el);
+    });
+    audio.addEventListener("loadedmetadata", function () {
+      el.time.textContent = mmss(audio.currentTime) + " / " + mmss(audio.duration);
+    });
+
+    /* 이미 들은 마당 표시 */
+    var hd = heardOf(date);
+    el.parts.forEach(function (p) {
+      if (hd.indexOf(p.i) > -1) { p.el.classList.add("is-heard"); stampPart(p.el); }
+    });
+
+    /* 미니표 · 구술 인출 (회차 메타 우선) */
+    loadMeta(date).then(function (meta) {
+      if (meta && Array.isArray(meta.numbers) && meta.numbers.length) {
+        paintMiniTable(el, meta.numbers.map(function (r) {
+          return {
+            item: r.item,
+            value: (r.value == null ? "" : r.value) + (r.unit ? " " + r.unit : ""),
+            pair: r.scope || "",
+            note: r.why || ""
+          };
+        }), meta);
+        return;
+      }
+      return loadMini().then(function (d) {
+        var rows = d && d.rounds ? d.rounds[date] : null;
+        if (rows && rows.length) paintMiniTable(el, rows, null);
+      });
+    });
+
+    return el;
+  }
+
+  function paintMiniTable(el, rows, meta) {
+    var hasRecall = meta && Array.isArray(meta.recall) && meta.recall.length;
+    el.miniBox.innerHTML =
+      "<summary>📊 접이식 수치 비교 미니표 <span class=\"fx-radio-mini-n\">" + rows.length + "행</span></summary>" +
+      '<table class="fx-radio-mini-tbl"><thead><tr><th>항목</th><th>값</th><th>적용·예외 / 왜</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return "<tr><td>" + esc(r.item || "") + "</td><td><b>" + esc(r.value || "") + "</b></td><td>" +
+          (r.pair ? "<em>" + esc(r.pair) + "</em>" : "") +
+          (r.note ? (r.pair ? " · " : "") + esc(r.note) : "") + "</td></tr>";
+      }).join("") +
+      "</tbody></table>" +
+      (hasRecall
+        ? '<div class="fx-radio-recall"><b>🎙 60초 구술 인출</b><ol>' + meta.recall.map(function (q) {
+            return '<li><details><summary>' + esc(q.q || "") + "</summary><p>" + esc(q.a || "") + "</p></details></li>";
+          }).join("") + "</ol>" + (meta.trap ? '<p class="fx-radio-trap">⚠️ 오늘의 함정 — ' + esc(meta.trap) + "</p>" : "") + "</div>"
+        : "");
+    el.miniBox.hidden = false;
+  }
+
+  function stampPart(p) {
+    var head = $(".part-head", p);
+    if (!head || $(".fx5-part-chk", head)) return;
+    var s = document.createElement("span");
+    s.className = "fx5-part-chk";
+    s.textContent = "✓ 들음";
+    head.appendChild(s);
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function currentPart(el) {
+    var t = el.audio.currentTime || 0;
+    var cur = null;
+    for (var i = 0; i < el.parts.length; i++) {
+      var p = el.parts[i];
+      if (p.start == null) continue;
+      if (t >= p.start - 0.2) cur = p;
+    }
+    return cur || el.parts[0] || null;
+  }
+
+  function paintBm(el) {
+    var list = bmOf(el.date);
+    if (!list.length) {
+      el.bmList.innerHTML = "";
+      el.bmList.hidden = true;
+      return;
+    }
+    el.bmList.hidden = false;
+    el.bmList.innerHTML = list.map(function (b, i) {
+      return '<div class="fx5-bm"><button type="button" data-rp-goto="' + b.t + '" title="이 지점부터 다시 듣기">▶</button>' +
+        "<time>" + mmss(b.t) + "</time><span>" + esc(b.label || "") + "</span>" +
+        '<button type="button" data-rp-bmdel="' + i + '" aria-label="북마크 빼기">✕</button></div>';
+    }).join("");
+  }
+
+  /* 북마크·이동 클릭은 문서 하나로 받는다 */
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    var box = t.closest ? t.closest(".fx5-bm") : null;
+    if (!box) return;
+    var host = t.closest("[data-rp], [data-rp-bmlist]");
+    var date = host ? (host.getAttribute("data-rp") || host.getAttribute("data-rp-bmlist")) : "";
+    var el = players.filter(function (p) { return p.date === date; })[0];
+    if (!el) return;
+    if (t.hasAttribute("data-rp-goto")) {
+      ev.preventDefault();
+      el.audio.currentTime = Number(t.getAttribute("data-rp-goto")) || 0;
+      var pp = el.audio.play();
+      if (pp && pp.catch) pp.catch(function () {});
+    } else if (t.hasAttribute("data-rp-bmdel")) {
+      ev.preventDefault();
+      var i = Number(t.getAttribute("data-rp-bmdel")) || 0;
+      var list = bmOf(el.date);
+      list.splice(i, 1);
+      bmSave(el.date, list);
+      paintBm(el);
+    }
+  });
+
+  /* ── MediaSession — 잠금화면·이어폰 ─────────────────────── */
+  var sessionAudio = null;
+  function setSession(el) {
+    if (!("mediaSession" in navigator)) return;
+    var a = el.audio;
+    if (sessionAudio !== a) {
+      sessionAudio = a;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: titleOf(el.sec),
+          artist: "소방기술사 라디오 · " + el.date,
+          album: "소방기술사 학습 허브"
+        });
+      } catch (e) {}
+    }
+    try {
+      navigator.mediaSession.playbackState = a.paused ? "paused" : "playing";
+      if (a.duration && isFinite(a.duration)) {
+        navigator.mediaSession.setPositionState({
+          duration: a.duration,
+          playbackRate: a.playbackRate || 1,
+          position: Math.min(a.duration, a.currentTime || 0)
+        });
+      }
+    } catch (e) {}
+  }
+  function bindSession() {
+    if (!("mediaSession" in navigator)) return;
+    function act(name, fn) { try { navigator.mediaSession.setActionHandler(name, fn); } catch (e) {} }
+    act("seekbackward", function () {
+      if (!sessionAudio) return;
+      sessionAudio.currentTime = Math.max(0, sessionAudio.currentTime - 15);
+    });
+    act("seekforward", function () {
+      if (!sessionAudio) return;
+      sessionAudio.currentTime = Math.min(sessionAudio.duration || 1e9, sessionAudio.currentTime + 15);
+    });
+    act("seekto", function (d) {
+      if (sessionAudio && d && d.seekTime != null) sessionAudio.currentTime = d.seekTime;
+    });
+    act("previoustrack", function () { movePart(-1); });
+    act("nexttrack", function () { movePart(1); });
+    act("play", function () { if (sessionAudio) { var p = sessionAudio.play(); if (p && p.catch) p.catch(function () {}); } });
+    act("pause", function () { if (sessionAudio) sessionAudio.pause(); });
+  }
+  function movePart(d) {
+    var el = players.filter(function (p) { return p.audio === sessionAudio; })[0];
+    if (!el) return;
+    var cur = currentPart(el);
+    var i = cur ? cur.i : 0;
+    var next = el.parts[Math.max(0, Math.min(el.parts.length - 1, i + d))];
+    if (next && next.start != null) {
+      el.audio.currentTime = next.start;
+      var p = el.audio.play();
+      if (p && p.catch) p.catch(function () {});
+    }
+  }
+
+  /* ── 스크롤 미니 플레이어 ───────────────────────────────── */
+  var mini = null;
+  function miniEl() {
+    if (mini) return mini;
+    mini = document.createElement("div");
+    mini.className = "fx5-rp-mini";
+    mini.setAttribute("role", "region");
+    mini.setAttribute("aria-label", "라디오 미니 플레이어");
+    mini.innerHTML =
+      '<button type="button" data-mini-skip="-15" aria-label="15초 뒤로">↺</button>' +
+      '<button type="button" class="play" data-mini-play aria-label="재생·일시정지">▶</button>' +
+      '<button type="button" data-mini-skip="15" aria-label="15초 앞으로">↻</button>' +
+      '<span class="fx5-rp-mini-t"><b data-mini-title>—</b><span data-mini-sub>—</span></span>' +
+      '<button type="button" class="wide" data-mini-time>0:00</button>';
+    document.body.appendChild(mini);
+    mini.addEventListener("click", function (ev) {
+      var t = ev.target.closest ? ev.target.closest("button") : null;
+      if (!t) return;
+      var el = activePlayer();
+      if (!el) return;
+      if (t.hasAttribute("data-mini-play")) {
+        if (el.audio.paused) { var p = el.audio.play(); if (p && p.catch) p.catch(function () {}); }
+        else el.audio.pause();
+      } else if (t.hasAttribute("data-mini-skip")) {
+        var d = parseInt(t.getAttribute("data-mini-skip"), 10) || 0;
+        el.audio.currentTime = Math.max(0, Math.min((el.audio.duration || 1e9) - 0.2, el.audio.currentTime + d));
+      } else if (t.hasAttribute("data-mini-time")) {
+        el.card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    });
+    return mini;
+  }
+  function activePlayer() {
+    var vis = players.filter(function (p) { return !p.sec.hasAttribute("hidden"); });
+    var playing = vis.filter(function (p) { return !p.audio.paused; })[0];
+    if (playing) return playing;
+    if (sessionAudio) {
+      var s = players.filter(function (p) { return p.audio === sessionAudio; })[0];
+      if (s) return s;
+    }
+    return vis[0] || players[0] || null;
+  }
+  function paintMini() {
+    var el = activePlayer();
+    var m = miniEl();
+    if (!el) { m.classList.remove("on"); return; }
+    var rect = el.card.getBoundingClientRect();
+    var out = rect.bottom < 10;
+    var anyPlaying = players.some(function (p) { return !p.audio.paused; });
+    if (!out) { m.classList.remove("on"); return; }
+    if (!anyPlaying && el.audio.currentTime === 0) { m.classList.remove("on"); return; }
+    m.classList.add("on");
+    var b = $("[data-mini-title]", m), s = $("[data-mini-sub]", m), tm = $("[data-mini-time]", m), pb = $("[data-mini-play]", m);
+    if (b) b.textContent = titleOf(el.sec);
+    var cur = currentPart(el);
+    if (s) s.textContent = el.audio.paused ? "일시정지 · " + (cur ? cur.title : "") : (cur ? "▶ " + cur.title : "재생 중");
+    if (tm) tm.textContent = mmss(el.audio.currentTime);
+    if (pb) pb.textContent = el.audio.paused ? "▶" : "⏸";
+  }
+  var ticking = false;
+  window.addEventListener("scroll", function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { ticking = false; paintMini(); });
+  }, { passive: true });
+
+  /* ── 검색 (13번) ─────────────────────────────────────── */
+  function initSearch() {
+    var input = document.getElementById("rdSearchQ");
+    if (!input) return;
+    var count = document.getElementById("rdSearchCount");
+    var none = document.getElementById("rdSearchNone");
+    var box = input.closest(".fx5-search-box");
+
+    function norm(s) { return String(s == null ? "" : s).toLowerCase().replace(/[\s·,]/g, ""); }
+
+    function run() {
+      var q = String(input.value || "").trim();
+      if (box) box.classList.toggle("has-q", !!q);
+      var total = 0, hitEp = null, hitN = 0;
+      $$("section.ep").forEach(function (sec) {
+        var parts = $$(".part", sec);
+        var n = 0;
+        parts.forEach(function (p) {
+          if (!q) { p.removeAttribute("data-fx5-filtered"); p.hidden = false; return; }
+          var hit = norm(p.textContent).indexOf(norm(q)) > -1;
+          p.hidden = !hit;
+          if (hit) { p.removeAttribute("data-fx5-filtered"); n++; }
+        });
+        total += parts.length;
+        if (q && n > hitN) { hitN = n; hitEp = sec; }
+      });
+      if (count) count.innerHTML = q ? "<b>" + (hitEp ? hitN : 0) + "</b>개 마당" : total + "개 마당";
+      if (none) none.classList.toggle("on", !!q && !hitN);
+      if (q && hitEp && hitEp.hasAttribute("hidden")) {
+        var tab = document.querySelector('.ep-tab[data-ep="' + hitEp.getAttribute("data-ep") + '"]');
+        if (tab) tab.click();
+      }
+      if (!q) {
+        $$("section.ep[hidden] .part").forEach(function (p) { p.hidden = false; });
+      }
+    }
+    input.addEventListener("input", run);
+    input.addEventListener("search", run);
+    var clr = box ? box.querySelector(".fx5-search-clear") : null;
+    if (clr) clr.addEventListener("click", function () { input.value = ""; run(); input.focus(); });
+  }
+
+  /* ── 시작 ───────────────────────────────────────────── */
+  function boot() {
+    $$("section.ep").forEach(build);
+    bindSession();
+    initSearch();
+    paintMini();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();

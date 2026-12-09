@@ -372,7 +372,7 @@
     /* 답안 작성 안내 박스: 제목만 블록, 본문 안의 <b>는 문장 흐름대로 인라인 */
     .guide-box p b, .guide-box p strong { display: inline !important; }
   </style>
-  <link rel="stylesheet" href="fx.css?v=41" />
+  <link rel="stylesheet" href="fx.css?v=45" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
 </head>
@@ -438,6 +438,18 @@
         사진을 올리면 채점표(6항목)·첨삭을 채팅으로 드립니다.</p>
       </div>
     </section>
+
+    <!-- 🔍 서술형 검색 (2026-12-09 5차 13번) -->
+    <div class="fx5-search" id="esSearch" style="margin-top:12px;">
+      <div class="fx5-search-box">
+        <span aria-hidden="true">🔍</span>
+        <input id="esSearchQ" type="search" inputmode="search" autocomplete="off"
+               placeholder="주제·태그로 찾기 (예: 경계구역, 축적, 0.17 MPa)" aria-label="서술형 검색" />
+        <button type="button" class="fx5-search-clear" aria-label="검색어 지우기">✕</button>
+      </div>
+      <span class="fx5-search-count" id="esSearchCount">—</span>
+    </div>
+    <p class="fx5-search-none" id="esSearchNone">맞는 문항이 없습니다. 검색어를 줄여 보세요.</p>
 
     <div id="essayWrap"></div>
 
@@ -602,6 +614,92 @@
       render();
     }
 
+    /* 감점 포인트 3선 — item.penalty(배열) 또는 출제 배경의 『함정 경고』에서 뽑는다 */
+    function penaltyList(item) {
+      /* 부하 prompts/01 확정 필드: deductPoints (문자열 배열). 옛 이름 penalty 도 받는다. */
+      const dp = Array.isArray(item.deductPoints) ? item.deductPoints : (Array.isArray(item.penalty) ? item.penalty : null);
+      if (dp && dp.length) return dp.slice(0, 3);
+      const bg = (item.background || []).join(" ");
+      const m = bg.match(/『함정 경고』([\s\S]*)$/);
+      if (!m) return [];
+      const parts = m[1].split(/\(\d\)\s*/).map(s => s.replace(/^[\s.·—-]+/, "").trim()).filter(s => s.length > 4);
+      return parts.slice(0, 3).map(s => s.replace(/[\.\s]+$/, ""));
+    }
+    function penaltyBlock(round, item) {
+      const list = penaltyList(item);
+      if (!list.length) return "";
+      const key = 'pn-' + String(round.id).replace(/[^a-zA-Z0-9]/g, '') + '-' + item.id;
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem('fx5_penalty_v1') || '{}'); } catch (e) { saved = {}; }
+      const cur = saved[key] || {};
+      return '<div class="penalty" data-penalty="' + esc(key) + '">' +
+        '<div class="penalty-h"><span aria-hidden="true">⚠️</span>감점 포인트 3선 — 쓰기 전 자가 체크' +
+          '<span class="cnt" data-penalty-cnt>' + list.filter((_, i) => cur[i]).length + '/' + list.length + '</span></div>' +
+        '<ul>' + list.map((t, i) =>
+          '<li class="' + (cur[i] ? 'done' : '') + '"><input type="checkbox" data-penalty-box="' + i + '"' + (cur[i] ? ' checked' : '') + '>' +
+          '<span>' + esc(String(t).replace(/<[^>]+>/g, '')).slice(0, 180) + '</span></li>').join('') +
+        '</ul></div>';
+    }
+
+    /* 25분 페이스메이커 — 소문항 배점으로 시간을 나눈다 */
+    function paceBlock(item) {
+      const raw = String(item.time || "");
+      const total = parseInt(raw, 10) || 0;
+      if (!total || (item.kind || "essay") !== "essay") return "";
+      /* 부하 prompts/01 확정 필드: timePlan = [{label, points, minutes}] */
+      if (Array.isArray(item.timePlan) && item.timePlan.length >= 2) {
+        const plan = item.timePlan.map(x => ({
+          label: String(x.label || "") + (x.points ? " (" + x.points + "점)" : ""),
+          min: Math.max(1, Number(x.minutes) || 1)
+        }));
+        const sum = plan.reduce((a, x) => a + x.min, 0);
+        if (sum < total) plan.push({ label: "점검·검산", min: total - sum });
+        return paceHtml(item, plan, total);
+      }
+      const subs = [];
+      const re = /<li[^>]*>([\s\S]*?)<span class="pts">\((\d+)점\)<\/span>([\s\S]*?)<\/li>/g;
+      let m;
+      while ((m = re.exec(item.prompt || ""))) {
+        const label = String(m[1]).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 26);
+        subs.push({ label, pts: Number(m[2]) });
+      }
+      if (subs.length < 2) return "";
+      const sumPts = subs.reduce((a, s) => a + s.pts, 0) || 1;
+      const setup = Math.max(1, Math.round(total * 0.12));
+      const check = Math.max(1, Math.round(total * 0.12));
+      const body = Math.max(1, total - setup - check);
+      let acc = setup;
+      const rows = [{ label: "목차 잡기", min: setup }];
+      subs.forEach(s => {
+        const min = Math.max(1, Math.round(body * s.pts / sumPts));
+        rows.push({ label: s.label + " (" + s.pts + "점)", min });
+        acc += min;
+      });
+      const diff = total - acc;
+      rows[rows.length - 1].min += diff;
+      rows.push({ label: "점검·검산", min: check });
+      return paceHtml(item, rows, total);
+    }
+    function paceHtml(item, rows, total) {
+      let t0 = 0;
+      const items = rows.map((r, i) => {
+        const from = t0;
+        t0 += r.min;
+        return '<li data-pace-row="' + i + '" data-from="' + from + '" data-to="' + t0 + '">' +
+          '<b>' + esc(r.label) + '</b><em>' + from + "~" + t0 + "분 · " + r.min + "분</em></li>";
+      }).join("");
+      const colors = ["#94A3B8", "#3B82F6", "#2563EB", "#0E7490", "#0FA958", "#F59E0B", "#B45309"];
+      const bar = rows.map((r, i) => '<i style="width:' + (r.min / total * 100).toFixed(1) + '%;background:' + colors[i % colors.length] + '"></i>').join("");
+      return '<div class="pace" data-pace data-total="' + total + '">' +
+        '<div class="pace-h"><span aria-hidden="true">⏱</span>' + total + '분 페이스메이커' +
+          '<span class="pace-clock" data-pace-clock>0:00 / ' + total + ':00</span></div>' +
+        '<div class="pace-body"><div class="pace-bar">' + bar + '</div>' +
+        '<ol class="pace-list">' + items + '</ol>' +
+        '<div class="pace-acts"><button type="button" class="go" data-pace-start>▶ 시작</button>' +
+          '<button type="button" data-pace-reset>↺ 초기화</button>' +
+          '<span class="rev-hint-note" data-pace-now>지금 구간 —</span></div></div></div>';
+    }
+
     function modelToggle(round, item) {
       const slot = '<div class="ai-explain-slot" data-ai-q="' + esc(round.id) + '::' + esc(item.id) + '"></div>';
       if (!item.modelHtml) {
@@ -609,6 +707,7 @@
       }
       const id = 'mb-' + esc(round.id).replace(/[^a-zA-Z0-9]/g, '') + '-' + esc(item.id);
       return '<div class="model-wrap">' +
+        penaltyBlock(round, item) +
         '<button type="button" class="model-btn" data-model-toggle aria-expanded="false" aria-controls="' + id + '">' +
           '<span class="mb-ico">📖</span>모범답안 보기' +
           '<span class="mb-hint">시험장 분량 · 펼쳐서 확인</span>' +
@@ -644,6 +743,34 @@
       };
     };
 
+    function applyEsSearch() {
+      const input = document.getElementById("esSearchQ");
+      if (!input) return;
+      const q = String(input.value || "").trim().toLowerCase().replace(/[\s·,]/g, "");
+      const cards = Array.from(document.querySelectorAll("#essayWrap .essay-card"));
+      let shown = 0;
+      cards.forEach(c => {
+        const hit = !q || String(c.textContent || "").toLowerCase().replace(/[\s·,]/g, "").indexOf(q) > -1;
+        c.hidden = !hit;
+        if (hit) shown++;
+      });
+      const cnt = document.getElementById("esSearchCount");
+      if (cnt) cnt.innerHTML = q ? "<b>" + shown + "</b>/" + cards.length + "문항" : cards.length + "문항";
+      const none = document.getElementById("esSearchNone");
+      if (none) none.classList.toggle("on", !!q && shown === 0);
+      const box = document.querySelector("#esSearch .fx5-search-box");
+      if (box) box.classList.toggle("has-q", !!q);
+    }
+    document.addEventListener("input", function (ev) {
+      if (ev.target && ev.target.id === "esSearchQ") applyEsSearch();
+    });
+    document.addEventListener("click", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest("#esSearch .fx5-search-clear")) {
+        const q = document.getElementById("esSearchQ");
+        if (q) { q.value = ""; applyEsSearch(); q.focus(); }
+      }
+    });
+
     function itemHtml(round, item) {
       const o = originLabel(item.origin);
       const key = markKey(round.id, item.id);
@@ -674,6 +801,7 @@
             '<div class="sec-body">' + background + "</div>" +
           "</div>" +
           guide +
+          paceBlock(item) +
           modelToggle(round, item) +
           '<div class="study-bar">' +
             '<label class="check-label"><input type="checkbox" data-done="' + esc(key) + '"' +
@@ -686,6 +814,74 @@
       );
     }
 
+    /* 감점 포인트 체크 저장 */
+    document.addEventListener("change", function (ev) {
+      const box = ev.target;
+      if (!box || !box.hasAttribute || !box.hasAttribute("data-penalty-box")) return;
+      const host = box.closest("[data-penalty]");
+      if (!host) return;
+      const key = host.getAttribute("data-penalty");
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem('fx5_penalty_v1') || '{}'); } catch (e) { saved = {}; }
+      saved[key] = saved[key] || {};
+      saved[key][box.getAttribute("data-penalty-box")] = !!box.checked;
+      try { localStorage.setItem('fx5_penalty_v1', JSON.stringify(saved)); } catch (e) {}
+      const li = box.closest("li");
+      if (li) li.classList.toggle("done", !!box.checked);
+      const cnt = host.querySelector("[data-penalty-cnt]");
+      const boxes = host.querySelectorAll("[data-penalty-box]");
+      let n = 0;
+      boxes.forEach(b => { if (b.checked) n++; });
+      if (cnt) cnt.textContent = n + "/" + boxes.length;
+    });
+
+    /* 페이스메이커 타이머 — 한 번에 하나만 돈다 */
+    let paceTimer = 0, paceHost = null, paceT0 = 0, paceSec = 0;
+    function paceRender() {
+      if (!paceHost) return;
+      const total = Number(paceHost.getAttribute("data-total")) || 25;
+      const clock = paceHost.querySelector("[data-pace-clock]");
+      const mm = Math.floor(paceSec / 60), ss = paceSec % 60;
+      const label = mm + ":" + String(ss).padStart(2, "0") + " / " + total + ":00";
+      if (clock) {
+        clock.textContent = label;
+        clock.classList.toggle("over", paceSec > total * 60);
+      }
+      let now = null;
+      paceHost.querySelectorAll("[data-pace-row]").forEach(li => {
+        const from = Number(li.getAttribute("data-from")) * 60;
+        const to = Number(li.getAttribute("data-to")) * 60;
+        li.classList.toggle("is-past", paceSec >= to);
+        li.classList.toggle("is-now", paceSec >= from && paceSec < to);
+        if (paceSec >= from && paceSec < to) now = li;
+      });
+      const n = paceHost.querySelector("[data-pace-now]");
+      if (n) n.textContent = now ? "지금 구간 — " + now.querySelector("b").textContent : "시간 초과 — 남은 항목을 정리하세요";
+    }
+    document.addEventListener("click", function (ev) {
+      const t = ev.target;
+      if (!t || !t.closest) return;
+      const host = t.closest("[data-pace]");
+      if (!host) return;
+      if (t.hasAttribute("data-pace-start")) {
+        if (paceHost && paceHost !== host) { clearInterval(paceTimer); const b = paceHost.querySelector("[data-pace-start]"); if (b) b.textContent = "▶ 시작"; }
+        paceHost = host;
+        if (paceTimer) { clearInterval(paceTimer); paceTimer = 0; t.textContent = "▶ 이어서"; return; }
+        paceT0 = Date.now() - paceSec * 1000;
+        paceTimer = setInterval(() => {
+          paceSec = Math.floor((Date.now() - paceT0) / 1000);
+          paceRender();
+        }, 500);
+        t.textContent = "⏸ 멈춤";
+      } else if (t.hasAttribute("data-pace-reset")) {
+        clearInterval(paceTimer); paceTimer = 0; paceSec = 0;
+        const b = host.querySelector("[data-pace-start]");
+        if (b) b.textContent = "▶ 시작";
+        paceHost = host;
+        paceRender();
+      }
+    });
+
     function render() {
       const round = currentRound();
       if (!round) return;
@@ -693,6 +889,8 @@
 
       const badge = document.getElementById("roundBadge");
       const items = round.items || [];
+      /* 🔍 검색어는 회차를 바꿔도 유지한다 */
+      setTimeout(applyEsSearch, 0);
       const essayN = items.filter(it => (it.kind || "essay") === "essay").length;
       const blankN = items.filter(it => it.kind === "blank").length;
       const reproN = items.filter(it => it.kind === "repro").length;
@@ -951,7 +1149,7 @@
       } catch (e) {}
     });
   </script>
-  <script src="fx.js?v=42"></script>
+  <script src="fx.js?v=45"></script>
   <script src="fx-offline.js?v=39"></script>
 </body>
 </html>

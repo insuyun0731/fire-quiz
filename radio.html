@@ -302,7 +302,7 @@
       .ep-hint { font-size: 12px; }
     }
   </style>
-  <link rel="stylesheet" href="fx.css?v=41" />
+  <link rel="stylesheet" href="fx.css?v=45" />
   <noscript><style>.ep[hidden]{display:block!important}.ep-tabs,.ep-hint{display:none!important}</style></noscript>
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
@@ -351,6 +351,20 @@
       <button type="button" class="ep-tab" role="tab" id="ep-tab-1129" aria-controls="ep-1129" aria-selected="false" tabindex="-1" data-ep="2026-11-29" data-label="1편 · 2026-11-29" title="1편 · 2026-11-29 — 연소·폭발공학 · 소화약제 · 유체·건축방재"><b>1편</b><span class="d">11-29</span></button>
     </div>
     <p class="ep-hint">날짜를 누르면 그 회차 방송만 보입니다. 기본은 가장 최근 회차입니다.</p>
+  </div>
+
+  <!-- 🔍 라디오 검색 (2026-12-09 5차 13번) — 회차 제목과 마당 본문에서 찾는다 -->
+  <div class="container" style="padding-top:8px;">
+    <div class="fx5-search" id="rdSearch">
+      <div class="fx5-search-box">
+        <span aria-hidden="true">🔍</span>
+        <input id="rdSearchQ" type="search" inputmode="search" autocomplete="off"
+               placeholder="회차·마당 키워드로 찾기 (예: 물분무, 600 ㎡, 교차회로)" aria-label="라디오 검색" />
+        <button type="button" class="fx5-search-clear" aria-label="검색어 지우기">✕</button>
+      </div>
+      <span class="fx5-search-count" id="rdSearchCount">—</span>
+    </div>
+    <p class="fx5-search-none" id="rdSearchNone">맞는 마당이 없습니다. 검색어를 줄이거나 회차를 바꿔 보세요.</p>
   </div>
 
   <main class="container">
@@ -2453,8 +2467,9 @@
     </section>
 
   </main>
-  <script src="fx.js?v=42"></script>
+  <script src="fx.js?v=45"></script>
   <script src="fx-offline.js?v=39"></script>
+  <script id="fx5-radio" src="fx5-radio.js?v=1" defer></script>
   <script>
   /* 검수표 데이터 회차별 선택 — 2026-12-08: 회차마다 따로 둔 검수표를 그 회차 버튼에서 연다 */
   (function () {
