@@ -1159,7 +1159,8 @@
     function renderDays() {
       var bar = $("#pvDays");
       if (!bar) return;
-      var show = S.tab === "serial";
+      /* 요일 탭은 목록을 보고 있을 때만 — 작품을 보는 화면에서는 자리를 비운다 */
+      var show = S.tab === "serial" && S.listOpen;
       bar.hidden = !show;
       if (!show) return;
       var html = '<button type="button" class="wt-day' + (S.day === "all" ? " on" : "") + '" data-day="all" role="tab" aria-selected="' + (S.day === "all") + '">전체</button>';
@@ -1314,6 +1315,7 @@
       if (story) story.hidden = S.listOpen;
       if (end) end.hidden = S.listOpen ? true : end.hidden;
       if (btn) { btn.setAttribute("aria-pressed", S.listOpen ? "true" : "false"); btn.textContent = S.listOpen ? "◀ 작품 보기" : "☰ 회차 목록"; }
+      renderDays();
       if (S.listOpen) {
         $("#pvNavTop").hidden = true;
         $("#pvNavBottom").hidden = true;
