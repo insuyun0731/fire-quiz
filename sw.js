@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-09e";   // 9차: 웹툰 시안 상단 탭 정리(요일 7개만·시안은 ⚙ 안) · ↓ 맨 아래 버튼 · 시험포인트 회차 끝 모음·날짜별 모음 · 댓글 UI
+const VERSION = "2026-12-10a";   // 12-10 교안(옥내소화전설비) 회차 패널 추가 — 시뮬 hy1~hy3 · 단원 메타 s141~s148
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

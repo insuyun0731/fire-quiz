@@ -548,6 +548,2041 @@
          sticky 머리말 안에 두면 목록을 펼 때 머리말이 화면을 덮으므로 본문 맨 위로 옮겼다. -->
     <div class="round-tabs" id="roundChips"></div>
     <!-- ══════════════════════════════════════════════════════════
+         2026-12-10 · 제14장 · 옥내소화전설비(NFTC 102)
+         ══════════════════════════════════════════════════════════ -->
+<section class="round-panel" data-round-id="2026-12-10" data-round="2026-12-10">
+<style>
+      /* ── 2026-12-09 · 자동화재탐지설비 시뮬레이터 전용 (이 패널 안에서만) ── */
+      .pw-sim {
+        margin: 15px 0 4px; padding: 11px 11px 12px;
+        border: 1px solid var(--line); border-radius: 16px;
+        background: linear-gradient(180deg, var(--card-soft) 0%, var(--card) 100%);
+      }
+      .pw-hd { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .pw-hd > b { font-size: 13px; font-weight: 800; color: var(--ink); letter-spacing: -.2px; }
+      .pw-hd .pw-tag {
+        margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: .2px;
+        color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+        border-radius: 999px; padding: 2px 7px; white-space: nowrap; max-width: 60%;
+        overflow: hidden; text-overflow: ellipsis;
+      }
+      .pw-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
+      .pw-modes.two { grid-template-columns: repeat(2, 1fr); }
+      .pw-mode {
+        font-family: inherit; cursor: pointer; text-align: center;
+        border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+        border-radius: 10px; padding: 6px 3px; font-size: 11px; font-weight: 800;
+        letter-spacing: -.3px; line-height: 1.25; transition: border-color .15s, background .15s, color .15s;
+      }
+      .pw-mode small { display: block; font-size: 8.4px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; margin-top: 1px; }
+      .pw-mode.on { color: #fff; border-color: transparent; background: #2563eb; box-shadow: 0 4px 12px -6px rgba(37,99,235,.8); }
+      .pw-mode.on small { color: rgba(255,255,255,.82); }
+      .pw-mode[data-m="local"].on { background: #b45309; box-shadow: 0 4px 12px -6px rgba(180,83,9,.85); }
+      .pw-mode[data-m="hose"].on { background: #0e7490; box-shadow: 0 4px 12px -6px rgba(14,116,144,.85); }
+
+      .pw-stage { display: flex; align-items: center; gap: 6px; margin-top: 9px; min-width: 0; }
+      .pw-stage .n {
+        flex: 0 0 auto; width: 17px; height: 17px; border-radius: 5px; display: grid; place-items: center;
+        background: #1d4ed8; color: #fff; font-size: 9.5px; font-weight: 800;
+      }
+      .pw-stage .t { font-size: 11.6px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pw-stage .clk { margin-left: auto; flex: 0 0 auto; font-size: 9.4px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+      .pw-canvas { position: relative; margin-top: 7px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
+      .pw-canvas canvas { display: block; width: 100%; height: auto; }
+      .pw-ovl { position: absolute; left: 7px; top: 7px; display: flex; gap: 4px; flex-wrap: wrap; pointer-events: none; max-width: calc(100% - 14px); }
+      .pw-ovl span {
+        font-size: 9px; font-weight: 800; letter-spacing: -.2px; border-radius: 999px; padding: 2px 7px;
+        background: rgba(255,255,255,.9); color: #334155; border: 1px solid rgba(148,163,184,.55);
+      }
+      html[data-theme="dark"] .pw-ovl span { background: rgba(15,23,42,.82); color: #e2e8f0; border-color: #334155; }
+
+      .pw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; }
+      .pw-tile { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 5px 8px 6px; min-width: 0; }
+      .pw-tile i { display: block; font-style: normal; font-size: 8.5px; font-weight: 800; color: var(--ink-3); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pw-tile b { display: block; font-size: 15.5px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.5px; line-height: 1.25; }
+      .pw-tile b small { font-size: 9px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; }
+      .pw-tile.bad b { color: #dc2626; }
+      .pw-tile.ok b { color: #059669; }
+
+      .pw-ctl { display: flex; align-items: center; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+      .pw-btn {
+        font-family: inherit; cursor: pointer; border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+        border-radius: 9px; padding: 5px 9px; font-size: 10.6px; font-weight: 800; letter-spacing: -.2px;
+      }
+      .pw-btn.on { background: var(--blue); border-color: transparent; color: #fff; }
+      .pw-btn[data-act="play"] { background: #1d4ed8; border-color: transparent; color: #fff; }
+      .pw-btn[data-act="play"].on { background: #b45309; }
+      .pw-sp { flex: 1 1 auto; }
+
+      .pw-slider { margin-top: 7px; }
+      .pw-slider > label { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 9.8px; font-weight: 800; color: var(--ink-3); letter-spacing: -.1px; }
+      .pw-slider > label b { font-size: 10.4px; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .pw-slider input[type="range"] { width: 100%; margin: 2px 0 0; accent-color: #2563eb; height: 18px; }
+
+      .pw-verdict { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 7px; }
+      .pw-chip {
+        font-size: 9.6px; font-weight: 800; border-radius: 999px; padding: 3px 8px;
+        border: 1px solid var(--line); background: var(--card); color: var(--ink-3); letter-spacing: -.2px;
+      }
+      .pw-chip.ok { color: #04794a; background: #e7f8ef; border-color: #b7ebcd; }
+      .pw-chip.bad { color: #b42318; background: #fef0f0; border-color: #fbcfc9; }
+      .pw-chip.mid { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+      html[data-theme="dark"] .pw-chip { background: #111c2e; border-color: #2c3b52; color: #94a3b8; }
+      html[data-theme="dark"] .pw-chip.ok { background: #06281c; border-color: #14563a; color: #6ee7b7; }
+      html[data-theme="dark"] .pw-chip.bad { background: #2a0f10; border-color: #5f1d1d; color: #fca5a5; }
+      html[data-theme="dark"] .pw-chip.mid { background: #2a2110; border-color: #5c4413; color: #fcd34d; }
+
+      .pw-narr { margin-top: 7px; font-size: 11.2px; line-height: 1.6; color: var(--ink-2); letter-spacing: -.2px; min-height: 2.9em; }
+      .pw-narr b { color: var(--ink); font-weight: 800; }
+      .pw-note { margin: 6px 0 0; font-size: 9.6px; line-height: 1.55; color: var(--ink-3); }
+      .pw-table { width: 100%; border-collapse: collapse; font-size: 10.4px; margin-top: 6px; }
+      .pw-table th, .pw-table td { border: 1px solid var(--line); padding: 3px 5px; text-align: center; }
+      .pw-table th { background: var(--card-soft); font-weight: 800; color: var(--ink-2); font-size: 9.6px; }
+      #hy1 .pw-modes { grid-template-columns: repeat(4, 1fr); }
+      #hy1 .pw-mode, #hy2 .pw-mode { font-size: 10px; padding: 5px 2px; }
+      #hy1 .pw-mode small, #hy2 .pw-mode small { font-size: 8.2px; }
+      @media (max-width: 420px) {
+        .pw-tile b { font-size: 14px; }
+        .pw-mode { font-size: 10.4px; padding: 5px 2px; }
+        .pw-narr { font-size: 10.6px; min-height: 3.2em; }
+      }
+    </style>
+
+    <style>
+      /* ── 2026-12-10 추가분 ───────────────────────────── */
+      .ch-sec .ex-list { margin: 8px 0 10px; padding-left: 18px; }
+      .ch-sec .ex-list li { font-size: 12.8px; line-height: 1.72; color: var(--ink-2); margin: 0 0 6px; }
+      .ch-sec .ex-list li b { color: var(--ink); font-weight: 800; }
+      .pw-chip.dim { opacity: .48; }
+      .pw-table-wrap { overflow-x: auto; margin-top: 6px; }
+      .pw-table input[type="number"] {
+        width: 78px; font-family: inherit; font-size: 11px; font-weight: 800; color: var(--ink);
+        background: var(--card); border: 1.5px solid var(--line); border-radius: 8px;
+        padding: 4px 6px; text-align: right;
+      }
+      .pw-table input[type="number"]:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+      @media (max-width: 420px) {
+        .ch-sec .ex-list li { font-size: 12.2px; }
+        .pw-table { font-size: 9.8px; }
+        .pw-table input[type="number"] { width: 64px; font-size: 10.2px; }
+      }
+    </style>
+
+    <article class="card">
+      <div class="sheet-head ch-cover">
+        <span class="eyebrow">제14장 · 2026-12-10 (목)</span>
+        <h1>물을 사람 손까지 데려가는 설비 — <em>옥내소화전설비</em>의 수원·가압·방수압력·배관</h1>
+        <p class="lede">
+          스프링클러는 불이 나면 스스로 물을 뿌린다. 옥내소화전은 그렇지 않다. 누군가 함문을 열고, 호스를 풀고, 노즐을 잡고, 밸브를 돌려야
+          물이 나온다. 그런데도 옥내소화전은 거의 모든 특정소방대상물에 들어간다. 이유는 하나다. 사람이 판단해서 <b>불이 있는 그 자리</b>에
+          물을 대기 때문이다. 스프링클러가 구역 전체를 식히는 설비라면, 옥내소화전은 <b>한 점을 겨냥하는</b> 설비다.
+          이 장은 그 한 점까지 물이 가는 길을 따라간다 — 물이 있어야 하고(수원), 밀어 올릴 힘이 있어야 하고(가압송수장치),
+          층마다 도착할 길이 있어야 하며(배관), 마지막에 사람이 잡을 손잡이가 있어야 한다(방수구·호스·노즐).
+        </p>
+        <div class="meta-row">
+          <span class="meta-pill">옥내소화전설비의 화재안전기술기준(NFTC 102) · 시행 2026. 7. 1.</span>
+          <span class="meta-pill">14.1 ~ 14.8 · 표 10 · 도해 4</span>
+          <span class="meta-pill">시뮬레이터 3</span>
+          <span class="meta-pill">학습 25~30분</span>
+        </div>
+      </div>
+
+      <div class="ch-toc">
+        <b>이 장의 차례</b>
+        <ol>
+          <li><span>14.1</span>왜 옥내소화전인가 — 수원에서 노즐까지의 한 줄기</li>
+          <li><span>14.2</span>수원 — 2.6 ㎥와 옥상수조의 3분의 1</li>
+          <li><span>14.3</span>가압송수장치 — 성능곡선이 정하는 세 개의 압력</li>
+          <li><span>14.4</span>방수압력의 두 시험 — 0.17 ㎫(동시 사용)와 0.7 ㎫(한 개 사용)</li>
+          <li><span>14.5</span>배관 — 흡입에서 토출까지, 물이 멈추는 자리</li>
+          <li><span>14.6</span>방수구·함·호스 — 25 m와 40 ㎜, 그리고 25 ㎜</li>
+          <li><span>14.7</span>전원·제어·배선 — 20분을 이어 주는 것</li>
+          <li><span>14.8</span>하루 정리 — 숫자 지도와 함정</li>
+        </ol>
+      </div>
+
+      <!-- ══ 14.1 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s141">
+        <h2><span class="sn">14.1</span>왜 옥내소화전인가 — 수원에서 노즐까지의 한 줄기</h2>
+
+        <p>
+          옥내소화전설비의 계통은 단순하다. <b>수원 → 흡입배관 → 주펌프 → 토출배관 → 수직배관 → 층마다의 방수구 → 호스 → 노즐.</b>
+          이 하나의 줄기에 물을 채워 두는 물올림장치, 압력을 감시하는 기동용수압개폐장치, 소방차가 물을 넣는 송수구,
+          정전에도 펌프를 돌리는 비상전원이 곁가지로 붙는다. 곁가지는 줄기를 대신하지 못한다. 물이 없으면 펌프가 서고,
+          펌프가 서면 배관에 물이 차 있어도 위층으로 올라가지 않는다.
+        </p>
+
+        <div class="tbl-cap">표 14-1 · 수원에서 노즐까지 — 구성과 기준이 요구하는 것</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>구성</th><th>하는 일</th><th>기준이 요구하는 것</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>수원(수조)</td><td>20분 분량의 물을 담아 둔다</td><td>가장 많이 설치된 층의 개수(2개를 넘으면 2개) × 2.6 ㎥ 이상 — 수원(2.1.1)</td></tr>
+              <tr><td>옥상수조</td><td>펌프가 멈춰도 자연낙차로 물을 보낸다</td><td>유효수량 <b>외에</b> 그 3분의 1 이상을 옥상에 별도로 — 옥상수조(2.1.2)</td></tr>
+              <tr><td>가압송수장치</td><td>물을 필요한 압력까지 밀어 올린다</td><td>어느 층에서나 노즐 선단 0.17 ㎫ 이상·130 L/min 이상(2개 동시 사용) — 가압송수장치(2.2.1.3)</td></tr>
+              <tr><td>기동용수압개폐장치</td><td>배관 압력이 떨어지면 펌프를 켠다</td><td>압력챔버를 쓰면 용적 100 L 이상 — 기동용수압개폐장치(2.2.1.11)</td></tr>
+              <tr><td>배관</td><td>물이 지나갈 길을 만든다</td><td>토출 측 주배관 유속 4 ㎧ 이하, 수직배관 50 ㎜·가지배관 40 ㎜ 이상(호스릴 32·25 ㎜) — 배관(2.3.5)</td></tr>
+              <tr><td>방수구·함·호스</td><td>사람이 잡는 끝단</td><td>층마다, 각 부분에서 <b>평면상 수평거리</b> 25 m 이하·바닥 1.5 m 이하 — 방수구(2.4.2)</td></tr>
+              <tr><td>송수구</td><td>소방차가 물을 보충한다</td><td>지면 0.5~1 m, 구경 65 ㎜, 연결배관에 개폐밸브 없음 — 송수구(2.3.12)</td></tr>
+              <tr><td>비상전원</td><td>정전에도 20분을 더 돌린다</td><td>설비를 유효하게 20분 이상 작동 — 전원(2.5.3.2)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          이 표에서 눈여겨볼 것은 <b>“<span class="hl-num">20분</span>”이 두 곳에 걸려 있다</b>는 점이다. 수원은 20분 분량의 물을, 비상전원은 20분의 전기를 요구한다.
+          둘 중 하나만 갖춰도 소용이 없다. 물이 있어도 펌프가 서면 물은 위층으로 올라가지 않고, 전기가 있어도 수조가 비면
+          펌프는 <b>프라이밍을 잃고</b> 공급이 중단된다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">흐름의 순서 = 수원 → 흡입 → 주펌프 → 토출 → 방수구 → 호스·노즐</span>
+          <ul class="sym">
+            <li>주 방수 경로 : 물이 실제로 지나가는 한 줄기(위 순서)</li>
+            <li>물올림수조 : 흡입배관 쪽으로 붙는 <b>보조 분기</b>(<span class="hl-exc">수원 수위가 펌프보다 낮을 때</span>)</li>
+            <li>충압펌프 : 주펌프와 <b class="hl-trap">직렬로 이어지는 구성품이 아니라</b>, 같은 토출 측에 병렬로 붙는 별도 펌프</li>
+            <li>순환배관·릴리프밸브 : 토출 측에서 <b>수원으로 되돌아가는 길</b> 위에 놓인다(14.3에서 자세히)</li>
+          </ul>
+        </div>
+
+        <figure class="figure">
+          <div class="fig-box">
+            <svg viewBox="0 0 440 300" role="img" aria-label="수원에서 흡입배관, 주펌프, 토출배관, 수직배관, 방수구를 지나 호스와 노즐까지 이어지는 계통도와, 수원으로 되돌아가는 순환배관·릴리프밸브의 위치를 보여 주는 개념도">
+              <text x="8" y="14" class="tk" font-size="10.5">개념도 · 주 방수 경로와 되돌아가는 길</text>
+
+              <!-- 수원 -->
+              <rect x="14" y="212" width="92" height="62" rx="6" class="box" />
+              <path d="M20 240 h80" class="ln-b dash" />
+              <text x="60" y="234" class="tb" font-size="9" text-anchor="middle">수원(수조)</text>
+              <text x="60" y="250" class="tm" font-size="8" text-anchor="middle">유효수량 + 옥상 1/3</text>
+
+              <!-- 흡입 -->
+              <path d="M60 212 V178 H150" class="ln-ink" />
+              <text x="66" y="172" class="tm" font-size="8.2">흡입배관 · 여과장치</text>
+
+              <!-- 주펌프 -->
+              <circle cx="176" cy="178" r="26" class="box" />
+              <text x="176" y="175" class="tb" font-size="8.6" text-anchor="middle">주펌프</text>
+              <text x="176" y="187" class="tm" font-size="7.6" text-anchor="middle">전동기</text>
+
+              <!-- 토출 -->
+              <path d="M202 178 H300" class="ln-ink" />
+              <text x="210" y="170" class="tm" font-size="8.2">토출배관 · 압력계</text>
+
+              <!-- 체크밸브 -->
+              <path d="M246 170 l-8 16 h16 z" class="bar-2" />
+              <text x="246" y="200" class="tm" font-size="7.6" text-anchor="middle">체크밸브</text>
+
+              <!-- 순환배관: 펌프와 체크밸브 사이에서 분기해 수원으로 -->
+              <path d="M228 192 V262 H106" class="ln-r" />
+              <circle cx="228" cy="236" r="6" fill="var(--card)" stroke="var(--red)" stroke-width="1.4" />
+              <text x="238" y="239" class="tr" font-size="7.8">릴리프밸브</text>
+              <text x="120" y="256" class="tr" font-size="7.6">순환배관 → 수원으로 되돌림 (20 ㎜ 이상)</text>
+
+              <!-- 수직배관 -->
+              <path d="M300 178 V60 H372" class="ln-ink" />
+              <text x="306" y="120" class="tm" font-size="8.2">수직배관</text>
+
+              <!-- 방수구 -->
+              <rect x="372" y="48" width="56" height="26" rx="5" class="box" />
+              <text x="400" y="64" class="tb" font-size="8.4" text-anchor="middle">방수구·함</text>
+              <path d="M400 48 V34 h-30" class="ln-ink" />
+              <text x="352" y="30" class="tm" font-size="8">호스 → 노즐</text>
+
+              <!-- 옥상수조 -->
+              <rect x="308" y="34" width="58" height="22" rx="5" class="box" />
+              <text x="337" y="48" class="tb" font-size="8" text-anchor="middle">옥상수조</text>
+              <path d="M337 56 V60" class="ln-b" />
+
+              <!-- 충압펌프 병렬 -->
+              <circle cx="176" cy="112" r="17" fill="var(--card)" stroke="var(--blue)" stroke-width="1.2" />
+              <text x="176" y="115" class="tb" font-size="7.4" text-anchor="middle">충압펌프</text>
+              <path d="M176 129 V152" class="ln-b" />
+              <path d="M300 112 H192" class="ln-b" />
+              <path d="M300 112 V178" class="ln-b" />
+              <text x="212" y="106" class="tb" font-size="7.6">별도 펌프로 병렬 연결</text>
+
+              <!-- 물올림수조 -->
+              <rect x="96" y="146" width="44" height="24" rx="4" fill="var(--card)" stroke="var(--blue)" stroke-width="1.1" />
+              <text x="118" y="160" class="tb" font-size="7.2" text-anchor="middle">물올림</text>
+              <path d="M140 170 H150" class="ln-b dash" />
+
+              <!-- 송수구 -->
+              <path d="M300 230 H352" class="ln-g" />
+              <text x="308" y="224" class="tg" font-size="7.8">송수구(소방차)</text>
+
+              <text x="8" y="288" class="tm" font-size="7.8">※ 순환배관은 체절운전의 열을 빼는 길이고, 릴리프밸브는 그 길에 압력이 걸릴 때 열리는 안전판이다.</text>
+              <text x="8" y="298" class="tm" font-size="7.8">※ 충압펌프는 주펌프를 대신하는 직렬 구성품이 아니라, 같은 토출부에 병렬로 붙는 별도 펌프다.</text>
+            </svg>
+          </div>
+          <figcaption>그림 14-1 · 주 방수 경로 한 줄기와, 수원으로 되돌아가는 순환배관의 자리</figcaption>
+        </figure>
+
+        <p>
+          계통도에서 자주 틀리는 자리가 셋이다. 첫째, <b>물올림수조를 주 경로에 끼워 넣는 것</b>이다. 물올림수조는 흡입배관 쪽에 붙어
+          “펌프 입구에 물을 채워 두는” 보조 설비이지, 물이 지나가는 본줄기가 아니다. 둘째, <b>충압펌프를 주펌프 위나 아래에 직렬로
+          그리는 것</b>이다. 충압펌프는 주펌프가 켜지지 않을 만큼 작은 압력 변동을 혼자 버티는 별도 펌프이고, 토출 측에서 주펌프와
+          같은 배관으로 만난다. 셋째, <b>순환배관을 방수 경로에서 빠져나가는 가지로만 그리는 것</b>이다. 순환배관은 체절운전에서 생긴 열을
+          수원으로 되돌려 보내는 길이고, 그 길 위에 압력이 걸리면 열리는 릴리프밸브가 함께 붙는다.
+        </p>
+      </section>
+
+      <!-- ══ 14.2 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s142">
+        <h2><span class="sn">14.2</span>수원 — 2.6 ㎥와 옥상수조의 3분의 1</h2>
+
+        <h3>① 수원량은 어느 층을 보고 정하는가</h3>
+        <p>
+          수원의 양은 건물 전체의 소화전 개수로 정하지 않는다. <b>“옥내소화전의 설치개수가 가장 많은 층”</b>을 찾아 그 층의 개수를 세고,
+          <b>2개를 넘으면 2개로 계산</b>한다(수원 2.1.1). 열 개가 달린 층이 있어도 계산에는 2개만 들어간다. 이때 2.6 ㎥에는
+          <b>호스릴옥내소화전설비도 포함</b>한다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">V<sub>수원</sub> = N<sub>계산</sub> × 2.6 ㎥</span>
+          <ul class="sym">
+            <li>V<sub>수원</sub> : 수원의 유효수량(㎥)</li>
+            <li>N<sub>계산</sub> : 가장 많이 설치된 층의 설치개수. 2개를 넘으면 2로 본다(개)</li>
+            <li>2.6 ㎥ : 소화전 1개분의 기준 수량(㎥/개)</li>
+          </ul>
+          <p class="sym-eg">• 예시 : 5층에 3개, 나머지 층에 2개씩 → N<sub>계산</sub> = 2 → 2 × 2.6 = <b>5.2 ㎥ 이상</b></p>
+          <p class="sym-eg">• 검산 : 130 L/min × 20분 = 2,600 L = 2.6 ㎥ → 2개분이면 5,200 L = <b>5.2 ㎥</b></p>
+        </div>
+
+        <p>
+          <b><span class="hl-num">2.6 ㎥</span>가 어디서 나온 값인지</b>는 기준이 적어 두지 않았다. 다만 2.6 ㎥는 2,600 L이고, 이 값은 <b>130 L/min로 20분 동안 흐르는 양</b>과
+          정확히 맞아떨어진다. 그래서 수원의 기본 단위를 “1개분”이 아니라 <b>“1개를 20분 쓰는 양”</b>으로 읽는 설명이 널리 쓰인다.
+          이것은 수치를 잇는 검산이지, “130 × 20으로 2.6 ㎥를 정했다”고 확인된 입법 연혁이 아니다.
+          개수를 2개로 자른 것도 같은 맥락으로 읽는다. 기준은 <b>그 층의 소화전을 동시에 사용(2개 이상이면 2개)하는 상태</b>를
+          방수성능의 전제로 삼고 있으므로(가압송수장치 2.2.1.3), 2개를 20분 쓰는 물이 기준선이 된다.
+        </p>
+
+        <h3>② 옥상수조 — 3분의 1은 더하는 양이다</h3>
+        <p>
+          수원은 계산한 유효수량만으로 끝나지 않는다. <b>유효수량 외에 그 3분의 1 이상을 옥상에 설치</b>해야 한다(옥상수조 2.1.2).
+          <span class="hl-trap">“전체 수원의 3분의 1을 옥상으로 옮긴다”가 아니라</span> <b>“계산한 양에 3분의 1을 더 얹는다”</b>는 뜻이다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">V<sub>옥상</sub> = <span class="fx-frac"><span class="fx-num">V<sub>수원</sub></span><span class="fx-den">3</span></span></span>
+          <ul class="sym">
+            <li>V<sub>옥상</sub> : 옥상에 두어야 하는 수량(㎥)</li>
+            <li>V<sub>수원</sub> : 가장 많이 설치된 층 기준으로 계산한 유효수량(㎥)</li>
+            <li>3 : 유효수량의 3분의 1 이상</li>
+          </ul>
+          <p class="sym-eg">• 예시 : 5.2 ㎥ ÷ 3 = 1.7333… ㎥ → 0.01 ㎥ 단위로 올려 <b>1.74 ㎥ 이상</b>으로 잡는다</p>
+          <p class="sym-eg">• 전체 : 5.2 ㎥ + 1.7333… ㎥ = 6.9333… ㎥ → 같은 방식으로 <b>6.94 ㎥</b></p>
+          <p class="sym-eg">• 확인 : 1.74 ㎥와 6.94 ㎥는 정밀값을 0.01 ㎥ 단위로 올린 <b>설계 예</b>다. 계산 자체의 값은 1.7333…·6.9333… ㎥다</p>
+        </div>
+
+        <p>
+          <b>왜 옥상에 따로 두는가.</b> 옥상수조는 펌프의 힘을 빌리지 않는 물이다. 정전으로 펌프가 서거나 펌프가 고착되어도
+          옥상에 물이 있으면 <b>자연낙차만으로 아래층 방수구까지 물이 내려간다</b>. 다만 이것이 최상층의 방수성능까지 보장한다는 뜻은 아니다.
+          자연낙차로 내려보낼 수 있는 것과 0.17 ㎫·130 L/min을 그 층의 노즐 선단에서 만족하는 것은 다른 문제이고, 후자는 가압송수장치의 성능 조건이다.
+          3분의 1이라는 비율의 산정 근거는 기준에 적혀 있지 않으므로, 이 교안은 비율의 크기보다 <b>“펌프 없이도 흐르는 물을 남겨 둔다”는 설계 의도</b>를
+          중심에 둔다.
+        </p>
+
+        <p>옥상수조를 두지 않아도 되는 경우는 일곱 가지다(옥상수조 2.1.2 단서). 외우기보다 “왜 이 경우에는 옥상 물이 필요 없는가”로 읽으면 대부분 설명된다.</p>
+
+        <div class="tbl-cap">표 14-2 · 옥상수조를 두지 않아도 되는 경우와 그 이유</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>경우</th><th>읽는 방법</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>지하층만 있는 건축물</td><td>옥상 자체가 없고 방수구가 모두 펌프보다 낮다.</td></tr>
+              <tr><td>고가수조를 가압송수장치로 설치</td><td>고가수조 자체가 자연낙차 수원이다. 다만 이 면제는 <b class="hl-exc">옥상수조를 두지 않아도 된다는 것</b>이고, 2.1.1의 기본 유효수량까지 면제되는 것은 아니다.</td></tr>
+              <tr><td><b>수원이 최상층에 설치된 방수구보다 높은 위치</b>에 있는 경우</td><td>기준이 정한 비교 대상은 <b>옥상이 아니라 최상층의 방수구</b>다. 수원이 그보다 높으면 낙차가 이미 확보된다.</td></tr>
+              <tr><td>건축물의 높이가 지표면으로부터 10 m 이하</td><td>기준은 이유를 적지 않는다. 높이 10 m를 하나의 경계로만 두고, “잔류 수두가 남기 때문”처럼 이유를 단정하지 않는다.</td></tr>
+              <tr><td>주펌프와 동등 이상 성능의 별도 펌프를 내연기관 기동과 연동해 두거나 비상전원에 연결해 둔 경우</td><td>펌프 자체가 백업이므로 물을 따로 들고 있을 필요가 없다.</td></tr>
+              <tr><td>동결 우려가 있는 장소에서 기동스위치 보호판을 옥내소화전함 안에 둔 경우(2.2.1.9 단서)</td><td>그 대상은 <b>학교·공장·창고시설(2.1.2에 따라 옥상수조를 설치한 대상은 제외)</b>로 한정되고, 그 대신 <b>주펌프와 동등 이상 성능의 별도 펌프</b>를 추가로 둔다(2.2.1.10). 그 별도 펌프도 2.2.1.10의 다섯 가지 예외에 해당하면 설치하지 않을 수 있다.</td></tr>
+              <tr><td>가압수조를 가압송수장치로 설치</td><td>가압수조가 압력과 물을 함께 들고 있다.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>③ 수조 자체의 요구 — 물을 담는 그릇도 설비다</h3>
+        <p>
+          수조로 수원을 설치할 때는 소화설비 <b>전용 수조</b>가 원칙이다(2.1.4). 다른 설비와 겸용하려면 옥내소화전설비의 풋밸브·흡수구를
+          다른 설비의 것보다 <b>낮은 위치</b>에 두어야 한다(2.1.4.1). 수위가 내려갈 때 남는 물이 옥내소화전 쪽에 먼저 남게 하려는 것이다.
+          겸용 수조의 유효수량은 <b>두 흡수구 사이의 수량</b>으로 본다(2.1.5).
+        </p>
+
+        <div class="tbl-cap">표 14-3 · 옥내소화전설비용 수조에 붙는 여덟 가지 요구</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>요구</th><th>왜 필요한가</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>점검에 편리한 곳(2.1.6.1)</td><td>수위와 밸브를 사람이 확인할 수 있어야 물이 있는지 없는지를 안다.</td></tr>
+              <tr><td>동결방지 또는 동결 우려가 없는 장소(2.1.6.2)</td><td>얼면 관이 막히고 수조가 갈라진다. 배관·가압송수장치에도 같은 요구가 걸린다(2.2.1.2·2.3.9).</td></tr>
+              <tr><td>외측 수위계(2.1.6.3)</td><td>구조상 불가피하면 맨홀 등으로 물의 양을 쉽게 확인할 수 있게 한다.</td></tr>
+              <tr><td>고정식 사다리(2.1.6.4)</td><td>수조 상단이 바닥보다 높을 때 점검자가 올라갈 통로.</td></tr>
+              <tr><td>실내 조명설비(2.1.6.5)</td><td>수조가 실내에 있을 때.</td></tr>
+              <tr><td>청소용 배수밸브 또는 배수관(2.1.6.6)</td><td>밑부분에. 퇴적물을 빼야 수량이 유지된다.</td></tr>
+              <tr><td>“옥내소화전소화설비용 수조” 표지(2.1.6.7)</td><td>겸용하면 겸용 설비 이름도 함께 표시한다.</td></tr>
+              <tr><td>“옥내소화전소화설비용 배관” 표지(2.1.6.8)</td><td>펌프 흡수배관·수직배관과 수조의 접속부분에. 가까운 곳에 펌프 표지(2.2.1.15)가 있으면 생략할 수 있다.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ── 시뮬레이터 ① ───────────────────────────── -->
+        <div class="pw-sim" id="hy1">
+          <div class="pw-hd">
+            <b>시뮬레이터 ① 설치개수 → 수원 요구량 → 옥상수조</b>
+            <span class="pw-tag" id="hy1Tag">요구량 산정 — 충족 판정 아님</span>
+          </div>
+
+          <div class="pw-modes two" role="group" aria-label="옥상수조 면제 여부">
+            <button type="button" class="pw-mode on" data-p1x="no">옥상수조 설치<small>유효수량 + 3분의 1</small></button>
+            <button type="button" class="pw-mode" data-p1x="yes">고가수조식 면제<small>옥상수조만 면제</small></button>
+          </div>
+
+          <div class="pw-stage">
+            <span class="n">1</span>
+            <span class="t" id="hy1Stg">층별 설치개수로 요구량을 산정합니다</span>
+            <span class="clk" id="hy1Clk">—</span>
+          </div>
+
+          <div class="pw-canvas">
+            <canvas id="hy1Cv" width="1000" height="520" role="img" aria-label="건물 단면의 층마다 소화전 아이콘이 개수만큼 찍히고, 가장 많이 설치된 층이 강조되며, 아래 수조와 옥상수조의 크기가 요구량에 따라 바뀌는 그림"></canvas>
+          </div>
+
+          <div class="pw-grid">
+            <div class="pw-tile"><i>최대 설치개수</i><b><span id="hy1Nmax">2</span> <small>개</small></b></div>
+            <div class="pw-tile"><i>계산에 쓰는 개수</i><b><span id="hy1Ncal">2</span> <small>개</small></b></div>
+            <div class="pw-tile"><i>수원 유효수량(요구)</i><b><span id="hy1Vw">5.2</span> <small>㎥</small></b></div>
+            <div class="pw-tile"><i>옥상수조(요구)</i><b><span id="hy1Vr">1.74</span> <small>㎥</small></b></div>
+          </div>
+
+          <div class="pw-verdict">
+            <span class="pw-chip mid" id="hy1ChipA">요구량 산정값</span>
+            <span class="pw-chip" id="hy1ChipB">전체 합계 —</span>
+          </div>
+
+          <div class="pw-slider">
+            <label>층별 설치개수 <b><span id="hy1Nv">2</span> 개</b></label>
+            <input type="range" id="hy1Nr" min="0" max="5" step="1" value="2" aria-label="층마다 설치된 소화전 개수" />
+          </div>
+          <div class="pw-slider">
+            <label>층 수 <b><span id="hy1Fv">8</span> 층</b></label>
+            <input type="range" id="hy1Fr" min="2" max="30" step="1" value="8" aria-label="건물 층 수" />
+          </div>
+
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn" data-act="play" id="hy1Play">▶ 재생</button>
+            <button type="button" class="pw-btn" id="hy1Reset">↺ 초기화</button>
+            <span class="pw-sp"></span>
+            <button type="button" class="pw-btn on" id="hy1Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn on" id="hy1Sfx" aria-pressed="true">🎵 효과음</button>
+          </div>
+
+          <p class="pw-narr" id="hy1Narr">층마다 2개씩 설치된 8층 건물입니다. 계산에 쓰는 개수는 2개이고, 수원 유효수량 요구량은 5.2 ㎥, 옥상수조는 1.74 ㎥입니다.</p>
+          <p class="pw-note">
+            <b>실패 조건 체험</b> — 설치개수를 3개로 올려 보세요. 화면의 아이콘은 3개가 되지만 <b>계산에 쓰는 개수는 2개에서 멈추고</b>
+            수원 요구량이 더 늘지 않습니다. 0개로 내리면 “계산 대상 없음”이 됩니다.
+            이 화면의 숫자는 <b>기준이 요구하는 최소량(요구량)</b>입니다. 실제 수조에 들어 있는 양과 비교해 충족 여부를 판단하는 것은 별도 일이며,
+            이 화면은 적합·부적합을 판정하지 않습니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- ══ 14.3 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s143">
+        <h2><span class="sn">14.3</span>가압송수장치 — 성능곡선이 정하는 세 개의 압력</h2>
+
+        <h3>① 펌프는 세 개의 점으로 심사한다</h3>
+        <p>
+          원심펌프는 유량이 늘면 양정이 떨어진다. 그 관계를 그린 것이 <b>성능곡선</b>이다. 기준은 곡선 전체의 모양을 요구하지 않고
+          <b>세 지점</b>만 요구한다(가압송수장치 2.2.1.7).
+        </p>
+
+        <div class="tbl-cap">표 14-4 · 펌프 성능의 세 지점</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>지점</th><th>유량</th><th>요구되는 압력</th><th>왜 이 지점인가</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>체절운전</b></td><td>0 (토출 측 개폐밸브를 닫은 상태)</td><td>정격토출압력의 <b class="hl-num">140 % 이하</b></td>
+                <td>밸브를 다 잠갔을 때가 펌프가 낼 수 있는 가장 높은 압력이다. 이 값이 너무 높으면 배관·밸브·호스가 그 압력을 견뎌야 한다</td>
+              </tr>
+              <tr>
+                <td><b>정격점</b></td><td>정격토출량</td><td>정격토출압력</td><td>설계 기준점. 표찰에 적히는 값이다</td>
+              </tr>
+              <tr>
+                <td><b>과부하점</b></td><td>정격토출량의 <b>150 %</b></td><td>정격토출압력의 <b class="hl-num">65 % 이상</b></td>
+                <td>실제 방수에서는 손실 때문에 유량이 정격을 넘는 경우가 생긴다. 곡선이 급히 꺾이면 말단 압력이 무너진다</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">P<sub>체절</sub> ≤ 1.40 × P<sub>정격</sub> &nbsp;·&nbsp; P<sub>150%</sub> ≥ 0.65 × P<sub>정격</sub></span>
+          <ul class="sym">
+            <li>P<sub>체절</sub> : 토출 측을 잠근 상태의 압력(㎫)</li>
+            <li>P<sub>150%</sub> : 정격토출량의 1.5배로 운전할 때의 압력(㎫)</li>
+            <li>P<sub>정격</sub> : 정격토출압력(㎫)</li>
+          </ul>
+          <p class="sym-eg">• 예시 : 정격토출압력 0.50 ㎫·정격토출량 260 L/min인 펌프</p>
+          <p class="sym-eg">• 체절 상한 : 0.50 × 1.40 = <b>0.70 ㎫ 이하</b></p>
+          <p class="sym-eg">• 과부하 하한 : 0.50 × 0.65 = <b>0.325 ㎫ 이상</b> (이때 유량 = 260 × 1.5 = <b>390 L/min</b>)</p>
+          <p class="sym-eg">• 판정 예 : 체절 0.66 ㎫(132 %)·150 %에서 0.34 ㎫(68 %) → <b>두 조건 충족</b></p>
+          <p class="sym-eg">• 판정 예 : 체절 0.75 ㎫(150 %) → <b>체절 조건만 실패</b> / 체절 0.69 ㎫(138 %)·150 %에서 0.30 ㎫(60 %) → <b>150 % 조건만 실패</b></p>
+        </div>
+
+        <p>
+          <b>두 판정을 섞지 않는 것</b>이 중요하다. 체절점은 유량 0에서, 150 %점은 정격의 1.5배 유량에서 각각 따로 본다.
+          한 지점이 기준 안에 들었다고 다른 지점이 자동으로 통과하는 것이 아니고, 한 지점이 실패했다고 다른 지점의 값을 볼 필요가 없어지는 것도 아니다.
+          두 조건이 동시에 어긋날 때는 <b>두 실패를 함께</b> 표시해야 무엇을 고쳐야 하는지가 남는다.
+        </p>
+
+        <figure class="figure">
+          <div class="fig-box">
+            <svg viewBox="0 0 440 280" role="img" aria-label="가로축 유량, 세로축 양정의 펌프 성능곡선에서 체절점과 정격점, 정격토출량 150 퍼센트 지점, 140 퍼센트 상한선과 65 퍼센트 하한선을 표시한 개념도">
+              <text x="8" y="14" class="tk" font-size="10.5">개념도 · Q-H 곡선 위의 세 지점</text>
+
+              <!-- 축 -->
+              <path d="M46 226 H410" class="ln-mid" />
+              <path d="M46 226 V42" class="ln-mid" />
+              <text x="410" y="240" class="tm" font-size="8" text-anchor="end">유량 Q</text>
+              <text x="40" y="44" class="tm" font-size="8" text-anchor="end">압력 P</text>
+
+              <!-- 140% 상한 -->
+              <path d="M46 62 H392" class="ln-r dash" />
+              <text x="300" y="58" class="tr" font-size="8">140 % 상한</text>
+
+              <!-- 65% 하한 -->
+              <path d="M46 186 H392" class="ln-b dash" />
+              <text x="300" y="200" class="tb" font-size="8">65 % 하한</text>
+
+              <!-- 곡선 -->
+              <path d="M46 96 C140 108 230 140 300 168 S 372 196 400 206" class="ln-ink" />
+
+              <!-- 체절점 -->
+              <circle cx="46" cy="96" r="5" fill="var(--green)" />
+              <text x="54" y="92" class="tg" font-size="8.2">체절점 (Q=0)</text>
+
+              <!-- 정격점 -->
+              <circle cx="196" cy="132" r="5" fill="var(--blue)" />
+              <path d="M196 132 V226" class="ln-b dash" />
+              <text x="200" y="120" class="tb" font-size="8.2">정격점</text>
+              <text x="196" y="240" class="tm" font-size="7.6" text-anchor="middle">정격토출량</text>
+
+              <!-- 150%점 -->
+              <circle cx="320" cy="174" r="5" fill="var(--red)" />
+              <path d="M320 174 V226" class="ln-r dash" />
+              <text x="324" y="164" class="tr" font-size="8.2">150 % 지점</text>
+              <text x="320" y="240" class="tm" font-size="7.6" text-anchor="middle">정격 × 1.5</text>
+
+              <!-- 실패 예 -->
+              <path d="M46 50 C140 62 220 96 300 128" class="ln-r dash" />
+              <text x="150" y="72" class="tr" font-size="7.8">상한을 넘는 곡선 — 체절 조건 실패</text>
+              <path d="M46 96 C140 118 232 176 300 214" class="ln-b dash" />
+              <text x="176" y="214" class="tb" font-size="7.8">급히 꺾이는 곡선 — 150 % 조건 실패</text>
+
+              <text x="8" y="262" class="tm" font-size="7.8">※ 곡선의 모양은 원리 비교를 위한 개념도다. 실제 판정은 제조사 성능곡선의 두 지점 값으로 한다.</text>
+              <text x="8" y="272" class="tm" font-size="7.8">※ 두 조건은 각각 판정한다. 하나가 실패해도 다른 하나의 값을 함께 확인하고, 둘 다 어긋나면 둘 다 표시한다.</text>
+            </svg>
+          </div>
+          <figcaption>그림 14-2 · 체절점과 150 %점은 서로 다른 자리에서 따로 심사한다</figcaption>
+        </figure>
+
+        <p>
+          <b>곡선과 배관 재료가 만나는 자리</b>도 짚어 둔다. 배관과 이음쇠는 <b>배관 내 사용압력이 1.2 ㎫ 미만</b>인 경우와
+          <b>1.2 ㎫ 이상</b>인 경우로 재료가 갈린다(2.3.1.1·2.3.1.2). 이 1.2 ㎫는 <b>그 배관 구간이 실제로 받는 사용압력</b>의 구분이다.
+          정격토출압력에 1.4를 곱한 값이 자동으로 재료 등급을 정하는 것이 아니므로, “정격 0.8 × 1.4 = 1.12 ㎫이니 1.2 ㎫ 미만 재료로 확정”처럼
+          결론을 먼저 내리지 않는다. 재료 선택은 그 구간의 사용압력과 체절 시 압력을 함께 놓고 판단한다.
+        </p>
+
+        <h3>② 양정은 어디까지 올려야 하는가</h3>
+        <p>
+          기준은 두 가지 방식의 가압송수장치에 대해 <b>식을 직접</b> 준다. 고가수조의 자연낙차를 이용하는 방식은 낙차로,
+          압력수조는 압력으로 적는다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">H = h<sub>1</sub> + h<sub>2</sub> + 17</span>
+          <ul class="sym">
+            <li>H : 필요한 낙차(m)</li>
+            <li>h<sub>1</sub> : 호스의 마찰손실수두(m)</li>
+            <li>h<sub>2</sub> : 배관의 마찰손실수두(m)</li>
+            <li>17 : 노즐 선단 압력 0.17 ㎫을 수두로 환산한 값(m)</li>
+          </ul>
+          <p class="sym-eg">• 예시 : 호스 손실 5.2 m + 배관 손실 6.8 m + 17 m = <b>29 m</b></p>
+          <p class="sym-eg">• 검산 : 29 m × 0.0098 ㎫/m ≈ <b>0.284 ㎫</b> (그중 17 m가 0.1666… ㎫ ≈ 노즐 몫)</p>
+        </div>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">P = p<sub>1</sub> + p<sub>2</sub> + p<sub>3</sub> + 0.17</span>
+          <ul class="sym">
+            <li>P : 필요한 압력(㎫)</li>
+            <li>p<sub>1</sub> : 호스의 마찰손실수두압(㎫)</li>
+            <li>p<sub>2</sub> : 배관의 마찰손실수두압(㎫)</li>
+            <li>p<sub>3</sub> : 낙차의 환산수두압(㎫)</li>
+            <li>0.17 : 노즐 선단에서 확보해야 하는 압력(㎫)</li>
+          </ul>
+          <p class="sym-eg">• 검산 : P = ρgh로 17 m를 압력으로 바꾸면 1,000 × 9.81 × 17 = 166,770 Pa ≈ <b>0.167 ㎫</b></p>
+          <p class="sym-eg">• 그래서 두 식의 17 m와 0.17 ㎫은 <b>서로 대응하는 기준값(근사)</b>이다. 0.17 ㎫은 17 m를 0.0098 ㎫/m로 환산한 값에 가깝게 맞춘 수치이고, 소수 셋째 자리에서 반올림해 떨어진 차이다</p>
+        </div>
+
+        <p>
+          두 식은 <b>고가수조식과 압력수조식</b>의 것이다. 전동기 펌프로 가압하는 설비의 펌프 양정을 이 식 하나로 판정하면 틀린다.
+          펌프가 내야 하는 압력은 <b>정수두(펌프에서 최고위 방수구까지의 높이) + 배관·호스·밸브의 손실수두 + 말단에서 필요한 압력</b>으로
+          나누어 세워야 한다. 고가수조식의 H는 “수조 하단에서 최고층 호스접결구까지의 수직거리”를 기준으로 잡는 낙차이고(2.2.2.1),
+          펌프 양정의 정수두와 기준면이 다르다.
+        </p>
+
+        <h3>③ 체절운전은 열을 만든다 — 순환배관과 릴리프밸브</h3>
+        <p>
+          펌프가 토출을 잠근 채 돌면, 펌프가 준 일은 물을 올리는 대신 <b>대부분 열</b>이 된다. 물이 돌 곳이 없으니 수온이 올라간다.
+          그래서 기준은 <b>순환배관</b>을 요구하고(2.2.1.8), 그 순환배관이 실제로 어떻게 압력을 처리하는지를 <b>릴리프밸브</b> 조항에 적어 둔다(2.3.8).
+        </p>
+        <ul class="ex-list">
+          <li><b>순환배관(2.2.1.8)</b>은 체절운전 시 수온 상승을 방지하기 위해 가압송수장치에 설치하는 배관이다. 소량의 물이 계속 돌아 열을 밖으로 내보내는 길이며, 충압펌프에는 적용하지 않는다.</li>
+          <li><b>릴리프밸브(2.3.8)</b>는 <b>체크밸브와 펌프 사이에서 분기한 구경 20 ㎜ 이상의 배관</b>에, <b>체절압력 미만에서 열리는</b> 것으로 단다. 이 배관이 곧 순환배관의 구현이다. 물이 돌아갈 길(수원 쪽)을 만들고, 그 길에 압력이 걸리면 열리는 판을 둔 구조다.</li>
+        </ul>
+        <p>
+          그러므로 둘을 <b>서로 다른 안전장치로 나란히</b> 그리면 안 된다. 순환배관은 “열을 빼는 길”이고, 릴리프밸브는 “그 길에 압력이 걸릴 때 열리는 판”이다.
+          계통도에서는 <b>펌프와 체크밸브 사이에서 분기해 수원으로 되돌아가는 선</b>을 그리고, 그 선 위에 릴리프밸브를 놓는다.
+          <span class="hl-trap">체크밸브 뒤에서 분기하면 역류가 막혀 물이 돌아가지 못하므로 자리가 틀린다.</span>
+        </p>
+
+        <h3>④ 기동은 압력이 정한다 — 기동용수압개폐장치와 충압펌프</h3>
+        <p>
+          옥내소화전은 사람이 밸브를 열면 배관 압력이 떨어진다. 그 압력 하강을 감지해 펌프를 켜는 것이 <b>기동용수압개폐장치</b>이고,
+          압력챔버를 쓰는 경우 <b>용적 100 L 이상</b>이어야 한다(2.2.1.11). 챔버가 작으면 작은 압력 변동에도 압력이 급히 흔들려
+          펌프가 잦게 켜지고 꺼진다. 그 잦은 기동을 막는 것이 <b>충압펌프</b>다(용어의 정의 1.7.1.3).
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">P<sub>충압</sub> ≥ P<sub>최고위 자연압</sub> + 0.20 &nbsp;<span class="ko">또는</span>&nbsp; P<sub>충압</sub> = P<sub>정격</sub></span>
+          <ul class="sym">
+            <li>P<sub>충압</sub> : 충압펌프의 토출압력(㎫)</li>
+            <li>P<sub>최고위 자연압</sub> : 그 설비의 최고위 호스접결구의 자연압(㎫)</li>
+            <li>0.20 ㎫ : 자연압보다 <b>적어도</b> 이만큼 더 크게 하라는 여유(㎫)</li>
+            <li>P<sub>정격</sub> : 가압송수장치(주펌프)의 정격토출압력(㎫)</li>
+          </ul>
+          <p class="sym-eg">• 방법 1 : 최고위 호스접결구 자연압이 0.35 ㎫이면 0.35 + 0.20 = <b>0.55 ㎫ 이상</b></p>
+          <p class="sym-eg">• 방법 2 : 가압송수장치의 정격토출압력이 0.60 ㎫이면 <b>0.60 ㎫과 같게</b> 해도 된다</p>
+          <p class="sym-eg">• 판정 : 두 방법 중 <b>하나를 만족</b>하면 된다. 0.55 ㎫은 방법 1을, 0.60 ㎫은 방법 2를 만족한다</p>
+        </div>
+
+        <p>
+          충압펌프의 정격토출량은 <b>정상적인 누설량보다 적어서는 안 되고</b>, 설비가 자동으로 작동할 수 있을 만큼 충분해야 한다(2.2.1.13.1·2.2.1.13.2).
+          누설보다 적으면 충압이 되지 않고, 지나치게 많으면 주펌프가 켜져야 할 때도 충압펌프 혼자 버티게 된다.
+        </p>
+
+        <h3>⑤ 물을 펌프까지 데려오는 장치 — 물올림장치</h3>
+        <p>
+          <b class="hl-exc">수원의 수위가 펌프보다 낮은 위치</b>에 있는 가압송수장치에는 물올림장치를 둔다(2.2.1.12). 이때 펌프를 세우면
+          흡입관의 물이 수조 쪽으로 되돌아가 <b>프라이밍(펌프 안을 물로 채운 상태)을 잃을 수 있다</b>. 모든 설비에서 항상 물이 빠지는 것은 아니고,
+          풋밸브나 체크 기능이 완전하지 않거나 관 이음부로 공기가 들어올 때 생기는 일이다. 물올림장치는 그 경우에도 펌프 입구를 물로 채워 두는 장치다.
+        </p>
+        <ul class="ex-list">
+          <li>물올림장치에는 <b>전용 수조</b>를 둔다(2.2.1.12.1).</li>
+          <li>그 수조의 유효수량은 <b>100 L 이상</b>이고, <b>구경 15 ㎜ 이상의 급수배관</b>으로 물이 계속 보급되어야 한다(2.2.1.12.2).</li>
+        </ul>
+        <p>
+          100 L는 “펌프와 흡입관을 채우고 남는 양”으로 설명되고, 급수배관이 계속 보급하지 않으면 물올림수조도 마른다.
+          그래서 <b>수량과 보급</b> 두 조건이 함께 필요하다. 이 수조도 감시제어반의 <b>저수위 경보</b> 대상이다(2.6.2.4).
+        </p>
+
+        <h3>⑥ 내연기관을 쓰는 경우</h3>
+        <p>
+          가압송수장치의 <b>주펌프는 전동기에 따른 펌프</b>로 설치해야 한다(2.2.1 단서). 내연기관은 별도 펌프나 예비 성격의 펌프에 쓴다.
+          이때는 원격 기동과 기동 표시(2.2.1.14.1), 제어반에 의한 자동·수동 기동과 상시 충전 축전지(2.2.1.14.2),
+          그리고 <b>연료량</b>이 요구된다. 연료는 펌프를 <b>20분 이상</b> 운전할 수 있어야 하고, <b class="hl-exc">30층 이상 49층 이하는 40분, 50층 이상은 60분</b>이다(2.2.1.14.3).
+          이 시간은 <b>연료</b>의 조건이고, 비상전원이 설비를 유효하게 작동시켜야 하는 <b>20분</b>(2.5.3.2)과는 별개 조항이다. 두 20분을 같은 근거로 묶어 외우면 층수 예외에서 무너진다.
+        </p>
+
+        <!-- ── 시뮬레이터 ② ───────────────────────────── -->
+        <div class="pw-sim" id="hy2">
+          <div class="pw-hd">
+            <b>시뮬레이터 ② 성능곡선의 두 지점 판정</b>
+            <span class="pw-tag" id="hy2Tag">체절점과 150 %점을 따로 본다</span>
+          </div>
+
+          <div class="pw-stage">
+            <span class="n">2</span>
+            <span class="t" id="hy2Stg">슬라이더로 곡선의 두 지점을 움직여 보세요</span>
+            <span class="clk" id="hy2Clk">—</span>
+          </div>
+
+          <div class="pw-canvas">
+            <canvas id="hy2Cv" width="1000" height="470" role="img" aria-label="가로축 유량 세로축 압력의 펌프 성능곡선과 140 퍼센트 상한선, 65 퍼센트 하한선, 체절점과 150 퍼센트 지점의 위치가 슬라이더에 따라 움직이는 그림"></canvas>
+          </div>
+
+          <div class="pw-grid">
+            <div class="pw-tile"><i>정격토출압력</i><b><span id="hy2P">0.50</span> <small>㎫</small></b></div>
+            <div class="pw-tile"><i>체절압력</i><b><span id="hy2Ps">1.40</span> <small>배</small></b></div>
+            <div class="pw-tile"><i>150 % 압력</i><b><span id="hy2P15">0.68</span> <small>배</small></b></div>
+            <div class="pw-tile" id="hy2TV"><i>판정</i><b><span id="hy2V">충족</span></b></div>
+          </div>
+
+          <div class="pw-verdict">
+            <span class="pw-chip ok" id="hy2ChipS">체절 140 % 이하 —</span>
+            <span class="pw-chip ok" id="hy2ChipF">150 %에서 65 % 이상 —</span>
+          </div>
+
+          <div class="pw-slider">
+            <label>정격토출압력 <b><span id="hy2Pv">0.50</span> ㎫</b></label>
+            <input type="range" id="hy2Pr" min="0.30" max="0.90" step="0.01" value="0.50" aria-label="정격토출압력" />
+          </div>
+          <div class="pw-slider">
+            <label>체절압력 <b><span id="hy2Sv">1.40</span> 배</b></label>
+            <input type="range" id="hy2Sr" min="0.90" max="1.60" step="0.01" value="1.40" aria-label="체절압력 배수" />
+          </div>
+          <div class="pw-slider">
+            <label>150 % 압력 <b><span id="hy2Fv">0.68</span> 배</b></label>
+            <input type="range" id="hy2Fr" min="0.50" max="0.90" step="0.01" value="0.68" aria-label="150 퍼센트 지점 압력 배수" />
+          </div>
+
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn" data-act="play" id="hy2Play">▶ 재생</button>
+            <button type="button" class="pw-btn" id="hy2Reset">↺ 초기화</button>
+            <span class="pw-sp"></span>
+            <button type="button" class="pw-btn on" id="hy2Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn on" id="hy2Sfx" aria-pressed="true">🎵 효과음</button>
+          </div>
+
+          <p class="pw-narr" id="hy2Narr">정격 0.50 ㎫에 체절 1.40배, 150 %에서 0.68배입니다. 두 조건을 모두 만족합니다.</p>
+          <p class="pw-note">
+            <b>실패 조건 체험</b> — 체절압력을 1.50배로 올려 보세요. 140 % 상한선을 넘어 체절 조건이 실패로 바뀝니다.
+            이어서 150 % 압력을 0.60배로 내리면 <b>두 실패가 함께</b> 표시됩니다. 하나가 실패했다고 다른 칩이 사라지지 않는 것을 확인하세요.
+            값은 배수로만 넣는 <b>교육용 모델</b>이며, 실제 판정은 제조사 성능곡선의 측정값으로 한다.
+          </p>
+        </div>
+      </section>
+
+      <!-- ══ 14.4 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s144">
+        <h2><span class="sn">14.4</span>방수압력의 두 시험 — 0.17 ㎫(동시 사용)와 0.7 ㎫(한 개 사용)</h2>
+
+        <p>
+          방수압력에 관한 기준(2.2.1.3)은 한 문장처럼 보이지만 <b>서로 다른 두 시험</b>을 담고 있다. 하나는 “그 층의 소화전을 동시에 쓸 때”
+          충분한가를 보고, 다른 하나는 “하나만 쓸 때” 너무 세지 않은가를 본다. 시험의 목적이 다르므로 값을 섞으면 판정이 뒤집힌다.
+        </p>
+
+        <h3>① 시험 1 — 동시 사용: 노즐 선단 0.17 ㎫ 이상·130 L/min 이상</h3>
+        <p>
+          특정소방대상물의 <b>어느 층에 있어서도</b>, 그 층의 옥내소화전(<span class="hl-exc">2개 이상 설치된 경우에는 2개, 한 개뿐이면 그 한 개</span>)을
+          <b>동시에 사용할 경우</b> 각 소화전의 <b>노즐 선단</b>에서 방수압력이 <b class="hl-num">0.17 ㎫ 이상</b>이고 방수량이 <b>130 L/min 이상</b>이어야 한다.
+          호스릴옥내소화전설비도 포함한다. 이때 확인하는 압력은 방수구의 정수압이 아니라 <b>노즐을 지나 나오는 지점의 압력</b>이다.
+        </p>
+        <p>
+          0.17 ㎫은 수두로 약 17 m다. 이 값에 못 미치면 물줄기가 노즐을 떠난 뒤 충분히 뻗지 못한다. 다만 “물이 화점에 못 닿는다”처럼
+          결과를 단정하기보다, <b>기준이 요구하는 방수성능에 미달한다</b>고 읽는 것이 정확하다. 실제로 화점에 닿는지는 화원까지의 거리,
+          연기층의 온도, 방수 자세에 따라 달라진다.
+        </p>
+
+        <h3>② 시험 2 — 한 개 사용: 노즐 선단 0.7 ㎫ 초과면 감압장치</h3>
+        <p>
+          <b>하나의 옥내소화전을 사용하는</b> 노즐 선단에서 방수압력이 <b class="hl-num">0.7 ㎫을 초과</b>하면, 그 방수구의 <b>호스접결구 인입 측</b>에
+          감압장치를 설치해야 한다(2.2.1.3 단서). 감압장치를 방수구 뒤(호스 쪽)가 아니라 <b class="hl-trap">접결구로 들어가기 전</b>에 두는 이유는,
+          호스와 노즐이 감압된 물을 받게 하기 위해서다. 이 시험은 “한 개를 쓸 때”의 조건이므로, 동시 사용 조건(0.17 ㎫)과
+          같은 압력으로 비교하지 않는다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">F ≈ ρ · Q · v &nbsp;=&nbsp; 2 × p × A &nbsp;·&nbsp; A = <span class="fx-frac"><span class="fx-num">π × d<sup>2</sup></span><span class="fx-den">4</span></span></span>
+          <ul class="sym">
+            <li>F : 노즐이 물을 뿜을 때 뒤로 미는 힘(반동력, N)</li>
+            <li>ρ : 물의 밀도(1,000 ㎏/㎥)</li>
+            <li>Q : 유량(㎥/s)</li>
+            <li>v : 노즐에서 나오는 물의 속도(㎧)</li>
+            <li>p : 노즐 선단 방수압력(㎫ → N/㎡)</li>
+            <li>A : 노즐 단면적(㎡), d : 노즐 구경(m)</li>
+          </ul>
+          <p class="sym-eg">• 노즐 구경 13 ㎜ : A = (3.14 × 0.013²) ÷ 4 = 1.327 × 10⁻⁴ ㎡</p>
+          <p class="sym-eg">• 0.17 ㎫ : F = 2 × 170,000 × 1.327 × 10⁻⁴ = <b>45.1 N</b> (약 4.6 kgf)</p>
+          <p class="sym-eg">• 0.70 ㎫ : F = 2 × 700,000 × 1.327 × 10⁻⁴ = <b>185.8 N</b> (약 19 kgf)</p>
+          <p class="sym-eg">• 비교 : 압력이 약 4.1배가 되면 반동력도 약 <b>4.1배</b>가 된다 — 같은 노즐에서 힘은 압력에 비례한다</p>
+        </div>
+
+        <p>
+          이 식은 <b>손실을 무시한 이상 자유제트</b>의 식이고, 같은 노즐에서 두 압력을 비교할 때만 <b>F ≈ 2ΔpA</b>로 간단히 쓸 수 있다.
+          그래서 45.1 N·185.8 N은 <b>원리를 보여 주는 참고값</b>이다. 45 N을 “한 손으로 버틴다”거나 0.70 ㎫을 “사람의 물리적 한계”라고
+          단정하지 않는다. 실제로 견디는 힘은 자세, 호스의 무게와 길이, 바닥 마찰, 개인차에 달려 있고, 기준도 그런 수치를 정해 두지 않았다.
+          다만 <b>압력이 높아지면 조작자가 받는 힘도 함께 커진다</b>는 방향은 이 식에서 분명하다.
+        </p>
+
+        <h3>③ 저층에서 0.7을 넘는 이유 — 높이가 압력을 만든다</h3>
+        <p>
+          펌프는 건물 아래에 있고 방수구는 위층에 있다. 위로 갈수록 정수압은 줄고 아래로 갈수록 늘어난다. 1 m마다 약 <b>0.0098 ㎫</b>,
+          10 m마다 약 0.098 ㎫이 더해진다. 다음 계산은 <b>높이차만 반영한 참고값</b>이다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">p<sub>방수구</sub> = p<sub>펌프</sub> + 0.0098 × h<sub>아래</sub></span>
+          <ul class="sym">
+            <li>p<sub>방수구</sub> : 그 방수구 위치의 정수압(㎫) — <b>낙차만 반영한 참고값</b></li>
+            <li>p<sub>펌프</sub> : 펌프 토출 측 압력(㎫)</li>
+            <li>h<sub>아래</sub> : 펌프보다 낮은 높이(m)</li>
+            <li>0.0098 : 물 1 m가 만드는 압력(㎫/m)</li>
+          </ul>
+          <p class="sym-eg">• 지하 2층(펌프보다 12 m 아래) : 0.60 + (0.0098 × 12) = 0.60 + 0.1176 = <b>0.718 ㎫</b> (참고값)</p>
+          <p class="sym-eg">• 10층(펌프보다 30 m 위) : 0.60 − (0.0098 × 30) = 0.60 − 0.294 = <b>0.306 ㎫</b> (참고값)</p>
+          <p class="sym-eg">• 읽는 법 : 0.718 ㎫은 <b>방수구 위치의 정수압</b>이고, 노즐 선단 압력이 아니다. 감압장치 필요 여부는 이 값으로 확정하지 않는다</p>
+        </div>
+
+        <p>
+          <b class="hl-trap">0.718 ㎫·0.306 ㎫로 “감압 필요·불필요”를 판정하면 안 되는 이유</b>는 세 가지다. 첫째, 이 값들은 배관과 호스의 마찰손실을
+          빼지 않은 정수압이다. 둘째, 감압장치의 판정 기준은 방수구가 아니라 <b>노즐 선단</b> 압력이다. 셋째, 실제 운전에서는 그 방수구를
+          쓰는 동안 펌프가 어느 압력으로 돌고 있는지(운전점)가 정해져야 한다. 판정을 하려면 <b>그 방수 중의 펌프 실제 운전압, 배관·호스 손실,
+          노즐 선단에서 측정한 압력</b>을 함께 제시해야 한다. 이 교안의 계산은 “낮은 층에서 압력이 어떻게 커지는가”를 보여 주는
+          <b>낙차 참고값</b>으로만 쓴다.
+        </p>
+
+        <h3>④ 두 개를 동시에 쓰면 왜 말단이 급히 떨어지는가</h3>
+        <p>
+          마찰손실은 유량의 <b>제곱</b>에 비례한다. <b>같은 배관 구간에서 유량이 두 배가 되고 마찰계수가 일정하다고 가정하면</b> 손실은 약 <b>네 배</b>가 된다
+          (이 네 배는 가정에 따른 값이고, 실제 마찰계수는 유속과 관 상태에 따라 조금씩 달라진다). 한 개를 쓸 때 130 L/min이던 유량이
+          두 개를 동시에 쓰면 260 L/min이 되고, 그만큼 말단 압력이 더 떨어진다. 그래서 기준은 <b>2개 동시 사용</b>을 전제로 0.17 ㎫을 요구한다.
+          한 개만 쓸 때의 압력으로 설계하면, 두 개를 쓰는 순간 말단이 기준 아래로 내려간다.
+        </p>
+
+        <h3>⑤ 토출량은 개수에서 나온다</h3>
+        <p>펌프의 토출량도 수원과 같은 방식으로 정한다. 가장 많이 설치된 층의 개수(2개 상한) × 130 L/min 이상이다(2.2.1.4).</p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">Q<sub>펌프</sub> = N<sub>계산</sub> × 130 L/min</span>
+          <ul class="sym">
+            <li>Q<sub>펌프</sub> : 펌프의 토출량(L/min)</li>
+            <li>N<sub>계산</sub> : 가장 많이 설치된 층의 설치개수(2개 상한, 개)</li>
+            <li>130 L/min : 소화전 1개가 요구하는 방수량(L/min)</li>
+          </ul>
+          <p class="sym-eg">• 예시 : 2개 → 2 × 130 = <b>260 L/min 이상</b></p>
+          <p class="sym-eg">• 검산 : 260 L/min × 20분 = 5,200 L = 5.2 ㎥ → 14.2의 수원량과 <b>같은 값</b></p>
+        </div>
+
+        <figure class="figure">
+          <div class="fig-box">
+            <svg viewBox="0 0 440 288" role="img" aria-label="건물 단면에서 층마다 방수구의 압력을 색 띠로 표시하고, 아래층은 0.7 메가파스칼을 넘어 감압장치가 필요하고 위층은 0.17 메가파스칼에 가까워지는 모습을 보여 주는 개념도">
+              <text x="8" y="14" class="tk" font-size="10.5">개념도 · 층별 압력 띠(낙차 참고값)</text>
+
+              <rect x="96" y="34" width="150" height="210" rx="6" class="box" />
+              <path d="M96 70 H246 M96 106 H246 M96 142 H246 M96 178 H246" class="ln-soft" />
+
+              <!-- 압력 띠: 위(낮음) → 아래(높음) -->
+              <rect x="250" y="36" width="26" height="34" class="f-smoke2" />
+              <rect x="250" y="72" width="26" height="34" class="bar-green" />
+              <rect x="250" y="108" width="26" height="34" class="bar-green" />
+              <rect x="250" y="144" width="26" height="34" class="bar-2" />
+              <rect x="250" y="180" width="26" height="34" fill="var(--red)" fill-opacity="0.55" />
+
+              <text x="102" y="58" class="tb" font-size="8.2">최상층 0.17 ㎫ 확보가 관건</text>
+              <text x="102" y="94" class="tm" font-size="8">중간층 — 0.17~0.7 사이</text>
+              <text x="102" y="130" class="tm" font-size="8">위층일수록 정수압이 줄어든다</text>
+              <text x="102" y="166" class="tm" font-size="8">아래층 — 정수압이 커진다</text>
+              <text x="102" y="202" class="tr" font-size="8.2">지하층 — 0.7 ㎫ 초과 우려</text>
+
+              <circle cx="282" cy="197" r="7" fill="var(--card)" stroke="var(--red)" stroke-width="1.6" />
+              <text x="294" y="200" class="tr" font-size="7.8">감압장치(접결구 인입 측)</text>
+
+              <rect x="96" y="222" width="150" height="22" rx="4" class="box" />
+              <text x="171" y="236" class="tb" font-size="7.8" text-anchor="middle">펌프(지하)</text>
+
+              <text x="8" y="264" class="tm" font-size="7.8">※ 0.17 ㎫은 동시 사용 시험의 하한, 0.7 ㎫은 한 개 사용 시험의 상한이다. 두 값을 한 잣대로 비교하지 않는다.</text>
+              <text x="8" y="276" class="tm" font-size="7.8">※ 띠의 경계는 원리 설명을 위한 것이며, 실제 판정은 그 방수 중의 운전압·손실·노즐 선단 압력으로 한다.</text>
+            </svg>
+          </div>
+          <figcaption>그림 14-3 · 층에 따라 정수압이 달라지고, 아래층에서 감압장치가 필요해진다</figcaption>
+        </figure>
+
+        <!-- ── 시뮬레이터 ③ ───────────────────────────── -->
+        <div class="pw-sim" id="hy3">
+          <div class="pw-hd">
+            <b>시뮬레이터 ③ 층별 방수압력 — 두 시험의 판정 분리</b>
+            <span class="pw-tag" id="hy3Tag">교육용 참고값 · 설비 적합 판정 아님</span>
+          </div>
+
+          <div class="pw-modes two" role="group" aria-label="동시 사용 개수">
+            <button type="button" class="pw-mode" data-p3n="1">1개 사용<small>감압 필요 여부만</small></button>
+            <button type="button" class="pw-mode on" data-p3n="2">2개 동시 사용<small>압력·유량 하한만</small></button>
+          </div>
+
+          <div class="pw-stage">
+            <span class="n">3</span>
+            <span class="t" id="hy3Stg">동시 사용 2개 — 하한 충족 여부를 봅니다</span>
+            <span class="clk" id="hy3Clk">—</span>
+          </div>
+
+          <div class="pw-canvas">
+            <canvas id="hy3Cv" width="1000" height="500" role="img" aria-label="건물 단면의 층마다 방수구 압력 띠가 칠해지고, 0.17 메가파스칼 아래는 파랑, 0.7 초과는 빨강으로 표시되며 감압장치 아이콘이 붙는 그림"></canvas>
+          </div>
+
+          <div class="pw-grid">
+            <div class="pw-tile"><i>최상층 노즐압(참고)</i><b><span id="hy3Pt">0.000</span> <small>㎫</small></b></div>
+            <div class="pw-tile"><i>최하층 노즐압(참고)</i><b><span id="hy3Pb">0.000</span> <small>㎫</small></b></div>
+            <div class="pw-tile"><i>노즐 1개 유량(참고)</i><b><span id="hy3Q">0</span> <small>L/min</small></b></div>
+            <div class="pw-tile" id="hy3TV" style="display:none"><i>감압 필요 층</i><b><span id="hy3D">0</span> <small>개 층</small></b></div>
+          </div>
+
+          <div class="pw-verdict">
+            <span class="pw-chip" id="hy3ChipM">1개 사용 — 감압 필요 여부</span>
+            <span class="pw-chip" id="hy3ChipJ">2개 동시 — 압력·유량 하한</span>
+          </div>
+
+          <div class="pw-slider">
+            <label>펌프 정격토출압력 <b><span id="hy3Pv">0.60</span> ㎫</b></label>
+            <input type="range" id="hy3Pr" min="0.30" max="1.00" step="0.01" value="0.60" aria-label="펌프 정격토출압력" />
+          </div>
+          <div class="pw-slider">
+            <label>건물 높이 <b><span id="hy3Hv">40</span> m</b></label>
+            <input type="range" id="hy3Hr" min="10" max="80" step="1" value="40" aria-label="건물 높이" />
+          </div>
+
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn" data-act="play" id="hy3Play">▶ 재생</button>
+            <button type="button" class="pw-btn" id="hy3Reset">↺ 초기화</button>
+            <span class="pw-sp"></span>
+            <button type="button" class="pw-btn on" id="hy3Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn on" id="hy3Sfx" aria-pressed="true">🎵 효과음</button>
+          </div>
+
+          <p class="pw-narr" id="hy3Narr">동시 사용 2개 기준으로, 최상층 노즐압 참고값이 0.17 ㎫에 미달합니다.</p>
+
+          <div class="pw-table-wrap">
+            <table class="pw-table">
+              <thead>
+                <tr><th>판정 규칙 확인</th><th>노즐압 ㎫</th><th>유량 L/min</th><th>결과</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>직접 넣어 보기</td>
+                  <td><input type="number" id="hy3Bp" value="0.700" step="0.001" min="0" max="2" inputmode="decimal" aria-label="판정 확인용 노즐압" /></td>
+                  <td><input type="number" id="hy3Bq" value="130" step="1" min="0" max="400" inputmode="numeric" aria-label="판정 확인용 유량" /></td>
+                  <td><button type="button" class="pw-btn" id="hy3Bgo">확인</button></td>
+                </tr>
+                <tr>
+                  <td colspan="4" id="hy3Bout">0.700 ㎫은 초과가 아니고, 130 L/min은 최소값 충족입니다. 0.701 ㎫를 넣어 비교해 보세요.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="pw-note">
+            <b>실패 조건 체험</b> — 동시 사용을 2개로 두고 펌프 압력을 0.60 ㎫, 건물 높이를 50 m로 올려 보세요.
+            위층 참고값이 0.17 ㎫ 아래로 내려가 파란 경고가 켜집니다. 판정 규칙 확인 칸에 0.700과 0.701을 차례로 넣어
+            경계가 어디서 갈리는지도 볼 수 있습니다.
+            이 화면은 정수압과 정격점만 쓰는 <b>교육용 모델</b>입니다. 실제 설비의 적합·부적합은 운전점, 배관·호스 손실,
+            노즐 선단에서 측정한 값으로 판정합니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- ══ 14.5 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s145">
+        <h2><span class="sn">14.5</span>배관 — 흡입에서 토출까지, 물이 멈추는 자리</h2>
+
+        <h3>① 토출 측 — 유속이 4 ㎧를 넘지 않게</h3>
+        <p>
+          펌프 토출 측 주배관의 구경은 <b>유속이 <span class="hl-num">4 ㎧</span> 이하</b>가 되는 크기 이상이어야 한다(2.3.5). 유속이 높으면 마찰손실이 커지고,
+          수격과 소음·진동이 생기며 배관 마모도 빨라진다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">v = <span class="fx-frac"><span class="fx-num">Q</span><span class="fx-den">A</span></span> &nbsp;·&nbsp; A = <span class="fx-frac"><span class="fx-num">π × D<sup>2</sup></span><span class="fx-den">4</span></span></span>
+          <ul class="sym">
+            <li>v : 배관 내 유속(㎧)</li>
+            <li>Q : 유량(㎥/s)</li>
+            <li>A : 배관 단면적(㎡)</li>
+            <li>D : 배관 안지름(m) — 아래 계산의 50·40·32 ㎜는 호칭이 아니라 <b>각각 가정한 실제 내경</b>이다. 실제 주배관의 안지름은 제품별로 확인해야 한다</li>
+          </ul>
+          <p class="sym-eg">• 유량 환산 : 260 L/min × 0.001 ㎥/L ÷ 60 s/min = <b>0.004333… ㎥/s</b></p>
+          <p class="sym-eg">• 50 ㎜ 가정 : A = (3.14 × 0.05²) ÷ 4 = 1.963 × 10⁻³ ㎡ → v = 0.004333… ÷ 1.963 × 10⁻³ = <b>2.21 ㎧</b> → 4 ㎧ 이하</p>
+          <p class="sym-eg">• 40 ㎜ 가정 : A = (3.14 × 0.04²) ÷ 4 = 1.257 × 10⁻³ ㎡ → v = 0.004333… ÷ 1.257 × 10⁻³ = <b>3.45 ㎧</b> → 4 ㎧ 이하</p>
+          <p class="sym-eg">• 32 ㎜ 가정 : A = (3.14 × 0.032²) ÷ 4 = 8.04 × 10⁻⁴ ㎡ → v = 0.004333… ÷ 8.04 × 10⁻⁴ = <b>5.39 ㎧</b> → 4 ㎧ 초과</p>
+          <p class="sym-eg">• 확인 : 위 50·40·32 ㎜는 호칭지름이 아니라 각각 가정한 실제 내경이다. 실제 관의 내경은 제품별로 다르므로 이 검산은 <b>구경을 고르는 방향</b>을 보는 데 쓰고, 시공 전 제품 내경으로 다시 확인한다</p>
+        </div>
+
+        <div class="tbl-cap">표 14-5 · 배관 구경과 유속의 기준</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>대상</th><th>기준</th><th>근거</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>펌프 토출 측 주배관</td><td>유속 4 ㎧ 이하가 되는 크기 이상</td><td>배관 구경(2.3.5)</td></tr>
+              <tr><td>주배관 중 수직배관</td><td>50 ㎜ 이상 (<span class="hl-exc">호스릴옥내소화전설비 32 ㎜ 이상</span>)</td><td>배관 구경(2.3.5)</td></tr>
+              <tr><td>방수구로 연결되는 가지배관</td><td>40 ㎜ 이상 (호스릴옥내소화전설비 25 ㎜ 이상)</td><td>배관 구경(2.3.5)</td></tr>
+              <tr><td>연결송수관설비 배관과 겸용하는 주배관</td><td>100 ㎜ 이상</td><td>겸용 구경(2.3.6)</td></tr>
+              <tr><td>연결송수관설비와 겸용할 때 방수구로 연결되는 배관</td><td>65 ㎜ 이상</td><td>겸용 구경(2.3.6)</td></tr>
+              <tr><td>흡입 측 배관</td><td>공기 고임이 생기지 않는 구조 + 여과장치, 수조가 펌프보다 낮으면 펌프마다 별도 흡입관</td><td>흡입 측 배관(2.3.4)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② 흡입 측 — 공기가 들어가면 펌프는 물을 못 문다</h3>
+        <p>
+          흡입 측 배관은 <b>공기 고임이 생기지 않는 구조</b>로 하고 <b>여과장치</b>를 설치한다(2.3.4.1). <span class="hl-exc">수조가 펌프보다 낮게 설치된 경우에는</span>
+          <b>펌프마다 수조로부터 별도로</b> 흡입관을 둔다(2.3.4.2). 하나의 관을 여러 펌프가 나눠 쓰면, 한 펌프가 빨아들일 때 다른 펌프 쪽으로
+          공기가 끌려 들어갈 수 있다.
+        </p>
+        <p>
+          공기 고임을 만드는 대표적인 시공이 <b>동심 레듀서</b>다. 큰 관에서 작은 관으로 줄일 때 중심을 맞춘 동심 레듀서를 쓰면 관의
+          <b>위쪽에 공기 주머니</b>가 생긴다. 그래서 흡입 측에서는 상단을 평평하게 맞춘 <b>편심레듀서</b>를 쓰는 것이 일반적이다.
+          원문은 “공기 고임이 생기지 않는 구조”(2.3.4.1)만 요구하고 편심레듀서를 이름으로 적지 않으므로, 이 문단은
+          <b>원문 요구를 만족시키는 시공 방법에 대한 해설</b>이다.
+        </p>
+
+        <h3>③ 공동현상 — 압력이 너무 낮아지면 물이 끓는다</h3>
+        <p>
+          흡입 측 압력이 그 온도의 포화증기압 아래로 내려가면, 물은 끓는점이 아닌데도 <b>기포</b>가 생긴다. 그 기포가 임펠러의 높은 압력 구간에서
+          순간적으로 붕괴하며 충격을 준다. 이것이 <b>공동현상(Cavitation)</b>이고, 증상은 소음·진동·양정 저하·임펠러 침식이다.
+          원인은 대개 세 가지다 — 수조 수위가 낮다, 흡입관이 길고 구경이 작다, 흡입관에 공기가 찼다.
+        </p>
+        <p>
+          여기서 <b class="hl-trap">공기 혼입과 공동현상을 같은 것으로 보면 안 된다</b>. 공기 혼입은 관 밖의 공기가 들어와 물의 연속성을 끊는 일이고,
+          공동현상은 물 자체가 증기로 상(相)이 바뀌는 일이다. 둘 다 양정을 떨어뜨리지만 원인과 대책이 다르다. 공기 혼입은
+          프라이밍 상실·공기 고임의 문제이고, 공동현상은 흡입 여유(NPSH)의 문제다. 기준의 세 조항은
+          <b>물올림장치</b>(2.2.1.12), <b>공기 고임 없는 흡입 구조와 여과장치</b>(2.3.4.1), <b>펌프별 별도 흡입관</b>(2.3.4.2)으로
+          이 둘을 함께 줄인다.
+        </p>
+
+        <figure class="figure">
+          <div class="fig-box">
+            <svg viewBox="0 0 440 246" role="img" aria-label="동심 레듀서 위쪽에 공기 주머니가 생기는 단면과 상단을 평평하게 맞춘 편심 레듀서, 그리고 흡입관으로 공기가 들어와 프라이밍을 잃는 모습을 비교한 개념도">
+              <text x="8" y="14" class="tk" font-size="10.5">개념도 · 흡입 측에서 물이 끊기는 세 자리</text>
+
+              <!-- (가) 동심 레듀서 -->
+              <rect x="12" y="28" width="128" height="92" rx="6" class="box" />
+              <text x="76" y="44" class="tk" font-size="8.6" text-anchor="middle">(가) 동심 레듀서</text>
+              <path d="M28 108 h34 v-24 h34 v-30 h34" class="ln-thick" />
+              <path d="M62 84 q17 -22 34 0" fill="var(--blue)" fill-opacity="0.35" />
+              <text x="79" y="78" class="tb" font-size="7.4" text-anchor="middle">공기 주머니</text>
+              <text x="22" y="132" class="tm" font-size="7.4">관 위쪽에 공기가 고인다</text>
+
+              <!-- (나) 편심 레듀서 -->
+              <rect x="152" y="28" width="128" height="92" rx="6" class="box" />
+              <text x="216" y="44" class="tk" font-size="8.6" text-anchor="middle">(나) 편심 레듀서</text>
+              <path d="M168 108 h34 v-24 h34 v-30 h34" class="ln-thick" />
+              <path d="M168 108 h34 v-24 h34 v-30 h34" class="ln-b" />
+              <text x="216" y="86" class="tb" font-size="7.4" text-anchor="middle">상단을 평평하게</text>
+              <text x="162" y="132" class="tm" font-size="7.4">공기가 빠져나갈 길이 생긴다</text>
+
+              <!-- (다) 물올림 마름 -->
+              <rect x="292" y="28" width="136" height="92" rx="6" class="box" />
+              <text x="360" y="44" class="tk" font-size="8.6" text-anchor="middle">(다) 물올림 마름</text>
+              <rect x="304" y="66" width="34" height="44" rx="4" class="box" />
+              <path d="M304 96 h34" class="ln-b dash" />
+              <circle cx="372" cy="92" r="15" class="box" />
+              <text x="372" y="95" class="tb" font-size="7" text-anchor="middle">펌프</text>
+              <path d="M338 88 H357" class="ln-ink2" />
+              <circle cx="346" cy="82" r="3" fill="var(--blue)" />
+              <circle cx="352" cy="78" r="2.4" fill="var(--blue)" />
+              <text x="360" y="132" class="tr" font-size="7.4" text-anchor="middle">프라이밍 상실</text>
+
+              <text x="12" y="158" class="tm" font-size="7.8">※ 동심 레듀서의 공기 고임은 수평 배관에서 특히 생긴다. 수직 구간에서는 방향이 다르다.</text>
+              <text x="12" y="172" class="tm" font-size="7.8">※ (다)는 물올림수조가 마르거나 급수배관 보급이 끊겼을 때다. 흡입관의 물이 항상 빠지는 것은 아니다.</text>
+
+              <!-- 공동현상 vs 공기혼입 -->
+              <rect x="12" y="184" width="416" height="52" rx="6" fill="var(--card)" stroke="var(--line)" stroke-width="1" />
+              <text x="22" y="200" class="tk" font-size="8.4">공기 혼입 ≠ 공동현상</text>
+              <text x="22" y="214" class="tm" font-size="7.8">공기 혼입 — 관 밖의 공기가 들어와 물의 연속이 끊긴다. 프라이밍·공기 고임의 문제.</text>
+              <text x="22" y="228" class="tm" font-size="7.8">공동현상 — 물이 포화증기압 아래에서 스스로 기포가 된다. 흡입 여유(NPSH)의 문제.</text>
+            </svg>
+          </div>
+          <figcaption>그림 14-4 · 흡입 측에서 물이 끊기는 자리와, 공기 혼입·공동현상의 구분</figcaption>
+        </figure>
+
+        <h3>④ 성능시험배관 — 펌프를 건물과 분리해 시험한다</h3>
+        <p>
+          펌프가 성능대로 나오는지 확인하려면 물을 <b>건물 배관이 아닌 시험배관으로</b> 흘려야 한다. 성능시험배관은
+          <b>토출 측 개폐밸브 이전에서 분기해 직선으로</b> 설치하고, 유량측정장치를 기준으로 <b>전단 직관부에 개폐밸브</b>,
+          <b>후단 직관부에 유량조절밸브</b>를 둔다(2.3.7.1). 직관부 거리는 유량측정장치 제조사의 설치사양을 따르고,
+          성능시험배관의 호칭지름은 유량측정장치의 호칭지름에 따른다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">Q<sub>측정</sub> ≥ 1.75 × Q<sub>정격</sub></span>
+          <ul class="sym">
+            <li>Q<sub>측정</sub> : 유량측정장치가 측정할 수 있는 최대 유량(L/min)</li>
+            <li>Q<sub>정격</sub> : 펌프의 정격토출량(L/min)</li>
+            <li>1.75 : 정격토출량의 175 % 이상 — 측정 범위의 여유</li>
+          </ul>
+          <p class="sym-eg">• 예시 : 260 L/min × 1.75 = <b>455 L/min 이상</b>을 측정할 수 있는 유량계</p>
+          <p class="sym-eg">• 검산 : 150 % 시험 유량 260 × 1.5 = 390 L/min &lt; 455 L/min → 시험 중 측정 범위를 넘지 않는다</p>
+        </div>
+
+        <p>
+          <b><span class="hl-num">175 %</span>와 150 %가 다른 숫자인 이유</b>가 여기 있다. 150 %는 <b>펌프에 요구하는 성능 조건</b>이고, 175 %는
+          <b>그 조건을 확인할 계측기의 여유 범위</b>다. 계측기를 150 %에 딱 맞추면, 실제 유량이 조금만 넘어도 측정이 포화되어 시험이 불가능해진다.
+        </p>
+
+        <h3>⑤ 밸브와 송수구 — 그리고 이번 개정이 더한 두 곳</h3>
+        <ul class="ex-list">
+          <li><b>개폐표시형밸브(2.3.10)</b> — 급수배관에 설치되어 급수를 차단할 수 있는 개폐밸브(옥내소화전방수구 제외)는 개폐 여부를 외부에서 알 수 있는 <b>개폐표시형</b>으로 한다. 펌프 <b>흡입 측</b>에는 <b>버터플라이밸브 외의</b> 개폐표시형밸브를 쓴다.</li>
+          <li><b>송수구(2.3.12)</b> — 지면에서 <b>0.5 m 이상 1 m 이하</b>, 구경 <b>65 ㎜ 쌍구형 또는 단구형</b>. 송수구에서 주배관에 이르는 연결배관에는 <b>개폐밸브를 두지 않는다</b>(다른 설비 배관과 겸용하는 경우는 예외). 부근에 <b>자동배수밸브(또는 직경 5 ㎜의 배수공)와 체크밸브</b>를 두고, 이물질 방지 마개를 씌운다.</li>
+          <li><b>송수구 표지(2.3.12.7, 2026. 6. 29. 신설)</b> — 송수구 부근에 <b>“옥내소화전송수구”라고 표시한 표지</b>와 <b>송수압력범위를 표시한 표지</b>를 함께 한다. 소방차가 어느 압력 범위로 밀어 넣어야 하는지를 현장에서 읽을 수 있게 한 것이다.</li>
+          <li><b>송수구 겸용 시 적용 기준(2.9.4, 2026. 6. 29. 개정)</b> — 송수구를 다른 설비와 겸용하면 <b>어느 설비의 기준을 따르는지</b>가 갈린다. 스프링클러설비·간이스프링클러설비·화재조기진압용 스프링클러설비·물분무소화설비·포소화설비의 송수구와 겸용하면 <b>스프링클러설비의 송수구 설치기준</b>, 연결송수관설비의 송수구와 겸용하면 <b>연결송수관설비의 송수구 설치기준</b>, 연결살수설비의 송수구와 겸용하면 <b>옥내소화전설비의 송수구 설치기준</b>을 따르되, 각각의 설비 기능에 지장이 없어야 한다.</li>
+          <li><b>수원·펌프 겸용(2.9.1·2.9.2)</b> — 다른 소화설비와 수원을 겸용하면 저수량은 <b>각 설비에 필요한 저수량을 합한 양 이상</b>이다. 다만 고정식 소화설비가 2 이상이고 그 부분이 방화벽과 방화문으로 구획되어 있으면 <b>각 저수량 중 최대의 것 이상</b>으로 할 수 있다. 펌프 토출량도 같은 구조로 합산하고, 같은 조건에서 최대의 것 이상으로 할 수 있다.</li>
+          <li><b>배관 표시(2.3.11)</b> — 다른 설비 배관과 쉽게 구분되는 위치에 설치하거나, 배관 표면·보온재 표면의 색상을 <b>배관계의 식별 표시(KS A 0503) 또는 적색</b>으로 하여 소방용설비 배관임을 표시한다.</li>
+        </ul>
+      </section>
+
+      <!-- ══ 14.6 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s146">
+        <h2><span class="sn">14.6</span>방수구·함·호스 — 25 m와 40 ㎜, 그리고 25 ㎜</h2>
+
+        <h3>① 25 m는 “평면상 수평거리”다 — 보행거리도, 호스 길이도 아니다</h3>
+        <p>
+          옥내소화전 방수구는 <b>층마다</b> 설치하고, 그 특정소방대상물의 <b>각 부분으로부터 하나의 방수구까지의 수평거리가 <span class="hl-num">25 m</span> 이하</b>가
+          되도록 한다(방수구 2.4.2.1). 이 25 m는 <b>평면 위의 직선거리</b>다. <span class="hl-trap">벽을 따라 걷는 보행 경로의 길이가 아니고, 호스의 길이도 아니다.</span>
+          그래서 방수구의 개수와 위치는 평면의 생김새로 정해진다. 같은 면적이라도 길게 뻗은 복도형이면 방수구가 더 필요하다.
+        </p>
+        <p>
+          복층형 구조의 공동주택은 예외로, <b class="hl-exc">세대의 출입구가 설치된 층에만</b> 방수구를 둘 수 있다(2.4.2.1 단서). 세대 안이 계단으로
+          이어져 있어도 출입구가 있는 층에서 접근할 수 있다는 전제다.
+        </p>
+
+        <h3>② 높이 1.5 m와 호스 40 ㎜</h3>
+        <p>
+          방수구는 <b>바닥으로부터 높이가 <span class="hl-num">1.5 m</span> 이하</b>다(2.4.2.2). 서서 팔을 뻗어 잡을 수 있는 높이다. 호스는 <b>구경 <span class="hl-num">40 ㎜</span> 이상</b>
+          (호스릴옥내소화전설비는 <b>25 ㎜ 이상</b>)이고, <b>각 부분에 물이 유효하게 뿌려질 수 있는 길이</b>로 설치한다(2.4.2.3).
+          원문은 호스의 길이를 숫자로 정하지 않는다. 그러므로 “25 m 수평거리를 덮으려면 호스가 25 m보다 길어야 한다”고 단정하지 않는다.
+          호스의 길이는 그 방수구가 맡은 구역에 <b>유효한 방수</b>가 닿는지를 기준으로 정해지는 값이다.
+        </p>
+
+        <h3>③ 호스릴의 25 ㎜는 호스 구경이다 — 노즐 구경이 아니다</h3>
+        <p>
+          호스릴옥내소화전설비는 감긴 호스를 풀어 쓰는 방식이고, 노즐에는 <b>쉽게 개폐할 수 있는 장치</b>를 붙인다(2.4.2.4).
+          여기서 25 ㎜는 <b>호스의 구경</b>이다. 반동력을 계산할 때 쓰는 <b>노즐 구경</b>과 같은 값이 아니다. 노즐 구경은 기준이
+          숫자로 정하지 않으며, 반동력은 노즐 단면적과 압력으로 정해진다(14.4의 식). 호스 구경을 노즐 단면적에 그대로 넣으면 계산이 틀린다.
+        </p>
+        <p>
+          호스릴이 가는 호스를 쓰는 이유는 <b>한 사람이 감긴 호스를 풀고 감으면서 조작해야 하기 때문</b>이라는 설명이 일반적이다.
+          가는 호스는 가볍고 다루기 쉽다. 다만 이것은 <b>해설</b>이고, 기준이 25 ㎜의 이유를 적어 둔 것은 아니다. 같은 압력이라면
+          노즐 단면적이 작을수록 반동력이 작아지지만, 그 경우에도 방수량 130 L/min은 그대로 요구된다(2.2.1.3). 방수량이 정해져 있으면
+          압력과 노즐 면적이 서로 맞물려 정해지므로, “구경을 줄여 힘을 줄인다”는 식으로 한 방향만 말하지 않는다.
+        </p>
+
+        <div class="tbl-cap">표 14-6 · 방수구·함·호스의 기준</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>항목</th><th>기준</th><th>근거</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>설치 층</td><td>특정소방대상물의 층마다 (복층형 공동주택은 세대 출입구가 있는 층에만 가능)</td><td>방수구(2.4.2.1)</td></tr>
+              <tr><td>수평거리</td><td>각 부분에서 하나의 방수구까지 <b>평면상 수평거리</b> 25 m 이하</td><td>방수구(2.4.2.1)</td></tr>
+              <tr><td>높이</td><td>바닥으로부터 1.5 m 이하</td><td>방수구(2.4.2.2)</td></tr>
+              <tr><td>호스 구경</td><td>40 ㎜ 이상 (호스릴 25 ㎜ 이상)</td><td>방수구(2.4.2.3)</td></tr>
+              <tr><td>호스 길이</td><td>각 부분에 물이 유효하게 뿌려질 수 있는 길이 (수치 미규정)</td><td>방수구(2.4.2.3)</td></tr>
+              <tr><td>호스릴 노즐</td><td>쉽게 개폐할 수 있는 장치 부착</td><td>방수구(2.4.2.4)</td></tr>
+              <tr><td>함</td><td>소화전함 성능인증 기준에 적합, 밸브 조작·호스 수납·문 개방에 장애가 없도록</td><td>함(2.4.1.1)</td></tr>
+              <tr><td>함 표시</td><td>표면에 “소화전” 표시, 사용요령 표지판(외국어·그림 포함, 문에 붙이면 내부·외부 모두)</td><td>함 표시(2.4.4·2.4.5)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>④ 함은 “쓸 수 있게” 설치한다</h3>
+        <p>
+          함은 소화전함의 성능인증 기준에 맞는 것으로, <b>밸브 조작·호스 수납·문 개방에 장애가 없도록</b> 설치한다(2.4.1.1).
+          성능보다 <b>사용 가능성</b>이 기준인 셈이다. 기둥이나 벽이 없는 대형공간에서 25 m 기준을 넘는 경우에는,
+          호스와 관창을 <b>방수구에서 가장 가까운 벽·기둥에 함을 두어 비치</b>하고, 방수구의 위치표지를 <b>표시등 또는 축광도료 등</b>으로
+          상시 확인할 수 있게 한다(2.4.1.2).
+        </p>
+        <p>
+          함에는 <b>“소화전” 표시</b>(2.4.4)와 <b>사용요령 표지판</b>(2.4.5)을 붙인다. 사용요령은 <b>외국어와 시각적인 그림을 포함</b>해야 하고,
+          문에 붙이는 경우 <b>문의 내부와 외부 모두</b>에 붙인다.
+        </p>
+
+        <div class="tbl-cap">표 14-7 · 표시등 두 종류를 구분한다</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>표시등</th><th>무엇을 알리는가</th><th>자리와 색</th><th>근거</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>위치 표시등</td><td>소화전이 어디 있는지</td><td>함의 상부, 표시등 성능인증 기준에 적합한 것</td><td>표시등(2.4.3.1)</td></tr>
+              <tr><td>기동 표시등</td><td>가압송수장치가 돌고 있는지</td><td>함의 상부 또는 그 직근, <b>적색</b></td><td>표시등(2.4.3.2)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          기동 표시등이 있는 이유는 실무와 연결된다. 펌프가 돌고 있는데 표시가 없으면 현장에서는 “펌프가 안 걸렸다”고 판단해 손으로 다시
+          조작하게 된다. 다만 <b>자체소방대를 구성해 운영하는 경우</b>에는 기동 표시등을 설치하지 않을 수 있다(2.4.3.2 단서).
+        </p>
+
+        <div class="tbl-cap">표 14-8 · 방수구를 두지 않아도 되는 곳</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>장소</th><th>공통점</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>냉장창고 중 온도가 영하인 냉장실 또는 냉동창고의 냉동실</td><td>물이 얼어 설비가 손상된다</td></tr>
+              <tr><td>고온의 노가 설치된 장소 또는 물과 격렬하게 반응하는 물품의 저장·취급 장소</td><td>물이 반응해 더 큰 위험을 만든다</td></tr>
+              <tr><td>발전소·변전소 등으로서 전기시설이 설치된 장소</td><td>물이 전기설비에 닿는다</td></tr>
+              <tr><td>식물원·수족관·목욕실·수영장(관람석 부분 제외) 또는 그 밖에 이와 비슷한 장소</td><td>이미 물이 있는 곳이다</td></tr>
+              <tr><td>야외음악당·야외극장 또는 그 밖에 이와 비슷한 장소</td><td>옥외라 옥내 설비의 대상이 아니다</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          이 다섯 곳은 <b>불연재료로 된 특정소방대상물 또는 그 부분</b>이라는 전제 위에서만 성립한다(2.8.1). “물을 뿌리면 안 되거나
+          물이 닿지 않는 곳”이라는 공통점으로 읽으면 외우기 쉽지만, 전제를 빼면 적용 범위가 넓어진다.
+        </p>
+      </section>
+
+      <!-- ══ 14.7 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s147">
+        <h2><span class="sn">14.7</span>전원·제어·배선 — 20분을 이어 주는 것</h2>
+
+        <h3>① 상용전원은 전용으로 딴다</h3>
+        <p>
+          저압으로 전기를 받는 건물은 <b>인입개폐기 직후에서 분기해 전용배선</b>으로 하고 전용 전선관에 보호한다(2.5.1.1).
+          특별고압·고압으로 받는 건물은 <b>전력용 변압기 2차 측 주차단기 1차 측에서 분기</b>하는 것이 원칙이고, 상용전원의 상시 공급에
+          지장이 없으면 주차단기 2차 측에서 분기할 수 있다(2.5.1.2). 다른 부하와 회로를 공유하면 그 부하의 차단기가 떨어질 때
+          소화전도 함께 죽는다. 가압수조방식으로서 모든 기능이 20분 이상 유효하게 지속될 수 있는 경우에는 이 분기 규정을 적용하지 않는다(2.5.1 단서).
+        </p>
+
+        <h3>② 비상전원이 필요한 건물</h3>
+        <p>다음 두 경우 중 하나에 해당하면 비상전원을 설치한다(2.5.2).</p>
+
+        <div class="tbl-cap">표 14-9 · 비상전원 설치 조건과 요구</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>구분</th><th>조건</th><th>읽을 때의 주의</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>층수와 연면적</td>
+                <td><b class="hl-num">7층 이상</b>이면서 <b>연면적 <span class="hl-num">2,000 ㎡</span> 이상</b></td>
+                <td>두 조건을 <b>모두</b> 만족해야 한다. 7층 이상이라도 연면적이 2,000 ㎡ 미만이면 이 항목에는 해당하지 않는다</td>
+              </tr>
+              <tr>
+                <td>지하층 바닥면적 합계</td>
+                <td><b class="hl-num">3,000 ㎡ 이상</b></td>
+                <td><b>7층 이상이면서 연면적 2,000 ㎡ 이상인 대상에 해당하지 않는</b> 특정소방대상물로서 지하층 바닥면적 합계가 3,000 ㎡ 이상인 경우다. 두 조건을 겹쳐 읽지 않는다</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          비상전원은 <b>자가발전설비, 축전지설비, 전기저장장치</b> 중 하나로 하고, 옥내소화전설비를 <b>유효하게 20분 이상 작동</b>할 수 있어야 하며(2.5.3.2),
+          상용전원이 끊기면 <b>자동으로</b> 전환되어야 하고(2.5.3.3), 설치장소는 다른 장소와 <b>방화구획</b>하며(2.5.3.4),
+          실내에 두면 <b>비상조명등</b>을 설치한다(2.5.3.5).
+        </p>
+        <p>
+          <b>세 개의 20분을 구분한다.</b> 여기서 말하는 20분은 <b>비상전원이 설비를 유효하게 작동시켜야 하는 시간</b>이다.
+          14.2의 수원 2.6 ㎥는 <b>물의 양</b>, 14.3의 내연기관 연료 20분(30~49층 40분, 50층 이상 60분)은 <b>연료의 양</b>이다.
+          셋 다 “20분”이라는 숫자를 쓰지만 근거 조항과 조건이 모두 다르다. <span class="hl-trap">층수 예외가 붙는 것은 연료 쪽뿐이다.</span>
+        </p>
+        <p>
+          비상전원을 두지 않아도 되는 경우도 있다. <b>2 이상의 변전소에서 전력을 동시에 공급받거나, 하나의 변전소로부터 공급이 중단되는 때
+          자동으로 다른 변전소에서 공급받도록</b> 상용전원을 설치한 경우, 그리고 <b>가압수조방식</b>이다(2.5.2 단서).
+        </p>
+
+        <h3>③ 배선과 제어반</h3>
+        <p>
+          배선은 <b>회로별로</b> 요구가 다르다. 비상전원에서 <b>동력제어반과 가압송수장치에 이르는 전원회로</b>는 <b>내화배선</b>으로 하고
+          (<span class="hl-exc">자가발전설비와 동력제어반이 같은 실에 있으면 그 구간은 예외</span>), 상용전원에서 동력제어반에 이르는 배선과 그 밖의 감시·조작·표시등
+          회로는 <b>내화배선 또는 내열배선</b>으로 한다(2.7.1.1·2.7.1.2). 화재 중에도 전원이 살아 있어야 펌프가 돌기 때문이다.
+        </p>
+        <p>
+          전선의 종류와 공사방법은 <b>표 2.7.2</b>에 정리되어 있다. 이 교안은 그 표의 값을 옮겨 적지 않는다. 표의 세부 항목(전선 종류·공사방법)은
+          <a href="https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000281772" target="_blank" rel="noopener">국가법령정보센터의 옥내소화전설비의 화재안전기술기준 원문</a>에서
+          표를 직접 확인해야 한다. 이 장에서 기억할 것은 <b>“어느 회로가 내화이고, 어느 회로가 내화 또는 내열인가”</b>라는 원칙이다.
+        </p>
+        <ul class="ex-list">
+          <li><b>제어반(2.6.1)</b>은 <b>감시제어반과 동력제어반으로 구분</b>하는 것이 원칙이다. 비상전원 설치 대상이 아닌 건물, 내연기관·고가수조·가압수조 방식은 구분하지 않을 수 있다(2.6.1.1~2.6.1.4).</li>
+          <li><b>감시제어반(2.6.2)</b>은 각 펌프의 작동 여부를 표시등과 음향으로 알리고, 자동·수동으로 작동·정지시킬 수 있어야 하며, 상용·비상전원의 공급 여부를 확인할 수 있어야 한다. 수조 또는 물올림수조가 저수위가 되면 표시등과 음향으로 경보한다(2.6.2.4).</li>
+          <li><b>감시제어반의 자리(2.6.3)</b>는 원칙적으로 <b>피난층 또는 지하 1층의 전용실</b>이고, 다른 부분과 방화구획하며, 전용실 바닥면적은 조작에 필요한 최소면적 이상으로 한다(2.6.3.3.2·2.6.3.3.5). 특별피난계단 출입구로부터 보행거리 5 m 이내이거나 아파트 관리동·경비실에 두는 경우에는 지상 2층이나 다른 지하층에 둘 수 있다.</li>
+          <li><b>동력제어반(2.6.4)</b>은 앞면을 <b>적색</b>으로 하고 “옥내소화전소화설비용 동력제어반” 표지를 붙이며, 외함은 <b>두께 1.5 ㎜ 이상의 강판</b> 또는 동등 이상의 강도·내열성능이어야 한다.</li>
+        </ul>
+      </section>
+
+      <!-- ══ 14.8 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s148">
+        <h2><span class="sn">14.8</span>하루 정리 — 숫자 지도와 함정</h2>
+
+        <p>이 장의 숫자를 한 표에 모으면 다음과 같다. 근거는 항목 이름 뒤에 조항 번호를 괄호로 병기했다.</p>
+
+        <div class="tbl-cap">표 14-10 · 숫자 지도</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>값</th><th>무엇의 기준인가</th><th>근거</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>2.6 ㎥</td><td>소화전 1개분 수원(130 L/min × 20분의 검산)</td><td>수원(2.1.1)</td></tr>
+              <tr><td>2개</td><td>수원·토출량 계산에 쓰는 최대 설치개수(가장 많이 설치된 층 기준)</td><td>수원(2.1.1)·가압송수장치(2.2.1.4)</td></tr>
+              <tr><td>3분의 1</td><td>유효수량 <b>외에</b> 옥상에 두는 비율</td><td>옥상수조(2.1.2)</td></tr>
+              <tr><td>130 L/min</td><td>소화전 1개의 방수량</td><td>가압송수장치(2.2.1.3)</td></tr>
+              <tr><td>0.17 ㎫ / 17 m</td><td>노즐 선단 최소 방수압력(동시 사용 시험)과 그 수두 환산</td><td>가압송수장치(2.2.1.3)·고가수조(2.2.2.1)</td></tr>
+              <tr><td>0.7 ㎫</td><td>한 개 사용 시 이 압력을 <b>초과</b>하면 접결구 인입 측에 감압장치</td><td>가압송수장치(2.2.1.3) 단서</td></tr>
+              <tr><td>140 %</td><td>체절운전 시 정격토출압력 상한</td><td>펌프 성능(2.2.1.7)</td></tr>
+              <tr><td>150 % / 65 %</td><td>정격토출량 1.5배에서 정격압력의 65 % 이상</td><td>펌프 성능(2.2.1.7)</td></tr>
+              <tr><td>175 %</td><td>성능시험배관 유량측정장치의 측정 범위</td><td>성능시험배관(2.3.7.2)</td></tr>
+              <tr><td>100 L / 15 ㎜</td><td>물올림수조 유효수량·급수배관 구경</td><td>물올림장치(2.2.1.12.2)</td></tr>
+              <tr><td>100 L</td><td>기동용수압개폐장치의 압력챔버 용적</td><td>기동용수압개폐장치(2.2.1.11)</td></tr>
+              <tr><td>0.2 ㎫</td><td>충압펌프 토출압력이 최고위 호스접결구 자연압보다 커야 하는 여유 (또는 정격토출압력과 같게)</td><td>충압펌프(2.2.1.13.1)</td></tr>
+              <tr><td>20 ㎜</td><td>릴리프밸브를 다는 분기배관 구경(체크밸브와 펌프 사이, 체절압력 미만에서 개방)</td><td>릴리프밸브(2.3.8)</td></tr>
+              <tr><td>4 ㎧</td><td>토출 측 주배관의 최대 유속</td><td>배관 구경(2.3.5)</td></tr>
+              <tr><td>50 / 40 ㎜ (호스릴 32 / 25 ㎜)</td><td>수직배관 / 가지배관 구경</td><td>배관 구경(2.3.5)</td></tr>
+              <tr><td>100 / 65 ㎜</td><td>연결송수관설비와 겸용하는 주배관 / 방수구 연결배관</td><td>겸용 구경(2.3.6)</td></tr>
+              <tr><td>25 m</td><td>각 부분에서 방수구까지의 <b>평면상 수평거리</b></td><td>방수구(2.4.2.1)</td></tr>
+              <tr><td>1.5 m</td><td>방수구의 바닥으로부터 높이</td><td>방수구(2.4.2.2)</td></tr>
+              <tr><td>40 ㎜ (호스릴 25 ㎜)</td><td>호스 구경</td><td>방수구(2.4.2.3)</td></tr>
+              <tr><td>0.5~1 m / 65 ㎜</td><td>송수구 설치 높이 / 구경</td><td>송수구(2.3.12.3·2.3.12.4)</td></tr>
+              <tr><td>7층·2,000 ㎡ / 3,000 ㎡</td><td>비상전원 설치 조건(층수·연면적 / 지하층 바닥면적 합계)</td><td>전원(2.5.2.1·2.5.2.2)</td></tr>
+              <tr><td>20분 (연료 40·60분)</td><td>비상전원의 유효 작동시간 / 내연기관 연료량(30~49층 40분, 50층 이상 60분)</td><td>전원(2.5.3.2)·내연기관(2.2.1.14.3)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p><b>자주 뒤집히는 여덟 곳</b></p>
+        <ul class="traps">
+          <li><span class="t">2.6 ㎥의 기준</span> — 층 합계가 아니라 <b>가장 많이 설치된 층</b>이고, 2개를 넘으면 2개로 자른다. <span class="hl-trap">건물 전체 개수로 곱하면 틀린다.</span></li>
+          <li><span class="t">옥상수조의 3분의 1</span> — 유효수량에 <b>더하는</b> 양이다. 전체 수원의 3분의 1을 옥상으로 옮기는 것이 아니다. 1.74·6.94는 정밀값을 0.01 ㎥ 단위로 올린 설계 예이고, 계산값은 1.7333…·6.9333… ㎥다.</li>
+          <li><span class="t">0.17과 0.7</span> — 0.17 ㎫은 <b>2개 동시 사용</b> 시험의 하한이고, 0.7 ㎫은 <b>1개 사용</b> 시험의 상한(초과하면 감압)이다. 한 잣대로 비교하지 않는다.</li>
+          <li><span class="t">140 %와 150 %</span> — 140 %는 <b>압력</b> 상한(체절), 150 %는 <b>유량</b> 조건이다. 두 지점은 각각 판정하고, 둘 다 어긋나면 둘 다 표시한다.</li>
+          <li><span class="t">175 %</span> — <b>성능시험배관 유량계의 측정 범위</b>다. <span class="hl-trap">펌프 성능 조건 150 %와 바꿔 쓰면 틀린다.</span></li>
+          <li><span class="t">25 m</span> — <b>평면상 수평거리</b>다. 보행거리나 호스 길이로 읽지 않는다. 호스 길이는 유효 방수 확보 길이로 따로 정한다.</li>
+          <li><span class="t">40 ㎜와 25 ㎜</span> — 40 ㎜는 <b>호스 구경</b>이자 <b>가지배관 구경</b>으로 숫자가 같지만 대상이 다르다. <span class="hl-trap">호스릴의 25 ㎜는 호스 구경이지 노즐 구경이 아니다.</span></li>
+          <li><span class="t">20 ㎜와 20분</span> — 20 ㎜는 릴리프밸브를 다는 분기배관 구경, 20분은 비상전원 작동시간·연료량·수원 산정의 시간이다. 같은 20이지만 단위와 근거가 모두 다르다.</li>
+        </ul>
+
+        <p><b>현장에서 무너지는 자리 — 증상별</b></p>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>증상</th><th>흔한 원인</th><th>확인 순서와 근거</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>펌프가 안 걸린다</b></td>
+                <td>기동용수압개폐장치 설정 오류, 압력챔버 공기압 이상, 제어반 수동 위치</td>
+                <td>압력챔버 용적 100 L 이상인지(2.2.1.11) → 압력 스위치 설정 → 제어반 자동 위치와 표시등(2.6.2.1·2.6.2.2)</td>
+              </tr>
+              <tr>
+                <td><b>물이 안 나온다(펌프는 도는데)</b></td>
+                <td>물올림장치 누락·고갈, 흡입관 공기 고임, 수조 수위 저하</td>
+                <td>물올림수조 100 L·15 ㎜ 보급(2.2.1.12.2) → 흡입관 공기 고임(2.3.4.1) → 저수위 경보(2.6.2.4)</td>
+              </tr>
+              <tr>
+                <td><b>윗층만 약하다</b></td>
+                <td>정수두에 대한 양정 부족, 동시 사용으로 손실 증가, 배관 구경 미달</td>
+                <td>펌프 양정을 <b>정수두 + 손실수두 + 말단 요구수두</b>로 나눠 재계산 → 4 ㎧·구경 확인(2.3.5) → 2개 동시 사용 조건(2.2.1.3)</td>
+              </tr>
+              <tr>
+                <td><b>저층 호스가 터진다</b></td>
+                <td>감압장치 누락, 낙차로 정수압 상승</td>
+                <td>그 방수 중의 운전압과 노즐 선단 압력 확인(2.2.1.3 단서) → 접결구 인입 측 감압장치</td>
+              </tr>
+              <tr>
+                <td><b>펌프가 잦게 켜졌다 꺼진다</b></td>
+                <td>충압펌프 설정·압력챔버 용적, 누설 과다</td>
+                <td>충압펌프 토출압력(자연압 + 0.2 ㎫ 또는 정격과 같게, 2.2.1.13.1) → 정격토출량이 누설량 이상인지(2.2.1.13.2) → 챔버 100 L(2.2.1.11)</td>
+              </tr>
+              <tr>
+                <td><b>겨울에 관이 얼어 막힌다</b></td>
+                <td>동결방지 조치 누락, 보온재 성능 미달</td>
+                <td>수조·가압송수장치·배관의 동결방지(2.1.6.2·2.2.1.2·2.3.9) → 보온재 난연 이상(2.3.9 단서)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          이 장을 한 문장으로 접으면 이렇게 된다. <b>수원은 “2개를 20분”으로 정하고, 펌프는 “세 지점의 압력”으로 심사하고,
+          방수압력은 “동시 사용의 0.17에서 시작해 한 개 사용의 0.7에서 자르고”, 배관은 “공기를 들이지 않고 4 ㎧를 넘기지 않게” 깔고,
+          방수구는 “평면에서 25 m 안에 손이 닿게” 둔다.</b>
+        </p>
+      </section>
+
+      <div class="ch-sum">
+        <b>제14장의 정리</b>
+        <p>① 수원은 <b>가장 많이 설치된 층의 개수(2개 상한) × 2.6 ㎥</b>이고, 그 유효수량 <b>외에</b> 3분의 1 이상을 옥상에 둔다. 2.6 ㎥는 130 L/min × 20분의 검산이고, 옥상수조 면제는 기본 유효수량의 면제가 아니다.</p>
+        <p>② 펌프는 <b>체절 140 % 이하</b>와 <b>150 %에서 65 % 이상</b>을 각각 심사한다. 175 %는 성능시험배관 유량계의 <b>측정 범위</b>다. 배관 재료의 1.2 ㎫는 그 구간의 <b>사용압력</b> 기준이다.</p>
+        <p>③ 방수압력은 두 시험이다. <b>2개 동시 사용</b> 시 각 노즐 선단 0.17 ㎫·130 L/min 이상, <b>한 개 사용</b> 시 노즐 선단 0.7 ㎫ 초과면 접결구 인입 측 감압장치. 낙차만 계산한 값은 참고값이고 판정 근거가 아니다.</p>
+        <p>④ 순환배관은 <b>체절 시 열을 빼는 길</b>이고, 릴리프밸브는 <b>체크밸브와 펌프 사이 20 ㎜ 이상 배관</b>에 체절압력 미만에서 여는 <b>그 길의 구현</b>이다. 주 방수 경로는 수원→흡입→주펌프→토출→방수구→호스·노즐 한 줄기다.</p>
+        <p>⑤ 25 m는 <b>평면상 수평거리</b>, 호스 구경은 40 ㎜(호스릴 25 ㎜)이고 호스릴의 25 ㎜는 <b>호스 구경</b>이다. 호스 길이는 유효 방수 확보 길이로 기준이 수치를 정하지 않는다.</p>
+        <p>⑥ 비상전원은 <b>7층·2,000 ㎡</b> 또는 <b>지하 3,000 ㎡</b>(앞 조건에 해당하지 않는 대상)에 설치하고 <b>20분</b> 유효 작동한다. 내연기관 연료의 20·40·60분은 별도 조항이다. 배선은 회로별 <b>내화/내화 또는 내열</b> 원칙으로 읽고 세부 표는 원문에서 확인한다.</p>
+      </div>
+
+      <div class="study-bar">
+        <label class="check-label"><input type="checkbox" data-done="2026-12-10::1" onchange="onDone(this)"> 이 장 학습 완료</label>
+        <span class="save-state"></span>
+      </div>
+    </article>
+
+    <p class="foot-note">
+      참고 · 옥내소화전설비의 화재안전기술기준(NFTC 102, 국립소방연구원공고 제2026-34호, 시행 2026. 7. 1.) — 용어의 정의(1.7) / 수원(2.1) / 가압송수장치(2.2) / 배관 등(2.3) /
+      함 및 방수구 등(2.4) / 전원(2.5) / 제어반(2.6) / 배선 등(2.7) / 방수구의 설치제외(2.8) / 수원 및 가압송수장치의 펌프 등의 겸용(2.9). 조항 본문은 원문 정리본 602줄 전체를 대조했습니다.
+      <b>배선에 사용되는 전선의 종류 및 공사방법(표 2.7.2)</b>은 원문에서 <b>표 본문을 직접 확인하지 못해</b> 값을 옮기지 않았고, 본문에는 회로별 내화·내열의 원칙과 원문 표 링크만 두었습니다.
+      성능기준(NFPC 102)은 기술기준 1.2.2가 정한 관계만 서술하고 직접 대조하지 않았습니다. 편심레듀서·공동현상·반동력은 원문에 없는 <b>공학 해설</b>로 표시했고,
+      시뮬레이터의 압력·유량·손실은 <b>교육용 가정값</b>이며 설비 적합성 판정 도구가 아닙니다. 화면의 판정은 해당 기준 항목의 조건 충족만 표시하고,
+      소화 성능이나 안전성의 합격을 뜻하지 않습니다.
+      <br />
+      이 장은 2026-12-10 07:00 공개분이며, 같은 날 13:00 점심은 <b>화안기 30문제 + 기술사 30문제, 총 60문제</b>로 이어집니다.
+      <br />
+      제작: 머꽁이부하 (2026-12-10 06:44) · 검수: ChatGPT (2026-12-09 19:59)
+      <br />
+      5차 검수 반영: 머꽁이부하 (2026-12-10 06:44, ChatGPT 19:59 지적 — 시뮬레이터 ③ 감압 타일 표시·단원 메타 3건)
+    </p>
+
+    <div id="inspectionReportMount"></div>
+
+    <script type="application/json" id="fx-inspection-data">
+    {
+      "title": "2026-12-10 아침 교안·옥내소화전설비 검수표",
+      "updatedAt": "2026-12-10 06:44",
+      "summary": "옥내소화전설비 교안을 현행 기준 원문과 대조하며 확인하고 고친 내용입니다. 방수압력의 두 시험을 나누고, 순환배관과 릴리프밸브의 관계, 수원·옥상수조의 산정, 25 미터와 호스 구경의 뜻을 바로잡았습니다.",
+      "items": [
+        { "category": "감압 필요 층 표시", "status": "수정", "target": "시뮬레이터 ③", "detail": "‘감압 필요 층’ 타일과 붉은 삼각형이 2개 동시 사용 상태에서도 보이던 것을 한 개 사용 상태에서만 보이도록 고쳤습니다. 동시 사용 값으로 감압 필요 층을 세면 안 되기 때문입니다. 두 시험을 비교하는 판정 규칙 확인 칸은 그대로 두었습니다." },
+        { "category": "단원 메타 정정", "status": "수정", "target": "5차 단원 메타(서술형 골격·숫자 짝·계산)", "detail": "서술형 골격에서 옥상수조 추가분을 설치 대상인 경우로 한정하고, 비상전원을 두지 않아도 되는 예외를 본문과 같게 적었습니다. 0.17 메가파스칼은 그 층에 1개만 있으면 그 1개, 2개 이상이면 2개 동시 사용일 때의 각 노즐 선단 하한이고, 0.7 메가파스칼은 1개 사용 시 감압장치 설치 여부를 정하는 초과 기준임을 숫자 짝에 밝혔습니다. 130 리터 매분은 각 노즐의 최소 방수량, 260 리터 매분은 가장 많이 설치된 층에 2개 이상일 때의 펌프 최소 토출량으로 적었습니다. 배관 유속 예는 260 리터 매분 곱하기 0.001 나누기 60 으로 단위를 풀어 0.004333… 세제곱미터 매초로 적고, 50·40·32 밀리미터는 호칭이 아니라 가정한 실제 내경임을 밝혔습니다." },
+        { "category": "방수압력의 두 시험", "status": "수정", "target": "방수압력 절·시뮬레이터 ③", "detail": "방수압력 기준을 두 시험으로 나누었습니다. 그 층의 소화전을 동시에 사용할 때(2개 이상이면 2개)는 각 노즐 선단에서 0.17 메가파스칼 이상과 130 리터 매분 이상을 함께 확인하고, 하나만 사용할 때 그 노즐에서 0.7 메가파스칼을 초과하면 호스접결구 인입 측에 감압장치를 둡니다. 두 값을 한 잣대로 비교하지 않도록 본문과 화면을 모두 고쳤습니다." },
+        { "category": "낙차만 계산한 압력", "status": "수정", "target": "저층 감압장치 예시·도해", "detail": "0.718 메가파스칼과 0.306 메가파스칼을 손실을 빼지 않은 낙차 참고값으로 표시하고, 이 값으로 감압장치 필요 여부를 확정하지 않는다고 적었습니다. 판정에는 그 방수 중의 펌프 실제 운전압과 배관·호스 손실, 노즐 선단에서 측정한 압력이 함께 필요하다는 점을 넣었습니다." },
+        { "category": "시뮬레이터 판정 분리", "status": "수정", "target": "시뮬레이터 ③", "detail": "한 개 사용 상태에서는 감압 필요 여부만, 동시 사용 상태에서는 압력과 유량 하한 충족 여부만 판정하도록 나눴습니다. 정수압과 정격점만 쓰는 모델이므로 교육용 참고값으로 표시하고 설비 적합 표시는 넣지 않았습니다. 0.700은 초과가 아니고 0.701은 초과이며, 유량 130은 최소값 충족으로 처리합니다. 판정 규칙을 직접 확인하는 칸을 따로 두었습니다." },
+        { "category": "순환배관과 릴리프밸브", "status": "수정", "target": "가압송수장치 절·계통도", "detail": "체절운전 시 온도 상승을 막는 것이 순환배관의 목적이고, 체크밸브와 펌프 사이에서 분기하는 20 밀리미터 이상 배관에 체절압력 미만에서 여는 릴리프밸브를 다는 것이 그 순환배관의 구현임을 밝혔습니다. 계통도에서도 두 장치를 따로 세우지 않고 수원으로 되돌아가는 길 위에 그렸습니다. 주 방수 경로와 물올림수조의 보조 분기, 충압펌프가 직렬 구성품이 아니라는 점도 바로잡았습니다." },
+        { "category": "충압펌프 토출압력", "status": "수정", "target": "충압펌프·숫자 지도·함정", "detail": "충압펌프 토출압력에 두 가지 방법이 있음을 반영했습니다. 최고위 호스접결구 자연압보다 적어도 0.2 메가파스칼 크게 하거나, 가압송수장치 정격토출압력과 같게 하는 것입니다. 정격토출압력에 1.4를 곱한 값으로 배관 재료 등급이 자동 결정된다는 결론은 삭제했습니다." },
+        { "category": "수원과 옥상수조", "status": "수정", "target": "수원 절·시뮬레이터 ①", "detail": "최대 설치층 개수의 2개 상한과 2.6 세제곱미터, 유효수량 외에 3분의 1 이상을 옥상에 별도로 확보하는 구조를 그대로 적었습니다. 5.2 나누기 3은 1.7333…, 합은 6.9333… 이고 1.74와 6.94는 0.01 단위로 올린 설계 예임을 밝혔습니다. 130 리터 매분 곱하기 20분은 수치를 잇는 검산이며 확인된 입법 연혁이 아니라고 적었습니다. 시뮬레이터는 요구량 산정으로 표시하고 0개는 계산 대상 없음으로 처리합니다." },
+        { "category": "25 미터와 호스 구경", "status": "수정", "target": "방수구 절", "detail": "25 미터를 각 부분에서 방수구까지의 평면상 수평거리로 바로잡고, 보행거리나 호스 길이가 아니라고 적었습니다. 호스 길이는 유효 방수 확보 길이로 기준이 수치를 정하지 않는다는 점, 호스릴의 25 밀리미터는 호스 구경이며 노즐 구경이 아니라는 점을 구분했습니다. 45 뉴턴을 한 손으로 버틴다거나 0.7 메가파스칼이 사람의 한계라는 단정도 뺐습니다." },
+        { "category": "전원·배선·개정 조항", "status": "수정", "target": "전원 절·배관 절", "detail": "비상전원의 유효 작동 20분과 내연기관 연료의 20·40·60분이 별도 조건임을 나눠 적었습니다. 지하 3,000 제곱미터 조건에는 7층 이상이면서 연면적 2,000 제곱미터 이상인 대상에 해당하지 않는다는 점을 붙였습니다. 배선은 회로별 내화·내열 원칙과 원문 표 링크만 두고 전선 종류는 옮기지 않았습니다. 이번 개정의 송수구 표지와 송수압력범위 표시, 송수구 겸용 시 적용 기준도 반영했습니다." },
+        { "category": "계산과 표기", "status": "수정", "target": "양정·숫자 지도·함정", "detail": "고가수조 낙차식과 압력수조식은 유지하고, 17 미터와 0.17 메가파스칼을 같은 값이 아니라 서로 대응하는 기준값에 가깝다고 적었습니다. 펌프 양정은 정수두와 손실수두, 말단 요구수두로 나눠 판정하도록 고쳤습니다. 숫자 지도의 근거 열은 항목 이름 뒤 괄호로 조항 번호를 병기했고, 점심 문제는 화안기 30 더하기 기술사 30, 모두 60문제로 표기했습니다." },
+        { "category": "화면 검증", "status": "확인", "target": "시뮬레이터 3개·표·도해", "detail": "세 시뮬레이터 모두 값이 바뀌면 그림이 즉시 따라 그려지는지와 재생·일시정지·초기화, 내레이션·효과음 음소거, 400·760·1120 픽셀 라이트·다크에서 가로로 넘치지 않는지를 확인했습니다." }
+      ]
+    }
+    </script>
+
+    <script>
+    /* ── 2026-12-10 · 옥내소화전설비 시뮬레이터 3개 ───────────────────────── */
+    (function () {
+      "use strict";
+
+      /* ══ 공통: 효과음 · 내레이션 · 캔버스 ═══════════════════ */
+      var AC = null;
+      function ac() {
+        if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+        if (AC && AC.state === "suspended") { try { AC.resume(); } catch (e) {} }
+        return AC;
+      }
+      function tone(freq, dur, type, vol) {
+        var c = ac(); if (!c) return;
+        try {
+          var o = c.createOscillator(), g = c.createGain();
+          o.type = type || "sine";
+          o.frequency.setValueAtTime(freq, c.currentTime);
+          g.gain.setValueAtTime(0.0001, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(vol || 0.06, c.currentTime + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+          o.connect(g); g.connect(c.destination);
+          o.start(); o.stop(c.currentTime + dur + 0.02);
+        } catch (e) {}
+      }
+      function warnTone() { tone(320, 0.16, "square", 0.05); setTimeout(function () { tone(240, 0.22, "square", 0.05); }, 150); }
+      function okTone() { tone(660, 0.1, "sine", 0.05); setTimeout(function () { tone(880, 0.14, "sine", 0.045); }, 110); }
+      function say(text, on) {
+        if (!on || !window.speechSynthesis) return;
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(String(text).replace(/[<>&]/g, ""));
+          u.lang = "ko-KR"; u.rate = 1.02; u.pitch = 1.0;
+          var vs = window.speechSynthesis.getVoices() || [];
+          for (var i = 0; i < vs.length; i++) { if (/ko(-|_)?KR/i.test(vs[i].lang)) { u.voice = vs[i]; break; } }
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+      function $(id) { return document.getElementById(id); }
+      function isDark() { try { return document.documentElement.dataset.theme === "dark"; } catch (e) { return false; } }
+      function pal() {
+        return isDark()
+          ? { bg: "#0f172a", ink: "#e2e8f0", ink2: "#94a3b8", ink3: "#64748b", line: "#334155", card: "#111c2e",
+              blue: "#60a5fa", blueL: "rgba(96,165,250,0.22)", red: "#f87171", redL: "rgba(248,113,113,0.22)",
+              green: "#34d399", greenL: "rgba(52,211,153,0.20)", amber: "#fbbf24" }
+          : { bg: "#f8fafc", ink: "#16181d", ink2: "#334155", ink3: "#6b7280", line: "#e2e8f0", card: "#ffffff",
+              blue: "#2563eb", blueL: "rgba(37,99,235,0.30)", red: "#dc2626", redL: "rgba(220,38,38,0.26)",
+              green: "#059669", greenL: "rgba(5,150,105,0.28)", amber: "#d97706" };
+      }
+      /* 캔버스를 CSS 픽셀 좌표계로 맞춘다 — 폰·태블릿 어디서나 글자가 같은 크기로 보인다 */
+      function fit(cv, ratio) {
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        var w = Math.max(200, Math.round(cv.clientWidth || cv.parentElement.clientWidth || 320));
+        var h = Math.round(w * ratio);
+        if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+          cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        }
+        var c = cv.getContext("2d");
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        c.clearRect(0, 0, w, h);
+        return { c: c, W: w, H: h };
+      }
+      function rr(c, x, y, w, h, r) {
+        if (w <= 0 || h <= 0) return;
+        r = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+      function txt(c, s, x, y, size, color, align, weight) {
+        c.save();
+        c.fillStyle = color;
+        c.font = (weight || 700) + " " + size + "px -apple-system, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', sans-serif";
+        c.textAlign = align || "left";
+        c.textBaseline = "middle";
+        c.fillText(s, x, y);
+        c.restore();
+      }
+      function span(c, s, maxW, size, weight) {
+        var px = size; c.save();
+        c.font = (weight || 700) + " " + px + "px -apple-system, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', sans-serif";
+        while (px > 7 && c.measureText(s).width > maxW) { px -= 0.5; c.font = (weight || 700) + " " + px + "px -apple-system, 'Apple SD Gothic Neo', 'Pretendard', 'Noto Sans KR', sans-serif"; }
+        c.restore();
+        return px;
+      }
+
+      /* ══════════════════════════════════════════════════════
+         ① 설치개수 → 수원 요구량 → 옥상수조
+         ══════════════════════════════════════════════════════ */
+      (function () {
+        var cv = $("hy1Cv"); if (!cv) return;
+        var elN = $("hy1Nr"), elF = $("hy1Fr");
+        var on = true, sfxOn = true, prog = 1, raf = null, exempt = false;
+
+        function vals() {
+          var n = parseInt(elN.value, 10) || 0;
+          var f = parseInt(elF.value, 10) || 2;
+          var ncal = Math.min(n, 2);
+          var vw = ncal * 2.6;
+          var vr = exempt ? 0 : Math.ceil((vw / 3) * 100) / 100;
+          return { n: n, f: f, ncal: ncal, vw: vw, vr: vr, total: vw + vr };
+        }
+        function fmt(v) { return String(Math.round(v * 100) / 100); }
+
+        function tiles() {
+          var v = vals();
+          $("hy1Nv").textContent = v.n;
+          $("hy1Fv").textContent = v.f;
+          if (v.n === 0) {
+            $("hy1Nmax").textContent = "0";
+            $("hy1Ncal").textContent = "—";
+            $("hy1Vw").textContent = "—";
+            $("hy1Vr").textContent = "—";
+            $("hy1ChipA").textContent = "계산 대상 없음";
+            $("hy1ChipA").className = "pw-chip mid";
+            $("hy1ChipB").textContent = "전체 합계 —";
+            return;
+          }
+          $("hy1Nmax").textContent = v.n;
+          $("hy1Ncal").textContent = v.ncal;
+          $("hy1Vw").textContent = fmt(v.vw);
+          $("hy1Vr").textContent = exempt ? "0" : fmt(v.vr);
+          $("hy1ChipA").textContent = "요구량 산정값(충족 판정 아님)";
+          $("hy1ChipA").className = "pw-chip mid";
+          $("hy1ChipB").textContent = exempt
+            ? "전체 " + fmt(v.vw) + " ㎥ — 옥상수조만 면제"
+            : "전체 " + fmt(v.total) + " ㎥ (" + fmt(v.vw) + " + " + fmt(v.vr) + ")";
+          $("hy1Stg").textContent = v.ncal < v.n
+            ? "설치 " + v.n + "개 → 계산은 2개로 자름"
+            : (exempt ? "옥상수조 면제 — 유효수량은 그대로" : "수원 " + fmt(v.vw) + " ㎥ + 옥상 " + fmt(v.vr) + " ㎥");
+        }
+
+        function draw() {
+          var o = fit(cv, 0.62), c = o.c, W = o.W, H = o.H, p = pal(), v = vals();
+          c.fillStyle = p.bg; c.fillRect(0, 0, W, H);
+
+          /* ── 건물 (왼쪽) ── */
+          var bx = W * 0.05, bw = W * 0.34, topPad = 40, botPad = 16;
+          var availH = H - topPad - botPad;
+          var fh = Math.max(4, Math.min(19, availH / Math.max(v.f, 1)));
+          var floorTot = fh * v.f;
+          var y0 = topPad + Math.max(0, (availH - floorTot) / 2);
+
+          c.save(); c.strokeStyle = p.line; c.lineWidth = 1.4;
+          c.strokeRect(bx, y0, bw, floorTot); c.restore();
+
+          var shown = Math.ceil(v.f * Math.min(1, prog));
+          for (var i = 0; i < shown; i++) {
+            var fy = y0 + floorTot - (i + 1) * fh;
+            var isMax = (i === v.f - 1) && v.n > 0;
+            if (isMax) { c.fillStyle = p.blueL; c.fillRect(bx + 1, fy + 1, bw - 2, fh - 2); }
+            c.save(); c.strokeStyle = p.line; c.lineWidth = 0.7;
+            c.beginPath(); c.moveTo(bx, fy); c.lineTo(bx + bw, fy); c.stroke(); c.restore();
+            var r = Math.max(1.5, Math.min(4, fh / 3));
+            for (var k = 0; k < v.n; k++) {
+              var cx = bx + 7 + k * (r * 2 + 3);
+              if (cx > bx + bw - 4) break;
+              c.beginPath(); c.arc(cx, fy + fh / 2, r, 0, Math.PI * 2);
+              c.fillStyle = isMax ? p.blue : p.ink3;
+              c.globalAlpha = isMax ? 0.95 : 0.45; c.fill(); c.globalAlpha = 1;
+            }
+            if (fh >= 9 && (i === 0 || i === v.f - 1 || (i + 1) % 5 === 0)) {
+              txt(c, (i + 1) + "F", bx + bw - 4, fy + fh / 2, Math.min(8.6, fh * 0.72), isMax ? p.blue : p.ink3, "right", 800);
+            }
+          }
+
+          /* 옥상수조 */
+          var rrV = exempt ? 0 : v.vr;
+          var rw = Math.max(22, Math.min(bw * 0.8, 16 + rrV * 7));
+          var rh = Math.max(7, Math.min(15, 6 + rrV * 3.5));
+          var rx = bx + bw / 2 - rw / 2, ry = y0 - rh - 13;
+          rr(c, rx, ry, rw, rh, 3);
+          c.fillStyle = rrV > 0 ? p.blueL : p.card;
+          c.strokeStyle = rrV > 0 ? p.blue : p.line; c.lineWidth = 1.3; c.fill(); c.stroke();
+          txt(c, rrV > 0 ? ("옥상 " + fmt(rrV)) : "면제", bx + bw / 2, ry - 6, 8.4, rrV > 0 ? p.blue : p.ink3, "center", 800);
+          txt(c, "건물 " + v.f + "층", bx + bw / 2, y0 + floorTot + 8, 8.4, p.ink3, "center", 700);
+
+          /* ── 오른쪽: 요구량 가로 막대 ── */
+          var cx0 = W * 0.50, aw = W * 0.40;
+          var sc = Math.max(6, v.vw + v.vr);
+
+          function hbar(y, val, colL, col, label, sub) {
+            txt(c, label, cx0, y - 8, 8.8, p.ink2, "left", 800);
+            c.fillStyle = colL; rr(c, cx0, y, Math.max(2, aw * (val / sc)), 12, 3); c.fill();
+            c.strokeStyle = col; c.lineWidth = 1.1; rr(c, cx0, y, Math.max(2, aw * (val / sc)), 12, 3); c.stroke();
+            txt(c, sub, cx0 + Math.max(2, aw * (val / sc)) + 5, y + 6, 9.6, col, "left", 800);
+          }
+          if (v.n === 0) {
+            txt(c, "계산 대상 없음", cx0, H * 0.40, 11, p.ink3, "left", 806);
+            txt(c, "설치개수를 1개 이상으로 올려 보세요", cx0, H * 0.52, 8.6, p.ink3, "left", 600);
+          } else {
+            hbar(H * 0.26, v.vw, p.blueL, p.blue, "수원 유효수량", fmt(v.vw));
+            hbar(H * 0.52, v.vr, p.greenL, p.green, exempt ? "옥상수조(면제)" : "옥상수조(추가)", exempt ? "0" : fmt(v.vr));
+            txt(c, "합계 " + fmt(v.total) + " ㎥", cx0, H * 0.80, 11.5, p.ink, "left", 800);
+            if (v.ncal < v.n) txt(c, "계산은 2개로 자름", cx0, H * 0.92, 8.6, p.amber, "left", 800);
+          }
+        }
+
+        function narrator() {
+          var v = vals();
+          var s;
+          if (v.n === 0) s = "설치개수가 0개이므로 계산 대상이 없습니다.";
+          else if (v.ncal < v.n) s = "설치개수 " + v.n + "개이지만 계산에 쓰는 개수는 2개입니다. 수원 요구량은 " + fmt(v.vw) + " 세제곱미터에서 멈춥니다.";
+          else if (exempt) s = "고가수조식이므로 옥상수조만 면제됩니다. 수원 유효수량 " + fmt(v.vw) + " 세제곱미터는 그대로 필요합니다.";
+          else s = "수원 유효수량 요구량 " + fmt(v.vw) + " 세제곱미터, 옥상수조 " + fmt(v.vr) + " 세제곱미터, 합계 " + fmt(v.total) + " 세제곱미터입니다.";
+          $("hy1Narr").textContent = s;
+          return s;
+        }
+
+        var t0 = 0;
+        function loop(ts) {
+          if (!t0) t0 = ts;
+          prog = Math.min(1, (ts - t0) / 2200);
+          draw();
+          $("hy1Clk").textContent = Math.round(prog * 100) + " %";
+          if (prog < 1) raf = requestAnimationFrame(loop);
+          else { raf = null; $("hy1Clk").textContent = "완료"; if (sfxOn) okTone(); }
+        }
+        elN.addEventListener("input", function () { tiles(); draw(); });
+        elF.addEventListener("input", function () { tiles(); draw(); });
+        Array.prototype.forEach.call(document.querySelectorAll("#hy1 [data-p1x]"), function (b) {
+          b.addEventListener("click", function () {
+            exempt = b.getAttribute("data-p1x") === "yes";
+            Array.prototype.forEach.call(document.querySelectorAll("#hy1 [data-p1x]"), function (x) { x.classList.toggle("on", x === b); });
+            prog = 1; tiles(); draw();
+            say(narrator(), on);
+          });
+        });
+        $("hy1Play").addEventListener("click", function () {
+          if (raf) { cancelAnimationFrame(raf); raf = null; }
+          if (prog >= 1) prog = 0;
+          t0 = 0; raf = requestAnimationFrame(loop);
+          say(narrator(), on);
+        });
+        $("hy1Reset").addEventListener("click", function () {
+          elN.value = 2; elF.value = 8; exempt = false;
+          Array.prototype.forEach.call(document.querySelectorAll("#hy1 [data-p1x]"), function (x) {
+            x.classList.toggle("on", x.getAttribute("data-p1x") === "no");
+          });
+          if (raf) { cancelAnimationFrame(raf); raf = null; }
+          prog = 1; $("hy1Clk").textContent = "—";
+          tiles(); draw(); narrator();
+        });
+        $("hy1Voice").addEventListener("click", function () {
+          on = !on; this.classList.toggle("on", on); this.textContent = on ? "🔊 내레이션" : "🔇 내레이션";
+          if (!on && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        });
+        $("hy1Sfx").addEventListener("click", function () {
+          sfxOn = !sfxOn; this.classList.toggle("on", sfxOn); this.textContent = sfxOn ? "🎵 효과음" : "🔕 효과음";
+        });
+        (window.__fxRedraw = window.__fxRedraw || []).push(function () { tiles(); draw(); });
+        tiles(); draw();
+      })();
+
+      /* ══════════════════════════════════════════════════════
+         ② 성능곡선의 두 지점 판정
+         ══════════════════════════════════════════════════════ */
+      (function () {
+        var cv = $("hy2Cv"); if (!cv) return;
+        var elP = $("hy2Pr"), elS = $("hy2Sr"), elF = $("hy2Fr");
+        var on = true, sfxOn = true, prog = 1, raf = null;
+
+        function vals() {
+          var P = parseFloat(elP.value), s = parseFloat(elS.value), f = parseFloat(elF.value);
+          return { P: P, s: s, f: f, ps: P * s, p15: P * f, okS: s <= 1.40 + 1e-9, okF: f >= 0.65 - 1e-9 };
+        }
+
+        function draw() {
+          var o = fit(cv, 0.64), c = o.c, W = o.W, H = o.H, p = pal(), v = vals();
+          c.fillStyle = p.bg; c.fillRect(0, 0, W, H);
+
+          var L = 36, R = W - 14, T = 26, B = H - 26;
+          var pMax = Math.max(1.5, v.P * v.s * 1.08);
+          function X(q) { return L + (R - L) * (q / 1.8); }
+          function Y(pr) { return B - (B - T) * (pr / pMax); }
+
+          c.save(); c.strokeStyle = p.line; c.lineWidth = 1.1;
+          c.beginPath(); c.moveTo(L, B); c.lineTo(R, B); c.moveTo(L, B); c.lineTo(L, T); c.stroke(); c.restore();
+          txt(c, "압력 ㎫", L - 2, T - 11, 8.4, p.ink3, "left", 600);
+          txt(c, "유량 →", R, B + 11, 8.4, p.ink3, "right", 600);
+
+          [0, 0.5, 1, 1.5].forEach(function (q) {
+            var x = X(q);
+            c.save(); c.strokeStyle = p.line; c.lineWidth = 0.8;
+            c.beginPath(); c.moveTo(x, B); c.lineTo(x, B + 3); c.stroke(); c.restore();
+            txt(c, (q === 0 ? "0" : (q === 1 ? "1Q" : q + "Q")), x, B - 8, 8, p.ink3, "center", 600);
+          });
+
+          var y140 = Y(1.40 * v.P), y65 = Y(0.65 * v.P);
+          c.save(); c.setLineDash([4, 3]); c.lineWidth = 1.3;
+          c.strokeStyle = p.red; c.beginPath(); c.moveTo(L, y140); c.lineTo(R, y140); c.stroke();
+          c.strokeStyle = p.blue; c.beginPath(); c.moveTo(L, y65); c.lineTo(R, y65); c.stroke(); c.restore();
+          txt(c, "상한 140 % = " + (1.40 * v.P).toFixed(2), R, y140 - 8, 8.4, p.red, "right", 800);
+          txt(c, "하한 65 % = " + (0.65 * v.P).toFixed(2), L + 2, y65 - 8, 8.4, p.blue, "left", 800);
+
+          var y0 = v.ps, y1 = v.P, y15 = v.p15;
+          var cc = ((y15 - y0) - 1.5 * (y1 - y0)) / 0.75;
+          var bb = (y1 - y0) - cc;
+          function curveY(q) { return Math.max(0.01, y0 + bb * q + cc * q * q); }
+
+          c.save(); c.strokeStyle = p.ink; c.lineWidth = 2.2; c.lineJoin = "round";
+          c.beginPath();
+          var limit = Math.max(0.02, 1.8 * Math.min(1, prog));
+          for (var i = 0; i <= 50; i++) {
+            var q = limit * i / 50, x = X(q), y = Y(curveY(q));
+            if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+          }
+          c.stroke(); c.restore();
+
+          function dot(q, pr, col) {
+            var x = X(q), y = Y(pr);
+            c.beginPath(); c.arc(x, y, 4.4, 0, Math.PI * 2); c.fillStyle = col; c.fill();
+            c.beginPath(); c.arc(x, y, 1.8, 0, Math.PI * 2); c.fillStyle = p.bg; c.fill();
+            return { x: x, y: y };
+          }
+          var d1 = dot(0, v.ps, v.okS ? p.green : p.red);
+          txt(c, "체절 " + v.ps.toFixed(2) + " (" + Math.round(v.s * 100) + "%)", d1.x + 7, d1.y + 10, 8.6, v.okS ? p.green : p.red, "left", 800);
+          var d2 = dot(1, v.P, p.ink);
+          txt(c, "정격 " + v.P.toFixed(2), d2.x, d2.y - 11, 8.6, p.ink, "center", 800);
+          var d3 = dot(1.5, v.p15, v.okF ? p.green : p.red);
+          var ly3 = (d3.y + 14 > B - 2) ? d3.y - 12 : d3.y + 14;
+          txt(c, "150% " + v.p15.toFixed(3) + " (" + Math.round(v.f * 100) + "%)", d3.x - 4, ly3, 8.6, v.okF ? p.green : p.red, "right", 800);
+        }
+
+        function verdicts() {
+          var v = vals();
+          $("hy2Pv").textContent = v.P.toFixed(2);
+          $("hy2Sv").textContent = v.s.toFixed(2);
+          $("hy2Fv").textContent = v.f.toFixed(2);
+          $("hy2P").textContent = v.P.toFixed(2);
+          $("hy2Ps").textContent = v.s.toFixed(2);
+          $("hy2P15").textContent = v.f.toFixed(2);
+
+          var a = $("hy2ChipS"), b = $("hy2ChipF");
+          a.textContent = "체절 140 % 이하 — " + (v.okS ? "충족(" + Math.round(v.s * 100) + " %)" : "초과(" + Math.round(v.s * 100) + " %)");
+          a.className = "pw-chip " + (v.okS ? "ok" : "bad");
+          b.textContent = "150 %에서 65 % 이상 — " + (v.okF ? "충족(" + Math.round(v.f * 100) + " %)" : "미달(" + Math.round(v.f * 100) + " %)");
+          b.className = "pw-chip " + (v.okF ? "ok" : "bad");
+
+          var tx = $("hy2V"), tile = $("hy2TV");
+          if (v.okS && v.okF) { tx.textContent = "두 조건 충족"; tile.className = "pw-tile ok"; }
+          else if (!v.okS && !v.okF) { tx.textContent = "둘 다 실패"; tile.className = "pw-tile bad"; }
+          else if (!v.okS) { tx.textContent = "체절 실패"; tile.className = "pw-tile bad"; }
+          else { tx.textContent = "150 % 실패"; tile.className = "pw-tile bad"; }
+
+          var s;
+          if (v.okS && v.okF) s = "체절 " + Math.round(v.s * 100) + " 퍼센트, 150 퍼센트에서 " + Math.round(v.f * 100) + " 퍼센트입니다. 두 조건을 모두 만족합니다.";
+          else if (!v.okS && !v.okF) s = "체절이 상한을 넘고 150 퍼센트 압력도 하한에 못 미칩니다. 두 조건이 함께 실패입니다.";
+          else if (!v.okS) s = "체절압력이 상한을 넘었습니다. 150 퍼센트 조건은 충족입니다.";
+          else s = "150 퍼센트에서 압력이 하한에 못 미칩니다. 체절 조건은 충족입니다.";
+          $("hy2Stg").textContent = (v.okS && v.okF) ? "두 지점 모두 기준 안" : (v.okS ? "체절 조건 실패" : (v.okF ? "150 % 조건 실패" : "두 조건 실패"));
+          $("hy2Narr").textContent = s;
+          return s;
+        }
+
+        var t0 = 0;
+        function loop(ts) {
+          if (!t0) t0 = ts;
+          prog = Math.min(1, (ts - t0) / 1400);
+          draw();
+          $("hy2Clk").textContent = Math.round(prog * 100) + " %";
+          if (prog < 1) raf = requestAnimationFrame(loop);
+          else { raf = null; $("hy2Clk").textContent = "완료"; }
+        }
+        elP.addEventListener("input", function () { verdicts(); draw(); });
+        elS.addEventListener("input", function () {
+          verdicts(); draw();
+          if (sfxOn) { var v = vals(); v.okS ? okTone() : warnTone(); }
+        });
+        elF.addEventListener("input", function () { verdicts(); draw(); });
+        $("hy2Play").addEventListener("click", function () {
+          if (raf) { cancelAnimationFrame(raf); raf = null; }
+          if (prog >= 1) prog = 0;
+          t0 = 0; raf = requestAnimationFrame(loop); say(verdicts(), on);
+        });
+        $("hy2Reset").addEventListener("click", function () {
+          elP.value = 0.50; elS.value = 1.40; elF.value = 0.68;
+          if (raf) { cancelAnimationFrame(raf); raf = null; }
+          prog = 1; $("hy2Clk").textContent = "—";
+          verdicts(); draw();
+        });
+        $("hy2Voice").addEventListener("click", function () {
+          on = !on; this.classList.toggle("on", on); this.textContent = on ? "🔊 내레이션" : "🔇 내레이션";
+          if (!on && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        });
+        $("hy2Sfx").addEventListener("click", function () {
+          sfxOn = !sfxOn; this.classList.toggle("on", sfxOn); this.textContent = sfxOn ? "🎵 효과음" : "🔕 효과음";
+        });
+        (window.__fxRedraw = window.__fxRedraw || []).push(function () { verdicts(); draw(); });
+        verdicts(); draw();
+      })();
+
+      /* ══════════════════════════════════════════════════════
+         ③ 층별 방수압력 — 두 시험의 판정 분리
+         ══════════════════════════════════════════════════════ */
+      (function () {
+        var cv = $("hy3Cv"); if (!cv) return;
+        var elP = $("hy3Pr"), elH = $("hy3Hr");
+        var elBp = $("hy3Bp"), elBq = $("hy3Bq"), elBout = $("hy3Bout");
+        var on = true, sfxOn = true, prog = 1, raf = null, nUse = 2;
+        var NOZ = 1.327e-4, CD = 0.9, K = 5.0e-7;   /* 손실 계수 — 교육용 가정 */
+
+        function qPerNozzle(pr) {
+          if (pr <= 0) return 0;
+          return CD * NOZ * Math.sqrt(2 * pr * 1e6 / 1000) * 60000;
+        }
+        function floorModel() {
+          var P = parseFloat(elP.value), Hb = parseFloat(elH.value), out = [];
+          for (var i = 1; i <= 10; i++) {
+            var h = Hb * i / 10, ps = P - 0.0098 * h, pr = Math.max(0, ps);
+            for (var k = 0; k < 14; k++) {
+              var q = qPerNozzle(pr);
+              pr = Math.max(0, ps - K * Math.pow(q * nUse, 2));
+            }
+            out.push({ h: h, p: pr, q: qPerNozzle(pr) });
+          }
+          return { P: P, H: Hb, floors: out };
+        }
+        function judge(m) {
+          var minP = 1e9, minQ = 1e9, over = 0, under = 0;
+          m.floors.forEach(function (f) {
+            if (f.p < minP) minP = f.p;
+            if (f.q < minQ) minQ = f.q;
+            if (f.p > 0.700 + 1e-9) over++;
+            if (f.p < 0.170 - 1e-9 || f.q < 130 - 1e-9) under++;
+          });
+          return { minP: minP, minQ: minQ, over: over, under: under,
+                   okJ: (minP >= 0.170 - 1e-9) && (minQ >= 130 - 1e-9) };
+        }
+
+        function draw() {
+          var o = fit(cv, 0.80), c = o.c, W = o.W, H = o.H, p = pal();
+          var m = floorModel(), j = judge(m);
+          c.fillStyle = p.bg; c.fillRect(0, 0, W, H);
+
+          var bx = W * 0.02, bw = W * 0.21, top = 24, bot = 22;
+          var fh = Math.min(20, (H - top - bot) / 10);
+          var baseY = top + fh * 10;
+
+          var barX = W * 0.27, barMax = W * 0.47, valX = barX + barMax + 5;
+          var vMax = 0.9;
+          if (nUse === 1) vMax = Math.max(0.9, j.minP * 1.05);
+          function px(v) { return barX + barMax * Math.min(1, v / vMax); }
+
+          c.save(); c.strokeStyle = p.line; c.lineWidth = 1.2;
+          c.strokeRect(bx, baseY - fh * 10, bw, fh * 10); c.restore();
+
+          /* 이 상태에서 판정에 쓰는 기준선만 그린다 */
+          c.save(); c.setLineDash([3, 3]); c.lineWidth = 1.2;
+          if (nUse === 1) {
+            c.strokeStyle = p.red; c.beginPath(); c.moveTo(px(0.70), top - 6); c.lineTo(px(0.70), baseY); c.stroke();
+            c.restore();
+            txt(c, "0.70 ㎫", px(0.70), top - 12, 8.4, p.red, "center", 800);
+          } else {
+            c.strokeStyle = p.blue; c.beginPath(); c.moveTo(px(0.17), top - 6); c.lineTo(px(0.17), baseY); c.stroke();
+            c.restore();
+            txt(c, "0.17 ㎫", px(0.17), top - 12, 8.4, p.blue, "center", 800);
+          }
+
+          var shown = Math.ceil(10 * Math.min(1, prog));
+          for (var i = 0; i < shown; i++) {
+            var f = m.floors[i], fy = baseY - (i + 1) * fh;
+            var bad = (nUse === 1) ? (f.p > 0.700 + 1e-9) : (f.p < 0.170 - 1e-9 || f.q < 130 - 1e-9);
+            var fill = bad ? (nUse === 1 ? p.redL : p.blueL) : p.greenL;
+            var line = bad ? (nUse === 1 ? p.red : p.blue) : p.green;
+
+            c.fillStyle = fill; c.fillRect(bx + 1, fy + 1, bw - 2, fh - 2);
+            c.save(); c.strokeStyle = p.line; c.lineWidth = 0.7;
+            c.beginPath(); c.moveTo(bx, fy); c.lineTo(bx + bw, fy); c.stroke(); c.restore();
+            txt(c, (i + 1) + "층", bx + 4, fy + fh / 2, Math.min(8.6, fh * 0.7), p.ink2, "left", 700);
+
+            c.fillStyle = line; c.globalAlpha = 0.8;
+            rr(c, barX, fy + fh * 0.26, Math.max(1.5, px(f.p) - barX), fh * 0.48, 2); c.fill(); c.globalAlpha = 1;
+            txt(c, f.p.toFixed(3), valX, fy + fh / 2, Math.min(8.4, fh * 0.62), bad ? line : p.ink3, "left", 800);
+
+            if (nUse === 1 && f.p > 0.700 + 1e-9) {
+              c.save(); c.fillStyle = p.red;
+              c.beginPath();
+              c.moveTo(bx - 7, fy + fh / 2 - 3.6); c.lineTo(bx - 1.5, fy + fh / 2);
+              c.lineTo(bx - 7, fy + fh / 2 + 3.6); c.closePath(); c.fill(); c.restore();
+            }
+          }
+        }
+
+        function verdicts() {
+          var m = floorModel(), j = judge(m);
+          $("hy3Pv").textContent = m.P.toFixed(2);
+          $("hy3Hv").textContent = m.H;
+          $("hy3Pt").textContent = m.floors[9].p.toFixed(3);
+          $("hy3Pb").textContent = m.floors[0].p.toFixed(3);
+          $("hy3Q").textContent = Math.round(m.floors[9].q);
+          $("hy3D").textContent = j.over;
+          /* '감압 필요 층' 타일은 1개 사용 모드에서만 — 동시 사용값으로 감압 판정하면 안 된다 */
+          $("hy3TV").style.display = (nUse === 1) ? "" : "none";
+
+          var a = $("hy3ChipM"), b = $("hy3ChipJ");
+          a.textContent = "1개 사용 — " + (j.over > 0 ? ("감압 필요 " + j.over + "개 층") : "감압 필요 없음");
+          a.className = "pw-chip " + (j.over > 0 ? "mid" : "");
+          a.style.display = (nUse === 1) ? "" : "none";
+          b.textContent = "2개 동시 — " + (j.okJ ? "압력·유량 하한 충족" : "하한 미달(최소 " + j.minP.toFixed(3) + " ㎫·" + Math.round(j.minQ) + " L/min)");
+          b.className = "pw-chip " + (j.okJ ? "ok" : "bad");
+          b.style.display = (nUse === 2) ? "" : "none";
+
+          var s;
+          if (nUse === 2) {
+            s = j.okJ
+              ? "동시 사용 2개 기준으로 모든 층의 노즐압 참고값이 0.17 메가파스칼 이상이고 유량도 130 리터 매분 이상입니다."
+              : "동시 사용 2개 기준으로 최소 노즐압 참고값이 " + j.minP.toFixed(3) + " 메가파스칼, 유량이 " + Math.round(j.minQ) + " 리터 매분으로 하한에 미달합니다.";
+            $("hy3Stg").textContent = "동시 사용 2개 — 압력·유량 하한을 봅니다";
+          } else {
+            s = j.over > 0
+              ? "한 개 사용 기준으로 " + j.over + "개 층이 0.7 메가파스칼을 넘어 감압장치가 필요합니다."
+              : "한 개 사용 기준으로 0.7 메가파스칼을 넘는 층이 없어 감압장치가 필요하지 않습니다.";
+            $("hy3Stg").textContent = "한 개 사용 — 감압 필요 여부만 봅니다";
+          }
+          $("hy3Narr").textContent = s;
+          return s;
+        }
+
+        function boundary() {
+          var bp = parseFloat(elBp.value), bq = parseFloat(elBq.value);
+          if (isNaN(bp)) bp = 0; if (isNaN(bq)) bq = 0;
+          var pTxt = bp > 0.700 + 1e-9
+            ? bp.toFixed(3) + " ㎫ — 0.7 초과 → 한 개 사용 시 감압장치 대상"
+            : (bp >= 0.170 - 1e-9
+                ? bp.toFixed(3) + " ㎫ — 0.7 초과 아님, 0.17 하한 충족"
+                : bp.toFixed(3) + " ㎫ — 0.17 하한 미달");
+          var qTxt = bq >= 130 - 1e-9 ? bq + " L/min — 130 충족" : bq + " L/min — 130 미달";
+          var both = (bp >= 0.170 - 1e-9) && (bq >= 130 - 1e-9);
+          elBout.textContent = "압력: " + pTxt + " / 유량: " + qTxt + " → 동시 사용 두 하한 " + (both ? "충족" : "미달(하나라도 미달이면 미달)");
+          return both;
+        }
+
+        var t0 = 0;
+        function loop(ts) {
+          if (!t0) t0 = ts;
+          prog = Math.min(1, (ts - t0) / 1600);
+          draw();
+          $("hy3Clk").textContent = Math.round(prog * 100) + " %";
+          if (prog < 1) raf = requestAnimationFrame(loop);
+          else { raf = null; $("hy3Clk").textContent = "완료"; }
+        }
+        elP.addEventListener("input", function () { verdicts(); draw(); });
+        elH.addEventListener("input", function () { verdicts(); draw(); });
+        Array.prototype.forEach.call(document.querySelectorAll("#hy3 [data-p3n]"), function (b) {
+          b.addEventListener("click", function () {
+            nUse = parseInt(b.getAttribute("data-p3n"), 10);
+            Array.prototype.forEach.call(document.querySelectorAll("#hy3 [data-p3n]"), function (x) { x.classList.toggle("on", x === b); });
+            prog = 1; verdicts(); draw();
+            if (sfxOn) { nUse === 2 ? warnTone() : okTone(); }
+            say($("hy3Narr").textContent, on);
+          });
+        });
+        $("hy3Bgo").addEventListener("click", function () { var ok = boundary(); if (sfxOn) { ok ? okTone() : warnTone(); } });
+        elBp.addEventListener("change", boundary);
+        elBq.addEventListener("change", boundary);
+        $("hy3Play").addEventListener("click", function () {
+          if (raf) { cancelAnimationFrame(raf); raf = null; }
+          if (prog >= 1) prog = 0;
+          t0 = 0; raf = requestAnimationFrame(loop); say(verdicts(), on);
+        });
+        $("hy3Reset").addEventListener("click", function () {
+          elP.value = 0.60; elH.value = 40; nUse = 2;
+          elBp.value = "0.700"; elBq.value = "130";
+          Array.prototype.forEach.call(document.querySelectorAll("#hy3 [data-p3n]"), function (x) {
+            x.classList.toggle("on", x.getAttribute("data-p3n") === "2");
+          });
+          if (raf) { cancelAnimationFrame(raf); raf = null; }
+          prog = 1; $("hy3Clk").textContent = "—";
+          boundary(); verdicts(); draw();
+        });
+        $("hy3Voice").addEventListener("click", function () {
+          on = !on; this.classList.toggle("on", on); this.textContent = on ? "🔊 내레이션" : "🔇 내레이션";
+          if (!on && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        });
+        $("hy3Sfx").addEventListener("click", function () {
+          sfxOn = !sfxOn; this.classList.toggle("on", sfxOn); this.textContent = sfxOn ? "🎵 효과음" : "🔕 효과음";
+        });
+        (window.__fxRedraw = window.__fxRedraw || []).push(function () { verdicts(); draw(); });
+        boundary(); verdicts(); draw();
+      })();
+
+      /* ══ 테마·화면 폭이 바뀌면 캔버스를 다시 그린다 ══ */
+      (function () {
+        function redraw() { (window.__fxRedraw || []).forEach(function (fn) { try { fn(); } catch (e) {} }); }
+        try {
+          new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+        } catch (e) {}
+        var tid = null;
+        window.addEventListener("resize", function () {
+          if (tid) clearTimeout(tid);
+          tid = setTimeout(redraw, 140);
+        });
+      })();
+
+      /* ══ 학습 완료 체크 (저장만; 서버 동기화는 사이트 스크립트가 맡는다) ══ */
+      window.onDone = function (elx) {
+        try {
+          var KEY = "fire_study_marks_v1";
+          var all = JSON.parse(localStorage.getItem(KEY) || "{}");
+          var k = elx.getAttribute("data-done") || "2026-12-10::1";
+          all[k] = { key: k, done: !!elx.checked, ts: Date.now() };
+          localStorage.setItem(KEY, JSON.stringify(all));
+          var st = elx.parentNode && elx.parentNode.parentNode ? elx.parentNode.parentNode.querySelector(".save-state") : null;
+          if (st) st.textContent = elx.checked ? "저장됨" : "";
+        } catch (e) {}
+      };
+
+      /* ══ 회차 칩 (한 회차짜리 화면) ══ */
+      (function () {
+        var el = document.getElementById("roundChips");
+        if (!el) return;
+        el.innerHTML = '<button type="button" class="round-chip active" data-round="2026-12-10">2026-12-10<span class="cnt">교재</span></button>';
+      })();
+    })();
+    </script>
+
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
          2026-12-09 · 제12장 · 자동화재탐지설비 및 시각경보장치(NFTC 203)
          ══════════════════════════════════════════════════════════ -->
   <section class="round-panel" data-round-id="2026-12-09">
@@ -1933,7 +3968,6 @@
       제작: 머꽁이부하 (2026-12-08 11:19) · 검수: ChatGPT (2026-12-08 11:01) · 재검수 반영: 머꽁이부하 (2026-12-08 11:40, ChatGPT 11:30 지적 — 시뮬레이터 ② 층 묶음 판정)
     </p>
 
-    <div id="inspectionReportMount"></div>
 
     <script type="application/json" id="fx-inspection-data">
     {
@@ -13251,6 +15285,13 @@
   <script>
     // 회차 목록 — 새 날짜를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
     const ROUNDS = [
+      {
+        id: "2026-12-10",
+        label: "2026-12-10",
+        created: "2026-12-10",
+        order: 1,
+        lectures: 14
+      },
       {
         id: "2026-12-09",
         label: "2026-12-09",
