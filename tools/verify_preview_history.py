@@ -25,6 +25,8 @@ ROOT = Path(__file__).resolve().parents[1]          # work/fire-quiz
 PRIVATE = ROOT.parent / "fire-study-private"
 PORT = 8794
 SHOT_DIR = ROOT.parent / "tmp-1209-hist" / "shots"
+LIVE = "--live" in sys.argv    # 라이브(GitHub Pages) 검증 — API 는 그대로 가짜로 물린다
+BASE = "https://insuyun0731.github.io/fire-quiz" if LIVE else "http://127.0.0.1:%d" % PORT
 
 # 이 작업실(헤드리스 컨테이너)에는 크로미움 시스템 라이브러리가 없다 —
 # 필요한 so 만 따로 받아 둔 폴더가 있으면 LD_LIBRARY_PATH 로 껴 준다.
@@ -104,8 +106,9 @@ def main():
     from playwright.sync_api import sync_playwright
 
     SHOT_DIR.mkdir(parents=True, exist_ok=True)
-    srv = serve()
-    time.sleep(1.0)
+    srv = None if LIVE else serve()
+    if srv:
+        time.sleep(1.0)
     fails = []
 
     def check(name, cond, extra=""):
@@ -124,7 +127,7 @@ def main():
             route_api(page)
 
             # ── 1) 홈에서 예습 웹툰으로 (히스토리 한 칸)
-            page.goto(f"http://127.0.0.1:{PORT}/home.html", wait_until="load")
+            page.goto(f"{BASE}/home.html", wait_until="load")
             page.wait_for_timeout(1200)
             page.click('a.nav-badge[href="preview-private.html"]')
             page.wait_for_selector("#pvListUl li", timeout=15000)
@@ -203,7 +206,7 @@ def main():
             check("뒤로3: 진입 전 페이지(홈)", page.url.rstrip("/").endswith("home.html"), page.url)
 
             # ── 7) ?ep= 직접 진입 — 목록/이전 회차로 자연스럽게 (본편 회차)
-            page.goto(f"http://127.0.0.1:{PORT}/preview-private.html?ep=2026-12-09-serial-a", wait_until="load")
+            page.goto(f"{BASE}/preview-private.html?ep=2026-12-09-serial-a", wait_until="load")
             page.wait_for_selector("#pvStory section.wt-page", timeout=20000)
             page.wait_for_timeout(1200)
             ep1 = "2026-12-09-serial-a"
@@ -245,7 +248,7 @@ def main():
 
             # ── 9) 목록 화면 스크린샷(다크 모드 포함)
             page.evaluate("() => { document.querySelector('#pvAdmin').open = false; }")
-            page.goto(f"http://127.0.0.1:{PORT}/preview-private.html", wait_until="load")
+            page.goto(f"{BASE}/preview-private.html", wait_until="load")
             page.wait_for_selector("#pvListUl li", timeout=15000)
             page.wait_for_timeout(1200)
             page.evaluate("() => { document.documentElement.dataset.theme = 'dark'; }")
@@ -255,8 +258,9 @@ def main():
             check("스크립트 예외 없음", not errs, "; ".join(errs[:3]))
             browser.close()
     finally:
-        srv.terminate()
-        srv.wait(timeout=5)
+        if srv:
+            srv.terminate()
+            srv.wait(timeout=5)
 
     print("\n" + ("ALL PASS" if not fails else "FAILED: " + ", ".join(fails)))
     print("스크린샷:", SHOT_DIR)
