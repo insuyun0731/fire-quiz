@@ -245,6 +245,8 @@
     });
     audio.addEventListener("timeupdate", function () {
       el.time.textContent = mmss(audio.currentTime) + " / " + (isFinite(audio.duration) ? mmss(audio.duration) : "--:--");
+      lastAudio = audio;
+      if (window.FXMedia) window.FXMedia.tick();   // 알림바 진행바도 함께 움직인다
       var cur = currentPart(el);
       if (cur) {
         el.parts.forEach(function (p) { p.el.classList.toggle("is-now", p === cur); });
@@ -380,61 +382,49 @@
     }
   });
 
-  /* ── MediaSession — 잠금화면·이어폰 ─────────────────────── */
-  var sessionAudio = null;
+  /* ── MediaSession — 잠금화면·이어폰 (2026-12-10 재작성) ─────────
+     재생/정지·이동은 fx.js 의 공용 컨트롤러(window.FXMedia) 하나만 맡는다.
+     여기서는 ‘이전/다음 마당’만 얹고, 진행 상태는 그 컨트롤러에 알려 준다.
+     (예전에는 이 파일과 fx.js 가 각각 핸들러를 등록해 서로 덮어썼고,
+      알림바 버튼이 아무 일도 하지 않는 원인이었다.)                     */
+  function api() {
+    var m = window.FXMedia;
+    return (m && typeof m.play === "function") ? m : null;
+  }
+  var lastAudio = null;      // 마지막으로 재생·조작한 회차 (알림바·미니 플레이어가 함께 본다)
   function setSession(el) {
-    if (!("mediaSession" in navigator)) return;
-    var a = el.audio;
-    if (sessionAudio !== a) {
-      sessionAudio = a;
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: titleOf(el.sec),
-          artist: "소방기술사 라디오 · " + el.date,
-          album: "소방기술사 학습 허브"
-        });
-      } catch (e) {}
-    }
-    try {
-      navigator.mediaSession.playbackState = a.paused ? "paused" : "playing";
-      if (a.duration && isFinite(a.duration)) {
-        navigator.mediaSession.setPositionState({
-          duration: a.duration,
-          playbackRate: a.playbackRate || 1,
-          position: Math.min(a.duration, a.currentTime || 0)
-        });
-      }
-    } catch (e) {}
+    if (!el) return;
+    lastAudio = el.audio;
+    var m = api();
+    if (m && m.sync) m.sync(el);
   }
   function bindSession() {
     if (!("mediaSession" in navigator)) return;
-    function act(name, fn) { try { navigator.mediaSession.setActionHandler(name, fn); } catch (e) {} }
-    act("seekbackward", function () {
-      if (!sessionAudio) return;
-      sessionAudio.currentTime = Math.max(0, sessionAudio.currentTime - 15);
-    });
-    act("seekforward", function () {
-      if (!sessionAudio) return;
-      sessionAudio.currentTime = Math.min(sessionAudio.duration || 1e9, sessionAudio.currentTime + 15);
-    });
-    act("seekto", function (d) {
-      if (sessionAudio && d && d.seekTime != null) sessionAudio.currentTime = d.seekTime;
-    });
+    var ms = navigator.mediaSession;
+    function act(name, fn) { try { ms.setActionHandler(name, fn); } catch (e) {} }
+    /* 재생·정지·±이동은 fx.js 가 등록한다. 여기서는 마당 이동만. */
     act("previoustrack", function () { movePart(-1); });
     act("nexttrack", function () { movePart(1); });
-    act("play", function () { if (sessionAudio) { var p = sessionAudio.play(); if (p && p.catch) p.catch(function () {}); } });
-    act("pause", function () { if (sessionAudio) sessionAudio.pause(); });
+  }
+  function activeAudio() {
+    var m = api();
+    var it = m && m.target ? m.target() : null;
+    if (it && it.audio) return it.audio;
+    return lastAudio;
   }
   function movePart(d) {
-    var el = players.filter(function (p) { return p.audio === sessionAudio; })[0];
+    var a = activeAudio();
+    if (!a) return;
+    var el = players.filter(function (p) { return p.audio === a; })[0];
     if (!el) return;
     var cur = currentPart(el);
     var i = cur ? cur.i : 0;
     var next = el.parts[Math.max(0, Math.min(el.parts.length - 1, i + d))];
     if (next && next.start != null) {
       el.audio.currentTime = next.start;
-      var p = el.audio.play();
-      if (p && p.catch) p.catch(function () {});
+      var m = api();
+      if (m) m.play();
+      else { var p = el.audio.play(); if (p && p.catch) p.catch(function () {}); }
     }
   }
 
@@ -458,12 +448,18 @@
       if (!t) return;
       var el = activePlayer();
       if (!el) return;
+      var m = api();
       if (t.hasAttribute("data-mini-play")) {
-        if (el.audio.paused) { var p = el.audio.play(); if (p && p.catch) p.catch(function () {}); }
+        /* 재생·정지도 공용 컨트롤러 하나로 — 알림바 버튼과 같은 길을 쓴다 */
+        if (m) m.toggle();
+        else if (el.audio.paused) { var p = el.audio.play(); if (p && p.catch) p.catch(function () {}); }
         else el.audio.pause();
+        paintMini();
       } else if (t.hasAttribute("data-mini-skip")) {
         var d = parseInt(t.getAttribute("data-mini-skip"), 10) || 0;
-        el.audio.currentTime = Math.max(0, Math.min((el.audio.duration || 1e9) - 0.2, el.audio.currentTime + d));
+        if (m) m.seekBy(d);
+        else el.audio.currentTime = Math.max(0, Math.min((el.audio.duration || 1e9) - 0.2, el.audio.currentTime + d));
+        paintMini();
       } else if (t.hasAttribute("data-mini-time")) {
         el.card.scrollIntoView({ behavior: "smooth", block: "center" });
       }
@@ -472,10 +468,10 @@
   }
   function activePlayer() {
     var vis = players.filter(function (p) { return !p.sec.hasAttribute("hidden"); });
-    var playing = vis.filter(function (p) { return !p.audio.paused; })[0];
+    var playing = players.filter(function (p) { return !p.audio.paused; })[0];
     if (playing) return playing;
-    if (sessionAudio) {
-      var s = players.filter(function (p) { return p.audio === sessionAudio; })[0];
+    if (lastAudio) {
+      var s = players.filter(function (p) { return p.audio === lastAudio; })[0];
       if (s) return s;
     }
     return vis[0] || players[0] || null;
@@ -483,13 +479,21 @@
   function paintMini() {
     var el = activePlayer();
     var m = miniEl();
-    if (!el) { m.classList.remove("on"); return; }
-    var rect = el.card.getBoundingClientRect();
-    var out = rect.bottom < 10;
-    var anyPlaying = players.some(function (p) { return !p.audio.paused; });
-    if (!out) { m.classList.remove("on"); return; }
-    if (!anyPlaying && el.audio.currentTime === 0) { m.classList.remove("on"); return; }
+    var show = false;
+    if (el) {
+      var rect = el.card.getBoundingClientRect();
+      var out = rect.bottom < 10;
+      var anyPlaying = players.some(function (p) { return !p.audio.paused; });
+      show = out && (anyPlaying || el.audio.currentTime > 0);
+    }
+    if (!show) {
+      m.classList.remove("on");
+      document.body.classList.remove("fx-mini-on");   // ↑/↓ 버튼이 내려온다
+      return;
+    }
     m.classList.add("on");
+    document.body.classList.add("fx-mini-on");         // ↑/↓ 버튼을 미니 플레이어 위로 올린다
+    if (!el) return;
     var b = $("[data-mini-title]", m), s = $("[data-mini-sub]", m), tm = $("[data-mini-time]", m), pb = $("[data-mini-play]", m);
     if (b) b.textContent = titleOf(el.sec);
     var cur = currentPart(el);

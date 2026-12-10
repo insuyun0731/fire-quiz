@@ -3962,3 +3962,95 @@ html[data-theme="dark"] .ep-tabs.is-vlist > .ep-tab.on > b { color: #EAF1FF; }
   .ep-tabs.is-vlist > .ep-tab { padding: 8px 10px !important; }
   .ep-tabs.is-vlist > .ep-tab > .rt-t { font-size: 11.6px; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   2026-12-10 · 수치 비교표는 모바일에서도 ‘한 표’로
+   ────────────────────────────────────────────────────────────
+   폰(360~560px)에서 table.cmp 를 카드 목록으로 풀면, 표 13-6 처럼
+   행이 일곱 개인 수치표가 화면 세 장으로 늘어나 서로 비교가 안 된다.
+   fx.js 가 그런 표(행 5개 이상·설명 열 없음)에 .cmp-grid 를 붙이고,
+   여기서는 그 표만 표 그대로 두고 가로로 밀어 보게 한다.
+   설명이 긴 표(카드가 더 읽기 좋은 표)는 지금처럼 카드로 남는다.
+   ══════════════════════════════════════════════════════════════ */
+@media (max-width: 560px) {
+  table.cmp.cmp-grid {
+    display: table !important; width: 100% !important; min-width: 0 !important;
+    table-layout: auto; border-collapse: collapse;
+    font-size: 11px; line-height: 1.45;
+  }
+  table.cmp.cmp-grid thead { display: table-header-group !important; }
+  table.cmp.cmp-grid tbody { display: table-row-group !important; }
+  table.cmp.cmp-grid tr {
+    display: table-row !important; border: 0 !important; border-radius: 0 !important;
+    padding: 0 !important; margin: 0 !important; background: transparent !important;
+  }
+  table.cmp.cmp-grid tbody tr:nth-child(even) td { background: #fcfdff !important; }
+  table.cmp.cmp-grid th,
+  table.cmp.cmp-grid td {
+    display: table-cell !important; width: auto !important;
+    border: 1px solid #e4e8f0 !important; padding: 5px 6px !important;
+    vertical-align: middle; word-break: keep-all;
+  }
+  table.cmp.cmp-grid thead th {
+    background: #f6f8fc !important; font-size: 9.8px !important; line-height: 1.3;
+    font-weight: 800; color: #475467 !important; text-align: center;
+    padding: 5px 4px !important; letter-spacing: -.2px;
+  }
+  table.cmp.cmp-grid td:first-child {
+    font-size: 10.4px !important; font-weight: 800; color: #334155 !important;
+    white-space: normal !important; margin: 0 !important; text-align: left;
+    min-width: 82px; letter-spacing: -.2px;
+  }
+  table.cmp.cmp-grid td:not(:first-child) {
+    white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums;
+    font-weight: 700; color: #2b3648;
+  }
+  table.cmp.cmp-grid td.why { margin: 0 !important; font-size: 10.4px !important; }
+  table.cmp.cmp-grid td.why::before { content: none !important; }
+  /* 가로로 넘치는 표는 오른쪽 가장자리에 옅은 그늘을 둬 ‘더 있다’를 알린다 */
+  .tbl-scroll.is-scrollable {
+    overflow-x: auto;
+    box-shadow: inset -7px 0 7px -7px rgba(15, 23, 42, .35);
+  }
+  .tbl-scroll.is-scrollable > table.cmp-grid { min-width: 100% !important; }
+  html[data-theme="dark"] table.cmp.cmp-grid th,
+  html[data-theme="dark"] table.cmp.cmp-grid td { border-color: #2C3B52 !important; }
+  html[data-theme="dark"] table.cmp.cmp-grid thead th { background: #16233B !important; color: #CBD5E1 !important; }
+  html[data-theme="dark"] table.cmp.cmp-grid tbody tr:nth-child(even) td { background: transparent !important; }
+  html[data-theme="dark"] table.cmp.cmp-grid td:first-child { color: #E2E8F0 !important; }
+  html[data-theme="dark"] table.cmp.cmp-grid td:not(:first-child) { color: #CBD5E1; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   2026-12-10 · 맨 위로(↑) · 맨 아래로(↓) — 전 페이지 공통
+   오른쪽 아래에 세로로: ↑ 가 위, ↓ 가 아래.
+   라디오 미니 플레이어(.fx5-rp-mini.on)가 뜨면 그 위로 올라간다.
+   ══════════════════════════════════════════════════════════════ */
+.fx-jump {
+  position: fixed; right: 12px; bottom: 16px; z-index: 55;
+  display: flex; flex-direction: column; gap: 8px; align-items: center;
+  transition: bottom .18s ease;
+}
+.fx-jump button {
+  width: 40px; height: 40px; display: grid; place-items: center;
+  border-radius: 50%; border: 1.5px solid var(--line-2);
+  background: var(--card); color: var(--ink-2);
+  font-family: inherit; font-size: 16px; font-weight: 900; line-height: 1;
+  box-shadow: 0 6px 18px -8px rgba(15, 23, 42, .45);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  padding: 0;
+}
+.fx-jump button:active { transform: translateY(1px); }
+.fx-jump button.is-off { opacity: .38; }
+.fx-jump button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+html[data-theme="dark"] .fx-jump button { background: #16233B; color: #CBD5E1; border-color: #2C3B52; }
+body.fx-mini-on .fx-jump { bottom: 74px; }        /* 라디오 미니 플레이어 위 */
+@media (max-width: 400px) {
+  .fx-jump { right: 10px; bottom: 14px; }
+  .fx-jump button { width: 38px; height: 38px; font-size: 15px; }
+  body.fx-mini-on .fx-jump { bottom: 70px; }
+}
+@media print { .fx-jump { display: none !important; } }
+
+/* 계산기 패널이 열려 있으면 ↑/↓ 단추는 숨긴다 — 같은 자리를 쓴다 */
+body.fx-calc-on .fx-jump { display: none; }

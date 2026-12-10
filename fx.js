@@ -971,71 +971,162 @@
       return t || "소방기술사 라디오";
     }
 
+    /* ── 2026-12-10 · 라디오 미디어 컨트롤러 (알림바·잠금화면 재생/정지) ──
+       이전에는 이 파일(fx.js)과 fx5-radio.js 가 각각 mediaSession 핸들러를
+       등록해, 나중에 실행된 쪽이 앞의 것을 덮어썼다. 그래서 알림바 버튼이
+       ‘어느 회차를 멈출지’ 잃어버리고 아무 일도 하지 않는 경우가 있었다.
+       지금은 등록 주체를 이 컨트롤러 하나로 모으고(window.FXMedia),
+       fx5-radio.js 도 자기 핸들러를 따로 걸지 않고 여기에 맡긴다.
+       · 대상 회차: 재생 중 → 마지막으로 조작한 회차 → 화면에 보이는 회차
+       · play/pause/stop/seek·이전/다음 마당을 모두 여기서 처리하고
+         상태(playbackState·재생 위치)도 한 곳에서만 갱신한다.            */
+    var media = { last: null, bound: false, posAt: 0, playRetry: 0 };
+
+    function mediaTarget() {
+      var i;
+      for (i = 0; i < items.length; i++) {
+        if (!items[i].audio.paused && !items[i].audio.ended) return items[i];
+      }
+      if (media.last && items.indexOf(media.last) > -1) return media.last;
+      var vis = document.querySelector(".ep:not([hidden]) audio[src]");
+      if (vis) for (i = 0; i < items.length; i++) if (items[i].audio === vis) return items[i];
+      return items[0] || null;
+    }
+
     function mediaSync(item) {
-      if (!("mediaSession" in navigator) || !window.MediaMetadata) return;
+      item = item || mediaTarget();
+      if (!("mediaSession" in navigator)) return;
+      if (item && window.MediaMetadata) {
+        try {
+          var ep = item.audio.closest ? item.audio.closest(".ep") : null;
+          var date = ep ? String(ep.getAttribute("data-ep") || "") : "";
+          navigator.mediaSession.metadata = new window.MediaMetadata({
+            title: mediaTitle(item),
+            artist: "소방기술사 라디오 · 인준 낭독",
+            album: date ? (date + " · 07:00 회차") : "소방기술사 라디오",
+            artwork: [
+              { src: new URL("icons/icon-192.png", document.baseURI).href, sizes: "192x192", type: "image/png" },
+              { src: new URL("icons/icon-512.png", document.baseURI).href, sizes: "512x512", type: "image/png" }
+            ]
+          });
+        } catch (e) {}
+      }
+      mediaPaint(item);
+    }
+
+    /* 알림바 진행바·버튼 모양을 ‘지금 상태 그대로’ 맞춘다 */
+    function mediaPaint(item) {
+      if (!("mediaSession" in navigator)) return;
+      item = item || mediaTarget();
+      var ms = navigator.mediaSession;
+      var playing = !!(item && !item.audio.paused && !item.audio.ended);
+      try { ms.playbackState = playing ? "playing" : "paused"; } catch (e) {}
+      if (!item) return;
+      var a = item.audio, d = a.duration;
+      if (!d || !isFinite(d) || d <= 0) return;
+      var t = isFinite(a.currentTime) ? Math.max(0, Math.min(d, a.currentTime)) : 0;
       try {
-        var ep = item.audio.closest ? item.audio.closest(".ep") : null;
-        var date = ep ? String(ep.getAttribute("data-ep") || "") : "";
-        navigator.mediaSession.metadata = new window.MediaMetadata({
-          title: mediaTitle(item),
-          artist: "소방기술사 라디오 · 인준 낭독",
-          album: date ? (date + " · 07:00 회차") : "소방기술사 라디오",
-          artwork: [
-            { src: new URL("icons/icon-192.png", document.baseURI).href, sizes: "192x192", type: "image/png" },
-            { src: new URL("icons/icon-512.png", document.baseURI).href, sizes: "512x512", type: "image/png" }
-          ]
-        });
+        ms.setPositionState({ duration: d, playbackRate: (a.playbackRate > 0 ? a.playbackRate : 1), position: t });
       } catch (e) {}
-      try {
-        navigator.mediaSession.playbackState = item.audio.paused ? "paused" : "playing";
-      } catch (e) {}
+    }
+
+    function mediaPause() {
+      for (var i = 0; i < items.length; i++) { try { items[i].audio.pause(); } catch (e) {} }
+      mediaPaint(mediaTarget());
+    }
+
+    function mediaPlay(item) {
+      item = item || mediaTarget();
+      if (!item) return;
+      var a = item.audio;
+      media.last = item;
+      try { a.preload = "auto"; } catch (e) {}
+      function fire() {
+        var p = null;
+        try { p = a.play(); } catch (e) {}
+        if (p && p.catch) {
+          p.catch(function () {
+            /* 알림바에서 온 재생이 한 번 거절되기도 한다 — 짧게 한 번만 다시 */
+            if (media.playRetry) return;
+            media.playRetry = window.setTimeout(function () {
+              media.playRetry = 0;
+              try { var q = a.play(); if (q && q.catch) q.catch(function () {}); } catch (e) {}
+              mediaPaint(item);
+            }, 260);
+          });
+        }
+        mediaPaint(item);
+      }
+      fire();
+      if (a.readyState < 1) window.setTimeout(function () { if (a.paused) fire(); }, 1200);
+    }
+
+    function mediaToggle() {
+      var it = mediaTarget();
+      if (!it) return;
+      if (it.audio.paused || it.audio.ended) mediaPlay(it);
+      else mediaPause();
+    }
+
+    function mediaSeek(sec) {
+      var it = mediaTarget();
+      if (!it) return;
+      var a = it.audio;
+      var d = (a.duration && isFinite(a.duration)) ? a.duration - 0.2 : 1e9;
+      try { a.currentTime = Math.max(0, Math.min(d, sec)); } catch (e) {}
+      mediaPaint(it);
+    }
+    function mediaSeekBy(delta) {
+      var it = mediaTarget();
+      if (!it) return;
+      mediaSeek((it.audio.currentTime || 0) + delta);
     }
 
     function bindMediaSession() {
-      if (!("mediaSession" in navigator)) return;
-      try {
-        navigator.mediaSession.setActionHandler("play", function () { resumeLast(); });
-        navigator.mediaSession.setActionHandler("pause", function () { pauseAll(); });
-        navigator.mediaSession.setActionHandler("stop", function () { pauseAll(); });
-        navigator.mediaSession.setActionHandler("seekbackward", function (d) {
-          var it = current(); if (!it) return;
-          try { it.audio.currentTime = Math.max(0, it.audio.currentTime - ((d && d.seekOffset) || 15)); } catch (e) {}
-        });
-        navigator.mediaSession.setActionHandler("seekforward", function (d) {
-          var it = current(); if (!it) return;
-          try { it.audio.currentTime = Math.min(it.audio.duration || 1e9, it.audio.currentTime + ((d && d.seekOffset) || 30)); } catch (e) {}
-        });
-        navigator.mediaSession.setActionHandler("seekto", function (d) {
-          var it = current(); if (!it || !d) return;
-          try { it.audio.currentTime = d.seekTime; } catch (e) {}
-        });
-      } catch (e) {}
+      if (!("mediaSession" in navigator) || media.bound) return;
+      media.bound = true;
+      var ms = navigator.mediaSession;
+      function set(name, fn) { try { ms.setActionHandler(name, fn); } catch (e) {} }
+      set("play", function () { mediaPlay(); });
+      set("pause", function () { mediaPause(); });
+      set("stop", function () { mediaPause(); });
+      set("seekbackward", function (d) { mediaSeekBy(-((d && d.seekOffset) || 15)); });
+      set("seekforward", function (d) { mediaSeekBy((d && d.seekOffset) || 30); });
+      set("seekto", function (d) { if (d && typeof d.seekTime === "number") mediaSeek(d.seekTime); });
+      /* 이전·다음 버튼은 fx5-radio.js 가 ‘마당(구간)’ 단위로 맡는다 */
     }
 
-    function current() {
-      for (var i = 0; i < items.length; i++) if (!items[i].audio.paused) return items[i];
-      var vis = document.querySelector(".ep:not([hidden]) audio[src]");
-      if (vis) for (var j = 0; j < items.length; j++) if (items[j].audio === vis) return items[j];
-      return null;
-    }
-    function pauseAll() { for (var i = 0; i < items.length; i++) { try { items[i].audio.pause(); } catch (e) {} } }
-    function resumeLast() {
-      var it = current();
-      if (!it) return;
-      try { var p = it.audio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
-    }
+    /* 페이지 어디서든 쓸 수 있게 — fx5-radio.js·미니 플레이어도 이걸 쓴다 */
+    window.FXMedia = {
+      play: mediaPlay,
+      pause: mediaPause,
+      toggle: mediaToggle,
+      seek: mediaSeek,
+      seekBy: mediaSeekBy,
+      target: mediaTarget,
+      sync: mediaPaint,
+      /* 진행바를 1초에 한 번만 갱신한다 */
+      tick: function (force) {
+        var now = Date.now();
+        if (!force && now - media.posAt < 900) return;
+        media.posAt = now;
+        mediaPaint();
+      }
+    };
 
     items.forEach(function (it) {
-      it.audio.addEventListener("play", function () { stMediaPing(it); });
-      it.audio.addEventListener("pause", function () { if ("mediaSession" in navigator) { try { navigator.mediaSession.playbackState = "paused"; } catch (e) {} } });
-      it.audio.addEventListener("loadedmetadata", function () { stMediaPing(it); });
+      it.audio.addEventListener("play", function () {
+        media.last = it;
+        try { it.audio.preload = "auto"; } catch (e) {}
+        mediaSync(it);
+      });
+      it.audio.addEventListener("pause", function () { mediaPaint(it); });
+      it.audio.addEventListener("ended", function () { mediaPaint(it); });
+      it.audio.addEventListener("loadedmetadata", function () { mediaSync(it); });
+      /* 사용자가 어느 회차를 조작했는지 — 알림바가 그 회차를 잡도록 */
+      it.audio.addEventListener("pointerdown", function () { media.last = it; });
+      it.audio.addEventListener("seeking", function () { mediaPaint(it); });
     });
-
-    function stMediaPing(item) {
-      mediaSync(item);
-      /* 화면이 꺼져도 이어지게 — 재생 중인 회차만 preload auto */
-      try { item.audio.preload = "auto"; } catch (e) {}
-    }
 
     document.addEventListener("click", function (ev) {
       var b = ev.target && ev.target.closest ? ev.target.closest("[data-seek]") : null;
@@ -1376,6 +1467,7 @@
     calcUi.open = !!open;
     if (calcUi.open) p.box.removeAttribute("hidden");
     else p.box.setAttribute("hidden", "hidden");
+    try { document.body.classList.toggle("fx-calc-on", calcUi.open); } catch (e) {}
     var btns = document.querySelectorAll("[data-fx-calc-open]");
     for (var i = 0; i < btns.length; i++) {
       btns[i].setAttribute("aria-expanded", calcUi.open ? "true" : "false");
@@ -4718,7 +4810,16 @@
   }
 
   /* ── ⑤ 조문 뱃지 → 원문 팝업 ─────────────────────────────────── */
-  var clauseUi = { data: null, loading: null, bound: false, ver: "20261208a" };
+  /* ── ⑤ 조문 뱃지 → 원문 팝업 (2026-12-10 · 기준별 매칭으로 재작성) ──
+     버그: 12-09 교안(NFTC 203)의 § 2.4.1 을 누르면 NFTC 108 의 2.4.1
+     (수동식 기동장치)이 떴다. 데이터가 NFTC 108 한 기준뿐이었고 조회 키가
+     조문 번호 하나뿐이라, 기준이 다른 같은 번호가 뒤섞였기 때문이다.
+     지금은 data/nftc-clauses.json 이 기준별(standards[])로 나뉘어 있고,
+       · 그 교안(회차)의 기준(NFTC 203 등)에 있는 조문만 뱃지로 만들고
+       · 팝업도 그 기준의 조문만 연다.
+     교안의 기준은 .round-panel 의 data-std, 없으면 패널 글에서 가장 많이
+     나온 NFTC 번호를 쓴다. 어느 기준에도 없는 번호는 뱃지를 만들지 않는다. */
+  var clauseUi = { data: null, loading: null, bound: false, ver: "20261210b" };
 
   function clauseKeyOf(raw) {
     if (!raw) return "";
@@ -4733,26 +4834,112 @@
     var url = new URL("data/nftc-clauses.json?v=" + clauseUi.ver, document.baseURI).href;
     clauseUi.loading = window.fetch(url, { cache: "force-cache" })
       .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-      .then(function (j) {
-        var map = {};
-        (j.clauses || []).forEach(function (c) { if (c && c.key) map[c.key] = c; });
-        clauseUi.data = { meta: j, map: map };
-        try { localStorage.setItem("fx_clause_cache_v1", JSON.stringify(clauseUi.data)); } catch (e) {}
-        return clauseUi.data;
-      })
+      .then(function (j) { clauseUi.data = clauseIndex(j); persist(); return clauseUi.data; })
       .catch(function () {
         try {
-          var raw = localStorage.getItem("fx_clause_cache_v1");
-          if (raw) { clauseUi.data = JSON.parse(raw); return clauseUi.data; }
+          var raw = localStorage.getItem("fx_clause_cache_v2") || localStorage.getItem("fx_clause_cache_v1");
+          if (raw) {
+            var o = JSON.parse(raw);
+            clauseUi.data = o && o.sets ? o : clauseIndex(o || {});
+            return clauseUi.data;
+          }
         } catch (e) {}
         return null;
       });
     return clauseUi.loading;
+
+    function persist() {
+      try { localStorage.setItem("fx_clause_cache_v2", JSON.stringify(clauseUi.data)); } catch (e) {}
+    }
+  }
+
+  /* 파일(구·신 형식 모두) → { sets: {NFTC 203: {meta, map}}, flat: {key: [std…]} } */
+  function clauseIndex(j) {
+    var sets = {}, flat = {};
+    function add(meta, clauses) {
+      if (!meta || !meta.standard) return;
+      var map = {};
+      (clauses || []).forEach(function (c) {
+        if (!c || !c.key) return;
+        map[c.key] = c;
+        (flat[c.key] = flat[c.key] || []).push(meta.standard);
+      });
+      sets[meta.standard] = { meta: meta, map: map };
+    }
+    if (j && Array.isArray(j.standards)) {
+      j.standards.forEach(function (s) { add(s, s.clauses); });
+    } else if (j && Array.isArray(j.clauses)) {
+      add(j, j.clauses);                 /* 옛 형식 — 한 기준짜리 파일 */
+    }
+    return { sets: sets, flat: flat, version: j && j.version };
+  }
+
+  /* 이 교안(회차)의 기준 — data-std(고정) → 패널 글에서 나온 NFTC 번호 순서
+     {std: 가장 많이 나온 기준, codes: 언급된 기준 전부(처음 나온 순서)}        */
+  function clauseStdOf(el) {
+    while (el && el.nodeType === 1) {
+      if (el.classList && el.classList.contains("round-panel")) {
+        var fixed = el.getAttribute("data-std");
+        if (fixed) {
+          var f = fixed.trim().toUpperCase();
+          return { std: f, codes: [f] };
+        }
+        var memo = el.getAttribute("data-fx-std");
+        if (memo) {
+          try { var o = JSON.parse(memo); if (o && o.std !== undefined) return o; } catch (e) {}
+        }
+        var scope = el.querySelectorAll("article.card, .ch-sec");
+        var txt = "";
+        for (var i = 0; i < scope.length && txt.length < 9000; i++) txt += " " + (scope[i].textContent || "");
+        if (!txt) txt = String(el.textContent || "").slice(0, 6000);
+        var re = /NFTC\s*(\d{3}[A-Z]?)/g, m, count = {}, codes = [], best = "", n = 0;
+        while ((m = re.exec(txt))) {
+          var code = "NFTC " + m[1];
+          if (codes.indexOf(code) < 0) codes.push(code);
+          count[code] = (count[code] || 0) + 1;
+          if (count[code] > n) { n = count[code]; best = code; }
+        }
+        var res = { std: best, codes: codes };
+        try { el.setAttribute("data-fx-std", JSON.stringify(res)); } catch (e) {}
+        return res;
+      }
+      el = el.parentNode;
+    }
+    return { std: "", codes: [] };
+  }
+
+  /* 조문 한 건 찾기 — 엉뚱한 기준의 조문은 절대 열지 않는다.
+     ① 그 교안의 기준에 그 번호가 있으면 그것
+     ② 교안이 함께 다루는 다른 기준(예: 106 교안의 107A 조문)에만 있으면 그것
+     ③ 기준을 못 알아냈을 때만, 여러 기준 가운데 한 곳에만 있는 번호면 그것
+     ④ 어디에도 없으면 뱃지를 만들지 않는다 —
+        예전에는 무조건 NFTC 108 을 열어 ‘전혀 관련 없는 팝업’이 떴다.        */
+  function clauseFind(d, key, std, codes) {
+    if (!d || !key) return null;
+    var i;
+    if (std && d.sets[std] && d.sets[std].map[key]) {
+      return { std: std, rec: d.sets[std].map[key], meta: d.sets[std].meta };
+    }
+    var owners = d.flat[key] || [];
+    var inPanel = [];
+    for (i = 0; i < (codes || []).length; i++) {
+      if (owners.indexOf(codes[i]) > -1 && d.sets[codes[i]]) inPanel.push(codes[i]);
+    }
+    if (inPanel.length) {
+      var pick = inPanel[0];
+      return { std: pick, rec: d.sets[pick].map[key], meta: d.sets[pick].meta };
+    }
+    if (!std && owners.length === 1 && d.sets[owners[0]]) {
+      return { std: owners[0], rec: d.sets[owners[0]].map[key], meta: d.sets[owners[0]].meta };
+    }
+    return null;
   }
 
   /* 텍스트 노드에서 (2.3.1) · 표 2.3.2.1.1 · 1.7.1.12~1.7.1.15 를 뱃지로 */
-  function clauseWrap(root, map) {
-    if (!root || root.nodeType !== 1 || !map) return 0;
+  function clauseWrap(root, d) {
+    if (!root || root.nodeType !== 1 || !d) return 0;
+    var info = clauseStdOf(root);
+    var std = info.std, codes = info.codes;
     var made = 0;
     var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false);
     var nodes = [], n;
@@ -4772,14 +4959,15 @@
       var last = 0, m, hit = 0;
       while ((m = RE.exec(txt))) {
         var key = clauseKeyOf(m[1] || m[2] || "");
-        var rec = map[key];
-        if (!rec) continue;
+        var found = clauseFind(d, key, std, codes);
+        if (!found) continue;
         if (m.index > last) frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
         var b = document.createElement("button");
         b.type = "button";
         b.className = "fx-clause";
         b.setAttribute("data-clause", key);
-        b.title = rec.topic + " — 원문 보기";
+        b.setAttribute("data-clause-std", found.std);
+        b.title = found.rec.topic + " (" + found.std + ") — 원문 보기";
         b.innerHTML = '<span aria-hidden="true">§</span>' + (m[1] ? "표 " + m[1].replace(/^표\s?/, "") : key);
         frag.appendChild(b);
         hit++;
@@ -4800,9 +4988,9 @@
     }
     if (!targets.length) return;
     clauseLoad().then(function (d) {
-      if (!d || !d.map) return;
+      if (!d || !d.sets) return;
       targets.forEach(function (t) {
-        clauseWrap(t, d.map);
+        clauseWrap(t, d);
         weakMark(t);      /* 오답에 자주 나온 조문에 작은 점 (4차) */
       });
     });
@@ -4814,34 +5002,42 @@
     document.body.classList.remove("fx-clause-open");
   }
 
-  function clauseOpen(key) {
+  function clauseEsc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function clauseOpen(key, std) {
     clauseLoad().then(function (d) {
-      if (!d || !d.map[key]) return;
-      var rec = d.map[key];
+      var found = clauseFind(d, key, std || "", std ? [std] : []);
+      if (!found) return;
+      var rec = found.rec, meta = found.meta || {};
       clauseClose();
       var ov = document.createElement("div");
       ov.className = "fx-clause-ov";
       ov.setAttribute("data-fx-clause-modal", "");
       ov.setAttribute("role", "dialog");
       ov.setAttribute("aria-modal", "true");
-      ov.setAttribute("aria-label", "조문 원문 — " + rec.name);
+      ov.setAttribute("aria-label", "조문 원문 — " + (meta.standard || "") + " " + (rec.name || rec.topic || key));
       var body = String(rec.text || "").split("\n").map(function (line) {
-        if (/^\|/.test(line)) return '<span class="fx-clause-tr">' + line.replace(/\|/g, " │ ").replace(/^\s*│\s*/, "").replace(/\s*│\s*$/, "") + "</span>";
-        return '<span class="fx-clause-p">' + line + "</span>";
+        if (/^\|/.test(line)) {
+          return '<span class="fx-clause-tr">' + clauseEsc(line.replace(/^\s*\|\s*/, "").replace(/\s*\|\s*$/, "")).replace(/\s*\|\s*/g, " │ ") + "</span>";
+        }
+        return '<span class="fx-clause-p">' + clauseEsc(line) + "</span>";
       }).join("");
       ov.innerHTML =
         '<div class="fx-clause-box" role="document">' +
           '<div class="fx-clause-hd">' +
-            '<div><span class="fx-clause-std">' + (d.meta && d.meta.standard ? d.meta.standard : "NFTC 108") + "</span>" +
-            "<b>" + rec.topic + "</b></div>" +
+            '<div><span class="fx-clause-std">' + clauseEsc(meta.standard || found.std || "") + "</span>" +
+            "<b>" + clauseEsc(rec.topic || rec.name || "") + "</b></div>" +
             '<button type="button" class="fx-clause-x" data-clause-close aria-label="닫기">✕</button>' +
           "</div>" +
-          '<div class="fx-clause-key">' + rec.key + " · " + rec.name + "</div>" +
+          '<div class="fx-clause-key">' + clauseEsc(rec.key) + (rec.name ? " · " + clauseEsc(rec.name) : "") + "</div>" +
           '<div class="fx-clause-body">' + body + "</div>" +
-          (rec.point ? '<div class="fx-clause-point"><b>요점</b>' + rec.point + "</div>" : "") +
+          (rec.point ? '<div class="fx-clause-point"><b>요점</b>' + clauseEsc(rec.point) + "</div>" : "") +
           '<div class="fx-clause-ft">' +
-            '<span>' + (d.meta && d.meta.edition ? d.meta.edition : "") + "</span>" +
-            (d.meta && d.meta.source ? '<a href="' + d.meta.source + '" target="_blank" rel="noopener">국가법령정보센터 원문 ↗</a>' : "") +
+            "<span>" + clauseEsc(meta.edition || "") + "</span>" +
+            (meta.source ? '<a href="' + clauseEsc(meta.source) + '" target="_blank" rel="noopener">' + clauseEsc(meta.sourceLabel || "국가법령정보센터 원문") + " ↗</a>" : "") +
           "</div>" +
         "</div>";
       document.body.appendChild(ov);
@@ -4858,7 +5054,11 @@
         var t = ev.target;
         if (!t || !t.closest) return;
         var cl = t.closest("[data-clause]");
-        if (cl) { ev.preventDefault(); clauseOpen(cl.getAttribute("data-clause")); return; }
+        if (cl) {
+          ev.preventDefault();
+          clauseOpen(cl.getAttribute("data-clause"), cl.getAttribute("data-clause-std") || "");
+          return;
+        }
         if (t.closest("[data-clause-close]") || (t.classList && t.classList.contains("fx-clause-ov"))) {
           ev.preventDefault(); clauseClose();
         }
@@ -4973,10 +5173,19 @@
     };
   }
 
+  /* 암기 카드는 그 교안의 기준 조문으로만 만든다(기준이 다르면 카드도 다르다) */
+  function fcMapFor(d, host) {
+    if (!d || !d.sets) return {};
+    var info = clauseStdOf(host);
+    var std = info.std;
+    var set = (std && d.sets[std]) ? d.sets[std] : (d.sets["NFTC 108"] || null);
+    return set ? set.map : {};
+  }
+
   function fcBuild(panel) {
     var host = panel || document.querySelector(".round-panel:not([hidden])") || document.body;
     return clauseLoad().then(function (d) {
-      var map = (d && d.map) || {};
+      var map = fcMapFor(d, host);
       var counts = weakCounts();
       var cards = [], seenKey = {}, seenQ = {};
 
@@ -5226,6 +5435,138 @@
   FX.refreshInspection = inspectMountButtons;
   FX.inspectionData = function () { return inspectNorm(inspectResolve(null)); };
 
+  /* ── ⬆⬇ 맨 위·맨 아래로 — 전 페이지 공통 (2026-12-10) ─────────
+     페이지마다 따로 있던 '↑'(일부 페이지엔 '↓'까지)를 걷어내고
+     오른쪽 아래에 ↑(위)·↓(아래) 한 쌍으로 통일한다.
+     · 라디오 미니 플레이어가 뜨면 그 위로 올라간다(body.fx-mini-on)
+     · 계산기 패널이 열려 있으면 숨는다(body.fx-calc-on)                 */
+  function initJumpButtons() {
+    if (!document.body || document.querySelector(".fx-jump")) return;
+
+    /* 옛 페이지의 ↑·↓ 단추는 치운다(같은 자리에 겹친다) */
+    var olds = document.querySelectorAll(".to-top, .to-bottom, [data-fx-jump-old]");
+    for (var i = 0; i < olds.length; i++) {
+      var o = olds[i];
+      if (o && o.parentNode && (o.classList.contains("to-top") || o.classList.contains("to-bottom"))) {
+        o.parentNode.removeChild(o);
+      }
+    }
+
+    var box = document.createElement("div");
+    box.className = "fx-jump";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", "맨 위·맨 아래로 이동");
+    box.innerHTML =
+      '<button type="button" data-fx-jump="top" aria-label="맨 위로" title="맨 위로">↑</button>' +
+      '<button type="button" data-fx-jump="bottom" aria-label="맨 아래로" title="맨 아래로">↓</button>';
+    document.body.appendChild(box);
+    document.body.classList.add("fx-has-totop");
+
+    var up = box.querySelector('[data-fx-jump="top"]');
+    var down = box.querySelector('[data-fx-jump="bottom"]');
+
+    function docH() {
+      return Math.max(
+        document.documentElement.scrollHeight || 0,
+        document.body.scrollHeight || 0
+      );
+    }
+    function y() { return window.pageYOffset || document.documentElement.scrollTop || 0; }
+    function goTop() {
+      if (y() < 4) return;
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); }
+      catch (e) { window.scrollTo(0, 0); }
+    }
+    function goBottom() {
+      var t = docH() - (window.innerHeight || 0);
+      if (t <= 0) return;
+      try { window.scrollTo({ top: t, behavior: "smooth" }); }
+      catch (e) { window.scrollTo(0, t); }
+    }
+
+    function paint() {
+      var h = docH(), vh = window.innerHeight || 0, top = y();
+      var long = h > vh + 160;
+      box.hidden = !long;
+      if (!long) return;
+      up.classList.toggle("is-off", top < 6);
+      down.classList.toggle("is-off", top + vh > h - 6);
+    }
+
+    box.addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-fx-jump]") : null;
+      if (!b) return;
+      ev.preventDefault();
+      if (b.getAttribute("data-fx-jump") === "top") goTop();
+      else goBottom();
+    });
+
+    var tick = false;
+    window.addEventListener("scroll", function () {
+      if (tick) return;
+      tick = true;
+      requestAnimationFrame(function () { tick = false; paint(); });
+    }, { passive: true });
+    window.addEventListener("resize", paint);
+    window.addEventListener("load", paint);
+    /* 교안 회차를 바꾸면 문서 높이가 달라진다 */
+    try {
+      new MutationObserver(function () { paint(); })
+        .observe(document.body, { childList: true, subtree: false, attributes: true, attributeFilter: ["hidden"] });
+    } catch (e) {}
+    paint();
+  }
+
+  /* ── 📊 수치 비교표는 모바일에서도 한 표로 (2026-12-10) ─────────
+     폰에서 카드로 풀리면 서로 비교가 안 되는 표(행 5개 이상·
+     설명 열 없음·칸 글자가 짧은 표)에 .cmp-grid 를 붙인다.
+     fx.css 의 @media(max-width:560px) 규칙이 이 표만 표로 남긴다. */
+  function initGridTables() {
+    var tables = [].slice.call(document.querySelectorAll("table.cmp, table.ans-table, table.cond-table"));
+    if (!tables.length) return;
+
+    function cellText(td) { return String(td.textContent || "").replace(/\s+/g, " ").trim(); }
+
+    function isGrid(t) {
+      if (t.classList.contains("dl") || t.classList.contains("wrap")) return false;   /* 설명형 표 */
+      var head = t.tHead ? t.tHead.rows[0] : null;
+      var body = t.tBodies && t.tBodies[0];
+      if (!head || !body) return false;
+      var cols = head.cells.length;
+      if (cols < 2 || cols > 4) return false;
+      if (body.rows.length < 3) return false;                 /* 행이 적으면 카드가 낫다 */
+      for (var i = 0; i < body.rows.length; i++) {
+        var cells = body.rows[i].cells;
+        for (var j = 0; j < cells.length; j++) {
+          var c = cells[j];
+          if (c.classList.contains("why")) return false;       /* 이유를 읽는 열이 있으면 카드형 */
+          if (c.hasAttribute("data-l")) return false;
+          if (j > 0 && cellText(c).length > 32) return false;  /* 긴 문장은 카드형이 읽기 좋다 */
+        }
+      }
+      return true;
+    }
+
+    tables.forEach(function (t) { if (isGrid(t)) t.classList.add("cmp-grid"); });
+
+    /* 가로로 넘치는 표에만 ‘옆으로 밀기’ 표시 */
+    function markScroll() {
+      var wraps = document.querySelectorAll(".tbl-scroll");
+      for (var i = 0; i < wraps.length; i++) {
+        var w = wraps[i];
+        if (!w.querySelector("table.cmp-grid")) continue;
+        var over = w.scrollWidth > w.clientWidth + 4;
+        w.classList.toggle("is-scrollable", over);
+      }
+    }
+    markScroll();
+    window.addEventListener("resize", markScroll);
+    try {
+      new MutationObserver(function () { window.clearTimeout(initGridTables.t); initGridTables.t = window.setTimeout(markScroll, 120); })
+        .observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
+    } catch (e) {}
+  }
+
   function boot() {
     initTheme();
     initModelToggle();
@@ -5241,6 +5582,8 @@
     initWebtoonPilotLink(); // 🎨 요일별 3컷 시안 보기 — 회차를 갈아도 빠지지 않게(복제 전에 넣는다)
     initHideNumbers();   // 🙈 핵심 수치 가리기 — 교안 상단 암기 토글 (2026-12-08 3차)
     initClauseBadges();  // § 조문 뱃지 → NFTC 원문 팝업 (2026-12-08 3차)
+    initGridTables();    // 📊 수치 비교표는 폰에서도 한 표로 (2026-12-10)
+    initJumpButtons();   // ⬆⬇ 맨 위·맨 아래 — 전 페이지 공통 (2026-12-10)
     initFlashcards();    // ⚡ 30초 암기 카드 + 오답 약점 표시 (2026-12-08 4차)
     initStickyNav();
     initRadio();

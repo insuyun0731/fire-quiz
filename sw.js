@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-10a";   // 12-10 교안(옥내소화전설비) 회차 패널 추가 — 시뮬 hy1~hy3 · 단원 메타 s141~s148
+const VERSION = "2026-12-10b";   // 12-10 교안(옥내소화전설비) 패널 + 10차 수정: 라디오 알림바 재생/정지(미디어 컨트롤러 일원화) · 수치 비교표 한 표 · 기준별 조문 팝업(NFTC 203) · 전 페이지 ↑/↓
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
