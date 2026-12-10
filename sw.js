@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-10d";   // 12-10 웹툰 작품 카드 대표 썸네일(webtoons/thumbs/<series>.jpg · 여주인공 얼굴 3:4) 연결 + 직전 10차 수정 유지
+const VERSION = "2026-12-10e";   // 12-10 작품 홈 헤더(대표 썸네일 확대 + 제목·요일/장르·줄기, 회차 목록 위) 추가 · 카드 대표 썸네일 연결 유지
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

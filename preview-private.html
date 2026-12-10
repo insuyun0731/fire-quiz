@@ -565,6 +565,43 @@
     .wt-work-latest { font-size: 10.3px; font-weight: 600; color: var(--ink-3); line-height: 1.4; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
     .wt-work-go { font-size: 20px; font-weight: 900; color: var(--ink-3); padding-right: 2px; }
     html[data-theme="dark"] .wt-work-meta { color: #A9C6FF; }
+
+    /* ── 작품 홈 헤더 (회차 목록 위) — 대표 썸네일 + 제목·요일/장르·줄기 (2026-12-10) ── */
+    .wt-series-home {
+      display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 13px; align-items: start;
+      margin: 10px 0 6px; padding: 11px; border-radius: 16px;
+      background: var(--card); border: 1px solid var(--line-2); box-shadow: var(--sh-1);
+    }
+    .wt-series-home[hidden] { display: none !important; }
+    .wt-sh-thumb { width: 104px !important; height: 139px !important; border-radius: 12px !important; font-size: 22px; }
+    .wt-sh-body { min-width: 0; }
+    .wt-sh-title {
+      margin: 0; font-size: 17px; font-weight: 900; letter-spacing: -.55px; color: var(--ink);
+      line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .wt-sh-meta { margin: 4px 0 0; font-size: 10.8px; font-weight: 900; letter-spacing: -.2px; color: var(--blue-d); line-height: 1.5; }
+    .wt-sh-mt { white-space: nowrap; }
+    .wt-sh-sep { opacity: .7; }
+    .wt-sh-desc {
+      margin: 6px 0 0; font-size: 11.4px; font-weight: 600; line-height: 1.55; color: var(--ink-2);
+      display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    html[data-theme="dark"] .wt-sh-meta { color: #A9C6FF; }
+    html[data-theme="dark"] .wt-sh-desc { color: #C7D5E8; }
+    @media (max-width: 430px) {
+      .wt-series-home { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; padding: 9px; margin-top: 8px; }
+      .wt-sh-thumb { width: 84px !important; height: 112px !important; }
+      .wt-sh-title { font-size: 15.2px; }
+      .wt-sh-meta { font-size: 10.2px; }
+      .wt-sh-desc { font-size: 11px; -webkit-line-clamp: 3; }
+    }
+    @media (min-width: 700px) {
+      .wt-series-home { grid-template-columns: 140px minmax(0, 1fr); gap: 16px; padding: 14px; align-items: center; }
+      .wt-sh-thumb { width: 140px !important; height: 187px !important; }
+      .wt-sh-title { font-size: 20px; }
+      .wt-sh-meta { font-size: 11.6px; }
+      .wt-sh-desc { font-size: 12.6px; -webkit-line-clamp: 3; }
+    }
     .wt-li-ep.is-zero { color: #7C2D12; background: #FFF7ED; border-color: #FED7AA; }
     html[data-theme="dark"] .wt-li-ep.is-zero { color: #FDBA74; background: #2A1A0C; border-color: #7C2D12; }
     @media (max-width: 430px) {
@@ -657,6 +694,8 @@
       <div class="wt-backrow" id="pvListBackWrap" hidden>
         <button type="button" class="wt-back" id="pvListBack">← 요일 작품 목록</button>
       </div>
+      <!-- 작품 홈 헤더 (2026-12-10) — 회차 목록으로 들어오면 대표 썸네일 + 제목·요일/장르·줄기 -->
+      <div class="wt-series-home" id="pvSeriesHome" hidden></div>
       <div class="wt-list-head">
         <h2 id="pvListHead">회차 목록</h2>
         <em id="pvListSub">최신 회차부터</em>
@@ -1303,6 +1342,44 @@
       "sat-a": "옆집 연결음", "sat-b": "코드네임 제로",
       "sun-a": "선데이 하우스", "sun-b": "매화당 일지"
     };
+    /* 14종 작품 홈 머리 — 요일·장르·줄기 (0화 cast.md·index.json 의 인물·주제에서 정리, 2026-12-10) */
+    var SERIES_META = {
+      "mon-a": { genre: "네온 다크 방송 스릴러", desc: "새벽 3시 생방송 스튜디오. 설비 기사 에일과 팀장 정숙이 광전식 감지기의 산란광과 경계구역을 두고 부딪힌다." },
+      "mon-b": { genre: "다크 섀도우 액션", desc: "불이 지나간 선로에 남은 전류. 배선 기사 차해인이 탄 피복과 정션박스 접속을 손끝으로 확인한다." },
+      "tue-a": { genre: "재난 스릴러", desc: "압력계 바늘이 0으로 내려앉은 밤. 설비 기술사 한예나가 수격과 가압송수장치를 판정한다." },
+      "tue-b": { genre: "로판 판타지", desc: "샹들리에 촛불이 흔들리는 연회장. 시설 관리인 블랜디가 방염되지 않은 드레이프를 가려낸다." },
+      "wed-a": { genre: "농밀 성인 누아르", desc: "향료 물류창고 야간 진단. 기술사 윤서아가 감지기 부착 높이와 비화재보를 의심한다 (NFTC 203)." },
+      "wed-b": { genre: "원색 학원 액션", desc: "수업이 끝난 강의실. 점검관 백채린이 경계구역과 교차회로를 다시 묻고 배선의 길을 좇는다." },
+      "thu-a": { genre: "시티 누아르", desc: "비 젖은 유리 너머 펌프실. 팀장 조인아가 방수압력 0.17~0.7 MPa와 25 m 거리를 판정한다." },
+      "thu-b": { genre: "다크 판타지", desc: "마왕성 지하 펌프실의 놋쇠 밸브. 감찰관 한유리가 순환배관과 릴리프밸브를 짚는다." },
+      "fri-a": { genre: "하드코어 서바이벌", desc: "연기가 층을 이룬 지하 3층. 진입조 한채아가 바닥 30 cm 맑은 공기와 낮은 유도등을 따른다." },
+      "fri-b": { genre: "동양 다크 액션", desc: "붉은 구역의 압력계. 점검원 안지원이 팔레트 화재의 분말 방사 각도를 재고 하역반이 앞을 막는다." },
+      "sat-a": { genre: "밝은 수채 로맨스", desc: "훈련장 옆 소화전함. 실습생 신아영이 꼬인 호스를 풀어 방수압력과 밸브 개방 속도를 겨룬다." },
+      "sat-b": { genre: "첩보 액션", desc: "기계실의 유수검지장치. 요원 박서윤이 유리관의 흐름과 배관 이음부 누설을 읽는다." },
+      "sun-a": { genre: "동화풍 판타지", desc: "촛불이 벽지를 비추는 저택. 안주인 크리스티나가 계단으로 오르는 연기와 낮은 유도등을 살핀다." },
+      "sun-b": { genre: "수묵 무협", desc: "산사 마루 밑 잉걸불. 주인 유이설이 재 처리와 잔불을 살피고 객 청명이 화로의 재를 읽는다." }
+    };
+    /* 작품 홈 머리 한 벌 — 대표 썸네일 + 제목·요일/장르·줄기 (회차 목록 위, 2026-12-10) */
+    function seriesHomeHtml(key, eps) {
+      var m = SERIES_META[key] || {};
+      var title = SERIES_TITLE[key] || "작품";
+      var dn = dayName(String(key).split("-")[0]);
+      var serialN = (eps || []).filter(function (e) { return !isIntroEp(e); }).length;
+      var introN = (eps || []).filter(isIntroEp).length;
+      var bits = [];
+      if (dn) bits.push(dn + "요일");
+      if (m.genre) bits.push(m.genre);
+      bits.push(serialN ? serialN + "화 연재 중" : "0화 소개");
+      var metaHtml = bits.map(function (b) {
+        return '<span class="wt-sh-mt">' + esc(b) + "</span>";
+      }).join('<span class="wt-sh-sep" aria-hidden="true"> · </span>');
+      return thumbHTML(null, "", "wt-sh-thumb", key) +
+        '<div class="wt-sh-body">' +
+          '<h3 class="wt-sh-title">' + esc(title) + "</h3>" +
+          '<p class="wt-sh-meta">' + metaHtml + "</p>" +
+          (m.desc ? '<p class="wt-sh-desc">' + esc(m.desc) + "</p>" : "") +
+        "</div>";
+    }
     function dayKeyOf(date) {
       var m = String(date || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
       if (!m) return "";
@@ -1457,7 +1534,7 @@
       var head = $("#pvListHead"), sub = $("#pvListSub"), cnt = $("#pvListCount");
       var none = $("#pvListNone"), back = $("#pvListBackWrap");
       var all = visibleEps().slice().reverse();   /* 최신 회차가 위 */
-      var html = "", subText = "", countText = "", headText = "회차 목록";
+      var html = "", subText = "", countText = "", headText = "회차 목록", homeHtml = "";
       var showNone = false, noneText = "검색어에 맞는 회차가 없습니다. 주제어를 줄여 보세요.";
 
       function hay(ep) {
@@ -1481,7 +1558,7 @@
           var no = seriesNo(S.series, ep);
           return rowHtml(ep, { chip: no === 0 ? "0화" : no + "화", intro: no === 0, noAb: true, newest: "" });
         }).join("");
-        headText = SERIES_TITLE[S.series] || "작품";
+        headText = "회차 목록";
         var serialN = eps.filter(function (e) { return !isIntroEp(e); }).length;
         var introN = eps.length - serialN;
         subText = (serialN ? serialN + "화" : "회차 준비 중") + (introN ? " + 0화 소개" : "") + (eps.length ? " · 최신 화부터" : "");
@@ -1489,6 +1566,7 @@
         showNone = !eps.length;
         noneText = "아직 올린 회차가 없습니다. 첫 화·0화가 올라오면 여기에 나옵니다.";
         if (back) back.hidden = false;
+        homeHtml = seriesHomeHtml(S.series, eps);
       } else if (S.tab === "serial" && S.day !== "all") {
         /* 요일 — 작품 2편 카드 */
         html = ["a", "b"].map(function (ab) { return workCardHtml(S.day + "-" + ab, S.day); }).join("");
@@ -1526,12 +1604,20 @@
         if (back) back.hidden = true;
       }
       ul.innerHTML = html;
+      /* 작품 홈 머리 — 작품을 골라 들어왔을 때만 (검색·요일 목록에서는 감춘다) */
+      var homeEl = $("#pvSeriesHome");
+      if (homeEl) {
+        if (homeHtml) { homeEl.innerHTML = homeHtml; homeEl.hidden = false; }
+        else { homeEl.innerHTML = ""; homeEl.hidden = true; }
+      }
       if (head) head.textContent = headText;
       if (sub) sub.textContent = subText;
       if (cnt) cnt.innerHTML = countText;
       if (none) { none.textContent = noneText; none.classList.toggle("on", !!showNone); }
       if (thumbIO) { try { thumbIO.disconnect(); } catch (e) {} }
-      thumbObserve(ul);
+      /* 머리(작품 홈)와 회차 줄을 한 번에 관찰한다 — 위에서 만든 관찰기를 여기서 끊기 때문에
+         thumbObserve 는 반드시 disconnect 뒤에 한 번만 부른다. */
+      thumbObserve($("#pvList") || ul);
     }
     function selectDay(k) {
       S.tab = "serial";
