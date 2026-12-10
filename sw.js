@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-10g";   // 12-10 공부 페이지 집중 배경음(빗소리·로파이·모닥불, 재생/정지 칩) + 요일 카드(cards/)·작품 홈(thumbs/) 그림 분리 + 시리즈 소개 전면 교체 + 요일 목록 좌우 스와이프
+const VERSION = "2026-12-10h";   // 12-10 화 A·금 A·금 B 작품 홈 표지(thumbs/) 최상 강도 재제작 + 대표 표지 캐시 무효화(SERIES_THUMB_VER 2026-12-10c) + 공부 페이지 집중 배경음·요일 카드 분리·시리즈 소개·요일 스와이프
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
