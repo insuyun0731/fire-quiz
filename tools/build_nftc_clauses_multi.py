@@ -41,8 +41,8 @@ SRC = {
     "NFTC 106": "106", "NFTC 107A": "107a", "NFTC 203": "203",
     "NFTC 501": "501", "NFTC 501A": "501a", "NFTC 605": "605", "NFTC 607": "607",
 }
-# 교안(study.html)을 실제로 읽는 기준 — 여기만 데이터를 만든다
-WANTED = ["NFTC 203", "NFTC 106", "NFTC 107A", "NFTC 104", "NFTC 105"]
+# 데이터를 만들 기준 — 교안(study.html) 패널이 이름을 부르는 기준 가운데
+# 원문 HTML 이 있는 것 전부 + NFTC 203(전체).  인용된 번호만 담는다.
 FULL = {"NFTC 203"}          # 전체 조문을 담을 기준(나머지는 인용된 번호만)
 
 # ── NFTC 203 — 교안이 실제로 인용하는 조문의 짧은 이름 ──────────────
@@ -203,6 +203,15 @@ def main():
     s108.setdefault("sourceLabel", "국가법령정보센터 원문")
 
     cites = study_citations()
+    mentioned = OrderedDict()
+    for c in cites:
+        for code in c["codes"]:
+            if code in SRC and c["keys"]:
+                mentioned[code] = True
+    WANTED = [c for c in mentioned if os.path.exists(os.path.join(args.nftc_dir, SRC[c] + ".html"))]
+    for extra in ("NFTC 203",):
+        if extra not in WANTED:
+            WANTED.append(extra)
     # 기준별로 담을 조문 번호 — 그 기준을 언급한 패널이 인용한 번호 가운데 실제로 있는 것
     parsed = {}
     for std in WANTED:
@@ -219,9 +228,22 @@ def main():
         for std in c["codes"]:
             if std not in parsed:
                 continue
+            clauses = parsed[std][0]
             for k in c["keys"]:
-                if k in parsed[std][0]:
+                if k in clauses:
                     wanted_keys[std].add(k)
+                    continue
+                # "2.6.1.1~2.6.1.4" 처럼 범위로 인용한 번호 — 낱개 조문을 이어 붙인다
+                if "~" in k:
+                    parts = [x.strip() for x in k.split("~") if x.strip()]
+                    if parts and all(x in clauses for x in parts):
+                        joined = "\n".join(
+                            "%s  %s" % (x, clauses[x]["text"]) for x in parts
+                        )
+                        clauses[k] = {"text": joined, "section": clauses[parts[0]]["section"]}
+                        if k not in parsed[std][1]:
+                            parsed[std][1].append(k)
+                        wanted_keys[std].add(k)
 
     standards = [s108]
     for std, (clauses, order, meta) in parsed.items():
