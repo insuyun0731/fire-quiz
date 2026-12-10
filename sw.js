@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-10e";   // 12-10 작품 홈 헤더(대표 썸네일 확대 + 제목·요일/장르·줄기, 회차 목록 위) 추가 · 카드 대표 썸네일 연결 유지
+const VERSION = "2026-12-10f";   // 12-10 공부 페이지 집중 배경음(빗소리·로파이·모닥불, 재생/정지 칩) 추가 · 작품 홈 헤더 유지
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -50,6 +50,7 @@ const CORE_URLS = [
   "./data/study-units.json",      // 단원 메타 — 3줄 골격·숫자 짝·계산·개정 뱃지 (5차)
   "./data/radio-mini.json",       // 라디오 접이식 수치 비교 미니표 (5차)
   "./fx5-radio.js",               // 라디오 플레이어 부품 (5차)
+  "./assets/fx-ambient.js",        // 집중 배경음 위젯 (2026-12-10)
   "./fx5-study.js",               // 교안 부품 (5차)
   "./fx5-quiz-search.js",         // 60문제 검색 (5차)
   "./fx.css",
