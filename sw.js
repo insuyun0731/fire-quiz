@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-10q";   // 12-10 밤 — 앱 아이콘(소방패스)·홈 리디자인·교안 숫자 짝·집중 배경음·웹툰 스와이프
+const VERSION = "2026-12-11a";   // 12-11 — 제15장 연결송수관설비 교안(시뮬레이터 cs1~cs3)·단원 메타 7절·절 색인
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

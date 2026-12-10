@@ -1,0 +1,2198 @@
+<section class="round-panel" data-round-id="2026-12-09" data-std="NFTC 203">
+    <style>
+      /* ── 2026-12-09 · 자동화재탐지설비 시뮬레이터 전용 (이 패널 안에서만) ── */
+      .pw-sim {
+        margin: 15px 0 4px; padding: 11px 11px 12px;
+        border: 1px solid var(--line); border-radius: 16px;
+        background: linear-gradient(180deg, var(--card-soft) 0%, var(--card) 100%);
+      }
+      .pw-hd { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .pw-hd > b { font-size: 13px; font-weight: 800; color: var(--ink); letter-spacing: -.2px; }
+      .pw-hd .pw-tag {
+        margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: .2px;
+        color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+        border-radius: 999px; padding: 2px 7px; white-space: nowrap; max-width: 60%;
+        overflow: hidden; text-overflow: ellipsis;
+      }
+      .pw-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
+      .pw-modes.two { grid-template-columns: repeat(2, 1fr); }
+      .pw-mode {
+        font-family: inherit; cursor: pointer; text-align: center;
+        border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+        border-radius: 10px; padding: 6px 3px; font-size: 11px; font-weight: 800;
+        letter-spacing: -.3px; line-height: 1.25; transition: border-color .15s, background .15s, color .15s;
+      }
+      .pw-mode small { display: block; font-size: 8.4px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; margin-top: 1px; }
+      .pw-mode.on { color: #fff; border-color: transparent; background: #2563eb; box-shadow: 0 4px 12px -6px rgba(37,99,235,.8); }
+      .pw-mode.on small { color: rgba(255,255,255,.82); }
+      .pw-mode[data-m="local"].on { background: #b45309; box-shadow: 0 4px 12px -6px rgba(180,83,9,.85); }
+      .pw-mode[data-m="hose"].on { background: #0e7490; box-shadow: 0 4px 12px -6px rgba(14,116,144,.85); }
+
+      .pw-stage { display: flex; align-items: center; gap: 6px; margin-top: 9px; min-width: 0; }
+      .pw-stage .n {
+        flex: 0 0 auto; width: 17px; height: 17px; border-radius: 5px; display: grid; place-items: center;
+        background: #1d4ed8; color: #fff; font-size: 9.5px; font-weight: 800;
+      }
+      .pw-stage .t { font-size: 11.6px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pw-stage .clk { margin-left: auto; flex: 0 0 auto; font-size: 9.4px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+      .pw-canvas { position: relative; margin-top: 7px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
+      .pw-canvas canvas { display: block; width: 100%; height: auto; }
+      .pw-ovl { position: absolute; left: 7px; top: 7px; display: flex; gap: 4px; flex-wrap: wrap; pointer-events: none; max-width: calc(100% - 14px); }
+      .pw-ovl span {
+        font-size: 9px; font-weight: 800; letter-spacing: -.2px; border-radius: 999px; padding: 2px 7px;
+        background: rgba(255,255,255,.9); color: #334155; border: 1px solid rgba(148,163,184,.55);
+      }
+      html[data-theme="dark"] .pw-ovl span { background: rgba(15,23,42,.82); color: #e2e8f0; border-color: #334155; }
+
+      .pw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; }
+      .pw-tile { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 5px 8px 6px; min-width: 0; }
+      .pw-tile i { display: block; font-style: normal; font-size: 8.5px; font-weight: 800; color: var(--ink-3); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pw-tile b { display: block; font-size: 15.5px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.5px; line-height: 1.25; }
+      .pw-tile b small { font-size: 9px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; }
+      .pw-tile.bad b { color: #dc2626; }
+      .pw-tile.ok b { color: #059669; }
+
+      .pw-ctl { display: flex; align-items: center; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+      .pw-btn {
+        font-family: inherit; cursor: pointer; border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+        border-radius: 9px; padding: 5px 9px; font-size: 10.6px; font-weight: 800; letter-spacing: -.2px;
+      }
+      .pw-btn.on { background: var(--blue); border-color: transparent; color: #fff; }
+      .pw-btn[data-act="play"] { background: #1d4ed8; border-color: transparent; color: #fff; }
+      .pw-btn[data-act="play"].on { background: #b45309; }
+      .pw-sp { flex: 1 1 auto; }
+
+      .pw-slider { margin-top: 7px; }
+      .pw-slider > label { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 9.8px; font-weight: 800; color: var(--ink-3); letter-spacing: -.1px; }
+      .pw-slider > label b { font-size: 10.4px; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .pw-slider input[type="range"] { width: 100%; margin: 2px 0 0; accent-color: #2563eb; height: 18px; }
+
+      .pw-verdict { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 7px; }
+      .pw-chip {
+        font-size: 9.6px; font-weight: 800; border-radius: 999px; padding: 3px 8px;
+        border: 1px solid var(--line); background: var(--card); color: var(--ink-3); letter-spacing: -.2px;
+      }
+      .pw-chip.ok { color: #04794a; background: #e7f8ef; border-color: #b7ebcd; }
+      .pw-chip.bad { color: #b42318; background: #fef0f0; border-color: #fbcfc9; }
+      .pw-chip.mid { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+      html[data-theme="dark"] .pw-chip { background: #111c2e; border-color: #2c3b52; color: #94a3b8; }
+      html[data-theme="dark"] .pw-chip.ok { background: #06281c; border-color: #14563a; color: #6ee7b7; }
+      html[data-theme="dark"] .pw-chip.bad { background: #2a0f10; border-color: #5f1d1d; color: #fca5a5; }
+      html[data-theme="dark"] .pw-chip.mid { background: #2a2110; border-color: #5c4413; color: #fcd34d; }
+
+      .pw-narr { margin-top: 7px; font-size: 11.2px; line-height: 1.6; color: var(--ink-2); letter-spacing: -.2px; min-height: 2.9em; }
+      .pw-narr b { color: var(--ink); font-weight: 800; }
+      .pw-note { margin: 6px 0 0; font-size: 9.6px; line-height: 1.55; color: var(--ink-3); }
+      .pw-table { width: 100%; border-collapse: collapse; font-size: 10.4px; margin-top: 6px; }
+      .pw-table th, .pw-table td { border: 1px solid var(--line); padding: 3px 5px; text-align: center; }
+      .pw-table th { background: var(--card-soft); font-weight: 800; color: var(--ink-2); font-size: 9.6px; }
+      #adt1 .pw-modes { grid-template-columns: repeat(4, 1fr); }
+      #adt1 .pw-mode, #adt2 .pw-mode { font-size: 10px; padding: 5px 2px; }
+      #adt1 .pw-mode small, #adt2 .pw-mode small { font-size: 8.2px; }
+      @media (max-width: 420px) {
+        .pw-tile b { font-size: 14px; }
+        .pw-mode { font-size: 10.4px; padding: 5px 2px; }
+        .pw-narr { font-size: 10.6px; min-height: 3.2em; }
+      }
+    </style>
+
+    <article class="card">
+      <div class="sheet-head ch-cover">
+        <span class="eyebrow">제13장 · 2026-12-09 (수)</span>
+        <h1>불을 알아채는 다섯 감각 — <em>자동화재탐지설비</em>와 그 신호가 사람에게 닿기까지</h1>
+        <p class="lede">
+          불은 소리 없이 시작된다. 그래서 사람이 알아채는 것보다 <b>건물이 먼저 알아채는</b> 편이 빠를 때가 많다.
+          열을 재는 감지기, 연기를 재는 감지기, 불꽃의 빛을 보는 감지기가 천장에 붙어 있고, 그 신호가 배선을 타고 수신기로 모이고,
+          마지막에는 소리와 빛으로 사람에게 닿는다. 이 장은 그 한 줄기를 따라간다.
+          <b>숫자가 많은 장</b>이지만, 숫자마다 <b>무엇을 막으려고 생겼는지</b>를 먼저 보면 대부분의 값이 한 줄로 꿰인다.
+        </p>
+        <div class="meta-row">
+          <span class="meta-pill">자동화재탐지설비 및 시각경보장치의 화재안전기술기준(NFTC 203) · 시행 2026.3.1.</span>
+          <span class="meta-pill">13.1 ~ 13.8 · 표 15 · 도해 4</span>
+          <span class="meta-pill">시뮬레이터 3</span>
+          <span class="meta-pill">학습 25~30분</span>
+        </div>
+      </div>
+
+      <div class="ch-toc">
+        <b>이 장의 차례</b>
+        <ol>
+          <li><span>13.1</span>왜 열·연기·불꽃으로 나뉘는가 — 감지의 물리</li>
+          <li><span>13.2</span>감지기 다섯 가족 — 무엇을 재는가</li>
+          <li><span>13.3</span>경계구역 — 600·50·45라는 세 숫자의 논리</li>
+          <li><span>13.4</span>신호 체계 — 무엇을 화재로 인정할 것인가</li>
+          <li><span>13.5</span>음향장치와 시각경보장치 — 소리로 닿지 않는 사람에게</li>
+          <li><span>13.6</span>배선 — 신호가 도착하게 만드는 조건</li>
+          <li><span>13.7</span>무너지는 자리 — 유지관리와 실무 트러블</li>
+          <li><span>13.8</span>하루 정리 — 숫자 지도와 함정</li>
+        </ol>
+      </div>
+
+      <!-- ══ 13.1 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s131">
+        <h2><span class="sn">13.1</span>왜 열·연기·불꽃으로 나뉘는가 — 감지의 물리</h2>
+
+        <p>
+          화재가 만드는 것은 하나가 아니다. 타는 물질은 ① <b>열</b>을 내고, ② 불완전연소로 <b>연기 입자</b>를 내보내고,
+          ③ 불꽃에서 <b>복사</b>를 낸다. 감지기는 이 셋 중 무엇을 재느냐로 갈린다. 감지기의 종류가 많은 것은 취향이 아니라
+          <b>화재마다 먼저 드러나는 것이 다르기 때문</b>이다.
+        </p>
+
+        <p>
+          <b>열이 먼저 드러나는 화재.</b> 종이·목재·가구처럼 고체가 타면 열기류가 먼저 오른다. 그런데 열은 천장에 닿기까지
+          주변 공기와 섞이며 식는다. <b>연기가 먼저 드러나는 화재.</b> 플라스틱·전선 피복·우레탄처럼 불완전연소가 많은 화재는
+          연기가 먼저 오른다. <b>복사가 먼저 드러나는 화재.</b>
+          가연성 액체·가스가 넓게 퍼져 타면 불꽃이 크게 보인다. 이때는 열기류가 천장까지 오르지 않아도 빛 자체가 멀리 간다.
+        </p>
+
+        <p>
+          여기서 <b>천장 높이</b>가 지배 변수로 들어온다. 열기류는 상승하면서 주변의 찬 공기를 끌어들인다. 높이가 두 배가 되면
+          섞이는 공기량이 늘어, 같은 화재라도 천장에 닿는 온도 상승은 훨씬 완만해진다. 반면 연기 입자는 화재의 열로 생긴 부력 때문에 상승하는 기체 흐름에 실려 이동한다. 주변 공기가 섞이면 연기가 희석되고,
+          천장 부근 기류와 연기층의 형성도 감지에 영향을 준다. 이 차이가
+          <b>부착 높이에 따른 감지기의 종류를 정한 표(표 2.4.1)</b>의 구조를 만든다. 높아질수록 열을 재는 감지기는 빠지고,
+          연기·복사를 재는 감지기만 남는다. 감지기는 이 표로 선정한다.
+        </p>
+
+        <div class="tbl-cap">표 13-1 · 재는 대상과 그 대상에 강한 감지기</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>재는 대상</th><th>무엇이 오르는가</th><th>높이·주변 조건의 영향</th><th>대표 감지기</th><th>잘 잡는 화재 / 놓치는 화재</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>열</td><td>주변 공기 온도, 온도 상승률</td><td>민감(높을수록 불리)</td>
+                <td>차동식·정온식·보상식 스포트형, 분포형</td>
+                <td>잡음: 열을 크게 내는 고체·액체 화재 / 놓침: 연기만 나는 초기 훈소</td>
+              </tr>
+              <tr>
+                <td>연기</td><td>공기 중 입자 농도</td><td>기류·희석·성층의 영향</td>
+                <td>광전식(스포트형·분리형·공기흡입형), 이온화식</td>
+                <td>잡음: 훈소·전선 화재 / 놓침: 빠른 불꽃 화재, 먼지 많은 곳에서 오작동</td>
+              </tr>
+              <tr>
+                <td>불꽃</td><td>복사(자외~적외)</td><td>감시거리·시야각·차폐 조건</td>
+                <td>불꽃감지기</td>
+                <td>잡음: 액체·가스 화재, 옥외 / 놓침: 가려진 화원, 연기 속</td>
+              </tr>
+              <tr>
+                <td>연소생성물</td><td>열과 연기를 함께</td><td>중간</td>
+                <td>열복합형·연기복합형·열연기복합형</td>
+                <td>잡음: 두 신호를 함께 보아 비화재보를 줄임 / 놓침: 두 조건이 어긋나면 판단이 늦음</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <b>재는 대상별로 감지기를 정리한 표(표 13-1)</b>가 감지기 선정의 출발점이다. 여기에
+          <b>“무엇이 먼저 도착하는가”</b>를 현장 조건(천장 높이, 환기, 먼지, 냄새)과 맞춰 보는 것이 나머지 절의 내용이다.
+        </p>
+
+        <figure class="figure">
+          <div class="fig-box">
+            <svg viewBox="0 0 420 268" role="img" aria-label="천장 높이 3 m와 9 m에서 열기류의 폭과 온도가 어떻게 달라지는지 비교한 개념도">
+              <text x="8" y="14" class="tk" font-size="10.5">개념도 · 같은 화재, 다른 천장 높이</text>
+
+              <rect x="10" y="26" width="186" height="190" rx="7" class="box" />
+              <rect x="224" y="26" width="186" height="190" rx="7" class="box" />
+
+              <text x="103" y="42" class="tk" font-size="10" text-anchor="middle">천장 3 m</text>
+              <text x="317" y="42" class="tk" font-size="10" text-anchor="middle">천장 9 m</text>
+
+              <!-- 3m room -->
+              <line x1="10" y1="56" x2="196" y2="56" class="ln-thick" />
+              <line x1="60" y1="216" x2="150" y2="216" class="ln-thick" />
+              <path d="M103 202 L117 170 L89 170 Z" class="f-flame" />
+              <path d="M103 168 L133 79 L73 79 Z" class="f-smoke2" />
+              <path d="M103 165 L129 82 L77 82 Z" class="f-smoke" />
+              <circle cx="103" cy="64" r="5" fill="var(--red)" />
+              <text x="112" y="66" class="tr" font-size="8.4">열감지기</text>
+              <rect x="24" y="58" width="168" height="16" class="f-smoke2" />
+              <text x="28" y="86" class="tb" font-size="8.4">연기층 · 천장에 빨리 참</text>
+              <text x="28" y="150" class="tm" font-size="8.2">열기류가 좁고 뜨겁다</text>
+
+              <!-- 9m room -->
+              <line x1="224" y1="56" x2="410" y2="56" class="ln-thick" />
+              <line x1="274" y1="216" x2="364" y2="216" class="ln-thick" />
+              <path d="M317 202 L331 170 L303 170 Z" class="f-flame" />
+              <path d="M317 168 L352 82 L282 82 Z" class="f-smoke2" />
+              <path d="M317 165 L346 86 L288 86 Z" class="f-smoke" />
+              <circle cx="317" cy="64" r="5" fill="var(--red)" />
+              <text x="326" y="66" class="tr" font-size="8.4">열감지기</text>
+              <rect x="238" y="58" width="168" height="13" class="f-smoke2" />
+              <path d="M317 160 L317 92" class="ln-r dash" />
+              <text x="322" y="126" class="tr" font-size="8">열이 식어</text>
+              <text x="322" y="138" class="tr" font-size="8">도달 온도 낮음</text>
+              <text x="242" y="180" class="tb" font-size="8.4">연기는 여전히 닿는다</text>
+
+              <text x="8" y="240" class="tm" font-size="7.8">※ 폭·두께는 원리 비교를 위한 개념도이며 실제 연기 거동의 정량 계산이 아니다.</text>
+              <text x="8" y="254" class="tm" font-size="7.8">※ 그래서 부착 높이가 올라가면 스포트형 열감지기는 표에서 빠지고 연기·복사 감지기가 남는다.</text>
+            </svg>
+          </div>
+          <figcaption>그림 13-1 · 천장이 높아지면 열은 식고 연기는 덜 식는다</figcaption>
+        </figure>
+
+        <p>
+          <b>주의해서 읽을 것.</b> 감지기 종류를 “성능 순서”로 읽으면 틀린다. 광전식이 차동식보다 우수한 것이 아니라
+          <b>재는 대상이 달라 비교 대상이 아니다.</b> 먼지가 많은 주물 공장에서는 광전식이 더 자주 거짓 경보를 낸다.
+        </p>
+      </section>
+
+      <!-- ══ 13.2 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s132">
+        <h2><span class="sn">13.2</span>감지기 다섯 가족 — 무엇을 재는가</h2>
+
+        <p>
+          감지기를 이해하는 가장 빠른 길은 <b>“무엇이 변할 때 접점이 닫히는가”</b>를 보는 것이다. 방식마다 변하는 양이 다르다.
+        </p>
+
+        <h3>① 차동식 — 온도가 ‘얼마나 빨리’ 오르는가</h3>
+        <p>
+          차동식은 온도 자체가 아니라 <b>온도 상승률</b>(또는 일정 시간 동안의 온도차)을 잰다. 그래서 실내 온도가 서서히 올라가는
+          여름 오후에는 반응하지 않고, 갑자기 불이 붙어 온도가 급히 오를 때 반응한다. 장점은 <b>비화재보에 강하다</b>는 것이고,
+          약점은 <b>천천히 타오르는 화재를 놓칠 수 있다</b>는 것이다. 실내 온도가 이미 높은 보일러실·주방에서는 차동식이 늦거나 헛돈다.
+        </p>
+
+        <div class="tbl-cap">표 13-2 · 감지 방식 다섯 가족 — 변하는 양으로 구분하기</div>
+        <!-- 표 13-2 -->
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>방식</th><th>변하는 양</th><th>구조의 요체</th><th>강점</th><th>약점</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>차동식</td><td>온도 상승률·온도차</td><td>다이어프램 변위, 바이메탈</td><td>완만한 주위 온도 상승에 둔해 비화재보가 적다</td><td>천천히 타는 화재, 이미 더운 곳에서 늦다</td></tr>
+              <tr><td>정온식</td><td>절대 온도</td><td>가용합금·서미스터</td><td>지연 화재도 최종 온도가 기준을 넘으면 잡는다</td><td>평상시 온도가 높은 곳에서는 기준선을 올려야 한다</td></tr>
+              <tr><td>보상식</td><td>상승률 + 절대 온도</td><td>차동 요소와 정온 요소를 한 몸에</td><td>두 조건 중 하나만 걸려도 작동한다</td><td>정온점을 주위 최고온도보다 20 ℃ 이상 높게 잡아야 한다</td></tr>
+              <tr><td>광전식</td><td>연기에 의한 산란·감광</td><td>암실의 수광부(산란형), 송광부와 수광부(분리형)</td><td>훈소의 옅은 연기를 일찍 잡는다</td><td>먼지·수증기·벌레에 민감하다</td></tr>
+              <tr><td>이온화식</td><td>이온 전류의 감소</td><td>이온화실의 미세 전류</td><td>아주 작은 입자에도 민감하다</td><td>먼지·습기에 민감하고 방사성 선원을 쓴다</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure">
+          <div class="fig-box">
+            <svg viewBox="0 0 420 218" role="img" aria-label="차동식·정온식·광전식·이온화식 네 가지 감지 방식이 무엇이 변할 때 작동하는지 그린 개념도">
+              <text x="8" y="13" class="tk" font-size="10.2">개념도 · 무엇이 변하면 접점이 닫히는가</text>
+
+              <rect x="8" y="22" width="98" height="86" rx="6" class="box" />
+              <text x="57" y="36" class="tk" font-size="8.6" text-anchor="middle">차동식</text>
+              <path d="M22 92 L22 62 L46 62 L46 92" class="ln-thick" />
+              <path d="M46 78 L70 70" class="ln-b" />
+              <circle cx="74" cy="69" r="4" class="f-flame" />
+              <text x="57" y="102" class="tm" font-size="7" text-anchor="middle">온도가 빨리 오르면</text>
+
+              <rect x="116" y="22" width="98" height="86" rx="6" class="box" />
+              <text x="165" y="36" class="tk" font-size="8.6" text-anchor="middle">정온식</text>
+              <circle cx="165" cy="64" r="13" fill="none" stroke="var(--ink-3)" stroke-width="1.2" />
+              <line x1="165" y1="64" x2="178" y2="56" class="ln-r" />
+              <text x="165" y="102" class="tm" font-size="7" text-anchor="middle">정해진 온도에 닿으면</text>
+
+              <rect x="224" y="22" width="88" height="86" rx="6" class="box" />
+              <text x="268" y="36" class="tk" font-size="8.6" text-anchor="middle">광전식</text>
+              <rect x="238" y="52" width="60" height="34" rx="4" fill="none" stroke="var(--ink-3)" stroke-width="1.1" />
+              <line x1="244" y1="69" x2="270" y2="69" class="ln-r" />
+              <circle cx="276" cy="63" r="2.2" fill="var(--red)" />
+              <circle cx="284" cy="74" r="2.2" fill="var(--red)" />
+              <text x="268" y="102" class="tm" font-size="7" text-anchor="middle">빛이 흩어지면</text>
+
+              <rect x="322" y="22" width="88" height="86" rx="6" class="box" />
+              <text x="366" y="36" class="tk" font-size="8.6" text-anchor="middle">이온화식</text>
+              <line x1="340" y1="52" x2="340" y2="86" class="ln-mid" />
+              <line x1="392" y1="52" x2="392" y2="86" class="ln-mid" />
+              <circle cx="366" cy="62" r="2" fill="var(--ink-3)" />
+              <circle cx="358" cy="72" r="2" fill="var(--ink-3)" />
+              <circle cx="374" cy="76" r="2" fill="var(--ink-3)" />
+              <text x="366" y="102" class="tm" font-size="7" text-anchor="middle">이온 전류가 줄면</text>
+
+              <text x="8" y="130" class="tb" font-size="8">① 감지 대상이 다르면 잘 잡는 화재도 달라진다. 어느 하나가 다른 하나보다 “우수한” 것이 아니다.</text>
+              <text x="8" y="146" class="tb" font-size="8">② 같은 방에 두 종류를 섞는 이유는, 한 종류가 놓치는 화재를 다른 종류가 잡기 때문이다.</text>
+              <text x="8" y="166" class="tm" font-size="7.4">※ 구조는 원리 설명을 위한 단순화 개념도이며 실제 제품의 형상·회로와 다르다.</text>
+              <text x="8" y="182" class="tm" font-size="7.4">※ 이온화식은 방사성 선원을 사용하므로 폐기·관리 절차가 별도로 붙는다.</text>
+            </svg>
+          </div>
+          <figcaption>그림 13-2 · 네 방식이 재는 것 — 온도 상승률, 절대 온도, 산란광, 이온 전류</figcaption>
+        </figure>
+
+        <p>차동식 가운데 공간에 넓게 펼치는 <b>분포형</b>은 세 가지다.</p>
+
+        <div class="tbl-cap">표 13-3 · 분포형 세 방식의 구조와 설치 수량</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>방식</th><th>변하는 것</th><th>구조</th><th>설치 수량 기준</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>공기관식</td><td>관 안 공기의 열팽창</td><td>천장 아래 늘어놓은 공기관, 검출부의 다이어프램 변위</td>
+                <td>감지구역마다 노출 부분 20 m 이상, 관과 구역 각 변의 수평거리 1.5 m 이하, 관 상호 간격 6 m(내화구조 9 m) 이하, 분기 금지, 검출부 1개당 관 길이 100 m 이하, 검출부가 5° 이상 기울지 않게, 높이 0.8~1.5 m (공기관식 차동식분포형감지기 설치 기준, 2.4.3.7)</td>
+              </tr>
+              <tr>
+                <td>열전대식</td><td>두 금속 접합의 열기전력</td><td>여러 열전대를 직렬로 이어 기전력을 합산</td>
+                <td>열전대부 18 ㎡(내화구조 22 ㎡)마다 1개 이상, 바닥면적이 그 4배(72·88 ㎡) 이하이면 4개 이상, 검출부 1개당 20개 이하(주소형은 성능인정 범위) (열전대식 차동식분포형감지기 설치 기준, 2.4.3.8)</td>
+              </tr>
+              <tr>
+                <td>열반도체식</td><td>반도체 소자의 저항 변화</td><td>서미스터 등으로 온도 상승률 측정</td>
+                <td>감지부는 열반도체식 감지부의 바닥면적표(표 2.4.3.9.1)에 따른 면적마다 1개 이상, 그 면적의 2배 이하이면 2개(부착 높이 8 m 미만이고 그 면적 이하이면 1개), 검출부 1개당 2개 이상 15개 이하 (열반도체식 차동식분포형감지기 설치 기준, 2.4.3.9)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>② 정온식 — ‘정해진 온도’에 닿았는가</h3>
+        <p>
+          정온식은 공칭작동온도에 이르면 작동한다. 화재가 느리게 진행되어도 최종 온도가 기준을 넘으면 잡는다. 대신
+          <b>평상시 온도가 높은 곳에서는 기준선을 올려야</b> 한다. 그래서 주방·보일러실처럼 다량의 화기를 취급하는 장소에서는
+          공칭작동온도가 최고주위온도보다 <b>20 ℃ 이상</b> 높은 것을 쓴다(정온식감지기 설치 조건, 2.4.3.4). 주방 최고 주위온도가 50 ℃라면
+          70 ℃ 작동의 정온식을 고르는 식이다.
+        </p>
+
+        <h3>③ 보상식 — 차동과 정온을 겹쳐 놓은 것</h3>
+        <p>
+          보상식은 두 방식을 한 몸에 넣어, 급격한 상승(차동)과 절대 온도(정온) 중 하나만 걸려도 작동한다. 대신 정온점이
+          평상시 최고온도보다 <b>20 ℃ 이상</b> 높아야 한다(보상식스포트형감지기 설치 조건, 2.4.3.3). 차동 기능이 붙어 있어 여름의
+          완만한 상승에는 둔하고, 정온 기능이 있어 차동이 놓치는 지연 화재를 받아낸다.
+        </p>
+
+        <h3>④ 광전식 — 빛이 연기에 막히거나 흩어지는 것을 본다</h3>
+        <p>
+          광전식은 두 갈래다. <b>산란형(스포트형)</b>은 암실 안에서 빛을 쏘고, 연기 입자가 빛을 흩어 수광부에 닿는 양이 늘면 작동한다.
+          <b>감광형(분리형)</b>은 떨어진 송광부와 수광부 사이를 지나는 빛이 연기에 가려지는 정도를 잰다. 감광형은 넓은 홀·격납고처럼
+          한 점으로 덮기 어려운 곳에 쓴다.
+        </p>
+        <p>
+          <b>광전식분리형과 불꽃감지기를 같은 방식으로 읽지 않는다.</b> 광전식분리형은 <b>광축</b>(송광면과 수광면의 중심을 연결한 선)이
+          기준이다. 광축은 나란한 벽으로부터 0.6 m 이상 떨어뜨리고, 송광부·수광부는 설치된 뒷벽으로부터 1 m 이내에 두며,
+          광축 높이는 천장 높이의 <b>80 % 이상</b>, 광축 길이는 <b>공칭감시거리</b> 범위 안이어야 한다(광전식분리형감지기 설치 기준, 2.4.3.15).
+          불꽃감지기는 <b>공칭시야각</b>이 기준이다. 공칭감시거리와 공칭시야각을 기준으로 감시구역이 모두 들어오게 배치하고,
+          화재를 유효하게 감지할 수 있는 모서리·벽 등에, 천장에 달 때는 바닥을 향해 설치한다(불꽃감지기 설치 기준, 2.4.3.13).
+        </p>
+        <p>
+          전산실·반도체 공장처럼 공기 흐름이 복잡한 곳에는 <b>공기흡입형</b>을 쓴다(광전식공기흡입형감지기 설치, 2.4.4.2).
+          천장에 구멍을 여러 개 두고 관으로 공기를 빨아들여 한 곳에서 판정하는 방식이다.
+        </p>
+
+        <h3>⑤ 이온화식 — 이온의 흐름이 줄어드는 것을 본다</h3>
+        <p>
+          이온화식은 극판 사이 공기를 이온화해 두고 미세한 전류를 흘린다. 연기 입자가 이온에 붙어 이동도를 떨어뜨리면 전류가 줄어든다.
+          아주 작은 입자에도 반응하므로 훈소 초기에 민감하지만, 먼지·습기에도 민감하다. 부착 높이별 종류를 정한 표(표 2.4.1)에서
+          15 m 이상 20 m 미만 구간에 이온화식은 <b>1종만</b> 남는다.
+        </p>
+
+        <h3>설치 수량 — 같은 방에 몇 개를 다는가</h3>
+        <p>
+          수량은 세 표가 나눠 맡는다. <b>어떤 종류를 쓸 수 있는가</b>는 부착 높이에 따른 감지기의 종류표(표 2.4.1),
+          <b>몇 ㎡마다 1개인가</b>는 스포트형 열감지기의 바닥면적표(표 2.4.3.5)와 연기감지기의 바닥면적표(표 2.4.3.10.1)다.
+        </p>
+        <p>
+          <b>순서를 바꾸면 틀린다.</b> 먼저 부착 높이로 쓸 수 있는 종류를 고르고, 그 다음에 면적표를 적용한다. 면적표의 75 ㎡만 보고
+          15 m 이상에서 연기감지기 2종을 고르면 안 된다. 75 ㎡는 <b>4 m 이상 20 m 미만</b>의 1종·2종에 붙은 값이고,
+          20 m 이상 구간에는 연장되지 않는다. 20 m 이상에서 쓸 수 있는 것은 불꽃감지기와 광전식(분리형·공기흡입형) 중
+          아날로그방식이다.
+        </p>
+
+        <div class="tbl-cap">표 13-4 · 부착 높이에 따른 감지기의 종류 (표 2.4.1)</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>부착 높이</th><th>설치할 수 있는 감지기</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>4 m 미만</td>
+                <td>차동식(스포트형·분포형), 보상식 스포트형, 정온식(스포트형·감지선형), 이온화식 또는 광전식(스포트형·분리형·공기흡입형), 열복합형, 연기복합형, 열연기복합형, 불꽃감지기</td>
+              </tr>
+              <tr>
+                <td>4 m 이상 8 m 미만</td>
+                <td>4 m 미만과 같은 계열 가운데 <b>정온식(스포트형·감지선형)은 특종 또는 1종</b>, <b>이온화식·광전식은 1종 또는 2종</b>으로 좁혀진다. 차동식(스포트형·분포형), 보상식 스포트형, 열복합형, 연기복합형, 열연기복합형, 불꽃감지기는 그대로 쓸 수 있다</td>
+              </tr>
+              <tr>
+                <td>8 m 이상 15 m 미만</td>
+                <td>차동식 <b>분포형</b>만 남는다(스포트형 열감지기는 쓸 수 없다). 이온화식 1종·2종, 광전식 1종·2종, 연기복합형, 불꽃감지기</td>
+              </tr>
+              <tr>
+                <td>15 m 이상 20 m 미만</td>
+                <td>이온화식 <b>1종</b>, 광전식 <b>1종</b>, 연기복합형, 불꽃감지기</td>
+              </tr>
+              <tr>
+                <td>20 m 이상</td>
+                <td><b>불꽃감지기</b>와 <b>광전식(분리형·공기흡입형) 중 아날로그방식</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="ex-list">
+          <li><b>별도 성능인정.</b> 감지기별로 부착 높이 등을 별도로 형식승인 받은 경우에는 그 성능인정 범위 안에서 쓸 수 있다(표 2.4.1 비고). 이 범위는 표의 구간을 넘어설 수 있지만, 넘어설 수 있다는 사실 자체가 표의 구간을 무시해도 된다는 뜻은 아니다.</li>
+          <li><b>20 m 이상의 광전식.</b> 부착 높이 20 m 이상에 설치하는 광전식 아날로그방식 감지기는 공칭감지농도 하한값이 <b>감광율 5 %/m 미만</b>인 것이어야 한다(표 2.4.1 비고). 높은 곳에서는 연기가 희박해지므로 더 민감한 것을 요구한 것이다.</li>
+          <li><b>스포트형 열감지기의 끝.</b> 스포트형 열감지기는 <b>8 m 미만에서 끝난다.</b> 8 m 이상에서 열을 재려면 분포형(공기관식·열전대식·열반도체식)이 남는다.</li>
+        </ul>
+
+        <div class="tbl-cap">표 13-5 · 부착 높이에 따른 연기감지기의 바닥면적 (표 2.4.3.10.1)</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead>
+              <tr><th>부착 높이</th><th>1종 및 2종</th><th>3종</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>4 m 미만</td><td>150 ㎡마다 1개 이상</td><td>50 ㎡마다 1개 이상</td></tr>
+              <tr class="on"><td>4 m 이상 20 m 미만</td><td>75 ㎡마다 1개 이상</td><td>없음(3종은 4 m 미만 전용)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="ex-list">
+          <li>연기감지기의 바닥면적표에는 <b>주요구조부 내화구조 / 기타 구조의 구분이 없다.</b> 열감지기의 바닥면적표(표 2.4.3.5)와 다른 점이다.</li>
+          <li><b>20 m 이상 구간은 이 표에 없다.</b> 20 m 이상에서 연기로 감지하려면 광전식 아날로그방식(분리형·공기흡입형)으로 가야 하고, 그때는 면적이 아니라 감지기의 공칭감시거리·형식승인 성능으로 배치한다.</li>
+        </ul>
+
+        <div class="tbl-cap">표 13-6 · 스포트형 열감지기의 바닥면적 (표 2.4.3.5)</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead>
+              <tr><th>감지기</th><th>4 m 미만 내화 / 기타</th><th>4 m 이상 8 m 미만 내화 / 기타</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>차동식스포트형 1종</td><td>90 / 50 ㎡</td><td>45 / 30 ㎡</td></tr>
+              <tr><td>차동식스포트형 2종</td><td>70 / 40 ㎡</td><td>35 / 25 ㎡</td></tr>
+              <tr><td>보상식스포트형 1종</td><td>90 / 50 ㎡</td><td>45 / 30 ㎡</td></tr>
+              <tr><td>보상식스포트형 2종</td><td>70 / 40 ㎡</td><td>35 / 25 ㎡</td></tr>
+              <tr><td>정온식스포트형 특종</td><td>70 / 40 ㎡</td><td>35 / 25 ㎡</td></tr>
+              <tr><td>정온식스포트형 1종</td><td>60 / 30 ㎡</td><td>30 / 15 ㎡</td></tr>
+              <tr class="on"><td>정온식스포트형 2종</td><td>20 / 15 ㎡</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="ex-list">
+          <li>정온식스포트형 2종은 <b>4 m 미만에서만</b> 값이 있다. 4 m 이상 8 m 미만의 두 칸은 모두 ‘—’다.</li>
+          <li>같은 4 m 미만이라도 <b>내화구조와 기타 구조의 값이 두 배 가까이</b> 벌어진다. 구조 구분 하나로 감지기 수가 달라지므로, 도면을 볼 때 주요구조부가 내화구조인지부터 확인한다.</li>
+        </ul>
+
+        <p>
+          스포트형 열감지기와 연기감지기는 “바닥면적 ÷ 감지면적”으로 개수를 올림한다. 내화구조 사무실 320 ㎡에
+          차동식스포트형 2종을 다는 경우를 보자.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">감지기 수 = ⌈ <span class="fx-frac"><span class="fx-num">바닥면적</span><span class="fx-den">감지면적</span></span> ⌉</span>
+          <ul class="sym">
+            <li>바닥면적 : 감지구역(실)의 바닥면적(㎡)</li>
+            <li>감지면적 : 스포트형 열감지기의 바닥면적표(표 2.4.3.5)·연기감지기의 바닥면적표(표 2.4.3.10.1)에서 고른 값(㎡/개)</li>
+            <li>⌈ ⌉ : 올림(소수점이 남으면 1개를 더 단다)</li>
+          </ul>
+          <p class="sym-eg">• 예시 : 320 ㎡ ÷ 70 ㎡ = 4.57 → <b>5개 이상</b> (차동식스포트형 2종 · 4 m 미만 · 내화구조)</p>
+        </div>
+
+        <p>
+          같은 실이 기타 구조라면 감지면적이 40 ㎡로 줄어 320 ㎡ ÷ 40 ㎡ = <b>8개</b>가 된다. 연기감지기는 구조 구분이 없다.
+          층고 6 m 홀 400 ㎡라면 4 m 이상 20 m 미만 구간의 1종·2종 값 75 ㎡를 써서 400 ㎡ ÷ 75 ㎡ = 5.33 → <b>6개</b>다.
+        </p>
+        <p>
+          복도·계단은 면적이 아니라 <b>거리</b>로 센다. 복도·통로는 보행거리 <b>30 m마다(3종은 20 m마다)</b>, 계단·경사로는
+          수직거리 <b>15 m마다(3종은 10 m마다)</b> 1개 이상이다(연기감지기의 거리 기준, 2.4.3.10.2). 이 수직거리는
+          13.3에서 다루는 <b>경계구역 높이 45 m와 다른 값</b>이다. 하나는 감지기를 몇 개 다는가의 문제이고, 다른 하나는 구역을 어디서 끊는가의 문제다.
+        </p>
+
+        <!-- ── 시뮬레이터 ① ───────────────────────────── -->
+        <div class="pw-sim" id="adt1">
+          <div class="pw-hd">
+            <b>시뮬레이터 ① 부착 높이 → 감지기 종류 → 반응</b>
+            <span class="pw-tag" id="adt1Tag">표 판정과 물리 반응은 다른 축</span>
+          </div>
+
+          <div class="pw-modes" role="group" aria-label="감지기 종류">
+            <button type="button" class="pw-mode on" data-p1d="diff" data-m="diff">차동식<small>스포트형</small></button>
+            <button type="button" class="pw-mode" data-p1d="fixed" data-m="local">정온식<small>스포트형</small></button>
+            <button type="button" class="pw-mode" data-p1d="smoke" data-m="hose">광전식<small>연기</small></button>
+            <button type="button" class="pw-mode" data-p1d="flame">불꽃<small>복사</small></button>
+          </div>
+
+          <div class="pw-stage">
+            <span class="n" id="adt1No">0</span>
+            <span class="t" id="adt1Stg">대기 — 화원 점화 전</span>
+            <span class="clk" id="adt1Clk">0.0 s</span>
+          </div>
+
+          <div class="pw-canvas">
+            <canvas id="adt1Cv" width="1000" height="470" role="img" aria-label="방 단면에서 천장 높이에 따라 열기류와 연기층이 자라고 감지기가 반응하는 모습을 보여 주는 애니메이션"></canvas>
+            <div class="pw-ovl">
+              <span id="adt1Ovl1">화원 없음</span>
+              <span id="adt1Ovl2">감지기 미반응</span>
+            </div>
+          </div>
+
+          <div class="pw-grid">
+            <div class="pw-tile" id="adt1TH"><i>천장 높이</i><b><span id="adt1H">3.0</span> <small>m</small></b></div>
+            <div class="pw-tile" id="adt1TS"><i>연기층 높이</i><b><span id="adt1S">3.0</span> <small>m</small></b></div>
+            <div class="pw-tile" id="adt1TT"><i>천장 도달 온도</i><b><span id="adt1T">20</span> <small>℃</small></b></div>
+            <div class="pw-tile" id="adt1TD"><i>감지까지</i><b><span id="adt1D">—</span> <small>초</small></b></div>
+          </div>
+
+          <div class="pw-verdict">
+            <span class="pw-chip" id="adt1ChipL">높이표 판정 —</span>
+            <span class="pw-chip" id="adt1ChipP">모델상 반응 —</span>
+            <span class="pw-chip" id="adt1ChipF">경계구역 램프 —</span>
+          </div>
+
+          <div class="pw-slider">
+            <label>천장 높이 <b><span id="adt1Hv">3.0</span> m</b></label>
+            <input type="range" id="adt1Hr" min="2.5" max="25" step="0.5" value="3" aria-label="천장 높이 조절" />
+          </div>
+          <div class="pw-slider">
+            <label>화재 성장 속도 <b><span id="adt1Gv">완만</span></b></label>
+            <input type="range" id="adt1Gr" min="1" max="3" step="1" value="1" aria-label="화재 성장 속도 조절" />
+          </div>
+
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn" data-act="play" id="adt1Play">▶ 재생</button>
+            <button type="button" class="pw-btn" id="adt1Reset">↺ 초기화</button>
+            <span class="pw-sp"></span>
+            <button type="button" class="pw-btn on" id="adt1Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn on" id="adt1Sfx" aria-pressed="true">🎵 효과음</button>
+          </div>
+
+          <p class="pw-narr" id="adt1Narr">대기 상태입니다. 아직 화원이 없고, 감지기는 반응하지 않았습니다.</p>
+          <p class="pw-note">
+            <b>실패 조건 체험</b> — 천장 높이를 9 m로 올린 뒤 <b>차동식 스포트형</b>을 고르세요. 표 판정은 곧바로
+            “8 m 이상 15 m 미만 구간에 스포트형 열감지기 없음”이 되고, 모델상 반응 여부는 따로 표시됩니다. 두 판정이 다른 이유를 화면에서 비교해 보세요.
+            온도·시간은 원리를 보이기 위한 <b>교육용 가정값</b>이며, 실제 화재 거동이나 기준 적합성 판정이 아닙니다.
+          </p>
+        </div>
+
+        <h3>설치를 피하는 자리 — 세 조항이 나눠 맡는 일</h3>
+        <p>
+          감지기는 “불을 못 잡는 것”보다 <b>“안 났는데 우는 것”</b>으로 더 자주 문제를 일으킨다. 그래서 기준은 비화재보를
+          <b>세 조항에 나눠</b> 맡긴다. 이 셋은 <b>순서대로 밟는 절차도, 모두 겹쳐 걸어야 하는 의무도 아니다.</b> 각 조항은
+          자기 요건에 해당할 때만 적용되고, 서로를 예외로 빼 주는 자리가 있다.
+        </p>
+
+        <div class="tbl-cap">표 13-7 · 비화재보를 나눠 맡는 세 조항과 서로의 관계</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>조항</th><th>하는 일</th><th>적용 범위</th><th>다른 조항과의 관계</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>감지기를 설치하지 않을 수 있는 장소<br />(감지기 설치 제외, 2.4.5)</td>
+                <td>해당 장소에 감지기를 달지 않아도 된다고 정한다</td>
+                <td>천장·반자 높이 20 m 이상, 헛간 등 외부와 기류가 통하는 장소로서 유효하게 감지할 수 없는 곳, 부식성가스 체류, 고온·저온, 목욕실·욕조·샤워시설이 있는 화장실, 2개 층마다 방화구획된 파이프덕트나 수평단면적 5 ㎡ 이하인 것, 먼지·가루·수증기가 다량 체류하거나 평상시 연기가 나는 곳, 프레스·주조 공장처럼 화재 위험이 적고 유지관리가 어려운 곳</td>
+                <td>설치 제외는 <b>그 요건에 해당할 때만</b> 적용된다. 외기와 통한다는 사실만으로 생략할 수 없고, 감지기로 화재를 유효하게 감지할 수 없어야 한다. 먼지·수증기·평상시 연기에 관한 제외는 <b>연기감지기에만</b> 해당한다. 20 m 이상이라도 부착 높이에 적응성이 있는 단서 감지기를 적용할 수 있는 장소는 제외 대상에서 빠진다</td>
+              </tr>
+              <tr>
+                <td>적응성 있는 감지기를 골라 설치해야 하는 장소<br />(감지기 종류의 단서, 2.4.1)</td>
+                <td>부착 높이표 대신 <b>적응성 있는 감지기</b>를 고르게 한다</td>
+                <td>지하층·무창층 등 환기가 잘되지 않거나 실내면적 40 ㎡ 미만인 장소, 감지기의 부착면과 실내 바닥 거리가 2.3 m 이하이면서 일시적으로 발생한 열·연기·먼지로 화재신호를 낼 우려가 있는 장소</td>
+                <td>이 조항을 적용해 감지기를 설치한 장소는 <b>축적기능 수신기 의무(2.2.2)에서 빠진다.</b> 반대로 축적기능 수신기를 설치한 장소는 이 단서의 적용 대상에서 빠진다. <b>둘은 서로를 예외로 빼는 관계</b>이지, 함께 걸어야 하는 이중 의무가 아니다</td>
+              </tr>
+              <tr>
+                <td>축적기능 등이 있는 수신기<br />(수신기 설치, 2.2.2)</td>
+                <td>짧은 신호로 화재를 확정하지 않도록 수신기에 판단 유보 기능을 둔다</td>
+                <td>같은 장소 요건(환기 불량·40 ㎡ 미만, 부착면과 바닥 2.3 m 이하 + 일시적 열·연기·먼지)</td>
+                <td>적응성 감지기를 설치한 경우에는 적용하지 않는다. 축적형 감지기를 쓴 곳에서는 감지기회로의 감시전류를 단속적으로 끊어 판단하는 방식 외의 것을 쓴다</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="ex-list">
+          <li><b>비화재보 우려 장소의 감지기 표(표 2.4.6)는 별도다.</b> 감지기 종류의 단서(2.4.1)에도 불구하고 일시적으로 발생한 열·연기·먼지로 화재신호를 발신할 우려가 있는 장소에는, 그 장소에 적응성 있는 감지기를 비화재보 우려 장소의 감지기 표(표 2.4.6)의 (1)·(2)에 따라 설치할 수 있고, 연기감지기를 설치할 수 없는 장소에는 같은 표의 (1)을 적용한다(2.4.6). 그 표의 장소별 줄은 원문에서 이미지로만 실려 있어 이 교안에서 개별 값을 옮기지 않았다. <b>장소별 적용은 원문 표로 확인해야 한다.</b></li>
+          <li><b>설치 제외와 적응성은 다른 문이다.</b> “달지 않아도 된다”(제외)와 “다른 종류로 달아야 한다”(적응성)를 같은 문장으로 섞으면, 제외 대상인 줄 알았던 곳에 실제로는 적응성 감지기를 달아야 하는 경우를 놓친다.</li>
+        </ul>
+
+        <h3>2026.3.1 개정으로 새로 들어온 세 곳</h3>
+        <div class="tbl-cap">표 13-8 · 2026.3.1 개정 반영 지점</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>대상</th><th>개정 내용</th><th>적용할 때의 조건</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>지하주차장 전기자동차 충전구역</td>
+                <td>연기감지기를 설치해야 하는 장소에 <b>전기자동차 충전구역(지하주차장에 한함)</b>이 추가되고, 이 경우 <b>아날로그 방식</b>으로 한다(연기감지기 설치 장소, 2.4.2.6)</td>
+                <td>연기감지기 설치 의무의 공통 단서(교차회로방식 감지기 또는 적응성 감지기를 이미 설치한 장소)는 이 항목에도 별도로 적용된다. 충전구역이라는 이유만으로 아날로그 방식을 생략할 수는 없다</td>
+              </tr>
+              <tr>
+                <td>지하주차장의 보로 구획된 부분</td>
+                <td>보의 깊이가 <b>30 cm 이상</b>이고, <b>보와 보 사이 내측면 간 거리</b>가 바닥부터 보가 설치된 천장까지의 수직 높이의 <b>40 % 이상</b>인 때에는 <b>보로 구획된 부분마다 1개 이상</b> 설치한다(감지기 설치 위치, 2.4.3.2)</td>
+                <td>두 조건은 <b>그리고</b>다. 보 깊이만 깊거나 간격만 넓어서는 이 항목이 걸리지 않는다. 이때도 감지기 종류는 부착 높이표와 연기감지기 의무를 먼저 따른다</td>
+              </tr>
+              <tr>
+                <td>리튬배터리 공장의 작업실·보관실·충전실</td>
+                <td>시각경보장치를 설치해야 하는 공용 거실의 예시에 <b>리튬배터리 공장의 작업실·보관실·충전실</b>이 추가되었다(시각경보장치 설치 장소, 2.5.2.1)</td>
+                <td>시각경보장치의 높이·전원·연동 기준은 13.5에서 따로 다룬다. 감지기 설치와는 별개의 의무다</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ══ 13.3 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s133">
+        <h2><span class="sn">13.3</span>경계구역 — 600·50·45라는 세 숫자의 논리</h2>
+
+        <p>
+          <b>경계구역</b>은 “특정소방대상물 중 화재신호를 발신하고 그 신호를 수신 및 유효하게 제어할 수 있는 구역”이다(용어의 정의, 1.7.1.1).
+          정의의 핵심은 “구역”이 아니라 <b>“유효하게 제어할 수 있는”</b>이다. 신호가 왔을 때 사람이 그 위치를 찾아갈 수 있어야 경계구역이다.
+        </p>
+
+        <h3>① 한 구역이 건물·층을 넘지 않게</h3>
+        <p>
+          하나의 경계구역은 <b>2 이상의 건축물에 미치지 않게</b>(경계구역 설정 기준, 2.1.1.1), <b>2 이상의 층에 미치지 않게</b>(2.1.1.2) 한다.
+          다만 <b>2개 층에 걸친 한 경계구역의 합계 면적이 500 ㎡ 이하</b>인 경우에는 2개 층을 하나의 경계구역으로 할 수 있다. 층을 넘으면 수신기 화면에서 위치를 특정할 수 없기
+          때문인데, <b>두 층을 합쳐도 작은 면적</b>이면 층 표시 하나로도 위치를 짚을 수 있다고 본 것이다. 여기서 500 ㎡는 <b>한 층의 면적이 아니라 두 층을 합한 면적</b>이고,
+          <b>3개 층은 면적과 관계없이 묶을 수 없다</b>.
+        </p>
+
+        <h3>② 면적 600 ㎡와 한 변 50 m</h3>
+        <p>
+          하나의 경계구역 면적은 <b>600 ㎡ 이하</b>, 한 변의 길이는 <b>50 m 이하</b>다(경계구역의 면적과 한 변, 2.1.1.3). 예외가 하나 있다.
+          <b>해당 특정소방대상물의 주된 출입구에서 그 내부 전체가 보이는 경우</b>에는 한 변 50 m 범위 안에서 <b>1,000 ㎡까지</b> 넓힐 수 있다.
+          이 예외는 “면적을 봐준다”가 아니라 <b>“출입구에서 눈으로 전체를 볼 수 있으면 찾아갈 필요가 없다”</b>는 조건부 완화다.
+          50 m는 걸어서 도달하고 눈으로 확인할 수 있는 거리의 상한으로 읽으면 이해가 쉽다(이유를 적은 해설이며, 기준이 근거를 밝힌 것은 아니다).
+        </p>
+
+        <h3>③ 계단·경사로·승강로·피트는 따로</h3>
+        <p>
+          계단(직통계단 외의 것은 떨어져 있는 상하 계단의 상호 간 수평거리가 5 m 이하이고 서로 구획되지 아니한 것에 한한다)·
+          경사로(에스컬레이터 경사로 포함)·엘리베이터 승강로(권상기실이 있으면 권상기실)·린넨슈트·파이프 피트·덕트 등은
+          <b>별도로 경계구역</b>을 설정한다(별도 경계구역, 2.1.2). 이때 하나의 경계구역은 <b>높이 45 m 이하</b>로 하고,
+          <b>지하층의 계단·경사로는 별도로 하나의 경계구역</b>으로 해야 한다(지하층의 층수가 한 개 층일 경우는 제외한다).
+        </p>
+        <ul class="ex-list">
+          <li><b>45 m는 계단·경사로에만 붙는 높이 상한이다.</b> 승강로·권상기실·린넨슈트·파이프 피트·덕트에는 이 45 m 기준을 확대하지 않는다. 이들은 “별도 구역으로 나눈다”는 요구만 받고, 높이 상한은 계단·경사로의 것이다.</li>
+          <li><b>지하층 한 개 층 예외는 별도 구역 규정에만 걸린다.</b> “지하층이 한 개 층이면 지하 계단·경사로를 별도 구역으로 두지 않아도 된다”는 뜻이며, 45 m 높이 상한을 면제한다는 뜻이 아니다.</li>
+          <li><b>직통계단 외의 계단은 두 조건을 함께 본다.</b> 떨어진 상하 계단의 수평거리가 5 m 이하이고, 서로 구획되지 않아야 하나의 계단으로 본다. 둘 중 하나만 맞으면 별개의 계단이다.</li>
+          <li><b>45 m는 “몇 층”이 아니다.</b> 기준은 층 수로 환산하지 않는다. 수직으로 길게 이어지는 계단을 한 구역으로 묶으면 어느 층의 계단인지 특정할 수 없으므로, 높이로 상한을 둔 것이다.</li>
+        </ul>
+
+        <div class="tbl-cap">표 13-9 · 계단·경사로에 붙는 두 개의 수직 기준</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>기준</th><th>값</th><th>무엇을 정하는가</th><th>헷갈리기 쉬운 자리</th></tr>
+            </thead>
+            <tbody>
+              <tr class="on">
+                <td>계단·경사로 경계구역의 높이 상한<br />(2.1.2)</td>
+                <td>45 m 이하</td>
+                <td>하나의 경계구역을 수직으로 어디까지 묶을 수 있는가</td>
+                <td>승강로·피트·덕트에는 확대하지 않는다. 지하 한 개 층 예외와도 별개다</td>
+              </tr>
+              <tr>
+                <td>계단·경사로의 연기감지기 수량<br />(2.4.3.10.2)</td>
+                <td>수직거리 15 m마다 1개 이상(3종은 10 m마다)</td>
+                <td>같은 구역 안에 감지기를 몇 개 다는가</td>
+                <td>구역을 끊는 기준이 아니다. 경계구역이 하나여도 감지기는 여러 개일 수 있다</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>④ 외기에 면한 부분과 소화설비 구역</h3>
+        <p>
+          외기에 면해 상시 개방된 부분이 있는 차고·주차장·창고 등에서는 <b>외기에 면하는 각 부분으로부터 5 m 미만</b> 부분을
+          경계구역 면적에 산입하지 않는다(외기 면한 부분의 면적 산입, 2.1.3). 문을 열어 둔 쪽 5 m는 연기가 늘 빠져나가 화재 신호가
+          늦게 오는 자리라, 면적에서 빼 주는 것이다. 또 스프링클러설비·물분무등소화설비·제연설비의 화재감지장치로 화재감지기를
+          설치한 경우에는 그 설비의 <b>방호구역 또는 제연구역과 동일하게</b> 경계구역을 잡을 수 있다(소화설비 방호구역과의 일치, 2.1.4).
+          소화설비가 작동하는 방과 경보가 울리는 구역을 일치시켜, 어디에 물이 뿌려지는지와 어디서 경보가 울리는지를 같게 만드는 것이다.
+        </p>
+
+        <h3>⑤ 경계구역은 수신기 화면에서 끝난다</h3>
+        <p>
+          아무리 구역을 잘 나눠도 수신기가 구분해 표시하지 못하면 소용이 없다. 하나의 경계구역은 <b>하나의 표시등 또는 하나의 문자</b>로
+          표시되어야 하고(수신기의 경계구역 표시, 2.2.3.6), 수신기 설치 장소에는 <b>경계구역 일람도</b>를 비치해야 한다(2.2.3.2).
+          여러 수신기를 두는 경우 모든 수신기를 감시·제어하는 <b>주수신기</b>를 두면, 주수신기를 뺀 나머지 수신기는 일람도를 생략할 수 있다.
+        </p>
+
+        <h3>계산으로 확인 — 52 m × 24 m 창고</h3>
+        <p>
+          바닥이 52 m × 24 m(1,248 ㎡)인 창고를 한 구역으로 잡을 수 있는가. 두 올림값을 각각 구해 본다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">경계구역 수 = ⌈ <span class="fx-frac"><span class="fx-num">바닥면적</span><span class="fx-den">600 ㎡</span></span> ⌉ &nbsp;그리고&nbsp; ⌈ <span class="fx-frac"><span class="fx-num">긴 변</span><span class="fx-den">50 m</span></span> ⌉</span>
+          <ul class="sym">
+            <li>바닥면적 : 경계구역으로 묶으려는 부분의 바닥면적(㎡)</li>
+            <li>긴 변 : 그 부분의 가장 긴 변의 길이(m)</li>
+            <li>두 값 중 <b>큰 쪽</b>이 필요한 경계구역 수의 <b>최소 하한</b>이 된다(실제 분할이 가능한지는 따로 확인한다)</li>
+          </ul>
+          <p class="sym-eg">• 면적 : 52 m × 24 m = 1,248 ㎡ → 1,248 ㎡ ÷ 600 ㎡ = 2.08 → <b>3구역</b></p>
+          <p class="sym-eg">• 길이 : 52 m ÷ 50 m = 1.04 → <b>2구역</b></p>
+          <p class="sym-eg">• 판정 : 큰 쪽인 <b>3구역</b>이 하한. 52 m를 26 m + 26 m로 나누면 26 m × 24 m = 624 ㎡로 여전히 600 ㎡를 넘으므로 <b>2구역은 성립하지 않는다</b></p>
+          <p class="sym-eg">• 분할 예 : 긴 변 52 m = 18 m + 17 m + 17 m → 18 m × 24 m = <b>432 ㎡</b>, 17 m × 24 m = <b>408 ㎡</b>, 17 m × 24 m = <b>408 ㎡</b> — 세 구역 모두 600 ㎡ 이하, 가장 긴 변도 50 m 이하</p>
+          <p class="sym-eg">• 주된 출입구에서 내부 전체가 보인다면 : 1,248 ㎡ ÷ 1,000 ㎡ = 1.248 → 2구역, 52 m ÷ 50 m = 1.04 → 2구역. 26 m × 24 m = 624 ㎡ 두 구역이 성립한다</p>
+        </div>
+
+        <p>
+          여기서 배울 점은 <b>두 올림값이 곧바로 답이 아니라는 것</b>이다. 면적과 길이 중 큰 값은 “적어도 이만큼은 나눠야 한다”는
+          하한이고, 실제로 자를 수 있는지는 평면의 형상과 구조에 맞춰 확인해야 한다. 26 m × 16 m 세 칸 같은 배치는 원래 직사각형을
+          남김없이 나누지 못하므로, 분할 예시로 쓰려면 변의 합이 원래 길이와 맞아야 한다.
+        </p>
+
+        <figure class="figure">
+          <div class="fig-box">
+            <svg viewBox="0 0 420 236" role="img" aria-label="52 미터 곱하기 24 미터 창고를 18 미터와 17 미터, 17 미터의 세 구역으로 나누고 계단을 별도 구역으로 표시한 평면 개념도">
+              <text x="8" y="13" class="tk" font-size="10.2">개념도 · 52 × 24 m 창고의 경계구역 분할</text>
+
+              <rect x="20" y="36" width="240" height="110" class="f-margin" />
+              <line x1="103" y1="36" x2="103" y2="146" class="ln-thick" />
+              <line x1="181" y1="36" x2="181" y2="146" class="ln-thick" />
+              <rect x="20" y="36" width="240" height="110" fill="none" stroke="var(--ink-2)" stroke-width="1.6" />
+
+              <text x="61" y="88" class="tk" font-size="9" text-anchor="middle">18 × 24</text>
+              <text x="61" y="102" class="tb" font-size="8.4" text-anchor="middle">432 ㎡</text>
+              <text x="142" y="88" class="tk" font-size="9" text-anchor="middle">17 × 24</text>
+              <text x="142" y="102" class="tb" font-size="8.4" text-anchor="middle">408 ㎡</text>
+              <text x="220" y="88" class="tk" font-size="9" text-anchor="middle">17 × 24</text>
+              <text x="220" y="102" class="tb" font-size="8.4" text-anchor="middle">408 ㎡</text>
+
+              <text x="61" y="126" class="tm" font-size="7.2" text-anchor="middle">구역 1</text>
+              <text x="142" y="126" class="tm" font-size="7.2" text-anchor="middle">구역 2</text>
+              <text x="220" y="126" class="tm" font-size="7.2" text-anchor="middle">구역 3</text>
+
+              <line x1="20" y1="160" x2="260" y2="160" class="ln-mid" />
+              <text x="20" y="174" class="tm" font-size="7.6">52 m</text>
+              <line x1="272" y1="36" x2="272" y2="146" class="ln-mid" />
+              <text x="278" y="94" class="tm" font-size="7.6">24 m</text>
+
+              <rect x="300" y="36" width="106" height="48" rx="5" class="box" />
+              <text x="353" y="56" class="tk" font-size="8.4" text-anchor="middle">계단·경사로</text>
+              <text x="353" y="70" class="tm" font-size="7.2" text-anchor="middle">별도 경계구역</text>
+              <rect x="300" y="98" width="106" height="48" rx="5" class="box" />
+              <text x="353" y="118" class="tk" font-size="8.4" text-anchor="middle">승강로·피트·덕트</text>
+              <text x="353" y="132" class="tm" font-size="7.2" text-anchor="middle">별도 구역 · 45 m 미적용</text>
+
+              <text x="8" y="196" class="tb" font-size="7.8">세 구역 모두 600 ㎡ 이하이고 가장 긴 변도 50 m 이하이므로, 3구역 분할이 성립한다.</text>
+              <text x="8" y="212" class="tm" font-size="7.4">※ 실제 분할은 기둥·구조·출입구를 보고 다시 검증해야 한다. 그림은 산술 예시의 형상을 보이기 위한 것이다.</text>
+            </svg>
+          </div>
+          <figcaption>그림 13-3 · 52 × 24 m를 18 + 17 + 17 m로 나눈 세 구역</figcaption>
+        </figure>
+
+        <!-- ── 시뮬레이터 ② ───────────────────────────── -->
+        <div class="pw-sim" id="adt2">
+          <div class="pw-hd">
+            <b>시뮬레이터 ② 경계구역 자르기 — 600 ㎡·50 m</b>
+            <span class="pw-tag" id="adt2Tag">면적과 길이, 두 기준을 함께</span>
+          </div>
+
+          <div class="pw-modes" role="group" aria-label="층 구성">
+            <button type="button" class="pw-mode on" data-p2f="1">1개 층<small>층 경계 없음</small></button>
+            <button type="button" class="pw-mode" data-p2f="2">2개 층<small>두 층 합계 500 ㎡ 이하</small></button>
+            <button type="button" class="pw-mode" data-p2f="3">3개 층<small>항상 층별 분리</small></button>
+          </div>
+
+          <div class="pw-stage">
+            <span class="n" id="adt2No">1</span>
+            <span class="t" id="adt2Stg">평면 — 한 구역으로 검토 중</span>
+            <span class="clk" id="adt2Clk">—</span>
+          </div>
+
+          <div class="pw-canvas">
+            <canvas id="adt2Cv" width="1000" height="470" role="img" aria-label="창고 평면을 600 제곱미터와 50 미터 기준으로 나누는 모습을 보여 주는 애니메이션"></canvas>
+            <div class="pw-ovl">
+              <span id="adt2Ovl1">구역당 600 ㎡ 이하</span>
+              <span id="adt2Ovl2">한 변 50 m 이하</span>
+            </div>
+          </div>
+
+          <div class="pw-grid">
+            <div class="pw-tile" id="adt2TA"><i>한 층 바닥면적</i><b><span id="adt2A">1,248</span> <small>㎡</small></b></div>
+            <div class="pw-tile" id="adt2TL"><i>가장 긴 변</i><b><span id="adt2L">52</span> <small>m</small></b></div>
+            <div class="pw-tile" id="adt2TN"><i>층당 필요한 구역</i><b><span id="adt2N">3</span> <small>구역</small></b></div>
+            <div class="pw-tile" id="adt2TD"><i>층당 배치된 구역</i><b><span id="adt2D">3</span> <small>구역</small></b></div>
+          </div>
+
+          <div class="pw-verdict">
+            <span class="pw-chip" id="adt2CA">면적 —</span>
+            <span class="pw-chip" id="adt2CL">한 변 —</span>
+            <span class="pw-chip" id="adt2CF">층 묶음 —</span>
+          </div>
+
+          <div class="pw-slider">
+            <label>가로 <b><span id="adt2Wv">52</span> m</b></label>
+            <input type="range" id="adt2Wr" min="10" max="120" step="1" value="52" aria-label="가로 길이 조절" />
+          </div>
+          <div class="pw-slider">
+            <label>세로 <b><span id="adt2Hv">24</span> m</b></label>
+            <input type="range" id="adt2Hr" min="10" max="80" step="1" value="24" aria-label="세로 길이 조절" />
+          </div>
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn" data-act="play" id="adt2Play">▶ 분할 재생</button>
+            <button type="button" class="pw-btn" id="adt2Reset">↺ 초기화</button>
+            <span class="pw-sp"></span>
+            <button type="button" class="pw-btn on" id="adt2Portal">👁 주된 출입구에서 전체 보임</button>
+          </div>
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn on" id="adt2Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn on" id="adt2Sfx" aria-pressed="true">🎵 효과음</button>
+          </div>
+
+          <p class="pw-narr" id="adt2Narr">바닥 1,248 ㎡, 가장 긴 변 52 m입니다. 두 값 가운데 큰 쪽이 세 구역이므로, 세 구역으로 자릅니다.</p>
+          <p class="pw-note">
+            <b>실패 조건 체험</b> — 가로를 <b>120 m</b>, 세로를 <b>10 m</b>로 맞춰 보세요. 면적은 1,200 ㎡로 면적 기준은 두 구역이지만,
+            한 변이 120 m라서 길이 기준이 세 구역을 요구합니다. 반대로 52 m × 24 m에서는 면적 기준이 먼저 걸립니다.
+            두 기준은 서로를 대신하지 못합니다. <b>층은 1개 층 그대로 두고</b> 해 보세요.
+            층을 묶는 예외는 <b>2개 층에 걸친 한 경계구역의 합계가 500 ㎡ 이하</b>일 때만 되고, <b>3개 층은 면적과 관계없이 묶을 수 없습니다</b>.
+            화면의 분할선은 원리를 보이기 위한 <b>설명용 배치</b>이며, 실제 도면의 구조·기둥 위치에 따른 분할은 별도로 확인해야 합니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- ══ 13.4 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s134">
+        <h2><span class="sn">13.4</span>신호 체계 — 무엇을 화재로 인정할 것인가</h2>
+
+        <p>
+          감지기는 신호를 보내는 장치일 뿐이고, <b>그 신호를 화재로 인정하는 판단</b>은 수신기 쪽에서 이뤄진다. 여기에
+          <b>교차회로</b>와 <b>축적</b>이라는 두 장치가 붙는다. 다만 둘은 같은 층위의 장치가 아니다. 교차회로는 회로를 묶는 방식이고,
+          축적은 신호를 곧바로 확정하지 않는 판단 기능이다. 이 구분이 13.4 전체의 뼈대다.
+        </p>
+
+        <h3>① 교차회로 — 기준이 정의하지 않는 이름</h3>
+        <p>
+          이 기준에는 <b>교차회로방식의 정의 조항이 없다.</b> 교차회로는 연기감지기 설치 의무의 단서(교차회로방식에 따른 감지기가
+          설치된 장소)와, 감지기 설치 기준의 단서(교차회로방식에 사용되는 감지기)에서만 등장한다. 현장에서 통용되는 설명은
+          “같은 구역에 둔 두 회로의 감지기가 함께 작동할 때 화재로 판단하는 방식”이지만, 그것은 <b>해설</b>이지 조문의 정의가 아니다.
+          그래서 이 교안의 시뮬레이터가 두 회로의 입력을 함께 받아 판단하는 모습을 보여 주더라도, 그것은 <b>설명용 예시 로직</b>이며
+          모든 지구음향장치의 동작 규칙이나 기준의 정의가 아니다.
+        </p>
+        <p>
+          <b>연기감지기 의무와의 관계도 따로 읽는다.</b> 다음 장소에는 연기감지기를 설치해야 한다(연기감지기 설치 장소, 2.4.2).
+          계단·경사로 및 에스컬레이터 경사로, 복도(30 m 미만 제외), 엘리베이터 승강로(권상기실이 있으면 권상기실)·린넨슈트·파이프 피트·덕트,
+          천장·반자 높이 15 m 이상 20 m 미만의 장소, 취침·숙박·입원 등에 쓰는 거실, 지하주차장 전기자동차 충전구역(아날로그 방식).
+          다만 <b>교차회로방식에 따른 감지기가 설치된 장소 또는 감지기 종류의 단서(2.4.1)에 따른 감지기가 설치된 장소</b>에는
+          연기감지기를 설치하지 않아도 된다. 이 단서를 “교차회로를 쓰면 연기감지기를 아예 안 달아도 된다”로 넓혀 읽지 않는다.
+          <b>이미 그런 감지기가 설치된 장소</b>라는 조건이 붙은 예외다.
+        </p>
+
+        <h3>② 축적 — 한 번의 짧은 신호로 단정하지 않는다</h3>
+        <p>
+          축적은 신호가 일정 시간 이어지거나 정해진 횟수만큼 반복될 때 화재로 확정하는 기능이다. 환기가 안 되는 지하층·무창층,
+          실내면적 <b>40 ㎡ 미만</b>, 부착면과 바닥 거리가 <b>2.3 m 이하</b>이면서 일시적 열·연기·먼지가 있는 곳에서는 수신기를
+          <b>축적기능 등이 있는 것</b>으로 설치해야 한다(수신기 설치, 2.2.2). 다만 감지기 종류의 단서(2.4.1)에 따라 적응성 있는
+          감지기를 설치한 곳은 예외다. 축적형 감지기를 쓴 곳에서는 감지기회로의 감시전류를 단속적으로 끊어 화재를 판단하는 방식
+          <b>외의 것</b>을 쓴다.
+        </p>
+
+        <h3>③ 감지기 자체의 축적 — 금지 대상은 감지기다</h3>
+        <p>
+          감지기 설치 기준의 단서는 <b>세 경우에 쓰는 감지기 자체</b>를 <b>축적기능이 없는 것</b>으로 설치하라고 정한다
+          (감지기 설치 기준의 단서, 2.4.3). ① 교차회로방식에 사용되는 감지기, ② 급속한 연소 확대가 우려되는 장소에 사용되는 감지기,
+          ③ 축적기능이 있는 수신기에 연결하여 사용하는 감지기다. 이 셋은 모두 <b>감지기의 축적기능</b>을 문제 삼는다.
+        </p>
+        <ul class="ex-list">
+          <li><b>수신기까지 함께 위반이라고 표시하지 않는다.</b> “교차회로 + 축적기능”이라는 조합만 보고 수신기 전체를 위반으로 칠 수 없다. 수신기의 축적기능은 별개의 요구(2.2.2)이고, 단서가 금지하는 것은 그 수신기에 연결하는 <b>감지기</b>의 축적기능이다.</li>
+          <li><b>축적 수신기와 축적 감지기를 함께 쓰면</b> ③에 걸린다. 수신기가 축적 기능을 가지는 것 자체는 문제가 아니지만, 그 수신기에 <b>축적형 감지기</b>를 연결하면 단서 위반이다.</li>
+          <li><b>교차회로용 감지기의 자체 축적은 부적합</b>이다. 두 회로가 함께 와야 판단하는 방식 위에 감지기 자체의 축적까지 얹으면, 지연이 두 겹이 된다.</li>
+        </ul>
+
+        <h3>④ 수신기 — 표시하고, 경보하고, 기록의 기준이 된다</h3>
+        <p>수신기에 요구되는 것을 정리하면 네 가지다.</p>
+        <ul class="ex-list">
+          <li><b>회선</b> : 해당 대상물의 경계구역을 각각 표시할 수 있는 <b>회선 수 이상</b>의 수신기를 설치한다(수신기 설치, 2.2.1.1). 가스누설탐지설비가 있으면 그 신호를 받아 가스누설경보를 할 수 있는 수신기를 쓴다(2.2.1.2).</li>
+          <li><b>위치</b> : 수위실 등 <b>상시 사람이 근무하는 장소</b>에 둔다. 상시 근무 장소가 없으면 관계인이 쉽게 접근하고 관리하기 쉬운 곳에 둘 수 있다(2.2.3.1). 조작 스위치는 바닥에서 <b>0.8 m 이상 1.5 m 이하</b>다(2.2.3.7).</li>
+          <li><b>표시</b> : 작동한 경계구역을 표시하고(2.2.3.4), 하나의 경계구역은 하나의 표시등 또는 문자로 나타낸다(2.2.3.6). 음향기구의 음량·음색은 다른 기기 소음과 <b>명확히 구별</b>되어야 한다(2.2.3.3).</li>
+          <li><b>연동과 내구</b> : 수신기가 2개 이상이면 <b>상호 연동</b>해 각 수신기에서 화재 상황을 확인할 수 있어야 하고(2.2.3.8), 한 층의 지구음향장치 배선이 단락되어도 <b>다른 층의 화재 통보에 지장이 없도록</b> 각 층 배선에 유효한 조치를 해야 한다(2.2.3.9).</li>
+        </ul>
+
+        <h3>⑤ 중계기 — 수신기가 직접 못 보는 회로를 대신 본다</h3>
+        <p>
+          수신기에서 감지기회로의 도통시험을 직접 하지 않는 경우에는 <b>수신기와 감지기 사이에 중계기</b>를 둔다(중계기 설치, 2.3.1.1).
+          중계기는 조작·점검에 편리하고 화재·침수 피해 우려가 없는 곳에 두고(2.3.1.2), 수신기가 감시하지 않는 배선에서 전력을 받는
+          경우에는 전원 입력측에 <b>과전류차단기</b>를 달고 정전을 즉시 수신기에 표시하며 상용전원·예비전원 시험이 가능해야 한다(2.3.1.3).
+        </p>
+
+        <h3>⑥ 방식의 이름들 — P형·R형·아날로그</h3>
+        <p>
+          현장에서 쓰는 이름은 기준의 조항 이름이 아니라 <b>신호를 다루는 구조의 이름</b>이다. 이 기준은 P형·G.P형 수신기의
+          공통선(배선, 2.8.1.7)과 R형수신기용 배선(2.8.1.2.1)만 언급하고, 방식 분류를 정의하지 않는다. 아래 구분은 <b>해설</b>로 읽어야 한다.
+        </p>
+
+        <div class="tbl-cap">표 13-10 · 신호를 다루는 세 가지 구조 (해설)</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>구분</th><th>신호의 단위</th><th>배선</th><th>강점</th><th>약점</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>P형</td><td>경계구역(회선) 단위</td><td>공통선 1가닥 + 구역별 회선</td>
+                <td>구조가 단순하고 점검이 쉽다</td>
+                <td>구역 안 <b>어느 감지기</b>인지 모른다. 한 공통선에 붙는 경계구역은 <b>7개 이하</b>(2.8.1.7)</td>
+              </tr>
+              <tr>
+                <td>R형</td><td>감지기(주소) 단위</td><td>중계기를 거쳐 전송. 아날로그·다신호·R형은 실드선 등(2.8.1.2.1)</td>
+                <td>작동한 감지기를 특정하고 회로 감시가 정밀하다</td>
+                <td>중계기·설정이 복잡하고 배선 품질에 민감하다</td>
+              </tr>
+              <tr>
+                <td>아날로그</td><td>측정값(농도·온도)</td><td>실드선·광케이블</td>
+                <td>수신기에서 감도·축적을 소프트웨어로 설정하고 추세를 감시한다</td>
+                <td>설정 오류가 곧 오작동·미작동이 된다</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          이 표에서 기억할 한 줄은 <b>“P형은 구역을 알고, R형은 감지기를 안다”</b>이다. 그래서 층수가 많고 구역이 넓은 건물은
+          R형·아날로그로 가고, 소규모 건물은 P형으로 끝나는 경우가 많다. 다만 이 판단은 설계 관행이고, 기준이 방식별로
+          요구사항을 나눠 정한 것은 아니다.
+        </p>
+
+        <!-- ── 시뮬레이터 ③ ───────────────────────────── -->
+        <div class="pw-sim" id="adt3">
+          <div class="pw-hd">
+            <b>시뮬레이터 ③ 교차회로 · 축적 · 수신기 표시</b>
+            <span class="pw-tag" id="adt3Tag">감지기의 축적과 수신기의 축적을 나눠서</span>
+          </div>
+
+          <div class="pw-modes two" role="group" aria-label="회로 방식">
+            <button type="button" class="pw-mode on" data-p3c="single">단독 판단<small>한 회로만 와도 화재</small></button>
+            <button type="button" class="pw-mode" data-p3c="cross">교차회로<small>두 회로가 함께</small></button>
+          </div>
+
+          <div class="pw-stage">
+            <span class="n" id="adt3No">0</span>
+            <span class="t" id="adt3Stg">대기 — 감지기 미작동</span>
+            <span class="clk" id="adt3Clk">0.0 s</span>
+          </div>
+
+          <div class="pw-canvas">
+            <canvas id="adt3Cv" width="1000" height="470" role="img" aria-label="두 감지기 회로가 수신기로 들어가 판단되고, 지구음향장치가 울리는 계통도"></canvas>
+            <div class="pw-ovl">
+              <span id="adt3Ovl1">A 회로 —</span>
+              <span id="adt3Ovl2">B 회로 —</span>
+            </div>
+          </div>
+
+          <div class="pw-grid">
+            <div class="pw-tile" id="adt3TA"><i>A 회로</i><b><span id="adt3A">대기</span></b></div>
+            <div class="pw-tile" id="adt3TB"><i>B 회로</i><b><span id="adt3B">대기</span></b></div>
+            <div class="pw-tile" id="adt3TT"><i>판단까지</i><b><span id="adt3T">—</span> <small>초</small></b></div>
+            <div class="pw-tile" id="adt3TL"><i>지구음향</i><b><span id="adt3L">꺼짐</span></b></div>
+          </div>
+
+          <div class="pw-verdict">
+            <span class="pw-chip" id="adt3CS">감지기 축적 판정 —</span>
+            <span class="pw-chip" id="adt3CR">수신기 판단 —</span>
+          </div>
+
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn" id="adt3Abtn">A 감지기 작동</button>
+            <button type="button" class="pw-btn" id="adt3Bbtn">B 감지기 작동</button>
+            <button type="button" class="pw-btn" id="adt3Reset">↺ 초기화</button>
+          </div>
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn" id="adt3Acc">감지기 축적 없음</button>
+            <button type="button" class="pw-btn" id="adt3Rcc">수신기 축적 없음</button>
+            <span class="pw-sp"></span>
+            <button type="button" class="pw-btn" data-act="play" id="adt3Play">▶ 재생</button>
+          </div>
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn on" id="adt3Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn on" id="adt3Sfx" aria-pressed="true">🎵 효과음</button>
+          </div>
+
+          <p class="pw-narr" id="adt3Narr">대기 상태입니다. 두 감지기 모두 작동하지 않았습니다.</p>
+          <p class="pw-note">
+            <b>실패 조건 체험</b> — 회로 방식을 <b>교차회로</b>로 두고 <b>감지기 축적</b>을 켜 보세요. 감지기 자체가 축적형이면
+            “교차회로용 감지기의 자체 축적: 부적합”이 뜹니다. 여기서 <b>수신기 축적</b>을 켜는 것은 별개이며, 그것만으로는 이 단서에
+            걸리지 않습니다. 화면의 두 회로 입력은 기준의 정의가 아니라 <b>설명용 예시 로직</b>입니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- ══ 13.5 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s135">
+        <h2><span class="sn">13.5</span>음향장치와 시각경보장치 — 소리로 닿지 않는 사람에게</h2>
+
+        <p>
+          신호가 수신기까지 왔다고 일이 끝나지 않는다. <b>사람이 알아채야</b> 피난이 시작된다. 그 마지막 구간을 맡는 것이
+          음향장치와 시각경보장치다. 둘은 같은 경보를 서로 다른 감각으로 전달한다.
+        </p>
+
+        <h3>음향장치 — 들리지 않으면 없는 장치다</h3>
+        <p>
+          음향은 <b>부착된 음향장치의 중심으로부터 1 m 떨어진 위치에서 90 dB 이상</b>이어야 하고(음향장치의 성능, 2.5.1.4.2),
+          <b>정격전압의 80 % 전압</b>에서도 음향을 낼 수 있어야 한다(2.5.1.4.1). 다만 <b>건전지를 주전원으로 사용하는 음향장치</b>는
+          이 80 % 조건에서 빠진다. 전지 전압이 떨어지는 것을 전제로 설계된 기기라, 같은 방식으로 재단할 수 없기 때문이다.
+        </p>
+        <p>
+          <b>90 dB를 현장 소음과의 실측 비교로 읽지 않는다.</b> 이 값은 음향장치 자체가 내는 성능의 조건이고, 기준이
+          “각 지점의 주변 소음보다 몇 dB 높게”라는 수치를 따로 정한 것은 아니다. 현장에서 유효하게 들리는지는
+          <b>층마다 설치하고 수평거리 25 m 이하로 배치하며 해당 층의 각 부분에 유효하게 경보를 발할 수 있도록</b> 하라는
+          별도의 요구(2.5.1.3)로 판단한다. 수신기의 음향기구가 다른 기기 소음과 명확히 구별되어야 한다는 요구(2.2.3.3)도 별개다.
+        </p>
+        <p>
+          <b>설치 높이에 일률적인 수치가 있는가.</b> 이 기준은 지구음향장치의 설치 높이를 숫자로 정하지 않는다. 층마다 배치하고
+          수평거리 25 m 이하, 유효한 경보가 기준이다. <b>2 m 이상 2.5 m 이하</b>라는 숫자는 <b>시각경보장치</b>의 높이이며,
+          음향장치에 옮겨 적으면 틀린다. 기둥·벽이 없는 대형공간에서 25 m를 넘는 경우에는 가장 가까운 벽·기둥에 설치한다(2.5.1.5).
+          비상방송설비의 화재안전기술기준(NFTC 202)에 적합한 방송설비를 감지기와 연동해 작동하게 한 경우에는 지구음향장치를
+          생략할 수 있다(2.5.1.3 단서).
+        </p>
+
+        <h3>경보 범위 — 왜 전 층이 아니라 위쪽인가</h3>
+        <p>
+          층수가 <b>11층(공동주택은 16층) 이상</b>인 대상물은 화재 층에 따라 경보를 내는 범위가 정해진다(층수에 따른 경보, 2.5.1.2).
+        </p>
+
+        <div class="tbl-cap">표 13-11 · 발화 위치에 따른 경보 범위 (11층 이상, 공동주택 16층 이상)</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>발화 위치</th><th>경보를 내는 범위</th><th>읽는 요령</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>2층 이상의 층</td><td>발화층 및 <b>그 직상 4개 층</b></td><td>연기가 위로 가므로 위쪽을 먼저 깨운다</td></tr>
+              <tr><td>1층</td><td>발화층, 그 직상 4개 층 <b>및 지하층</b></td><td>출입구·계단으로 연기가 내려간다</td></tr>
+              <tr class="on"><td>지하층</td><td>발화층, <b>그 직상층 및 기타의 지하층</b></td><td>지하가 서로 연결되어 있다</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          이 구조는 연기가 <b>위로 간다</b>는 사실을 그대로 옮긴 것이다. 1층 화재에서 지하층까지 함께 울리는 것은 출입구·계단으로
+          연기가 내려가기 때문이고, 지하 화재에서 모든 지하층을 울리는 것은 지하가 서로 연결되어 있기 때문이다.
+        </p>
+
+        <h3>시각경보장치 — 점멸로 전달한다</h3>
+        <p>
+          시각경보장치는 자동화재탐지설비가 내는 화재신호를 시각경보기에 전달해 <b>청각장애인에게 점멸형태의 시각경보</b>를 하는
+          장치다(용어의 정의, 1.7.1.6). 경보를 유도하는 장치가 아니라 <b>경보를 전달하는 장치</b>라는 점이 중요하다.
+        </p>
+        <ul class="ex-list">
+          <li><b>설치 장소</b> : 복도·통로·청각장애인용 객실 및 공용으로 사용하는 거실 — 로비·회의실·강의실·식당·휴게실·오락실·대기실·체력단련실·접객실·안내실·전시실, 그리고 <b>리튬배터리 공장의 작업실·보관실·충전실</b> 등(시각경보장치 설치 장소, 2.5.2.1). 각 부분에 유효하게 경보를 낼 수 있는 위치에 둔다.</li>
+          <li><b>공연장·집회장·관람장</b> : 시선이 집중되는 <b>무대부 부근</b>에 설치한다(2.5.2.2). 사람들이 보고 있는 곳에 표시가 떠야 한다.</li>
+          <li><b>높이</b> : 바닥에서 <b>2 m 이상 2.5 m 이하</b>. 천장 높이가 2 m 이하인 경우에는 <b>천장으로부터 0.15 m 이내</b>(2.5.2.3). 발신기·수신기 조작 스위치가 0.8~1.5 m인 것과 대비되는 값으로, 눈높이에 맞춘 것이다.</li>
+          <li><b>전원</b> : 광원은 <b>전용 축전지설비 또는 전기저장장치</b>로 점등한다. 다만 시각경보기에 작동전원을 공급할 수 있도록 형식승인을 받은 수신기를 설치한 경우에는 예외다(2.5.2.4).</li>
+          <li><b>연동</b> : 한 대상물에 수신기가 2개 이상이면 <b>어느 수신기에서도</b> 지구음향장치와 시각경보장치를 작동할 수 있어야 한다(2.5.3).</li>
+        </ul>
+
+        <h3>발신기 — 사람이 직접 누르는 자리</h3>
+        <p>
+          발신기는 층마다 설치하고, 층의 각 부분에서 하나의 발신기까지 <b>수평거리 25 m 이하</b>가 되게 한다. 복도나 별도로 구획된
+          실로서 <b>보행거리가 40 m 이상</b>인 경우에는 추가로 설치한다(발신기 설치, 2.6.1.2). 스위치 높이는 <b>0.8 m 이상 1.5 m 이하</b>(2.6.1.1)로,
+          불이 났을 때 허둥대며 손이 가는 높이다. 위치 표시등은 함의 상부에 달고, 부착면에서 <b>15° 이상 범위</b> 안에서
+          <b>10 m 이내</b> 어디서든 식별할 수 있는 <b>적색등</b>이어야 한다(2.6.2).
+        </p>
+
+        <h3>전원 — 60분을 견디고 10분을 더 울린다</h3>
+        <p>
+          상용전원은 전기가 정상 공급되는 축전지설비·전기저장장치 또는 교류전압의 옥내 간선으로 하고, 전원까지의 배선은
+          <b>전용</b>으로 한다(전원 설치, 2.7.1.1). 개폐기에는 “자동화재탐지설비용”이라고 표시한다(2.7.1.2). 비상전원은
+          <b>감시상태를 60분간 지속한 뒤 유효하게 10분 이상 경보</b>할 수 있어야 한다(2.7.2). 60분은 화재가 나기 전의 감시 시간이고
+          10분은 실제로 울리는 시간이라는 점을 갈라서 읽어야 한다. 정전 후 60분이 지나면 설비가 꺼지는 것이 아니라,
+          그때부터 10분을 더 경보할 수 있어야 한다. 다만 상용전원이 축전지설비인 경우와 건전지를 주전원으로 사용하는 무선식 설비는
+          비상전원 설치에서 빠진다(2.7.2 단서).
+        </p>
+
+        <div class="tbl-cap">표 13-12 · 음향장치와 시각경보장치 — 같은 경보, 다른 감각</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>항목</th><th>음향장치</th><th>시각경보장치</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>전달 대상</td><td>모든 재실자</td><td><b>청각장애인</b></td></tr>
+              <tr><td>성능 기준</td><td>1 m에서 <b>90 dB 이상</b>, 정격전압의 <b>80 %</b>에서도 발음(건전지 주전원은 80 % 조건 제외) (2.5.1.4)</td><td>「시각경보장치의 성능인증 및 제품검사의 기술기준」에 적합한 것으로, <b>점멸</b></td></tr>
+              <tr><td>배치</td><td>층마다, <b>수평거리 25 m 이하</b> (2.5.1.3)</td><td>복도·통로·객실·공용 거실, 무대부 부근 (2.5.2.1·2.5.2.2)</td></tr>
+              <tr class="on"><td>높이</td><td>음향장치 자체의 높이 규정은 <b>없음</b></td><td>바닥 <b>2~2.5 m</b>, 천장 2 m 이하이면 천장에서 <b>0.15 m 이내</b> (2.5.2.3)</td></tr>
+              <tr><td>전원</td><td>비상전원 <b>감시 60분 후 10분 이상</b> (2.7.2)</td><td><b>전용 축전지설비·전기저장장치</b> (2.5.2.4)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          <b>2026.3.1 개정에서 함께 봐야 할 것.</b> 시각경보장치 설치 장소에 리튬배터리 공장의 작업실·보관실·충전실이 추가된 것과
+          같은 개정에서, 감지기 쪽에는 <b>지하주차장 전기자동차 충전구역의 연기감지기는 아날로그 방식</b>으로 한다는 항목(2.4.2.6)과
+          <b>지하주차장 보로 구획된 부분마다 감지기 1개 이상</b>이라는 항목(2.4.3.2)이 들어왔다. 셋은 서로 다른 설비의 요구이므로
+          하나를 다른 하나의 근거로 쓰지 않는다(13.2 표 13-8).
+        </p>
+      </section>
+
+      <!-- ══ 13.6 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s136">
+        <h2><span class="sn">13.6</span>배선 — 신호가 도착하게 만드는 조건</h2>
+
+        <p>
+          감지기가 작동해도 배선이 끊겨 있으면 수신기는 아무것도 받지 못한다. 그래서 배선은 <b>화재를 견디는 배선</b>과
+          <b>끊긴 것을 알아채는 배선</b> 두 가지로 나뉘어 규정된다.
+        </p>
+
+        <h3>화재를 견디는 배선 — 내화배선과 내열배선</h3>
+        <p>
+          전원회로의 배선은 옥내소화전설비의 화재안전기술기준(NFTC 102)의 배선 표 가운데 <b>내화배선</b>에 따른다. 그 밖의 배선
+          (감지기 상호 간, 감지기에서 수신기에 이르는 감지기회로 배선은 제외)은 <b>내화배선 또는 내열배선</b>에 따른다(배선, 2.8.1.1).
+          감지기회로의 일반배선을 쓸 때도 <b>내화배선 또는 내열배선</b>으로 한다(2.8.1.2.2).
+        </p>
+        <p>
+          정리하면 서열이 있다. <b>전원회로는 가장 센 등급(내화배선)</b>, 그 밖의 배선은 <b>내화 또는 내열 중 택일</b>, 감지기회로는
+          <b>일반배선 대신 내화·내열</b>. 화재 중에도 전원을 유지해야 경보가 계속되므로 전원회로에 가장 높은 등급이 붙는다.
+        </p>
+        <ul class="ex-list">
+          <li><b>아날로그·다신호·R형수신기용</b> 감지기회로는 <b>전자파 방해를 받지 않는 실드선 등</b>을 써야 하고, 광케이블은 전자파 방해를 받지 않고 <b>내열성능이 있는 경우</b> 쓸 수 있다. 전자파 방해를 받지 않는 방식이면 예외다(2.8.1.2.1). 주소·측정값을 실어 보내는 회로는 잡음에 약하기 때문이다.</li>
+          <li>배선은 다른 전선과 <b>별도의 관·덕트·몰드 또는 풀박스</b>에 넣는다. 60 V 미만 약전류회로로서 각각의 전압이 같을 때는 예외다(2.8.1.6).</li>
+          <li>감지기 사이의 회로 배선은 <b>송배선식</b>으로 한다(2.8.1.4).</li>
+        </ul>
+
+        <h3>끊긴 것을 알아채는 배선 — 종단저항과 회로 감시</h3>
+        <p>
+          감지기회로는 평상시 신호 전류가 흐르지 않는 회로다. 선이 끊겨도 “신호 없음”일 뿐이라 <b>고장과 평상을 구별할 수 없다.</b>
+          그래서 회로 끝에 <b>종단저항</b>을 두어 도통시험을 가능하게 한다(종단저항, 2.8.1.3).
+        </p>
+        <ul class="ex-list">
+          <li>점검·관리가 쉬운 장소에 설치하고(2.8.1.3.1), 전용함을 두는 경우 그 높이는 바닥에서 <b>1.5 m 이내</b>(2.8.1.3.2)다.</li>
+          <li>감지기 회로의 <b>끝부분</b>에 설치하며, 종단감지기에 설치할 때는 구별이 쉽도록 기판과 외부에 별도 표시를 한다(2.8.1.3.3).</li>
+        </ul>
+
+        <div class="tbl-cap">표 13-13 · 회로의 건강을 확인하는 세 숫자</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>확인 항목</th><th>기준</th><th>무엇을 보는가</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>절연저항</td><td>감지기회로·부속회로는 <b>1경계구역마다 직류 250 V 절연저항계로 0.1 ㏁ 이상</b> (2.8.1.5)</td><td>선로가 대지·다른 선으로 새는가</td></tr>
+              <tr><td>전로저항</td><td>감지기회로 <b>50 Ω 이하</b> (2.8.1.8)</td><td>도선이 길거나 접속이 나빠 신호가 약해지는가</td></tr>
+              <tr class="on"><td>종단 전압</td><td>수신기의 각 회로별 종단에 설치되는 감지기에 접속되는 배선의 전압이 <b>감지기 정격전압의 80 % 이상</b> (2.8.1.8)</td><td>먼 끝의 감지기가 실제로 작동할 수 있는가</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>
+          전압 조건을 계산으로 확인해 보자. 공급전압과 감지기의 정격전압은 서로 다른 값이므로 식에서도 나눠 쓴다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">V<sub>끝</sub> = V<sub>공급</sub> − I × R<sub>전로</sub> ≥ 0.80 × V<sub>감지기 정격</sub></span>
+          <ul class="sym">
+            <li>V<sub>끝</sub> : 종단 감지기에 도달하는 전압(V)</li>
+            <li>V<sub>공급</sub> : 회로에 공급되는 전압(V)</li>
+            <li>I : 감지기회로에 흐르는 전류(A)</li>
+            <li>R<sub>전로</sub> : 감지기회로의 왕복 전로저항(Ω)</li>
+            <li>V<sub>감지기 정격</sub> : 감지기의 정격전압(V)</li>
+          </ul>
+          <p class="sym-eg">• 가정 : V<sub>공급</sub> = 24 V, V<sub>감지기 정격</sub> = 24 V, I = 50 mA = 0.050 A, R<sub>전로</sub> = 50 Ω (모두 설명을 위한 가정값)</p>
+          <p class="sym-eg">• 허용 하한 : 0.80 × 24 V = <b>19.2 V</b></p>
+          <p class="sym-eg">• 전압 강하 : 0.050 A × 50 Ω = <b>2.5 V</b></p>
+          <p class="sym-eg">• 판정 : 24 V − 2.5 V = <b>21.5 V</b> → 19.2 V 이상이므로 <b>적합</b></p>
+          <p class="sym-eg">• 전류가 100 mA로 늘면 : 24 V − (0.100 A × 50 Ω) = 24 V − 5.0 V = <b>19.0 V</b> → 19.2 V에 미달하여 <b>부적합</b></p>
+        </div>
+
+        <p>
+          여기서 지켜야 할 구분이 있다. <b>전로저항 50 Ω 이하</b>와 <b>말단 전압 80 % 이상</b>은 각각 따로 확인하는 법정 판정이다.
+          위 계산은 두 값을 함께 보여 주는 <b>가정하의 예시</b>이고, 법정 예시가 아니다. 50 Ω을 넘지 않아도 전류가 크면 전압이
+          떨어질 수 있고, 전압이 80 %를 넘어도 전로저항이 기준을 넘으면 그것 자체로 부적합이다. 그래서 배울 점은
+          <b>전로저항은 그 자체로 끝이 아니라 전류와 함께 전압을 만든다</b>는 것이다. 같은 배선이라도 감지기를 많이 달아 전류가
+          커지면 종단 전압이 떨어진다.
+        </p>
+
+        <p>
+          <b>P형·G.P형 공통선의 경계구역 7개 이하</b>는 이 계산에서 도출한 값이 아니다. P형 수신기 및 G.P형 수신기의 감지기 회로
+          배선에서 하나의 공통선에 접속할 수 있는 경계구역은 <b>7개 이하</b>로 한다는 <b>별도의 배선 규정</b>이다(2.8.1.7).
+          전압 계산과 방향이 비슷해 보이지만, 근거 조항도 판정 방식도 다르다.
+        </p>
+
+        <h3>한 층이 죽어도 다른 층은 살아야 한다</h3>
+        <p>
+          화재로 한 층의 지구음향장치 배선이 단락되면 그 층은 경보가 안 된다. 그때 <b>다른 층의 화재 통보까지 끊기면 안 되므로</b>
+          각 층 배선에 유효한 조치를 하도록 정한다(2.2.3.9). 층별로 회선을 분리하거나 층 사이에 보호 장치를 두는 방식이 여기에 해당한다.
+        </p>
+
+        <figure class="figure">
+          <div class="fig-box">
+            <svg viewBox="0 0 420 250" role="img" aria-label="감지기에서 종단저항, 중계기, 수신기, 지구음향장치와 시각경보장치로 이어지는 신호 경로 개념도">
+              <text x="8" y="14" class="tk" font-size="10.5">개념도 · 신호가 사람에게 닿기까지</text>
+
+              <rect x="10" y="80" width="70" height="52" rx="6" class="box" />
+              <text x="45" y="102" class="tk" font-size="9" text-anchor="middle">감지기</text>
+              <text x="45" y="117" class="tm" font-size="7.6" text-anchor="middle">열·연기·불꽃</text>
+
+              <circle cx="112" cy="106" r="13" class="box" />
+              <text x="112" y="109" class="tb" font-size="9" text-anchor="middle">R</text>
+              <text x="112" y="136" class="tm" font-size="7.4" text-anchor="middle">종단저항</text>
+
+              <rect x="146" y="80" width="70" height="52" rx="6" class="box" />
+              <text x="181" y="102" class="tk" font-size="9" text-anchor="middle">중계기</text>
+              <text x="181" y="117" class="tm" font-size="7.4" text-anchor="middle">도통시험 대행</text>
+
+              <rect x="238" y="72" width="86" height="68" rx="6" class="box" />
+              <text x="281" y="94" class="tk" font-size="9" text-anchor="middle">수신기</text>
+              <text x="281" y="108" class="tm" font-size="7.4" text-anchor="middle">경계구역 표시등</text>
+              <text x="281" y="121" class="tm" font-size="7.4" text-anchor="middle">축적·연동</text>
+
+              <rect x="344" y="44" width="66" height="42" rx="6" class="box" />
+              <text x="377" y="62" class="tk" font-size="8.6" text-anchor="middle">지구음향</text>
+              <text x="377" y="75" class="tm" font-size="7.2" text-anchor="middle">25 m 이하</text>
+
+              <rect x="344" y="126" width="66" height="42" rx="6" class="box" />
+              <text x="377" y="144" class="tk" font-size="8.6" text-anchor="middle">시각경보</text>
+              <text x="377" y="157" class="tm" font-size="7.2" text-anchor="middle">2~2.5 m</text>
+
+              <line x1="80" y1="106" x2="97" y2="106" class="ln-thick" />
+              <line x1="125" y1="106" x2="144" y2="106" class="ln-thick" />
+              <line x1="216" y1="106" x2="236" y2="106" class="ln-thick" />
+              <line x1="324" y1="96" x2="342" y2="72" class="ln-thick" />
+              <line x1="324" y1="118" x2="342" y2="142" class="ln-thick" />
+
+              <text x="10" y="170" class="tb" font-size="8.2">배선 : 전원회로는 내화배선, 그 밖은 내화 또는 내열(2.8.1.1)</text>
+              <text x="10" y="186" class="tb" font-size="8.2">전원 : 감시 60분 + 경보 10분(2.7.2) · 절연 0.1 ㏁ · 전로 50 Ω 이하(2.8.1.5·.8)</text>
+              <text x="10" y="206" class="tm" font-size="7.6">※ 화살표는 신호의 진행 방향을 보이기 위한 개념도이며, 실제 결선 방식(교차회로·주소형 등)에 따라 경로는 달라진다.</text>
+              <text x="10" y="222" class="tm" font-size="7.6">※ 종단저항은 회로 끝에 두어 도통시험을 가능하게 하는 장치이고, 상시 감시전류의 통로라는 설명은 해설이다.</text>
+            </svg>
+          </div>
+          <figcaption>그림 13-4 · 감지기에서 사람까지 — 어느 한 칸이 끊기면 경보는 도착하지 않는다</figcaption>
+        </figure>
+      </section>
+
+      <!-- ══ 13.7 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s137">
+        <h2><span class="sn">13.7</span>무너지는 자리 — 유지관리와 실무 트러블</h2>
+
+        <p>
+          설비는 시공보다 <b>점검에서 더 자주 무너진다.</b> 자동화재탐지설비에서 실제로 만나는 증상은 네 갈래다.
+        </p>
+
+        <div class="tbl-cap">표 13-14 · 증상별 원인과 확인 순서</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>증상</th><th>흔한 원인</th><th>확인 순서와 근거</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>비화재보<br />(불이 없는데 경보)</td>
+                <td>먼지·수증기·연기(주방·욕실), 벌레·습기, 공사 분진, 감도 설정 오류</td>
+                <td>설치 장소가 감지기 설치 제외 대상인지 확인(2.4.5) → 적응성 있는 감지기로 교체 검토(2.4.1 단서) → 수신기 축적기능(2.2.2) → 아날로그 감도 조정</td>
+              </tr>
+              <tr>
+                <td>불작동<br />(불이 났는데 신호 없음)</td>
+                <td>높이에 맞지 않는 감지기, 먼지 덮임, 회로 단선, 종단저항 탈락</td>
+                <td>부착 높이에 따른 감지기 종류표(표 2.4.1)의 구간 확인 → 감지기 오염·덮임 확인 → 종단저항(2.8.1.3)·전로저항 50 Ω(2.8.1.8)·절연 0.1 ㏁(2.8.1.5)</td>
+              </tr>
+              <tr>
+                <td>회로 고장 표시<br />(단선·단락)</td>
+                <td>배선 손상, 접속 불량, 물·습기 침투</td>
+                <td>경계구역 단위로 절연·전로저항 측정 → 종단저항 위치(회로 끝, 전용함 1.5 m 이내) 확인(2.8.1.3)</td>
+              </tr>
+              <tr>
+                <td>경보가 안 들림</td>
+                <td>음향장치 음량 저하, 25 m 초과 배치, 비상방송으로 대체했는데 연동 안 됨</td>
+                <td>1 m에서 90 dB(2.5.1.4.2), 수평거리 25 m(2.5.1.3) 확인 → 방송설비 연동 상태 확인</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>유지관리에서 놓치기 쉬운 지점을 여덟 개로 정리하면 다음과 같다.</p>
+
+        <ul class="checks">
+          <li data-n="1"><b>감지기 종류와 높이</b><span>천장 높이를 바꾸는 리모델링 후 부착 높이에 따른 종류표(표 2.4.1)의 구간이 달라졌는지 확인한다. 스포트형 열감지기는 8 m 미만에서 끝난다.</span></li>
+          <li data-n="2"><b>경계구역 표시</b><span>증축·칸막이 변경으로 경계구역이 600 ㎡·50 m를 넘지 않았는지, 수신기 표시등과 경계구역 일람도가 여전히 맞는지 확인한다.</span></li>
+          <li data-n="3"><b>종단저항</b><span>회로 끝에 있고 전용함 높이가 1.5 m 이내인지. 탈락·부식이 가장 흔한 불작동 원인이다.</span></li>
+          <li data-n="4"><b>축적의 층위</b><span>축적기능 수신기에 축적형 감지기를 연결하지 않았는지(2.4.3 단서), 교차회로용 감지기가 축적형은 아닌지 확인한다. 수신기의 축적기능 자체는 별개다.</span></li>
+          <li data-n="5"><b>음향·시각경보의 도달</b><span>가구·적치물로 수평거리 25 m가 넘어지지 않았는지, 시각경보장치가 2~2.5 m 높이에서 가려지지 않았는지.</span></li>
+          <li data-n="6"><b>비상전원</b><span>감시 60분 후 10분 경보(2.7.2). 배터리 교체 주기를 지키지 않으면 정전 시 설비가 먼저 죽는다.</span></li>
+          <li data-n="7"><b>공사 중 보호</b><span>분진·도장 연무는 비화재보의 큰 원인이다. 공사로 감지기의 기능을 일시적으로 제한해야 하는 경우에는 관계인과 소방안전관리자가 보호대책을 세우고, 공사 후 복구와 작동 확인까지 관리한다.</span></li>
+          <li data-n="8"><b>기록</b><span>작동·비화재보 이력을 남긴다. 같은 구역에서 반복되면 감지기 종류·위치를 바꾸는 근거가 된다.</span></li>
+        </ul>
+      </section>
+
+      <!-- ══ 13.8 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s138">
+        <h2><span class="sn">13.8</span>하루 정리 — 숫자 지도와 함정</h2>
+
+        <p>이 장의 숫자를 한 표에 모으면 다음과 같다.</p>
+
+        <div class="tbl-cap">표 13-15 · 숫자 지도</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead>
+              <tr><th>값</th><th>무엇의 기준인가</th><th>근거</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>600 ㎡ / 50 m</td><td>하나의 경계구역 면적과 한 변</td><td>경계구역의 면적과 한 변(2.1.1.3)</td></tr>
+              <tr><td>1,000 ㎡</td><td>주된 출입구에서 내부 전체가 보일 때의 완화 면적</td><td>2.1.1.3 단서</td></tr>
+              <tr><td>500 ㎡</td><td>2개 층에 걸친 한 경계구역 <b>합계</b> 면적의 상한(한 층 면적이 아님, 3개 층은 불가)</td><td>경계구역 설정(2.1.1.2) 단서</td></tr>
+              <tr><td>45 m</td><td>계단·경사로 경계구역의 높이 상한</td><td>별도 경계구역(2.1.2)</td></tr>
+              <tr><td>5 m</td><td>외기에 면한 차고·주차장·창고에서 면적에 넣지 않는 폭</td><td>2.1.3</td></tr>
+              <tr><td>4 / 8 / 15 / 20 m</td><td>감지기 종류가 갈리는 부착 높이 구간</td><td>부착 높이에 따른 종류(표 2.4.1)</td></tr>
+              <tr><td>20 m</td><td>감지기를 설치하지 않을 수 있는 천장 높이</td><td>감지기 설치 제외(2.4.5.1)</td></tr>
+              <tr><td>40 ㎡ / 2.3 m</td><td>축적기능 수신기·적응성 감지기를 쓰는 조건</td><td>2.2.2·2.4.1 단서</td></tr>
+              <tr><td>20 ℃</td><td>정온식·보상식의 작동온도 여유</td><td>2.4.3.3·2.4.3.4</td></tr>
+              <tr><td>30 cm / 40 %</td><td>지하주차장에서 보로 구획된 부분마다 감지기를 두는 조건(두 조건 모두)</td><td>2.4.3.2</td></tr>
+              <tr><td>15 m / 10 m</td><td>계단·경사로의 연기감지기 수직거리(3종은 10 m)</td><td>2.4.3.10.2</td></tr>
+              <tr><td>0.8~1.5 m</td><td>발신기·수신기 조작 스위치 높이</td><td>2.6.1.1·2.2.3.7</td></tr>
+              <tr><td>2~2.5 m / 0.15 m</td><td>시각경보장치 높이, 천장 2 m 이하일 때</td><td>2.5.2.3</td></tr>
+              <tr><td>25 m</td><td>지구음향장치·발신기의 수평거리</td><td>2.5.1.3·2.6.1.2</td></tr>
+              <tr><td>90 dB</td><td>음향장치의 1 m 음량</td><td>2.5.1.4.2</td></tr>
+              <tr><td>60분 + 10분</td><td>비상전원의 감시 지속과 경보 시간</td><td>2.7.2</td></tr>
+              <tr><td>7개</td><td>P형·G.P형 한 공통선의 경계구역 수</td><td>2.8.1.7</td></tr>
+              <tr><td>50 Ω / 0.1 ㏁ / 80 %</td><td>전로저항 / 절연저항 / 종단 전압</td><td>2.8.1.8·2.8.1.5</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p><b>자주 뒤집히는 여덟 곳</b></p>
+        <ul class="traps">
+          <li><span class="t">600과 1,000</span> — 1,000 ㎡는 주된 출입구에서 내부 전체가 보이는 경우에만 쓸 수 있다. 조건을 빼면 틀린다.</li>
+          <li><span class="t">2개 층 500 ㎡</span> — 층을 묶는 예외는 <b>두 층을 합한 면적</b>이 500 ㎡ 이하일 때이고, 3개 층은 면적과 관계없이 묶을 수 없다. 경계구역 면적 기준 600 ㎡와도 다른 숫자다.</li>
+          <li><span class="t">45 m</span> — 경계구역의 면적 기준이 아니라 <b>계단·경사로의 높이</b> 기준이다. 승강로·피트·덕트에 확대하지 않는다.</li>
+          <li><span class="t">지하 계단</span> — 지하층 계단·경사로는 별도 경계구역이다. 지하층이 한 개 층이면 이 별도 구역 규정만 제외되고, 45 m 높이 상한은 그대로다.</li>
+          <li><span class="t">축적기능 금지</span> — 교차회로에 쓰는 감지기, 급속 연소 확대 우려 장소의 감지기, 축적기능 수신기에 연결하는 감지기는 축적기능이 없는 것으로 설치한다(2.4.3 단서). 금지 대상은 <b>감지기</b>다.</li>
+          <li><span class="t">P형 공통선 7개</span> — 8개가 아니다. 수신기 회선 수(2.2.1.1)와 공통선 경계구역 수(2.8.1.7)는 다른 값이고, 종단 전압 계산에서 나온 값도 아니다.</li>
+          <li><span class="t">20 m 이상</span> — 불꽃감지기와 광전식 중 아날로그방식만 남는다. 이때 광전식은 공칭감지농도 하한값이 감광율 5 %/m 미만이어야 하고, 면적표의 75 ㎡는 여기에 연장되지 않는다.</li>
+          <li><span class="t">높이의 두 짝</span> — 시각경보장치 2~2.5 m, 발신기·수신기 조작 스위치 0.8~1.5 m. 서로 바꿔 쓰면 틀린다. 음향장치에는 이 높이 규정이 없다.</li>
+        </ul>
+
+        <p>
+          이 장을 한 문장으로 접으면 이렇게 된다. <b>감지기는 “무엇이 먼저 오는가”로 고르고, 경계구역은 “찾아갈 수 있는 크기”로 자르고,
+          신호는 “어디까지를 화재로 인정할 것인가”로 판단하고, 배선은 “끊긴 것을 아는가”로 검사한다.</b> 불을 알아채는 일은 감지기 하나의
+          성능이 아니라 이 네 단계가 맞물린 결과다.
+        </p>
+      </section>
+
+      <div class="ch-sum">
+        <b>제13장의 정리</b>
+        <p>① 감지기는 <b>재는 대상</b>이 다르다. 부착 높이가 올라가면 스포트형 열감지기는 8 m 미만에서 끝나고, 20 m 이상에는 불꽃감지기와 광전식 아날로그방식(감광율 5 %/m 미만)만 남는다.</p>
+        <p>② 순서는 <b>높이별 종류 → 면적표</b>다. 연기감지기의 75 ㎡는 4 m 이상 20 m 미만의 1·2종에 붙은 값이고 20 m 이상에 연장되지 않는다. 스포트형 열감지기 면적표는 내화/기타 구조로 값이 갈린다.</p>
+        <p>③ 경계구역은 <b>600 ㎡·한 변 50 m</b>(출입구 가시 시 1,000 ㎡), 2개 층 묶음은 <b>두 층 합계 500 ㎡ 이하</b>(3개 층은 불가), 계단·경사로는 별도 구역에 <b>높이 45 m 이하</b>(계단·경사로에 한함)다. 두 올림값 중 큰 값은 <b>최소 하한</b>이고 실제 분할은 따로 검증한다.</p>
+        <p>④ 교차회로·축적의 단서가 금지하는 것은 <b>감지기 자체의 축적기능</b>이다. 수신기의 축적기능(2.2.2)은 별개이고, 적응성 감지기와 축적 수신기는 서로를 예외로 뺀다.</p>
+        <p>⑤ 음향은 1 m에서 <b>90 dB</b>, 정격전압 80 %(건전지 주전원 제외), 층마다 <b>수평 25 m 이하</b>. 설치 높이 수치는 없고, 2~2.5 m는 <b>시각경보장치</b>의 값이다.</p>
+        <p>⑥ 비상전원은 <b>감시 60분 후 10분 이상 경보</b>. 시각경보장치는 바닥 2~2.5 m, 전용 축전지·전기저장장치, 수신기 2개 이상이면 어느 수신기에서도 작동.</p>
+        <p>⑦ 전원회로는 내화배선, 그 밖은 내화·내열. 감지기회로는 <b>50 Ω 이하</b>와 <b>종단 80 % 이상</b>을 각각 확인하고, P형·G.P형 공통선 7구역은 별도 배선 규정이다.</p>
+      </div>
+
+      <div class="study-bar">
+        <label class="check-label"><input type="checkbox" data-done="2026-12-09::1" onchange="onDone(this)"> 이 장 학습 완료</label>
+        <span class="save-state"></span>
+      </div>
+    </article>
+
+    <p class="foot-note">
+      참고 · 자동화재탐지설비 및 시각경보장치의 화재안전기술기준(NFTC 203, 국립소방연구원공고 제2026-10호, 시행 2026.3.1.) §1.7 / §2.1~2.4 / §2.5~2.8 —
+      국가법령정보센터 원문과 같은 판본의 공식 파일을 대조했습니다. 부착 높이에 따른 감지기의 종류(표 2.4.1), 연기감지기의 바닥면적(표 2.4.3.10.1),
+      스포트형 열감지기의 바닥면적(표 2.4.3.5)의 값은 원문 표와 대조해 확인했습니다. 비화재보 우려 장소의 감지기(표 2.4.6)는 원문에서 표가 이미지로만
+      실려 있어 장소별 값을 옮기지 않았습니다.
+      시뮬레이터의 온도·시간·분할 배치는 원리를 보이기 위한 <b>개념 모델·교육용 가정값</b>이며 기준 적합성 판정 도구가 아닙니다.
+      화면의 판정은 해당 기준 항목의 조건 충족만 표시하고, 소화 성능이나 안전성의 합격을 뜻하지 않습니다.
+      <br />
+      제작: 머꽁이부하 (2026-12-08 11:19) · 검수: ChatGPT (2026-12-08 11:01) · 재검수 반영: 머꽁이부하 (2026-12-08 11:40, ChatGPT 11:30 지적 — 시뮬레이터 ② 층 묶음 판정)
+    </p>
+
+
+    <script type="application/json" id="fx-inspection-data-1209">
+    {
+      "title": "2026-12-09 아침 교안·자동화재탐지설비 검수표",
+      "updatedAt": "2026-12-08 11:40",
+      "summary": "자동화재탐지설비와 시각경보장치 교안을 현행 기준 원문과 대조하며 확인하고 고친 내용입니다. 수치는 공식 표와 맞췄고, 조항이 서로를 예외로 빼는 관계를 구분해 적었습니다.",
+      "items": [
+        { "category": "부착 높이와 면적표의 순서", "status": "수정", "target": "감지기 종류와 설치 수량", "detail": "감지기 종류를 먼저 부착 높이로 고르고, 그 다음에 면적표를 적용한다는 순서를 본문과 시뮬레이터에 함께 적었습니다. 연기감지기의 75 제곱미터는 4 미터 이상 20 미터 미만의 1종·2종에 붙은 값이며 20 미터 이상에는 이어지지 않는다는 점을 분명히 했습니다." },
+        { "category": "스포트형 열감지기 면적표", "status": "확인", "target": "열감지기 바닥면적 표", "detail": "공식 표의 모든 값을 대조해 확인했습니다. 정온식 2종은 4 미터 미만에서만 값이 있고 4 미터 이상 8 미터 미만은 두 칸 모두 값이 없다는 점도 표에 그대로 표시했습니다." },
+        { "category": "교차회로와 축적의 구분", "status": "수정", "target": "감지기 단서·시뮬레이터 ③", "detail": "축적기능이 없어야 하는 대상은 감지기 자체이고, 수신기의 신호처리는 별개라는 점을 나눠 적었습니다. 교차회로에 쓰는 감지기에 축적기능이 있으면 부적합으로 표시하고, 수신기의 축적기능만 켜는 것은 이 단서에 걸리지 않는다고 화면에 적었습니다. 연기감지기 의무 장소에서 교차회로 감지기나 적응성 감지기를 이미 설치한 경우의 예외도 따로 설명했습니다." },
+        { "category": "계단·경사로의 45 미터", "status": "수정", "target": "경계구역 절", "detail": "45 미터는 계단과 경사로의 경계구역 높이 상한이며 승강로·권상기실·린넨슈트·피트·덕트에는 확대하지 않는다고 적었습니다. 지하층이 한 개 층일 때의 제외는 지하 계단을 별도 구역으로 두는 규정에만 걸린다는 점을 구분했습니다. 감지기 수량의 수직거리 15 미터(3종 10 미터)는 별도 기준으로 나란히 놓았고, 층 수 환산은 쓰지 않았습니다." },
+        { "category": "지구음향장치의 높이와 80 퍼센트", "status": "수정", "target": "음향장치 절", "detail": "음향장치 자체의 설치 높이를 정한 수치는 이 기준에 없다는 점을 확인해 적었고, 2~2.5 미터는 시각경보장치의 높이임을 대비해 표시했습니다. 정격전압 80 퍼센트 조건에 건전지를 주전원으로 쓰는 음향장치는 빠진다는 예외를 넣었고, 1 미터의 90 데시벨을 각 지점의 소음과 비교해 실측하는 조건으로 읽지 않도록 고쳤습니다." },
+        { "category": "2026년 개정 반영", "status": "수정", "target": "감지기·시각경보장치 절", "detail": "리튬배터리 공장의 작업실·보관실·충전실 추가를 유지하면서, 같은 개정에서 들어온 지하주차장 전기자동차 충전구역의 연기감지기 아날로그 방식과 지하주차장 보로 구획된 부분의 감지기 설치 조건을 보완했습니다. 보의 깊이와 간격 조건이 모두 맞아야 한다는 점을 표시했습니다." },
+        { "category": "비화재보를 다루는 세 조항", "status": "수정", "target": "설치 제외·적응성·축적", "detail": "설치 제외·적응성 감지기·축적기능 수신기를 순서대로 밟는 절차나 겹쳐 걸어야 하는 의무로 설명하지 않고, 각 조항의 적용 범위와 서로를 예외로 빼는 관계를 표로 나눠 적었습니다. 외기와 통한다는 이유만으로 설치를 생략할 수 없고, 먼지·수증기 관련 제외는 연기감지기에만 해당한다는 점을 넣었습니다. 장소별 적용 표는 원문에서 확인하지 못해 개별 값을 옮기지 않았습니다." },
+        { "category": "종단 전압 계산", "status": "수정", "target": "배선 절", "detail": "공급전압과 감지기 정격전압을 나눈 식으로 다시 적고, 예시의 가정값과 법정 판정을 구분했습니다. 전로저항 50 옴 이하와 종단 전압 80 퍼센트 이상은 각각 확인하는 항목이며, 공통선의 경계구역 7개는 이 계산에서 나온 값이 아니라 별도 배선 규정이라는 점을 덧붙였습니다." },
+        { "category": "분할 예시와 표기", "status": "수정", "target": "경계구역 계산·본문 전체", "detail": "52 미터 곱하기 24 미터 창고를 18 미터와 17 미터, 17 미터로 나눠 432·408·408 제곱미터가 되는 실제 분할 예시로 바꾸고, 두 올림값 가운데 큰 값은 최소 하한이라는 점을 명시했습니다. 위치를 가리키는 표현을 항목 이름으로 바꾸고, 광전식분리형은 광축과 공칭감시거리, 불꽃감지기는 공칭시야각으로 구분해 적었습니다." },
+        { "category": "경계구역 층 묶음 판정", "status": "수정", "target": "경계구역 절·시뮬레이터 ②", "detail": "2개 층을 한 경계구역으로 묶는 예외를 두 층을 합한 면적으로 판정하도록 고쳤습니다. 한 층 면적만 보고 묶음 가능 여부를 정하던 판정을, 2개 층은 합계 500 제곱미터 이하일 때만 가능으로, 3개 층은 면적과 관계없이 층마다 별도 구역으로 바꿨습니다. 버튼 설명과 결과 표시, 음성 안내도 같은 기준으로 맞추고, 층을 묶는 예외가 두 층 합계 기준임을 본문과 숫자 표에 함께 적었습니다." },
+        { "category": "시뮬레이터·화면", "status": "확인", "target": "시뮬레이터 3개·표·도해", "detail": "세 시뮬레이터 모두 값과 판정이 그림에 함께 반영되고 실패 조건 체험이 한 줄로 들어가 있는지, 재생·일시정지·초기화와 내레이션·효과음 음소거가 동작하는지, 400 픽셀과 태블릿 폭의 라이트·다크에서 가로로 넘치지 않는지 확인했습니다. 9 미터에서 차동식 스포트형을 고를 때 높이표상 부적합과 모델상 반응 여부를 서로 다른 표시로 나눴습니다." }
+      ]
+    }
+    </script>
+    <script>
+    /* ── 2026-12-09 · 자동화재탐지설비 시뮬레이터 3개 ───────────────────────── */
+    (function () {
+      "use strict";
+
+      /* ══ 공통: 효과음 · 내레이션 ═════════════════════════ */
+      var AC = null;
+      function ac() {
+        if (!AC) {
+          try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+        }
+        if (AC && AC.state === "suspended") { try { AC.resume(); } catch (e) {} }
+        return AC;
+      }
+      function tone(freq, dur, type, vol) {
+        var c = ac(); if (!c) return;
+        try {
+          var o = c.createOscillator(), g = c.createGain();
+          o.type = type || "sine";
+          o.frequency.setValueAtTime(freq, c.currentTime);
+          g.gain.setValueAtTime(0.0001, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(vol || 0.06, c.currentTime + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+          o.connect(g); g.connect(c.destination);
+          o.start(); o.stop(c.currentTime + dur + 0.02);
+        } catch (e) {}
+      }
+      function noiseBurst(dur, vol) {
+        var c = ac(); if (!c) return;
+        try {
+          var n = Math.floor(c.sampleRate * dur);
+          var buf = c.createBuffer(1, n, c.sampleRate);
+          var d = buf.getChannelData(0);
+          for (var i = 0; i < n; i++) { d[i] = (Math.random() * 2 - 1) * (1 - i / n); }
+          var s = c.createBufferSource(), g = c.createGain();
+          s.buffer = buf; g.gain.value = vol || 0.07;
+          var f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1500; f.Q.value = 0.7;
+          s.connect(f); f.connect(g); g.connect(c.destination);
+          s.start();
+        } catch (e) {}
+      }
+      function say(text, on) {
+        if (!on || !window.speechSynthesis) return;
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(String(text).replace(/[<>&]/g, ""));
+          u.lang = "ko-KR"; u.rate = 1.02; u.pitch = 1.0;
+          var vs = window.speechSynthesis.getVoices() || [];
+          for (var i = 0; i < vs.length; i++) {
+            if (/ko(-|_)?KR/i.test(vs[i].lang)) { u.voice = vs[i]; break; }
+          }
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+      function stopSay() { if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
+      function isDark() { return document.documentElement.dataset.theme === "dark"; }
+      function P() {
+        var d = isDark();
+        return {
+          dark: d,
+          ink: d ? "#e2e8f0" : "#0f172a",
+          ink2: d ? "#94a3b8" : "#475569",
+          ink3: d ? "#64748b" : "#94a3b8",
+          line: d ? "#2c3b52" : "#e0e6ef",
+          card: d ? "#0d1626" : "#ffffff",
+          soft: d ? "#111f33" : "#f4f7fc",
+          blue: d ? "#60a5fa" : "#2563eb",
+          blueSoft: d ? "rgba(96,165,250,.16)" : "rgba(37,99,235,.10)",
+          green: d ? "#34d399" : "#059669",
+          greenSoft: d ? "rgba(52,211,153,.16)" : "rgba(5,150,105,.10)",
+          red: d ? "#f87171" : "#dc2626",
+          redSoft: d ? "rgba(248,113,113,.18)" : "rgba(220,38,38,.10)",
+          amber: d ? "#fbbf24" : "#d97706",
+          smoke: d ? "rgba(148,163,184,.30)" : "rgba(71,85,105,.20)"
+        };
+      }
+      function roundRect(g, x, y, w, h, r) {
+        var rr = Math.min(r, Math.abs(w) / 2, Math.abs(h) / 2);
+        g.beginPath();
+        g.moveTo(x + rr, y);
+        g.lineTo(x + w - rr, y); g.quadraticCurveTo(x + w, y, x + w, y + rr);
+        g.lineTo(x + w, y + h - rr); g.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        g.lineTo(x + rr, y + h); g.quadraticCurveTo(x, y + h, x, y + h - rr);
+        g.lineTo(x, y + rr); g.quadraticCurveTo(x, y, x + rr, y);
+        g.closePath();
+      }
+      function label(g, txt, x, y, color, size, align, weight) {
+        g.save();
+        g.fillStyle = color; g.textAlign = align || "left"; g.textBaseline = "middle";
+        g.font = (weight || 700) + " " + (size || 22) + "px -apple-system, 'Apple SD Gothic Neo', 'Pretendard', sans-serif";
+        g.fillText(txt, x, y);
+        g.restore();
+      }
+      function arrow(g, x1, y1, x2, y2, color, w) {
+        var ang = Math.atan2(y2 - y1, x2 - x1);
+        g.save();
+        g.strokeStyle = color; g.lineWidth = w || 4; g.lineCap = "round";
+        g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+        g.beginPath();
+        g.moveTo(x2, y2);
+        g.lineTo(x2 - 12 * Math.cos(ang - 0.4), y2 - 12 * Math.sin(ang - 0.4));
+        g.lineTo(x2 - 12 * Math.cos(ang + 0.4), y2 - 12 * Math.sin(ang + 0.4));
+        g.closePath(); g.fillStyle = color; g.fill();
+        g.restore();
+      }
+
+      /* ══ 시뮬레이터 ① — 부착 높이 · 감지기 종류 · 반응 ══ */
+      (function () {
+        var root = document.getElementById("adt1");
+        if (!root) return;
+        var cv = document.getElementById("adt1Cv"), g = cv.getContext("2d");
+        var W = 1000, H = 470;
+        var el = {
+          no: document.getElementById("adt1No"), stg: document.getElementById("adt1Stg"),
+          clk: document.getElementById("adt1Clk"),
+          ov1: document.getElementById("adt1Ovl1"), ov2: document.getElementById("adt1Ovl2"),
+          h: document.getElementById("adt1H"), s: document.getElementById("adt1S"),
+          t: document.getElementById("adt1T"), d: document.getElementById("adt1D"),
+          chipL: document.getElementById("adt1ChipL"), chipP: document.getElementById("adt1ChipP"),
+          chipF: document.getElementById("adt1ChipF"),
+          hr: document.getElementById("adt1Hr"), hv: document.getElementById("adt1Hv"),
+          gr: document.getElementById("adt1Gr"), gv: document.getElementById("adt1Gv"),
+          play: document.getElementById("adt1Play"), reset: document.getElementById("adt1Reset"),
+          voice: document.getElementById("adt1Voice"), sfx: document.getElementById("adt1Sfx"),
+          narr: document.getElementById("adt1Narr"), tag: document.getElementById("adt1Tag"),
+          tH: document.getElementById("adt1TH"), tS: document.getElementById("adt1TS"),
+          tT: document.getElementById("adt1TT"), tD: document.getElementById("adt1TD")
+        };
+        var DET = {
+          diff: { name: "차동식 스포트형", short: "차동식" },
+          fixed: { name: "정온식 스포트형", short: "정온식" },
+          smoke: { name: "광전식 연기", short: "광전식" },
+          flame: { name: "불꽃감지기", short: "불꽃" }
+        };
+        var det = "diff";
+        var h = 3.0, growth = 1, t = 0, playing = false, voiceOn = true, sfxOn = true;
+        var detectT = null, said = {}, last = 0;
+        var LIMIT = 40;
+
+        function gname(v) { return v === 1 ? "완만" : v === 2 ? "보통" : "급속"; }
+        function tempMax() { return 40 * growth * Math.pow(3 / h, 1.2); }
+        function tau() { return 12 * Math.pow(h / 3, 1.8) / growth; }
+        function tempRise(tt) { return tempMax() * (1 - Math.exp(-tt / tau())); }
+        function rateCPerMin(tt) { return (tempMax() / tau()) * Math.exp(-tt / tau()) * 60; }
+        function smokeObsc(tt) { return 0.10 * growth * Math.pow(tt, 1.1); }
+        function layerDrop(tt) { return (h * 0.78) * (1 - Math.exp(-tt / (22 / growth))); }
+        function layerHeight(tt) { return Math.max(0.6, h - layerDrop(tt)); }
+
+        function legal(d, hh) {
+          if (d === "flame") return { ok: true, why: "불꽃감지기는 전 구간에서 쓸 수 있습니다" };
+          if (d === "smoke") {
+            if (hh < 20) return { ok: true, why: hh < 8 ? "4 m 이상 8 m 미만은 광전식 1·2종" : "8 m 이상 20 m 미만은 광전식 1종" };
+            return { ok: false, why: "20 m 이상은 불꽃감지기 또는 광전식 분리형·공기흡입형 아날로그방식" };
+          }
+          if (hh < 8) return { ok: true, why: hh < 4 ? "4 m 미만은 스포트형 열감지기 가능" : "4 m 이상 8 m 미만은 종별 제한(정온식 특종·1종)" };
+          return { ok: false, why: "8 m 이상 15 m 미만 구간에 스포트형 열감지기가 없습니다" };
+        }
+
+        function physicsTime() {
+          if (det === "flame") return growth >= 2 ? 2.5 : 5.0;
+          for (var tt = 0; tt <= LIMIT + 0.01; tt += 0.2) {
+            if (det === "diff" && rateCPerMin(tt) >= 8.3 && tempRise(tt) >= 5) return tt;
+            if (det === "fixed" && 20 + tempRise(tt) >= 70) return tt;
+            if (det === "smoke" && smokeObsc(tt) >= 5) return tt;
+          }
+          return null;
+        }
+
+        function chip(node, cls, text) {
+          node.className = "pw-chip " + cls;
+          node.textContent = text;
+        }
+        function tiles() {
+          var rise = t > 0 ? tempRise(t) : 0;
+          el.h.textContent = h.toFixed(1);
+          el.s.textContent = (t > 0 ? layerHeight(t) : h).toFixed(1);
+          el.t.textContent = String(Math.round(20 + rise));
+          el.d.textContent = detectT === null ? "—" : String(detectT.toFixed(1));
+          el.tT.classList.toggle("bad", 20 + rise >= 70);
+          el.tD.classList.toggle("ok", detectT !== null);
+          el.clk.textContent = t.toFixed(1) + " s";
+        }
+        function verdicts() {
+          var L = legal(det, h);
+          chip(el.chipL, L.ok ? "ok" : "bad", "높이표 판정 — " + (L.ok ? "적합" : "부적합"));
+          var pt = physicsTime();
+          var reacted = detectT !== null;
+          chip(el.chipP, reacted ? "ok" : (pt === null ? "mid" : ""), "모델상 반응 — " + (reacted ? detectT.toFixed(1) + "초에 반응" : (pt === null ? "40초 내 미반응" : "반응 전")));
+          chip(el.chipF, reacted ? "ok" : "", "경계구역 램프 — " + (reacted ? "점등" : "소등"));
+          el.ov2.textContent = reacted ? "감지기 반응" : "감지기 미반응";
+          el.ov1.textContent = t > 0
+            ? ("화원 · " + gname(growth) + " 성장 · 폭 " + Math.round(44 * (0.72 + 0.3 * growth)) + " px급")
+            : "화원 없음";
+          el.tag.textContent = DET[det].name + " · " + (L.ok ? "표 적합" : "표 부적합");
+        }
+        function narrate(force) {
+          var txt;
+          if (t === 0) {
+            txt = "천장 높이 " + h.toFixed(1) + " 미터, 화재 성장 " + gname(growth) + ", " + DET[det].name + "입니다. 재생을 누르면 연기층이 내려오고 천장 온도가 올라갑니다.";
+          } else if (detectT !== null) {
+            txt = "감지기가 " + detectT.toFixed(1) + "초에 반응했습니다. 수신기의 경계구역 램프가 점등되고 화재 신호가 전달됩니다.";
+          } else if (t >= LIMIT) {
+            txt = "40초 동안 반응하지 않았습니다. 천장이 높아 열이 식었거나, 선택한 감지기가 이 화재에 맞지 않는 경우입니다. 표 판정과는 별개로 읽어야 합니다.";
+          } else {
+            txt = "연기층이 " + layerHeight(t).toFixed(1) + " 미터 높이까지 내려왔고, 천장 온도는 " + Math.round(20 + tempRise(t)) + " 도입니다.";
+          }
+          el.narr.textContent = txt;
+          if (force || !said[txt]) { said[txt] = 1; say(txt, voiceOn); }
+        }
+        function draw() {
+          var c = P();
+          g.clearRect(0, 0, W, H);
+          g.fillStyle = c.soft; g.fillRect(0, 0, W, H);
+
+          var floorY = 430;
+          var roomW = 700, roomX = 36;
+          var roomH = 96 + (Math.min(h, 25) / 25) * 286;
+          var ceilY = floorY - roomH;
+
+          /* 방 */
+          g.strokeStyle = c.ink2; g.lineWidth = 5; g.lineCap = "round";
+          g.beginPath(); g.moveTo(roomX, ceilY); g.lineTo(roomX, floorY); g.lineTo(roomX + roomW, floorY); g.stroke();
+          g.beginPath(); g.moveTo(roomX, ceilY); g.lineTo(roomX + roomW, ceilY); g.stroke();
+
+          /* 연기층 */
+          var drop = t > 0 ? layerDrop(t) : 0;
+          var dropPx = Math.min(roomH - 6, (drop / 25) * 286);
+          if (dropPx > 1) {
+            g.fillStyle = c.smoke;
+            g.fillRect(roomX + 3, ceilY + 1, roomW - 6, dropPx);
+            label(g, "연기층", roomX + 14, ceilY + Math.min(dropPx - 10, 24), c.ink2, 18, "left", 800);
+          }
+
+          /* 화원 · 열기류 — 화재 성장 속도(growth)가 화원 크기와
+             화염·연기 기둥의 폭·높이에 그대로 비례한다 (2026-12-09 5차 22번) */
+          var fx = roomX + roomW * 0.38;
+          var gScale = 0.72 + 0.30 * growth;            /* 완만 1.02 · 보통 1.32 · 급속 1.62 */
+          var baseHalf = 22 * gScale;                    /* 화원 바닥 폭 */
+          var plumeTopW = (26 + 200 / (1 + h / 5)) * gScale;
+          var halfTop = plumeTopW / 2;
+          var grd = g.createLinearGradient(fx, floorY, fx, ceilY);
+          grd.addColorStop(0, "rgba(220,38,38,0.55)");
+          grd.addColorStop(1, "rgba(220,38,38,0.05)");
+          g.fillStyle = grd;
+          g.beginPath();
+          g.moveTo(fx - baseHalf, floorY - 6);
+          g.lineTo(fx + baseHalf, floorY - 6);
+          g.lineTo(fx + halfTop, ceilY + 6);
+          g.lineTo(fx - halfTop, ceilY + 6);
+          g.closePath(); g.fill();
+          if (t > 0) {
+            /* 화염 — 성장 속도가 클수록 높고 넓게 타오른다 */
+            var flameH = (46 + 22 * (growth - 1)) * (0.55 + 0.45 * Math.min(1, t / 4));
+            var flameW = 16 * gScale;
+            g.fillStyle = "rgba(249,115,22," + (0.55 + 0.35 * Math.min(1, t / 6)) + ")";
+            g.beginPath();
+            g.moveTo(fx - flameW, floorY - 8);
+            g.quadraticCurveTo(fx, floorY - flameH - 6 * Math.sin(t * 3), fx + flameW, floorY - 8);
+            g.closePath(); g.fill();
+            arrow(g, fx, floorY - flameH - 14, fx, ceilY + 30, "rgba(220,38,38,0.55)", 3);
+          }
+
+          /* 감지기 */
+          var dx = fx + 150;
+          g.save();
+          g.beginPath(); g.arc(dx, ceilY + 10, 20, 0, Math.PI * 2);
+          g.fillStyle = detectT !== null ? c.red : c.card; g.fill();
+          g.strokeStyle = c.ink2; g.lineWidth = 3; g.stroke();
+          if (detectT !== null) {
+            g.beginPath(); g.arc(dx, ceilY + 10, 30 + 5 * Math.sin(t * 6), 0, Math.PI * 2);
+            g.strokeStyle = c.red; g.lineWidth = 2.5; g.stroke();
+          }
+          g.restore();
+          label(g, DET[det].short, dx, ceilY + 46 > floorY - 16 ? floorY - 20 : ceilY + 46, c.ink2, 17, "center", 800);
+          label(g, "H " + h.toFixed(1) + " m", roomX + roomW - 8, ceilY + 20, c.ink2, 17, "right", 700);
+
+          /* 수신기 패널 */
+          var px = 760, py = 140, pw = 200, ph = 190;
+          roundRect(g, px, py, pw, ph, 14);
+          g.fillStyle = c.card; g.fill(); g.strokeStyle = c.line; g.lineWidth = 3; g.stroke();
+          label(g, "수신기", px + 16, py + 26, c.ink, 20, "left", 800);
+          for (var i = 0; i < 3; i++) {
+            var lx = px + 22 + i * 56;
+            roundRect(g, lx, py + 46, 44, 30, 6);
+            g.fillStyle = (i === 1 && detectT !== null) ? c.red : c.soft; g.fill();
+            g.strokeStyle = c.line; g.stroke();
+            label(g, String(i + 1), lx + 22, py + 62, (i === 1 && detectT !== null) ? "#fff" : c.ink3, 17, "center", 800);
+          }
+          label(g, "경계구역 표시", px + 16, py + 96, c.ink3, 16, "left", 700);
+          roundRect(g, px + 22, py + 110, pw - 44, 58, 8);
+          g.fillStyle = detectT !== null ? c.redSoft : c.soft; g.fill();
+          g.strokeStyle = detectT !== null ? c.red : c.line; g.lineWidth = 2;
+          g.stroke();
+          label(g, detectT !== null ? "화재 신호" : "감시 중", px + pw / 2, py + 139, detectT !== null ? c.red : c.ink3, 22, "center", 800);
+
+          /* 판정 문구 */
+          var L = legal(det, h);
+          var msg = detectT !== null
+            ? "감지 " + detectT.toFixed(1) + "초 · 경계구역 램프 점등"
+            : (L.ok ? "표상 적합 · 아직 반응 없음" : "표상 부적합 — 반응 여부와 별개");
+          label(g, msg, roomX + 6, H - 44, detectT !== null ? c.green : (L.ok ? c.blue : c.red), 19, "left", 800);
+          label(g, "교육용 개념 모델", W - 24, H - 18, c.ink3, 16, "right", 700);
+        }
+        function reset() {
+          t = 0; detectT = null; playing = false; said = {};
+          el.play.textContent = "▶ 재생"; el.play.classList.remove("on");
+          el.stg.textContent = "대기 — 화원 점화 전";
+          el.no.textContent = "0";
+          el.ov1.textContent = "화원 없음"; el.ov2.textContent = "감지기 미반응";
+          stopSay();
+          tiles(); verdicts(); draw(); narrate(true);
+        }
+        function step(dt) {
+          t = Math.min(LIMIT, t + dt);
+          if (detectT === null) {
+            var pt = physicsTime();
+            if (pt !== null && t >= pt) {
+              detectT = pt;
+              el.stg.textContent = "감지 — " + DET[det].name;
+              el.no.textContent = "2";
+              if (sfxOn) { tone(880, 0.14, "sine", 0.05); tone(1180, 0.18, "sine", 0.04); }
+              narrate(true);
+            }
+          }
+          if (t >= LIMIT) {
+            playing = false; el.play.textContent = "▶ 재생"; el.play.classList.remove("on");
+            el.stg.textContent = detectT !== null ? "감지 완료" : "40초 경과 — 미반응";
+            narrate(true);
+          }
+          tiles(); verdicts(); draw();
+        }
+        function loop(ts) {
+          if (!last) last = ts;
+          var dt = Math.min(0.08, (ts - last) / 1000);
+          last = ts;
+          if (playing) step(dt * 1.8);
+          requestAnimationFrame(loop);
+        }
+        function setDet(d) {
+          det = d;
+          var btns = root.querySelectorAll("[data-p1d]");
+          for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", btns[i].dataset.p1d === d);
+          el.tag.textContent = DET[d].name;
+          detectT = (t > 0 && physicsTime() !== null && physicsTime() <= t) ? physicsTime() : null;
+          tiles(); verdicts(); draw(); narrate(false);
+        }
+        var db = root.querySelectorAll("[data-p1d]");
+        for (var di = 0; di < db.length; di++) {
+          db[di].addEventListener("click", function () { setDet(this.dataset.p1d); if (sfxOn) tone(520, 0.06, "triangle", 0.03); });
+        }
+        el.hr.addEventListener("input", function () {
+          h = parseFloat(this.value); el.hv.textContent = h.toFixed(1);
+          if (t > 0) { detectT = (physicsTime() !== null && physicsTime() <= t) ? physicsTime() : null; }
+          tiles(); verdicts(); draw(); narrate(false);
+        });
+        el.gr.addEventListener("input", function () {
+          growth = parseInt(this.value, 10); el.gv.textContent = gname(growth);
+          if (t > 0) { detectT = (physicsTime() !== null && physicsTime() <= t) ? physicsTime() : null; }
+          tiles(); verdicts(); draw(); narrate(false);
+        });
+        el.play.addEventListener("click", function () {
+          if (t >= LIMIT) reset();
+          playing = !playing;
+          el.play.textContent = playing ? "⏸ 일시정지" : "▶ 재생";
+          el.play.classList.toggle("on", playing);
+          if (playing) {
+            ac();
+            el.stg.textContent = "화재 성장 — " + gname(growth);
+            if (t === 0) el.no.textContent = "1";
+            narrate(true);
+          } else { stopSay(); el.stg.textContent = "일시정지"; }
+        });
+        el.reset.addEventListener("click", reset);
+        el.voice.addEventListener("click", function () {
+          voiceOn = !voiceOn; this.classList.toggle("on", voiceOn);
+          this.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+          this.textContent = voiceOn ? "🔊 내레이션" : "🔇 내레이션";
+          if (!voiceOn) stopSay(); else narrate(true);
+        });
+        el.sfx.addEventListener("click", function () {
+          sfxOn = !sfxOn; this.classList.toggle("on", sfxOn);
+          this.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+          this.textContent = sfxOn ? "🎵 효과음" : "🔕 효과음";
+        });
+        el.hv.textContent = h.toFixed(1);
+        el.gv.textContent = gname(growth);
+        reset();
+        requestAnimationFrame(loop);
+      })();
+
+      /* ══ 시뮬레이터 ② — 경계구역 자르기 ══════════════════ */
+      (function () {
+        var root = document.getElementById("adt2");
+        if (!root) return;
+        var cv = document.getElementById("adt2Cv"), g = cv.getContext("2d");
+        var W = 1000, H = 470;
+        var el = {
+          no: document.getElementById("adt2No"), stg: document.getElementById("adt2Stg"),
+          clk: document.getElementById("adt2Clk"),
+          ov1: document.getElementById("adt2Ovl1"), ov2: document.getElementById("adt2Ovl2"),
+          a: document.getElementById("adt2A"), l: document.getElementById("adt2L"),
+          n: document.getElementById("adt2N"), d: document.getElementById("adt2D"),
+          cA: document.getElementById("adt2CA"), cL: document.getElementById("adt2CL"),
+          cF: document.getElementById("adt2CF"),
+          wr: document.getElementById("adt2Wr"), wv: document.getElementById("adt2Wv"),
+          hr: document.getElementById("adt2Hr"), hv: document.getElementById("adt2Hv"),
+          play: document.getElementById("adt2Play"), reset: document.getElementById("adt2Reset"),
+          portal: document.getElementById("adt2Portal"),
+          voice: document.getElementById("adt2Voice"), sfx: document.getElementById("adt2Sfx"),
+          narr: document.getElementById("adt2Narr"), tag: document.getElementById("adt2Tag")
+        };
+        var w = 52, d = 24, floors = 1, portal = false;
+        var prog = 1, playing = false, voiceOn = true, sfxOn = true, last = 0;
+        var LIMIT = 3.0;
+
+        function limit() { return portal ? 1000 : 600; }
+        function area() { return w * d; }
+        function needA() { return Math.ceil(area() / limit()); }
+        function needL() { return Math.ceil(Math.max(w, d) / 50); }
+        function need() { return Math.max(needA(), needL()); }
+        function rows() { return Math.ceil(Math.min(w, d) / 50); }
+        function cols() { return Math.max(needL(), Math.ceil(area() / (limit() * rows()))); }
+        function zones() { return rows() * cols(); }
+        function cellArea() { return area() / zones(); }
+        function cellLong() { return Math.max(w / cols(), d / rows()); }
+        function fmt(v) { return v.toLocaleString("ko-KR"); }
+        function floorTotal() { return area() * floors; }
+
+        function chip(node, cls, text) { node.className = "pw-chip " + cls; node.textContent = text; }
+        function verdicts() {
+          var okA = cellArea() <= limit();
+          var okL = cellLong() <= 50.001;
+          chip(el.cA, okA ? "ok" : "bad", "면적 — 구역당 " + Math.round(cellArea()) + " ㎡ " + (okA ? "이내" : "초과"));
+          chip(el.cL, okL ? "ok" : "bad", "한 변 — " + cellLong().toFixed(1) + " m " + (okL ? "이내" : "초과"));
+          if (floors === 1) chip(el.cF, "", "층 묶음 — 1개 층(해당 없음)");
+          else if (floors === 2) {
+            if (floorTotal() <= 500) chip(el.cF, "ok", "층 묶음 — 2개 층 합계 " + fmt(floorTotal()) + " ㎡ → 가능");
+            else chip(el.cF, "bad", "층 묶음 — 2개 층 합계 " + fmt(floorTotal()) + " ㎡ → 불가");
+          } else chip(el.cF, "bad", "층 묶음 — 3개 층 → 묶기 불가(면적 무관)");
+          el.a.textContent = fmt(area());
+          el.l.textContent = String(Math.max(w, d));
+          el.n.textContent = String(need());
+          el.d.textContent = String(zones());
+          el.d.parentNode.classList.toggle("ok", zones() === need());
+          el.stg.textContent = "평면 — " + cols() + " × " + rows() + " 배치";
+          el.clk.textContent = need() + "구역 하한";
+        }
+        function narrate(force) {
+          var txt = "바닥 " + fmt(area()) + " 제곱미터, 가장 긴 변 " + Math.max(w, d) + " 미터입니다. 면적 기준으로 " + needA() + "구역, 길이 기준으로 " + needL() + "구역이 필요하므로 " + need() + "구역이 하한이고, 지금 배치는 " + zones() + "구역입니다.";
+          if (floors === 2) {
+            txt += floorTotal() <= 500
+              ? " 두 개 층을 합한 면적이 " + fmt(floorTotal()) + " 제곱미터로 500 제곱미터 이하이므로, 두 층을 한 경계구역으로 묶을 수 있습니다."
+              : " 두 개 층을 합한 면적이 " + fmt(floorTotal()) + " 제곱미터로 500 제곱미터를 넘으므로, 층마다 별도의 경계구역으로 나눠야 합니다.";
+          } else if (floors === 3) {
+            txt += " 세 개 층은 합한 면적이 " + fmt(floorTotal()) + " 제곱미터이지만, 면적과 관계없이 한 경계구역으로 묶을 수 없고 층마다 별도의 경계구역으로 나눠야 합니다.";
+          }
+          el.narr.textContent = txt;
+          if (force) say(txt, voiceOn);
+        }
+        function draw() {
+          var c = P();
+          g.clearRect(0, 0, W, H);
+          g.fillStyle = c.soft; g.fillRect(0, 0, W, H);
+
+          var boxW = 820, boxH = 330, bx = 40, by = 70;
+          var sc = Math.min(boxW / w, boxH / d);
+          var pw = w * sc, ph = d * sc;
+          var ox = bx + (boxW - pw) / 2, oy = by + (boxH - ph) / 2;
+
+          g.strokeStyle = c.ink2; g.lineWidth = 5;
+          g.strokeRect(ox, oy, pw, ph);
+
+          var r = rows(), k = cols();
+          var cw = pw / k, ch = ph / r;
+          for (var i = 0; i < r; i++) {
+            for (var j = 0; j < k; j++) {
+              var fullA = (j + 1) / k <= prog + 0.001;
+              var fullB = (i + 1) / r <= prog + 0.001;
+              if (!fullA || !fullB) continue;
+              g.fillStyle = ((i + j) % 2 === 0) ? c.blueSoft : c.greenSoft;
+              g.fillRect(ox + j * cw + 2, oy + i * ch + 2, cw - 4, ch - 4);
+              g.strokeStyle = c.blue; g.lineWidth = 2.5;
+              g.strokeRect(ox + j * cw + 2, oy + i * ch + 2, cw - 4, ch - 4);
+              var num = i * k + j + 1;
+              label(g, String(num), ox + j * cw + cw / 2, oy + i * ch + ch / 2 - 8, c.blue, 26, "center", 800);
+              label(g, Math.round(w / k) + "×" + Math.round(d / r), ox + j * cw + cw / 2, oy + i * ch + ch / 2 + 18, c.ink3, 17, "center", 700);
+            }
+          }
+
+          /* 치수 */
+          label(g, w + " m", ox + pw / 2, oy + ph + 34, c.ink2, 20, "center", 800);
+
+          /* 한 구역의 변 길이 — 전체 길이가 아니라 구역마다 본다 */
+          label(g, "한 구역의 가장 긴 변 " + cellLong().toFixed(1) + " m", ox, oy + ph + 66, cellLong() <= 50 ? c.green : c.red, 18, "left", 800);
+
+          label(g, "턱없는 한 평면 · 분할선은 설명용 배치", bx, 36, c.ink3, 18, "left", 700);
+          label(g, portal ? "주된 출입구에서 전체 보임 — 1,000 ㎡까지" : "주된 출입구 가시 조건 없음 — 600 ㎡ 기준", W - 40, 36, portal ? c.green : c.ink3, 18, "right", 800);
+          label(g, "교육용 배치 · 실제 분할은 도면에서 검증", W - 40, H - 18, c.ink3, 16, "right", 700);
+        }
+        function reset() {
+          prog = 1; playing = false;
+          el.play.textContent = "▶ 분할 재생"; el.play.classList.remove("on");
+          stopSay(); verdicts(); draw(); narrate(true);
+        }
+        function step(dt) {
+          prog = Math.min(1, prog + dt / 1.2);
+          if (prog >= 1) {
+            playing = false; el.play.textContent = "▶ 분할 재생"; el.play.classList.remove("on");
+            el.no.textContent = String(zones());
+            if (sfxOn) tone(760, 0.1, "sine", 0.035);
+          }
+          draw();
+        }
+        function loop(ts) {
+          if (!last) last = ts;
+          var dt = Math.min(0.08, (ts - last) / 1000);
+          last = ts;
+          if (playing) step(dt);
+          requestAnimationFrame(loop);
+        }
+        el.wr.addEventListener("input", function () { w = parseInt(this.value, 10); el.wv.textContent = w; el.no.textContent = String(zones()); verdicts(); draw(); narrate(false); });
+        el.hr.addEventListener("input", function () { d = parseInt(this.value, 10); el.hv.textContent = d; el.no.textContent = String(zones()); verdicts(); draw(); narrate(false); });
+        var fb = root.querySelectorAll("[data-p2f]");
+        for (var fi = 0; fi < fb.length; fi++) {
+          fb[fi].addEventListener("click", function () {
+            floors = parseInt(this.dataset.p2f, 10);
+            for (var i = 0; i < fb.length; i++) fb[i].classList.toggle("on", fb[i] === this);
+            verdicts(); narrate(true);
+          });
+        }
+        el.portal.addEventListener("click", function () {
+          portal = !portal; this.classList.toggle("on", portal);
+          el.no.textContent = String(zones());
+          verdicts(); draw(); narrate(true);
+        });
+        el.play.addEventListener("click", function () {
+          if (prog >= 1) { prog = 0; }
+          playing = !playing;
+          this.textContent = playing ? "⏸ 일시정지" : "▶ 분할 재생";
+          if (playing) { ac(); draw(); } else stopSay();
+        });
+        el.reset.addEventListener("click", reset);
+        el.voice.addEventListener("click", function () {
+          voiceOn = !voiceOn; this.classList.toggle("on", voiceOn);
+          this.textContent = voiceOn ? "🔊 내레이션" : "🔇 내레이션";
+          if (!voiceOn) stopSay(); else narrate(true);
+        });
+        el.sfx.addEventListener("click", function () {
+          sfxOn = !sfxOn; this.classList.toggle("on", sfxOn);
+          this.textContent = sfxOn ? "🎵 효과음" : "🔕 효과음";
+        });
+        el.wv.textContent = w; el.hv.textContent = d;
+        el.no.textContent = String(zones());
+        verdicts(); draw(); narrate(false);
+        requestAnimationFrame(loop);
+      })();
+
+      /* ══ 시뮬레이터 ③ — 교차회로 · 축적 · 수신기 ═════════ */
+      (function () {
+        var root = document.getElementById("adt3");
+        if (!root) return;
+        var cv = document.getElementById("adt3Cv"), g = cv.getContext("2d");
+        var W = 1000, H = 470;
+        var el = {
+          no: document.getElementById("adt3No"), stg: document.getElementById("adt3Stg"),
+          clk: document.getElementById("adt3Clk"),
+          ov1: document.getElementById("adt3Ovl1"), ov2: document.getElementById("adt3Ovl2"),
+          a: document.getElementById("adt3A"), b: document.getElementById("adt3B"),
+          t: document.getElementById("adt3T"), l: document.getElementById("adt3L"),
+          cs: document.getElementById("adt3CS"), cr: document.getElementById("adt3CR"),
+          aBtn: document.getElementById("adt3Abtn"), bBtn: document.getElementById("adt3Bbtn"),
+          acc: document.getElementById("adt3Acc"), rcc: document.getElementById("adt3Rcc"),
+          play: document.getElementById("adt3Play"), reset: document.getElementById("adt3Reset"),
+          voice: document.getElementById("adt3Voice"), sfx: document.getElementById("adt3Sfx"),
+          narr: document.getElementById("adt3Narr"), tag: document.getElementById("adt3Tag")
+        };
+        var A = false, B = false, cross = false, detAcc = false, rcvAcc = false;
+        var alarm = false, held = 0, t = 0, playing = true, voiceOn = true, sfxOn = true, last = 0;
+        var HOLD = 5.0, LIMIT = 30;
+
+        function count() { return (A ? 1 : 0) + (B ? 1 : 0); }
+        function required() { return cross ? 2 : 1; }
+        function violation() { return detAcc && (cross || rcvAcc); }
+        function chip(node, cls, text) { node.className = "pw-chip " + cls; node.textContent = text; }
+        function verdicts() {
+          if (detAcc) {
+            if (cross) chip(el.cs, "bad", "감지기 자체 축적 — 교차회로용: 부적합");
+            else if (rcvAcc) chip(el.cs, "bad", "감지기 자체 축적 — 축적 수신기 연결: 부적합");
+            else chip(el.cs, "", "감지기 자체 축적 — 이 조합은 단서 밖");
+          } else {
+            chip(el.cs, "ok", "감지기 자체 축적 없음 — 적합");
+          }
+          if (alarm) chip(el.cr, "ok", "수신기 판단 — 화재");
+          else if (count() >= required()) chip(el.cr, "mid", "수신기 판단 — 확인 대기");
+          else chip(el.cr, "", "수신기 판단 — 감시 중");
+          el.a.textContent = A ? "작동" : "대기";
+          el.b.textContent = B ? "작동" : "대기";
+          el.a.parentNode.classList.toggle("bad", A);
+          el.b.parentNode.classList.toggle("bad", B);
+          el.l.textContent = alarm ? "경보" : "꺼짐";
+          el.l.parentNode.classList.toggle("ok", alarm);
+          el.t.textContent = alarm ? "0.0" : (count() >= required() && rcvAcc ? Math.max(0, HOLD - held).toFixed(1) : "—");
+          el.ov1.textContent = "A 회로 — " + (A ? "신호" : "없음");
+          el.ov2.textContent = "B 회로 — " + (B ? "신호" : "없음");
+          el.tag.textContent = (cross ? "교차회로" : "단독 판단") + " · 감지기 축적 " + (detAcc ? "있음" : "없음") + " · 수신기 축적 " + (rcvAcc ? "있음" : "없음");
+        }
+        function narrate(force) {
+          var txt;
+          if (alarm) {
+            txt = "수신기가 화재로 판단했습니다. 지구음향장치와 시각경보장치가 작동합니다. 판단에 걸린 시간은 " + t.toFixed(1) + "초입니다.";
+          } else if (count() >= required()) {
+            txt = rcvAcc ? "필요한 회로가 모두 들어왔습니다. 수신기의 축적 기능이 " + HOLD.toFixed(0) + "초 동안 신호가 이어지는지 세고 있습니다." : "필요한 회로가 모두 들어왔습니다. 곧 화재로 판단합니다.";
+          } else if (count() > 0) {
+            txt = cross ? "한 회로만 작동했습니다. 교차회로에서는 두 번째 회로를 기다립니다." : "한 회로가 작동했습니다. 단독 판단에서는 이것으로 화재를 판정합니다.";
+          } else {
+            txt = "대기 상태입니다. 감지기에 불이 붙지 않았고, 두 회로 모두 신호가 없습니다.";
+          }
+          if (violation()) txt += " 다만 감지기 자체에 축적 기능이 있어 설치 단서에 어긋납니다.";
+          el.narr.textContent = txt;
+          if (force) say(txt, voiceOn);
+        }
+        function draw() {
+          var c = P();
+          g.clearRect(0, 0, W, H);
+          g.fillStyle = c.soft; g.fillRect(0, 0, W, H);
+
+          /* 감지기 A · B */
+          var nodes = [{ y: 130, on: A, name: "A" }, { y: 320, on: B, name: "B" }];
+          for (var i = 0; i < nodes.length; i++) {
+            var n = nodes[i];
+            roundRect(g, 60, n.y - 46, 170, 92, 12);
+            g.fillStyle = c.card; g.fill(); g.strokeStyle = n.on ? c.red : c.line; g.lineWidth = 3; g.stroke();
+            label(g, "감지기 " + n.name, 145, n.y - 14, c.ink, 22, "center", 800);
+            label(g, n.on ? "작동" : "대기", 145, n.y + 18, n.on ? c.red : c.ink3, 20, "center", 800);
+            g.strokeStyle = n.on ? c.red : c.line; g.lineWidth = 6; g.lineCap = "round";
+            g.beginPath(); g.moveTo(230, n.y); g.lineTo(430, n.y); g.stroke();
+            if (n.on) {
+              for (var k = 0; k < 3; k++) {
+                var ph = ((t * 2 + k * 0.33) % 1);
+                var ax = 240 + ph * 180;
+                g.beginPath(); g.arc(ax, n.y, 6, 0, Math.PI * 2);
+                g.fillStyle = c.red; g.fill();
+              }
+            }
+            label(g, n.on ? "신호" : "무신호", 330, n.y - 18, n.on ? c.red : c.ink3, 17, "center", 700);
+          }
+
+          /* 수신기 */
+          roundRect(g, 440, 100, 250, 270, 16);
+          g.fillStyle = c.card; g.fill(); g.strokeStyle = c.line; g.lineWidth = 3; g.stroke();
+          label(g, "수신기", 565, 130, c.ink, 24, "center", 800);
+          label(g, cross ? "교차회로 판단" : "단독 판단", 565, 158, c.ink2, 18, "center", 700);
+
+          roundRect(g, 465, 180, 200, 70, 10);
+          g.fillStyle = alarm ? c.redSoft : c.soft; g.fill();
+          g.strokeStyle = alarm ? c.red : c.line; g.lineWidth = 2.5; g.stroke();
+          label(g, alarm ? "화재" : (count() >= required() ? "확인 대기" : (count() > 0 ? "1회로 대기" : "감시 중")), 565, 215, alarm ? c.red : (count() > 0 ? c.amber : c.ink3), 28, "center", 800);
+
+          roundRect(g, 465, 262, 200, 40, 8);
+          g.fillStyle = c.soft; g.fill(); g.strokeStyle = c.line; g.stroke();
+          label(g, "축적 · " + (rcvAcc ? "있음" : "없음"), 565, 282, c.ink2, 17, "center", 700);
+
+          if (count() >= required() && rcvAcc && !alarm) {
+            roundRect(g, 465, 318, 200, 22, 8);
+            g.fillStyle = c.line; g.fill();
+            roundRect(g, 465, 318, 200 * Math.min(1, held / HOLD), 22, 8);
+            g.fillStyle = c.amber; g.fill();
+            label(g, "축적 " + Math.max(0, HOLD - held).toFixed(1) + "초", 565, 360, c.ink3, 15, "center", 700);
+          }
+
+          /* 지구음향 */
+          var ax = 800, ay = 150;
+          roundRect(g, ax, ay, 150, 110, 12);
+          g.fillStyle = alarm ? c.greenSoft : c.card; g.fill();
+          g.strokeStyle = alarm ? c.green : c.line; g.lineWidth = 3; g.stroke();
+          label(g, "지구음향", ax + 75, ay + 36, c.ink, 20, "center", 800);
+          label(g, alarm ? "경보" : "꺼짐", ax + 75, ay + 72, alarm ? c.green : c.ink3, 24, "center", 800);
+          if (alarm) {
+            for (var r = 0; r < 3; r++) {
+              g.beginPath();
+              g.arc(ax + 75, ay + 56, 46 + r * 12 + 4 * Math.sin(t * 6), -0.6, 0.6);
+              g.strokeStyle = c.green; g.lineWidth = 3; g.globalAlpha = 0.5 - r * 0.12; g.stroke();
+              g.globalAlpha = 1;
+            }
+          }
+          arrow(g, 690, 205, ax - 6, ay + 55, alarm ? c.green : c.line, 5);
+
+          label(g, "감지기 자체 축적 : " + (detAcc ? "있음 — 단서 검토" : "없음"), 60, 420, detAcc ? c.red : c.ink3, 20, "left", 800);
+          label(g, "수신기 축적 : " + (rcvAcc ? "있음(2.2.2와 별개)" : "없음"), 60, 446, c.ink3, 18, "left", 700);
+          label(g, "설명용 예시 로직", W - 30, H - 18, c.ink3, 16, "right", 700);
+        }
+        function reset() {
+          A = false; B = false; alarm = false; held = 0; t = 0;
+          el.aBtn.classList.remove("on"); el.bBtn.classList.remove("on");
+          el.no.textContent = "0"; el.stg.textContent = "대기 — 감지기 미작동";
+          stopSay(); verdicts(); draw(); narrate(true);
+        }
+        function step(dt) {
+          t += dt;
+          el.clk.textContent = t.toFixed(1) + " s";
+          if (!alarm && count() >= required()) {
+            if (rcvAcc) {
+              held += dt;
+              if (held >= HOLD) {
+                alarm = true; el.stg.textContent = "화재 판정 — 경보";
+                el.no.textContent = "2";
+                if (sfxOn) { tone(880, 0.16, "square", 0.05); tone(660, 0.2, "square", 0.05); }
+                narrate(true);
+              }
+            } else {
+              alarm = true; el.stg.textContent = "화재 판정 — 경보";
+              el.no.textContent = "1";
+              if (sfxOn) { tone(880, 0.16, "square", 0.05); tone(660, 0.2, "square", 0.05); }
+              narrate(true);
+            }
+          } else if (!alarm) {
+            held = 0;
+            el.stg.textContent = count() > 0 ? (cross ? "한 회로만 — 두 번째 대기" : "단독 — 판정 중") : "대기 — 감지기 미작동";
+          }
+          verdicts(); draw();
+        }
+        function loop(ts) {
+          if (!last) last = ts;
+          var dt = Math.min(0.08, (ts - last) / 1000);
+          last = ts;
+          if (playing && !alarm) step(dt);
+          requestAnimationFrame(loop);
+        }
+        el.aBtn.addEventListener("click", function () { A = !A; this.classList.toggle("on", A); ac(); if (sfxOn && A) tone(620, 0.08, "triangle", 0.03); if (A) el.no.textContent = String(Math.max(1, parseInt(el.no.textContent, 10))); verdicts(); draw(); narrate(false); });
+        el.bBtn.addEventListener("click", function () { B = !B; this.classList.toggle("on", B); ac(); if (sfxOn && B) tone(620, 0.08, "triangle", 0.03); verdicts(); draw(); narrate(false); });
+        var cb = root.querySelectorAll("[data-p3c]");
+        for (var ci = 0; ci < cb.length; ci++) {
+          cb[ci].addEventListener("click", function () {
+            cross = this.dataset.p3c === "cross";
+            for (var i = 0; i < cb.length; i++) cb[i].classList.toggle("on", cb[i] === this);
+            alarm = false; held = 0; verdicts(); draw(); narrate(true);
+          });
+        }
+        el.acc.addEventListener("click", function () {
+          detAcc = !detAcc; this.classList.toggle("on", detAcc);
+          this.textContent = "감지기 축적 " + (detAcc ? "있음" : "없음");
+          verdicts(); draw(); narrate(true);
+        });
+        el.rcc.addEventListener("click", function () {
+          rcvAcc = !rcvAcc; this.classList.toggle("on", rcvAcc);
+          this.textContent = "수신기 축적 " + (rcvAcc ? "있음" : "없음");
+          alarm = false; held = 0; verdicts(); draw(); narrate(true);
+        });
+        el.play.addEventListener("click", function () {
+          playing = !playing;
+          this.textContent = playing ? "⏸ 일시정지" : "▶ 재생";
+          this.classList.toggle("on", playing);
+          if (playing) { ac(); narrate(false); } else stopSay();
+        });
+        el.reset.addEventListener("click", reset);
+        el.voice.addEventListener("click", function () {
+          voiceOn = !voiceOn; this.classList.toggle("on", voiceOn);
+          this.textContent = voiceOn ? "🔊 내레이션" : "🔇 내레이션";
+          if (!voiceOn) stopSay(); else narrate(true);
+        });
+        el.sfx.addEventListener("click", function () {
+          sfxOn = !sfxOn; this.classList.toggle("on", sfxOn);
+          this.textContent = sfxOn ? "🎵 효과음" : "🔕 효과음";
+        });
+        el.play.classList.add("on");
+        verdicts(); draw(); narrate(false);
+        requestAnimationFrame(loop);
+      })();
+
+      /* ══ 학습 완료 체크 (저장만; 서버 동기화는 사이트 스크립트가 맡는다) ══ */
+      window.onDone = function (elx) {
+        try {
+          var KEY = "fire_study_marks_v1";
+          var all = JSON.parse(localStorage.getItem(KEY) || "{}");
+          var k = elx.getAttribute("data-done") || "2026-12-09::1";
+          all[k] = { key: k, done: !!elx.checked, ts: Date.now() };
+          localStorage.setItem(KEY, JSON.stringify(all));
+          var st = elx.parentNode && elx.parentNode.parentNode ? elx.parentNode.parentNode.querySelector(".save-state") : null;
+          if (st) st.textContent = elx.checked ? "저장됨" : "";
+        } catch (e) {}
+      };
+
+      /* ══ 회차 칩 (한 회차짜리 화면) ══ */
+      (function () {
+        var el = document.getElementById("roundChips");
+        if (!el) return;
+        el.innerHTML = '<button type="button" class="round-chip active" data-round="2026-12-09">2026-12-09<span class="cnt">교재</span></button>';
+      })();
+    })();
+    </script>
+
+    <!-- 📋 12-09 회차 검수표 — 마운트가 자기 데이터(#fx-inspection-data-1209)를 버튼에 넘긴다 -->
+    <div data-inspection-mount data-inspection-src="#fx-inspection-data-1209"></div>
+    </section>

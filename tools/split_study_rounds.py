@@ -192,6 +192,7 @@ def main(argv: list[str]) -> int:
             continue
         if p["lazy"]:                                  # 이미 나눈 회차 — 색인만 이어받는다
             prev = old_rounds.get(rid) or {}
+            entry["title"] = entry["title"] or prev.get("title") or ""   # 껍데기에는 h1 이 없어 제목을 못 읽는다
             entry["src"] = prev.get("src") or f"data/study-rounds/{rid}.html"
             entry["sections"] = prev.get("sections") or []
             index["rounds"][rid] = entry
