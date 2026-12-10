@@ -26,6 +26,8 @@
   ];
 
   var state = { kind: "rain", vol: 0.35, playing: false, autoPaused: false };
+  var NOTE_IDLE = "라디오나 영상이 재생되면 배경음은 잠시 멈춰요.";
+  var NOTE_AUTO = "라디오가 재생 중이라 배경음을 멈춰 두었어요.";
 
   /* ── 저장된 설정 ─────────────────────────────────────────── */
   (function load() {
@@ -466,6 +468,7 @@
 
   /* ── 화면(칩 + 패널) ─────────────────────────────────────── */
   var wrap = null, pop = null, mainBtn = null, moreBtn = null, volInput = null, volOut = null, kindBtns = [];
+  var noteEl = null;
   var miniBtn = null;
 
   var CSS = [
@@ -603,7 +606,8 @@
 
     var note = document.createElement("p");
     note.className = "fxAmb-note";
-    note.textContent = "라디오나 영상이 재생되면 배경음은 잠시 멈춰요.";
+    note.textContent = NOTE_IDLE;
+    noteEl = note;
 
     pop.appendChild(hd); pop.appendChild(kinds); pop.appendChild(vol); pop.appendChild(note);
     document.body.appendChild(pop);
@@ -666,6 +670,7 @@
       miniBtn.setAttribute("aria-label", "집중 배경음 끄기 (" + meta.label + " 재생 중)");
       miniBtn.setAttribute("title", "집중 배경음 끄기 — " + meta.label);
     }
+    if (noteEl) noteEl.textContent = state.autoPaused && !state.playing ? NOTE_AUTO : NOTE_IDLE;
     updateMini();
   }
 
