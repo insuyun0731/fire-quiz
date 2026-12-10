@@ -84,8 +84,8 @@ def check_media():
     else:
         bad("이전/다음 마당 핸들러 없음")
     radio = read("radio.html")
-    if "fx5-radio.js?v=3" in radio:
-        ok("radio.html 이 fx5-radio.js?v=3 를 부른다")
+    if "fx5-radio.js?v=4" in radio:
+        ok("radio.html 이 fx5-radio.js?v=4 를 부른다")
     else:
         bad("radio.html 의 fx5-radio.js 버전이 v=3 이 아니다")
 

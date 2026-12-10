@@ -494,7 +494,6 @@
     }
     m.classList.add("on");
     document.body.classList.add("fx-mini-on");         // ↑/↓ 버튼을 미니 플레이어 위로 올린다
-    document.body.style.setProperty("--fx-mini-h", (m.offsetHeight || 64) + "px");
     if (!el) return;
     var b = $("[data-mini-title]", m), s = $("[data-mini-sub]", m), tm = $("[data-mini-time]", m), pb = $("[data-mini-play]", m);
     if (b) b.textContent = titleOf(el.sec);
@@ -502,6 +501,8 @@
     if (s) s.textContent = el.audio.paused ? "일시정지 · " + (cur ? cur.title : "") : (cur ? "▶ " + cur.title : "재생 중");
     if (tm) tm.textContent = mmss(el.audio.currentTime);
     if (pb) pb.textContent = el.audio.paused ? "▶" : "⏸";
+    /* 글자를 다 채운 뒤에 높이를 재서 알려 준다 — ↑/↓ 가 이 높이만큼 위로 올라간다 */
+    document.body.style.setProperty("--fx-mini-h", Math.ceil(m.getBoundingClientRect().height || 64) + "px");
   }
   var ticking = false;
   window.addEventListener("scroll", function () {
