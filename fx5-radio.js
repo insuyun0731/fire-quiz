@@ -489,10 +489,12 @@
     if (!show) {
       m.classList.remove("on");
       document.body.classList.remove("fx-mini-on");   // ↑/↓ 버튼이 내려온다
+      document.body.style.removeProperty("--fx-mini-h");
       return;
     }
     m.classList.add("on");
     document.body.classList.add("fx-mini-on");         // ↑/↓ 버튼을 미니 플레이어 위로 올린다
+    document.body.style.setProperty("--fx-mini-h", (m.offsetHeight || 64) + "px");
     if (!el) return;
     var b = $("[data-mini-title]", m), s = $("[data-mini-sub]", m), tm = $("[data-mini-time]", m), pb = $("[data-mini-play]", m);
     if (b) b.textContent = titleOf(el.sec);
