@@ -84,10 +84,10 @@ def check_media():
     else:
         bad("이전/다음 마당 핸들러 없음")
     radio = read("radio.html")
-    if "fx5-radio.js?v=2" in radio:
-        ok("radio.html 이 fx5-radio.js?v=2 를 부른다")
+    if "fx5-radio.js?v=3" in radio:
+        ok("radio.html 이 fx5-radio.js?v=3 를 부른다")
     else:
-        bad("radio.html 의 fx5-radio.js 버전이 v=2 가 아니다")
+        bad("radio.html 의 fx5-radio.js 버전이 v=3 이 아니다")
 
 
 def clause_index():
@@ -242,7 +242,7 @@ def check_live():
         bad("라이브 fx.js 가 옛 판본")
     m = re.search(r"fx\.js\?v=(\d+)", study)
     if 'data-std="NFTC 203"' in study and m:
-        ok("라이브 study.html 이 새 판본(패널 기준·v=47)")
+        ok("라이브 study.html 이 새 판본(패널 기준 · fx.js?v=%s)" % m.group(1))
     else:
         bad("라이브 study.html 이 옛 판본")
 
