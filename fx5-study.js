@@ -141,7 +141,7 @@
     return box;
   }
 
-  var PAIRS_SHOWN = 8;
+  var PAIRS_SHOWN = 4;   /* 2026-12-10: 첫 화면에서 본문 진입이 늦지 않게 4쌍만 펼친다(나머지는 '더 보기') */
   function pairsCard(pairs, round) {
     var d = document.createElement("details");
     d.className = "fx5-pairs";

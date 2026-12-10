@@ -8,10 +8,10 @@
   <meta name="theme-color" content="#F4F6FA" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="소방스터디" />
+  <meta name="apple-mobile-web-app-title" content="소방패스" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
-  <title>🏠 홈 — 소방기술사 오늘의 학습</title>
+  <title>🏠 홈 — 소방패스</title>
   <meta name="description" content="오늘 공부한 시간, 제142회 필기 D-Day, 오늘의 학습 5종, 정답률 추이와 취약 분야를 한 화면에서." />
   <link rel="stylesheet" href="fx.css?v=49" />
   <style>
@@ -96,6 +96,251 @@
       .hm-quick-go { flex: 1 1 calc(50% - 7px); justify-content: center; }
       .hm-quick-go--doc { flex-basis: 100%; }
     }
+    /* ══ 2026-12-10 홈 리디자인 ═════════════════════════════════════
+       팔레트를 딥 네이비(#0F1E36) · 앰버 골드(#F59E0B) · 클린 슬레이트
+       (#F8FAFC)로 통일하고, 390px 첫 화면에 D-Day → 오늘 진행률 →
+       공부시간 3열 → 5단계 루틴이 한눈에 들어오도록 압축했다.
+       fx.css 토큰을 이 화면 안에서만 덮어쓴다(다른 페이지 영향 없음). */
+    .hm-body {
+      --hm-navy: #0F1E36; --hm-gold: #F59E0B; --hm-slate: #F8FAFC;
+      --bg: #F8FAFC; --bg-2: #EEF2F7;
+      --card-soft: #F8FAFC;
+      --blue: #0F1E36; --blue-d: #0F1E36; --blue-l: #EEF2F8; --blue-l2: #DBE3EF;
+      --line: #E5EAF2; --line-2: #D7E0EC;
+      --yellow: #F59E0B; --yellow-l: #FFF7E6; --warn: #B45309; --warn-line: #F5DFB6;
+    }
+    html[data-theme="dark"] .hm-body {
+      --bg: #0B1220; --bg-2: #070D18;
+      --card: #141F33; --card-soft: #182742;
+      --line: #26354E; --line-2: #314565;
+      --blue: #FBBF24; --blue-d: #FCD34D; --blue-l: #1B2A45; --blue-l2: #2C4062;
+      --yellow-l: #2A2113; --warn: #FACC15; --warn-line: #5A4419;
+    }
+
+    /* ── ① 첫 화면 압축 ─────────────────────────────────────── */
+    .hm-body .hm-shell { padding: 10px 12px 0; gap: 9px; }
+    .hm-body .hm-hero {
+      padding: 13px 13px 12px; gap: 10px; border-radius: 20px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 196px);
+      background:
+        radial-gradient(420px 200px at 0% -34%, rgba(15, 30, 54, .10), transparent 70%),
+        radial-gradient(360px 190px at 104% 128%, rgba(245, 158, 11, .15), transparent 70%),
+        var(--card);
+    }
+    html[data-theme="dark"] .hm-body .hm-hero {
+      background:
+        radial-gradient(420px 200px at 0% -34%, rgba(251, 191, 36, .12), transparent 70%),
+        radial-gradient(360px 190px at 104% 128%, rgba(251, 191, 36, .10), transparent 70%),
+        var(--card);
+    }
+    .hm-body .hm-hero-main { gap: 11px; }
+    .hm-body .hm-ring { flex: 0 0 86px; width: 86px; height: 86px; }
+    .hm-body .hm-ring-in b { font-size: 20px; letter-spacing: -1px; }
+    .hm-body .hm-ring-in b i { font-size: 10px; }
+    .hm-body .hm-hero-min { font-size: clamp(23px, 6.6vw, 30px); }
+    .hm-body .hm-hero-chips { gap: 4px; margin-top: 2px; }
+
+    /* D-Day — 앰버 골드로 첫 화면의 기준점 */
+    .hm-body .hm-dday {
+      position: relative; padding: 11px 12px 10px; border-radius: 15px; gap: 1px;
+      border-color: var(--blue-l2);
+      background: linear-gradient(158deg, rgba(15, 30, 54, .07), rgba(245, 158, 11, .13) 78%);
+      overflow: hidden;
+    }
+    .hm-body .hm-dday::before {
+      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+      background: linear-gradient(180deg, #FBBF24, #F59E0B);
+    }
+    html[data-theme="dark"] .hm-body .hm-dday {
+      background: linear-gradient(158deg, rgba(251, 191, 36, .10), rgba(251, 191, 36, .04) 78%);
+    }
+    .hm-body .hm-dday-top { color: #B45309; font-size: 9px; letter-spacing: .5px; }
+    html[data-theme="dark"] .hm-body .hm-dday-top { color: #FCD34D; }
+    .hm-body .hm-dday-num { color: var(--hm-navy); font-size: clamp(28px, 7.6vw, 36px); }
+    html[data-theme="dark"] .hm-body .hm-dday-num { color: #FDE68A; }
+    .hm-body .hm-dday-name { color: var(--ink-2); }
+    .hm-body .hm-dday-reg { margin-top: 4px; padding: 3px 6px; font-size: 9.5px; }
+
+    .hm-body .hm-topbar .hub-logo {
+      background: none; padding: 0; overflow: hidden;
+      box-shadow: 0 6px 14px -8px rgba(11, 19, 43, .9), 0 0 0 1px rgba(15, 30, 54, .08);
+    }
+    html[data-theme="dark"] .hm-body .hm-topbar .hub-logo { background: none; }
+    .hm-body .hm-topbar .hub-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    /* ── ② 공부시간 3열 대칭 ───────────────────────────────── */
+    .hm-body .hm-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .hm-body .hm-tiles .hm-tile:nth-child(3) { grid-column: auto; }
+    .hm-body .hm-tile { padding: 9px 10px 8px; border-radius: 14px; gap: 2px; }
+    .hm-body .hm-tile::after { width: 3px; }
+    .hm-body .hm-tile:nth-child(1)::after { background: linear-gradient(180deg, #FBBF24, #F59E0B); }
+    .hm-body .hm-tile:nth-child(2)::after { background: linear-gradient(180deg, #33496B, #0F1E36); }
+    .hm-body .hm-tile:nth-child(3)::after { background: linear-gradient(180deg, #94A3B8, #64748B); }
+    .hm-body .hm-tile > b { font-size: clamp(15px, 4.4vw, 19px); }
+    .hm-body .hm-tile > em { font-size: 9px; }
+
+    .hm-body .hm-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .hm-body .hm-tile--mini {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline; gap: 1px 7px;
+      padding: 8px 10px 7px; border-radius: 13px;
+    }
+    .hm-body .hm-tile--mini::after { background: linear-gradient(180deg, #475569, #0F1E36); }
+    .hm-body .hm-tile--mini:nth-child(2)::after { background: linear-gradient(180deg, #FBBF24, #F59E0B); }
+    .hm-body .hm-tile--mini > span { font-size: 9.5px; }
+    .hm-body .hm-tile--mini > b { justify-self: end; font-size: 15px; }
+    .hm-body .hm-tile--mini > em { grid-column: 1 / -1; font-size: 9px; }
+
+    /* ── ③ 경고 배지 → 작은 상태 점 ─────────────────────────── */
+    .hm-body #hmChipSync {
+      flex: 0 0 auto; width: 10px; height: 10px; min-width: 0; padding: 0;
+      border: 0; border-radius: 50%; overflow: hidden; font-size: 0; line-height: 0;
+      background: #94A3B8; box-shadow: 0 0 0 3px rgba(148, 163, 184, .18);
+      transition: background .2s ease, box-shadow .2s ease;
+    }
+    .hm-body #hmChipSync.hm-chip--ok { background: #10B981; box-shadow: 0 0 0 3px rgba(16, 185, 129, .18); }
+    .hm-body #hmChipSync.hm-chip--warn { background: #F59E0B; box-shadow: 0 0 0 3px rgba(245, 158, 11, .22); }
+    .hm-body #hmChipSync.hm-chip--off { background: #94A3B8; }
+    .hm-body .fx5-sync, .hm-body .fx5-sync.is-ok, .hm-body .fx5-sync.is-warn, .hm-body .fx5-sync.is-off {
+      flex: 0 0 auto; width: 9px; height: 9px; padding: 0; border: 0; border-radius: 50%;
+      overflow: hidden; font-size: 0; line-height: 0; background: #64748B;
+      box-shadow: 0 0 0 3px rgba(148, 163, 184, .16); cursor: pointer;
+    }
+    .hm-body .fx5-sync > *, .hm-body .fx5-sync i { display: none; }
+    .hm-body .fx5-sync.is-ok { background: #34D399; box-shadow: 0 0 0 3px rgba(52, 211, 153, .20); }
+    .hm-body .fx5-sync.is-warn { background: #FBBF24; box-shadow: 0 0 0 3px rgba(251, 191, 36, .22); }
+    .hm-body .fx5-sync.is-off { background: #64748B; }
+
+    /* ── ④ 같은 날짜 콘텐츠: 한 줄 칩 띠 ───────────────────── */
+    .hm-body .fx5-cross--slim {
+      display: flex; align-items: center; gap: 8px; min-width: 0;
+      margin: -2px 2px 0; padding: 0;
+    }
+    .hm-body .fx5-cross-lab {
+      flex: 0 0 auto; display: inline-flex; align-items: baseline; gap: 4px;
+      font-size: 10px; font-weight: 900; letter-spacing: -.2px; color: var(--ink-3);
+    }
+    .hm-body .fx5-cross-lab em { font-style: normal; font-weight: 700; color: var(--ink-3); }
+    .hm-body .fx5-cross--slim .fx5-cross-row { flex: 1 1 auto; gap: 5px; padding: 0; min-width: 0; }
+    .hm-body .fx5-cross--slim .fx5-cross-a {
+      padding: 4px 8px; font-size: 10px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card); box-shadow: none;
+    }
+    .hm-body .fx5-cross--slim .fx5-cross-a.is-done { border-color: #8FE3B8; background: var(--green-l); }
+
+    /* ── ④-2 대표 카드·차트도 네이비/골드 톤으로 ────────────── */
+    .hm-body .hm-focus {
+      background:
+        radial-gradient(220px 180px at 108% -30%, rgba(245, 158, 11, .34), transparent 70%),
+        linear-gradient(135deg, #16263F 0%, #0F1E36 58%, #0B1729 100%);
+      box-shadow: 0 14px 26px -22px rgba(11, 19, 43, .95), inset 0 1px 0 rgba(255, 255, 255, .07);
+    }
+    .hm-body .hm-focus .hm-card-head h2 { color: #F8FAFC; }
+    .hm-body .hm-focus .hm-card-meta { color: rgba(248, 250, 252, .72); }
+    .hm-body .hm-focus-title { color: #FFFFFF; }
+    .hm-body .hm-focus-title i { color: #FBBF24; }
+    .hm-body .hm-focus-txt { color: rgba(248, 250, 252, .86); }
+    .hm-body .hm-focus-chips span {
+      background: rgba(255, 255, 255, .10); border-color: rgba(255, 255, 255, .22); color: #F8FAFC;
+    }
+    .hm-body .hm-focus-cta {
+      color: #0F1E36; border-color: #C2820B;
+      background: linear-gradient(180deg, #FCD34D, #F59E0B);
+      box-shadow: 0 3px 0 #C2820B;
+    }
+    .hm-body .hm-focus-cta:hover, .hm-body .hm-focus-cta:active { color: #0F1E36; }
+    .hm-body .hm-week-bar > i { background: linear-gradient(180deg, #93A4BE, #33496B); }
+    .hm-body .hm-week-col.is-today .hm-week-bar { border-color: var(--hm-gold); box-shadow: 0 0 0 2px rgba(245, 158, 11, .18); }
+    .hm-body .hm-week-col.is-today .hm-week-bar > i { background: linear-gradient(180deg, #FCD34D, #F59E0B); }
+    html[data-theme="dark"] .hm-body .hm-week-bar > i { background: linear-gradient(180deg, #94A3B8, #64748B); }
+    .hm-body .hm-weak-track > i { background: linear-gradient(90deg, #FBBF24, #F59E0B); }
+    .hm-body .hm-weak-row:nth-child(1) .hm-weak-track > i { background: linear-gradient(90deg, #FCA5A5, #EF4444); }
+
+    /* ── ⑤ 진척 바 색 ──────────────────────────────────────── */
+    .hm-body .hm-item-track > i,
+    .hm-body .hm-progress > i { background: linear-gradient(90deg, #FBBF24, #F59E0B); }
+    .hm-body .hm-item.is-done .hm-item-track > i { background: linear-gradient(90deg, #34D399, #0FA958); }
+    .hm-body .hm-bar-fill { background: linear-gradient(180deg, #CBD5E1, #64748B); }
+    .hm-body .hm-dot { background: #1E3A8A; }
+    .hm-body .hm-dot--pe { background: #F59E0B; }
+    html[data-theme="dark"] .hm-body .hm-bar-fill { background: linear-gradient(180deg, #94A3B8, #475569); }
+    html[data-theme="dark"] .hm-body .hm-dot { background: #FCD34D; }
+
+    /* ── ⑥ 상세 접이식 카드 ────────────────────────────────── */
+    .hm-body .hm-grid > details.hm-card { display: block; grid-column: span 6 !important; }
+    .hm-body .hm-fold { padding: 0; overflow: hidden; }
+    .hm-body .hm-fold-sum {
+      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
+      padding: 13px 15px; min-width: 0;
+    }
+    .hm-body .hm-fold-sum::-webkit-details-marker { display: none; }
+    .hm-body .hm-fold-t {
+      font-size: 13.5px; font-weight: 900; letter-spacing: -.45px; color: var(--ink);
+      min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .hm-body .hm-fold-sum .hm-card-meta { margin-left: auto; }
+    .hm-body .hm-fold-cue {
+      flex: 0 0 auto; font-size: 9px; font-weight: 900; letter-spacing: -.1px;
+      color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 3px 7px;
+    }
+    .hm-body .hm-fold[open] .hm-fold-cue { color: var(--blue-d); border-color: var(--blue-l2); }
+    .hm-body .hm-fold-cue::after { content: "▾"; margin-left: 3px; font-size: 8px; }
+    .hm-body .hm-fold[open] .hm-fold-cue::after { content: "▴"; }
+    .hm-body .hm-fold-body { padding: 11px 15px 14px; border-top: 1px solid var(--line); }
+    .hm-body .hm-fold-sum:focus-visible { outline: 2px solid var(--hm-gold); outline-offset: -2px; border-radius: 20px; }
+
+    /* ── ⑦ 하단 유틸리티 ───────────────────────────────────── */
+    .hm-body .hm-utils { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 1px; }
+    .hm-body .hm-util {
+      display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border-radius: 14px; background: var(--card); border: 1px solid var(--line);
+      box-shadow: var(--sh-1); text-decoration: none; color: inherit;
+      transition: border-color .12s ease, transform .12s ease;
+    }
+    .hm-body .hm-util:hover, .hm-body .hm-util:active { border-color: var(--blue-l2); }
+    .hm-body .hm-util-ic {
+      flex: 0 0 30px; width: 30px; height: 30px; border-radius: 10px;
+      display: grid; place-items: center; font-size: 15px;
+      background: var(--blue-l); border: 1px solid var(--line);
+    }
+    .hm-body .hm-util-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .hm-body .hm-util-tx b {
+      font-size: 12px; font-weight: 900; letter-spacing: -.3px; color: var(--ink);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .hm-body .hm-util-tx em {
+      font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--ink-3);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .hm-body .hm-util-go { flex: 0 0 auto; font-size: 12px; font-weight: 900; color: var(--ink-3); }
+    .hm-body .hm-util:hover .hm-util-go { color: var(--hm-gold); }
+
+    /* ── ⑧ 폭별 배치 ───────────────────────────────────────── */
+    @media (max-width: 759px) {
+      .hm-body .hm-hero { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+      .hm-body .hm-dday {
+        display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 9px;
+        align-items: center; padding: 9px 11px 9px 13px;
+      }
+      .hm-body .hm-dday-top { grid-column: 1 / -1; }
+      .hm-body .hm-dday-num { grid-row: 2 / span 2; font-size: 27px; }
+      .hm-body .hm-dday-name { grid-column: 2; font-size: 11px; }
+      .hm-body .hm-dday-date { grid-column: 2; font-size: 10px; }
+      .hm-body .hm-dday-reg { grid-column: 1 / -1; margin-top: 5px; }
+      .hm-body .hm-util-tx em { white-space: normal; }
+    }
+    @media (min-width: 760px) {
+      .hm-body .hm-shell { padding: 14px 16px 0; gap: 12px; }
+      .hm-body .hm-strip { display: flex; gap: 8px; }
+      .hm-body .hm-tile--mini {
+        flex: 0 0 auto; display: inline-flex; align-items: baseline; gap: 7px;
+        padding: 7px 12px; grid-template-columns: none;
+      }
+      .hm-body .hm-tile--mini > b { justify-self: auto; font-size: 14px; }
+      .hm-body .hm-tile--mini > em { display: none; }
+      .hm-body .hm-utils { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .hm-body .hm-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
   </style>
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
@@ -104,9 +349,9 @@
   <header class="topbar hm-topbar">
     <div class="topbar-inner">
       <div class="hub-top">
-        <span class="hub-logo" aria-hidden="true">🏠</span>
+        <span class="hub-logo" aria-hidden="true"><img src="icons/icon-192.png" alt="" /></span>
         <div class="hub-brand">
-          <b>소방기술사 홈</b>
+          <b>소방패스</b>
           <em id="hmToday">2026년 12월 3일 (목) · 오후 8:31</em>
         </div>
         <span class="hm-chip hm-chip--off" id="hmChipSync" data-fq-base="hm-chip" title="동기화 상태">☁️ 확인 중</span>
@@ -129,34 +374,11 @@
   </header>
 
   <main class="hm-shell">
-    <!-- ── 오늘의 5단계 학습 루틴 (2026-12-09 5차 · 3·6·7·16번) ──────
-         웹툰 → 교안 → 라디오 → 60문제 → 서술형. 순서를 지켜 한 칸씩
-         채우는 하루 흐름이고, 끝에는 '오늘 남은 공부 이어하기' 1버튼과
-         서버 동기화 상태를 둔다. 값은 아래 대시보드가 읽는 서버 회차·
-         기기 체크를 그대로 쓴다(새 저장소 없음). -->
-    <section class="fx5-routine fx5-band" id="hmRoutine" aria-label="오늘의 5단계 학습 루틴">
-      <div class="fx5-routine-head">
-        <h2><span class="fx5-lamp" aria-hidden="true"></span>오늘의 5단계 루틴</h2>
-        <span class="fx5-routine-meta"><b id="hmRoutineDone">0</b> / 5 완료</span>
-      </div>
-      <ol class="fx5-steps" id="hmRoutineBar"></ol>
-      <div class="fx5-continue">
-        <span class="fx5-continue-lead" id="hmContinueLead">오늘의 순서를 확인하는 중…</span>
-        <span class="fx5-sync" id="hm5Sync" title="서버 기록과 이 기기 체크의 동기화 상태"><i aria-hidden="true"></i><span>서버 확인 중</span></span>
-        <a class="fx5-continue-btn" id="hmContinue" href="study.html">오늘 남은 공부 이어하기 →</a>
-      </div>
-    </section>
+    <!-- ══ 1. 첫 화면(Above the fold) ══════════════════════════════════
+         D-Day · 오늘 진행률 → 공부시간 3열 → 오늘의 5단계 루틴 순서로
+         390px 한 화면에 들어오도록 압축했다. (2026-12-10 리디자인) -->
 
-    <!-- 같은 날짜 콘텐츠 1탭 교차 이동 (17번) — 웹툰·교안·라디오·문제·서술형 -->
-    <nav class="fx5-cross" id="hmCross" aria-label="같은 날짜 콘텐츠 바로가기">
-      <div class="fx5-cross-head">
-        <h3>같은 날짜 콘텐츠</h3>
-        <em id="hmCrossDate">오늘</em>
-      </div>
-      <div class="fx5-cross-row" id="hmCrossRow"></div>
-    </nav>
-
-    <!-- ── 히어로: 오늘의 공부 링 + D-Day + 상태 ───────────────── -->
+    <!-- ── 히어로: 오늘의 공부 링 + D-Day ───────────────── -->
     <section class="hm-hero" aria-label="오늘의 현황과 시험 D-Day">
       <div class="hm-hero-main">
         <div class="hm-ring" role="img" aria-labelledby="hmRingLabel">
@@ -166,8 +388,8 @@
                     stroke-dasharray="263.9" stroke-dashoffset="263.9"></circle>
             <defs>
               <linearGradient id="hmRingGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#60A5FA"></stop>
-                <stop offset="1" stop-color="#2563EB"></stop>
+                <stop offset="0" stop-color="#FBBF24"></stop>
+                <stop offset="1" stop-color="#F59E0B"></stop>
               </linearGradient>
             </defs>
           </svg>
@@ -196,14 +418,40 @@
       </a>
     </section>
 
-    <!-- ── 누적 공부시간 타일 ──────────────────────────────────── -->
+    <!-- ── 공부시간: 오늘 / 이번 주 / 이번 달 3열 대칭 ─────────── -->
     <section class="hm-tiles" aria-label="공부시간 누적">
       <div class="hm-tile"><span>오늘</span><b id="hmTileToday">0<u>분</u></b><em id="hmTileTodaySub">목표 0분</em></div>
       <div class="hm-tile"><span>이번 주</span><b id="hmTileWeek">0<u>분</u></b><em>월~일 누적</em></div>
       <div class="hm-tile"><span>이번 달</span><b id="hmTileMonth">0<u>분</u></b><em id="hmTileMonthSub">목표 계산 중</em></div>
-      <div class="hm-tile hm-tile--sm"><span>연속 학습</span><b id="hmTileStreak">0<u>일</u></b><em>🔥 끊기지 않게</em></div>
-      <div class="hm-tile hm-tile--sm"><span>최장 기록</span><b id="hmTileLongest">0<u>일</u></b><em id="hmTileLongestSub">—</em></div>
     </section>
+
+    <!-- ── 연속·최장 기록 (보조 한 줄) ─────────────────────────── -->
+    <section class="hm-strip" aria-label="연속 학습 기록">
+      <div class="hm-tile hm-tile--mini"><span>연속 학습</span><b id="hmTileStreak">0<u>일</u></b><em>🔥 끊기지 않게</em></div>
+      <div class="hm-tile hm-tile--mini"><span>최장 기록</span><b id="hmTileLongest">0<u>일</u></b><em id="hmTileLongestSub">—</em></div>
+    </section>
+
+    <!-- ── 오늘의 5단계 학습 루틴 ───────────────────────────────
+         웹툰 → 교안 → 라디오 → 60문제 → 서술형. 값은 아래 대시보드가
+         읽는 서버 회차·기기 체크를 그대로 쓴다(새 저장소 없음). -->
+    <section class="fx5-routine fx5-band" id="hmRoutine" aria-label="오늘의 5단계 학습 루틴">
+      <div class="fx5-routine-head">
+        <h2><span class="fx5-lamp" aria-hidden="true"></span>오늘의 5단계 루틴</h2>
+        <span class="fx5-routine-meta"><b id="hmRoutineDone">0</b> / 5 완료</span>
+      </div>
+      <ol class="fx5-steps" id="hmRoutineBar"></ol>
+      <div class="fx5-continue">
+        <span class="fx5-continue-lead" id="hmContinueLead">오늘의 순서를 확인하는 중…</span>
+        <span class="fx5-sync fx5-sync--dot" id="hm5Sync" title="서버 기록과 이 기기 체크의 동기화 상태"><i aria-hidden="true"></i><span>서버 확인 중</span></span>
+        <a class="fx5-continue-btn" id="hmContinue" href="study.html">오늘 남은 공부 이어하기 →</a>
+      </div>
+    </section>
+
+    <!-- 같은 날짜의 나머지 콘텐츠 (5단계 루틴과 겹치지 않는 것만 한 줄로) -->
+    <nav class="fx5-cross fx5-cross--slim" id="hmCross" aria-label="같은 날짜 콘텐츠 바로가기">
+      <span class="fx5-cross-lab">같은 날짜<em id="hmCrossDate">오늘</em></span>
+      <div class="fx5-cross-row" id="hmCrossRow"></div>
+    </nav>
 
     <div class="hm-grid">
       <!-- ── 오늘의 학습 5종 ─────────────────────────────────── -->
@@ -232,7 +480,7 @@
         <div class="hm-legend-note" id="hmTrendFoot">최근 8회</div>
       </section>
 
-      <!-- ── ⏱️ 오늘 5분 최소 루틴 (2026-12-07 2차 패치 ②) ───────────────
+      <!-- ── ⏱️ 오늘 5분 최소 루틴 ───────────────────────────────
            바쁜 날용 바로가기 — 5문제만 5분으로 끊고, 틀린 문제는 틀린 문제 탭에 쌓인다. -->
       <section class="hm-card hm-quick hm-span-6" aria-label="오늘 5분 최소 루틴">
         <div class="hm-card-head">
@@ -248,27 +496,7 @@
         <p class="hm-quick-note">교안 3줄은 오늘의 공부 맨 위 <b>이 장의 구성</b>에서 절 제목만 훑어도 됩니다. 5분이 남으면 그것만으로 충분합니다.</p>
       </section>
 
-      <!-- ── 🧠 내 취약점 TOP 3 · 장기기억 (2026-12-07 2차 패치 ③) ──────── -->
-      <section class="hm-card hm-memo hm-span-6" aria-label="내 취약점 TOP 3 장기기억">
-        <div class="hm-card-head">
-          <h2><span>🧠 내 취약점 TOP 3 · 장기기억</span></h2>
-          <span class="hm-card-meta" id="hmMemoMeta">기억 확인 중…</span>
-        </div>
-        <div class="hm-memo-list" id="hmMemoList"><p class="hm-empty">장기기억을 불러오는 중입니다.</p></div>
-        <p class="hm-note">매주 일요일 20:30 주간 분석이 쌓은 <b>취약점 추론</b>입니다(근거 2건 이상 · 검토 완료). 최근 정정된 법령이 있으면 함께 표시합니다.</p>
-      </section>
-
-      <!-- ── AI 취약 분야 TOP 5 ──────────────────────────────── -->
-      <section class="hm-card hm-span-6" aria-label="AI 취약 분야 TOP 5">
-        <div class="hm-card-head">
-          <h2><span>AI 취약 분야 TOP 5</span></h2>
-          <span class="hm-card-meta">오답·헷갈림 <b id="hmWeakTotal">0</b>건</span>
-        </div>
-        <div class="hm-weak" id="hmWeak"></div>
-        <p class="hm-note">Supabase에 쌓인 실제 오답표시·헷갈림표시를 그대로 집계했습니다. 삭제한 항목은 빼고 셉니다.</p>
-      </section>
-
-      <!-- ── AI 추천 집중 학습 ───────────────────────────────── -->
+      <!-- ── 🎯 오늘의 한 곳: AI 추천 집중 학습 (대표 약점 카드 ①) ──── -->
       <section class="hm-card hm-focus hm-span-6" aria-label="AI 추천 집중 학습">
         <div class="hm-card-head">
           <h2><span>🎯 AI 추천 집중 학습</span></h2>
@@ -280,20 +508,45 @@
         <a class="hm-focus-cta" id="hmFocusCta" href="pe.html?v=27">지금 풀러 가기 →</a>
       </section>
 
-      <!-- ── 🎨 오답 단원 웹툰 복습 (5차 18번) ───────────────────
-           가장 약한 곳을 오늘 예습 웹툰·교안 절로 바로 잇는다. -->
-      <section class="hm-card hm-span-6" aria-label="오답 단원 웹툰 복습">
+      <!-- ── 🧠 내 취약점 TOP 3 · 장기기억 (대표 약점 카드 ②) ──────── -->
+      <section class="hm-card hm-memo hm-span-6" aria-label="내 취약점 TOP 3 장기기억">
         <div class="hm-card-head">
-          <h2><span>🎨 오답 단원 웹툰 복습</span></h2>
-          <span class="hm-card-meta" id="hmToonMeta">—</span>
+          <h2><span>🧠 내 취약점 TOP 3 · 장기기억</span></h2>
+          <span class="hm-card-meta" id="hmMemoMeta">기억 확인 중…</span>
         </div>
-        <p class="hm-toon-txt" id="hmToonTxt">오답 기록을 모으고 있습니다.</p>
-        <div class="hm-toon-chips" id="hmToonChips"></div>
-        <div class="hm-quick-acts" style="margin-top:8px;">
-          <a class="hm-quick-go hm-quick-go--fire" id="hmToonGo" href="preview-private.html">🎨 예습 웹툰으로 복습</a>
-          <a class="hm-quick-go hm-quick-go--doc" id="hmToonDoc" href="study.html">📚 그 단원 교안 3줄</a>
-        </div>
+        <div class="hm-memo-list" id="hmMemoList"><p class="hm-empty">장기기억을 불러오는 중입니다.</p></div>
+        <p class="hm-note">매주 일요일 20:30 주간 분석이 쌓은 <b>취약점 추론</b>입니다(근거 2건 이상 · 검토 완료). 최근 정정된 법령이 있으면 함께 표시합니다.</p>
       </section>
+
+      <!-- ── 상세 접이식 ①: AI 취약 분야 TOP 5 ─────────────────── -->
+      <details class="hm-card hm-fold hm-span-6" aria-label="AI 취약 분야 TOP 5">
+        <summary class="hm-fold-sum">
+          <span class="hm-fold-t">📊 AI 취약 분야 TOP 5</span>
+          <span class="hm-card-meta">오답·헷갈림 <b id="hmWeakTotal">0</b>건</span>
+          <span class="hm-fold-cue" aria-hidden="true">펼치기</span>
+        </summary>
+        <div class="hm-fold-body">
+          <div class="hm-weak" id="hmWeak"></div>
+          <p class="hm-note">Supabase에 쌓인 실제 오답표시·헷갈림표시를 그대로 집계했습니다. 삭제한 항목은 빼고 셉니다.</p>
+        </div>
+      </details>
+
+      <!-- ── 상세 접이식 ②: 오답 단원 웹툰 복습 ─────────────────── -->
+      <details class="hm-card hm-fold hm-span-6" aria-label="오답 단원 웹툰 복습">
+        <summary class="hm-fold-sum">
+          <span class="hm-fold-t">🎨 오답 단원 웹툰 복습</span>
+          <span class="hm-card-meta" id="hmToonMeta">—</span>
+          <span class="hm-fold-cue" aria-hidden="true">펼치기</span>
+        </summary>
+        <div class="hm-fold-body">
+          <p class="hm-toon-txt" id="hmToonTxt">오답 기록을 모으고 있습니다.</p>
+          <div class="hm-toon-chips" id="hmToonChips"></div>
+          <div class="hm-quick-acts" style="margin-top:8px;">
+            <a class="hm-quick-go hm-quick-go--fire" id="hmToonGo" href="preview-private.html">🎨 예습 웹툰으로 복습</a>
+            <a class="hm-quick-go hm-quick-go--doc" id="hmToonDoc" href="study.html">📚 그 단원 교안 3줄</a>
+          </div>
+        </div>
+      </details>
 
       <!-- ── 이번 주 리듬 ────────────────────────────────────── -->
       <section class="hm-card hm-span-7" aria-label="이번 주 공부 리듬">
@@ -305,7 +558,7 @@
         <div class="hm-week-foot" id="hmWeekFoot"></div>
       </section>
 
-      <!-- ── 오프라인 저장 현황 ──────────────────────────────── -->
+      <!-- ── 오프라인 저장 현황 ───────────────────────────────── -->
       <section class="hm-card hm-span-5 hm-offline" aria-label="오프라인 저장 현황">
         <div class="hm-card-head">
           <h2><span>오프라인 저장</span></h2>
@@ -323,42 +576,34 @@
           <span class="hm-chip" id="hmQueueChip">대기 0건</span>
         </div>
       </section>
+    </div>
 
-      <!-- ── 📣 연재·검수 공지 게시판 (지피티 ↔ 피클 팀) ─────────── -->
-      <section class="hm-card" aria-label="연재·검수 공지 게시판">
-        <div class="hm-card-head">
-          <h2><span>📣 연재·검수 공지 게시판</span></h2>
-          <span class="hm-card-meta">지피티 ↔ 피클 팀</span>
-        </div>
-        <a class="hm-item" href="ai-hub.html">
-          <span class="hm-item-ic" aria-hidden="true">🗂</span>
-          <span class="hm-item-body">
-            <span class="hm-item-top"><b>누가 언제 게시·검수했는지 한눈에</b><em>날짜별 현황판 · 고정 시간표 · 공지 피드</em></span>
-          </span>
-          <span class="hm-item-state">열기 →</span>
-        </a>
-        <p class="hm-note">교안·라디오·문제·서술형·예습 웹툰을 날짜별로 모아, 누가 언제 무엇을 게시했고 지피티가 무엇을 검수했는지 보여 줍니다. 프롬프트 원문·상세는 비공개 작업실에 두고, 이 게시판에는 결과·한 줄 확인만 남깁니다. · <a href="https://github.com/insuyun0731/fire-quiz/blob/main/data/AI-COLLAB.md" target="_blank" rel="noopener">협업 규약 보기</a></p>
-      </section>
-
-      <!-- ── 🧭 AI 팀 운영 가이드 배너 ───────────────────────── -->
-      <section class="hm-card hm-guide" aria-label="AI 팀 운영 가이드">
-        <div class="hm-guide-in">
-          <span class="hm-guide-ic" aria-hidden="true">🧭</span>
-          <span class="hm-guide-txt">
-            <b>AI 팀 운영 가이드 · 명령·담당·시간표</b>
-            <em>누구에게 말할지 · 5인 담당 · KST 시간표</em>
-          </span>
-          <span class="hm-guide-tags">
-            <span>📮 5가지 경우</span>
-            <span>👥 5인 담당</span>
-            <span>🕘 04:30~23:30</span>
-          </span>
-          <span class="hm-guide-acts">
-            <a class="hm-guide-go" href="team-guide.html">가이드 열기 →</a>
-            <a class="hm-guide-sub" href="ai-hub.html">공지 게시판</a>
-          </span>
-        </div>
-      </section>
+    <!-- ── 하단 유틸리티: 공지 게시판 · AI 팀 가이드 ───────────── -->
+    <div class="hm-utils">
+      <a class="hm-util" href="ai-hub.html">
+        <span class="hm-util-ic" aria-hidden="true">📣</span>
+        <span class="hm-util-tx">
+          <b>연재·검수 공지 게시판</b>
+          <em>누가 언제 게시·검수했는지 한눈에</em>
+        </span>
+        <span class="hm-util-go" aria-hidden="true">→</span>
+      </a>
+      <a class="hm-util" href="team-guide.html">
+        <span class="hm-util-ic" aria-hidden="true">🧭</span>
+        <span class="hm-util-tx">
+          <b>AI 팀 운영 가이드</b>
+          <em>명령·담당·KST 시간표 · 5인 담당</em>
+        </span>
+        <span class="hm-util-go" aria-hidden="true">→</span>
+      </a>
+      <a class="hm-util" href="https://github.com/insuyun0731/fire-quiz/blob/main/data/AI-COLLAB.md" target="_blank" rel="noopener">
+        <span class="hm-util-ic" aria-hidden="true">📄</span>
+        <span class="hm-util-tx">
+          <b>협업 규약</b>
+          <em>프롬프트 원문은 비공개 작업실 · 결과만 게시</em>
+        </span>
+        <span class="hm-util-go" aria-hidden="true">↗</span>
+      </a>
     </div>
   </main>
 
@@ -1005,7 +1250,8 @@
       var extra = [
         { id: "pe", icon: "📝", name: "기술사 30", href: "pe.html", done: !!(m.items || []).filter(function (i) { return i.id === "pe"; })[0] && !!(m.items || []).filter(function (i) { return i.id === "pe"; })[0].done }
       ];
-      var items = st.concat(extra);
+      /* 5단계 루틴과 겹치는 5종은 위 루틴 띠가 이미 보여 준다 → 나머지만 한 줄로 */
+      var items = extra;
       row.innerHTML = items.map(function (s) {
         var href = s.href;
         if (s.id === "pe") href = "pe.html?round=" + m.today;

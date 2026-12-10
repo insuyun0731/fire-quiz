@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="소방스터디" />
+  <meta name="apple-mobile-web-app-title" content="소방패스" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <meta name="theme-color" content="#0B1220" />
@@ -645,6 +645,77 @@
 
 </style>
   <script src="auth-gate.js?v=35"></script>
+  <style>
+    /* ── 0화 「등장인물」 카드 (2026-12-10) ─────────────────────────
+       episode.json 의 cast 배열(name·role·persona·relation·look)만 읽어
+       그린다. cast 가 없거나 빈 회차(본편)에서는 아예 그리지 않는다. */
+    .wt-cast { margin: 14px auto 18px; max-width: 760px; padding: 0 2px; }
+    .wt-cast-h {
+      display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+      margin: 0 0 9px; padding: 0 2px;
+    }
+    .wt-cast-h h2 {
+      margin: 0; font-size: 14px; font-weight: 900; letter-spacing: -.5px;
+      color: var(--ink); display: inline-flex; align-items: center; gap: 6px;
+    }
+    .wt-cast-h .n {
+      font-size: 10px; font-weight: 800; color: #B45309; background: #FFF7E6;
+      border: 1px solid #F2D69A; border-radius: 999px; padding: 2px 8px; letter-spacing: -.1px;
+    }
+    .wt-cast-h em {
+      font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--ink-3);
+      letter-spacing: -.1px; margin-left: auto;
+    }
+    .wt-cast-grid { display: grid; gap: 8px; grid-template-columns: 1fr; }
+    .wt-cast-card {
+      display: flex; gap: 10px; align-items: flex-start; min-width: 0;
+      background: var(--card); border: 1px solid var(--line); border-radius: 15px;
+      padding: 11px 12px; box-shadow: var(--sh-1);
+    }
+    .wt-cast-ava {
+      flex: 0 0 38px; width: 38px; height: 38px; border-radius: 12px;
+      display: grid; place-items: center; font-size: 14px; font-weight: 900;
+      color: #0F1E36; background: linear-gradient(160deg, #FCD34D, #F59E0B);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5);
+      letter-spacing: -.5px;
+    }
+    .wt-cast-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .wt-cast-name { margin: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; min-width: 0; }
+    .wt-cast-name b { font-size: 13.5px; font-weight: 900; letter-spacing: -.4px; color: var(--ink); }
+    .wt-cast-name .role {
+      font-size: 10px; font-weight: 800; color: var(--ink-2); letter-spacing: -.1px;
+      background: var(--card-soft); border: 1px solid var(--line); border-radius: 999px; padding: 2px 7px;
+      white-space: nowrap;
+    }
+    .wt-cast-name .age {
+      margin-left: auto; font-size: 10.5px; font-weight: 900; color: var(--ink-3);
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .wt-cast-line {
+      margin: 0; font-size: 11.5px; font-weight: 700; line-height: 1.55; color: var(--ink-2);
+      letter-spacing: -.2px;
+    }
+    .wt-cast-line.persona::before { content: "성격 "; font-size: 9px; font-weight: 900; color: #B45309; letter-spacing: 0; }
+    .wt-cast-line.rel { color: var(--ink-3); }
+    .wt-cast-look { margin-top: 1px; }
+    .wt-cast-look > summary {
+      list-style: none; cursor: pointer; font-size: 10px; font-weight: 800; color: var(--blue-d);
+      letter-spacing: -.1px; display: inline-flex; align-items: center; gap: 3px;
+    }
+    .wt-cast-look > summary::-webkit-details-marker { display: none; }
+    .wt-cast-look > summary::after { content: "▾"; font-size: 8px; }
+    .wt-cast-look[open] > summary::after { content: "▴"; }
+    .wt-cast-look p {
+      margin: 4px 0 0; font-size: 10.5px; font-weight: 600; line-height: 1.6; color: var(--ink-3);
+      letter-spacing: -.15px;
+    }
+    html[data-theme="dark"] .wt-cast-h .n { color: #FCD34D; background: #2A2113; border-color: #5A4419; }
+    html[data-theme="dark"] .wt-cast-line.persona::before { color: #FCD34D; }
+    html[data-theme="dark"] .wt-cast-ava { color: #0B1220; }
+    @media (min-width: 620px) {
+      .wt-cast-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
 </head>
 <body id="top">
   <header class="topbar">
@@ -1546,20 +1617,20 @@
     /* 14종 작품 홈 머리 — 요일·장르 + 작품 전체 소개 (0화 cast.md 의 세계관·분위기·주요 인물 성격/역할로 정리, 2026-12-10 2차)
        · 회차 줄거리가 아니라 「이 작품이 어떤 세계이고 누가 사는가」를 2~3문장으로 적는다. */
     var SERIES_META = {
-      "mon-a": { genre: "네온 방송 스릴러", desc: "새벽 세 시, 폐방송국 부스에만 네온이 남는다. 생방송이 끝나지 않았는데 감지기는 계속 울고, 규정 밖에 손을 넣는 기사 에일과 선을 긋는 팀장 정숙이 같은 콘솔 앞에 선다. 오늘 이 부스의 시청자는 경종이 먼저 듣는다." },
-      "mon-b": { genre: "게이트 다크 액션", desc: "무너진 게이트가 도시 지하를 뚫은 밤, 타워는 사람을 숫자로 세고 셔터는 남은 사람과 상관없이 내려온다. 손끝으로 선을 확인하는 차해인, 몸으로 문을 막는 메르엔, 등급표를 접지 않는 팀장 블랜디 — 살아 나온 사람의 수가 오늘의 성적표다." },
+      "mon-a": { genre: "네온 방송 스릴러", desc: "새벽 세 시, 폐방송국 부스에만 네온이 남는다. 생방송이 끝나지 않았는데 감지기는 계속 울고, 규정 밖에 손을 넣는 기사 에일과 선을 긋는 팀장 정숙이 같은 콘솔 앞에 선다. 스튜디오 매니저 이브가 두 사람 사이에서 줄을 잡고, 음향 보조 한소민이 그 손끝을 받아 적는다. 오늘 이 부스의 시청자는 경종이 먼저 듣는다." },
+      "mon-b": { genre: "게이트 다크 액션", desc: "무너진 게이트가 도시 지하를 뚫은 밤, 타워는 사람을 숫자로 세고 셔터는 남은 사람과 상관없이 내려온다. 손끝으로 선을 확인하는 차해인, 몸으로 문을 막는 안전 책임자 메르엔, 등급표를 접지 않는 팀장 블랜디의 사이에서 숫자를 두 번 읽는 기록 담당 서한결이 오늘의 성적표를 적는다. 살아 나온 사람의 수가 그 표의 마지막 칸이다." },
       "tue-a": { genre: "재난 스릴러", desc: "물이 계단을 타고 펌프실로 내려오는 새벽, 압력계 바늘은 20을 넘긴 채 내려오지 않는다. 결론부터 내리는 기술사 한예나, 수첩을 놓지 못하는 엔지니어 정민준, 사람부터 빼는 구조대장 윤태오 — 판정과 기록과 구조가 한 계단에서 엇갈린다." },
-      "tue-b": { genre: "귀족 연회 로판", desc: "초대장이 예법을 정하고, 촛불이 그 순서를 어긴다. 스물네 자루 촛대가 흔든 공기에 감지기가 먼저 울고, 방염되지 않은 드레이프가 불을 머금는다. 주도권을 먼저 쥐는 시설 관리인 블랜디와 소화기를 먼저 잡는 연회 실무 이브, 순서를 바꾸지 않는 총지배인 문세라의 밤." },
-      "wed-a": { genre: "농밀 밀실 서스펜스", desc: "향이 진한 자동창고 19층, 18미터 랙이 9미터 천장의 감지기를 가린다. 진단 시작 열 분 만에 출입 셔터가 스스로 내려오고, 천장부터 의심하는 기술사 윤서아와 자정을 넘긴 시설팀장 한지후가 층 안에 갇힌다. 셔터가 닫히면 관제 화면과 층 안의 말이 끊긴다." },
+      "tue-b": { genre: "귀족 연회 로판", desc: "초대장이 예법을 정하고, 촛불이 그 순서를 어긴다. 스물네 자루 촛대가 흔든 공기에 감지기가 먼저 울고, 방염되지 않은 드레이프가 불을 머금는다. 주도권을 먼저 쥐는 시설 관리인 셀린, 불 앞에서 소화기를 먼저 잡는 연회 실무 마리안, 사람 수를 먼저 세는 경비 책임자 카시안이 그 사이를 뛰고, 순서를 바꾸지 않는 총지배인 문세라가 마지막에 문을 연다." },
+      "wed-a": { genre: "농밀 밀실 서스펜스", desc: "향이 진한 자동창고 19층, 18미터 랙이 9미터 천장의 감지기를 가린다. 진단 시작 열 분 만에 출입 셔터가 스스로 내려오고, 천장부터 의심하는 기술사 윤서아와 자정을 넘긴 시설팀장 한지후가 층 안에 갇힌다. 셔터가 닫히면 관제 화면과 층 안의 말이 끊기고, 남은 것은 화면에서 먼저 이상을 잡던 야간 관제 배수현의 무전뿐이다." },
       "wed-b": { genre: "원색 하이텐션 현장 액션", desc: "수업이 끝난 근린생활시설에서 가장 먼저 열리는 문은 왜 늘 계단문일까. 현장을 먼저 다그치는 점검관 백채린, 말보다 먼저 되묻는 설비기사 성하루, 마감 대신 원인을 보는 선임 노재현 — 세 사람의 답이 맞아떨어질 때까지 이 건물은 닫히지 않는다." },
-      "thu-a": { genre: "시티 누아르", desc: "비가 유리를 타고 흐르는 야근, 준공을 앞둔 12층에서 소화전 헤드 하나가 열려 있다. 압력은 0.7을 넘으려 하는데 서명은 아무도 하지 않았다. 현장에서 바로 판정하는 팀장 조인아, 책임을 앞세우는 수석 기술사 고훈상, 숫자부터 확인하는 감사관 박서윤의 밤." },
-      "thu-b": { genre: "마왕성 다크 판타지", desc: "마왕성 지하, 놋쇠 밸브가 물을 이기지 못하고 순환배관이 잠긴다. 성벽 수조가 멈추면 위층 연회장은 반나절 만에 물을 잃는다. 라펠을 잡아 끌어내리는 감찰관 한유리, 앞을 막아서는 시설 총괄 서우진, 장부로 예산을 막는 회계 감사 임하람 — 성 하나의 값이 오늘 장부에 올라간다." },
-      "fri-a": { genre: "하드코어 서바이벌", desc: "살아 있는 공기는 바닥 30센티미터에만 남아 있다. 연기가 층을 이루고 물이 계단을 채운 지하 3층, 배연이 돌기 전에 문을 열면 역풍이 연기를 다시 끌고 온다. 몸이 먼저 나가는 진입조 한채아와 무전을 놓지 않는 한희진, 유도등을 먼저 찾는 이예나 — 셋은 숨소리로 거리를 가늠한다." },
-      "fri-b": { genre: "동양 다크 액션", desc: "밤, 항만, 팔레트 하나가 탄다. 컨테이너 사이로 바람이 통로처럼 지나가 불을 옆동으로 넘기고, 소화기 바늘은 초록을 벗어난 채 서 있다. 압력계부터 보는 점검원 안지원, 먼저 몸을 내미는 하역반 배드로, 말없이 길을 비우는 마동혁 — 불을 끄는 시간보다 누가 앞에 서는지가 먼저다." },
-      "sat-a": { genre: "수채 청춘 로맨스", desc: "햇살이 길게 드는 훈련장, 호스릴에서 물이 풀리는 소리가 반 바퀴씩 늘어난다. 커플링을 물리는 손과 밸브를 여는 손이 같은 호스에 걸려 있고, 압력은 천천히 올려야 한다. 거리를 먼저 지우는 신아영과 손끝이 먼저 굳는 박우진 — 먼저 떨리는 쪽은 늘 정해져 있다." },
-      "sat-b": { genre: "첩보 액션", desc: "차가운 기계실, 유수검지장치 유리관의 흐름이 먼저 이상을 알린다. 설비 점검으로 위장한 작전에서 유일하게 거짓말하지 않는 것은 압력계 바늘이다. 턱으로 묻는 요원 박서윤, 값으로만 답하는 관리자 김세정, 지령을 세 마디로 줄이는 관제 통신 류시온 — 바늘이 흔들리는 동안 이 방의 이름은 아직 코드네임이다." },
-      "sun-a": { genre: "동화풍 고딕 판타지", desc: "촛불이 벽지를 비추는 오래된 저택, 계단을 타고 연기가 위층으로 올라간다. 벽지는 물을 먹은 지 오래고 유도등은 낮게 붙어 있다. 먼저 손목을 잡아 끄는 안주인 크리스티나, 숨을 삼키는 관리인 아멜리아, 이 계단이 막힌 걸 제일 먼저 아는 정원사 리리안 — 이 집에서 가장 오래된 것은 벽지와 거짓말이다." },
-      "sun-b": { genre: "수묵 무협", desc: "눈 내리는 산사 마루, 매화 가지 아래 화로에 잔불이 남았다. 마루 밑으로 떨어진 불씨는 재로 덮인 채 아침까지 살아 있고, 재는 물을 만나면 다시 뜨거워진다. 재를 먼저 보는 산사의 주인 유이설과 굽어보며 그 재를 읽는 객 청명 — 아침은 아직 오지 않았다." }
+      "thu-a": { genre: "시티 누아르", desc: "비가 유리를 타고 흐르는 야근, 준공을 앞둔 12층에서 소화전 헤드 하나가 열려 있다. 압력은 0.7을 넘으려 하는데 서명은 아무도 하지 않았다. 현장에서 바로 판정하는 팀장 조인아, 책임을 앞세우는 수석 기술사 고훈상, 숫자부터 확인하는 감사관 박서윤의 곁에서 시공 감리 이다혜가 도면을 펴고, 시운전 기사 차민혁이 밸브 하나를 세 번 확인한다." },
+      "thu-b": { genre: "마왕성 다크 판타지", desc: "마왕성 지하, 놋쇠 밸브가 물을 이기지 못하고 순환배관이 잠긴다. 성벽 수조가 멈추면 위층 연회장은 반나절 만에 물을 잃는다. 라펠을 잡아 끌어내리는 감찰관 한유리, 앞을 막아서는 시설 총괄 서우진, 장부로 예산을 막는 회계 감사 임하람 — 그 뒤에서 시설팀 신입 오희주가 처음엔 소리를 지르고, 그다음 계기를 챙긴다." },
+      "fri-a": { genre: "하드코어 서바이벌", desc: "살아 있는 공기는 바닥 30센티미터에만 남아 있다. 연기가 층을 이루고 물이 계단을 채운 지하 3층, 배연이 돌기 전에 문을 열면 역풍이 연기를 다시 끌고 온다. 몸이 먼저 나가는 진입조 한채아와 무전을 놓지 않는 한희진, 유도등을 먼저 찾는 이예나, 그리고 문보다 공기를 먼저 보는 배연 담당 고은채 — 넷은 숨소리로 거리를 가늠한다." },
+      "fri-b": { genre: "동양 다크 액션 · 현대 항만", desc: "밤, 현대 항만, 팔레트 하나가 탄다. 작업복 위에 방수 조끼를 걸친 사람들이 컨테이너 사이로 바람이 통로처럼 지나가는 것을 본다. 바람은 불을 옆동으로 넘기고, 소화기 바늘은 초록을 벗어난 채 서 있다. 압력계부터 보는 점검원 안지원, 먼저 몸을 내미는 하역반 배드로, 말없이 길을 비우는 안전 관리 마동혁 — 불을 끄는 시간보다 누가 앞에 서는지가 먼저다." },
+      "sat-a": { genre: "수채 청춘 로맨스", desc: "햇살이 길게 드는 훈련장, 호스릴에서 물이 풀리는 소리가 반 바퀴씩 늘어난다. 커플링을 물리는 손과 밸브를 여는 손이 같은 호스에 걸려 있고, 압력은 천천히 올려야 한다. 거리를 먼저 지우는 신아영과 손끝이 먼저 굳는 박우진 — 교관 윤혜윤이 압력을 천천히 올리라 이르고, 동기 서지안이 옆에서 센다." },
+      "sat-b": { genre: "첩보 액션", desc: "차가운 기계실, 유수검지장치 유리관의 흐름이 먼저 이상을 알린다. 설비 점검으로 위장한 작전에서 유일하게 거짓말하지 않는 것은 압력계 바늘이다. 턱으로 먼저 묻는 기계실 점검 요원 권해리, 수치로만 답하는 설비 관리자 김세정, 숫자 앞에서만 진지한 계기 담당 오하늘 — 지령을 세 마디로 줄이는 관제 통신 류시온의 목소리가 바늘이 흔들리는 동안 이 방의 이름을 코드네임으로 붙든다." },
+      "sun-a": { genre: "동화풍 고딕 판타지", desc: "촛불이 벽지를 비추는 오래된 저택, 계단을 타고 연기가 위층으로 올라간다. 벽지는 물을 먹은 지 오래고 유도등은 낮게 붙어 있다. 먼저 손목을 잡아 끄는 안주인 크리스티나, 숨을 삼키는 관리인 아멜리아, 이 계단이 막힌 걸 제일 먼저 아는 정원사 리리안 — 집사 페르디키온이 낮게 이끌고, 랜턴 안내인 제드가 앞을 밝힌다. 이 집에서 가장 오래된 것은 벽지와 거짓말이다." },
+      "sun-b": { genre: "수묵 무협", desc: "눈 내리는 산사 마루, 매화 가지 아래 화로에 잔불이 남았다. 마루 밑으로 떨어진 불씨는 재로 덮인 채 아침까지 살아 있고, 재는 물을 만나면 다시 뜨거워진다. 재를 먼저 보는 산사의 주인 유이설과 굽어보며 그 재를 읽는 객 청명 — 심부름꾼 당소소가 물동이를 먼저 들고, 행자 연화가 그 뒤를 긷는다. 아침은 아직 오지 않았다." }
     };
     /* 작품 홈 머리 한 벌 — 대표 썸네일 + 제목·요일/장르·줄기 (회차 목록 위, 2026-12-10) */
     function seriesHomeHtml(key, eps) {
@@ -2283,6 +2354,59 @@
     }
 
     /* ── 한 화 그리기 ─────────────────────────────────── */
+    /* ── 0화 「등장인물」 카드 ──────────────────────────────────────
+       episode.json 의 cast 배열만 읽어 그린다. cast 가 비어 있으면 null 을
+       돌려주고 아무것도 그리지 않는다(본편 회차는 cast 자체가 없다). */
+    function castAgeOf(m) {
+      var look = String((m && m.look) || "");
+      var mm = look.match(/(\d{2})\s*세/);
+      var hh = look.match(/(\d{3})\s*cm/);
+      if (!mm && !hh) return "";
+      return [mm ? mm[1] + "세" : "", hh ? hh[1] + "cm" : ""].filter(Boolean).join(" · ");
+    }
+    function castBlock(ep) {
+      var list = Array.isArray(ep && ep.cast) ? ep.cast.filter(function (m) { return m && m.name; }) : [];
+      if (!list.length) return null;
+      var wrap = el("section", "wt-cast");
+      wrap.setAttribute("aria-label", "등장인물");
+      var head = el("div", "wt-cast-h");
+      var h2 = el("h2");
+      h2.textContent = "👥 등장인물";
+      var n = el("span", "n");
+      n.textContent = list.length + "인";
+      var note = el("em");
+      note.textContent = "그림 속 이름표와 같은 사람입니다";
+      head.appendChild(h2); head.appendChild(n); head.appendChild(note);
+      wrap.appendChild(head);
+      var grid = el("div", "wt-cast-grid");
+      list.forEach(function (m) {
+        var card = el("article", "wt-cast-card");
+        var ava = el("span", "wt-cast-ava");
+        ava.setAttribute("aria-hidden", "true");
+        ava.textContent = String(m.name).slice(0, 1);
+        var body = el("div", "wt-cast-body");
+        var line = el("p", "wt-cast-name");
+        var nm = el("b"); nm.textContent = m.name; line.appendChild(nm);
+        if (m.role) { var ro = el("span", "role"); ro.textContent = m.role; line.appendChild(ro); }
+        var age = castAgeOf(m);
+        if (age) { var ag = el("span", "age"); ag.textContent = age; line.appendChild(ag); }
+        body.appendChild(line);
+        if (m.persona) { var ps = el("p", "wt-cast-line persona"); ps.textContent = m.persona; body.appendChild(ps); }
+        if (m.relation) { var rl = el("p", "wt-cast-line rel"); rl.textContent = m.relation; body.appendChild(rl); }
+        if (m.look) {
+          var d = el("details", "wt-cast-look");
+          var sm = el("summary"); sm.textContent = "외형·복장";
+          var lp = el("p"); lp.textContent = m.look;
+          d.appendChild(sm); d.appendChild(lp);
+          body.appendChild(d);
+        }
+        card.appendChild(ava); card.appendChild(body);
+        grid.appendChild(card);
+      });
+      wrap.appendChild(grid);
+      return wrap;
+    }
+
     function render(ep, epPath, prev, next) {
       releaseURLs();
       if (imgIO) { try { imgIO.disconnect(); } catch (e) {} imgIO = null; }
@@ -2319,6 +2443,10 @@
         frag.appendChild(fig);
         items.push({ img: cimg, path: resolveSrc(base, coverSrc) });
       }
+
+      /* 0화 등장인물 카드 — cast 가 있는 회차만 (표지 바로 아래) */
+      var castNode = castBlock(ep);
+      if (castNode) frag.appendChild(castNode);
 
       /* 컷 */
       (ep.cuts || []).forEach(function (cut, idx) {

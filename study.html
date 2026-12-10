@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#F4F6FA" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="소방스터디" />
+  <meta name="apple-mobile-web-app-title" content="소방패스" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <title>📚 오늘의 공부 (2026-12-08)</title>
@@ -546,12 +546,28 @@
   </style>
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
+  <style>
+    /* ── 2026-12-10 · 헤더 간격 정리(390px) + 앱 아이콘 통일 ───────── */
+    .topbar .hub-logo {
+      background: none !important; padding: 0; overflow: hidden;
+      box-shadow: 0 6px 14px -8px rgba(11, 19, 43, .9), 0 0 0 1px rgba(15, 30, 54, .08) !important;
+    }
+    .topbar .hub-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    @media (max-width: 430px) {
+      .topbar { padding: 8px 11px 6px !important; }
+      .hub-top { gap: 8px; }
+      .hub-brand em { font-size: 10px; }
+      .pagenav { margin: 6px -11px 0 !important; gap: 5px !important; padding: 2px 11px 4px !important; }
+      .container { padding: 0 11px !important; margin-top: 10px !important; }
+      .theme-toggle { flex: 0 0 auto; }
+    }
+  </style>
 </head>
 <body>
     <header class="topbar">
     <div class="topbar-inner">
       <div class="hub-top">
-        <span class="hub-logo" aria-hidden="true">📚</span>
+        <span class="hub-logo" aria-hidden="true"><img src="icons/icon-192.png" alt="" /></span>
         <div class="hub-brand">
           <b data-nq>오늘의 공부</b>
           <em id="roundBadge" data-nq>2026-12-06 · 교재</em>
@@ -5341,7 +5357,7 @@
   </script>
   <script src="fx.js?v=49"></script>
   <script src="fx-offline.js?v=40"></script>
-  <script src="fx5-study.js?v=3" defer></script>
+  <script src="fx5-study.js?v=4" defer></script>
   <script src="assets/fx-ambient.js?v=2" defer></script>
 </body>
 </html>
