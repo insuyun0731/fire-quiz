@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-10n";   // 12-10 P0/P1 패치 — 수면 타이머·미니 플레이어·공개 시각 게이트·소개문 수치·컷 지연 로딩
+const VERSION = "2026-12-10p";   // 12-10 밤 — 집중 배경음 2채널 믹서(연주 BGM 4곡 + 환경음)·웹툰 회차 스와이프
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -24,7 +24,10 @@ const MEDIA = "fq-media-" + VERSION; // MP3
 const IMG = "fq-img-" + VERSION;     // 이미지 · 아이콘
 /* 사용자가 '오프라인 다운로드'로 직접 고른 항목 — 버전이 바뀌어도 지우지 않는다 */
 const DL = "fq-dl";
-const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL];
+/* 집중 배경음(연주 BGM) — 라디오 회차처럼 날짜가 바뀌어도 지우지 않도록 따로 둔다.
+   한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
+const BGM = "fq-bgm";
+const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM];
 
 const SCOPE = self.registration.scope; // https://insuyun0731.github.io/fire-quiz/
 const abs = (p) => new URL(p, SCOPE).href;
@@ -156,6 +159,14 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;        // Supabase·외부 CDN 통과
 
   const path = url.pathname.toLowerCase();
+
+  // 집중 배경음(audio/bgm/*.mp3) — 회차 MP3 와 달리 날짜가 없고 잘 바뀌지 않는다.
+  //   회차용 mediaResponse 로 보내면 trimMedia 가 '날짜 없는 파일'로 보고 지워 버리므로
+  //   전용 캐시(fq-bgm)에서 Cache-First 로 처리한다.
+  if (/\/audio\/bgm\/[^/]+\.(mp3|m4a|aac|ogg|wav)$/.test(path)) {
+    event.respondWith(bgmResponse(req, url, event));
+    return;
+  }
 
   // 오디오 — 오프라인 재생·탐색 지원
   if (/\.(mp3|m4a|aac|ogg|wav)$/.test(path)) {
@@ -304,6 +315,51 @@ function isRecentMedia(url) {
   const t = mediaDate(url);
   if (!t || Number.isNaN(t)) return false;
   return Date.now() - t <= RECENT_MEDIA_DAYS * 24 * 60 * 60 * 1000;
+}
+
+/* ── 집중 배경음(audio/bgm): Cache-First ─────────────────────────
+   <audio> 는 Range 요청으로 조금씩 받아 간다. 캐시에 온전한 파일이 있으면
+   그 사본을 잘라 206 으로 돌려주고(rangeResponse), 없으면 네트워크로 그대로
+   넘기면서 재생이 잠잠해진 뒤(12초) 통째로 한 번 받아 캐시에 채운다.
+   처음 한 번만 네트워크를 조금 더 쓰고, 그 뒤로는 오프라인에서도 바로 나온다. */
+const bgmFetching = new Set();
+const bgmTimers = new Map();
+
+async function bgmResponse(req, url, event) {
+  const key = norm(url);
+  const range = req.headers.get("range");
+  const cache = await caches.open(BGM);
+  const hit = await cache.match(key);
+  if (hit) return range ? rangeResponse(hit, range) : hit;
+
+  const res = await fetch(req);
+  if (!res) return res;
+  if (res.status === 200) {
+    const copy = res.clone();
+    event.waitUntil(cache.put(key, copy).catch(() => {}));
+  } else {
+    clearTimeout(bgmTimers.get(key));
+    bgmTimers.set(key, setTimeout(() => { fillBgmCache(key); }, 12000));
+  }
+  return res;
+}
+
+async function fillBgmCache(key) {
+  bgmTimers.delete(key);
+  if (bgmFetching.has(key)) return;
+  bgmFetching.add(key);
+  try {
+    const cache = await caches.open(BGM);
+    if (await cache.match(key)) return;
+    const conn = navigator.connection;
+    if (conn && conn.saveData) return;      // 데이터 절약 모드면 받지 않는다
+    const res = await fetch(new Request(key, { cache: "no-cache" }));
+    if (res && res.status === 200) await cache.put(key, res.clone());
+  } catch (_) {
+    /* 다음 재생 때 다시 시도한다 */
+  } finally {
+    bgmFetching.delete(key);
+  }
 }
 
 async function mediaResponse(req, url) {

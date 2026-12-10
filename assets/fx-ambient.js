@@ -1,74 +1,133 @@
 /* ============================================================
-   집중 배경음 (fx-ambient.js) — 공부 페이지 상단 칩
+   집중 배경음 (fx-ambient.js) — 공부 페이지 상단 칩 · 2채널 믹서
    ------------------------------------------------------------
-   · 외부 음원 파일 없이 Web Audio API 로 실시간 합성한다.
-     (네트워크 지연 0 · 오프라인 동작 · 저작권 걱정 없음)
-   · ⚙️ 세 가지 소리
-       🌧️ 빗소리 — 브라운 노이즈 기반 잔잔한 비 + 간헐적 빗방울
-       🎹 로파이  — 따뜻한 일렉트릭 피아노 코드 루프 + 아날로그 온기
-       🔥 모닥불  — 낮은 저역 럼블 + 장작 타닥거림
+   2026-12-10 2채널 개편 (갑 님 지시: "공부 집중 잘 되는, BGM과 백색소음
+   혼합 가능하도록 켜고 끄기")
+
+   · 채널은 둘이고, 서로 끊지 않고 **동시에** 켜서 섞어 들을 수 있다.
+       채널 1 — 연주 BGM : 실제 연주 MP3 4곡(로파이·피아노·카페 재즈·앰비언트)
+                           받아 둔 파일을 <audio> 로 틀고, Web Audio 게인으로 볼륨을 잡는다.
+       채널 2 — 환경음   : 빗소리 · 모닥불 · 백색소음 (Web Audio 실시간 합성, 파일 없음)
+     각 채널에 독립 켜기/끄기 스위치와 독립 볼륨 슬라이더가 있다.
+
    · 상단 칩 [🎧 ▶ | ▾]
-       본체 = 즉시 재생/정지 토글,  ▾ = 종류·볼륨 패널
-   · 페이지 안의 <audio>/<video> 가 재생되면 배경음을 자동으로 멈춘다.
-   · 고른 종류·볼륨은 localStorage(fx_ambient_v1) 에 남는다.
-   ------------------------------------------------------------
-   2026-12-10 · study.html 전용(공용 위젯) ?v=1
-   ============================================================ */
+       본체 = 지금 켜져 있는 소리를 모두 끄기 / 끄면 마지막 조합을 다시 켠다.
+       ▾    = 채널별 스위치·곡 선택·볼륨 패널
+   · 페이지 안의 라디오·영상(<audio>/<video>)이 재생되면 배경음은 자동으로 멈춘다.
+     (우리가 트는 BGM <audio> 는 이 규칙에서 뺀다 — 스스로를 멈추면 안 되니까)
+   · 고른 곡·환경음·볼륨은 localStorage(fx_ambient_v2) 에 남는다.
+   · 음원: Pixabay Content License(출처 표기 의무 없음).
+     출처·라이선스 전문은 audio/bgm/LICENSES.md.
+   ------------------------------------------------------------ */
 (function () {
   "use strict";
   if (window.FXAmbient) return;                 /* 두 번 불러도 한 번만 */
 
-  var LS_KEY = "fx_ambient_v1";
-  var KINDS = [
-    { id: "rain", label: "빗소리", emoji: "🌧️" },
-    { id: "lofi", label: "로파이", emoji: "🎹" },
-    { id: "fire", label: "모닥불", emoji: "🔥" }
+  var LS_KEY = "fx_ambient_v2";
+  var LS_OLD = "fx_ambient_v1";
+  var BGM_DIR = "audio/bgm/";
+
+  /* ── 채널 1: 연주 BGM ───────────────────────────────────────
+     file 은 저장소 기준 상대 경로. 길이·비트레이트는 ffprobe 로 확인한 값. */
+  var TRACKS = [
+    { id: "lofi",    label: "로파이",     emoji: "🎧", file: BGM_DIR + "lofi-study.mp3",    note: "Lofi Study · 2:27" },
+    { id: "piano",   label: "피아노",     emoji: "🎹", file: BGM_DIR + "calm-piano.mp3",    note: "Piano Beauty · 1:48" },
+    { id: "cafe",    label: "카페 재즈",  emoji: "☕", file: BGM_DIR + "cafe-jazz.mp3",     note: "Jazz Coffee · 5:57" },
+    { id: "ambient", label: "앰비언트",   emoji: "🌙", file: BGM_DIR + "ambient-piano.mp3", note: "Meditative · 2:55" }
   ];
 
-  var state = { kind: "rain", vol: 0.35, playing: false, autoPaused: false };
-  var NOTE_IDLE = "라디오나 영상이 재생되면 배경음은 잠시 멈춰요.";
+  /* ── 채널 2: 환경음 ─────────────────────────────────────────
+     기존 빗소리·모닥불은 그대로 두고, 합성 로파이는 뺐다(진짜 로파이 음원이
+     채널 1 에 생겨서 같은 소리를 두 곳에 둘 이유가 없다). 백색소음을 더했다. */
+  var ENVS = [
+    { id: "rain",  label: "빗소리",   emoji: "🌧️" },
+    { id: "fire",  label: "모닥불",   emoji: "🔥" },
+    { id: "white", label: "백색소음", emoji: "⚪" }
+  ];
+
+  var state = {
+    bgm: { on: false, track: "lofi", vol: 0.5 },
+    env: { on: false, kind: "rain", vol: 0.35 },
+    last: { bgm: true, env: false },     /* 칩을 눌러 다시 켤 때의 조합 */
+    autoPaused: false,
+    error: ""
+  };
+
+  var NOTE_IDLE = "두 소리를 함께 켜서 섞어 들을 수 있어요.";
   var NOTE_AUTO = "라디오가 재생 중이라 배경음을 멈춰 두었어요.";
+  var NOTE_ERROR = "음원을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.";
+
+  function oneOf(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return list[0];
+  }
+  function trackMeta(id) { return oneOf(TRACKS, id); }
+  function envMeta(id) { return oneOf(ENVS, id); }
+  function clamp01(v) { v = Number(v); return isFinite(v) ? Math.min(1, Math.max(0, v)) : 0; }
 
   /* ── 저장된 설정 ─────────────────────────────────────────── */
   (function load() {
-    try {
-      var raw = localStorage.getItem(LS_KEY);
-      if (!raw) return;
-      var o = JSON.parse(raw);
-      if (o && typeof o === "object") {
-        if (KINDS.some(function (k) { return k.id === o.kind; })) state.kind = o.kind;
-        var v = Number(o.vol);
-        if (isFinite(v)) state.vol = Math.min(1, Math.max(0, v));
+    function apply(o, legacy) {
+      if (!o || typeof o !== "object") return;
+      if (o.bgm && typeof o.bgm === "object") {
+        if (o.bgm.track && oneOf(TRACKS, o.bgm.track).id === o.bgm.track) state.bgm.track = o.bgm.track;
+        if (o.bgm.vol != null) state.bgm.vol = clamp01(o.bgm.vol);
       }
+      if (o.env && typeof o.env === "object") {
+        if (o.env.kind && oneOf(ENVS, o.env.kind).id === o.env.kind) state.env.kind = o.env.kind;
+        if (o.env.vol != null) state.env.vol = clamp01(o.env.vol);
+      } else if (legacy) {
+        /* 옛 판(v1): kind 하나·vol 하나. 로파이였으면 빗소리로 옮긴다. */
+        if (o.kind && oneOf(ENVS, o.kind).id === o.kind) state.env.kind = o.kind;
+        if (o.vol != null) state.env.vol = clamp01(o.vol);
+      }
+      if (o.last && typeof o.last === "object") {
+        state.last.bgm = !!o.last.bgm;
+        state.last.env = !!o.last.env;
+      }
+    }
+    try { apply(JSON.parse(localStorage.getItem(LS_KEY) || "null"), false); } catch (e) {}
+    try {
+      var old = JSON.parse(localStorage.getItem(LS_OLD) || "null");
+      if (old && !localStorage.getItem(LS_KEY)) apply(old, true);
     } catch (e) {}
   })();
 
   function save() {
     try {
-      localStorage.setItem(LS_KEY, JSON.stringify({ kind: state.kind, vol: Math.round(state.vol * 100) / 100 }));
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        bgm: { track: state.bgm.track, vol: state.bgm.vol },
+        env: { kind: state.env.kind, vol: state.env.vol },
+        last: { bgm: !!state.last.bgm, env: !!state.last.env }
+      }));
     } catch (e) {}
   }
 
-  function kindMeta(id) {
-    for (var i = 0; i < KINDS.length; i++) if (KINDS[i].id === id) return KINDS[i];
-    return KINDS[0];
-  }
-
-  /* ── 오디오 엔진 ─────────────────────────────────────────── */
-  var engine = { ctx: null, master: null, analyser: null, scene: null, buffers: {}, lofi: null, lofiQueue: null };
-  var token = 0;
+  /* ── 오디오 엔진 ───────────────────────────────────────────
+     analyser 하나에 두 채널(연주 BGM·환경음)의 게인을 모아 섞는다.
+     채널마다 게인이 따로라 한쪽을 줄여도 다른 쪽이 따라 죽지 않는다. */
+  var engine = {
+    ctx: null, analyser: null,
+    bgmGain: null, envGain: null,
+    el: null, elTrack: "", srcNode: null,
+    scene: null, buffers: {}
+  };
+  var envToken = 0;
+  var bgmToken = 0;
 
   function ensureCtx() {
     if (!engine.ctx) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       try { engine.ctx = new AC(); } catch (e) { return null; }
-      engine.master = engine.ctx.createGain();
-      engine.master.gain.value = 0;
-      engine.analyser = engine.ctx.createAnalyser();
+      var ctx = engine.ctx;
+      engine.bgmGain = ctx.createGain(); engine.bgmGain.gain.value = 0;
+      engine.envGain = ctx.createGain(); engine.envGain.gain.value = 0;
+      engine.analyser = ctx.createAnalyser();
       engine.analyser.fftSize = 2048;
-      engine.master.connect(engine.analyser);
-      engine.analyser.connect(engine.ctx.destination);
+      engine.bgmGain.connect(engine.analyser);
+      engine.envGain.connect(engine.analyser);
+      engine.analyser.connect(ctx.destination);
     }
     if (engine.ctx.state === "suspended") { try { engine.ctx.resume(); } catch (e) {} }
     return engine.ctx;
@@ -76,7 +135,7 @@
 
   function gainForVol(v) {
     /* 0~1 → 체감 볼륨. 100% 도 과하지 않게(0.9) 두고, 작은 쪽은 급히 줄인다. */
-    return Math.pow(Math.min(1, Math.max(0, v)), 1.5) * 0.9;
+    return Math.pow(clamp01(v), 1.5) * 0.9;
   }
 
   function rampTo(param, value, sec) {
@@ -116,9 +175,16 @@
   function whiteBuffer(ctx, seconds) {
     var sr = ctx.sampleRate;
     var n = Math.floor(sr * seconds);
-    var buf = ctx.createBuffer(1, n, sr);
-    var d = buf.getChannelData(0);
-    for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    var fade = Math.min(Math.floor(sr * 0.1), Math.floor(n / 4));
+    var buf = ctx.createBuffer(2, n, sr);
+    for (var ch = 0; ch < 2; ch++) {
+      var d = buf.getChannelData(ch);
+      for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      for (var j = 0; j < fade; j++) {
+        var t = j / fade;
+        d[j] = d[j] * t + d[n - fade + j] * (1 - t);
+      }
+    }
     return buf;
   }
 
@@ -152,8 +218,7 @@
     src.connect(lp); lp.connect(body); body.connect(out);
 
     /* 살짝 다른 속도의 층 — 같은 버퍼를 겹쳐 두면 비가 '지나가는' 느낌이 난다 */
-    var src2 = ctx.createBufferSource();
-    src2.buffer = src.buffer; src2.loop = true; src2.playbackRate.value = 1.27;
+    var src2 = ctx.createBufferSource(); src2.buffer = src.buffer; src2.loop = true; src2.playbackRate.value = 1.27;
     var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 860; bp.Q.value = 0.65;
     var mid = ctx.createGain(); mid.gain.value = 0.34;
     src2.connect(bp); bp.connect(mid); mid.connect(out);
@@ -253,165 +318,53 @@
     };
   }
 
-  /* ── 🎹 로파이 ───────────────────────────────────────────────
-     코드 4마디(19.2초)를 OfflineAudioContext 로 한 번 렌더해 두고
-     그 버퍼를 계속 반복한다. 타이머가 없어 화면이 꺼져도 끊기지 않는다. */
-  var CHORDS = [
-    { notes: [50, 53, 57, 60, 64], pan: -0.18 },  /* Dm9  */
-    { notes: [46, 50, 53, 57], pan: 0.12 },       /* B♭maj7 */
-    { notes: [43, 46, 50, 53], pan: -0.1 },       /* Gm7  */
-    { notes: [45, 48, 52, 55], pan: 0.16 }        /* Am7  */
-  ];
-  var BAR = 4.8;
-
-  function epNote(of, dest, send, t, midi, dur, amp, pan) {
-    var f = 440 * Math.pow(2, (midi - 69) / 12);
-    var env = of.createGain();
-    /* 일렉트릭 피아노 — 때리자마자 살짝 부풀었다가, 길게 숨을 죽이며 남는다.
-       (0.035초 만에 뚝 떨어지는 감쇠로 두면 마디 대부분이 정적이라
-        '딩-…-딩-…' 사이가 비어 버린다 → 중간음을 오래 붙잡아 준다) */
-    env.gain.setValueAtTime(0.0001, t);
-    env.gain.linearRampToValueAtTime(amp, t + 0.05);
-    env.gain.exponentialRampToValueAtTime(amp * 0.6, t + Math.min(0.7, dur * 0.2));
-    env.gain.exponentialRampToValueAtTime(amp * 0.32, t + dur * 0.8);
-    env.gain.exponentialRampToValueAtTime(amp * 0.09, t + dur - 0.22);
-    env.gain.exponentialRampToValueAtTime(0.0005, t + dur);
-
-    var lp = of.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2350; lp.Q.value = 0.4;
-    var p = of.createStereoPanner ? of.createStereoPanner() : null;
-    env.connect(lp);
-    if (p) {
-      p.pan.value = pan;
-      lp.connect(p); p.connect(dest);
-      if (send) p.connect(send);
-    } else {
-      lp.connect(dest);
-      if (send) lp.connect(send);
-    }
-
-    var o1 = of.createOscillator(); o1.type = "sine"; o1.frequency.value = f;
-    var o2 = of.createOscillator(); o2.type = "triangle"; o2.frequency.value = f; o2.detune.value = 6;
-    var g2 = of.createGain(); g2.gain.value = 0.26;
-    o1.connect(env); o2.connect(g2); g2.connect(env);
-
-    var o3 = of.createOscillator(); o3.type = "sine"; o3.frequency.value = f * 2.002;
-    var g3 = of.createGain(); g3.gain.value = 0.07;
-    o3.connect(g3); g3.connect(env);
-
-    var end = t + dur + 0.04;
-    [o1, o2, o3].forEach(function (o) { o.start(t); o.stop(end); });
-  }
-
-  function renderLofi(ctx) {
-    var OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-    if (!OAC) return null;
-    var sr = 44100;
-    var total = BAR * CHORDS.length;
-    var off = new OAC(2, Math.round(sr * total), sr);
-
-    var out = off.createGain();
-    out.gain.value = 0.62;
-    /* 마지막 0.7초는 조용히 닫아, 반복 지점이 '숨 고르는' 자리가 되게 */
-    out.gain.setValueAtTime(0.62, Math.max(0, total - 0.7));
-    out.gain.linearRampToValueAtTime(0.0001, total);
-    out.connect(off.destination);
-
-    var lp = off.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2050; lp.Q.value = 0.45;
-    lp.connect(out);
-
-    var trem = off.createGain(); trem.gain.value = 1; trem.connect(lp);
-    var lfo = off.createOscillator(); lfo.frequency.value = 0.41;
-    var lfoAmt = off.createGain(); lfoAmt.gain.value = 0.055;
-    lfo.connect(lfoAmt); lfoAmt.connect(trem.gain);
-    lfo.start(0); lfo.stop(total);
-
-    var delay = off.createDelay(1.2); delay.delayTime.value = 0.36;
-    var fb = off.createGain(); fb.gain.value = 0.28;
-    delay.connect(fb); fb.connect(delay);
-    var wet = off.createGain(); wet.gain.value = 0.2;
-    delay.connect(wet); wet.connect(trem);
-
-    for (var b = 0; b < CHORDS.length; b++) {
-      var t0 = b * BAR;
-      var chord = CHORDS[b];
-      /* 다음 마디 첫 음 위로 조금 겹쳐 숨을 이어 준다 — 마디 사이가 비면
-         '띄엄띄엄' 들려 공부에 방해가 된다 */
-      epNote(off, trem, delay, t0, chord.notes[0] - 12, BAR + 0.4, 0.22, chord.pan * 0.4);
-      for (var i = 0; i < chord.notes.length; i++) {
-        epNote(off, trem, delay, t0 + i * 0.045, chord.notes[i], BAR + 0.4 - i * 0.05, 0.085, chord.pan + (i % 2 ? 0.18 : -0.18));
-      }
-    }
-
-    return off.startRendering();
-  }
-
-  function getLofi(ctx, cb) {
-    if (engine.lofi) { cb(engine.lofi); return; }
-    if (engine.lofiQueue) { engine.lofiQueue.push(cb); return; }
-    engine.lofiQueue = [cb];
-    var p = renderLofi(ctx);
-    if (!p) { var q = engine.lofiQueue; engine.lofiQueue = null; q.forEach(function (f) { f(null); }); return; }
-    p.then(function (buf) {
-      engine.lofi = buf;
-      var q = engine.lofiQueue || [];
-      engine.lofiQueue = null;
-      q.forEach(function (f) { f(buf); });
-    }).catch(function () {
-      var q = engine.lofiQueue || [];
-      engine.lofiQueue = null;
-      q.forEach(function (f) { f(null); });
-    });
-  }
-
-  function buildLofi(ctx, buf) {
+  /* ── ⚪ 백색소음 ─────────────────────────────────────────────
+     날 것의 화이트 노이즈는 귀가 아프다. 5.5kHz 위를 부드럽게 깎고
+     아주 낮은 숨결(0.07Hz)을 얹어 '쉬이-' 하는 바람 같은 결로 만든다.
+     잔잔한 배경음악과 섞어도 말소리·발소리를 덮어 주는 쪽이 목적. */
+  function buildWhite(ctx) {
     var out = ctx.createGain();
     out.gain.value = 0;
     var nodes = [];
-    var timers = [];
 
-    if (buf) {
-      var src = ctx.createBufferSource();
-      src.buffer = buf; src.loop = true;
-      src.connect(out); src.start(0);
-      nodes.push(src);
-    }
+    var src = ctx.createBufferSource();
+    src.buffer = white(ctx); src.loop = true;
+    var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 180; hp.Q.value = 0.6;
+    var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 5500; lp.Q.value = 0.5;
+    var body = ctx.createGain(); body.gain.value = 0.16;
+    src.connect(hp); hp.connect(lp); lp.connect(body); body.connect(out);
 
-    /* 바이닐 — 아주 옅은 잡음 + 이따금 '톡' */
-    var hiss = ctx.createBufferSource();
-    hiss.buffer = brown(ctx); hiss.loop = true;
-    var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 2800;
-    var hg = ctx.createGain(); hg.gain.value = 0.022;
-    hiss.connect(hp); hp.connect(hg); hg.connect(out);
-    hiss.start(0);
-    nodes.push(hiss);
+    /* 아주 옅은 저역 바닥 — 고역만 있으면 '치직' 거려 오래 못 듣는다 */
+    var src2 = ctx.createBufferSource();
+    src2.buffer = brown(ctx); src2.loop = true; src2.playbackRate.value = 0.9;
+    var lp2 = ctx.createBiquadFilter(); lp2.type = "lowpass"; lp2.frequency.value = 420;
+    var low = ctx.createGain(); low.gain.value = 0.4;
+    src2.connect(lp2); lp2.connect(low); low.connect(out);
 
-    function pop() {
-      var t = ctx.currentTime + 0.005;
-      var s = ctx.createBufferSource(); s.buffer = white(ctx);
-      var g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.012 + Math.random() * 0.02, t + 0.002);
-      g.gain.exponentialRampToValueAtTime(0.00004, t + 0.02 + Math.random() * 0.03);
-      var p = panner(ctx, Math.random() * 1.4 - 0.7);
-      s.connect(g);
-      if (p) { g.connect(p); p.connect(out); } else g.connect(out);
-      s.start(t, Math.random() * 0.8, 0.06);
-      try { s.stop(t + 0.07); } catch (e) {}
-    }
-    timers.push(setInterval(function () { if (Math.random() < 0.34) pop(); }, 720));
+    var lfo = ctx.createOscillator(); lfo.frequency.value = 0.07;
+    var lfoAmt = ctx.createGain(); lfoAmt.gain.value = 0.06;
+    lfo.connect(lfoAmt); lfoAmt.connect(body.gain);
+
+    src.start(0); src2.start(0); lfo.start();
+    nodes.push(src, src2, lfo);
 
     return {
-      kind: "lofi", out: out,
+      kind: "white", out: out,
       stop: function () {
-        for (var i = 0; i < timers.length; i++) clearInterval(timers[i]);
         for (var j = 0; j < nodes.length; j++) { try { nodes[j].stop(); } catch (e) {} }
         try { out.disconnect(); } catch (e) {}
       }
     };
   }
 
-  /* ── 장면 갈아끼우기 ─────────────────────────────────────── */
-  function ensureScene(kind, cb) {
+  function buildEnvScene(ctx, kind) {
+    if (kind === "fire") return buildFire(ctx);
+    if (kind === "white") return buildWhite(ctx);
+    return buildRain(ctx);
+  }
+
+  /* ── 환경음 채널 ─────────────────────────────────────────── */
+  function ensureEnvScene(kind, cb) {
     if (engine.scene && engine.scene.kind === kind) { cb(); return; }
     var ctx = ensureCtx();
     if (!ctx) return;
@@ -423,53 +376,119 @@
       setTimeout(function () { try { old.stop(); } catch (e) {} }, 420);
     }
 
-    if (kind === "lofi") {
-      getLofi(ctx, function (buf) {
-        /* 렌더를 기다리는 사이 종류가 바뀌었거나 이미 장면이 있으면 버린다
-           (두 번 만들면 소리는 하나만 나고 나머지는 조용히 계속 돌아 배터리만 쓴다) */
-        if (state.kind !== kind || engine.scene) return;
-        var sc = buildLofi(ctx, buf);
-        sc.out.connect(engine.master);
-        engine.scene = sc;
-        if (!state.playing) {            /* 그새 멈췄으면 만들자마자 정리 */
-          try { sc.stop(); } catch (e) {}
-          engine.scene = null;
-          return;
-        }
-        cb();
-      });
-      return;
-    }
-
-    var scene = kind === "fire" ? buildFire(ctx) : buildRain(ctx);
-    scene.out.connect(engine.master);
+    var scene = buildEnvScene(ctx, kind);
+    scene.out.connect(engine.envGain);
     engine.scene = scene;
     cb();
   }
 
-  function syncAudio() {
-    token++;
-    var my = token;
-    if (!state.playing) {
-      if (engine.ctx) rampTo(engine.master.gain, 0, 0.28);
+  function syncEnv() {
+    envToken++;
+    var my = envToken;
+    if (!state.env.on) {
+      if (engine.ctx) rampTo(engine.envGain.gain, 0, 0.28);
       setTimeout(function () {
-        if (my !== token || state.playing) return;
+        if (my !== envToken || state.env.on) return;
         if (engine.scene) { try { engine.scene.stop(); } catch (e) {} engine.scene = null; }
       }, 420);
       return;
     }
-    if (!ensureCtx()) { state.playing = false; paint(); return; }
-    ensureScene(state.kind, function () {
-      if (my !== token || !state.playing) return;
+    if (!ensureCtx()) { state.env.on = false; paint(); return; }
+    ensureEnvScene(state.env.kind, function () {
+      if (my !== envToken || !state.env.on) return;
       if (engine.scene) rampTo(engine.scene.out.gain, 1, 0.45);
-      rampTo(engine.master.gain, gainForVol(state.vol), 0.7);
+      rampTo(engine.envGain.gain, gainForVol(state.env.vol), 0.7);
     });
   }
 
+  /* ── 연주 BGM 채널 ───────────────────────────────────────────
+     MP3 를 <audio> 로 틀고, 그 소리를 MediaElementSource 로 Web Audio 에
+     물려 게인(bgmGain)으로 볼륨을 잡는다. 이렇게 해야 아이폰처럼
+     element.volume 이 먹지 않는 브라우저에서도 슬라이더가 동작한다. */
+  function ensureEl() {
+    if (engine.el) return engine.el;
+    var a = document.createElement("audio");
+    a.preload = "none";
+    a.loop = true;
+    a.setAttribute("playsinline", "");
+    a.setAttribute("aria-hidden", "true");
+    a.dataset.fxAmbient = "bgm";
+    a.style.display = "none";
+    document.body.appendChild(a);
+    engine.el = a;
+    return a;
+  }
+
+  function attachEl(el) {
+    if (engine.srcNode || !engine.ctx) return true;
+    try {
+      engine.srcNode = engine.ctx.createMediaElementSource(el);
+      engine.srcNode.connect(engine.bgmGain);
+      return true;
+    } catch (e) {
+      engine.srcNode = null;
+      return false;
+    }
+  }
+
+  function bgmPause() {
+    bgmToken++;
+    var my = bgmToken;
+    if (engine.ctx) rampTo(engine.bgmGain.gain, 0, 0.25);
+    setTimeout(function () {
+      if (my !== bgmToken || state.bgm.on) return;
+      if (engine.el) { try { engine.el.pause(); } catch (e) {} }
+    }, 320);
+  }
+
+  function bgmPlay() {
+    bgmToken++;
+    var my = bgmToken;
+    var ctx = ensureCtx();
+    if (!ctx) { state.bgm.on = false; paint(); return; }
+    var el = ensureEl();
+    var tr = trackMeta(state.bgm.track);
+    attachEl(el);
+    if (engine.elTrack !== tr.id) {
+      engine.elTrack = tr.id;
+      try { el.src = tr.file; el.load(); } catch (e) {}
+    }
+    var p;
+    try { p = el.play(); } catch (e) { p = null; }
+    if (p && p.then) {
+      p.then(function () {
+        if (my !== bgmToken || !state.bgm.on) return;
+        rampTo(engine.bgmGain.gain, gainForVol(state.bgm.vol), 0.6);
+        state.error = "";
+        paint();
+      }).catch(function () {
+        /* 파일이 없거나 브라우저가 막은 경우 — 스위치를 되돌리고 한 줄로 알린다 */
+        if (my !== bgmToken) return;
+        state.bgm.on = false;
+        state.error = "bgm";
+        paint();
+      });
+    } else {
+      rampTo(engine.bgmGain.gain, gainForVol(state.bgm.vol), 0.6);
+    }
+  }
+
+  function syncBgm() {
+    if (state.bgm.on) bgmPlay();
+    else bgmPause();
+  }
+
+  function syncAll() {
+    syncBgm();
+    syncEnv();
+  }
+
   /* ── 화면(칩 + 패널) ─────────────────────────────────────── */
-  var wrap = null, pop = null, mainBtn = null, moreBtn = null, volInput = null, volOut = null, kindBtns = [];
-  var noteEl = null;
-  var miniBtn = null;
+  var wrap = null, pop = null, mainBtn = null, moreBtn = null, miniBtn = null, noteEl = null;
+  var bgmSwitch = null, envSwitch = null;
+  var bgmVolInput = null, bgmVolOut = null;
+  var envVolInput = null, envVolOut = null;
+  var bgmBtns = [], envBtns = [];
 
   var CSS = [
     ".fxAmb{display:inline-flex;align-items:center;flex:0 0 auto;height:34px;border-radius:12px;",
@@ -479,6 +498,8 @@
     "display:inline-flex;align-items:center;gap:4px;height:100%;padding:0 6px 0 8px;font:inherit;font-size:12px;line-height:1;color:#334155}",
     ".fxAmb-ico{font-size:14px;line-height:1;display:inline-block}",
     ".fxAmb-st{font-size:8.5px;line-height:1;color:#64748B;font-weight:700;letter-spacing:0}",
+    ".fxAmb-cnt{font-size:9px;line-height:1;font-weight:800;color:#1D4ED8;background:#DBEAFE;border-radius:999px;padding:1.5px 4px;display:none}",
+    ".fxAmb.on .fxAmb-cnt{display:inline-block}",
     ".fxAmb-more{appearance:none;-webkit-appearance:none;border:0;border-left:1px solid #E4EAF5;background:transparent;",
     "cursor:pointer;height:100%;padding:0 6px;font:inherit;font-size:10px;line-height:1;color:#64748B}",
     ".fxAmb-main:hover,.fxAmb-more:hover{background:rgba(37,99,235,.07)}",
@@ -492,35 +513,64 @@
     "background:#FFFFFF;border:1px solid #E4E9F2;color:#16181D;font-family:inherit;",
     "box-shadow:0 18px 42px -18px rgba(16,24,40,.45),0 2px 6px rgba(16,24,40,.08)}",
     ".fxAmb-pop[hidden]{display:none}",
-    ".fxAmb-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px}",
+    ".fxAmb-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}",
     ".fxAmb-hd b{font-size:12.5px;font-weight:800;letter-spacing:-.2px}",
     ".fxAmb-x{appearance:none;border:0;background:transparent;cursor:pointer;color:#94A3B8;font-size:12px;",
     "line-height:1;padding:2px 3px;border-radius:6px}",
     ".fxAmb-x:hover{background:#F1F5F9;color:#475569}",
-    ".fxAmb-kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}",
-    ".fxAmb-kind{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 7px;",
-    "border:1.5px solid #E4E9F2;border-radius:11px;background:#FFFFFF;font:inherit;font-size:10.5px;",
-    "font-weight:800;color:#475569;cursor:pointer;line-height:1.2;transition:border-color .12s,background .12s}",
-    ".fxAmb-kind span{font-size:16px;line-height:1}",
-    ".fxAmb-kind:hover{border-color:#BFDBFE}",
-    ".fxAmb-kind.on{border-color:#93C5FD;background:#EFF6FF;color:#1D4ED8;box-shadow:0 0 0 2px rgba(37,99,235,.08)}",
-    ".fxAmb-vol{display:flex;align-items:center;gap:8px;margin-top:11px}",
+
+    ".fxAmb-sec{padding:9px 0 2px;border-top:1px solid #EEF2F8}",
+    ".fxAmb-sec:first-of-type{border-top:0;padding-top:0}",
+    ".fxAmb-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 7px}",
+    ".fxAmb-row b{font-size:11.5px;font-weight:800;color:#334155;letter-spacing:-.1px}",
+    ".fxAmb-row b i{font-style:normal;font-weight:700;font-size:9.5px;color:#94A3B8;margin-left:4px}",
+    ".fxAmb-sw{appearance:none;border:0;background:#E2E8F0;border-radius:999px;width:38px;height:22px;",
+    "position:relative;cursor:pointer;flex:0 0 auto;transition:background .15s}",
+    ".fxAmb-sw::after{content:\"\";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;",
+    "background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.35);transition:transform .15s}",
+    ".fxAmb-sw[aria-checked=true]{background:#2563EB}",
+    ".fxAmb-sw[aria-checked=true]::after{transform:translateX(16px)}",
+    ".fxAmb-sw:focus-visible{outline:2px solid #2563EB;outline-offset:2px}",
+
+    ".fxAmb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}",
+    ".fxAmb-grid.three{grid-template-columns:repeat(3,1fr)}",
+    ".fxAmb-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;",
+    "min-height:44px;padding:6px 3px;border:1.5px solid #E4E9F2;border-radius:11px;background:#FFFFFF;",
+    "font:inherit;font-size:10.5px;font-weight:800;color:#475569;cursor:pointer;line-height:1.15;",
+    "transition:border-color .12s,background .12s}",
+    ".fxAmb-item em{font-style:normal;font-size:15px;line-height:1}",
+    ".fxAmb-item svg{width:16px;height:16px}",
+    ".fxAmb-item:hover{border-color:#BFDBFE}",
+    ".fxAmb-item.on{border-color:#93C5FD;background:#EFF6FF;color:#1D4ED8;box-shadow:0 0 0 2px rgba(37,99,235,.08)}",
+    ".fxAmb-item.on em{animation:fxAmbPulse 2.4s ease-in-out infinite}",
+    "@keyframes fxAmbPulse{0%,100%{opacity:1}50%{opacity:.55}}",
+
+    ".fxAmb-vol{display:flex;align-items:center;gap:8px;margin-top:8px}",
     ".fxAmb-vol i{font-style:normal;font-size:11px;line-height:1;color:#94A3B8}",
-    ".fxAmb-vol input{flex:1;min-width:0;height:24px;accent-color:#2563EB;cursor:pointer}",
-    ".fxAmb-vol output{font-size:10.5px;font-weight:800;color:#64748B;min-width:34px;text-align:right;font-variant-numeric:tabular-nums}",
+    ".fxAmb-vol input{flex:1;min-width:0;height:26px;accent-color:#2563EB;cursor:pointer}",
+    ".fxAmb-vol output{font-size:10.5px;font-weight:800;color:#64748B;min-width:32px;text-align:right;font-variant-numeric:tabular-nums}",
     ".fxAmb-note{margin:9px 0 0;font-size:10px;line-height:1.55;color:#94A3B8}",
+    ".fxAmb-note.err{color:#B45309}",
+    ".fxAmb-cr{margin:5px 0 0;font-size:9px;line-height:1.5;color:#B6C0CF}",
 
     "html[data-theme=dark] .fxAmb{background:linear-gradient(180deg,#2A3B56,#1E293B);border-color:#3B4E6B;box-shadow:0 2px 0 #16233A}",
     "html[data-theme=dark] .fxAmb-main{color:#E2E8F0}",
     "html[data-theme=dark] .fxAmb-st{color:#94A3B8}",
+    "html[data-theme=dark] .fxAmb-cnt{background:#1E3A8A;color:#DBEAFE}",
     "html[data-theme=dark] .fxAmb-more{border-left-color:#3B4E6B;color:#94A3B8}",
     "html[data-theme=dark] .fxAmb-main:hover,html[data-theme=dark] .fxAmb-more:hover{background:rgba(96,165,250,.16)}",
     "html[data-theme=dark] .fxAmb.on{background:linear-gradient(180deg,#1E3A8A,#1B326F);border-color:#3B82F6;box-shadow:0 2px 0 #12275C}",
     "html[data-theme=dark] .fxAmb.on .fxAmb-st{color:#BFDBFE}",
     "html[data-theme=dark] .fxAmb-pop{background:#111C2E;border-color:#26354B;color:#E2E8F0}",
-    "html[data-theme=dark] .fxAmb-kind{background:#16233A;border-color:#2C3E58;color:#B6C4D8}",
-    "html[data-theme=dark] .fxAmb-kind.on{background:#1E3A8A;border-color:#3B82F6;color:#DBEAFE}",
+    "html[data-theme=dark] .fxAmb-sec{border-top-color:#243247}",
+    "html[data-theme=dark] .fxAmb-row b{color:#C9D6E8}",
+    "html[data-theme=dark] .fxAmb-sw{background:#334155}",
+    "html[data-theme=dark] .fxAmb-sw[aria-checked=true]{background:#3B82F6}",
+    "html[data-theme=dark] .fxAmb-item{background:#16233A;border-color:#2C3E58;color:#B6C4D8}",
+    "html[data-theme=dark] .fxAmb-item.on{background:#1E3A8A;border-color:#3B82F6;color:#DBEAFE}",
     "html[data-theme=dark] .fxAmb-vol output,html[data-theme=dark] .fxAmb-note{color:#94A3B8}",
+    "html[data-theme=dark] .fxAmb-note.err{color:#FBBF24}",
+    "html[data-theme=dark] .fxAmb-cr{color:#64748B}",
 
     /* 스크롤로 머리말이 화면 밖으로 나가면 왼쪽 아래에 작은 정지 단추 —
        교안을 읽는 중에 위로 올라가지 않고도 배경음을 끌 수 있다 */
@@ -536,7 +586,7 @@
     "html[data-theme=dark] .fxAmb-mini:hover{background:#243B5A}",
     "@media (prefers-reduced-motion:reduce){.fxAmb-mini{transition:none}}",
     "@media (max-width:380px){.fxAmb-main{gap:2px;padding:0 5px 0 6px}.fxAmb-st{display:none}}",
-    "@media (prefers-reduced-motion:reduce){.fxAmb.on .fxAmb-ico{animation:none}}",
+    "@media (prefers-reduced-motion:reduce){.fxAmb.on .fxAmb-ico{animation:none}.fxAmb-item.on em{animation:none}}",
     "@media print{.fxAmb,.fxAmb-pop{display:none!important}}"
   ].join("");
 
@@ -548,68 +598,112 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function volRow(ico, label, onInput) {
+    var row = el("div", "fxAmb-vol");
+    var i = el("i", null, ico);
+    i.setAttribute("aria-hidden", "true");
+    var input = document.createElement("input");
+    input.type = "range";
+    input.min = "0"; input.max = "100"; input.step = "1";
+    input.setAttribute("aria-label", label);
+    var out = el("output");
+    input.addEventListener("input", function () { onInput(Number(input.value) / 100, false); });
+    input.addEventListener("change", function () { save(); });
+    row.appendChild(i); row.appendChild(input); row.appendChild(out);
+    return { row: row, input: input, out: out };
+  }
+
   function buildPanel() {
-    pop = document.createElement("div");
-    pop.className = "fxAmb-pop";
+    pop = el("div", "fxAmb-pop");
     pop.id = "fxAmbPop";
     pop.setAttribute("role", "dialog");
     pop.setAttribute("aria-label", "집중 배경음 설정");
     pop.hidden = true;
 
-    var hd = document.createElement("div");
-    hd.className = "fxAmb-hd";
-    var title = document.createElement("b");
-    title.textContent = "집중 배경음";
-    var x = document.createElement("button");
+    var hd = el("div", "fxAmb-hd");
+    hd.appendChild(el("b", null, "집중 배경음"));
+    var x = el("button", "fxAmb-x", "✕");
     x.type = "button";
-    x.className = "fxAmb-x";
     x.setAttribute("aria-label", "설정 닫기");
-    x.textContent = "✕";
     x.addEventListener("click", function () { closePanel(true); });
-    hd.appendChild(title); hd.appendChild(x);
+    hd.appendChild(x);
 
-    var kinds = document.createElement("div");
-    kinds.className = "fxAmb-kinds";
-    kindBtns = KINDS.map(function (k) {
-      var b = document.createElement("button");
+    /* ── 채널 1 ── */
+    var s1 = el("div", "fxAmb-sec");
+    var r1 = el("div", "fxAmb-row");
+    var t1 = el("b", null, "연주 BGM");
+    t1.appendChild(el("i", null, "MP3"));
+    bgmSwitch = el("button", "fxAmb-sw");
+    bgmSwitch.type = "button";
+    bgmSwitch.setAttribute("role", "switch");
+    bgmSwitch.setAttribute("aria-checked", "false");
+    bgmSwitch.setAttribute("aria-label", "연주 BGM 켜기/끄기");
+    bgmSwitch.addEventListener("click", function () { setBgm(!state.bgm.on); });
+    r1.appendChild(t1); r1.appendChild(bgmSwitch);
+
+    var g1 = el("div", "fxAmb-grid");
+    bgmBtns = TRACKS.map(function (k) {
+      var b = el("button", "fxAmb-item");
       b.type = "button";
-      b.className = "fxAmb-kind";
-      b.setAttribute("data-kind", k.id);
+      b.setAttribute("data-track", k.id);
       b.setAttribute("aria-pressed", "false");
-      var e = document.createElement("span");
-      e.setAttribute("aria-hidden", "true");
-      e.textContent = k.emoji;
-      b.appendChild(e);
+      b.title = k.note;
+      b.appendChild(el("em", null, k.emoji));
       b.appendChild(document.createTextNode(k.label));
-      b.addEventListener("click", function () {
-        setKind(k.id, true);
-      });
-      kinds.appendChild(b);
+      b.addEventListener("click", function () { setTrack(k.id); });
+      g1.appendChild(b);
       return b;
     });
+    var v1 = volRow("🔈", "연주 BGM 볼륨", function (v, persist) { setBgmVol(v, persist); });
+    bgmVolInput = v1.input; bgmVolOut = v1.out;
 
-    var vol = document.createElement("div");
-    vol.className = "fxAmb-vol";
-    var ico = document.createElement("i");
-    ico.setAttribute("aria-hidden", "true");
-    ico.textContent = "🔈";
-    volInput = document.createElement("input");
-    volInput.type = "range";
-    volInput.min = "0"; volInput.max = "100"; volInput.step = "1";
-    volInput.setAttribute("aria-label", "배경음 볼륨");
-    volOut = document.createElement("output");
-    volInput.addEventListener("input", function () {
-      setVol(Number(volInput.value) / 100, false);
+    s1.appendChild(r1); s1.appendChild(g1); s1.appendChild(v1.row);
+
+    /* ── 채널 2 ── */
+    var s2 = el("div", "fxAmb-sec");
+    var r2 = el("div", "fxAmb-row");
+    var t2 = el("b", null, "환경음 · 백색소음");
+    envSwitch = el("button", "fxAmb-sw");
+    envSwitch.type = "button";
+    envSwitch.setAttribute("role", "switch");
+    envSwitch.setAttribute("aria-checked", "false");
+    envSwitch.setAttribute("aria-label", "환경음 켜기/끄기");
+    envSwitch.addEventListener("click", function () { setEnv(!state.env.on); });
+    r2.appendChild(t2); r2.appendChild(envSwitch);
+
+    var g2 = el("div", "fxAmb-grid three");
+    envBtns = ENVS.map(function (k) {
+      var b = el("button", "fxAmb-item");
+      b.type = "button";
+      b.setAttribute("data-env", k.id);
+      b.setAttribute("aria-pressed", "false");
+      b.appendChild(el("em", null, k.emoji));
+      b.appendChild(document.createTextNode(k.label));
+      b.addEventListener("click", function () { setEnvKind(k.id); });
+      g2.appendChild(b);
+      return b;
     });
-    volInput.addEventListener("change", function () { save(); });
-    vol.appendChild(ico); vol.appendChild(volInput); vol.appendChild(volOut);
+    var v2 = volRow("🔈", "환경음 볼륨", function (v, persist) { setEnvVol(v, persist); });
+    envVolInput = v2.input; envVolOut = v2.out;
 
-    var note = document.createElement("p");
-    note.className = "fxAmb-note";
-    note.textContent = NOTE_IDLE;
-    noteEl = note;
+    s2.appendChild(r2); s2.appendChild(g2); s2.appendChild(v2.row);
 
-    pop.appendChild(hd); pop.appendChild(kinds); pop.appendChild(vol); pop.appendChild(note);
+    noteEl = el("p", "fxAmb-note", NOTE_IDLE);
+
+    var cr = el("p", "fxAmb-cr", "음원: Pixabay Content License — FASSounds · Twisterium · Denis-Pavlov-Music · fugu_vibes");
+
+    pop.appendChild(hd);
+    pop.appendChild(s1);
+    pop.appendChild(s2);
+    pop.appendChild(noteEl);
+    pop.appendChild(cr);
     document.body.appendChild(pop);
   }
 
@@ -617,15 +711,16 @@
     if (!pop || !wrap) return;
     var r = wrap.getBoundingClientRect();
     var vw = window.innerWidth || document.documentElement.clientWidth;
-    var w = Math.min(292, Math.max(240, vw - 20));
+    var w = Math.min(322, Math.max(252, vw - 16));
     pop.style.width = w + "px";
     var left = Math.min(Math.max(8, r.right - w), vw - w - 8);
     var top = r.bottom + 8;
     pop.style.left = Math.round(left) + "px";
     pop.style.top = Math.round(top) + "px";
-    var maxH = Math.max(180, (window.innerHeight || 640) - top - 12);
+    var maxH = Math.max(220, (window.innerHeight || 640) - top - 12);
     pop.style.maxHeight = Math.round(maxH) + "px";
     pop.style.overflowY = "auto";
+    pop.style.overscrollBehavior = "contain";
   }
 
   function openPanel() {
@@ -633,8 +728,7 @@
     pop.hidden = false;
     moreBtn.setAttribute("aria-expanded", "true");
     placePanel();
-    var on = pop.querySelector(".fxAmb-kind.on") || pop.querySelector(".fxAmb-kind");
-    if (on) { try { on.focus({ preventScroll: true }); } catch (e) {} }
+    if (bgmSwitch) { try { bgmSwitch.focus({ preventScroll: true }); } catch (e) {} }
   }
   function closePanel(refocus) {
     if (!pop || pop.hidden) return;
@@ -644,33 +738,57 @@
   }
   function togglePanel() { if (pop && !pop.hidden) closePanel(true); else openPanel(); }
 
+  /* ── 그리기 ─────────────────────────────────────────────── */
   function paint() {
     if (!wrap) return;
-    var meta = kindMeta(state.kind);
-    wrap.classList.toggle("on", state.playing);
-    mainBtn.setAttribute("aria-pressed", state.playing ? "true" : "false");
-    var label = state.playing
-      ? "집중 배경음 끄기 (" + meta.label + " 재생 중)"
-      : "집중 배경음 켜기 (" + meta.label + ")";
-    mainBtn.setAttribute("aria-label", label);
-    mainBtn.setAttribute("title", state.autoPaused && !state.playing
+    var any = state.bgm.on || state.env.on;
+    var names = [];
+    if (state.bgm.on) names.push(trackMeta(state.bgm.track).label);
+    if (state.env.on) names.push(envMeta(state.env.kind).label);
+    var cnt = (state.bgm.on ? 1 : 0) + (state.env.on ? 1 : 0);
+
+    wrap.classList.toggle("on", any);
+    mainBtn.setAttribute("aria-pressed", any ? "true" : "false");
+    mainBtn.setAttribute("aria-label", any ? "집중 배경음 끄기 (" + names.join(" + ") + " 재생 중)" : "집중 배경음 켜기");
+    mainBtn.setAttribute("title", state.autoPaused && !any
       ? "라디오 재생으로 배경음을 멈췄어요"
-      : "집중 배경음 " + (state.playing ? "끄기" : "켜기") + " — " + meta.label);
+      : (any ? "집중 배경음 끄기 — " + names.join(" + ") : "집중 배경음 켜기"));
     var st = mainBtn.querySelector(".fxAmb-st");
-    if (st) st.textContent = state.playing ? "⏸" : "▶";
-    for (var i = 0; i < kindBtns.length; i++) {
-      var on = kindBtns[i].getAttribute("data-kind") === state.kind;
-      kindBtns[i].classList.toggle("on", on);
-      kindBtns[i].setAttribute("aria-pressed", on ? "true" : "false");
+    if (st) st.textContent = any ? "⏸" : "▶";
+    var cEl = mainBtn.querySelector(".fxAmb-cnt");
+    if (cEl) cEl.textContent = cnt > 1 ? "2" : (cnt ? "1" : "");
+
+    for (var i = 0; i < bgmBtns.length; i++) {
+      var on = bgmBtns[i].getAttribute("data-track") === state.bgm.track;
+      bgmBtns[i].classList.toggle("on", on && state.bgm.on);
+      bgmBtns[i].setAttribute("aria-pressed", on ? "true" : "false");
     }
-    var pct = Math.round(state.vol * 100);
-    if (volInput && Number(volInput.value) !== pct) volInput.value = String(pct);
-    if (volOut) volOut.textContent = pct + "%";
+    for (var j = 0; j < envBtns.length; j++) {
+      var on2 = envBtns[j].getAttribute("data-env") === state.env.kind;
+      envBtns[j].classList.toggle("on", on2 && state.env.on);
+      envBtns[j].setAttribute("aria-pressed", on2 ? "true" : "false");
+    }
+    if (bgmSwitch) bgmSwitch.setAttribute("aria-checked", state.bgm.on ? "true" : "false");
+    if (envSwitch) envSwitch.setAttribute("aria-checked", state.env.on ? "true" : "false");
+
+    var p1 = Math.round(state.bgm.vol * 100);
+    if (bgmVolInput && Number(bgmVolInput.value) !== p1) bgmVolInput.value = String(p1);
+    if (bgmVolOut) bgmVolOut.textContent = p1 + "%";
+    var p2 = Math.round(state.env.vol * 100);
+    if (envVolInput && Number(envVolInput.value) !== p2) envVolInput.value = String(p2);
+    if (envVolOut) envVolOut.textContent = p2 + "%";
+
+    if (noteEl) {
+      if (state.error) { noteEl.textContent = NOTE_ERROR; noteEl.classList.add("err"); }
+      else {
+        noteEl.textContent = (state.autoPaused && !any) ? NOTE_AUTO : NOTE_IDLE;
+        noteEl.classList.remove("err");
+      }
+    }
     if (miniBtn) {
-      miniBtn.setAttribute("aria-label", "집중 배경음 끄기 (" + meta.label + " 재생 중)");
-      miniBtn.setAttribute("title", "집중 배경음 끄기 — " + meta.label);
+      miniBtn.setAttribute("aria-label", "집중 배경음 끄기 (" + names.join(" + ") + ")");
+      miniBtn.setAttribute("title", "집중 배경음 끄기");
     }
-    if (noteEl) noteEl.textContent = state.autoPaused && !state.playing ? NOTE_AUTO : NOTE_IDLE;
     updateMini();
   }
 
@@ -678,7 +796,7 @@
   function updateMini() {
     if (!miniBtn) return;
     var show = false;
-    if (state.playing && wrap && wrap.getBoundingClientRect) {
+    if ((state.bgm.on || state.env.on) && wrap && wrap.getBoundingClientRect) {
       show = wrap.getBoundingClientRect().bottom <= 2;
     }
     miniBtn.classList.toggle("on", show);
@@ -687,47 +805,115 @@
   }
 
   /* ── 조작 ───────────────────────────────────────────────── */
-  function setPlaying(on, opts) {
-    on = !!on;
-    if (state.playing === on) { paint(); return; }
-    state.playing = on;
-    if (on) state.autoPaused = false;
-    else if (opts && opts.auto) state.autoPaused = true;
-    paint();
-    syncAudio();
+  function remember() {
+    state.last.bgm = !!state.bgm.on;
+    state.last.env = !!state.env.on;
+    save();
   }
 
-  function togglePlay() { setPlaying(!state.playing); }
+  function setBgm(on) {
+    on = !!on;
+    if (state.bgm.on === on) { paint(); return; }
+    state.bgm.on = on;
+    if (on) { state.autoPaused = false; state.error = ""; }
+    remember();
+    paint();
+    syncBgm();
+  }
 
-  function setKind(id, startIfIdle) {
-    if (!KINDS.some(function (k) { return k.id === id; })) return;
-    var changed = state.kind !== id;
-    state.kind = id;
+  function setEnv(on) {
+    on = !!on;
+    if (state.env.on === on) { paint(); return; }
+    state.env.on = on;
+    if (on) { state.autoPaused = false; }
+    remember();
+    paint();
+    syncEnv();
+  }
+
+  function setTrack(id) {
+    if (oneOf(TRACKS, id).id !== id) return;
+    var changed = state.bgm.track !== id;
+    state.bgm.track = id;
+    state.error = "";
     save();
-    if (!state.playing && startIfIdle) {
-      setPlaying(true);
+    if (!state.bgm.on) {          /* 곡만 고르고 스위치는 그대로 — 고르면 바로 듣게 */
+      setBgm(true);
       return;
     }
-    if (state.playing) {
-      if (changed) syncAudio();
-    }
-    paint();
+    if (changed) { paint(); syncBgm(); }
+    else paint();
   }
 
-  function setVol(v, persist) {
-    state.vol = Math.min(1, Math.max(0, v));
-    if (state.playing && engine.ctx) rampTo(engine.master.gain, gainForVol(state.vol), 0.12);
+  function setEnvKind(id) {
+    if (oneOf(ENVS, id).id !== id) return;
+    var changed = state.env.kind !== id;
+    state.env.kind = id;
+    save();
+    if (!state.env.on) { setEnv(true); return; }
+    if (changed) { paint(); syncEnv(); }
+    else paint();
+  }
+
+  function setBgmVol(v, persist) {
+    state.bgm.vol = clamp01(v);
+    if (state.bgm.on && engine.ctx) rampTo(engine.bgmGain.gain, gainForVol(state.bgm.vol), 0.1);
     paint();
     if (persist !== false) save();
   }
 
-  /* ── 다른 소리(라디오·영상)가 나오면 잠시 멈춤 ─────────────── */
+  function setEnvVol(v, persist) {
+    state.env.vol = clamp01(v);
+    if (state.env.on && engine.ctx) rampTo(engine.envGain.gain, gainForVol(state.env.vol), 0.1);
+    paint();
+    if (persist !== false) save();
+  }
+
+  /* 칩 본체 — 켜져 있으면 모두 끄고, 다 꺼져 있으면 마지막 조합을 다시 켠다 */
+  function togglePower() {
+    if (state.bgm.on || state.env.on) {
+      remember();                 /* 끄기 직전 조합을 기억 */
+      state.bgm.on = false;
+      state.env.on = false;
+      paint();
+      syncAll();
+      return;
+    }
+    var b = state.last.bgm, e = state.last.env;
+    if (!b && !e) { b = true; e = false; }     /* 한 번도 켠 적 없으면 로파이부터 */
+    state.bgm.on = b;
+    state.env.on = e;
+    state.autoPaused = false;
+    paint();
+    syncAll();
+  }
+
+  function stopAll() {
+    if (!state.bgm.on && !state.env.on) return;
+    remember();
+    state.bgm.on = false;
+    state.env.on = false;
+    paint();
+    syncAll();
+  }
+
+  /* ── 다른 소리(라디오·영상)가 나오면 잠시 멈춤 ───────────────
+     우리가 트는 BGM <audio>(data-fx-ambient="bgm")는 빼야 한다. */
   function isMediaEl(t) {
-    return !!t && (t.tagName === "AUDIO" || t.tagName === "VIDEO");
+    if (!t) return false;
+    if (t.tagName !== "AUDIO" && t.tagName !== "VIDEO") return false;
+    if (t.dataset && t.dataset.fxAmbient === "bgm") return false;
+    return true;
   }
   document.addEventListener("play", function (ev) {
     if (!isMediaEl(ev.target)) return;
-    if (state.playing) setPlaying(false, { auto: true });
+    if (state.bgm.on || state.env.on) {
+      state.autoPaused = true;
+      state.bgm.on = false;
+      state.env.on = false;
+      paint();
+      syncAll();
+    }
   }, true);
 
   /* ── 설치 ───────────────────────────────────────────────── */
@@ -735,33 +921,23 @@
     var host = document.querySelector(".topbar .hub-top") || document.querySelector(".hub-top") || document.querySelector(".topbar-inner");
     if (!host) return false;
 
-    wrap = document.createElement("span");
-    wrap.className = "fxAmb";
+    wrap = el("span", "fxAmb");
     wrap.setAttribute("data-fx-ambient", "");
 
-    mainBtn = document.createElement("button");
+    mainBtn = el("button", "fxAmb-main");
     mainBtn.type = "button";
-    mainBtn.className = "fxAmb-main";
     mainBtn.setAttribute("aria-pressed", "false");
     mainBtn.setAttribute("aria-label", "집중 배경음 켜기");
-    mainBtn.innerHTML = '<span class="fxAmb-ico" aria-hidden="true">🎧</span><span class="fxAmb-st" aria-hidden="true">▶</span>';
-    mainBtn.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      togglePlay();
-    });
+    mainBtn.innerHTML = '<span class="fxAmb-ico" aria-hidden="true">🎧</span><span class="fxAmb-st" aria-hidden="true">▶</span><span class="fxAmb-cnt" aria-hidden="true"></span>';
+    mainBtn.addEventListener("click", function (ev) { ev.preventDefault(); togglePower(); });
 
-    moreBtn = document.createElement("button");
+    moreBtn = el("button", "fxAmb-more", "▾");
     moreBtn.type = "button";
-    moreBtn.className = "fxAmb-more";
-    moreBtn.setAttribute("aria-label", "배경음 종류·볼륨 설정");
+    moreBtn.setAttribute("aria-label", "배경음 곡·환경음·볼륨 설정");
     moreBtn.setAttribute("aria-haspopup", "dialog");
     moreBtn.setAttribute("aria-expanded", "false");
-    moreBtn.setAttribute("title", "배경음 종류·볼륨");
-    moreBtn.textContent = "▾";
-    moreBtn.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      togglePanel();
-    });
+    moreBtn.setAttribute("title", "곡·환경음·볼륨");
+    moreBtn.addEventListener("click", function (ev) { ev.preventDefault(); togglePanel(); });
 
     wrap.appendChild(mainBtn);
     wrap.appendChild(moreBtn);
@@ -770,18 +946,14 @@
     if (theme && theme.parentNode) theme.parentNode.insertBefore(wrap, theme);
     else host.appendChild(wrap);
 
-    miniBtn = document.createElement("button");
+    miniBtn = el("button", "fxAmb-mini");
     miniBtn.type = "button";
-    miniBtn.className = "fxAmb-mini";
     miniBtn.id = "fxAmbMini";
     miniBtn.setAttribute("aria-hidden", "true");
     miniBtn.setAttribute("aria-label", "집중 배경음 끄기");
     miniBtn.tabIndex = -1;
     miniBtn.innerHTML = '<span aria-hidden="true">🎧</span><i aria-hidden="true">⏸</i>';
-    miniBtn.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      setPlaying(false);
-    });
+    miniBtn.addEventListener("click", function (ev) { ev.preventDefault(); stopAll(); });
     document.body.appendChild(miniBtn);
 
     buildPanel();
@@ -810,24 +982,46 @@
   }, { passive: true });
 
   document.addEventListener("visibilitychange", function () {
-    if (!state.playing || !engine.ctx) return;
+    if (!engine.ctx) return;
     if (engine.ctx.state === "suspended") { try { engine.ctx.resume(); } catch (e) {} }
   });
 
   /* ── 바깥에서도 쓸 수 있는 손잡이 ───────────────────────── */
   window.FXAmbient = {
-    play: function () { setPlaying(true); },
-    pause: function () { setPlaying(false); },
-    toggle: togglePlay,
-    kind: function (id) { setKind(id, false); },
-    volume: function (v) { setVol(Number(v), true); },
-    isPlaying: function () { return state.playing; },
+    /* 옛 이름 — 다른 화면이 부르던 것을 그대로 둔다 */
+    play: function () { togglePower(); },
+    pause: stopAll,
+    toggle: togglePower,
+    isPlaying: function () { return state.bgm.on || state.env.on; },
+    /* 2채널 손잡이 */
+    bgm: function (on) { setBgm(on); },
+    env: function (on) { setEnv(on); },
+    track: function (id) { setTrack(id); },
+    envKind: function (id) { setEnvKind(id); },
+    bgmVolume: function (v) { setBgmVol(v, true); },
+    envVolume: function (v) { setEnvVol(v, true); },
     state: function () {
       return {
-        playing: state.playing, kind: state.kind, vol: state.vol,
+        playing: state.bgm.on || state.env.on,
+        bgm: { on: state.bgm.on, track: state.bgm.track, vol: state.bgm.vol },
+        env: { on: state.env.on, kind: state.env.kind, vol: state.env.vol },
+        last: { bgm: state.last.bgm, env: state.last.env },
         autoPaused: state.autoPaused,
+        error: state.error,
         ctx: engine.ctx ? engine.ctx.state : "none",
-        scene: engine.scene ? engine.scene.kind : null
+        el: engine.el ? {
+          src: engine.el.currentSrc || engine.el.src || "",
+          paused: !!engine.el.paused,
+          t: Number(engine.el.currentTime || 0),
+          dur: Number(engine.el.duration || 0),
+          loop: !!engine.el.loop,
+          ready: Number(engine.el.readyState || 0)
+        } : null,
+        scene: engine.scene ? engine.scene.kind : null,
+        gains: engine.ctx ? {
+          bgm: Number(engine.bgmGain.gain.value.toFixed(3)),
+          env: Number(engine.envGain.gain.value.toFixed(3))
+        } : null
       };
     },
     /* 지금 나오는 소리의 크기(RMS) — 검증·진단용 */
@@ -839,7 +1033,6 @@
       for (var i = 0; i < a.length; i++) s += a[i] * a[i];
       return Math.sqrt(s / a.length);
     },
-    mounted: function () { return !!wrap; },
     /* 지금 나오는 소리의 순간 최고치 — 검증·진단용 */
     peak: function () {
       if (!engine.analyser) return 0;
@@ -848,7 +1041,8 @@
       var p = 0;
       for (var i = 0; i < a.length; i++) p = Math.max(p, Math.abs(a[i]));
       return p;
-    }
+    },
+    mounted: function () { return !!wrap; }
   };
 
   function boot() {

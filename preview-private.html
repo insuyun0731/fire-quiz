@@ -104,6 +104,18 @@
     .ep-nav a.ep-nav-link:active { transform: scale(.995); }
     .ep-nav-ghost { flex: 1; }
     html[data-theme="dark"] .ep-nav a.ep-nav-link { background: rgba(148, 163, 184, .12); color: #E2E8F0; border-color: rgba(148, 163, 184, .22); }
+    /* 회차 보기 좌우 스와이프 안내 (2026-12-10) — 앞뒤 회차 줄이 떠 있을 때만, 터치 기기에서만 */
+    .ep-swipe-hint { display: none; margin: 2px auto 0; max-width: 720px; padding: 0 12px;
+      font-size: 11px; line-height: 1.5; color: #94A3B8; text-align: center; letter-spacing: -.01em; }
+    .ep-nav--top:not([hidden]) + .ep-swipe-hint { display: block; }
+    @media (hover: hover) and (pointer: fine) { .ep-swipe-hint { display: none !important; } }
+    /* 스와이프로 화가 넘어갈 때 잠깐 뜨는 알약 */
+    .pv-swipe-flash { position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(6px);
+      z-index: 90; padding: 7px 14px; border-radius: 999px; background: rgba(15, 23, 42, .88); color: #fff;
+      font-size: 12px; font-weight: 800; letter-spacing: -.02em; opacity: 0; pointer-events: none;
+      transition: opacity .16s ease, transform .16s ease; }
+    .pv-swipe-flash.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+    html[data-theme="dark"] .pv-swipe-flash { background: rgba(226, 232, 240, .94); color: #0F172A; }
 
 
     /* ── 수식 카드 (상단 가운데 이탤릭 + 기호 불릿) ── */
@@ -726,6 +738,7 @@
     </section>
 
     <nav class="ep-nav ep-nav--top" id="pvNavTop" aria-label="회차 이동" hidden></nav>
+    <p class="ep-swipe-hint" aria-hidden="true">👈 👉 좌우로 밀면 이전 화 · 다음 화</p>
     <div class="wt-tools" id="pvTools" hidden></div>
     <div class="wt-panel" id="pvPanel" hidden></div>
     <div id="pvStory"></div>
@@ -1153,6 +1166,88 @@
       selectDay(DAYS[next].k);
       setTimeout(function () { window.__fxSwipeHandled = false; }, 700);
     }, { passive: true });
+
+    /* ── 회차 보기에서 좌우 스와이프로 이전 화 · 다음 화 (2026-12-10 갑 지시) ──
+       목록(요일 탭)에서 요일을 고르던 스와이프는 위에 있는데, 회차를 골라 들어간
+       뒤에는 좌우로 밀어도 아무 일이 없었다. 여기서 그 자리를 채운다.
+       · 왼쪽으로 밀면 다음 화, 오른쪽으로 밀면 이전 화(맨 앞·맨 뒤에서는 안내만).
+       · 세로 스크롤(|dx| ≤ |dy|×1.4)·짧은 이동(64px 미만)·1.2초 넘는 끌기는 건너뜀.
+       · 가로 스크롤 표(비교표·도표)·표·코드·입력칸·버튼·링크에서 시작한 터치는 건너뜀.
+       · 검수표 같은 모달이 떠 있으면 건너뜀.
+       · fx.js 의 탭 스와이프와 엉키지 않도록 window.__fxSwipeHandled 를 세우고
+         stopPropagation 으로 올려 보내지 않는다(요일 스와이프와 같은 방식). */
+    function epScreenOpen() {
+      if (S.listOpen) return false;
+      if (!S.curId) return false;
+      var story = $("#pvStory");
+      if (!story || story.hidden) return false;
+      return true;
+    }
+    function epOverlayOpen() {
+      var els = document.querySelectorAll("[role='dialog'], dialog[open], .fx-ai-lb, .fx-ai-modal");
+      for (var i = 0; i < els.length; i++) {
+        var e = els[i];
+        if (e.hidden) continue;
+        var r = e.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) return true;
+      }
+      return false;
+    }
+    function epSwipeBlocked(el) {
+      if (!el || !el.closest) return true;
+      if (el.closest("input, textarea, select, [contenteditable='true'], a, button, .wt-cmp-scroll, .table-wrap, table, pre, code, [data-no-swipe]")) return true;
+      for (var n = el; n && n.nodeType === 1 && n !== document.body && n !== document.documentElement; n = n.parentNode) {
+        if (n.scrollWidth > n.clientWidth + 4) {
+          var ox = "";
+          try { ox = String(getComputedStyle(n).overflowX || "").toLowerCase(); } catch (e) { ox = ""; }
+          if (ox === "auto" || ox === "scroll" || ox === "overlay") return true;
+        }
+      }
+      return false;
+    }
+    var epFlashEl = null, epFlashT = 0;
+    function epFlash(msg) {
+      if (!epFlashEl) {
+        epFlashEl = document.createElement("div");
+        epFlashEl.className = "pv-swipe-flash";
+        epFlashEl.setAttribute("aria-hidden", "true");
+        document.body.appendChild(epFlashEl);
+      }
+      epFlashEl.textContent = msg;
+      epFlashEl.classList.add("on");
+      clearTimeout(epFlashT);
+      epFlashT = setTimeout(function () { epFlashEl.classList.remove("on"); }, 1100);
+    }
+    var epSwipeFrom = null;
+    document.addEventListener("touchstart", function (ev) {
+      epSwipeFrom = null;
+      if (!epScreenOpen()) return;
+      if (!ev.touches || ev.touches.length !== 1) return;
+      if (epSwipeBlocked(ev.target)) return;
+      if (epOverlayOpen()) return;
+      var t = ev.touches[0];
+      epSwipeFrom = { x: t.clientX, y: t.clientY, at: Date.now() };
+    }, { passive: true });
+    document.addEventListener("touchend", function (ev) {
+      var st = epSwipeFrom;
+      epSwipeFrom = null;
+      if (!st || !epScreenOpen()) return;
+      if (!ev.changedTouches || !ev.changedTouches.length) return;
+      var t = ev.changedTouches[0];
+      var dx = t.clientX - st.x, dy = t.clientY - st.y;
+      var adx = Math.abs(dx), ady = Math.abs(dy);
+      if (Date.now() - st.at > 1200) return;
+      if (adx < 64 || adx < ady * 1.4) return;
+      var nb = neighborsOf(epById(S.curId) || { id: S.curId });
+      var tgt = dx < 0 ? nb.next : nb.prev;
+      window.__fxSwipeHandled = true;
+      try { ev.stopPropagation(); } catch (e) {}
+      setTimeout(function () { window.__fxSwipeHandled = false; }, 700);
+      if (!tgt) { epFlash(dx < 0 ? "마지막 화예요" : "첫 화예요"); return; }
+      epFlash(dx < 0 ? "다음 화 →" : "← 이전 화");
+      go(tgt.id);
+    }, { passive: true });
+    document.addEventListener("touchcancel", function () { epSwipeFrom = null; }, { passive: true });
 
     /* 🧪 시안 — 날짜 요일 탭 없이 12-01~12-08 옛 회차와 0화 1차(시행착오)만 모아 연다.
        맨 아래 ⚙ 안의 버튼이 부른다(2026-12-09 9차). 뒤로가기 한 칸을 쌓으므로
