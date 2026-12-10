@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-10i";   // 12-10 P1·P2 개편 — 시뮬 프리셋 데이터 분리(data/sim-presets.json)·검수표 마운트·숫자 짝·계산 4탭·약점 회차 점프 + 라디오 MP3 최근 2회차 Network-First + radio/index.json 캐시
+const VERSION = "2026-12-10j";   // 12-10 집중 배경음(fx-ambient.js)을 index·pe·essay 에도 연결 — 화안기·기술사·서술형 상단 칩
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

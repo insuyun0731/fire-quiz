@@ -966,6 +966,20 @@ html[data-theme="dark"] .fq-quick-bar { color:#FDE68A; background:linear-gradien
 html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
 </style>
   <link rel="stylesheet" href="fx.css?v=49" />
+
+  <!-- 2026-12-10 · 집중 배경음 칩(fx-ambient)이 머리말에 들어오면서, 폰 폭(400px)에서는
+       상태 칩이 두 개(자체 동기화 칩 #syncStatus + fx-offline 이 붙이는 #fxNetChip)면
+       제목(hub-brand)이 15px까지 찌그러져 제목이 보이지 않는다.
+       좁은 화면에서는 이 페이지의 자체 칩만 남기고 덧붙은 칩을 감춘다. -->
+  <style>
+    @media (max-width: 479px) {
+      .hub-top #fxNetChip { display: none !important; }
+    }
+    /* 상태 칩 둘을 나란히 붙이고, 집중 배경음 칩을 그 오른쪽(테마 단추 앞)에 둔다. */
+    .hub-top #syncStatus, .hub-top #fxNetChip { order: 1; }
+    .hub-top .fxAmb { order: 2; }
+    .hub-top [data-theme-toggle] { order: 3; }
+  </style>
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
 </head>
@@ -3880,5 +3894,6 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
   <script src="fx.js?v=49"></script>
   <script src="fx-offline.js?v=40"></script>
   <script src="fx5-quiz-search.js?v=1" defer></script>
+  <script src="assets/fx-ambient.js?v=1" defer></script>
 </body>
 </html>
