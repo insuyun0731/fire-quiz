@@ -7,7 +7,8 @@
        네트워크가 없거나 5초 안에 응답이 없을 때만 캐시를 쓴다.
        → 교안·문제·라디오·웹툰이 하루에도 여러 번 바뀌어도
          열면 항상 최신 내용이 뜬다.
-   · MP3 : Cache-First (한 번 들은 회차는 오프라인에서도 재생)
+   · MP3 : 최근 2회차는 Network-First (그날 고쳐 올린 음원이 바로 들리게),
+       그 이전 회차는 Cache-First (한 번 들은 회차는 오프라인에서도 재생)
        Range 요청은 캐시된 본문을 잘라 206으로 응답 → 탐색(seek) 가능.
    · 이미지 · 아이콘 : Stale-While-Revalidate
    · Supabase 등 외부 API : 가로채지 않고 그대로 네트워크로 통과.
@@ -15,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-10h";   // 12-10 화 A·금 A·금 B 작품 홈 표지(thumbs/) 최상 강도 재제작 + 대표 표지 캐시 무효화(SERIES_THUMB_VER 2026-12-10c) + 공부 페이지 집중 배경음·요일 카드 분리·시리즈 소개·요일 스와이프
+const VERSION = "2026-12-10i";   // 12-10 P1·P2 개편 — 시뮬 프리셋 데이터 분리(data/sim-presets.json)·검수표 마운트·숫자 짝·계산 4탭·약점 회차 점프 + 라디오 MP3 최근 2회차 Network-First + radio/index.json 캐시
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -48,7 +49,10 @@ const CORE_URLS = [
   "./data/study-sections.json",   // 📚 문제 해설 → 교안 절 모달 (2차 패치)
   "./data/nftc-clauses.json",     // § 조문 뱃지 → NFTC 원문 팝업 (3차 패치 · 오프라인에서도 열린다)
   "./data/study-units.json",      // 단원 메타 — 3줄 골격·숫자 짝·계산·개정 뱃지 (5차)
-  "./data/radio-mini.json",       // 라디오 접이식 수치 비교 미니표 (5차)
+  "./data/sim-presets.json",      // 시뮬레이터 단골 오답·합격 기준 프리셋 (2026-12-10 분리)
+  "./data/radio/index.json",      // 라디오 회차 목록 — 이 목록에 날짜가 있어야 회차 메타를 읽는다
+  "./data/radio/radio-2026-12-10.meta.json",   // 최근 회차 메타(오프라인 수치표·구술 인출)
+  "./data/radio/radio-2026-12-09.meta.json",
   "./fx5-radio.js",               // 라디오 플레이어 부품 (5차)
   "./assets/fx-ambient.js",        // 집중 배경음 위젯 (2026-12-10)
   "./fx5-study.js",               // 교안 부품 (5차)
@@ -266,6 +270,20 @@ const mediaHits = new Map();   // 파일별 부분 요청 횟수(재생 중인�
 const mediaActive = new Map();   // key → 마지막 미디어 요청 시각
 const idleQueue = new Set();
 let idleTimer = null;
+/* 최근 2회차 MP3 는 Network-First — 파일 이름 날짜로 가린다 */
+const RECENT_MEDIA_DAYS = 2;
+
+/* 파일 이름의 날짜(audio/2026-12-10.mp3)로 최근 회차인지 본다 */
+function mediaDate(url) {
+  const m = /\/(\d{4})-(\d{2})-(\d{2})\.(?:mp3|m4a|aac|ogg|wav)$/i.exec(url.pathname);
+  if (!m) return null;
+  return Date.parse(`${m[1]}-${m[2]}-${m[3]}T00:00:00+09:00`);
+}
+function isRecentMedia(url) {
+  const t = mediaDate(url);
+  if (!t || Number.isNaN(t)) return false;
+  return Date.now() - t <= RECENT_MEDIA_DAYS * 24 * 60 * 60 * 1000;
+}
 
 async function mediaResponse(req, url) {
   const key = norm(url);
@@ -273,6 +291,26 @@ async function mediaResponse(req, url) {
   const picked = await fromDownloads(url, range);   /* 직접 받아 둔 MP3 우선 */
   if (picked) return picked;
   const cache = await caches.open(MEDIA);
+
+  /* 최근 2회차 — 서버의 지금 음원이 먼저. 서버가 없거나 느리면 캐시로 넘어간다 */
+  if (isRecentMedia(url)) {
+    let fresh = null;
+    try {
+      fresh = await fetchWithTimeout(new Request(req, { cache: "no-store" }), NET_TIMEOUT);
+    } catch (_) { fresh = null; }
+    if (fresh && fresh.ok) {
+      if (fresh.status === 206) {
+        noteMedia(key);
+      } else if (!range) {
+        storeMedia(cache, key, fresh.clone(), Number(fresh.headers.get("Content-Length") || 0));
+      }
+      return fresh;
+    }
+    const saved = await cache.match(key);
+    if (saved) return range ? rangeResponse(saved, range) : saved;
+    return new Response("", { status: 504, statusText: "offline media" });
+  }
+
   const cached = await cache.match(key);
 
   if (cached && range) return rangeResponse(cached, range);

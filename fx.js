@@ -4484,6 +4484,10 @@
       b.setAttribute("data-inspection-btn", "");
       b.setAttribute("aria-haspopup", "dialog");
       b.textContent = "📋 검수표 보기";
+      /* 마운트가 자기 데이터를 지목하면(회차별 검수표) 버튼이 그대로 물려받는다.
+         없으면 예전처럼 window.FX_INSPECTION_REPORT · #fx-inspection-data 순서로 찾는다. */
+      var src = m.getAttribute("data-inspection-src");
+      if (src) b.setAttribute("data-inspection-src", src);
       m.appendChild(b);
     }
   }
@@ -5776,6 +5780,56 @@
     window.addEventListener("pageshow", function () { swipeClear(); s = null; });
   }
 
+  /* ── ⏱️ 공부시간 탭 — 오프라인 안내 ────────────────────────────
+     study-tracker 는 이 폴더(fire-quiz) 밖의 다른 앱이라 이 서비스 워커의
+     캐시를 받지 못한다. 오프라인에서 탭을 누르면 빈 화면·브라우저 오류가
+     나므로, 그때는 가지 않고 왜 안 되는지 한 줄로 알린다. */
+  function initStudyTrackerLink() {
+    var links = document.querySelectorAll('a.nav-badge--study, a.hm-dday[href*="study-tracker"]');
+    if (!links.length) return;
+    function offNotice() {
+      var el = document.getElementById("fxOffNotice");
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "fxOffNotice";
+        el.className = "fq-toast";
+        el.setAttribute("role", "status");
+        el.setAttribute("aria-live", "polite");
+        document.body.appendChild(el);
+      }
+      el.textContent = "지금은 오프라인 — 공부시간은 따로 된 앱이라 저장된 화면이 없습니다. 연결되면 열립니다.";
+      el.classList.add("show");
+      window.clearTimeout(initStudyTrackerLink._t);
+      initStudyTrackerLink._t = window.setTimeout(function () { el.classList.remove("show"); }, 3600);
+    }
+    Array.prototype.forEach.call(links, function (a) {
+      a.addEventListener("click", function (ev) {
+        var offline = false;
+        try { offline = navigator.onLine === false; } catch (e) {}
+        if (!offline) return;
+        ev.preventDefault();
+        offNotice();
+      });
+    });
+    /* 오프라인으로 바뀌는 순간에도 탭 모양으로 미리 알린다 */
+    function mark() {
+      var off = false;
+      try { off = navigator.onLine === false; } catch (e) {}
+      Array.prototype.forEach.call(links, function (a) {
+        if (off) {
+          a.setAttribute("data-offline", "1");
+          a.title = "오프라인 — 공부시간 트래커는 연결되면 열립니다";
+        } else {
+          a.removeAttribute("data-offline");
+          a.title = "공부시간 트래커로 이동";
+        }
+      });
+    }
+    mark();
+    window.addEventListener("online", mark);
+    window.addEventListener("offline", mark);
+  }
+
   function boot() {
     initTheme();
     initModelToggle();
@@ -5796,6 +5850,7 @@
     initFlashcards();    // ⚡ 30초 암기 카드 + 오답 약점 표시 (2026-12-08 4차)
     initStickyNav();
     initSwipe();        // 👆 좌우 스와이프로 탭 넘기기 (2026-12-10)
+    initStudyTrackerLink(); // ⏱️ 공부시간 탭 — 오프라인일 때 안내 (2026-12-10)
     initRadio();
     // 폰트·이미지 로드 후 한 번 더(진행 바 초기값)
     window.setTimeout(function () { syncProgress(); syncCountLabels(); }, 300);

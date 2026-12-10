@@ -574,7 +574,8 @@ python3 tools/check_hub_sync.py --schedule  # 016 표에 없는 옛 시각 잔�
 
 | 담당 | 파일 | 필드 | 화면 |
 |---|---|---|---|
-| 부하 | `data/study-units.json` (`units[section.id]`) | `essay{define,criteria,maintain}` · `numbers[{a,b,note}]` · `calc[{label,formula,subst,check}]` · `revised{date,change}` · `links{sim,essay}` | 교안 상단 숫자 짝 · 단원 끝 3줄 골격 · 계산 3단계 · 개정 뱃지 |
+| 부하 | `data/study-units.json` (`units[section.id]`) | `essay{define,criteria,maintain}` · `numbers[{a,b,note}]` · `calc[{label,formula,subst,check,mid?}]` · `revised{date,change}` · `links{sim,essay}` | 교안 상단 숫자 짝 · 단원 끝 3줄 골격 · 계산 3·4단계 · 개정 뱃지 |
+| 부하 | `data/sim-presets.json` (`fire-quiz/sim-presets@1`, `sims[시뮬id]`) | `bad` · `good` — 각각 `ranges{id:값}` · `clicks[]` · `switch[{id,on}]` · `clickIf[{id,text}]` | 시뮬레이터 ⚠ 시험 단골 오답 / ✅ 합격 기준 버튼 (2026-12-10 분리) |
 | 부하 | `index.html` · `pe.html` 문항 | `studySection` · `clauseRef[]` | 해당 절/시뮬/서술형 1탭 · 근거 조항만 먼저 |
 | 부하 | `essay.html` `ROUNDS.items[]` | `deductPoints[]` · `timePlan[{label,points,minutes}]` | 감점 포인트 3선 · 25분 페이스메이커 |
 | 갱 | `data/radio/radio-YYYY-MM-DD.meta.json` + `data/radio/index.json` | `numbers[{item,value,unit,scope,why}]` · `recall[{q,a}]` · `trap` | 접이식 수치 미니표 · 60초 구술 인출 |
@@ -582,3 +583,13 @@ python3 tools/check_hub_sync.py --schedule  # 016 표에 없는 옛 시각 잔�
 
 - 라디오 메타는 `data/radio/index.json` 의 `episodes` 에 날짜를 더해야 사이트가 불러옵니다(없으면 조용히 건너뜀).
 - 웹툰 `webtoons/index.json` 등록(연재 탭 노출)은 **20:00 정시에만**. 09:00~12:00 제작·전수 검수는 비공개 보관입니다.
+- 시뮬레이터를 새로 붙이면 `data/sim-presets.json` 에 `sims[시뮬id]` 한 항목만 더합니다(버튼·툴팁은 `fx5-study.js` 가 그립니다). `calc` 에 `mid`(중간 전개)를 넣으면 계산 카드가 4탭이 됩니다.
+- 회차 검수표를 붙일 때는 `#inspectionReportMount` 대신 **`<div data-inspection-mount data-inspection-src="#fx-inspection-data-…"></div>`** 한 개를 그 회차 안에 둡니다(id 중복 금지 · 회차별 데이터가 그 버튼으로 전달됩니다).
+
+### 2026-12-10 P1·P2 개편 — 검증 스크립트가 보는 것
+
+| 스크립트 | 무엇을 보는가 |
+|---|---|
+| `tools/verify_phase5.py` | 열린 회차 한정 + 시뮬은 DOM 에서 자동 탐색. 숫자 짝 8쌍·더 보기·중복 제거, 계산 3·4탭, 약점 회차 점프, 표 안내 1줄, 12-09 검수표, 라디오 검수표 마운트, timePlan 7구간, 오프라인 공부시간 안내 |
+| `tools/verify_content.py` | `[5차 필수 검사]` — 최신 교안 3색 강조(절마다 3~6개·세 색 모두), 5줄 초과 문단(180자 어림), `timePlan` 배점·시간 합계, `studySection` 빈값 |
+| `tools/check_paragraph_lines.py` | 400px 실측으로 문단 줄 수를 세어 5줄 초과 0건을 확인(어림값과 갈릴 때 이쪽을 믿는다) |

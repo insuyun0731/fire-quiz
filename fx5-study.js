@@ -20,6 +20,7 @@
   var WEAK_KEYS = ["fire_quiz_wrong_v1", "fire_pe_wrong_v1"];
   var units = {};
   var state = { q: "", weak: false, revised: false, weakNums: {} };
+  var weakIndex = {};   /* 절 번호 → { round, id, title } — 회차를 가로지르는 약점 안내에 쓴다 */
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -61,15 +62,16 @@
         if (u.calc && u.calc.length && !$(".fx5-calc", sec)) {
           u.calc.forEach(function (c) { sec.appendChild(calcBox(c)); });
         }
-        /* 숫자 짝 모으기 — 같은 짝(a·b)은 한 번만, 화면에는 8쌍까지 */
+        /* 숫자 짝 모으기 — 같은 짝은 한 번만. a·b 를 정렬해 키를 만들므로
+           '600 ㎡ | 500 ㎡' 와 '500 ㎡ | 600 ㎡' 처럼 뒤집혀 적힌 짝도 하나로 센다.
+           화면에는 8쌍까지 보이고 나머지는 [외 n쌍 더 보기]로 펼친다. */
         (u.numbers || []).forEach(function (n) {
-          var key = String(n.a) + "|" + String(n.b);
+          if (n.a == null && n.b == null) return;
+          var key = pairKey(n);
           if (pairs.some(function (x) { return x.__k === key; })) return;
-          n.__k = key;
-          pairs.push(n);
+          pairs.push({ a: n.a, b: n.b, note: n.note, __k: key });
         });
       });
-      pairs = pairs.slice(0, 8);
       if (pairs.length && !$(".fx5-pairs", panel)) {
         var first = $(".ch-sec", panel);
         if (first) {
@@ -97,15 +99,27 @@
     return box;
   }
 
+  function pairKey(n) {
+    var a = String(n.a == null ? "" : n.a).trim();
+    var b = String(n.b == null ? "" : n.b).trim();
+    return (a < b ? a + "|" + b : b + "|" + a);
+  }
+
+  /* 계산 1탭씩 — mid(중간 전개)가 있으면 4탭, 없으면 옛 3탭 그대로 */
+  function calcSteps(c) {
+    var steps = [["공식", c.formula || "—"], ["대입", c.subst || "—"]];
+    if (c.mid != null && String(c.mid).trim()) steps.push(["중간 전개", c.mid]);
+    steps.push(["검산", c.check || "—"]);
+    return steps;
+  }
+
   function calcBox(c) {
     var box = document.createElement("div");
     box.className = "fx5-calc";
-    var steps = [
-      ["공식", c.formula || "—"],
-      ["대입", c.subst || "—"],
-      ["검산", c.check || "—"]
-    ];
-    box.innerHTML = '<div class="fx5-calc-h"><span aria-hidden="true">🧮</span>계산 1탭씩 — ' + esc(c.label || "계산") + "</div>" +
+    var steps = calcSteps(c);
+    if (steps.length > 3) box.setAttribute("data-fx5-calc-4", "");
+    box.innerHTML = '<div class="fx5-calc-h"><span aria-hidden="true">🧮</span>계산 1탭씩 — ' + esc(c.label || "계산") +
+      '<span class="fx5-calc-what">' + (steps.length > 3 ? "공식 → 대입 → 중간 전개 → 검산" : "공식 → 대입 → 검산") + "</span></div>" +
       '<div class="fx5-calc-steps">' + steps.map(function (s, i) {
         return '<button type="button" class="fx5-calc-tab' + (i === 0 ? " on" : "") + '" data-fx5-calc-step="' + i + '">' + (i + 1) + " " + s[0] + "</button>";
       }).join("") + "</div>" +
@@ -115,16 +129,26 @@
     return box;
   }
 
+  var PAIRS_SHOWN = 8;
   function pairsCard(pairs, round) {
     var d = document.createElement("details");
     d.className = "fx5-pairs";
     d.open = true;
+    d.setAttribute("data-fx5-pairs", String(pairs.length));
+    var first = pairs.slice(0, PAIRS_SHOWN);
+    var rest = pairs.slice(PAIRS_SHOWN);
+    function cell(n) {
+      return '<div class="fx5-pair"><span class="fx5-pair-v"><code>' + esc(n.a || "") + '</code><span class="vs">vs</span><code class="b">' + esc(n.b || "") + "</code></span>" +
+        (n.note ? '<span class="fx5-pair-note">' + esc(n.note) + "</span>" : "") + "</div>";
+    }
     d.innerHTML = '<summary class="fx5-pairs-head"><span aria-hidden="true">🔢</span>헷갈리는 숫자 짝 비교<span class="n">' +
-      esc(round) + " · " + pairs.length + "쌍</span></summary>" +
-      '<div class="fx5-pairs-grid">' + pairs.map(function (n) {
-        return '<div class="fx5-pair"><span class="fx5-pair-v"><code>' + esc(n.a || "") + '</code><span class="vs">vs</span><code class="b">' + esc(n.b || "") + "</code></span>" +
-          (n.note ? '<span class="fx5-pair-note">' + esc(n.note) + "</span>" : "") + "</div>";
-      }).join("") + "</div>";
+      esc(round) + " · " + pairs.length + "쌍" + (rest.length ? " (앞 " + first.length + "쌍)" : "") + "</span></summary>" +
+      '<div class="fx5-pairs-grid" data-fx5-pairs-page="1">' + first.map(cell).join("") + "</div>" +
+      (rest.length
+        ? '<div class="fx5-pairs-grid" data-fx5-pairs-page="2" hidden>' + rest.map(cell).join("") + "</div>" +
+          '<button type="button" class="fx5-pairs-more" data-fx5-pairs-more aria-expanded="false">외 ' + rest.length + "쌍 더 보기</button>" +
+          '<button type="button" class="fx5-pairs-more" data-fx5-pairs-less aria-expanded="true" hidden>접기</button>'
+        : "");
     return d;
   }
 
@@ -145,6 +169,7 @@
         '<button type="button" class="fx5-weakbtn" id="fx5RevBtn" aria-pressed="false">🆕 최근 개정 조문만 <span class="cnt" id="fx5RevN">0</span></button>' +
         '<span class="fx5-search-count" id="fx5StudyHint">오답 이력은 이 기기의 [틀린 문제]에서 읽습니다</span>' +
       '</div>' +
+      '<div class="fx5-weakjump" id="fx5WeakJump" hidden></div>' +
       '<p class="fx5-search-none" id="fx5StudyNone">맞는 절이 없습니다. 검색어를 줄이거나 필터를 끄세요.</p>' +
       '<div id="fx5TocHost"></div>';
     main.insertBefore(host, main.firstChild);
@@ -203,7 +228,85 @@
       });
     }
     WEAK_KEYS.forEach(take);
+    indexSections();
     return hits;
+  }
+
+  /* 모든 회차의 절 목록 — 약점 절이 지금 회차에 없을 때 어느 회차로 가야 하는지 알려 준다 */
+  function indexSections() {
+    weakIndex = {};
+    $$(".round-panel").forEach(function (panel) {
+      var round = panel.getAttribute("data-round-id") || "";
+      sectionsOf(panel).forEach(function (sec) {
+        var h2 = $("h2", sec);
+        var sn = h2 ? $(".sn", h2) : null;
+        if (!sn) return;
+        var num = sn.textContent.trim();
+        if (!num) return;
+        var title = String(h2.textContent || "").replace(sn.textContent, "").replace(/\s+/g, " ").trim();
+        weakIndex[num] = { round: round, id: sec.id, title: title };
+      });
+    });
+  }
+
+  function weakCountOf(panel) {
+    var n = 0;
+    sectionsOf(panel).forEach(function (sec) {
+      var h2 = $("h2", sec);
+      var sn = h2 ? $(".sn", h2) : null;
+      if (sn && state.weakNums[sn.textContent.trim()]) n++;
+    });
+    return n;
+  }
+
+  /* 지금 회차 약점이 0절이면 → 다른 회차 약점을 카드로 내밀고 1탭 점프.
+     (12-10 을 보다가 12-09 13.4 가 약점인 경우처럼, 회차를 옮겨야 고칠 수 있는 약점) */
+  function renderWeakJump() {
+    var host = document.getElementById("fx5WeakJump");
+    if (!host) return;
+    var now = panelNow();
+    var nowRound = now ? now.getAttribute("data-round-id") : "";
+    if (!now || weakCountOf(now) > 0 || !Object.keys(state.weakNums).length) {
+      host.hidden = true;
+      host.innerHTML = "";
+      return;
+    }
+    var byRound = {}, order = [];
+    Object.keys(state.weakNums).forEach(function (num) {
+      var info = weakIndex[num];
+      if (!info || !info.round || info.round === nowRound) return;
+      if (!byRound[info.round]) { byRound[info.round] = []; order.push(info.round); }
+      byRound[info.round].push(num);
+    });
+    if (!order.length) {
+      host.hidden = true;
+      host.innerHTML = "";
+      return;
+    }
+    order.sort(function (a, b) { return a < b ? 1 : a > b ? -1 : 0; });   /* 최근 회차 먼저 */
+    var total = order.reduce(function (n, r) { return n + byRound[r].length; }, 0);
+    host.innerHTML = '<div class="fx5-wj-h"><span aria-hidden="true">🧭</span>이 회차에 약점 절은 없습니다' +
+      '<span class="n">이전 회차 약점 ' + total + "절</span></div>" +
+      '<div class="fx5-wj-rows">' + order.slice(0, 3).map(function (r) {
+        var nums = byRound[r].slice().sort();
+        return '<div class="fx5-wj-row"><b class="rd">' + esc(r) + '</b><span class="nums">' +
+          nums.slice(0, 4).map(function (num) {
+            var info = weakIndex[num];
+            return '<button type="button" class="fx5-wj-chip" data-weak-round="' + esc(r) + '" data-weak-sec="' + esc(info.id) + '" title="' +
+              esc((info.title || "").slice(0, 60)) + '">' + esc(num) + " " + esc((info.title || "").slice(0, 14)) + "</button>";
+          }).join("") + (nums.length > 4 ? '<span class="more">외 ' + (nums.length - 4) + "절</span>" : "") +
+          "</span></div>";
+      }).join("") + "</div>";
+    host.hidden = false;
+  }
+
+  function jumpToWeak(round, secId) {
+    if (!showRound(round)) return;
+    var sec = document.getElementById(secId);
+    if (!sec) return;
+    try { sec.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { try { sec.scrollIntoView(); } catch (e2) {} }
+    sec.classList.add("fx5-flash");
+    window.setTimeout(function () { sec.classList.remove("fx5-flash"); }, 1600);
   }
 
   /* ── 필터 적용 ───────────────────────────────────────── */
@@ -229,6 +332,7 @@
     if (none) none.classList.toggle("on", shown === 0);
     var box = document.querySelector("#fx5StudySearch .fx5-search-box");
     if (box) box.classList.toggle("has-q", !!state.q);
+    renderWeakJump();
   }
 
   /* ── 시뮬레이터 빠른 버튼 ─────────────────────────────── */
@@ -250,68 +354,134 @@
     var on = btn.classList.contains("on") || btn.getAttribute("aria-pressed") === "true";
     if (on !== !!wantOn) btn.click();
   }
-  var SIMS = [
-    {
-      id: "adt1", name: "시뮬레이터 ①",
-      bad: function () { setRange("adt1Hr", 9); clickSel('#adt1 [data-p1d="diff"]'); },
-      good: function () { setRange("adt1Hr", 3); clickSel('#adt1 [data-p1d="smoke"]'); }
+  /* ── 시뮬레이터 프리셋 — data/sim-presets.json 이 정본 ─────────
+     화면이 읽는 모양(2026-12-10 분리):
+       { schema, sims: { <시뮬id>: { round, name, title, bad:{…}, good:{…} } } }
+     각 단계는 ranges(슬라이더) · clicks(선택자) · switch(켜고 끄기) ·
+     clickIf(그 글자일 때만) 로 적는다. 파일을 못 읽으면 아래 내장본으로 돈다. */
+  var PRESETS_URL = "data/sim-presets.json?v=1";
+  var PRESETS_KEY = "fx5_sim_presets_v1";
+  var BUILTIN_PRESETS = {
+    adt1: {
+      name: "시뮬레이터 ①",
+      bad: { ranges: { adt1Hr: 9 }, clicks: ["#adt1 [data-p1d=\"diff\"]"] },
+      good: { ranges: { adt1Hr: 3 }, clicks: ["#adt1 [data-p1d=\"smoke\"]"] }
     },
-    {
-      id: "adt2", name: "시뮬레이터 ②",
-      bad: function () { clickSel('#adt2 [data-p2f="1"]'); setRange("adt2Wr", 120); setRange("adt2Hr", 10); },
-      good: function () { clickSel('#adt2 [data-p2f="1"]'); setRange("adt2Wr", 52); setRange("adt2Hr", 24); }
+    adt2: {
+      name: "시뮬레이터 ②",
+      bad: { ranges: { adt2Wr: 120, adt2Hr: 10 }, clicks: ["#adt2 [data-p2f=\"1\"]"] },
+      good: { ranges: { adt2Wr: 52, adt2Hr: 24 }, clicks: ["#adt2 [data-p2f=\"1\"]"] }
     },
-    {
-      id: "adt3", name: "시뮬레이터 ③",
-      bad: function () {
-        clickSel('#adt3 [data-p3c="cross"]');
-        var acc = document.getElementById("adt3Acc");
-        if (acc && /없음/.test(acc.textContent)) acc.click();
-      },
-      good: function () {
-        clickSel('#adt3 [data-p3c="cross"]');
-        var acc = document.getElementById("adt3Acc");
-        if (acc && /있음/.test(acc.textContent)) acc.click();
-      }
+    adt3: {
+      name: "시뮬레이터 ③",
+      bad: { clicks: ["#adt3 [data-p3c=\"cross\"]"], clickIf: [{ id: "adt3Acc", text: "없음" }] },
+      good: { clicks: ["#adt3 [data-p3c=\"cross\"]"], clickIf: [{ id: "adt3Acc", text: "있음" }] }
     },
-    {
-      id: "pw1", name: "시뮬레이터 ①",
-      bad: function () { setRange("pw1Cr", 0.75); },
-      good: function () { setRange("pw1Cr", 0.9); setRange("pw1Gr", 40); }
+    pw1: {
+      name: "시뮬레이터 ①",
+      bad: { ranges: { pw1Cr: 0.75 } },
+      good: { ranges: { pw1Cr: 0.9, pw1Gr: 40 } }
     },
-    {
-      id: "pw2", name: "시뮬레이터 ②",
-      bad: function () { setRange("pw2Vr", 12); setRange("pw2Er", 3); },
-      good: function () { setRange("pw2Vr", 18); setRange("pw2Er", 0); }
+    pw2: {
+      name: "시뮬레이터 ②",
+      bad: { ranges: { pw2Vr: 12, pw2Er: 3 } },
+      good: { ranges: { pw2Vr: 18, pw2Er: 0 } }
     },
-    {
-      id: "pw3", name: "시뮬레이터 ③",
-      bad: function () { setRange("pw3Ar", 3); },
-      good: function () { setRange("pw3Ar", 0); }
+    pw3: {
+      name: "시뮬레이터 ③",
+      bad: { ranges: { pw3Ar: 3 } },
+      good: { ranges: { pw3Ar: 0 } }
+    },
+    gasSim: {
+      name: "가스계 시뮬레이터",
+      bad: { switch: [{ id: "gasGate", on: true }] },
+      good: { switch: [{ id: "gasGate", on: false }, { id: "gasDoor", on: false }] }
+    },
+    hy1: {
+      name: "시뮬레이터 ①",
+      bad: { ranges: { hy1Nr: 3 } },
+      good: { ranges: { hy1Nr: 2, hy1Fr: 8 } }
+    },
+    hy2: {
+      name: "시뮬레이터 ②",
+      bad: { ranges: { hy2Sr: 1.5 } },
+      good: { ranges: { hy2Sr: 1.4, hy2Fr: 0.68 } }
+    },
+    hy3: {
+      name: "시뮬레이터 ③",
+      bad: { clicks: ["#hy3 [data-p3n=\"2\"]"], ranges: { hy3Pr: 0.6, hy3Hr: 50 } },
+      good: { clicks: ["#hy3 [data-p3n=\"2\"]"], ranges: { hy3Pr: 0.8, hy3Hr: 40 } }
     }
-  ];
+  };
+  var presets = BUILTIN_PRESETS;
+
+  function mergePresets(d) {
+    var src = d && (d.sims || d.presets);
+    if (!src || typeof src !== "object") return;
+    var out = {};
+    Object.keys(BUILTIN_PRESETS).forEach(function (k) { out[k] = BUILTIN_PRESETS[k]; });
+    Object.keys(src).forEach(function (k) {
+      if (src[k] && typeof src[k] === "object") out[k] = src[k];
+    });
+    presets = out;
+    window.FX5STUDY = window.FX5STUDY || {};
+    window.FX5STUDY.presets = presets;
+  }
+
+  function loadPresets() {
+    try {
+      var raw = localStorage.getItem(PRESETS_KEY);
+      if (raw) mergePresets(JSON.parse(raw));
+    } catch (e) {}
+    if (typeof fetch !== "function") return Promise.resolve();
+    return fetch(PRESETS_URL, { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (d) { mergePresets(d); try { localStorage.setItem(PRESETS_KEY, JSON.stringify(d)); } catch (e) {} }
+      })
+      .catch(function () {});
+  }
+
+  /* 프리셋 한 단계를 화면에 적용 — 누르기 → 슬라이더 → 켜기/끄기 → 조건부 누르기 순서.
+     (모드 버튼을 먼저 눌러야 그 모드의 슬라이더가 뜻대로 움직이는 시뮬레이터가 있다) */
+  function applyPresetStep(step) {
+    if (!step || typeof step !== "object") return;
+    (step.clicks || []).forEach(function (sel) { clickSel(sel); });
+    if (step.ranges && typeof step.ranges === "object") {
+      Object.keys(step.ranges).forEach(function (id) { setRange(id, step.ranges[id]); });
+    }
+    (step.switch || []).forEach(function (s) {
+      if (!s) return;
+      toggleIf(document.getElementById(s.id), !!s.on);
+    });
+    (step.clickIf || []).forEach(function (c) {
+      if (!c) return;
+      var el = document.getElementById(c.id);
+      if (el && String(el.textContent || "").indexOf(String(c.text || "")) > -1) el.click();
+    });
+  }
+
   function addSimButtons() {
-    SIMS.forEach(function (s) {
-      var root = document.getElementById(s.id);
-      if (!root || root.querySelector(".fx5-simbtns")) return;
+    Object.keys(presets).forEach(function (id) {
+      var root = document.getElementById(id);
+      if (!root) return;
+      if (root.querySelector(".fx5-simbtns")) return;
+      var p = presets[id] || {};
       var box = document.createElement("div");
       box.className = "fx5-simbtns";
-      box.innerHTML = '<button type="button" class="fx5-simbtn fx5-simbtn--bad" data-sim-bad="' + s.id + '">⚠️ 시험 단골 오답 조건</button>' +
-        '<button type="button" class="fx5-simbtn fx5-simbtn--ok" data-sim-good="' + s.id + '">✅ 합격 기준 맞추기</button>';
-      var hd = root.querySelector(".pw-hd");
-      if (hd && hd.parentNode) { if (hd.insertAdjacentElement) hd.insertAdjacentElement("afterend", box); else hd.parentNode.appendChild(box); }
-      else root.insertBefore(box, root.firstChild);
+      box.setAttribute("data-fx5-sim-presets", id);
+      var badTitle = p.bad && p.bad.note ? " — " + p.bad.note : "";
+      var goodTitle = p.good && p.good.note ? " — " + p.good.note : "";
+      box.innerHTML = '<button type="button" class="fx5-simbtn fx5-simbtn--bad" data-sim-bad="' + esc(id) + '"' +
+        (badTitle ? ' title="' + esc(badTitle.replace(/^ — /, "")) + '"' : "") + '>⚠️ 시험 단골 오답 조건</button>' +
+        '<button type="button" class="fx5-simbtn fx5-simbtn--ok" data-sim-good="' + esc(id) + '"' +
+        (goodTitle ? ' title="' + esc(goodTitle.replace(/^ — /, "")) + '"' : "") + '>✅ 합격 기준 맞추기</button>';
+      var hd = root.querySelector(".pw-hd") || root.querySelector(".gas-head");
+      if (hd && hd.parentNode) {
+        if (hd.insertAdjacentElement) hd.insertAdjacentElement("afterend", box);
+        else hd.parentNode.insertBefore(box, hd.nextSibling);
+      } else root.insertBefore(box, root.firstChild);
     });
-    /* gas — 문서에 적힌 실패 조건(감지기 1회로) */
-    var gas = document.getElementById("gasSim");
-    if (gas && !gas.querySelector(".fx5-simbtns")) {
-      var gb = document.createElement("div");
-      gb.className = "fx5-simbtns";
-      gb.innerHTML = '<button type="button" class="fx5-simbtn fx5-simbtn--bad" data-sim-bad="gasSim">⚠️ 시험 단골 오답 조건</button>' +
-        '<button type="button" class="fx5-simbtn fx5-simbtn--ok" data-sim-good="gasSim">✅ 합격 기준 맞추기</button>';
-      var gh = gas.querySelector(".gas-head") || gas.firstChild;
-      if (gh && gh.parentNode) gh.parentNode.insertBefore(gb, gh.nextSibling); else gas.insertBefore(gb, gas.firstChild);
-    }
   }
   document.addEventListener("click", function (ev) {
     var t = ev.target;
@@ -319,26 +489,36 @@
     if (bad) {
       ev.preventDefault();
       var id = bad.getAttribute("data-sim-bad");
-      if (id === "gasSim") {
-        var gate = document.getElementById("gasGate");
-        toggleIf(gate, true);
-      } else {
-        var s = SIMS.filter(function (x) { return x.id === id; })[0];
-        if (s) s.bad();
-      }
+      var p = presets[id];
+      if (p) applyPresetStep(p.bad);
       return;
     }
     var good = t.closest ? t.closest("[data-sim-good]") : null;
     if (good) {
       ev.preventDefault();
       var gid = good.getAttribute("data-sim-good");
-      if (gid === "gasSim") {
-        toggleIf(document.getElementById("gasGate"), false);
-        toggleIf(document.getElementById("gasDoor"), false);
-      } else {
-        var g = SIMS.filter(function (x) { return x.id === gid; })[0];
-        if (g) g.good();
-      }
+      var g = presets[gid];
+      if (g) applyPresetStep(g.good);
+      return;
+    }
+    var wj = t.closest ? t.closest("[data-weak-round]") : null;
+    if (wj) {
+      ev.preventDefault();
+      jumpToWeak(wj.getAttribute("data-weak-round"), wj.getAttribute("data-weak-sec"));
+      return;
+    }
+    var moreBtn = t.closest ? t.closest("[data-fx5-pairs-more], [data-fx5-pairs-less]") : null;
+    if (moreBtn) {
+      ev.preventDefault();
+      var box = moreBtn.closest(".fx5-pairs");
+      var more = !moreBtn.hasAttribute("data-fx5-pairs-less");
+      var page2 = box.querySelector('[data-fx5-pairs-page="2"]');
+      var open = box.querySelector("[data-fx5-pairs-more]");
+      var close = box.querySelector("[data-fx5-pairs-less]");
+      if (page2) page2.hidden = !more;
+      if (open) { open.hidden = more; open.setAttribute("aria-expanded", more ? "true" : "false"); }
+      if (close) { close.hidden = !more; close.setAttribute("aria-expanded", more ? "true" : "false"); }
+      if (!more && box.scrollIntoView) { try { box.scrollIntoView({ block: "nearest" }); } catch (e) {} }
       return;
     }
     var calcTab = t.closest ? t.closest("[data-fx5-calc-step]") : null;
@@ -351,15 +531,27 @@
     }
   });
 
-  /* ── 회차 이동(#r-날짜) ───────────────────────────────── */
+  /* ── 회차 이동(#r-날짜) ─────────────────────────────────
+     교안 페이지 자체의 회차 전환(setRound)이 제목·배지·진행률까지 함께 바꾼다.
+     그 함수가 있으면 먼저 부르고, 패널의 hidden 속성·class 를 같이 맞춘다
+     (페이지 CSS 에 .hidden { display:none !important } 가 걸려 있어 둘 다 필요). */
   function showRound(date) {
     var panels = $$(".round-panel");
     var hit = null;
     panels.forEach(function (p) { if (p.getAttribute("data-round-id") === date) hit = p; });
     if (!hit) return false;
-    panels.forEach(function (p) { p.hidden = p !== hit; });
+    if (typeof window.setRound === "function") {
+      try { window.setRound(date); } catch (e) {}
+    }
+    panels.forEach(function (p) {
+      var off = p !== hit;
+      p.hidden = off;
+      if (p.classList) p.classList.toggle("hidden", off);
+    });
     var chip = $("#roundChips");
-    if (chip) chip.innerHTML = '<button type="button" class="round-chip active" data-round="' + esc(date) + '">' + esc(date) + '<span class="cnt">교재</span></button>';
+    if (chip && !chip.querySelector('[data-round="' + date + '"]')) {
+      chip.innerHTML = '<button type="button" class="round-chip active" data-round="' + esc(date) + '">' + esc(date) + '<span class="cnt">교재</span></button>';
+    }
     buildToc();
     apply();
     return true;
@@ -377,6 +569,10 @@
     addSimButtons();
     buildToc();
     state.weakNums = loadWeak();
+    window.FX5STUDY = window.FX5STUDY || {};
+    window.FX5STUDY.weakNums = state.weakNums;
+    window.FX5STUDY.jumpToWeak = jumpToWeak;
+    window.FX5STUDY.showRound = showRound;
     var wn = document.getElementById("fx5WeakN");
     if (wn) wn.textContent = String(Object.keys(state.weakNums).length);
     var revN = $$(".fx5-rev").length;
@@ -424,15 +620,16 @@
       var raw = localStorage.getItem("fx5_study_units_v1");
       if (raw) applyData(JSON.parse(raw));
     } catch (e) {}
-    function go() { boot(); }
+    /* 단원 메타 → 시뮬 프리셋 → boot 순서. 프리셋 파일을 못 읽어도 내장본으로 돈다. */
+    function go() { loadPresets().then(boot, boot); }
     if (typeof fetch !== "function") { go(); return; }
     fetch(UNITS_URL, { cache: "no-cache" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (d) { applyData(d); try { localStorage.setItem("fx5_study_units_v1", JSON.stringify(d)); } catch (e) {} }
-        go();
       })
-      .catch(go);
+      .catch(function () {})
+      .then(go);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", loadUnits);

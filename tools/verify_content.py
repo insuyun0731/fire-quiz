@@ -373,6 +373,169 @@ def check_calc(q: dict) -> list:
     return out
 
 
+# ── 5차 필수 검사 (2026-12-10) ────────────────────────────────
+# 교안 3색 강조 · 5줄 초과 문단 · 서술형 timePlan 합계 · 60문제 studySection 빈값
+# 규칙 출처: 비공개 prompts/01 의 「게시 전 확인」 (2026-12-08 4차) · docs/PHASE5-SCHEMAS.md
+P5_LINE_CHARS = 32.5     # 400px 실측(2026-12-10) — 한 줄에 들어가는 글자 수
+P5_MAX_LINES = 5
+P5_PARA_MAX_CHARS = 180  # 5줄 ≈ 165자 — 계산 오차를 감안한 상한(넘으면 400px 에서 5줄 초과)
+P5_ESSAY_SINCE = "2026-12-09"   # deductPoints·timePlan 규격이 확정된 회차
+P5_HL = ("hl-num", "hl-exc", "hl-trap")
+P5_PARA_SKIP = re.compile(r"foot-note|tbl-tip|tbl-cap")
+
+
+def study_rounds(html: str) -> list:
+    """[(회차, 패널 HTML)] — 문서 순서(최신 회차가 먼저)."""
+    starts = [m.start() for m in re.finditer(r'<section class="round-panel', html)]
+    out = []
+    for i, s in enumerate(starts):
+        e = starts[i + 1] if i + 1 < len(starts) else len(html)
+        chunk = html[s:e]
+        m = re.search(r'data-round-id="([^"]+)"', chunk)
+        if m:
+            out.append((m.group(1), chunk))
+    return out
+
+
+def study_sections(panel: str) -> list:
+    """[(절 번호, 절 id, 절 HTML)]"""
+    parts = panel.split('<section class="ch-sec"')
+    out = []
+    for chunk in parts[1:]:
+        body = chunk.split("</section>")[0]
+        sid = re.search(r'id="([^"]+)"', chunk[:120])
+        sn = re.search(r'<span class="sn">([^<]+)</span>', body)
+        out.append(((sn.group(1).strip() if sn else ""), (sid.group(1) if sid else ""), body))
+    return out
+
+
+def p5_paragraph_chars(p: str) -> int:
+    return len(re.sub(r"\s+", " ", strip_tags(p)).strip())
+
+
+def check_phase5_study(html: str) -> list:
+    """최신 회차 교안만 본다 — 옛 회차는 4차 이전 규격이라 검사 대상이 아니다."""
+    out = []
+    rounds = study_rounds(html)
+    if not rounds:
+        out.append(issue("error", "E-P5-STUDY", "study.html 에서 회차 패널을 읽지 못했습니다"))
+        return out
+    latest, panel = max(rounds, key=lambda r: r[0])
+    for num, sid, body in study_sections(panel):
+        counts = {k: len(re.findall(r'class="[^"]*\b' + k + r'\b', body)) for k in P5_HL}
+        total = sum(counts.values())
+        if not all(counts.values()):
+            miss = [k for k, v in counts.items() if not v]
+            out.append(issue("error", "E-P5-HL-MISSING",
+                             f"{latest} {num} — 3색 강조가 빠졌습니다({', '.join(miss)})", sid, counts))
+        if not (3 <= total <= 6):
+            out.append(issue("error", "E-P5-HL-COUNT",
+                             f"{latest} {num} — 한 절 강조 {total}개 (3~6개여야 합니다)", sid, counts))
+        for m in re.finditer(r'<p(\s[^>]*)?>(.*?)</p>', body, re.S):
+            cls = m.group(1) or ""
+            inner = m.group(2)
+            if P5_PARA_SKIP.search(cls) or re.search(r'<(br|table|figure|svg|ul|ol|div)\b', inner, re.I):
+                continue
+            chars = p5_paragraph_chars(inner)
+            lines = chars / P5_LINE_CHARS
+            if chars > P5_PARA_MAX_CHARS:
+                head = re.sub(r"\s+", " ", strip_tags(inner)).strip()[:26]
+                out.append(issue("error", "E-P5-PARA",
+                                 f"{latest} {num} — 5줄 초과 문단(약 {lines:.1f}줄·{chars}자): {head}…", sid))
+    return out
+
+
+def essay_rounds(html: str) -> list:
+    i = html.find("const ROUNDS")
+    if i < 0:
+        return []
+    j = html.find("const MARKS_KEY", i)
+    blob = html[html.find("[", i):html.rfind("]", i, j if j > 0 else len(html)) + 1]
+    try:
+        data = json.loads(blob)
+    except Exception:  # noqa: BLE001
+        return []
+    return data if isinstance(data, list) else []
+
+
+def _minutes_of(time_text: str):
+    m = re.search(r"(\d+)\s*분", str(time_text or ""))
+    return int(m.group(1)) if m else None
+
+
+def check_phase5_essay(html: str) -> list:
+    out = []
+    rounds = essay_rounds(html)
+    if not rounds:
+        out.append(issue("error", "E-P5-ESSAY", "essay.html 에서 ROUNDS 를 읽지 못했습니다"))
+        return out
+    latest = max(str(r.get("id") or "")[:10] for r in rounds)
+    old_rounds, old_items = 0, 0
+    for r in rounds:
+        rid = str(r.get("id") or "")
+        if rid[:10] < P5_ESSAY_SINCE:
+            old_rounds += 1
+            old_items += len(r.get("items") or [])
+            continue
+        lvl = "error"
+        for item in r.get("items") or []:
+            if (item.get("kind") or "essay") != "essay":
+                continue
+            dp = item.get("deductPoints")
+            if not (isinstance(dp, list) and len(dp) == 3 and all(str(x).strip() for x in dp)):
+                out.append(issue(lvl, "E-P5-ESSAY-DP", f"{rid} 서술형 — deductPoints(감점 3선)가 없거나 3개가 아닙니다", item.get("id")))
+            tp = item.get("timePlan")
+            if not (isinstance(tp, list) and len(tp) >= 2):
+                out.append(issue(lvl, "E-P5-ESSAY-TP", f"{rid} 서술형 — timePlan(소문항 권장시간)이 없습니다", item.get("id")))
+                continue
+            pts = sum(int(x.get("points") or 0) for x in tp if isinstance(x, dict))
+            mins = sum(int(x.get("minutes") or 0) for x in tp if isinstance(x, dict))
+            want_pts = int(item.get("points") or 0)
+            want_min = _minutes_of(item.get("time"))
+            if want_pts and pts != want_pts:
+                out.append(issue(lvl, "E-P5-ESSAY-TP-PTS",
+                                 f"{rid} 서술형 — timePlan 배점 합 {pts}점 ≠ 문항 {want_pts}점", item.get("id")))
+            if want_min and mins != want_min:
+                out.append(issue(lvl, "E-P5-ESSAY-TP-MIN",
+                                 f"{rid} 서술형 — timePlan 시간 합 {mins}분 ≠ 제한시간 {want_min}분", item.get("id")))
+            if any(not isinstance(x, dict) or not str(x.get("label") or "").strip() for x in tp):
+                out.append(issue(lvl, "E-P5-ESSAY-TP-LABEL", f"{rid} 서술형 — timePlan 구간 이름이 비었습니다", item.get("id")))
+    if old_rounds:
+        out.append(issue("info", "I-P5-ESSAY-OLD",
+                         f"{P5_ESSAY_SINCE} 이전 회차 {old_rounds}개(문항 {old_items}개)는 5차 규격 이전이라 검사에서 뺐습니다"))
+    return out
+
+
+def check_phase5_quiz(rounds: list) -> list:
+    """60문제 문항의 studySection 빈값 — 오답에서 교안 절로 1탭에 가는 연결고리."""
+    out = []
+    for page, rnd, questions, src in rounds:
+        empty, no_clause = [], []
+        for q in questions:
+            if not isinstance(q, dict):
+                continue
+            if not str(q.get("studySection") or "").strip():
+                empty.append(q.get("id"))
+            if not (isinstance(q.get("clauseRef"), list) and q.get("clauseRef")):
+                no_clause.append(q.get("id"))
+        if empty:
+            out.append(issue("error", "E-P5-STUDY-SEC",
+                             f"{page} {rnd} — studySection 이 빈 문항 {len(empty)}개: {empty[:8]}",
+                             detail={"ids": empty}))
+        if no_clause:
+            out.append(issue("info", "I-P5-CLAUSEREF",
+                             f"{page} {rnd} — clauseRef 가 없는 문항 {len(no_clause)}개(해설에서 자동 추출)",
+                             detail={"ids": no_clause[:8]}))
+    return out
+
+
+def verify_phase5_content(study_html: str, essay_html: str, rounds: list) -> dict:
+    issues = check_phase5_study(study_html) + check_phase5_essay(essay_html) + check_phase5_quiz(rounds)
+    errors = [i for i in issues if i["level"] == "error"]
+    warns = [i for i in issues if i["level"] == "warn"]
+    return {"status": "fail" if errors else "pass", "errors": len(errors), "warnings": len(warns), "issues": issues}
+
+
 def make_bank() -> list:
     """중복 출제 비교용 기존 지문 — archives 전체 + notes 요약."""
     bank = []
@@ -635,6 +798,12 @@ def quarantine(rounds: list, report: dict) -> list:
 
 
 def print_text(report: dict) -> None:
+    p5 = report.get("phase5")
+    if p5:
+        print(f"\n[5차 필수 검사] {p5['status']} · 오류 {p5['errors']} · 정보 {len(p5['issues']) - p5['errors']}")
+        for i in p5["issues"]:
+            mark = {"error": "✗", "warn": "⚠", "info": "·"}[i["level"]]
+            print(f"  {mark} {i['code']} {i['message']}")
     for r in report["rounds"]:
         print(f"\n[{r['page']}] {r['round']} · {r['questions']}문항")
         for i in r["g1"]["issues"]:
@@ -679,12 +848,18 @@ def main(argv=None) -> int:
             r = verify_round(page, rnd, questions, corpus, bank, args.g2, args.strict_ref)
             r["source"] = src
             rounds.append(r)
-        decision = "hold" if any(r["decision"] == "hold" for r in rounds) else "publish"
+        # 5차 필수 검사 — 교안·서술형·60문제 메타(2026-12-10)
+        study_html = (ROOT / "study.html").read_text(encoding="utf-8") if (ROOT / "study.html").exists() else ""
+        essay_html = (ROOT / "essay.html").read_text(encoding="utf-8") if (ROOT / "essay.html").exists() else ""
+        p5 = verify_phase5_content(study_html, essay_html, raw_rounds)
+        hold_p5 = p5["status"] == "fail"
+        decision = "hold" if (any(r["decision"] == "hold" for r in rounds) or hold_p5) else "publish"
         report = {
-            "version": 1, "generatedAt": now_iso(), "tool": "verify_content.py",
+            "version": 2, "generatedAt": now_iso(), "tool": "verify_content.py",
             "nftcDir": str(Path(args.nftc_dir) if args.nftc_dir else NFT_DIR),
             "corpusFiles": len(corpus), "decision": decision,
             "exit": 2 if decision == "hold" else 0,
+            "phase5": p5,
             "rounds": rounds,
         }
         if decision == "hold" and not args.no_quarantine:

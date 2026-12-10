@@ -275,6 +275,12 @@ html[data-theme="dark"] .nav-badge--study:active {
   background: linear-gradient(180deg, #FEF3C7 0%, #FCD34D 100%) !important;
   border-color: #FDE047 !important;
 }
+/* 오프라인 — 이 탭이 가는 앱(study-tracker)은 저장된 화면이 없다. 눌러도 열리지 않는다고 미리 보인다 */
+.nav-badge--study[data-offline="1"] {
+  opacity: .62;
+  border-style: dashed !important;
+  box-shadow: none !important;
+}
 
 /* 🔒 비공개 웹툰 — 비공개 작업실(fire-study-private)로 가는 탭.
    그림은 연결한 기기의 읽기 전용 토큰으로만 열린다.
@@ -3437,6 +3443,37 @@ html[data-theme="dark"] .fx5-search-hit { background: linear-gradient(180deg, tr
 .fx5-pair-v .vs { font-size: 9.5px; color: var(--ink-3); font-weight: 900; }
 .fx5-pair-v code.b { background: var(--red-l); color: var(--red-d); }
 .fx5-pair-note { display: block; margin-top: 3px; font-size: 10.2px; font-weight: 700; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.fx5-pairs-more {
+  display: block; width: calc(100% - 24px); margin: 0 12px 12px; padding: 8px 10px;
+  font-family: inherit; font-size: 11px; font-weight: 900; color: var(--blue-d);
+  background: var(--card-soft); border: 1px dashed var(--blue-l2); border-radius: 10px; cursor: pointer;
+}
+.fx5-pairs-more:hover { background: var(--blue-l); }
+/* hidden 속성이 author display(grid·block)에 지지 않게 */
+.fx5-pairs-grid[hidden], .fx5-pairs-more[hidden], .fx5-weakjump[hidden] { display: none !important; }
+html[data-theme="dark"] .fx5-pairs-more { color: #A9C6FF; }
+
+/* 회차를 가로지르는 약점 안내 — 지금 회차에 약점이 0절일 때 */
+.fx5-weakjump { margin: 0 0 10px; border: 1px solid #F7B79A; border-radius: 12px; background: #FFF7F2; padding: 9px 11px 10px; }
+html[data-theme="dark"] .fx5-weakjump { background: #2A1A0C; border-color: #7C2D12; }
+.fx5-wj-h { display: flex; align-items: center; gap: 6px; font-size: 11.4px; font-weight: 900; color: #9A3412; letter-spacing: -.25px; }
+html[data-theme="dark"] .fx5-wj-h { color: #FDBA74; }
+.fx5-wj-h .n { margin-left: auto; font-size: 9.5px; font-weight: 800; opacity: .8; }
+.fx5-wj-rows { display: grid; gap: 5px; margin-top: 7px; }
+.fx5-wj-row { display: flex; gap: 7px; align-items: baseline; flex-wrap: wrap; }
+.fx5-wj-row .rd { font-size: 10.5px; font-weight: 900; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.fx5-wj-row .nums { display: flex; gap: 4px; flex-wrap: wrap; align-items: baseline; }
+.fx5-wj-chip {
+  font-family: inherit; cursor: pointer; max-width: 100%;
+  font-size: 10.4px; font-weight: 800; color: var(--ink); background: var(--card);
+  border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 8px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.fx5-wj-chip:hover { border-color: var(--blue-l2); color: var(--blue-d); }
+.fx5-wj-row .more { font-size: 9.8px; font-weight: 800; color: var(--ink-3); }
+.fx5-flash { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 10px; transition: outline-color .3s; }
+
+.fx5-calc-what { margin-left: auto; font-size: 9.5px; font-weight: 800; color: var(--ink-3); }
 
 .fx5-skel { margin: 13px 0 4px; border: 1px solid var(--blue-l2); border-radius: 13px; background: var(--blue-l); padding: 10px 12px 11px; }
 html[data-theme="dark"] .fx5-skel { background: #14213A; border-color: #2C4A7A; }
