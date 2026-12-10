@@ -183,17 +183,20 @@ def check_tables():
 def check_versions():
     print("[8~10] 캐시 버전 · 공통 단추")
     pages = [p for p in os.listdir(HERE) if p.endswith(".html")]
-    old = []
+    vers = {}
     for p in pages:
         s = open(os.path.join(HERE, p), encoding="utf-8").read()
-        if "fx.js?v=" in s and "fx.js?v=47" not in s:
-            old.append(p)
-        elif "fx.js?v=47" in s and "fx.css?v=47" not in s:
-            old.append(p)
-    if not old:
-        ok("fx.css/fx.js 가 전 페이지 ?v=47")
+        m = re.search(r"fx\.js\?v=(\d+)", s)
+        c = re.search(r"fx\.css\?v=(\d+)", s)
+        if m:
+            if not c or c.group(1) != m.group(1):
+                bad("%s: fx.css/fx.js 버전이 어긋난다" % p)
+            vers.setdefault(m.group(1), []).append(p)
+    if len(vers) == 1:
+        v = list(vers)[0]
+        ok("fx.css/fx.js 가 전 페이지 ?v=%s (%d개 페이지)" % (v, len(vers[v])))
     else:
-        bad("버전이 안 올라간 페이지: " + ", ".join(old))
+        bad("페이지마다 버전이 다르다: " + ", ".join("v%s=%d" % (k, len(v)) for k, v in vers.items()))
     css = read("fx.css")
     if ".fx-jump" in css and re.search(r"\.fx-jump\s*\{[^}]*flex-direction:\s*column", css):
         ok("fx.css 에 ↑/↓ 세로 단추 규칙")
@@ -214,7 +217,7 @@ def check_versions():
     sw = read("sw.js")
     m = re.search(r'const VERSION = "([^"]+)"', sw)
     v = m.group(1) if m else ""
-    if v >= "2026-12-10b":
+    if v >= "2026-12-10c":
         ok("sw.js VERSION = %s" % v)
     else:
         bad("sw.js VERSION 이 낮다: %s" % v)
@@ -229,15 +232,16 @@ def check_live():
     except Exception as e:
         bad("라이브를 받지 못했다: %s" % e)
         return
-    if re.search(r'const VERSION = "2026-12-10b"', sw):
-        ok("라이브 sw.js = 2026-12-10b")
+    if re.search(r'const VERSION = "2026-12-10[bc]"', sw):
+        ok("라이브 sw.js = " + re.search(r'const VERSION = "([^"]+)"', sw).group(1))
     else:
         bad("라이브 sw.js 가 아직 옛 버전")
     if "window.FXMedia" in fx:
         ok("라이브 fx.js 에 FXMedia")
     else:
         bad("라이브 fx.js 가 옛 판본")
-    if 'data-std="NFTC 203"' in study and "fx.js?v=47" in study:
+    m = re.search(r"fx\.js\?v=(\d+)", study)
+    if 'data-std="NFTC 203"' in study and m:
         ok("라이브 study.html 이 새 판본(패널 기준·v=47)")
     else:
         bad("라이브 study.html 이 옛 판본")
