@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-10l";   // 12-10 교안 경량화 — 과거 회차 패널을 data/study-rounds/<회차>.html 로 분리(첫 로딩 1.1MB→0.37MB)
+const VERSION = "2026-12-10m";   // 12-10 교안 경량화 — 과거 회차 패널을 data/study-rounds/<회차>.html 로 분리(첫 로딩 1.1MB→0.37MB)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
