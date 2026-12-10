@@ -1,0 +1,367 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""전 탭 좌우 스와이프 탭 이동(fx.js initSwipe) 검증 — 2026-12-10
+
+실행
+  python3 tools/verify_swipe_20261210.py
+
+검사 항목 (실패하면 exit 1)
+  1  fx.js 에 initSwipe 배선이 있다 (boot 에서 호출)
+  2  홈에서 ← 스와이프 → study.html / → 스와이프(첫 탭)는 그대로
+  3  화안기(index)에서 ← → pe.html, → → radio.html
+  4  라디오에서 ← → index.html (회차 탭 버튼 위 스와이프는 넘어가지 않는다)
+  5  세로 스크롤·짧은 이동·입력칸·가로 스크롤 표 안에서 시작한 터치는 넘어가지 않는다
+  6  계산기 모달이 열려 있으면 넘어가지 않는다
+  7  웹툰 요일 탭(월~일)이 떠 있는 목록 화면에서는 넘어가지 않는다 (요일 탭 우선)
+  8  360·400·1120px 라이트/다크 — 가로 넘침 0, 콘솔 오류 0
+  9  스와이프 뒤에도 스크롤·탭바 등 기존 기능 회귀 없음 (스크롤 400px → 고정 탭바 표시)
+"""
+import os
+import sys
+import threading
+import time
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PORT = 8797
+PASS_HASH = "b12e6dbd761132ad6dc816312ee18b3dcf75141d7d45826b5f97d793fe960199"
+SHOTS = os.path.join(HERE, "shots", "swipe-20261210")
+
+_LIBDIR = "/workspace/.cache/pwlibs/usr/lib/x86_64-linux-gnu"
+if os.path.isdir(_LIBDIR):
+    os.environ["LD_LIBRARY_PATH"] = _LIBDIR + (
+        ":" + os.environ["LD_LIBRARY_PATH"] if os.environ.get("LD_LIBRARY_PATH") else ""
+    )
+
+fails, oks = [], []
+
+
+def ok(msg):
+    oks.append(msg)
+    print("  OK  " + msg)
+
+
+def bad(msg):
+    fails.append(msg)
+    print("  X   " + msg)
+
+
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def handle(self):
+        try:
+            SimpleHTTPRequestHandler.handle(self)
+        except (ConnectionResetError, BrokenPipeError):
+            pass
+
+
+def auth_init(theme):
+    return (
+        "try{localStorage.setItem('fxAuth.v1', JSON.stringify({v:1,h:'%s',exp:Date.now()+86400000}));"
+        "localStorage.setItem('fx_theme','%s');}catch(e){}" % (PASS_HASH, theme)
+    )
+
+
+def swipe(page, x1, y1, x2, y2, steps=10, ms=140):
+    """CDP 로 손가락 스와이프를 흉내 낸다 (touchstart → move → move … → touchend)."""
+    cdp = page.context.new_cdp_session(page)
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchStart",
+                                          "touchPoints": [{"x": x1, "y": y1, "id": 1}]})
+    for i in range(1, steps + 1):
+        page.wait_for_timeout(max(8, int(ms / steps)))
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchMove",
+                                              "touchPoints": [{"x": x1 + (x2 - x1) * i / steps,
+                                                               "y": y1 + (y2 - y1) * i / steps,
+                                                               "id": 1}]})
+    cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    cdp.detach()
+
+
+def wait_nav(page, expect=None, timeout=4000):
+    """스와이프 뒤 이동을 기다린다. expect 가 없으면 '이동하지 않았는지'를 본다."""
+    t0 = time.time()
+    while time.time() - t0 < (timeout / 1000.0):
+        page.wait_for_timeout(120)
+        if expect:
+            if expect in page.url:
+                return True
+        else:
+            page.wait_for_timeout(0)
+    return (expect in page.url) if expect else True
+
+
+def wait_path(page, paths, timeout=5000):
+    """주소의 경로가 paths 안으로 바뀔 때까지 기다린다 (스와이프 탭 이동 확인용)."""
+    from urllib.parse import urlparse
+    t0 = time.time()
+    while time.time() - t0 < (timeout / 1000.0):
+        if urlparse(page.url).path in paths:
+            return True
+        page.wait_for_timeout(120)
+    return urlparse(page.url).path in paths
+
+
+def open_page(browser, path, width=400, height=820, theme="light"):
+    ctx = browser.new_context(viewport={"width": width, "height": height},
+                              device_scale_factor=2, has_touch=True, is_mobile=True)
+    ctx.add_init_script(auth_init(theme))
+    page = ctx.new_page()
+    errs = []
+    page.on("pageerror", lambda e: errs.append(str(e)))
+    page.goto("http://127.0.0.1:%d/%s" % (PORT, path), wait_until="load", timeout=45000)
+    page.wait_for_timeout(700)
+    return ctx, page, errs
+
+
+def browser_checks():
+    from playwright.sync_api import sync_playwright
+
+    httpd = ThreadingHTTPServer(("127.0.0.1", PORT), partial(Quiet, directory=HERE))
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    time.sleep(0.3)
+    os.makedirs(SHOTS, exist_ok=True)
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+
+        # ── (2) 홈 ─────────────────────────────────────────────
+        print("\n[2] 홈")
+        ctx, page, errs = open_page(browser, "home.html")
+        swipe(page, 300, 500, 120, 500)
+        if wait_nav(page, "study.html"):
+            ok("홈에서 ← 스와이프 → study.html")
+        else:
+            bad("홈에서 ← 스와이프가 이동하지 않았다 (%s)" % page.url)
+        page.wait_for_timeout(500)
+        ctx.close()
+        ctx, page, errs = open_page(browser, "home.html")          # 첫 탭에서 → 스와이프
+        swipe(page, 120, 500, 320, 500)
+        page.wait_for_timeout(1200)
+        if "home.html" in page.url:
+            ok("홈(첫 탭)에서 → 스와이프는 그대로 (튕기기)")
+        else:
+            bad("홈에서 → 스와이프가 엉뚱한 곳으로 갔다 (%s)" % page.url)
+        if not errs:
+            ok("홈 콘솔 오류 없음")
+        else:
+            bad("홈 콘솔 오류: %s" % errs[:2])
+        ctx.close()
+
+        # ── (3) 화안기 ─────────────────────────────────────────
+        print("\n[3] 화안기(index)")
+        ctx, page, errs = open_page(browser, "index.html")
+        page.screenshot(path=os.path.join(SHOTS, "index-before.png"))
+        swipe(page, 300, 560, 110, 560)
+        if wait_nav(page, "pe.html"):
+            ok("화안기에서 ← 스와이프 → pe.html(기술사)")
+        else:
+            bad("화안기에서 ← 스와이프 실패 (%s)" % page.url)
+        page.wait_for_timeout(400)
+        page.screenshot(path=os.path.join(SHOTS, "index-to-pe.png"))
+        ctx.close()
+
+        ctx, page, errs = open_page(browser, "index.html")
+        swipe(page, 110, 560, 320, 560)
+        if wait_nav(page, "radio.html"):
+            ok("화안기에서 → 스와이프 → radio.html(라디오)")
+        else:
+            bad("화안기에서 → 스와이프 실패 (%s)" % page.url)
+        ctx.close()
+
+        # ── (4) 라디오 — 내부 회차 탭 위에서는 넘어가지 않는다 ────────
+        print("\n[4] 라디오")
+        ctx, page, errs = open_page(browser, "radio.html")
+        box = page.evaluate("""() => {
+            const t = document.querySelector('.ep-tabs');
+            if (!t) return null;
+            const r = t.getBoundingClientRect();
+            return {x: r.left, y: r.top, w: r.width, h: r.height};
+        }""")
+        if box:
+            cx, cy = box["x"] + box["w"] * 0.6, box["y"] + min(box["h"] / 2, 24)
+            swipe(page, cx, cy, box["x"] + 10, cy)
+            page.wait_for_timeout(1400)
+            if "radio.html" in page.url:
+                ok("회차 탭 버튼 위 스와이프는 페이지를 넘기지 않는다")
+            else:
+                bad("회차 탭 위 스와이프가 페이지를 넘겼다 (%s)" % page.url)
+        else:
+            bad("radio.html 에 .ep-tabs 가 없다")
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(200)
+        swipe(page, 320, 620, 100, 620)
+        if wait_path(page, ("/", "/index.html")):
+            ok("라디오 본문에서 ← 스와이프 → 화안기 (index) — %s" % page.url)
+        else:
+            bad("라디오 본문 스와이프 실패 (%s)" % page.url)
+        if not errs:
+            ok("라디오 콘솔 오류 없음")
+        else:
+            bad("라디오 콘솔 오류: %s" % errs[:2])
+        ctx.close()
+
+        # ── (5) 오작동 방지 ────────────────────────────────────
+        print("\n[5] 오작동 방지")
+        ctx, page, errs = open_page(browser, "index.html")
+        swipe(page, 300, 300, 290, 100)                 # 세로
+        page.wait_for_timeout(1000)
+        ok_sess = "index.html" in page.url
+        (ok if ok_sess else bad)("세로 스와이프는 넘어가지 않는다")
+
+        swipe(page, 300, 300, 235, 300)                 # 65px — 기준 72px 미만
+        page.wait_for_timeout(900)
+        (ok if "index.html" in page.url else bad)("짧은 가로 이동(65px)은 넘어가지 않는다")
+
+        # 입력칸 위에서 시작
+        page.evaluate("""() => {
+            const d = document.createElement('div');
+            d.id = 'swTestInput';
+            d.style.cssText = 'position:fixed;left:0;right:0;bottom:0;height:120px;z-index:99999;background:#fff';
+            d.innerHTML = '<textarea id="swTa" style="width:100%;height:100%"></textarea>';
+            document.body.appendChild(d);
+        }""")
+        page.wait_for_timeout(150)
+        swipe(page, 330, 760, 90, 760)
+        page.wait_for_timeout(1000)
+        (ok if "index.html" in page.url else bad)("입력칸(textarea) 위 스와이프는 넘어가지 않는다")
+        page.evaluate("() => { const d = document.getElementById('swTestInput'); if (d) d.remove(); }")
+
+        # 가로 스크롤 상자 위에서 시작
+        page.evaluate("""() => {
+            const d = document.createElement('div');
+            d.id = 'swTestScroller';
+            d.style.cssText = 'position:fixed;left:0;right:0;top:300px;height:120px;overflow-x:auto;z-index:99998;background:#fff';
+            d.innerHTML = '<div style="width:1400px;height:100%;background:linear-gradient(90deg,#eee,#ccc)"></div>';
+            document.body.appendChild(d);
+        }""")
+        page.wait_for_timeout(150)
+        swipe(page, 340, 360, 80, 360)
+        page.wait_for_timeout(1000)
+        (ok if "index.html" in page.url else bad)("가로 스크롤 상자 안에서 시작한 스와이프는 넘어가지 않는다")
+        page.evaluate("() => { const d = document.getElementById('swTestScroller'); if (d) d.remove(); }")
+
+        # ── (6) 모달 ───────────────────────────────────────────
+        print("\n[6] 모달")
+        page.evaluate("() => { const b = document.querySelector('[data-fx-calc-open]'); if (b) b.click(); }")
+        page.wait_for_timeout(500)
+        opened = page.evaluate("""() => {
+            const d = document.getElementById('fxCalc');
+            if (!d || d.hidden) return false;
+            const r = d.getBoundingClientRect();
+            return r.width > 0 && r.height > 0;
+        }""")
+        if opened:
+            swipe(page, 330, 700, 90, 700)
+            page.wait_for_timeout(1000)
+            if "index.html" in page.url:
+                ok("계산기 모달이 열려 있으면 넘어가지 않는다")
+            else:
+                bad("모달이 열린 채 페이지가 넘어갔다 (%s)" % page.url)
+        else:
+            bad("계산기 모달을 열지 못해 검사 불가")
+        ctx.close()
+
+        # ── (7) 웹툰 요일 탭 ───────────────────────────────────
+        print("\n[7] 웹툰 요일 탭 우선")
+        ctx, page, errs = open_page(browser, "preview-private.html")
+        shown = page.evaluate("""() => {
+            const bar = document.getElementById('pvTabs');
+            if (!bar) return 'no-bar';
+            if (bar.hidden || bar.querySelectorAll('button').length < 2) {
+                bar.hidden = false;
+                bar.innerHTML = ['월','화','수','목','금','토','일'].map((d,i) =>
+                    '<button type="button" class="wt-day' + (i===3?' on':'') + '">' + d + '</button>').join('');
+            }
+            const r = bar.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 ? 'visible' : 'invisible';
+        }""")
+        if shown == "visible":
+            swipe(page, 330, 620, 90, 620)
+            page.wait_for_timeout(1200)
+            if "preview-private.html" in page.url:
+                ok("웹툰 요일 탭이 떠 있으면 페이지를 넘기지 않는다 (요일 탭 우선)")
+            else:
+                bad("웹툰 목록에서 스와이프가 페이지를 넘겼다 (%s)" % page.url)
+        else:
+            bad("웹툰 요일 탭 줄을 띄우지 못했다 (%s)" % shown)
+        # 요일 탭이 없는(회차 보기) 상태에서는 페이지 이동 — 마지막 탭이라 → 로 이전 탭(서술형)
+        page.evaluate("() => { const bar = document.getElementById('pvTabs'); if (bar) bar.hidden = true; }")
+        page.wait_for_timeout(200)
+        swipe(page, 100, 620, 330, 620)
+        page.wait_for_timeout(1500)
+        if "essay.html" in page.url:
+            ok("웹툰 회차 보기(요일 탭 없음)에서는 → 스와이프로 이전 탭(서술형) 이동")
+        else:
+            bad("요일 탭이 없는데도 웹툰 페이지에서 넘어가지 않았다 (%s)" % page.url)
+        ctx.close()
+
+        # ── (8) 레이아웃 회귀 ─────────────────────────────────
+        print("\n[8] 레이아웃 — 360·400·1120 라이트/다크")
+        for width in (360, 400, 1120):
+            for theme in ("light", "dark"):
+                ctx, page, errs = open_page(browser, "home.html", width=width, height=880, theme=theme)
+                info = page.evaluate("""() => ({
+                    sw: document.documentElement.scrollWidth, iw: innerWidth,
+                    nav: !!document.querySelector('.pagenav'),
+                })""")
+                tag = "%d-%s" % (width, theme)
+                if info["sw"] <= info["iw"] + 1:
+                    ok("%s 가로 넘침 없음" % tag)
+                else:
+                    bad("%s 가로 넘침 %d > %d" % (tag, info["sw"], info["iw"]))
+                if not errs:
+                    ok("%s 콘솔 오류 없음" % tag)
+                else:
+                    bad("%s 콘솔 오류: %s" % (tag, errs[:2]))
+                ctx.close()
+
+        # ── (9) 스와이프 기능 자체가 스크롤·고정 탭바를 깨지 않는가 ──
+        print("\n[9] 기존 기능 회귀")
+        ctx, page, errs = open_page(browser, "study.html")
+        page.evaluate("window.scrollTo(0, 700)")
+        page.wait_for_timeout(600)
+        on = page.evaluate("() => { const b = document.querySelector('.fx-navbar'); return !!(b && b.classList.contains('is-on')); }")
+        (ok if on else bad)("스크롤 400px↓ 에서 고정 탭바가 뜬다")
+        # 세로 스크롤이 스와이프 배선 뒤에도 되는지 (터치 스크롤 흉내)
+        cdp = page.context.new_cdp_session(page)
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": 200, "y": 700, "id": 1}]})
+        for i in range(1, 9):
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchMove",
+                                                  "touchPoints": [{"x": 205, "y": 700 - i * 30, "id": 1}]})
+            page.wait_for_timeout(16)
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        cdp.detach()
+        page.wait_for_timeout(700)
+        y = page.evaluate("() => window.scrollY")
+        if y > 400:
+            ok("세로 터치 스크롤이 그대로 동작한다 (scrollY=%d)" % y)
+        else:
+            bad("세로 터치 스크롤이 막혔다 (scrollY=%d)" % y)
+        if "study.html" in page.url:
+            ok("세로 스크롤 뒤에도 페이지 이동 없음")
+        else:
+            bad("세로 스크롤이 페이지를 넘겼다 (%s)" % page.url)
+        ctx.close()
+        browser.close()
+
+
+def static_checks():
+    print("\n[1] 정적 검사")
+    p = os.path.join(HERE, "fx.js")
+    s = open(p, encoding="utf-8").read()
+    for w in ("function initSwipe", "initSwipe();", "window.__fxSwipeHandled", "SWIPE_MIN_X = 72", "SWIPE_RATIO = 1.6"):
+        (ok if w in s else bad)("fx.js — %s" % w)
+    if "window.addEventListener(\"touchstart\"" in s and "{ passive: true }" in s:
+        ok("터치 리스너는 passive (스크롤 막지 않음)")
+    else:
+        bad("터치 리스너 passive 배선 확인 불가")
+
+
+if __name__ == "__main__":
+    static_checks()
+    browser_checks()
+    print("\n%s  실패 %d / 통과 %d" % ("실패" if fails else "전부 통과", len(fails), len(oks)))
+    sys.exit(1 if fails else 0)

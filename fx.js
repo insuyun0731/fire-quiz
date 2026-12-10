@@ -5576,6 +5576,199 @@
     } catch (e) {}
   }
 
+  /* ── 👆 좌우 스와이프로 탭 넘기기 (2026-12-10 · ?v=49) ────────────────
+     폰에서 손가락을 좌우로 확실히 밀면 상단 탭바의 이전·다음 탭으로 넘어간다.
+     기준은 페이지 안의 원본 탭바(.pagenav)이고, 탭 순서는 HTML 그대로
+     [🏠 홈 → ⏱️ 공부시간 → 📚 오늘의 공부 → 🎧 라디오 → 🔥 화안기 → 📝 기술사
+      → ✍️ 서술형 → 🎨 예습 웹툰]. ⏱️ 공부시간은 study-tracker(다른 주소·다른 앱)라
+     스와이프로 건너가면 되돌아올 길이 없으므로 목록에서 뺀다.
+     오작동 방지 — 세로 스크롤(|dx| ≤ |dy|×1.6)·짧은 이동(72px 미만)·1.5초 넘는 길게 끌기,
+     입력칸·버튼·표·코드 위에서 시작한 터치, 가로 스크롤 되는 상자 안쪽,
+     다른 스크립트가 먼저 가져간 제스처(window.__fxSwipeHandled), 열린 모달 안쪽은 건드리지 않는다.
+     웹툰 요일 탭(월~일) 줄이 떠 있는 목록 화면에서는 그쪽(요일 탭 스와이프)에 자리를 비켜 준다. */
+  var SWIPE_MIN_X = 72;      // 이만큼(px) 밀어야 탭이 넘어간다
+  var SWIPE_RATIO = 1.6;     // |dx| 가 |dy| 의 1.6배를 넘어야 '가로 제스처'
+  var SWIPE_MAX_MS = 1500;   // 길게 누른 뒤 끌기는 제스처로 보지 않는다
+  var SWIPE_FLAG_MS = 3000;  // __fxSwipeHandled 가 이만큼 켜져 있으면 남은 값으로 본다
+  var swFlagAt = 0, swFlagOn = false, swAnim = null;
+
+  function swipeReduce() {
+    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+    catch (e) { return false; }
+  }
+
+  /* 다른 스크립트(웹툰 요일 탭 스와이프 등)가 이 제스처를 먼저 가져갔는가.
+     켜진 채로 남는 사고(다른 스크립트가 안 끄는 경우)에 전 탭 스와이프가 통째로 죽지 않도록
+     3초 넘게 켜져 있으면 남은 값으로 보고 무시한다. */
+  function swipeOtherHandled() {
+    var v = !!window.__fxSwipeHandled;
+    if (v && !swFlagOn) swFlagAt = Date.now();
+    if (!v) swFlagAt = 0;
+    swFlagOn = v;
+    if (!v) return false;
+    return (Date.now() - swFlagAt) < SWIPE_FLAG_MS;
+  }
+
+  function swipeTabName(u) {
+    var p = u.pathname || "/";
+    if (/\/$/.test(p)) p += "index.html";
+    return p.slice(p.lastIndexOf("/") + 1);
+  }
+
+  /* 탭바에 없는 곁페이지는 가장 가까운 탭으로 본다 */
+  function swipeAlias(name) {
+    if (name === "review.html" || name === "calc.html") return "index.html";   // 화안기 갈래
+    if (/^preview.*\.html$/.test(name)) return "preview-private.html";          // 옛 웹툰 시안·미리보기
+    return "";
+  }
+
+  /* 원본 상단 탭바의 링크 = 스와이프 순서. 고정 탭바(.fx-navbar)는 복제본이라 뺀다. */
+  function swipeTabs() {
+    var nav = document.querySelector(".pagenav:not(.fx-navbar)");
+    if (!nav) return null;
+    var as = nav.querySelectorAll("a[href]"), items = [], i;
+    for (i = 0; i < as.length; i++) {
+      var a = as[i], tgt = String(a.getAttribute("target") || "").toLowerCase();
+      if (tgt && tgt !== "_self") continue;
+      var u;
+      try { u = new URL(a.getAttribute("href"), document.baseURI); } catch (e) { continue; }
+      if (u.origin !== location.origin) continue;      // ⏱️ 공부시간 = study-tracker
+      items.push({ href: u.href, name: swipeTabName(u) });
+    }
+    if (items.length < 2) return null;
+    var me = swipeTabName(new URL(location.href)), cur = -1;
+    for (i = 0; i < items.length; i++) if (items[i].name === me) { cur = i; break; }
+    if (cur < 0) {
+      var alias = swipeAlias(me);
+      if (alias) for (i = 0; i < items.length; i++) if (items[i].name === alias) { cur = i; break; }
+    }
+    if (cur < 0) return null;
+    return { items: items, cur: cur };
+  }
+
+  /* 이 자리에서 시작한 터치는 스와이프로 쓰지 않는다 */
+  function swipeBlockedAt(el) {
+    if (!el || !el.closest) return true;
+    if (el.closest("input, textarea, select, button, [contenteditable='true'], .table-wrap, table, pre, code, [data-no-swipe]")) return true;
+    for (var n = el; n && n.nodeType === 1 && n !== document.body && n !== document.documentElement; n = n.parentNode) {
+      if (n.scrollWidth > n.clientWidth + 4) {        // 가로로 넘길 수 있는 상자는 그 상자가 먼저다
+        var ox = "";
+        try { ox = String(window.getComputedStyle(n).overflowX || "").toLowerCase(); } catch (e) {}
+        if (ox === "auto" || ox === "scroll" || ox === "overlay") return true;
+      }
+    }
+    return false;
+  }
+
+  /* 웹툰 요일 탭(월~일)이 떠 있는 화면 — 요일 탭 스와이프가 먼저다 */
+  function swipeYield() {
+    var bars = document.querySelectorAll("#pvTabs, .wt-tabs");
+    for (var i = 0; i < bars.length; i++) {
+      var b = bars[i];
+      if (b.hidden) continue;
+      var r = b.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && b.querySelectorAll("button").length > 1) return true;
+    }
+    return false;
+  }
+
+  /* 모달·계산기·해설 창이 열려 있으면 페이지를 넘기지 않는다
+     (계산기 #fxCalc 는 role=dialog 만 달고 aria-modal 은 없다 — role 로 넓게 본다) */
+  function swipeOverlay() {
+    var els = document.querySelectorAll("[role='dialog'], dialog[open], .fx-ai-lb, .fx-ai-modal");
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.hidden) continue;
+      var r = e.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) return true;
+    }
+    return false;
+  }
+
+  function swipeMain() { return document.querySelector("main") || document.body; }
+
+  function swipeClear() {
+    if (!swAnim) return;
+    try { swAnim.cancel(); } catch (e) {}
+    swAnim = null;
+  }
+
+  /* 넘어가는 방향으로 본문을 살짝 밀어 준다 — 스와이프가 먹었다는 신호 */
+  function swipePlay(dir) {
+    var m = swipeMain();
+    if (!m || !m.animate || swipeReduce()) return;
+    swipeClear();
+    try {
+      swAnim = m.animate(
+        [{ transform: "translateX(0)", opacity: 1 },
+         { transform: "translateX(" + (dir > 0 ? -42 : 42) + "px)", opacity: 0.3 }],
+        { duration: 150, easing: "ease-out", fill: "forwards" });
+      window.setTimeout(swipeClear, 1400);   // 로딩이 늦어도 밀린 채 남지 않게
+    } catch (e) {}
+  }
+
+  /* 끝 탭 — 넘길 곳이 없으면 살짝 튕기기만 */
+  function swipeBounce(dir) {
+    var m = swipeMain();
+    if (!m || !m.animate || swipeReduce()) return;
+    try {
+      m.animate([{ transform: "translateX(0)" },
+                 { transform: "translateX(" + (dir > 0 ? 20 : -20) + "px)" },
+                 { transform: "translateX(0)" }],
+                { duration: 240, easing: "ease-out" });
+    } catch (e) {}
+  }
+
+  function swipeGo(tabs, dir) {
+    var next = tabs.cur + dir;
+    if (next < 0 || next >= tabs.items.length) { swipeBounce(dir); return; }
+    var href = tabs.items[next].href;
+    if (location.href.split("#")[0] === href.split("#")[0]) { swipeBounce(dir); return; }
+    swipePlay(dir);
+    window.setTimeout(function () { location.href = href; }, swipeReduce() ? 0 : 90);
+  }
+
+  function initSwipe() {
+    // 마우스만 있는 기기에서는 켜지 않는다 (데스크톱 드래그로 페이지가 튀지 않게)
+    if (!("ontouchstart" in window) && !(navigator.maxTouchPoints > 0)) return;
+    var s = null;
+
+    window.addEventListener("touchstart", function (ev) {
+      s = null;
+      if (swipeOtherHandled()) return;
+      if (!ev.touches || ev.touches.length !== 1) return;   // 두 손가락(확대 등)은 건드리지 않는다
+      var t = ev.touches[0];
+      if (swipeBlockedAt(ev.target)) return;
+      s = { x: t.clientX, y: t.clientY, lx: t.clientX, ly: t.clientY, at: Date.now(), blocked: false };
+    }, { passive: true });
+
+    window.addEventListener("touchmove", function (ev) {
+      if (!s) return;
+      if (ev.defaultPrevented) s.blocked = true;             // 다른 스크립트가 가로로 썼다
+      var t = ev.touches && ev.touches[0];
+      if (!t) return;
+      s.lx = t.clientX; s.ly = t.clientY;
+    }, { passive: true });
+
+    window.addEventListener("touchend", function (ev) {
+      var g = s; s = null;
+      if (!g || g.blocked) return;
+      if (swipeOtherHandled()) return;
+      var t = (ev.changedTouches && ev.changedTouches[0]) || null;
+      var dx = (t ? t.clientX : g.lx) - g.x;
+      var dy = (t ? t.clientY : g.ly) - g.y;
+      if (Date.now() - g.at > SWIPE_MAX_MS) return;
+      if (Math.abs(dx) < SWIPE_MIN_X || Math.abs(dx) <= Math.abs(dy) * SWIPE_RATIO) return;
+      if (swipeYield() || swipeOverlay()) return;
+      var tabs = swipeTabs();
+      if (!tabs) return;
+      swipeGo(tabs, dx < 0 ? 1 : -1);                        // ← 다음 탭 / → 이전 탭
+    }, { passive: true });
+
+    window.addEventListener("touchcancel", function () { s = null; }, { passive: true });
+    window.addEventListener("pageshow", function () { swipeClear(); s = null; });
+  }
+
   function boot() {
     initTheme();
     initModelToggle();
@@ -5595,6 +5788,7 @@
     initJumpButtons();   // ⬆⬇ 맨 위·맨 아래 — 전 페이지 공통 (2026-12-10)
     initFlashcards();    // ⚡ 30초 암기 카드 + 오답 약점 표시 (2026-12-08 4차)
     initStickyNav();
+    initSwipe();        // 👆 좌우 스와이프로 탭 넘기기 (2026-12-10)
     initRadio();
     // 폰트·이미지 로드 후 한 번 더(진행 바 초기값)
     window.setTimeout(function () { syncProgress(); syncCountLabels(); }, 300);
