@@ -203,12 +203,20 @@
     el.sleep.addEventListener("change", function () {
       el.timerMode = this.value;
       clearTimeout(el.timer);
-      if (el.timerMode === "0") return;
-      if (el.timerMode === "end") return;   /* ended 에서 정지 */
+      if (el.timerMode === "0") { releaseEndLock(el); return; }
+      if (el.timerMode === "end") {
+        /* 「이번 편 끝에 정지」는 ended 이벤트를 기다린다.
+           그런데 fx.js 의 기본 반복(audio.loop=true)이 켜져 있으면 ended 가
+           영영 오지 않아 잠든 뒤에도 21분짜리가 계속 돈다.
+           타이머가 끝을 기다리는 동안만 반복을 풀어 둔다(2026-12-10). */
+        lockEnd(el);
+        return;
+      }
       el.timer = setTimeout(function () {
         try { audio.pause(); } catch (e) {}
         el.sleep.value = "0";
         el.timerMode = "0";
+        releaseEndLock(el);
       }, Number(el.timerMode) * 60000);
     });
 
@@ -238,14 +246,27 @@
       paintMini();
     });
     audio.addEventListener("ended", function () {
-      if (el.timerMode === "end") { el.sleep.value = "0"; el.timerMode = "0"; }
+      if (el.timerMode === "end") { el.sleep.value = "0"; el.timerMode = "0"; releaseEndLock(el); }
       el.play.textContent = "▶ 재생";
       el.play.classList.remove("on");
       paintMini();
     });
     audio.addEventListener("timeupdate", function () {
       el.time.textContent = mmss(audio.currentTime) + " / " + (isFinite(audio.duration) ? mmss(audio.duration) : "--:--");
-      lastAudio = audio;
+      /* 마지막 조작 오디오는 지금 보이는 회차나 실제로 재생 중인 것만 —
+         숨은 회차의 위치 복원이 미니 플레이어를 훔쳐 가지 않게 한다 */
+      if (!audio.paused || !el.sec.hasAttribute("hidden")) lastAudio = audio;
+      /* 타이머가 「이번 편 끝」인데 반복이 아직 켜져 있어도(다른 기기 설정·
+         fx.js 재적용 등) 끝자락에서 반드시 멈춘다 — ended 에만 기대지 않는다. */
+      if (el.timerMode === "end" && isFinite(audio.duration) && audio.duration > 2 &&
+          audio.duration - audio.currentTime < 1.2) {
+        try { audio.pause(); } catch (e) {}
+        el.sleep.value = "0";
+        el.timerMode = "0";
+        releaseEndLock(el);
+        paintMini();
+        return;
+      }
       if (window.FXMedia) window.FXMedia.tick();   // 알림바 진행바도 함께 움직인다
       var cur = currentPart(el);
       if (cur) {
@@ -392,9 +413,24 @@
     return (m && typeof m.play === "function") ? m : null;
   }
   var lastAudio = null;      // 마지막으로 재생·조작한 회차 (알림바·미니 플레이어가 함께 본다)
+  /* 수면 타이머「이번 편 끝」동안 반복을 잠시 풀어 둔다.
+     fx.js 가 기억하는 반복 설정(localStorage fx_radio_loop)은 건드리지 않고
+     audio.loop 만 잠깐 내렸다가 되살린다. */
+  function lockEnd(el) {
+    el.loopSaved = !!el.audio.loop;
+    el.audio.loop = false;
+  }
+  function releaseEndLock(el) {
+    if (el.loopSaved == null) return;
+    var want;
+    try { want = localStorage.getItem("fx_radio_loop") !== "off"; } catch (e) { want = el.loopSaved; }
+    el.audio.loop = want;
+    el.loopSaved = null;
+  }
+
   function setSession(el) {
     if (!el) return;
-    lastAudio = el.audio;
+    if (!el.audio.paused || !el.sec.hasAttribute("hidden")) lastAudio = el.audio;
     var m = api();
     if (m && m.sync) m.sync(el);
   }
@@ -468,10 +504,13 @@
   }
   function activePlayer() {
     var vis = players.filter(function (p) { return !p.sec.hasAttribute("hidden"); });
-    var playing = players.filter(function (p) { return !p.audio.paused; })[0];
+    /* 지금 보이는 회차의 재생을 먼저 본다 — 숨은 회차가 재생 중이어도
+       미니 플레이어는 화면의 편을 잡는다 */
+    var playing = vis.filter(function (p) { return !p.audio.paused; })[0] ||
+                  players.filter(function (p) { return !p.audio.paused; })[0];
     if (playing) return playing;
     if (lastAudio) {
-      var s = players.filter(function (p) { return p.audio === lastAudio; })[0];
+      var s = vis.filter(function (p) { return p.audio === lastAudio; })[0];
       if (s) return s;
     }
     return vis[0] || players[0] || null;

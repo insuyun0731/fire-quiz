@@ -73,6 +73,27 @@
     }
     .wt-narr b { color: #a3281c; font-weight: 900; }
 
+    /* ── 컷 번호 배지 (p001) — 도구에서 켰을 때만 보인다 (2026-12-10) ── */
+    .wt-cno {
+      display: none; position: absolute; z-index: 3; left: 6px; top: 6px;
+      padding: 2px 7px; border-radius: 999px;
+      background: rgba(12, 18, 30, .74); color: #fff;
+      font: 700 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .02em;
+      pointer-events: none;
+    }
+    body.wt-show-cno .wt-cno { display: inline-block; }
+
+    /* ── 정정 배지(cut.errata) — 그림을 다시 뜨지 않고 글자만 바로잡을 때 (2026-12-10) ── */
+    .wt-errata {
+      display: flex; gap: 6px; align-items: flex-start;
+      margin: 0; padding: 7px 10px 8px;
+      background: #fff8e6; border-top: 1px solid #f2d9a0; border-bottom: 1px solid #f2d9a0;
+      color: #6b4a05; font: 600 12.5px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+      letter-spacing: -.01em; word-break: keep-all;
+    }
+    .wt-errata b { flex: 0 0 auto; font-weight: 800; color: #8a5a00; }
+    .wt-errata time { flex: 0 0 auto; margin-left: auto; color: #a07b2b; font-weight: 700; font-size: 11.5px; }
+
 
     /* ── 회차 이동 (제3화 ↔ 제4화) ── */
     .ep-nav { display: flex; gap: 8px; align-items: stretch; max-width: 720px; margin: 10px auto 0; padding: 0 12px; }
@@ -929,14 +950,18 @@
       }).catch(function () {});
     }
 
-    function readBlob(path) {
-      var url = CONTENT + encPath(path) + "?ref=" + BRANCH;
+    function blobKeyOf(path) {
       /* 그림 판본 = 파일 sha(있으면) · 없으면 회차 판본 문자열
          ⚠ 캐시 키는 반드시 **쿼리**로 넣는다. "#해시" 로 붙이면
          Cache API 가 URL 매칭에서 프래그먼트를 버려 같은 키가 되고, 그림을
          제자리에서 바꿔도 옛 바이트가 계속 나온다(2026-12-05 사용자 증상의 원인). */
       var ver = S.sha[String(path)] || S.ver;
-      var key = url + "&fxv=" + encodeURIComponent(ver);
+      return CONTENT + encPath(path) + "?ref=" + BRANCH + "&fxv=" + encodeURIComponent(ver);
+    }
+
+    function readBlob(path) {
+      var url = CONTENT + encPath(path) + "?ref=" + BRANCH;
+      var key = blobKeyOf(path);
       if (S.blobs[key]) return Promise.resolve(S.blobs[key]);
       var cached = null;
       return Promise.resolve()
@@ -1685,6 +1710,12 @@
         showNone = !all.length;
         if (back) back.hidden = true;
       }
+      /* 🔒 공개 시각(D-1 20:00) 전 회차 — 누를 수 없는 안내줄로만 남긴다 */
+      if ((S.locked || []).length && !q) {
+        html = '<li class="wt-list-sep">🔒 ' + S.locked.map(function (e) {
+          return esc(e.title || e.id) + " · " + lockWhen(e);
+        }).join("  /  ") + "</li>" + html;
+      }
       ul.innerHTML = html;
       /* 작품 홈 머리 — 작품을 골라 들어왔을 때만 (검색·요일 목록에서는 감춘다) */
       var homeEl = $("#pvSeriesHome");
@@ -1889,32 +1920,68 @@
     }
 
 
-    /* ── 그림 불러오기 (동시 4장) ─────────────────────── */
-    function loadImages(items, onProgress) {
-      return new Promise(function (resolve) {
-        var i = 0, active = 0, done = 0, MAX = 4, failed = 0;
-        if (!items.length) return resolve({ failed: 0 });
-        function tick() {
-          if (onProgress) onProgress(done, items.length, failed);
-        }
-        function next() {
-          while (active < MAX && i < items.length) {
-            (function (it) {
-              active++;
-              blobURL(it.path)
-                .then(function (u) { it.img.src = u; })
-                .catch(function () { failed++; it.img.classList.add("pv-imgfail"); it.img.alt = "그림을 불러오지 못했습니다"; })
-                .then(function () {
-                  active--; done++; tick();
-                  if (done >= items.length) resolve({ failed: failed });
-                  else next();
-                });
-            })(items[i++]);
-          }
-        }
-        next();
+    /* ── 그림 불러오기 (화면 근처만) ──────────────────────────
+       2026-12-10: 88~104컷을 한꺼번에 blob 으로 받으면 회차 하나에 수십 MB 가
+       메모리에 남고 첫 화면이 늦게 뜨진다. IntersectionObserver 로 화면 근처만
+       받고, 멀어진 컷은 URL 을 돌려주고 blob 도 놓아 준다(디스크 Cache 는
+       남으므로 다시 스크롤하면 네트워크 없이 금방 돌아온다). */
+    var imgIO = null;
+    function observeImages(items, onProgress) {
+      if (imgIO) { try { imgIO.disconnect(); } catch (e) {} imgIO = null; }
+      items.forEach(function (it) { it.state = "idle"; it.key = blobKeyOf(it.path); });
+      var all = items.length, done = 0, failed = 0;
+      function tick() { if (onProgress) onProgress(done, all, failed); }
+      function load(it) {
+        if (it.state === "loading" || it.state === "done") return;
+        it.state = "loading";
+        blobURL(it.path).then(function (u) {
+          it.url = u;
+          it.img.src = u;
+          it.state = "done";
+          done++;
+          tick();
+        }).catch(function () {
+          it.state = "fail";
+          failed++;
+          it.img.classList.add("pv-imgfail");
+          it.img.alt = "그림을 불러오지 못했습니다";
+          tick();
+        });
+      }
+      function unload(it) {
+        if (it.state !== "done") return;
+        if (it.url) { try { URL.revokeObjectURL(it.url); } catch (e) {} }
+        var i = S.urls.indexOf(it.url);
+        if (i >= 0) S.urls.splice(i, 1);
+        it.url = "";
+        it.img.removeAttribute("src");
+        it.state = "idle";
+        done = Math.max(0, done - 1);
+        tick();
+        /* 메모리 blob 은 놓아 주고 디스크 Cache 사본은 남긴다 */
+        try { delete S.blobs[it.key]; } catch (e) {}
+      }
+      if (!("IntersectionObserver" in window)) {
+        items.forEach(load);
+        return;
+      }
+      imgIO = new IntersectionObserver(function (ents) {
+        ents.forEach(function (en) {
+          var it = en.target.__fxIt;
+          if (!it) return;
+          if (en.isIntersecting) load(it);
+          else if (it.state === "done") unload(it);
+        });
+      }, { rootMargin: "1500px 0px", threshold: 0 });
+      items.forEach(function (it) {
+        it.img.__fxIt = it;
+        imgIO.observe(it.img);
       });
+      tick();
     }
+
+    /* 옛 이름 — 다른 곳에서 부르는 호출을 위해 남긴다 */
+    function loadImages(items, onProgress) { return observeImages(items, onProgress); }
 
     /* ── 🧰 뷰어 도구 — 시험 포인트·비교표·북마크 모아보기, 수치 가리기 ──
        2026-12-09 5차(18·25번). 회차 JSON 만 읽어서 그린다. */
@@ -1946,11 +2013,13 @@
       var cmpN = collectCuts(ep, "compare").length;
       var bmN = bmOf(epId).length;
       var hide = document.body.classList.contains("wt-hide-num");
+      var cno = document.body.classList.contains("wt-show-cno");
       box.innerHTML =
         '<button type="button" class="wt-tool" data-wt-panel="exam"' + (S.panel === "exam" ? " on" : "") + '>🔍 시험 포인트 <b>' + examN + "</b></button>" +
         '<button type="button" class="wt-tool" data-wt-panel="compare"' + (S.panel === "compare" ? " on" : "") + '>📊 비교표 <b>' + cmpN + "</b></button>" +
         '<button type="button" class="wt-tool" data-wt-panel="bookmark"' + (S.panel === "bookmark" ? " on" : "") + '>⭐ 북마크 <b>' + bmN + "</b></button>" +
-        '<button type="button" class="wt-tool' + (hide ? " on" : "") + '" data-wt-hidenum aria-pressed="' + (hide ? "true" : "false") + '" title="비교표의 숫자를 가려 스스로 외워 보게 합니다">🔢 핵심 수치 가리기</button>';
+        '<button type="button" class="wt-tool' + (hide ? " on" : "") + '" data-wt-hidenum aria-pressed="' + (hide ? "true" : "false") + '" title="비교표의 숫자를 가려 스스로 외워 보게 합니다">🔢 핵심 수치 가리기</button>' +
+        '<button type="button" class="wt-tool' + (cno ? " on" : "") + '" data-wt-cno aria-pressed="' + (cno ? "true" : "false") + '" title="검수용 — 컷마다 파일 이름(p001) 배지를 붙입니다">#️⃣ 컷 번호</button>';
       if (S.panel) renderPanel();
       else { var p = $("#pvPanel"); if (p) { p.hidden = true; p.innerHTML = ""; } }
     }
@@ -2101,6 +2170,9 @@
             b.onclick = function () {
               var ok = !!q.a === pair[1];
               b.className = ok ? "ok" : "no";
+              /* 같은 문항을 다시 누르면 앞의 안내를 지우고 새로 쓴다(안내가 쌓이던 문제) */
+              var prevAns = box.querySelector(".wt-ans");
+              if (prevAns && prevAns.parentNode) prevAns.parentNode.removeChild(prevAns);
               var ex = el("p", "wt-ans on");
               ex.innerHTML = (ok ? "⭕ 맞았습니다" : "❌ 정답은 " + (q.a ? "O" : "X")) + (q.why ? "<br>" + rich(q.why) : "");
               box.appendChild(ex);
@@ -2118,6 +2190,7 @@
     /* ── 한 화 그리기 ─────────────────────────────────── */
     function render(ep, epPath, prev, next) {
       releaseURLs();
+      if (imgIO) { try { imgIO.disconnect(); } catch (e) {} imgIO = null; }
       var base = epPath.replace(/\/[^\/]*$/, "");
       var cover = ep.cover || {};
       var coverSrc = typeof cover === "string" ? cover : cover.src;
@@ -2181,7 +2254,30 @@
           if (st) d.setAttribute("style", st);
           box.appendChild(d);
         });
+        /* 컷 번호 배지 — 파일 이름(p001.jpg) 또는 cut.id 에서 뽑는다.
+           도구의 「#️⃣ 컷 번호」를 켰을 때만 보인다. */
+        var cutNo = cut.number || (cut.id && /^p?\d{2,4}$/i.test(String(cut.id)) ? String(cut.id) : "") ||
+          (function () {
+            var m = String(cut.src || "").match(/(p\d{2,4})\.[a-z]+$/i);
+            return m ? m[1].toLowerCase() : "p" + pad2(idx + 1);
+          })();
+        var cno = el("span", "wt-cno");
+        cno.textContent = cutNo;
+        box.setAttribute("data-cut-no", cutNo);
+        box.appendChild(cno);
         sec.appendChild(box);
+        /* 정정 배지 — 그림 안 글자를 다시 뜨지 않고 바른 값만 알린다 */
+        if (cut.errata) {
+          var er = typeof cut.errata === "string" ? { text: cut.errata } : cut.errata;
+          if (er && er.text) {
+            var eb = el("div", "wt-errata");
+            var ebT = el("b"); ebT.textContent = "🔧 정정";
+            var ebX = el("span"); ebX.innerHTML = rich(er.text);
+            eb.appendChild(ebT); eb.appendChild(ebX);
+            if (er.at) { var ebD = el("time"); ebD.textContent = String(er.at); eb.appendChild(ebD); }
+            sec.appendChild(eb);
+          }
+        }
         frag.appendChild(sec);
         /* ⭐ 컷 북마크 + 연관 설비 비교 (25번) */
         var cutBar = el("div", "wt-cut-bar");
@@ -2274,12 +2370,9 @@
       renderChips();
 
       setStatus("그림 불러오는 중… 0/" + items.length);
-      loadImages(items, function (done, all, failed) {
-        if (done < all) setStatus("그림 불러오는 중… " + done + "/" + all);
+      observeImages(items, function (done, all, failed) {
         if (failed) setStatus(failed + "장을 불러오지 못했습니다. '그림 새로고침'을 눌러 보세요.");
         else setStatus("");
-      }).then(function (r) {
-        if (!r.failed) setStatus("");
       });
 
       try { window.scrollTo(0, 0); } catch (e) {}
@@ -3051,6 +3144,33 @@
       /* 그 탭에 회차가 하나도 없으면 시안(또는 본편) 전체를 보여 준다 */
       return S.eps.filter(function (e) { return kindOf(e) !== "sample"; });
     }
+    /* ── 공개 시각 게이트 (2026-12-10) ────────────────────────────
+       규칙: 회차는 그 회차 날짜의 **전날 20:00(KST)** 에 공개한다(D-1 20:00).
+       index.json 에 publish_at 이 있으면 그 값을 쓰고, 없으면 date 로 계산한다.
+       20:00 전에 ready 로 미리 올린 회차가 그대로 노출되던 사고(12-11, 15:13 등재)를
+       막기 위한 것으로, 잠긴 회차는 목록·기본 선택에서 빠지고
+       episode.json·그림 요청도 보내지 않는다(?ep= 직접 링크로도 열리지 않는다). */
+    function publishAt(e) {
+      if (e && e.publish_at) { var t = Date.parse(String(e.publish_at)); if (t) return t; }
+      var d = e && e.date ? Date.parse(String(e.date).slice(0, 10) + "T20:00:00+09:00") : 0;
+      return d ? d - 86400000 : 0;
+    }
+    function isPublic(e) { var t = publishAt(e); return !t || Date.now() >= t; }
+    function lockedById(id) {
+      var l = S.locked || [];
+      for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i];
+      return null;
+    }
+    function lockWhen(e) {
+      var t = publishAt(e);
+      try {
+        return new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(t)) + " 공개 예정";
+      } catch (x) { return new Date(t).toISOString().slice(5, 16).replace("T", " ") + " 공개 예정"; }
+    }
+    function lockText(e) {
+      return "🔒 「" + (e.title || e.id) + "」은 " + lockWhen(e) + "입니다.";
+    }
+
     /* 오늘의 요일 — 한국 시간(Asia/Seoul) 기준 (2026-12-09) */
     var DAY_BY_WD = { Sun: "sun", Mon: "mon", Tue: "tue", Wed: "wed", Thu: "thu", Fri: "fri", Sat: "sat" };
     function todayDayKey() {
@@ -3085,6 +3205,9 @@
     function openEpisode(id) {
       /* 회차를 읽는 중에 또 고르면(뒤로가기 연타) 다 읽은 뒤에 그 회차로 간다 */
       if (S.busy) { S.nextId = id; return; }
+      /* 공개 시각 전 회차는 ?ep= 로 직접 들어와도 열지 않는다 */
+      var lk = lockedById(id);
+      if (lk) { setStatus(lockText(lk)); return; }
       /* 회차를 전체 목록에서 찾는다 — 예전에는 지금 탭 목록에서만 찾다가 못 찾으면
          무조건 가장 최근 본편으로 튕겨서 0화를 눌러도 엉뚱한 화가 열렸다 (2026-12-09). */
       var entry = epById(id);
@@ -3157,6 +3280,13 @@
           return String(e.status || "") !== "sample" && !/^_/.test(String(e.id || ""));
         });
         if (real.length) S.eps = real;
+        /* 공개 시각 전 회차는 잠긴다 — 목록·기본 선택·직접 링크에서 모두 */
+        S.locked = S.eps.filter(function (e) { return !isPublic(e); });
+        var opened = S.eps.filter(isPublic);
+        if (opened.length) S.eps = opened;
+        else S.locked = [];
+        /* 검수용 컷 번호 배지 기억 */
+        try { if (localStorage.getItem("fx_wt_cno") === "on") document.body.classList.add("wt-show-cno"); } catch (e) {}
         if (!S.eps.length) return showEmpty();
 
         /* ── 진입 상태 (2026-12-09) ──────────────────────────
@@ -3302,6 +3432,13 @@
         ev.target.closest("[data-wt-hidenum]").classList.toggle("on", onNow);
         return;
       }
+      if (ev.target.closest && ev.target.closest("[data-wt-cno]")) {
+        ev.preventDefault();
+        var cnoOn = document.body.classList.toggle("wt-show-cno");
+        try { localStorage.setItem("fx_wt_cno", cnoOn ? "on" : "off"); } catch (e) {}
+        paintTools(S.ep || { cuts: [] });
+        return;
+      }
       var bm = ev.target.closest ? ev.target.closest("[data-wt-bm]") : null;
       if (bm) {
         ev.preventDefault();
@@ -3318,7 +3455,8 @@
       if (bmd) {
         ev.preventDefault();
         bmToggle((S.ep && (S.ep.id || S.curId)) || S.curId, bmd.getAttribute("data-wt-bm-del"), "");
-        render();
+        /* 예전에는 render() 를 인자 없이 불러 TypeError 가 났다 → 도구 패널만 다시 그린다 */
+        paintTools(S.ep || { cuts: [] });
         return;
       }
       var jump = ev.target.closest ? ev.target.closest("[data-wt-jump]") : null;

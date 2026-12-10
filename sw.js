@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-10m";   // 12-10 교안 경량화 — 과거 회차 패널을 data/study-rounds/<회차>.html 로 분리(첫 로딩 1.1MB→0.37MB)
+const VERSION = "2026-12-10n";   // 12-10 P0/P1 패치 — 수면 타이머·미니 플레이어·공개 시각 게이트·소개문 수치·컷 지연 로딩
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -211,7 +211,7 @@ async function networkFirstResponse(req, url) {
   // 네트워크가 응답했으면 그대로 쓴다(404·500 포함 — 서버의 현재 상태가 맞다)
   if (res && res.status !== 0) return res;
 
-  const hit = await cache.match(key);
+  const hit = (await cache.match(key)) || (await fromCore(key));
   if (hit) return hit;
 
   // 사용자가 직접 내려받은 사본 → 네트워크가 없을 때 바로 쓴다
@@ -230,6 +230,17 @@ async function networkFirstResponse(req, url) {
     );
   }
   return new Response("", { status: 504, statusText: "offline" });
+}
+
+/* 앱 껍데기(CORE)에 미리 받아 둔 사본 — 설치 직후 오프라인 첫 화면이
+   PAGE 캐시 공백 때문에 offline.html 로 떨어지지 않게 한다(2026-12-10). */
+async function fromCore(key) {
+  try {
+    const c = await caches.open(CORE);
+    return (await c.match(key)) || null;
+  } catch (_) {
+    return null;
+  }
 }
 
 async function fetchWithTimeout(request, ms) {

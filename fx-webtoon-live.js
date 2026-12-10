@@ -459,6 +459,17 @@
     return S.indexPromise;
   }
 
+  /* ── 공개 시각 게이트 (2026-12-10) ───────────────────────────
+     D-1 20:00 규칙. publish_at 이 있으면 그 값, 없으면 date 의 전날 20:00(KST).
+     20:00 전에 미리 등재된 회차가 공개 뷰어에 먼저 뜨던 문제를 막는다.
+     비공개 뷰어(preview-private.html)에도 같은 함수가 있다. */
+  function publishAt(e) {
+    if (e && e.publish_at) { var t = Date.parse(String(e.publish_at)); if (t) return t; }
+    var d = e && e.date ? Date.parse(String(e.date).slice(0, 10) + "T20:00:00+09:00") : 0;
+    return d ? d - 86400000 : 0;
+  }
+  function isPublic(e) { var t = publishAt(e); return !t || Date.now() >= t; }
+
   function loadIndex() {
     return readJSON("webtoons/index.json").then(function (idx) {
       S.indexVer = String(idx.updated_at || idx.version || "0");
@@ -466,7 +477,7 @@
         return typeof e === "string" ? { id: e } : (e || {});
       }).filter(function (e) {
         var st = norm(e.status);
-        return st !== "sample" && !/^_/.test(String(e.id || ""));
+        return st !== "sample" && !/^_/.test(String(e.id || "")) && isPublic(e);
       });
       S.eps = sortEps(all);
       S.serial = S.eps.filter(function (e) { return kindOf(e) === "serial"; });

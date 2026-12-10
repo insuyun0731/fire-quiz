@@ -121,12 +121,20 @@
       var next = html
         .replace(/(\d+)\s*문제/g, n + "문제")
         .replace(/(\d+)\s*문항/g, n + "문항");
-      if (mins) next = next.replace(/(\d+)\s*분/g, mins + "분");
+      /* ⚠ 「N분」은 시험시간이 적힌 노드(data-nq-min)에서만 바꾼다.
+         예전에는 이 노드 안의 모든 「N분」을 시험시간으로 치환해
+         「3분의 1」→「15분의 1」, 「연료 40분」→「연료 15분」처럼
+         학습 수치까지 망가뜨렸다(2026-12-10 전수 점검). */
+      if (mins && el.hasAttribute("data-nq-min")) next = next.replace(/(\d+)\s*분/g, mins + "분");
       if (next !== html) el.innerHTML = next;
     }
     if (mins) {
       var t = document.title;
-      var t2 = t.replace(/\d+\s*문제/g, n + "문제").replace(/\d+\s*분/g, mins + "분");
+      /* 제목도 같은 이유로 「N문제 · N분」 짝에서만 분을 맞춘다 */
+      var t2 = t.replace(/(\d+)\s*문제/g, n + "문제")
+        .replace(/(\d+)\s*문제\s*([·\-–]\s*)(\d+)\s*분/, function (m0, q, sep, mi) {
+          return q + "문제" + sep + mins + "분";
+        });
       if (t2 !== t) document.title = t2;
     }
     // 진행 텍스트의 총 문항 수도 실제 값으로
@@ -843,6 +851,24 @@
       /* 저장된 위치 복원 — loadedmetadata 이후 currentTime 만 되돌린다 */
       function restore() {
         if (item.restored) return;
+        /* 숨은 회차(다른 편 탭)는 화면에 보이게 될 때 복원한다 —
+           열자마자 12편 전부의 위치를 되돌리면 숨은 회차가 마지막 조작
+           오디오가 되어 미니 플레이어가 엉뚱한 편을 잡는다(2026-12-10). */
+        var host = a.closest ? a.closest("section.ep") : null;
+        if (host && host.hasAttribute("hidden")) {
+          if (window.MutationObserver && !item.watchHidden) {
+            item.watchHidden = true;
+            var mo = new MutationObserver(function () {
+              if (!host.hasAttribute("hidden")) {
+                try { mo.disconnect(); } catch (e) {}
+                item.watchHidden = false;
+                restore();
+              }
+            });
+            mo.observe(host, { attributes: true, attributeFilter: ["hidden"] });
+          }
+          return;
+        }
         item.restored = true;
         var t = pos[item.key];
         var d = a.duration;
@@ -5663,7 +5689,7 @@
   /* 이 자리에서 시작한 터치는 스와이프로 쓰지 않는다 */
   function swipeBlockedAt(el) {
     if (!el || !el.closest) return true;
-    if (el.closest("input, textarea, select, button, [contenteditable='true'], .table-wrap, table, pre, code, [data-no-swipe]")) return true;
+    if (el.closest("input, textarea, select, button, audio, video, [contenteditable='true'], .table-wrap, table, pre, code, [data-no-swipe]")) return true;
     for (var n = el; n && n.nodeType === 1 && n !== document.body && n !== document.documentElement; n = n.parentNode) {
       if (n.scrollWidth > n.clientWidth + 4) {        // 가로로 넘길 수 있는 상자는 그 상자가 먼저다
         var ox = "";
@@ -5914,8 +5940,49 @@
           window.__fxPWA = reg;
           // 하루에도 여러 번 내용이 바뀌므로 열 때마다 새 워커가 있는지 확인한다
           try { reg.update(); } catch (e) {}
+          /* 새 버전이 설치되면 알린다 — 워커가 skipWaiting 으로 바로 활성화되므로
+             이미 열어 둔 탭은 옛 JS 로 계속 돌 수 있다(2026-12-10). */
+          var hadController = !!navigator.serviceWorker.controller;
+          reg.addEventListener("updatefound", function () {
+            var nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener("statechange", function () {
+              if (nw.state === "installed" && hadController) showUpdateBanner();
+            });
+          });
+          navigator.serviceWorker.addEventListener("controllerchange", showUpdateBanner);
         })
         .catch(function () { /* 파일(file://)·미지원 브라우저는 조용히 넘어간다 */ });
+    }
+
+    /* 새 버전 안내 배너 — 한 번만 띄운다 */
+    function showUpdateBanner() {
+      if (document.getElementById("fxUpdBanner")) return;
+      var b = document.createElement("div");
+      b.id = "fxUpdBanner";
+      b.setAttribute("role", "status");
+      b.style.cssText = [
+        "position:fixed", "left:12px", "right:12px", "bottom:calc(12px + env(safe-area-inset-bottom,0px))",
+        "z-index:9999", "display:flex", "align-items:center", "gap:10px", "padding:10px 12px",
+        "border-radius:12px", "background:#111826", "color:#fff", "font:600 13px/1.4 system-ui,sans-serif",
+        "box-shadow:0 8px 24px rgba(8,14,28,.32)"
+      ].join(";");
+      var t = document.createElement("span");
+      t.style.flex = "1";
+      t.textContent = "새 버전이 있습니다. 새로고침하면 반영됩니다.";
+      var go = document.createElement("button");
+      go.type = "button";
+      go.textContent = "새로고침";
+      go.style.cssText = "flex:0 0 auto;padding:7px 12px;border-radius:9px;border:0;background:#4c7ef3;color:#fff;font:700 13px system-ui,sans-serif";
+      go.onclick = function () { location.reload(); };
+      var x = document.createElement("button");
+      x.type = "button";
+      x.setAttribute("aria-label", "닫기");
+      x.textContent = "✕";
+      x.style.cssText = "flex:0 0 auto;padding:6px 8px;border:0;background:transparent;color:#aab6cc;font:700 13px system-ui,sans-serif";
+      x.onclick = function () { b.remove(); };
+      b.appendChild(t); b.appendChild(go); b.appendChild(x);
+      document.body.appendChild(b);
     }
 
     if (document.readyState === "complete") register();
