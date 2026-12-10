@@ -1014,13 +1014,18 @@
       mediaPaint(item);
     }
 
-    /* 알림바 진행바·버튼 모양을 ‘지금 상태 그대로’ 맞춘다 */
+    /* 알림바 진행바·버튼 모양을 ‘지금 상태 그대로’ 맞춘다.
+       재생 중인 회차가 있으면 그 회차가 언제나 기준이다 —
+       다른 회차가 메타데이터만 받아 왔다고 상태가 ‘정지’로 뒤집히면 안 된다. */
     function mediaPaint(item) {
       if (!("mediaSession" in navigator)) return;
-      item = item || mediaTarget();
       var ms = navigator.mediaSession;
-      var playing = !!(item && !item.audio.paused && !item.audio.ended);
-      try { ms.playbackState = playing ? "playing" : "paused"; } catch (e) {}
+      var cur = null;
+      for (var i = 0; i < items.length; i++) {
+        if (!items[i].audio.paused && !items[i].audio.ended) { cur = items[i]; break; }
+      }
+      item = cur || item || mediaTarget();
+      try { ms.playbackState = cur ? "playing" : "paused"; } catch (e) {}
       if (!item) return;
       var a = item.audio, d = a.duration;
       if (!d || !isFinite(d) || d <= 0) return;
@@ -1122,7 +1127,11 @@
       });
       it.audio.addEventListener("pause", function () { mediaPaint(it); });
       it.audio.addEventListener("ended", function () { mediaPaint(it); });
-      it.audio.addEventListener("loadedmetadata", function () { mediaSync(it); });
+      it.audio.addEventListener("loadedmetadata", function () {
+        /* 받아만 온 회차의 메타데이터가 재생 중인 회차의 알림바를 덮지 않게 */
+        if (!it.audio.paused || it === media.last) mediaSync(it);
+        else mediaPaint();
+      });
       /* 사용자가 어느 회차를 조작했는지 — 알림바가 그 회차를 잡도록 */
       it.audio.addEventListener("pointerdown", function () { media.last = it; });
       it.audio.addEventListener("seeking", function () { mediaPaint(it); });
