@@ -132,7 +132,7 @@
       var t = document.title;
       /* 제목도 같은 이유로 「N문제 · N분」 짝에서만 분을 맞춘다 */
       var t2 = t.replace(/(\d+)\s*문제/g, n + "문제")
-        .replace(/(\d+)\s*문제\s*([·\-–]\s*)(\d+)\s*분/, function (m0, q, sep, mi) {
+        .replace(/(\d+)\s*문제(\s*[·\-–]\s*)(\d+)\s*분/, function (m0, q, sep, mi) {
           return q + "문제" + sep + mins + "분";
         });
       if (t2 !== t) document.title = t2;
