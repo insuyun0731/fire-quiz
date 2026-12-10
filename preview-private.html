@@ -1077,6 +1077,10 @@
        · 토큰 연결 전·그림 실패 시에만 A/B 글자 폴백을 그대로 둔다. */
     var THUMB_CACHE = "fx-private-webtoon-thumb-v2";
     var THUMB_MAP_KEY = "fx5_wt_thumbmap_v1";
+    /* 작품 대표 표지 — webtoons/thumbs/<series>.jpg (여주인공 얼굴 클로즈업 3:4, 2026-12-10 제작)
+       회차 그림과 따로 두고, 없으면 0화 표지로 폴백한다. */
+    var SERIES_THUMB_DIR = "webtoons/thumbs/";
+    var SERIES_THUMB_VER = "2026-12-10a";   /* 대표 표지를 갈아 끼우면 이 값을 올린다(캐시 무효화) */
     var thumbMemo = {};      /* epId → { blob, url } (이 화면에서 이미 만든 썸네일) */
     var thumbURLs = [];      /* 회수용 */
     var thumbQueue = [];
@@ -1174,6 +1178,26 @@
         });
       });
     }
+    /* 작품 대표 표지 — webtoons/thumbs/<key>.jpg → 실패하면 그 작품 0화 표지 */
+    function seriesThumbPath(key) { return SERIES_THUMB_DIR + key + ".jpg"; }
+    function seriesThumbLoad(key) {
+      var ck = "seriesthumb|" + key + "|" + SERIES_THUMB_VER;
+      return thumbCacheGet(ck).then(function (hit) {
+        if (hit) return hit;
+        return readBlob(seriesThumbPath(key)).then(function (big) {
+          var u = URL.createObjectURL(big);
+          return shrinkThumb(u).then(function (small) {
+            try { URL.revokeObjectURL(u); } catch (e) {}
+            thumbCachePut(ck, small);
+            return small;
+          }, function (err) { try { URL.revokeObjectURL(u); } catch (e) {} throw err; });
+        });
+      }).catch(function () {
+        var list = seriesEps(key);
+        var rep = list.length ? list[0] : null;
+        return rep ? thumbLoad(rep) : null;
+      });
+    }
     function thumbPaint(span, rec) {
       if (!span || !span.isConnected || !rec || !rec.url) return;
       var img = new Image();
@@ -1196,10 +1220,12 @@
       while (thumbRunning < THUMB_MAX && thumbQueue.length) {
         (function (span) {
           var id = span.getAttribute("data-thumb-ep");
+          var skey = span.getAttribute("data-thumb-series");
           if (thumbMemo[id]) { thumbPaint(span, thumbMemo[id]); return; }
           thumbRunning++;
           var ep = epById(id);
-          var job = ep ? thumbLoad(ep) : Promise.reject(new Error("no episode"));
+          var job = skey ? seriesThumbLoad(skey)
+            : (ep ? thumbLoad(ep) : Promise.reject(new Error("no episode")));
           job.then(function (blob) {
             if (!blob) return;
             var u = URL.createObjectURL(blob);
@@ -1242,12 +1268,17 @@
       thumbQueue = [];
       thumbMemo = {};
     }
-    function thumbHTML(ep, ab, extra) {
-      var rec = thumbMemo[ep.id];
+    function thumbHTML(ep, ab, extra, seriesKey) {
+      /* seriesKey 를 주면 그 작품의 대표 썸네일(webtoons/thumbs/<key>.jpg)을 먼저 쓴다
+         — 작품 카드용. 회차 줄(rowHtml)은 지금처럼 그 회차 표지를 쓴다. */
+      var memoId = seriesKey ? ("series:" + seriesKey) : (ep ? ep.id : "");
+      var rec = thumbMemo[memoId];
       var inner = rec && rec.url
         ? '<img src="' + esc(rec.url) + '" alt="" loading="lazy" decoding="async">'
         : '<span class="wt-th-ph" aria-hidden="true">' + esc(ab || "🎨") + "</span>";
-      return '<span class="wt-thumb' + (extra ? " " + extra : "") + (rec && rec.url ? " is-loaded" : "") + '" data-thumb-ep="' + esc(ep.id) + '" data-thumb-ab="' + esc(ab || "") + '">' +
+      return '<span class="wt-thumb' + (extra ? " " + extra : "") + (rec && rec.url ? " is-loaded" : "") + '" data-thumb-ep="' + esc(memoId) + '"' +
+        (seriesKey ? ' data-thumb-series="' + esc(seriesKey) + '"' : "") +
+        ' data-thumb-ab="' + esc(ab || "") + '">' +
         inner + (ab ? '<span class="ab">' + esc(ab) + "</span>" : "") + "</span>";
     }
 
@@ -1398,9 +1429,8 @@
       var latest = serial.length
         ? ("최신 " + String(serial[0].date || "").slice(5).replace("-", ".") + " · " + (serial[0].title || ""))
         : "첫 화를 준비하고 있습니다";
-      var thumb = rep
-        ? thumbHTML(rep, "", "wt-work-thumb")
-        : '<span class="wt-thumb wt-work-thumb"><span class="wt-th-ph" aria-hidden="true">🎨</span></span>';
+      /* 대표 표지 = webtoons/thumbs/<key>.jpg (여주인공 얼굴) → 없으면 0화 표지 */
+      var thumb = thumbHTML(rep, "", "wt-work-thumb", key);
       var body = '<span class="wt-work-body">' +
             '<span class="wt-work-name">' + esc(title) + "</span>" +
             '<span class="wt-work-meta">' + esc(meta) + "</span>" +
