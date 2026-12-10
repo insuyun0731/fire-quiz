@@ -1,0 +1,1269 @@
+<section class="round-panel" data-round-id="2026-12-07" hidden>
+
+      <style>
+        /* ── 2026-12-07 · 가스계 시뮬레이션 전용 (이 패널 안에서만) ── */
+
+        /* ── 2026-12-06 · 물분무·미분무 시뮬레이션 전용 (이 패널 안에서만) ── */
+        .gas-sim {
+          margin: 14px 0 4px; padding: 11px 11px 12px;
+          border: 1px solid var(--line); border-radius: 16px;
+          background: linear-gradient(180deg, var(--card-soft) 0%, var(--card) 100%);
+        }
+        .gas-hd { display: flex; align-items: center; gap: 8px; }
+        .gas-hd > b { font-size: 13px; font-weight: 800; color: var(--ink); letter-spacing: -.2px; }
+        .gas-hd .tag {
+          margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: .2px;
+          color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+          border-radius: 999px; padding: 2px 7px; white-space: nowrap; max-width: 58%;
+          overflow: hidden; text-overflow: ellipsis;
+        }
+        .gas-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
+        .gas-mode {
+          font-family: inherit; cursor: pointer; text-align: center;
+          border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+          border-radius: 10px; padding: 6px 3px; font-size: 11px; font-weight: 800;
+          letter-spacing: -.3px; line-height: 1.25; transition: border-color .15s, background .15s, color .15s;
+        }
+        .gas-mode small { display: block; font-size: 8.4px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; margin-top: 1px; }
+        .gas-mode.on { color: #fff; border-color: transparent; background: #2563eb; box-shadow: 0 4px 12px -6px rgba(37,99,235,.8); }
+        .gas-mode.on small { color: rgba(255,255,255,.82); }
+        .gas-mode[data-mode="xfmr"].on { background: #b45309; box-shadow: 0 4px 12px -6px rgba(180,83,9,.85); }
+        .gas-mode[data-mode="server"].on { background: #0e7490; box-shadow: 0 4px 12px -6px rgba(14,116,144,.85); }
+        .gas-mode[data-mode="tank"].on { background: #7c3aed; box-shadow: 0 4px 12px -6px rgba(124,58,237,.85); }
+
+        .gas-stage { display: flex; align-items: center; gap: 6px; margin-top: 9px; min-width: 0; }
+        .gas-stage .n {
+          flex: 0 0 auto; width: 17px; height: 17px; border-radius: 5px; display: grid; place-items: center;
+          background: #1d4ed8; color: #fff; font-size: 9.5px; font-weight: 800;
+        }
+        .gas-stage .t { font-size: 11.6px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .gas-stage .c { margin-left: auto; flex: 0 0 auto; font-size: 9.4px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+        .gas-canvas {
+          position: relative; margin-top: 7px; border-radius: 12px; overflow: hidden;
+          border: 1px solid var(--line); background: var(--card);
+        }
+        .gas-canvas canvas { display: block; width: 100%; height: auto; }
+        .gas-ovl {
+          position: absolute; left: 7px; top: 7px; display: flex; gap: 4px; flex-wrap: wrap;
+          pointer-events: none; max-width: calc(100% - 14px);
+        }
+        .gas-ovl span {
+          font-size: 9px; font-weight: 800; letter-spacing: -.2px; border-radius: 999px;
+          padding: 2px 7px; background: rgba(255,255,255,.9); color: #334155;
+          border: 1px solid rgba(148,163,184,.55); backdrop-filter: blur(3px);
+        }
+        .gas-ovl span.hot { background: #fef2f2; color: #b42318; border-color: #fecaca; }
+        .gas-ovl span.ok { background: #ecfdf5; color: #04794a; border-color: #a7f3d0; }
+        html[data-theme="dark"] .gas-ovl span { background: rgba(15,23,42,.82); color: #cbd5e1; border-color: rgba(148,163,184,.4); }
+        html[data-theme="dark"] .gas-ovl span.hot { background: rgba(127,29,29,.85); color: #fecaca; border-color: #7f1d1d; }
+        html[data-theme="dark"] .gas-ovl span.ok { background: rgba(6,78,59,.85); color: #a7f3d0; border-color: #065f46; }
+
+        .gas-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 7px; }
+        .gas-tile {
+          background: var(--card); border: 1px solid var(--line); border-radius: 9px;
+          padding: 4px 7px 5px; min-width: 0;
+        }
+        .gas-tile u {
+          display: block; text-decoration: none; font-size: 8.5px; font-weight: 800; color: var(--ink-3);
+          letter-spacing: -.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .gas-tile b {
+          display: block; font-size: 13px; font-weight: 800; color: var(--ink);
+          font-variant-numeric: tabular-nums; letter-spacing: -.4px; line-height: 1.25;
+        }
+        .gas-tile b i { font-style: normal; font-size: 8.4px; color: var(--ink-3); font-weight: 800; margin-left: 1px; }
+        .gas-tile.warn b { color: #c2410c; }
+        .gas-tile.hot b { color: #dc2626; font-size: 10.4px; line-height: 1.3; }
+        .gas-tile.ok b { color: #0f766e; }
+
+        .gas-ctl { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+        .gas-btn {
+          font-family: inherit; cursor: pointer; border: 1.5px solid var(--line-2);
+          background: var(--card); color: var(--ink-2); border-radius: 9px;
+          font-size: 11px; font-weight: 800; padding: 6px 9px; line-height: 1;
+          display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+          transition: background .15s, border-color .15s, color .15s, transform .08s;
+        }
+        .gas-btn:active { transform: translateY(1px); }
+        .gas-btn.play { background: #2563eb; border-color: #2563eb; color: #fff; flex: 1 1 auto; justify-content: center; }
+        .gas-btn.on { border-color: #2563eb; color: var(--blue-d); background: var(--blue-l); }
+
+        .gas-set { margin-top: 7px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+        .gas-set > summary {
+          cursor: pointer; list-style: none; padding: 6px 9px; font-size: 10.6px; font-weight: 800;
+          color: var(--ink-2); display: flex; align-items: center; gap: 5px;
+        }
+        .gas-set > summary::-webkit-details-marker { display: none; }
+        .gas-set > summary::after { content: "▾"; margin-left: auto; color: var(--ink-3); font-size: 10px; }
+        .gas-set[open] > summary::after { content: "▴"; }
+        .gas-set .body { padding: 0 9px 8px; }
+        .gas-row { display: grid; grid-template-columns: 66px 1fr 62px; align-items: center; gap: 6px; margin-top: 6px; }
+        .gas-row[hidden] { display: none; }
+        .gas-row label { font-size: 9.8px; font-weight: 800; color: var(--ink-3); white-space: nowrap; }
+        .gas-row output { font-size: 9.6px; font-weight: 800; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+        .gas-row input[type="range"] { width: 100%; accent-color: #2563eb; height: 16px; }
+        .gas-row select {
+          width: 100%; font-family: inherit; font-size: 10.6px; font-weight: 700;
+          color: var(--ink); background: var(--card); border: 1px solid var(--line-2);
+          border-radius: 7px; padding: 3px 4px;
+        }
+        .gas-warn {
+          margin: 7px 0 0; padding: 5px 8px; border-radius: 8px; font-size: 9.8px; line-height: 1.5;
+          background: var(--blue-l); color: var(--blue-d); border: 1px solid var(--blue-l2); font-weight: 700;
+        }
+        .gas-warn.hot { background: #fef2f2; color: #b42318; border-color: #fecaca; }
+        .gas-warn[hidden] { display: none; }
+        html[data-theme="dark"] .gas-warn { background: rgba(30,58,138,.35); color: #bfdbfe; border-color: #1e3a8a; }
+        html[data-theme="dark"] .gas-warn.hot { background: rgba(127,29,29,.5); color: #fecaca; border-color: #7f1d1d; }
+        .gas-note { margin: 6px 0 0; font-size: 9.4px; line-height: 1.5; color: var(--ink-3); }
+
+        .gas-narr {
+          margin-top: 7px; padding: 7px 9px; border-radius: 9px;
+          background: var(--card); border: 1px dashed var(--line-2);
+          font-size: 10.8px; line-height: 1.55; color: var(--ink-2); min-height: 34px;
+        }
+        .gas-narr b { color: var(--ink); }
+        .gas-jumps { display: flex; gap: 5px; overflow-x: auto; margin-top: 7px; padding-bottom: 2px; scrollbar-width: thin; }
+        .gas-jumps::-webkit-scrollbar { height: 3px; }
+        .gas-jumps::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 999px; }
+        .gas-jump {
+          flex: 0 0 auto; font-family: inherit; cursor: pointer; white-space: nowrap;
+          border: 1px solid var(--line); background: var(--card); color: var(--ink-2);
+          border-radius: 8px; padding: 5px 8px; font-size: 9.6px; font-weight: 800; letter-spacing: -.2px;
+        }
+        .gas-jump.on { border-color: #2563eb; color: var(--blue-d); background: var(--blue-l); }
+        .gas-foot { margin: 6px 2px 0; font-size: 9.6px; line-height: 1.5; color: var(--ink-3); }
+
+        @media (min-width: 700px) {
+          .gas-canvas { max-width: 640px; margin-left: auto; margin-right: auto; }
+        }
+        @media (min-width: 640px) {
+          .gas-tiles { grid-template-columns: repeat(6, 1fr); }
+          .gas-narr { font-size: 11.6px; }
+          .gas-row { grid-template-columns: 82px 1fr 78px; }
+        }
+        @media (max-width: 420px) {
+          .gas-sim { padding: 9px 8px 10px; border-radius: 14px; }
+          .gas-mode { font-size: 10.2px; padding: 5px 2px; }
+          .gas-mode small { font-size: 8px; }
+          .gas-tile b { font-size: 12.2px; }
+          .gas-tile.hot b { font-size: 9.6px; }
+          .gas-stage .t { font-size: 11px; }
+          .gas-row { grid-template-columns: 58px 1fr 56px; }
+          .gas-row label { font-size: 9.2px; }
+          .gas-row output { font-size: 9px; }
+        }
+        @media (max-width: 560px) {
+          .round-panel[data-round-id="2026-12-06"] table.cmp.dl td { padding-top: 1px; padding-bottom: 1px; }
+          .round-panel[data-round-id="2026-12-06"] table.cmp.dl td[data-l] { margin-top: 2px; }
+          .round-panel[data-round-id="2026-12-06"] table.cmp.dl td:first-child { margin-bottom: 3px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .gas-mode, .gas-btn { transition: none; }
+        }
+
+      </style>
+
+      <article class="card">
+        <header class="ch-cover">
+          <span class="eyebrow">소방방재공학 교재 · 제11장 · 가스계 소화설비</span>
+          <h1>방을 비우고 불을 끈다 — <em>이산화탄소와 할로겐화합물·불활성기체</em></h1>
+          <p class="ch-abstract">
+            물은 불을 끄면서 방을 적신다. 서버 한 대에 물이 들어가면 불이 꺼진 뒤에도 그 방은 몇 주를 멈추고, 변압기 절연유에 물이 닿으면
+            기기는 살아남아도 절연은 끝난다. 그래서 소방은 <b>불을 끄는 일</b>과 <b>불이 난 방을 쓸 수 있게 남기는 일</b>을 나눠 생각해 왔고,
+            그 두 번째 요구가 만든 설비가 가스계 소화설비다. 이 장은 산소를 낮추는 설비(11.2)와 연쇄반응을 끊는 설비(11.3)를 나란히 놓고,
+            약제량이 어떻게 산정되는지(11.4), 밀폐가 왜 성능의 절반인지(11.5), 저장에서 방출까지의 순서가 왜 안전장치인지(11.6)를 따라간다.
+            마지막 두 절은 두 기준을 한 표에 놓고(11.7), 방출이 끝난 뒤에도 끝나지 않는 일(11.8)을 짚는다.
+          </p>
+          <div class="meta-row">
+            <span class="meta-pill">11.1 ~ 11.8 · 여덟 개 절</span>
+            <span class="meta-pill">표 9 · 그림 4 · 시뮬레이터</span>
+            <span class="meta-pill">산소 희석 · 연쇄반응 · 약제량</span>
+
+            <button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="study" data-fx-report-round="2026-12-07" data-fx-report-label="오늘의 공부 · 제11장 · 가스계 소화설비" data-fx-report-context="교안 본문·표·수식의 오류">⚠️ 오류 신고</button></div>
+
+        </header>
+
+        <!-- ══ 시뮬레이터 ═════════════════════════════════════ -->
+        <div class="gas-sim" id="gasSim" aria-label="가스계 소화설비 4방식 7단계 시뮬레이션">
+          <div class="gas-hd">
+            <b>⚙️ 가스계 시뮬레이터</b>
+            <span class="tag" id="gasModeTag">CO₂ 고압식 전역 · 표면화재 200 ㎥</span>
+          </div>
+          <div class="gas-modes" role="group" aria-label="방식 선택">
+            <button type="button" class="gas-mode on" data-mode="hp" aria-pressed="true">고압 전역<small>160 ㎏ · 1분</small></button>
+            <button type="button" class="gas-mode" data-mode="lp" aria-pressed="false">저압 전역<small>410 ㎏ · 7분</small></button>
+            <button type="button" class="gas-mode" data-mode="local" aria-pressed="false">CO₂ 국소<small>18.2 ㎏ · 30초</small></button>
+            <button type="button" class="gas-mode" data-mode="hal" aria-pressed="false">107A 전역<small>HFC ↔ IG</small></button>
+          </div>
+
+          <div class="gas-stage" aria-live="polite">
+            <span class="n" id="gasStageNo">1</span>
+            <span class="t" id="gasStageName">대기 — 방은 닫혀 있고 약제는 용기 안에 있다</span>
+            <span class="c" id="gasClock">모의 0.0 s</span>
+          </div>
+
+          <div class="gas-canvas">
+            <canvas id="gasCanvas" width="1000" height="520" aria-label="저장용기·집합관·선택밸브·분사헤드와 방호구역 단면, 단계별 농도층·배출팬·과압배출구 상태를 그린 시뮬레이션"></canvas>
+            <div class="gas-ovl">
+              <span id="gasOvlMode">NFTC 106 · 표면화재 1분 이내</span>
+              <span id="gasOvlState" class="ok">대기</span>
+            </div>
+          </div>
+
+          <div class="gas-tiles">
+            <div class="gas-tile"><u>경과(모의)</u><b id="gasTime">0.0<i>s</i></b></div>
+            <div class="gas-tile"><u id="gasConcLbl">체적농도</u><b id="gasConc">0<i>%</i></b></div>
+            <div class="gas-tile"><u>방출량</u><b id="gasMass">0<i>㎏</i></b></div>
+            <div class="gas-tile"><u id="gasPressLbl">헤드 압력</u><b id="gasPress">0<i>㎫</i></b></div>
+          </div>
+
+          <div class="gas-ctl">
+            <button type="button" class="gas-btn play" id="gasPlay">▶ 재생</button>
+            <button type="button" class="gas-btn" id="gasReset" aria-label="초기화">↺</button>
+            <button type="button" class="gas-btn" id="gasVoice" aria-pressed="false" title="단계별 음성 설명">🔈 설명</button>
+            <button type="button" class="gas-btn" id="gasSfx" aria-pressed="false" title="상황별 효과음">🔔 소리</button>
+            <button type="button" class="gas-btn" id="gasGate" aria-pressed="false" title="감지기 1회로만 동작시켜 경보 정지 상태를 본다">감지 1회로</button>
+            <button type="button" class="gas-btn" id="gasDoor" aria-pressed="false" title="유지 단계에서 문을 열어 농도 하강을 본다">문 열기</button>
+          </div>
+
+          <div class="gas-narr" id="gasNarr"></div>
+          <div class="gas-jumps" id="gasJumps" role="group" aria-label="단계 이동"></div>
+          <p class="gas-foot">※ 화면의 농도·압력·시간은 <b>원리를 보이기 위한 개념 모델</b>이며 기준 적합성 판정 도구가 아닙니다. 판정 문구는 해당 기준 항목의 조건 충족만 표시하고, 소화 성능이나 안전성의 합격을 뜻하지 않습니다.</p>
+        </div>
+
+        <nav class="ch-toc" aria-label="이 장의 구성">
+            <b>이 장의 구성</b>
+            <ol>
+              <li><span>11.1</span>왜 물이 아니라 가스인가 — 세 가지 소화 기작</li>
+              <li><span>11.2</span>이산화탄소 — 산소를 낮추는 설비, 사람이 머무는 곳에는 두지 않는다</li>
+              <li><span>11.3</span>할로겐화합물과 불활성기체 — 상한이 곧 안전은 아니다</li>
+              <li><span>11.4</span>약제량 산정 — 식의 각 항이 왜 있는가</li>
+              <li><span>11.5</span>방호구역의 밀폐 — 성능의 절반은 벽과 문이다</li>
+              <li><span>11.6</span>계통 — 저장에서 방출까지, 순서가 안전장치다</li>
+              <li><span>11.7</span>두 설비를 한 표에</li>
+              <li><span>11.8</span>무너지는 자리 — 오방출, 재점화, 그리고 방출 뒤</li>
+            </ol>
+          </nav>
+
+        <!-- ══ 11.1 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s111">
+          <h2><span class="sn">11.1</span>왜 물이 아니라 가스인가 — 세 가지 소화 기작</h2>
+
+          <p>
+            연소는 연료·산소·열이 서로를 먹여 살리는 순환이고, 불꽃의 한가운데에는 <b>라디칼(자유기)</b>이 그 순환을 초당 수천 번 돌린다.
+            소화란 이 순환의 다리 중 하나를 끊는 일이다. 물은 열을 빼앗아 <b>열</b>의 다리를 끊고, 포는 액면을 덮어 <b>연료</b>의 다리를 끊는다.
+            가스계는 남은 두 다리, <b>산소</b>와 <b>라디칼</b>을 직접 건드린다.
+          </p>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 720 320" role="img" aria-label="연소 삼각형의 세 꼭지에 연료·산소·열을 두고, 열은 물, 연료는 포, 산소와 라디칼은 가스계가 끊는다는 것을 화살표로 표시한 도해. 삼각형 중앙에 라디칼을 점선 원으로 따로 표시">
+                <text x="20" y="28" class="tk" font-size="17">소화 삼각형 위의 세 기작</text>
+                <path d="M230 70 L120 250 L340 250 Z" fill="none" class="ln-mid"/>
+                <circle cx="230" cy="70" r="7" class="bar-1"/>
+                <circle cx="120" cy="250" r="7" class="bar-1"/>
+                <circle cx="340" cy="250" r="7" class="bar-1"/>
+                <text x="230" y="54" class="tk" font-size="14" text-anchor="middle">산소</text>
+                <text x="100" y="276" class="tk" font-size="14" text-anchor="middle">연료</text>
+                <text x="360" y="276" class="tk" font-size="14" text-anchor="middle">열</text>
+
+                <circle cx="230" cy="180" r="34" fill="none" class="ln-mid" stroke-dasharray="5 5"/>
+                <text x="230" y="176" class="tm" font-size="11" text-anchor="middle">라디칼</text>
+                <text x="230" y="192" class="tm" font-size="10" text-anchor="middle">(네 번째 요소)</text>
+
+                <text x="392" y="92" class="tk" font-size="13">가스계 → 산소·라디칼</text>
+                <path d="M388 88 l-24 4" class="ln-mid"/>
+                <text x="392" y="140" class="tk" font-size="13">물 → 열</text>
+                <path d="M388 136 l-30 22" class="ln-mid"/>
+                <text x="392" y="188" class="tk" font-size="13">포 → 연료</text>
+                <path d="M388 184 l-44 26" class="ln-mid"/>
+                <text x="392" y="236" class="tm" font-size="11">가스계는 방의 공기를 바꾸거나</text>
+                <text x="392" y="254" class="tm" font-size="11">불꽃의 연쇄반응을 끊는다 —</text>
+                <text x="392" y="272" class="tm" font-size="11">연료를 적시지는 못한다.</text>
+                <text x="20" y="306" class="tm" font-size="11">※ 색과 화살표는 개념 표시다. 실제 소화는 여러 기작이 함께 작용한다.</text>
+              </svg>
+            </div>
+            <figcaption>그림 11-1 · 소화 삼각형과 라디칼 — 가스계가 건드리는 두 다리</figcaption>
+          </figure>
+
+          <div class="tbl-cap">표 11-1 · 세 가지 소화 기작과 대표 약제</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>기작</th><th>무엇을 끊는가</th><th>대표 약제</th><th>농도가 만드는 결과</th></tr></thead>
+              <tbody>
+                <tr><td>질식(산소 희석)</td><td data-l="작용">산소 농도를 연소 하한 아래로</td><td data-l="약제">CO₂, IG-01·100·541·55</td><td data-l="결과">방 전체를 바꿔야 하므로 <b>밀폐가 성능의 절반</b></td></tr>
+                <tr><td>냉각(증발 잠열)</td><td data-l="작용">연소면의 열</td><td data-l="약제">CO₂, FK-5-1-12</td><td data-l="결과">국소 방출에서도 유효, 다만 <b>표면만</b> 식힌다</td></tr>
+                <tr><td>화학적 억제</td><td data-l="작용">불꽃의 연쇄반응</td><td data-l="약제">HFC-125·227ea, FK-5-1-12</td><td data-l="결과">적은 양으로 꺼지지만 <b>분해 생성물</b>이 생긴다</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            질식(산소 희석)의 근거는 <b>산소가 21 %에서 얼마나 내려가면 불꽃이 유지되지 않는가</b>이고, 화학적 억제의 근거는 <b>불소계 화합물이 불꽃 속에서
+            어떤 일을 하는가</b>다. 이 둘을 섞으면 두 가지 오해가 생긴다. 브롬계 할론(1301·1211)은 브롬 라디칼이 수소 라디칼을 잡아 연쇄반응을
+            끊고 그 과정에서 <b>브롬화수소(HBr)</b>를 만든다. 그러나 지금 107A가 쓰는 HFC-125·HFC-227ea·FK-5-1-12에는 <b>브롬이 없다.</b>
+            이 약제들은 ① 증발과 열분해에서 <b>열을 흡수</b>하고 ② 불소 라디칼이 불꽃의 연쇄반응에 개입하며 ③ 열분해 부산물로 <b>불화수소(HF)</b> 등
+            불소계 산성 기체를 남긴다. “할로겐은 브롬으로 끈다”는 설명을 그대로 옮기면 지금 기준의 약제에서는 맞지 않는 문장이 된다.
+            적은 양으로 끈다는 장점과, 끄는 순간 방 안이 산성 연무로 채워진다는 단점이 같은 성질에서 나온다. 그래서 이 설비는
+            “빨리 끄는 설비”가 아니라 <b>“사람을 먼저 내보내고 끄는 설비”</b>로 설계된다.
+          </p>
+
+          <p>
+            한 가지 더. 가스계는 물처럼 <b>연료를 적시지 못한다.</b> 심부화재, 즉 종이 뭉치·섬유 더미·케이블 피복 속에서 타는 화재에서는 표면이
+            꺼져도 속의 열이 남아 <b>재점화</b>한다. 심부화재 대상물의 단위체적당 약제량을 표면화재보다 크게 잡고 방출 시간을 7분까지 늘린
+            이유가 여기에 있다. <b>오래, 많이, 깊이 스며들게</b> 해야 한다.
+          </p>
+        </section>
+
+        <!-- ══ 11.2 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s112">
+          <h2><span class="sn">11.2</span>이산화탄소 — 산소를 낮추는 설비, 사람이 머무는 곳에는 두지 않는다</h2>
+
+          <p>
+            CO₂는 값싸고, 전기가 통하지 않고, 남는 잔여물이 없다. 그리고 <b>아주 강력하다.</b> 공기 중 산소가 21 %인데, CO₂를 채워 산소를
+            연소 하한 아래로 밀어 넣으면 대부분의 불꽃은 더 타지 못한다. 이때 산소가 얼마나 내려가는지는 <b>균일하게 섞였다고 가정한 체적비
+            계산</b>으로 어림할 수 있다. CO₂가 34 % 들어가면 남는 공기는 66 %, 그 안의 산소는 21 % × 0.66 ≒ <b>14 %</b>다.
+            이것은 <b>희석의 예시</b>이지 법정 수치가 아니다. 실제 방에서는 천장과 바닥의 농도가 다르고, 약제가 들어가는 동안 공기가 밀려
+            나가므로 어느 지점의 산소 농도는 이 값과 달라진다.
+          </p>
+
+          <p>
+            34 %가 기준에 등장하는 자리는 따로 있다. 설계농도가 <b>34 % 이상인 방호대상물</b>은 표로 구한 기본량에 <b>보정계수</b>를 곱한다.
+            즉 34 %는 “전역방출이면 어디나 34 %”라는 공통 최저치가 아니라, <b>보정계수를 적용하는 문턱</b>이다. 표면화재의 기본량은 표 2.2.1.1.1이
+            1 ㎥당 0.75 ~ 1.00 ㎏으로 정하고, 심부화재는 대상물별 표 2.2.1.2.1이 1.3 ~ 2.7 ㎏으로 정한다.
+          </p>
+
+          <p>
+            문제는 같은 CO₂가 <b>사람에게는 치명적</b>이라는 점이다. 이산화탄소소화설비(NFTC 106)는 인체 허용농도를 정하지 않는 대신,
+            <b>사람이 상시 근무하는 장소에 분사헤드를 설치하는 것 자체를 금지</b>해 인명을 보호한다. 방재실·제어실처럼 사람이 상주하는 곳에
+            헤드를 달지 못하게 하는 조항이 그 장치다. 농도 규정이 없는데도
+            안전한 이유는, 애초에 사람이 머무는 방에는 이 헤드를 달지 않기 때문이다. 여기에 세 겹이 더 붙는다.
+          </p>
+
+          <ul class="checks">
+            <li data-n="1"><b>부취발생기</b><span>CO₂는 무색·무취라서 새어 나와도 알 수 없다. 저장용기실 배관에 부취제를 섞거나, 방출 전에 방 안으로 부취제를 먼저 푸는 두 방식 중 하나를 의무화했다. <b>후각으로 방출을 알게 하는 것</b>이 목적이다.</span></li>
+            <li data-n="2"><b>시각경보장치와 위험경고표지</b><span>방 안과 방출 영향 범위에는 빛으로, 출입구에는 글로 알린다.</span></li>
+            <li data-n="3"><b>배출설비</b><span>지하층·무창층·밀폐된 거실처럼 스스로 환기되지 않는 곳에서는 방출 후 약제를 빼낼 설비를 갖춘다. 끄는 데 쓴 가스가 사람을 질식시키는 가스로 남기 때문이다.</span></li>
+          </ul>
+
+          <p>
+            시간 개념이 하나 더 붙는다. 수동식 기동장치 부근에는 <b>방출지연스위치</b>를 둔다. 타이머를 순간 멈춰 방출을 미루는 자동복귀형
+            스위치다. <b>기준은 이 스위치와 제어반의 지연 기능을 요구하지만, 지연 시간의 숫자는 정하지 않는다.</b> 현장에서 회자되는 30초·20초 같은
+            값은 설계·승인·제어반 설정에서 오는 값이므로, 기준값과 섞어 외우면 안 되는 자리다.
+          </p>
+        </section>
+
+        <!-- ══ 11.3 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s113">
+          <h2><span class="sn">11.3</span>할로겐화합물과 불활성기체 — 상한이 곧 안전은 아니다</h2>
+
+          <p>
+            107A는 성격이 정반대인 둘을 한 기준에 묶어 놓았다. <b>할로겐화합물</b>은 불꽃의 화학 반응에 개입해 <b>한 자릿수 %</b>로 끄고,
+            <b>불활성기체</b>(아르곤·질소·그 혼합)는 산소를 희석해 <b>40 %대</b>의 농도로 끈다. 농도가 열 배 차이 나는데 같은 기준을 쓰는 이유는,
+            두 약제 모두 <b>전기적으로 비전도성이고 증발 후 잔여물을 남기지 않는다</b>는 한 가지 성질을 공유하기 때문이다.
+          </p>
+
+          <p>
+            107A가 사람을 다루는 방식은 106과 다르다. 여기에는 <b>최대허용 설계농도</b>라는 표가 있고, 그 값을 기준으로
+            <b>사람이 상주하는 곳</b>인지를 가른다. HFC-227ea는 10.5 %, HFC-125는 11.5 %, FK-5-1-12는 10 %, IG 계열은 모두 43 %다.
+          </p>
+
+          <p>
+            여기서 가장 많이 틀리는 지점이 있다. 이 표의 값은 <b>무영향 농도(NOAEL)가 아니다.</b> 예를 들어 HFC-227ea의 NOAEL은 9 %,
+            최저유해영향농도(LOAEL)는 10.5 %로 알려져 있는데, 표에 적힌 값은 <b>10.5 %</b>, 즉 LOAEL과 같은 값이다. 이 숫자들은 기준 본문에
+            있는 값이 아니라 독성학 문헌의 값이다. 기준이 정한 것은 <b>설치 가능 여부를 가르는 상한</b> 하나이고, 그 상한을 넘는 농도를 상주
+            장소에 쓰지 못하게 하는 구조다. 그러므로 “설계농도가 상한 안이니 안전하다”가 아니라, <b>상한은 상주 장소에 쓸 수 있는지의 경계</b>이고,
+            그 아래라도 대피를 생략해도 된다는 뜻은 아니다. 경보·지연·피난 유도가 성능의 일부로 남는 이유가 여기에 있다.
+          </p>
+
+          <div class="tbl-cap">표 11-2 · 독성학·기준·설계 — 세 층을 구분한다</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>층</th><th>무엇을 정하는가</th><th>값의 예</th><th>성격</th></tr></thead>
+              <tbody>
+                <tr><td>독성학</td><td data-l="정하는 것">무영향·최저유해영향 농도</td><td data-l="예">HFC-227ea NOAEL 9 %, LOAEL 10.5 %</td><td data-l="성격">실험·문헌값(기준 본문에 없음)</td></tr>
+                <tr><td>기술기준</td><td data-l="정하는 것">최대허용 설계농도</td><td data-l="예">HFC-227ea 10.5 %, IG-541 43 %</td><td data-l="성격"><b>상주 장소 설치 여부를 가르는 상한</b></td></tr>
+                <tr><td>설계</td><td data-l="정하는 것">설계농도 = 소화농도 × 안전계수</td><td data-l="예">A급 1.2 / B급 1.3 / C급 1.35</td><td data-l="성격">제조업체가 인증받은 소화농도에 곱함</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <b>C급의 안전계수</b>는 표 그대로 짚어 두는 것이 안전하다. 표 2.4.1.3에서 C급은 <b>C급 소화농도가 아니라 A급 소화농도</b>에 1.35를
+            곱한다. 이 표가 2024.8.1.에 신설되었다는 점과, C급 행의 기준농도가 A급이라는 사실이 함께 남아야 한다. 왜 그렇게 정했는지에 대한
+            설명은 기준 본문에 없다. “전기 화재가 고체 가연물로 번지기 때문” 같은 해석은 그럴듯한 추정일 뿐이므로, 근거로 쓰지 않는다.
+          </p>
+
+          <p>
+            정리하면 이렇다. <b>106은 사람을 장소로 배제하고(상시 근무 장소 헤드 금지), 107A는 사람이 상주하는 곳인지를 농도로 가른다
+            (최대허용 설계농도).</b> 두 기준의 차이 — 용기실 온도 40 ℃와 55 ℃, 방출 시간 1분·7분·30초와 10초·2분·1분, 개구부 가산 5·10 ㎏/㎡와
+            가산 없음 — 는 이 한 문장에서 갈라져 나온다.
+          </p>
+        </section>
+
+        <!-- ══ 11.4 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s114">
+          <h2><span class="sn">11.4</span>약제량 산정 — 식의 각 항이 왜 있는가</h2>
+
+          <p>
+            가스계 약제량은 “방이 몇 ㎥니까 몇 ㎏”이 아니라, <b>방의 공기와 섞여 목표 농도를 만드는 데 필요한 양</b>이다. 그래서 식의 모양이
+            설비마다 다르다.
+          </p>
+
+          <p>
+            <b>① 이산화탄소 — 표로 정한다.</b> CO₂는 액체로 저장했다가 방출하면 기화하면서 스스로 냉각되고, 그 냉각이 소화에 기여한다.
+            이 복합 작용 때문에 106은 식 대신 <b>표</b>를 쓴다. 표면화재는 1 ㎥당 1.00 ~ 0.75 ㎏, 심부화재는 대상물별로 1.3 ~ 2.7 ㎏이다.
+            그리고 표에는 <b>최저한도</b>가 붙는다. 45 ㎥ 미만의 작은 방이라도 45 ㎏은 넣어야 한다는 뜻이다. 이유는 단순하다. 작은 방은
+            표면적 대비 체적이 작아 <b>벽·바닥에 흡착·누설되는 양의 비율이 크다.</b> 체적만 곱하면 실제 농도가 목표에 못 미친다.
+          </p>
+
+          <div class="tbl-cap">표 11-3 · 표 2.2.1.1.1 — 전역방출·표면화재 (방호구역 체적 1 ㎥당)</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl">
+              <thead><tr><th>방호구역 체적</th><th>소화약제량(㎏/㎥)</th><th>저장량의 최저한도</th></tr></thead>
+              <tbody>
+                <tr><td>45 ㎥ 미만</td><td data-l="약제량">1.00</td><td data-l="최저한도">45 ㎏</td></tr>
+                <tr><td>45 ㎥ 이상 150 ㎥ 미만</td><td data-l="약제량">0.90</td><td data-l="최저한도">45 ㎏</td></tr>
+                <tr><td>150 ㎥ 이상 1,450 ㎥ 미만</td><td data-l="약제량">0.80</td><td data-l="최저한도">135 ㎏</td></tr>
+                <tr><td>1,450 ㎥ 이상</td><td data-l="약제량">0.75</td><td data-l="최저한도">1,125 ㎏</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+          <div class="tbl-cap">표 11-4 · 표 2.2.1.2.1 — 전역방출·심부화재 (방호대상물별)</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>방호대상물</th><th>소화약제량(㎏/㎥)</th><th>설계농도(%)</th></tr></thead>
+              <tbody>
+                <tr><td>유압기기를 제외한 전기설비, 케이블실</td><td data-l="약제량">1.3</td><td data-l="농도">50</td></tr>
+                <tr><td>체적 55 ㎥ 미만의 전기설비</td><td data-l="약제량">1.6</td><td data-l="농도">50</td></tr>
+                <tr><td>서고, 전자제품창고, 목재가공품창고, 박물관</td><td data-l="약제량">2.0</td><td data-l="농도">65</td></tr>
+                <tr><td>고무류·면화류창고, 모피창고, 석탄창고, 집진설비</td><td data-l="약제량">2.7</td><td data-l="농도">75</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+            <b>② 개구부 — 닫히지 않으면 ㎏으로 갚는다.</b> 자동폐쇄장치가 없는 개구부가 있으면 표면화재는 <b>1 ㎡당 5 ㎏</b>, 심부화재는
+            <b>1 ㎡당 10 ㎏</b>을 더한다. 열린 틈으로 약제가 빠져나가는 만큼을 미리 채워 넣는 것이다. 단, 개구부 면적은 <b>방호구역 전체 표면적의
+            3 % 이하</b>여야 한다. 3 %를 넘으면 약제를 더 넣는 것이 아니라 <b>닫아야 한다</b> — 그만큼 큰 구멍은 가산으로 메울 수 없다는 선이 3 %다.
+          </p>
+          <p>
+            <b>③ 34 % 이상 — 농도가 높아지면 보정계수.</b> 설계농도가 34 % 이상인 방호대상물은 기본량에 보정계수를 곱한다. 농도가 높아질수록
+            공기 중 CO₂ 분압이 커지고, 실내외 밀도차로 생기는 누설 구동력이 커지기 때문으로 읽힌다. 계수의 구체적 배율은 그림으로만 제시되어
+            이 교안에서는 값으로 쓰지 않는다.
+          </p>
+
+          <p><b>④ 할로겐화합물 — 농도비를 곱한다.</b> 여기서 S는 <b>선형상수(K<sub>1</sub> + K<sub>2</sub> × t)</b>이고, t는 방호구역의 최소예상온도다.</p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">
+              W = <span class="fx-frac"><span class="fx-num">V</span><span class="fx-den">S</span></span> × <span class="fx-frac"><span class="fx-num">C</span><span class="fx-den">100 − C</span></span>
+              <span class="ko">　… (2.4.1.1)</span>
+            </span>
+            <ul class="sym">
+              <li><span class="vs">W</span> : 소화약제의 무게(㎏)</li>
+              <li><span class="vs">V</span> : 방호구역의 체적(㎥)</li>
+              <li><span class="vs">C</span> : 설계농도(%)</li>
+              <li><span class="vs">S</span> : 소화약제별 선형상수(K<sub>1</sub> + K<sub>2</sub> × t)(㎥/㎏) · t는 최소예상온도(℃)</li>
+            </ul>
+            <p class="sym-note">C ÷ (100 − C)는 <b>남는 공기 100 − C에 약제 C를 섞는 비율</b>이다. 농도 7 %라면 7 ÷ 93 ≒ 0.0753이고, 이는 “공기 1 ㎥마다 약제 0.075 ㎥를 더한다”는 뜻이다.</p>
+          </div>
+
+          <p><b>⑤ 불활성기체 — 로그가 들어간다.</b></p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">
+              X = 2.303 × ( V<sub>s</sub> ÷ S ) × log<sub>10</sub> [ 100 ÷ (100 − C) ]
+              <span class="ko">　… (2.4.1.2)</span>
+            </span>
+            <ul class="sym">
+              <li><span class="vs">X</span> : 공간체적당 더해진 소화약제의 부피(㎥/㎥)</li>
+              <li><span class="vs">V<sub>s</sub></span> : 20 ℃에서 소화약제의 비체적(㎥/㎏)</li>
+              <li><span class="vs">S</span> : 소화약제별 선형상수(K<sub>1</sub> + K<sub>2</sub> × t)(㎥/㎏)</li>
+              <li><span class="vs">C</span> : 설계농도(%)</li>
+            </ul>
+            <p class="sym-note">왜 곱셈이 아니라 로그인가. 남은 공기에 약제를 더할수록 <b>다음에 더할 약제가 희석될 공간이 줄어들기</b> 때문이다. 목표 농도에 가까워질수록 효율이 떨어지는 과정은 등비가 아니라 지수로 나타난다. 불활성기체가 40 %대의 큰 농도를 필요로 하는 이유도 여기에 있다.</p>
+          </div>
+
+          <p>
+            <b>⑥ 안전계수 — 여유가 아니라 요구사항.</b> 설계농도는 제조업체가 인증받은 소화농도에 표 2.4.1.3의 안전계수를 곱한 값 <b>이상</b>이다.
+            A급 1.2, B급 1.3, C급 1.35.
+          </p>
+
+          <div class="tbl-cap">표 11-5 · 표 2.4.1.3 — 화재등급별 안전계수 (2024.8.1. 신설)</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl">
+              <thead><tr><th>설계농도의 기준</th><th>소화농도의 기준</th><th>안전계수</th></tr></thead>
+              <tbody>
+                <tr><td>A급</td><td data-l="소화농도">A급</td><td data-l="계수">1.2</td></tr>
+                <tr><td>B급</td><td data-l="소화농도">B급</td><td data-l="계수">1.3</td></tr>
+                <tr><td>C급</td><td data-l="소화농도"><b>A급</b></td><td data-l="계수">1.35</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p><b>예시 계산(1) — 이산화탄소 전역방출, 표면화재, 200 ㎥</b></p>
+          <ul class="checks">
+            <li data-n="1"><b>구간</b><span>200 ㎥는 “150 이상 1,450 미만”이므로 0.80 ㎏/㎥</span></li>
+            <li data-n="2"><b>기본량</b><span>200 × 0.80 = <b>160 ㎏</b>. 최저한도 135 ㎏보다 크므로 160 ㎏이 기본량이다.</span></li>
+            <li data-n="3"><b>별도 조건</b><span>설계농도가 34 % 이상인 대상물이면 여기에 보정계수를 곱하고, 닫을 수 없는 개구부가 있으면 1 ㎡당 5 ㎏을 더한다. 두 조건은 기본량과 섞지 않고 따로 계산한다.</span></li>
+          </ul>
+
+          <p><b>예시 계산(2) — 같은 표에서 구간 경계를 넘는 149 ㎥</b></p>
+          <ul class="checks">
+            <li data-n="1"><b>구간</b><span>149 ㎥는 “45 이상 150 미만”이므로 0.90 ㎏/㎥, 이 구간의 최저한도는 45 ㎏이다.</span></li>
+            <li data-n="2"><b>계산</b><span>149 × 0.90 = <b>134.1 ㎏</b>. 최저한도 45 ㎏을 넘으므로 134.1 ㎏이 답이다.</span></li>
+            <li data-n="3"><b>주의</b><span>여기서 135 ㎏을 쓰면 <b>다음 구간(150 ㎥ 이상)의 최저한도</b>를 끌어다 쓴 것이다. 구간 경계에서는 값이 계단처럼 내려가므로 계산값과 <b>그 구간의</b> 최저한도를 비교해야 한다.</span></li>
+          </ul>
+
+          <p><b>예시 계산(3) — 이산화탄소 전역방출, 심부화재(유압기기를 제외한 전기설비·케이블실), 300 ㎥, 닫을 수 없는 개구부 2 ㎡</b></p>
+          <ul class="checks">
+            <li data-n="1"><b>대상 분류</b><span>심부화재 표에서 “유압기기를 제외한 전기설비, 케이블실”은 1.3 ㎏/㎥, 설계농도 50 %다.</span></li>
+            <li data-n="2"><b>기본량</b><span>300 × 1.3 = 390 ㎏</span></li>
+            <li data-n="3"><b>개구부 가산</b><span>심부화재는 1 ㎡당 10 ㎏이므로 2 × 10 = 20 ㎏. 단 개구부 면적이 방호구역 전체 표면적의 <b>3 % 이하</b>라는 조건을 먼저 확인해야 한다. 3 %를 넘으면 가산이 아니라 폐쇄가 답이다.</span></li>
+            <li data-n="4"><b>합계</b><span>390 + 20 = <b>410 ㎏</b>. 방출은 7분 이내에 끝나야 하고, 그 과정에서 <b>2분 이내에 CO₂ 체적농도 30 %</b>에 도달해야 한다. 최종 목표는 설계농도 50 %다.</span></li>
+          </ul>
+
+          <p><b>예시 계산(4) — 할로겐화합물 전역방출, 100 ㎥, 설계농도 7 %, 최소예상온도 20 ℃</b></p>
+          <ul class="checks">
+            <li data-n="1"><b>가정</b><span>S를 0.1372 ㎥/㎏으로 둔다(설명을 위한 가정값).</span></li>
+            <li data-n="2"><b>공식</b><span>W = (V ÷ S) × {C ÷ (100 − C)} — 체적을 선형상수로 나눈 값에, 남는 공기에 약제를 섞는 비율을 곱한다.</span></li>
+            <li data-n="3"><b>대입</b><span>V = 100 ㎥, S = 0.1372 ㎥/㎏, C = 7 %이므로<br/>
+              ① V ÷ S = 100 ÷ 0.1372 = 728.9 ㎏<br/>
+              ② 100 − C = 100 − 7 = <b>93</b> %<br/>
+              ③ C ÷ (100 − C) = 7 ÷ 93 = 0.0753</span></li>
+            <li data-n="4"><b>계산</b><span>W = 728.9 × 0.0753 ≒ <b>54.9 ㎏</b></span></li>
+            <li data-n="5"><b>검산</b><span>54.9 ㎏의 부피는 54.9 × 0.1372 ≒ 7.53 ㎥. 공기 100 ㎥에 더하면 전체 107.53 ㎥의 <b>7.0 %</b>가 된다. 분모가 100 − C인 이유가 이 검산에 드러난다.</span></li>
+          </ul>
+
+          <p>
+            다만 할로겐화합물 및 불활성기체소화설비(NFTC 107A)의 약제량 식 (2.4.1.1)은 S를 “소화약제별 선형상수(K<sub>1</sub> + K<sub>2</sub> × t)”로 <b>정의만 하고 수치표를 두지 않는다.</b>
+            실제 K<sub>1</sub>·K<sub>2</sub> 값은 제조업체 설계기준에서 온다. 위 계산은 7 %와 S를 가정한 <b>산식 예시</b>이며, 특정 약제의
+            승인된 설계값이 아니다.
+          </p>
+
+          <p>
+            <b>⑦ 저장량은 구역마다 최대값.</b> 이산화탄소소화설비(NFTC 106)는 방호구역이 둘 이상이면 각 구역별 산출량 <b>중 최대의 것</b>으로 저장량을 정할 수 있게 한다.
+            107A도 별도 독립방식에 해당하지 않는 경우 <b>가장 큰 방호구역</b>을 기준으로 한다. 설비 하나가 여러 방을 담당하는 구조 — 선택밸브로
+            갈라 주는 구조 — 가 성립하는 근거가 이 문장이다. 대신 107A는 <b>배관 내용적이 약제 체적에 비해 제조업체 기준값 이상으로 크면</b>
+            별도 독립방식을 요구한다. 배관 안에 약제가 남아 목표 농도에 못 미치는 것을 막는 조건이다.
+          </p>
+        </section>
+
+        <!-- ══ 11.5 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s115">
+          <h2><span class="sn">11.5</span>방호구역의 밀폐 — 성능의 절반은 벽과 문이다</h2>
+
+          <p>
+            가스계 설비의 고장은 대개 약제가 아니라 <b>틈</b>에서 온다. 방출된 약제는 ① 문틈·덕트·케이블 관통부로 나가고 ② 환기팬이 돌면
+            몇 분 만에 날아가고 ③ 사람이 문을 열면 그 순간 농도가 무너진다. 그래서 두 기준이 공통으로 요구하는 것이 <b>자동폐쇄장치</b>다.
+          </p>
+
+          <ul class="checks">
+            <li data-n="1"><b>환기장치 정지</b><span>방출 <b>전에</b> 팬과 그 계통이 멈춰야 한다. 이것은 댐퍼를 닫는 것과 <b>별개의 동작</b>이다.</span></li>
+            <li data-n="2"><b>개구부·통기구 폐쇄</b><span>개구부가 있거나, <b>천장에서 1 m 이상 아래</b> 또는 <b>바닥에서 층 높이의 3분의 2 이내</b>에 통기구가 있으면 방출 전에 닫아야 한다. 위쪽은 뜨거운 연기와 함께, 아래쪽은 무거운 약제와 함께 빠져나가는 자리다.</span></li>
+            <li data-n="3"><b>외부 복구</b><span>폐쇄장치는 방 <b>밖에서</b> 복구할 수 있어야 한다. 안에서 열어야 하는 구조는 사고 뒤 사람이 들어가야 하는 구조다.</span></li>
+          </ul>
+
+          <p>
+            <b>과압배출구</b>는 반대 방향의 문제를 푼다. 방이 밀폐되어 있을수록 약제를 밀어 넣는 순간 <b>실내 압력이 올라간다.</b> 특히 불활성기체는
+            40 %대의 부피를 순식간에 밀어 넣으므로, 창·경량 벽·천장이 압력을 이기지 못하면 구조물이 손상된다. 여기서 구별해야 할 것이 있다.
+            106의 조항은 <b>과압(지나치게 높은 압력)</b>에 대한 배출구이고, 107A의 2024.8.1. 개정 조항은 <b>과(부)압</b> — 즉 과압과 부압을 함께 —
+            검토하도록 넓혔다. 두 기준을 같은 문장으로 묶어 “둘 다 과압배출구”라고만 쓰면 107A의 검토 범위를 놓친다.
+          </p>
+
+          <div class="tbl-cap">표 11-6 · 과(부)압 검토 4항목 (107A 2024.8.1. 개정)</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>검토 항목</th><th>왜 필요한가</th></tr></thead>
+              <tbody>
+                <tr><td>방호구역 누설면적</td><td data-l="이유">압력이 빠져나갈 수 있는 총 면적. 이것이 작으면 압력이 급상승</td></tr>
+                <tr><td>방호구역의 최대허용압력</td><td data-l="이유">벽·창·문이 견딜 수 있는 상한</td></tr>
+                <tr><td>소화약제 방출 시의 최고압력</td><td data-l="이유">방출 초기의 압력 피크</td></tr>
+                <tr><td>소화농도 유지시간</td><td data-l="이유">배출구가 열려 농도가 빠지기까지 버텨야 하는 시간</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            네 항목을 <b>시험 또는 공학적 자료로</b> 검토해 과압배출구를 설치하고, 손상 우려가 없음을 입증하면 생략할 수 있다. 즉 과압배출구는
+            “있으면 좋은 것”이 아니라 <b>계산으로 정하는 것</b>이다.
+          </p>
+
+          <p>
+            마지막이 가장 실무적이다. 설계도면은 벽과 문의 틈을 가정값으로 계산한다. 실제로 지은 방의 틈은 도면과 다르다. 그래서 준공 뒤
+            <b>도어팬 테스트(Door Fan Test)</b>로 방을 가압하고 누설량을 재어, 계산에 쓴 값과 실제가 맞는지 확인한다. 이 시험은 누설량을 재는
+            대표적인 방법이지만 <b>유일한 방법은 아니다.</b> 기준 본문이 이 시험을 의무로 규정하지도 않는다. 밀폐가 성능의 절반이라는 구조에서는
+            <b>설계값을 실물로 확인하는 수단 중 하나</b>로 자리를 갖는다.
+          </p>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 720 340" role="img" aria-label="방호구역 단면 — 천장 분사헤드, 자동폐쇄장치가 붙은 문, 상부와 하부 통기구, 벽 상부의 과압배출구, 정지한 환기팬, 하부에 짙게 깔린 약제층과 혼합층을 표시한 도해">
+                <rect x="60" y="60" width="420" height="220" rx="4" class="box"/>
+                <rect x="60" y="60" width="420" height="46" class="bar-1" opacity="0.55"/>
+                <text x="270" y="88" class="tk" font-size="13" text-anchor="middle">상부 — 뜨거운 연기와 함께 빠져나가는 구간</text>
+                <rect x="60" y="240" width="420" height="40" class="bar-3" opacity="0.5"/>
+                <text x="270" y="266" class="tk" font-size="13" text-anchor="middle">하부 약제층(혼합 상태의 예시)</text>
+                <text x="270" y="190" class="tm" font-size="12" text-anchor="middle">농도는 균일하지 않다 — 층·기류·누설에 따라 달라진다</text>
+
+                <rect x="150" y="52" width="26" height="10" rx="2" class="bar-2"/>
+                <rect x="330" y="52" width="26" height="10" rx="2" class="bar-2"/>
+                <text x="163" y="40" class="tm" font-size="11" text-anchor="middle">헤드</text>
+                <text x="343" y="40" class="tm" font-size="11" text-anchor="middle">헤드</text>
+
+                <line x1="480" y1="60" x2="480" y2="280" class="ln-mid"/>
+                <rect x="474" y="120" width="12" height="70" class="bar-2"/>
+                <text x="500" y="150" class="tm" font-size="11">문 · 자동폐쇄</text>
+                <text x="500" y="168" class="tm" font-size="11">방 밖에서 복구</text>
+
+                <line x1="300" y1="60" x2="300" y2="30" class="ln-mid"/>
+                <path d="M300 30 l-22 8 l0 -16 z" class="bar-1"/>
+                <text x="300" y="22" class="tm" font-size="11" text-anchor="middle">과(부)압 배출구</text>
+
+                <rect x="90" y="120" width="34" height="34" rx="17" class="box"/>
+                <line x1="107" y1="137" x2="118" y2="126" class="ln-mid"/>
+                <text x="107" y="176" class="tm" font-size="10" text-anchor="middle">환기팬 정지</text>
+                <text x="107" y="192" class="tm" font-size="10" text-anchor="middle">(댐퍼는 별도)</text>
+
+                <rect x="390" y="86" width="28" height="14" class="bar-2"/>
+                <text x="404" y="80" class="tm" font-size="10" text-anchor="middle">상부 통기구</text>
+                <rect x="390" y="236" width="28" height="14" class="bar-2"/>
+                <text x="404" y="232" class="tm" font-size="10" text-anchor="middle">하부 통기구</text>
+
+                <text x="60" y="316" class="tm" font-size="11">※ 불활성기체가 모두 아래로 가라앉는다는 뜻이 아니다. IG-01·100·541·55의 거동은 약제와 조건에 따라 다르며, 이 그림은 <tspan font-weight="700">혼합과 누설의 예시</tspan>다.</text>
+              </svg>
+            </div>
+            <figcaption>그림 11-3 · 방호구역의 단면 — 밀폐·폐쇄·배출이 만나는 자리</figcaption>
+          </figure>
+        </section>
+
+        <!-- ══ 11.6 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s116">
+          <h2><span class="sn">11.6</span>계통 — 저장에서 방출까지, 순서가 안전장치다</h2>
+
+          <p>CO₂ 계통은 <b>어떤 압력으로 액체를 붙잡아 두는가</b>로 갈린다.</p>
+
+          <div class="tbl-cap">표 11-7 · 고압식과 저압식</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>구분</th><th>고압식</th><th>저압식</th></tr></thead>
+              <tbody>
+                <tr><td>충전비(용적/중량)</td><td data-l="고압">1.5 이상 1.9 이하</td><td data-l="저압">1.1 이상 1.4 이하</td></tr>
+                <tr><td>내압시험압력</td><td data-l="고압">25 ㎫ 이상</td><td data-l="저압">3.5 ㎫ 이상</td></tr>
+                <tr><td>저장 상태</td><td data-l="고압">상온에서 높은 압력의 액체</td><td data-l="저압">영하 18 ℃ 이하에서 2.1 ㎫을 유지하는 냉동 액체</td></tr>
+                <tr><td>필수 부속</td><td data-l="고압">안전장치</td><td data-l="저압">자동냉동장치 · 액면계 · 압력계 · 압력경보장치 · 안전밸브 · 봉판</td></tr>
+                <tr><td>분사헤드 방출압력</td><td data-l="고압">2.1 ㎫ 이상</td><td data-l="저압">1.05 ㎫ 이상</td></tr>
+                <tr><td>용량 특성</td><td data-l="고압">용기 수가 많아짐</td><td data-l="저압">대용량에 유리(용기 수·설치면적 절감)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            충전비는 <b>용적 ÷ 중량</b>이다. 그래서 값이 <b>작다</b>는 것은 같은 1 kg을 담는 데 드는 용적이 작다는 뜻이고, 뒤집으면
+            <b>같은 용적에 더 많은 질량을 넣는다</b>는 뜻이다. 저압식이 1.1 ~ 1.4로 더 작은 것은 <b>차가운 액체가 밀도가 높기 때문</b>이다.
+            저압식은 용기 안 온도를 영하 18 ℃ 이하로 유지해 CO₂의 포화증기압을 2.1 ㎫ 수준에 묶어 두는데, 온도가 낮을수록 액체 밀도가 커져
+            같은 부피에 더 많이 담긴다. 대신 그 상태를 유지하는 일 자체가 설비의 일부가 된다. <b>자동냉동장치가 멈추면</b> 외부에서 열이 들어와
+            온도가 오르고, 온도가 오르면 포화증기압이 함께 올라간다. 압력이 오르는 속도는 단열 상태와 열유입량에 달려 있으므로 즉시 급등한다고
+            단정할 수는 없지만, 냉동이 설비의 생명이라는 사실은 달라지지 않는다.
+          </p>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 720 300" role="img" aria-label="왼쪽은 상온 고압 용기, 오른쪽은 단열 용기와 냉동기·액면계로 이루어진 저압식 저장설비를 나타낸 개념도. 충전비는 고압식 1.5에서 1.9, 저압식 1.1에서 1.4">
+                <text x="20" y="28" class="tk" font-size="17">두 가지 저장 상태 — 개념도</text>
+                <rect x="60" y="70" width="110" height="150" rx="26" class="box"/>
+                <rect x="70" y="150" width="90" height="60" rx="8" class="bar-1" opacity="0.65"/>
+                <text x="115" y="188" class="tk" font-size="13" text-anchor="middle">액체</text>
+                <text x="115" y="250" class="tk" font-size="14" text-anchor="middle">고압식</text>
+                <text x="115" y="270" class="tm" font-size="12" text-anchor="middle">충전비 1.5 ~ 1.9</text>
+
+                <rect x="330" y="70" width="150" height="150" rx="26" class="box"/>
+                <rect x="340" y="130" width="130" height="80" rx="8" class="bar-3" opacity="0.6"/>
+                <text x="405" y="176" class="tk" font-size="13" text-anchor="middle">냉동 액체</text>
+                <rect x="496" y="120" width="70" height="52" rx="8" class="box"/>
+                <text x="531" y="150" class="tm" font-size="11" text-anchor="middle">냉동기</text>
+                <path d="M496 146 l-14 0" class="ln-mid"/>
+                <path d="M482 146 l10 -5 l0 10 z" class="bar-2"/>
+                <line x1="405" y1="70" x2="405" y2="120" class="ln-mid"/>
+                <text x="405" y="250" class="tk" font-size="14" text-anchor="middle">저압식</text>
+                <text x="405" y="270" class="tm" font-size="12" text-anchor="middle">충전비 1.1 ~ 1.4 · 영하 18 ℃ · 2.1 ㎫</text>
+                <text x="20" y="292" class="tm" font-size="11">※ 축척 없는 개념도. 열유입으로 온도가 오르면 포화증기압이 함께 오른다.</text>
+              </svg>
+            </div>
+            <figcaption>그림 11-2 · 고압식과 저압식 — 같은 CO₂를 다른 온도·압력으로 붙잡는다</figcaption>
+          </figure>
+
+          <p>
+            방출 방식은 세 가지다. <b>전역방출</b>은 밀폐된 방 전체를 채우고, <b>국소방출</b>은 화점에 직접 뿌리고, <b>호스릴</b>은 사람이 손으로
+            잡고 뿌린다. 국소방출의 약제량 식에는 <b>고압식 1.4, 저압식 1.1</b>을 곱하는 항이 붙는다. 방 전체를 채우는 것이 아니라
+            <b>밖으로 흩어지는 것을 감수하고</b> 더 넣는 것이다. 호스릴은 노즐 하나에 90 ㎏ 이상, 수평거리 15 m 이하, 노즐 방출량 60 ㎏/min 이상
+            (20 ℃)이다.
+          </p>
+
+          <p>기동 순서는 다음과 같이 흐른다. 이 순서 자체가 <b>오방출을 막는 장치</b>다.</p>
+
+          <ul class="checks">
+            <li data-n="1"><b>감지</b><span>방호구역마다 2 이상의 감지기 회로를 두고 <b>인접한 2 이상이 동시에</b> 동작해야 한다(교차회로). 한 회로만 동작하면 경보에서 멈춘다.</span></li>
+            <li data-n="2"><b>경보·표시</b><span>화재표시반이 구역을 표시하고 음향경보가 울린다. 방출 후에도 1분 이상 계속된다.</span></li>
+            <li data-n="3"><b>대기·폐쇄</b><span>환기 정지, 개구부·댐퍼 폐쇄, 방출 표시등 점등. 사람이 나갈 시간을 만드는 구간이다(방출지연스위치·제어반 지연).</span></li>
+            <li data-n="4"><b>기동</b><span>기동용기(질소 등, 5 L 이상·6.0 ㎫ 이상)의 압력 또는 전자개방밸브가 저장용기 개방밸브를 연다. 7병 이상을 동시에 여는 설비는 2병 이상에 전자개방밸브를 붙인다.</span></li>
+            <li data-n="5"><b>선택</b><span>선택밸브가 해당 구역으로만 길을 연다. 선택밸브 직전에는 <b>수동잠금밸브</b>가 있어 점검 중 잠글 수 있다.</span></li>
+            <li data-n="6"><b>방출</b><span>분사헤드가 방출한다. 오리피스 면적은 연결 배관구경 면적의 70 % 이하로, 헤드가 배관보다 좁아야 방출 압력이 유지된다.</span></li>
+            <li data-n="7"><b>유지·배출·확인</b><span>농도를 유지하고, 끝나면 배출설비로 빼낸다. 농도가 0이 되었다는 것과 <b>사람이 들어가도 된다</b>는 것은 다른 문제다(11.8).</span></li>
+          </ul>
+
+          <p><b>방출 시간</b>은 설비군마다 다르다. 한 줄로 외우면 반드시 틀린다.</p>
+
+          <div class="tbl-cap">표 11-8 · 방출 시간과 조건</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>설비</th><th>방출 시간</th><th>그 밖의 조건</th></tr></thead>
+              <tbody>
+                <tr><td>CO₂ · 전역 · 표면화재</td><td data-l="시간">1분 이내</td><td data-l="조건">—</td></tr>
+                <tr><td>CO₂ · 전역 · 심부화재</td><td data-l="시간">7분 이내</td><td data-l="조건"><b>2분 이내에 CO₂ 체적농도 30 %</b> 도달</td></tr>
+                <tr><td>CO₂ · 국소방출</td><td data-l="시간">30초 이내</td><td data-l="조건">가연물이 비산하지 않는 장소</td></tr>
+                <tr><td>할로겐화합물</td><td data-l="시간">10초 이내</td><td data-l="조건">방호구역 각 부분에 최소설계농도의 95 % 이상에 해당하는 약제량</td></tr>
+                <tr><td>불활성기체</td><td data-l="시간">A·C급 2분, B급 1분 이내</td><td data-l="조건">같은 95 % 조건</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            심부화재에서 7분과 “2분 30 %”가 함께 있는 이유를 정확히 읽어야 한다. 원문은 <b>설계농도가 2분 이내에 30 %에 도달</b>해야 한다고
+            적는다. “설계농도의 30 %”라고 적지 않았으므로, 설계농도 50 %인 대상에서도 판정선은 <b>15 %가 아니라 30 %</b>다. 즉
+            <b>초기에 방의 30 %가 CO₂가 되도록 밀어 넣고, 7분 안에 최종 설계농도 50 %까지 채운다</b>는 두 개의 선이 있다. 유량을 법으로
+            두 단계로 나누라는 조항은 없고, “뒤에는 천천히 방출한다”는 문장도 원문에 없다. 배관 구경과 저장량이 이 두 선을 동시에 만족하도록
+            정해질 뿐이다.
+          </p>
+          <p>
+            할로겐화합물이 10초인 이유는 단정하지 않는 편이 좋다. 기준은 시간만 정하고 이유를 적지 않는다. 다만 방출이 길어지면 화염과 접촉하는
+            약제가 더 많이 분해되어 <b>HF 같은 부산물</b>이 늘어난다는 점, 그리고 불꽃이 살아 있는 시간이 길어질수록 재발화 조건이 갖춰진다는 점이
+            근거로 거론된다. “부촉매 작용이 속도에 민감해서”라고 단정하면 기준에 없는 설명을 기준처럼 쓰게 된다.
+          </p>
+        </section>
+
+        <!-- ══ 11.7 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s117">
+          <h2><span class="sn">11.7</span>두 설비를 한 표에</h2>
+
+          <div class="tbl-cap">표 11-9 · 이산화탄소와 할로겐화합물·불활성기체</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>항목</th><th>이산화탄소(NFTC 106)</th><th>할로겐화합물·불활성기체(NFTC 107A)</th></tr></thead>
+              <tbody>
+                <tr><td>주 기작</td><td data-l="CO₂">질식 + 냉각</td><td data-l="107A">화학적 억제 + 열흡수(할로겐) / 질식(불활성)</td></tr>
+                <tr><td>설계농도</td><td data-l="CO₂">표로 정함(심부 50~75 %) · 34 % 이상이면 보정계수</td><td data-l="107A">소화농도 × 안전계수(A 1.2·B 1.3·C 1.35)</td></tr>
+                <tr><td>인체 보호</td><td data-l="CO₂"><b>장소로 배제</b> — 상시 근무 장소 헤드 설치 금지</td><td data-l="107A"><b>상주 여부를 농도로 판단</b> — 최대허용 설계농도</td></tr>
+                <tr><td>용기실 온도</td><td data-l="CO₂">40 ℃ 이하</td><td data-l="107A">55 ℃ 이하</td></tr>
+                <tr><td>저장</td><td data-l="CO₂">고압식 / 저압식(냉동)</td><td data-l="107A">충전밀도·충전압력 표에 따름</td></tr>
+                <tr><td>개구부</td><td data-l="CO₂">표면 5 ㎏/㎡ · 심부 10 ㎏/㎡ 가산, 표면적의 3 % 이하</td><td data-l="107A"><b>가산 없음</b> — 닫는 것이 전제</td></tr>
+                <tr><td>방출 시간</td><td data-l="CO₂">1분 / 7분(2분 내 체적농도 30 %) / 30초</td><td data-l="107A">10초 / 2분·1분, 최소설계농도의 95 %</td></tr>
+                <tr><td>특유 장치</td><td data-l="CO₂">부취발생기, 배출설비</td><td data-l="107A">별도 독립방식(배관 내용적 비율)</td></tr>
+                <tr><td>오방출 대비</td><td data-l="CO₂">방출지연스위치, 수동잠금밸브, 교차회로</td><td data-l="107A">같음 + 기동력 50 N 이하</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 720 260" role="img" aria-label="저장용기에서 집합관, 수동잠금밸브, 선택밸브를 지나 두 방호구역의 분사헤드로 이어지고, 기동용기와 제어반·교차회로 감지기가 붙은 계통도">
+                <text x="20" y="26" class="tk" font-size="17">계통도 — 저장에서 방출까지</text>
+                <rect x="30" y="80" width="34" height="70" rx="6" class="box"/>
+                <rect x="30" y="156" width="34" height="70" rx="6" class="box"/>
+                <text x="47" y="66" class="tm" font-size="11" text-anchor="middle">저장용기</text>
+                <line x1="64" y1="115" x2="130" y2="115" class="ln-mid"/>
+                <line x1="64" y1="191" x2="130" y2="191" class="ln-mid"/>
+                <rect x="130" y="95" width="16" height="116" class="bar-1" opacity="0.7"/>
+                <text x="138" y="86" class="tm" font-size="10" text-anchor="middle">집합관</text>
+                <line x1="146" y1="150" x2="196" y2="150" class="ln-mid"/>
+                <rect x="196" y="136" width="26" height="28" rx="4" class="bar-2"/>
+                <text x="209" y="128" class="tm" font-size="10" text-anchor="middle">수동잠금</text>
+                <line x1="222" y1="150" x2="266" y2="150" class="ln-mid"/>
+                <path d="M266 150 l24 -34" class="ln-mid"/>
+                <path d="M266 150 l24 34" class="ln-mid"/>
+                <circle cx="266" cy="150" r="9" class="bar-3"/>
+                <text x="266" y="126" class="tm" font-size="10" text-anchor="middle">선택</text>
+                <line x1="290" y1="116" x2="380" y2="116" class="ln-mid"/>
+                <line x1="290" y1="184" x2="380" y2="184" class="ln-mid"/>
+                <rect x="380" y="90" width="150" height="60" rx="6" class="box"/>
+                <text x="455" y="124" class="tk" font-size="12" text-anchor="middle">A 구역 · 헤드</text>
+                <rect x="380" y="158" width="150" height="60" rx="6" class="box"/>
+                <text x="455" y="192" class="tk" font-size="12" text-anchor="middle">B 구역 · 헤드</text>
+                <rect x="206" y="36" width="60" height="26" rx="5" class="bar-1"/>
+                <text x="236" y="30" class="tm" font-size="10" text-anchor="middle">기동용기</text>
+                <line x1="236" y1="62" x2="236" y2="112" class="ln-mid"/>
+                <rect x="580" y="90" width="110" height="60" rx="8" class="box"/>
+                <text x="635" y="116" class="tm" font-size="11" text-anchor="middle">제어반</text>
+                <text x="635" y="134" class="tm" font-size="11" text-anchor="middle">교차회로 2</text>
+                <line x1="580" y1="120" x2="530" y2="120" class="ln-mid"/>
+                <text x="20" y="246" class="tm" font-size="11">※ 시뮬레이터 4단계(기동·선택)와 대응한다. 잠금밸브가 잠겨 있으면 방출 경로가 차단된다.</text>
+              </svg>
+            </div>
+            <figcaption>그림 11-4 · 계통도 — 저장용기에서 선택밸브를 지나 방호구역으로</figcaption>
+          </figure>
+        </section>
+
+        <!-- ══ 11.8 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s118">
+          <h2><span class="sn">11.8</span>무너지는 자리 — 오방출, 재점화, 그리고 방출 뒤</h2>
+
+          <p>
+            가스계 설비의 사고는 대부분 <b>화재가 났을 때</b>가 아니라 <b>점검·공사 중</b>에 난다. 수동잠금밸브를 잠그지 않고 센서를 시험하거나,
+            기동용기를 분리하지 않은 채 제어반을 만지면 방이 채워진다. 그래서 기준이 요구하는 순서 — <b>감지(교차) → 경보 → 폐쇄·대기 → 선택 →
+            방출</b> — 를 건너뛰는 시험은 시험이 아니라 사고다. 방출 표시등과 부취발생기는 이 사고를 <b>사람이 먼저 아는 것</b>을 목표로 한다.
+          </p>
+          <p>
+            두 번째 함정은 <b>재점화</b>다. 방출이 끝나고 문을 열면 농도가 떨어지고, 심부에 남은 열이 다시 불을 붙인다. 그래서 심부화재 대상물에는
+            큰 약제량과 긴 방출 시간이 배정된다.
+          </p>
+          <p>
+            세 번째가 가장 자주 틀린다. <b>방출이 끝났다는 것과 그 방에 사람이 들어가도 된다는 것은 다른 일이다.</b> 배출설비가 농도를 0으로
+            되돌렸다는 화면의 표시는 계산값일 뿐이고, 실제 방에는 배출되지 않은 약제가 구석에 남아 있고, 심부에서 재점화가 시작될 수 있으며,
+            할로겐화합물의 분해 부산물과 연소 생성물이 함께 있다. 최대허용 설계농도는 <b>상주 장소에 설치할 수 있는지의 상한</b>이지, 그 이하이면
+            대피 없이 노출해도 된다는 허용치가 아니다. 그래서 절차는 <b>환기 → 현장 계측(산소·유해가스) → 권한 있는 사람의 안전 확인</b> 세 단계로
+            남는다. 이 교안의 시뮬레이터도 농도가 0이 된 뒤에 “재진입 가능”이라고 쓰지 않고 <b>“환기 후 현장 안전 확인 필요”</b>에서 멈춘다.
+          </p>
+          <p>
+            네 번째는 <b>약제의 수명</b>이다. 107A는 약제량 손실이 <b>5 %를 초과</b>하거나 압력손실이 <b>10 %를 초과</b>하면(불활성기체는 압력손실
+            <b>5 % 초과</b>) 재충전하거나 용기를 교체하라고 정한다. “조금 줄었으니 괜찮다”는 판단을 막는 선이다. 그리고 약제 자체가 바뀌고 있다.
+            할론 1301은 오존층 파괴지수가 CFC-11의 10배여서 몬트리올 의정서로 퇴출되었고, 그래서 107A의 정의 조항은 할론 1301·2402·1211을 처음부터
+            제외한다. 대체한 HFC 계열은 지구온난화지수가 수천에 이른다. 키갈리 개정에 따라 HFC는 단계적 감축 일정에 들어갔고, 그래서 지구온난화지수가
+            1 안팎이고 대기수명이 짧은 FK-5-1-12 같은 약제가 주목받는다. <b>소화 성능이 좋은 약제가 규제로 사라지는</b> 이 흐름은 설비 선택을 기술
+            문제에서 정책 문제로 바꿔 놓았다.
+          </p>
+
+          <div class="ch-sum">
+            <b>제11장의 정리</b>
+            <p>① 소화 기작은 <b>산소 희석</b>과 <b>화학적 억제</b>로 갈린다. HFC·FK 계열은 브롬계 할론이 아니며, 부산물은 <b>HF 등 불소계</b>다.</p>
+            <p>② CO₂의 34 %는 <b>보정계수 문턱</b>이고, 21 % × (1 − 0.34) ≒ 14 %는 <b>균일 혼합을 가정한 예시</b>다. 인체는 농도가 아니라 <b>장소</b>로 막는다.</p>
+            <p>③ 107A의 최대허용 설계농도는 <b>상주 장소 설치의 상한</b>이다. 안전 노출 허용치가 아니고, 대피를 생략할 근거도 아니다.</p>
+            <p>④ CO₂ 심부화재는 <b>7분 이내 방출</b>과 <b>2분 이내 체적농도 30 %</b> 두 선을 함께 본다. 최종 목표는 설계농도(예: 50 %)다.</p>
+            <p>⑤ 149 ㎥는 <b>134.1 ㎏</b>이다. 구간 경계에서는 그 구간의 최저한도와 비교해야 한다(135 ㎏은 다음 구간의 값).</p>
+            <p>⑥ 방출 후 재진입은 <b>환기 → 계측 → 권한자 확인</b>으로 남는다. 농도 0 표시는 그 확인을 대신하지 않는다.</p>
+          </div>
+
+          <div class="study-bar">
+            <label class="check-label"><input type="checkbox" data-done="2026-12-07::1" onchange="onDone(this)"> 이 장 학습 완료</label>
+            <span class="save-state"></span>
+          </div>
+        </section>
+      </article>
+
+      <p class="foot-note">
+        참고 · NFTC 106(이산화탄소소화설비의 화재안전기술기준, 국립소방연구원공고 제2024-46호, 시행 2024.8.1.) §1.7 / §2.1~2.2 / §2.5.2 / §2.7 / §2.8.1 / §2.9~2.14 / §2.16 ·
+        NFTC 107A(할로겐화합물 및 불활성기체소화설비의 화재안전기술기준, 국립소방연구원공고 제2024-47호, 시행 2024.8.1.) §1.7 / §2.1~2.4 / §2.7.3 / §2.12 / §2.14 —
+        국가법령정보센터 원문 대조. 표 2.2.1.1.1·2.2.1.2.1·2.4.1.3·2.4.2는 원문 표 이미지로 값 대조.
+        시뮬레이터의 농도·압력·시간은 원리를 보이기 위한 <b>개념 모델</b>이며 기준 적합성 판정 도구가 아니다. 화면의 판정은 해당 기준 항목의 조건 충족만 표시하고,
+        소화 성능이나 안전성의 합격을 뜻하지 않는다.
+        <br />
+        제작·최종 확인: 머꽁이부하 (2026-12-07 06:44) · 초안 검수: ChatGPT (2026-12-07 06:15)
+      </p>
+
+      <script>
+  (function () {
+    var root = document.getElementById("gasSim");
+    if (!root) return;
+    var cvs = document.getElementById("gasCanvas");
+    if (!cvs) return;
+    var ctx = cvs.getContext("2d");
+    var W = 1000, H = 520;
+
+    var $ = function (id) { return document.getElementById(id); };
+    var elStageNo = $("gasStageNo"), elStageName = $("gasStageName"), elClock = $("gasClock"),
+        elTime = $("gasTime"), elConc = $("gasConc"), elMass = $("gasMass"), elPress = $("gasPress"),
+        elConcLbl = $("gasConcLbl"), elPressLbl = $("gasPressLbl"),
+        elNarr = $("gasNarr"), elJumps = $("gasJumps"), elPlay = $("gasPlay"),
+        elReset = $("gasReset"), elVoice = $("gasVoice"), elSfx = $("gasSfx"),
+        elTag = $("gasModeTag"), elOvlMode = $("gasOvlMode"), elOvlState = $("gasOvlState");
+
+    var RM = false;
+    try { RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+    var STAGES = [
+      { s: "대기", d: 2.6, say: "방은 닫혀 있고 약제는 용기 안에 있습니다. 아직 농도도 압력도 0입니다." },
+      { s: "감지", d: 3.0, say: "방호구역의 감지기 두 회로가 인접해 동시에 동작해야 화재 신호가 됩니다." },
+      { s: "경보·폐쇄", d: 3.4, say: "음향경보가 울리고 환기팬이 서며 개구부와 댐퍼가 닫힙니다. 사람이 나갈 시간을 만드는 구간입니다." },
+      { s: "기동·선택", d: 3.2, say: "기동용기가 개방밸브를 열고, 선택밸브가 해당 구역으로만 길을 엽니다." },
+      { s: "방출", d: 6.0, say: "분사헤드에서 약제가 나옵니다. 방의 체적농도가 올라가고 헤드 압력이 형성됩니다." },
+      { s: "유지", d: 4.4, say: "농도를 유지하는 동안 심부의 열이 빠집니다. 문이 열리면 농도가 즉시 무너집니다." },
+      { s: "배출·확인", d: 4.0, say: "배출팬이 돌아 농도가 내려갑니다. 농도 0은 재진입 허가가 아닙니다 — 환기 후 현장 계측과 권한자 확인이 필요합니다." }
+    ];
+
+    var MODES = {
+      hp: {
+        tag: "CO₂ 고압식 전역 · 표면화재 200 ㎥", ovl: "NFTC 106 · 표면화재 1분 이내",
+        need: 160, target: 34, design: 50, tsec: 60, press: 2.1, kind: "co2",
+        concLbl: "체적농도", pressLbl: "헤드 압력", badge: "160 ㎏ · 1분",
+        ex: ["", "교차회로 두 회로가 동시에 동작했습니다.", "환기 정지·개구부 폐쇄가 확인되었습니다.", "선택밸브가 A 구역으로 열렸습니다.", "200 × 0.80 = 160 ㎏을 1분 이내에 방출합니다.", "34 % 문턱을 넘으면 보정계수와 개구부 가산이 별도로 붙습니다.", "배출 완료. 재진입 전 계측과 권한자 확인이 남습니다."]
+      },
+      lp: {
+        tag: "CO₂ 저압식 전역 · 심부 300 ㎥ + 개구부 2 ㎡", ovl: "NFTC 106 · 심부 7분 · 2분 내 30 %",
+        need: 410, target: 50, design: 50, tsec: 420, press: 1.05, kind: "co2",
+        concLbl: "체적농도", pressLbl: "헤드 압력", badge: "410 ㎏ · 7분",
+        ex: ["", "교차회로 두 회로가 동시에 동작했습니다.", "자동폐쇄장치가 개구부 2 ㎡를 닫았습니다(전체 표면적 3 % 이하 조건).", "저압식 용기의 냉동기가 2.1 ㎫을 유지한 채 개방됩니다.", "300 × 1.3 = 390 ㎏ + 개구부 2 ㎡ × 10 = 20 ㎏, 합계 410 ㎏.", "2분 이내에 체적농도 30 %에 도달해야 하고, 최종 목표는 설계농도 50 %입니다.", "배출 완료. 심부 재점화 위험은 계측으로 확인되지 않습니다."]
+      },
+      local: {
+        tag: "CO₂ 국소방출 · 윗면 개방 용기 1.0 ㎡", ovl: "NFTC 106 · 국소 30초 이내 · 비산 금지",
+        need: 18.2, target: 34, design: 34, tsec: 30, press: 2.1, kind: "co2",
+        concLbl: "국소부 농도(개념)", pressLbl: "헤드 압력", badge: "18.2 ㎏ · 30초",
+        ex: ["", "국소방출은 방 전체가 아니라 화점을 겨냥합니다.", "환기와 관계없이 비산하지 않는 장소인지가 먼저 확인됩니다.", "선택밸브 없이 해당 노즐로 바로 방출됩니다.", "13 ㎏/㎡ × 1.0 ㎡ = 13 ㎏, 고압식 1.4를 곱해 18.2 ㎏. 30초 이내 방출.", "유면이 덮이지 않으면 재발화합니다. 국소는 표면을 겨냥하는 설비입니다.", "배출·확인 후에도 기름 표면 온도는 남아 있습니다."]
+      },
+      hal: {
+        tag: "107A 전역 · 100 ㎥ · HFC-227ea 7 %", ovl: "NFTC 107A · 할로겐 10초 · 95 %",
+        need: 54.9, target: 7, design: 7, tsec: 10, press: 4.2, kind: "hal",
+        concLbl: "체적농도", pressLbl: "방출압력(개념)", badge: "54.9 ㎏ · 10초",
+        ex: ["", "교차회로 두 회로가 동시에 동작했습니다.", "환기 정지와 댐퍼·개구부 폐쇄가 따로 동작합니다.", "선택밸브가 열리고 기동용기가 개방밸브를 엽니다.", "W = (100 ÷ S) × 7 ÷ 93, S를 가정하면 54.9 ㎏. 방호구역 각 부분에 최소설계농도의 95 % 이상.", "최대허용 설계농도가 상주 장소 설치의 상한입니다. 대피 생략 근거가 아닙니다.", "분해 부산물(HF 등)과 연소 생성물이 남습니다. 환기 후 계측이 필요합니다."]
+      }
+    };
+
+    var mode = "hp", halGas = "hfc", si = 0, sTime = 0, playing = false, lastT = 0;
+    var conc = 0, mass = 0, press = 0, gate = false, doorOpen = false, failed = "", verdict = "", relFrac = 0;
+    var voiceOn = false, sfxOn = false, AC = null, timers = [];
+
+    function m() { return MODES[mode]; }
+    function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+    // ── 효과음 (Web Audio 합성) ─────────────────────────────
+    function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } return AC; }
+    function tone(f, dur, type, gain) {
+      if (!sfxOn) return;
+      var a = ac(); if (!a) return;
+      try {
+        var o = a.createOscillator(), g = a.createGain();
+        o.type = type || "sine"; o.frequency.value = f;
+        g.gain.value = gain || 0.05;
+        o.connect(g); g.connect(a.destination);
+        var t0 = a.currentTime;
+        g.gain.setValueAtTime(gain || 0.05, t0);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        o.start(t0); o.stop(t0 + dur + 0.02);
+      } catch (e) {}
+    }
+    function sfxAlarm() { tone(880, 0.18, "square", 0.05); timers.push(setTimeout(function () { tone(660, 0.18, "square", 0.05); }, 200)); }
+    function sfxGas() { tone(180, 0.5, "sawtooth", 0.03); }
+    function sfxThud() { tone(90, 0.25, "sine", 0.07); }
+    function sfxChime() { tone(660, 0.22, "sine", 0.05); timers.push(setTimeout(function () { tone(990, 0.3, "sine", 0.04); }, 210)); }
+
+    // ── 음성 ───────────────────────────────────────────────
+    function say(text) {
+      if (!voiceOn || !window.speechSynthesis) return;
+      try {
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "ko-KR"; u.rate = 0.95;
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    // ── 상태 갱신 ───────────────────────────────────────────
+    function reset() {
+      var i; for (i = 0; i < timers.length; i++) { clearTimeout(timers[i]); }
+      timers = [];
+      if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      si = 0; sTime = 0; playing = false; conc = 0; mass = 0; press = 0;
+      failed = ""; verdict = ""; relFrac = 0; gate = false; doorOpen = false;
+      elPlay.textContent = "▶ 재생";
+      render();
+    }
+
+    function setStage() {
+      var st = STAGES[si];
+      elStageNo.textContent = String(si + 1);
+      elStageName.textContent = st.s + (si === 4 && mode === "hal" ? " — " + hfcName() : "");
+      elNarr.textContent = st.say + (m().ex[si] ? " " + m().ex[si] : "");
+      say(st.s + ". " + st.say);
+      if (si === 2) sfxAlarm();
+      if (si === 4) { if (m().kind === "hal") sfxThud(); else sfxGas(); }
+      if (si === 6) { /* 완료 차임은 성공 조건에서만 */ }
+    }
+    function hfcName() { return halGas === "hfc" ? "HFC-227ea 7 %" : "IG-541 43 %"; }
+
+    function step(dt) {
+      sTime += dt;
+      var mo = m();
+      var stageDur = STAGES[si].d / 1.0;
+      var p = clamp(sTime / stageDur, 0, 1);
+
+      // 감지 단계 — 1회로만 동작하면 경보에서 끝난다
+      if (si === 1 && gate && p > 0.45 && !failed) {
+        failed = "감지 1회로만 동작 — 경보만 하고 방출하지 않습니다";
+        playing = false; elPlay.textContent = "▶ 재생";
+        elNarr.textContent = failed + " 교차회로는 인접한 두 회로가 동시에 동작해야 방출 신호를 냅니다.";
+        say(failed);
+      }
+
+      // 방출 단계
+      if (si === 4) {
+        relFrac = p;
+        var micro = mo.tsec / STAGES[4].d; // 모의 가속 배율
+        mass = mo.need * p;
+        conc = mo.target * p;
+        press = mo.press * (p > 0.08 ? 1 : p / 0.08);
+      } else if (si === 5) {
+        mass = mo.need; press = mo.press;
+        if (doorOpen) { conc = Math.max(0, conc - 4.5 * dt); }
+        else { conc = mo.target; }
+      } else if (si === 6) {
+        conc = Math.max(0, conc - mo.target * dt / 2.4);
+        press = 0;
+        if (p > 0.55 && !verdict) {
+          if (doorOpen || failed) verdict = "농도 유지 실패 — 재습격 위험. 환기 후 계측과 권한자 확인 필요";
+          else verdict = "환기 후 현장 안전 확인 필요(계측·권한자)";
+        }
+      }
+
+      if (sTime >= stageDur) {
+        if (si < 6) { si++; sTime = 0; setStage(); }
+        else { playing = false; sTime = stageDur; elPlay.textContent = "▶ 재생"; onFinished(); }
+      }
+      render();
+    }
+
+    function onFinished() {
+      if (!failed && !doorOpen && verdict.indexOf("안전 확인") === 0) sfxChime();
+    }
+
+    function render() {
+      var mo = m();
+      elClock.textContent = "모의 " + sTime.toFixed(1) + " s";
+      elTime.innerHTML = sTime.toFixed(1) + "<i>s</i>";
+      elConc.innerHTML = conc.toFixed(1) + "<i>%</i>";
+      elMass.innerHTML = mass.toFixed(1) + "<i>㎏</i>";
+      elPress.innerHTML = press.toFixed(2) + "<i>㎫</i>";
+      elConcLbl.textContent = mo.concLbl;
+      elPressLbl.textContent = mo.pressLbl;
+      elTag.textContent = mo.tag;
+      elOvlMode.textContent = mo.ovl;
+
+      var st = STAGES[si].s;
+      if (si === 1 && gate && sTime > 0.7) st = "감지 1회로 — 경보만";
+      else if (si === 5 && doorOpen) st = "문 열림 — 농도 하강";
+      else if (si >= 6 && verdict) st = "확인 필요";
+      elOvlState.textContent = st;
+      elOvlState.className = (failed || doorOpen || verdict.indexOf("실패") === 0) ? "hot" : "ok";
+
+      var i, btn, txt;
+      for (i = 0; i < elJumps.children.length; i++) {
+        btn = elJumps.children[i];
+        btn.classList.toggle("on", i === si);
+        btn.setAttribute("aria-current", i === si ? "step" : "false");
+      }
+      draw();
+    }
+
+    // ── 캔버스 ─────────────────────────────────────────────
+    function draw() {
+      var mo = m();
+      ctx.clearRect(0, 0, W, H);
+      var cs = getComputedStyle(document.documentElement);
+      var ink = cs.getPropertyValue("--ink").trim() || "#1d2430";
+      var ink3 = cs.getPropertyValue("--ink-3").trim() || "#6b7280";
+      var line = cs.getPropertyValue("--line").trim() || "#d7dbe2";
+      var dark = document.documentElement.dataset.theme === "dark";
+      var small = cvs.clientWidth < 560;
+      var roomX = 330, roomY = 70, roomW = 560, roomH = 330;
+
+      // 방
+      ctx.strokeStyle = line; ctx.lineWidth = 5;
+      ctx.strokeRect(roomX, roomY, roomW, roomH);
+
+      // 농도층
+      if (conc > 0.01) {
+        var frac = clamp(conc / (mo.target || 1), 0, 1);
+        var hgt = roomH * clamp(frac * 0.92, 0, 0.92);
+        var g = ctx.createLinearGradient(0, roomY + roomH - hgt, 0, roomY + roomH);
+        g.addColorStop(0, dark ? "rgba(120,160,255,0.10)" : "rgba(70,110,220,0.10)");
+        g.addColorStop(1, dark ? "rgba(120,160,255,0.55)" : "rgba(70,110,220,0.42)");
+        ctx.fillStyle = g;
+        ctx.fillRect(roomX + 2, roomY + roomH - hgt, roomW - 4, hgt - 2);
+      }
+
+      // 헤드
+      var hx = [roomX + 150, roomX + 360], k;
+      for (k = 0; k < hx.length; k++) {
+        ctx.fillStyle = ink;
+        ctx.fillRect(hx[k] - 18, roomY - 14, 36, 12);
+        if (si === 4 && relFrac > 0) {
+          var n = 12, j;
+          ctx.strokeStyle = dark ? "#9fc0ff" : "#4a6ed0"; ctx.lineWidth = 3;
+          for (j = 0; j < n; j++) {
+            var ang = (Math.PI * 0.15) + (Math.PI * 0.7) * (j / (n - 1));
+            var len = 26 + 42 * Math.abs(Math.sin(relFrac * 9 + j));
+            ctx.beginPath();
+            ctx.moveTo(hx[k], roomY + 2);
+            ctx.lineTo(hx[k] + Math.cos(ang) * len, roomY + 2 + Math.sin(ang) * len);
+            ctx.stroke();
+          }
+        }
+      }
+
+      // 문
+      ctx.fillStyle = si >= 2 ? (doorOpen ? (dark ? "#7a3b3b" : "#c94b4b") : (dark ? "#2f4a6b" : "#5b7fae")) : line;
+      ctx.fillRect(roomX + roomW - 6, roomY + 130, 8, 96);
+      ctx.fillStyle = ink3; ctx.font = "34px system-ui, sans-serif"; ctx.textAlign = "left";
+      if (!small) ctx.fillText(doorOpen ? "문 열림" : (si >= 2 ? "문 닫힘" : "문"), roomX + roomW + 16, roomY + 196);
+
+      // 상·하부 통기구
+      ctx.fillStyle = si >= 2 ? (dark ? "#2f4a6b" : "#7f96b8") : line;
+      ctx.fillRect(roomX + 40, roomY + 6, 26, 10);
+      ctx.fillRect(roomX + 40, roomY + roomH - 16, 26, 10);
+
+      // 과(부)압 배출구 + 화살표
+      if (si >= 4) {
+        var up = 18 + (press / (mo.press || 1)) * 14;
+        ctx.strokeStyle = dark ? "#e0b45b" : "#b07a1e"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(roomX + 470, roomY); ctx.lineTo(roomX + 470, roomY - up); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(roomX + 470, roomY - up - 8); ctx.lineTo(roomX + 462, roomY - up); ctx.lineTo(roomX + 478, roomY - up); ctx.closePath(); ctx.fill();
+        try { ctx.fillStyle = dark ? "#e0b45b" : "#b07a1e"; ctx.fill(); } catch (e) {}
+      }
+
+      // 환기팬
+      var fx = roomX + 90, fy = roomY + 70;
+      ctx.strokeStyle = si >= 2 ? ink3 : ink; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(fx, fy, 20, 0, Math.PI * 2); ctx.stroke();
+      var spin = si >= 2 ? 0 : (Date.now() / 180);
+      for (k = 0; k < 3; k++) {
+        var a2 = spin + k * Math.PI * 2 / 3;
+        ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + Math.cos(a2) * 18, fy + Math.sin(a2) * 18); ctx.stroke();
+      }
+      ctx.fillStyle = ink3; ctx.font = "32px system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(si >= 2 ? "환기 정지" : "환기팬", fx, fy + 40);
+
+      // 좌측: 저장용기 · 집합관 · 선택밸브
+      var vx = 60, vy = 250;
+      ctx.strokeStyle = line; ctx.lineWidth = 4;
+      for (k = 0; k < 3; k++) {
+        ctx.fillStyle = si >= 4 ? (dark ? "#2b4a6f" : "#cfdcef") : (dark ? "#2a2f38" : "#e7ebf1");
+        ctx.fillRect(vx + k * 34, vy - 40, 24, 92);
+        ctx.strokeRect(vx + k * 34, vy - 40, 24, 92);
+      }
+      ctx.fillStyle = ink3; ctx.textAlign = "center"; ctx.font = "32px system-ui, sans-serif";
+      ctx.fillText(mode === "lp" ? "저압+냉동" : "저장용기", vx + 52, vy + 84);
+
+      // 집합관 → 선택밸브
+      ctx.strokeStyle = si >= 3 ? (dark ? "#8ab0e8" : "#3f6bb0") : line;
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(vx + 24, vy); ctx.lineTo(220, vy); ctx.stroke();
+      ctx.beginPath(); ctx.arc(240, vy, 12, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(252, vy); ctx.lineTo(roomX, vy - 10); ctx.stroke();
+      ctx.fillStyle = ink3; ctx.font = "30px system-ui, sans-serif"; ctx.textAlign = "center";
+      if (!small) ctx.fillText("선택밸브", 240, vy + 58);
+
+      // 좌하단: 판정 문구
+      ctx.textAlign = "left";
+      var msg = verdict || failed || "";
+      if (msg) {
+        ctx.fillStyle = (failed || msg.indexOf("실패") === 0) ? (dark ? "#ff9a9a" : "#b02b2b") : (dark ? "#9ad0a0" : "#1f7a3a");
+        ctx.font = "700 " + (small ? 26 : 40) + "px system-ui, sans-serif";
+        wrapText(msg, 30, small ? 40 : 60, small ? 300 : 250, small ? 30 : 44);
+      }
+
+      // 우측 상단: 목표선 표시
+      ctx.fillStyle = ink3; ctx.font = "32px system-ui, sans-serif"; ctx.textAlign = "right";
+      if (!small) ctx.fillText("목표 " + (mo.target) + " %", roomX + roomW - 14, roomY + 34);
+      if (mode === "lp") {
+        if (!small) ctx.fillText("2분 판정선 30 %", roomX + roomW - 14, roomY + 60);
+      }
+    }
+
+    function wrapText(t, x, y, maxW, lh) {
+      var words = t.split(" "), line = "", yy = y, i;
+      for (i = 0; i < words.length; i++) {
+        var test = line ? line + " " + words[i] : words[i];
+        if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, yy); line = words[i]; yy += lh; }
+        else { line = test; }
+      }
+      if (line) ctx.fillText(line, x, yy);
+    }
+
+    // ── 루프 ───────────────────────────────────────────────
+    function loop(ts) {
+      if (!lastT) lastT = ts;
+      var dt = Math.min(0.2, (ts - lastT) / 1000);
+      lastT = ts;
+      if (playing) step(dt);
+      else if (si === 0 && !RM) { draw(); }
+      requestAnimationFrame(loop);
+    }
+
+    // ── 이벤트 ─────────────────────────────────────────────
+    elPlay.addEventListener("click", function () {
+      if (playing) { playing = false; elPlay.textContent = "▶ 재생"; if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} } return; }
+      if (si >= 6 && sTime >= STAGES[6].d) reset();
+      playing = true; elPlay.textContent = "⏸ 일시정지"; lastT = 0;
+      if (sTime === 0) setStage();
+    });
+    elReset.addEventListener("click", function () { reset(); });
+    elVoice.addEventListener("click", function () {
+      voiceOn = !voiceOn;
+      elVoice.classList.toggle("on", voiceOn);
+      elVoice.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+      if (!voiceOn && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      if (voiceOn) say(elNarr.textContent);
+    });
+    elSfx.addEventListener("click", function () {
+      sfxOn = !sfxOn;
+      elSfx.classList.toggle("on", sfxOn);
+      elSfx.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+      if (sfxOn) tone(660, 0.12, "sine", 0.04);
+    });
+
+    (function () {
+      var i, b;
+      for (i = 0; i < STAGES.length; i++) {
+        b = document.createElement("button");
+        b.type = "button"; b.className = "gas-jump"; b.textContent = String(i + 1);
+        b.setAttribute("aria-label", (i + 1) + "단계 " + STAGES[i].s);
+        b.title = STAGES[i].s;
+        (function (idx) {
+          b.addEventListener("click", function () {
+            si = idx; sTime = 0; verdict = ""; failed = ""; playing = false; elPlay.textContent = "▶ 재생";
+            if (idx < 4) { conc = 0; mass = 0; press = 0; }
+            if (idx === 4) { conc = 0; mass = 0; }
+            if (idx >= 5) { conc = m().target; mass = m().need; press = m().press; }
+            setStage(); render();
+          });
+        })(i);
+        elJumps.appendChild(b);
+      }
+    })();
+
+    (function () {
+      var modes = root.querySelectorAll(".gas-mode"), i;
+      for (i = 0; i < modes.length; i++) {
+        modes[i].addEventListener("click", function () {
+          var j;
+          for (j = 0; j < modes.length; j++) { modes[j].classList.remove("on"); modes[j].setAttribute("aria-pressed", "false"); }
+          this.classList.add("on"); this.setAttribute("aria-pressed", "true");
+          mode = this.getAttribute("data-mode");
+          reset();
+        });
+      }
+    })();
+
+    // 조건 토글 — 감지 1회로 / 문 열기
+    var bt = $("gasGate"), bd = $("gasDoor");
+    if (bt) bt.addEventListener("click", function () {
+      gate = !gate; bt.classList.toggle("on", gate); bt.setAttribute("aria-pressed", gate ? "true" : "false");
+      reset(); if (gate) { si = 1; sTime = 0; render(); }
+    });
+    if (bd) bd.addEventListener("click", function () {
+      doorOpen = !doorOpen; bd.classList.toggle("on", doorOpen); bd.setAttribute("aria-pressed", doorOpen ? "true" : "false");
+      render();
+    });
+
+    // 테마 변경 시 다시 그린다
+    try {
+      new MutationObserver(function () { draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    } catch (e) {}
+
+    reset();
+    requestAnimationFrame(loop);
+  })();
+
+      </script>
+    </section>

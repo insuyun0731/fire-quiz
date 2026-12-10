@@ -1,0 +1,1750 @@
+<section class="round-panel" data-round-id="2026-12-04" hidden>
+
+      <style>
+        /* ── 2026-12-04 · 스프링클러 시뮬레이션 전용 (이 패널 안에서만) ── */
+        .spr-sim {
+          margin: 14px 0 4px; padding: 11px 11px 12px;
+          border: 1px solid var(--line); border-radius: 16px;
+          background: linear-gradient(180deg, var(--card-soft) 0%, var(--card) 100%);
+        }
+        .spr-hd { display: flex; align-items: center; gap: 8px; }
+        .spr-hd > b { font-size: 13px; font-weight: 800; color: var(--ink); letter-spacing: -.2px; }
+        .spr-hd .tag {
+          margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: .2px;
+          color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+          border-radius: 999px; padding: 2px 7px; white-space: nowrap;
+        }
+        .spr-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
+        .spr-mode {
+          font-family: inherit; cursor: pointer; text-align: center;
+          border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+          border-radius: 10px; padding: 6px 3px; font-size: 11px; font-weight: 800;
+          letter-spacing: -.3px; line-height: 1.25; transition: border-color .15s, background .15s, color .15s;
+        }
+        .spr-mode small { display: block; font-size: 8.4px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; margin-top: 1px; }
+        .spr-mode.on { color: #fff; border-color: transparent; background: #2563eb; box-shadow: 0 4px 12px -6px rgba(37,99,235,.8); }
+        .spr-mode.on small { color: rgba(255,255,255,.82); }
+        .spr-mode[data-mode="dry"].on { background: #0891b2; box-shadow: 0 4px 12px -6px rgba(8,145,178,.85); }
+        .spr-mode[data-mode="pre"].on { background: #7c3aed; box-shadow: 0 4px 12px -6px rgba(124,58,237,.85); }
+        .spr-mode[data-mode="deluge"].on { background: #ea580c; box-shadow: 0 4px 12px -6px rgba(234,88,12,.85); }
+
+        .spr-stage { display: flex; align-items: center; gap: 6px; margin-top: 9px; min-width: 0; }
+        .spr-stage .n {
+          flex: 0 0 auto; width: 17px; height: 17px; border-radius: 5px; display: grid; place-items: center;
+          background: #1d4ed8; color: #fff; font-size: 9.5px; font-weight: 800;
+        }
+        .spr-stage .t { font-size: 11.6px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .spr-stage .c { margin-left: auto; flex: 0 0 auto; font-size: 9.4px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+        .spr-canvas {
+          position: relative; margin-top: 7px; border-radius: 12px; overflow: hidden;
+          border: 1px solid var(--line); background: var(--card);
+        }
+        .spr-canvas canvas { display: block; width: 100%; height: auto; }
+        .spr-ovl {
+          position: absolute; left: 7px; top: 7px; display: flex; gap: 4px; flex-wrap: wrap;
+          pointer-events: none; max-width: calc(100% - 14px);
+        }
+        .spr-ovl span {
+          font-size: 9px; font-weight: 800; letter-spacing: -.2px; border-radius: 999px;
+          padding: 2px 7px; background: rgba(255,255,255,.9); color: #334155;
+          border: 1px solid rgba(148,163,184,.55); backdrop-filter: blur(3px);
+        }
+        .spr-ovl span.hot { background: #fef2f2; color: #b42318; border-color: #fecaca; }
+        .spr-ovl span.ok { background: #ecfdf5; color: #04794a; border-color: #a7f3d0; }
+        html[data-theme="dark"] .spr-ovl span { background: rgba(15,23,42,.82); color: #cbd5e1; border-color: rgba(148,163,184,.4); }
+        html[data-theme="dark"] .spr-ovl span.hot { background: rgba(127,29,29,.85); color: #fecaca; border-color: #7f1d1d; }
+        html[data-theme="dark"] .spr-ovl span.ok { background: rgba(6,78,59,.85); color: #a7f3d0; border-color: #065f46; }
+
+        .spr-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 7px; }
+        .spr-tile {
+          background: var(--card); border: 1px solid var(--line); border-radius: 9px;
+          padding: 4px 7px 5px; min-width: 0;
+        }
+        .spr-tile u {
+          display: block; text-decoration: none; font-size: 8.5px; font-weight: 800; color: var(--ink-3);
+          letter-spacing: -.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .spr-tile b {
+          display: block; font-size: 13.5px; font-weight: 800; color: var(--ink);
+          font-variant-numeric: tabular-nums; letter-spacing: -.4px; line-height: 1.25;
+        }
+        .spr-tile b i { font-style: normal; font-size: 8.6px; color: var(--ink-3); font-weight: 800; margin-left: 1px; }
+        .spr-tile.hot b { color: #dc2626; }
+        .spr-tile.cool b { color: #0891b2; }
+
+        .spr-ctl { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+        .spr-btn {
+          font-family: inherit; cursor: pointer; border: 1.5px solid var(--line-2);
+          background: var(--card); color: var(--ink-2); border-radius: 9px;
+          font-size: 11px; font-weight: 800; padding: 6px 9px; line-height: 1;
+          display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+          transition: background .15s, border-color .15s, color .15s, transform .08s;
+        }
+        .spr-btn:active { transform: translateY(1px); }
+        .spr-btn.play { background: #2563eb; border-color: #2563eb; color: #fff; flex: 1 1 auto; justify-content: center; }
+        .spr-btn.on { border-color: #2563eb; color: var(--blue-d); background: var(--blue-l); }
+
+        .spr-narr {
+          margin-top: 7px; padding: 7px 9px; border-radius: 9px;
+          background: var(--card); border: 1px dashed var(--line-2);
+          font-size: 10.8px; line-height: 1.55; color: var(--ink-2); min-height: 34px;
+        }
+        .spr-narr b { color: var(--ink); }
+        .spr-jumps { display: flex; gap: 5px; overflow-x: auto; margin-top: 7px; padding-bottom: 2px; scrollbar-width: thin; }
+        .spr-jumps::-webkit-scrollbar { height: 3px; }
+        .spr-jumps::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 999px; }
+        .spr-jump {
+          flex: 0 0 auto; font-family: inherit; cursor: pointer; white-space: nowrap;
+          border: 1px solid var(--line); background: var(--card); color: var(--ink-2);
+          border-radius: 8px; padding: 5px 8px; font-size: 9.6px; font-weight: 800; letter-spacing: -.2px;
+        }
+        .spr-jump.on { border-color: #2563eb; color: var(--blue-d); background: var(--blue-l); }
+        .spr-foot { margin: 6px 2px 0; font-size: 9.6px; line-height: 1.5; color: var(--ink-3); }
+
+        @media (min-width: 700px) {
+          .spr-canvas { max-width: 620px; margin-left: auto; margin-right: auto; }
+        }
+        @media (min-width: 640px) {
+          .spr-tiles { grid-template-columns: repeat(6, 1fr); }
+          .spr-narr { font-size: 11.6px; }
+        }
+        @media (max-width: 420px) {
+          .spr-sim { padding: 9px 8px 10px; border-radius: 14px; }
+          .spr-mode { font-size: 10.4px; padding: 5px 2px; }
+          .spr-tile b { font-size: 12.6px; }
+          .spr-stage .t { font-size: 11px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .spr-mode, .spr-btn { transition: none; }
+        }
+      </style>
+
+      <article class="card">
+        <!-- ══ 장 머리 ═══════════════════════════════════════ -->
+        <header class="ch-cover">
+          <span class="eyebrow">소방방재공학 교재 · 제8장 · 수계소화</span>
+          <h1>네 갈래로 나뉜 물 — <em>스프링클러설비</em>의 작동 원리와 수리 설계</h1>
+          <p class="ch-abstract">
+            스프링클러는 불을 끄는 기계가 아니라, 불이 스스로 커지는 속도보다 물이 도착하는 시간을 앞세우는 장치다.
+            같은 물과 같은 헤드를 쓰면서도 설비가 습식·건식·준비작동식·일제살수식으로 갈라지는 까닭은 물의 성질이 아니라
+            <b>배관이 놓이는 환경</b>과 <b>물이 새었을 때 잃는 것</b>, 그리고 <b>불이 번지는 속도</b>가 서로 다른 트레이드오프를
+            만들기 때문이다. 이 장은 그 갈래에서 출발해 유수검지장치가 차압으로 열리는 원리, 수원과 방수량의 산술,
+            배관 구경과 헤드 간격이 지키는 기하학, 그리고 완공 뒤 성능이 무너지는 자리를 차례로 다룬다.
+          </p>
+          <div class="meta-row">
+            <span class="meta-pill">8.1 ~ 8.9 · 아홉 개 절</span>
+            <span class="meta-pill">표 6 · 그림 5</span>
+            <span class="meta-pill">유수검지장치 · 수원 · 헤드 배치</span>
+
+            <button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="study" data-fx-report-round="2026-12-04" data-fx-report-label="오늘의 공부 · 제8장 · 스프링클러설비" data-fx-report-context="교안 본문·표·수식의 오류">⚠️ 오류 신고</button></div>
+
+        </header>
+
+        <!-- ══ 시뮬레이션 ═════════════════════════════════════ -->
+        <div class="spr-sim" id="sprSim" aria-label="스프링클러설비 작동 시뮬레이션">
+          <div class="spr-hd">
+            <b>⚙️ 작동 시뮬레이션</b>
+            <span class="tag" id="sprModeTag">습식</span>
+          </div>
+          <div class="spr-modes" role="group" aria-label="설비 방식 선택">
+            <button type="button" class="spr-mode on" data-mode="wet" aria-pressed="true">습식<small>물 채움</small></button>
+            <button type="button" class="spr-mode" data-mode="dry" aria-pressed="false">건식<small>공기 채움</small></button>
+            <button type="button" class="spr-mode" data-mode="pre" aria-pressed="false">준비작동식<small>감지 2회로</small></button>
+            <button type="button" class="spr-mode" data-mode="deluge" aria-pressed="false">일제살수식<small>개방형 헤드</small></button>
+          </div>
+
+          <div class="spr-stage" aria-live="polite">
+            <span class="n" id="sprStageNo">1</span>
+            <span class="t" id="sprStageName">대기 — 배관에 물이 차 있다</span>
+            <span class="c" id="sprClock">0.0 s</span>
+          </div>
+
+          <div class="spr-canvas">
+            <canvas id="sprCanvas" width="1000" height="620" aria-label="수원·펌프·유수검지장치·교차배관·가지배관·헤드·화원으로 이어지는 스프링클러설비 단면 시뮬레이션"></canvas>
+            <div class="spr-ovl">
+              <span id="sprOvlMode">습식 · 2차측 물</span>
+              <span id="sprOvlState" class="ok">정상 감시</span>
+            </div>
+          </div>
+
+          <div class="spr-tiles">
+            <div class="spr-tile"><u>1차측 압력</u><b id="sprP1">0.35<i>㎫</i></b></div>
+            <div class="spr-tile"><u>2차측 압력</u><b id="sprP2">0.30<i>㎫</i></b></div>
+            <div class="spr-tile"><u>방수량</u><b id="sprQ">0<i>L/min</i></b></div>
+            <div class="spr-tile hot"><u>헤드 온도</u><b id="sprT">20<i>℃</i></b></div>
+            <div class="spr-tile"><u>경과시간</u><b id="sprClock2">0.0<i>s</i></b></div>
+            <div class="spr-tile"><u>개방 헤드</u><b id="sprN">0<i>개</i></b></div>
+          </div>
+
+          <div class="spr-ctl">
+            <button type="button" class="spr-btn play" id="sprPlay">▶ 재생</button>
+            <button type="button" class="spr-btn" id="sprReset" aria-label="초기화">↺</button>
+            <button type="button" class="spr-btn" id="sprVoice" aria-pressed="false" title="단계별 음성 설명">🔈 설명</button>
+            <button type="button" class="spr-btn" id="sprSfx" aria-pressed="false" title="상황별 효과음">🔔 소리</button>
+          </div>
+
+          <div class="spr-narr" id="sprNarr"></div>
+          <div class="spr-jumps" id="sprJumps" role="group" aria-label="단계 이동"></div>
+          <p class="spr-foot">※ 수치는 NFTC 103의 기준값을 따르되, 압력·유량의 시간 변화는 원리를 보이기 위한 개념값입니다.</p>
+        </div>
+
+        <nav class="ch-toc" aria-label="이 장의 구성">
+            <b>이 장의 구성</b>
+            <ol>
+              <li><span>8.1</span>네 가지로 갈라지는 이유</li>
+              <li><span>8.2</span>유수검지장치 — 차압으로 여는 클래퍼</li>
+              <li><span>8.3</span>지연과 가속 — 리타딩 체임버와 급속개방장치</li>
+              <li><span>8.4</span>수원과 방수량의 산술</li>
+              <li><span>8.5</span>배관 구경과 압력의 예산</li>
+              <li><span>8.6</span>헤드 배치의 기하학</li>
+              <li><span>8.7</span>방호구역과 일제개방밸브</li>
+              <li><span>8.8</span>완공과 유지관리 — 물이 도달하는지 확인하는 일</li>
+              <li><span>8.9</span>설계 검토의 점검 항목</li>
+            </ol>
+          </nav>
+
+        <!-- ══ 8.1 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s81">
+          <h2><span class="sn">8.1</span>네 가지로 갈라지는 이유</h2>
+
+          <p>
+            <b>물이 이기는 방식은 하나다.</b> 물은 비열이 4.18 kJ/(kg·K)로 공기의 네 배가 넘고, 100 ℃에서 증발할 때
+            1 kg당 2,257 kJ를 빼앗는다. 연소면에 닿은 물이 데워지고 끓는 동안 열을 흡수하므로, 연료 표면의 온도가
+            열분해 온도 아래로 내려가면 불은 스스로 꺼진다. 스프링클러의 설계는 이 화학을 바꾸는 일이 아니라,
+            <span class="hl">물이 도착하는 시간을 화재가 커지는 시간보다 짧게 만드는 일</span>이다. 그 시간을 짧게 하려면
+            물을 헤드 가까이에 두어야 하고, 가까이 두는 방식이 건물의 환경과 충돌하는 지점에서 네 갈래가 생긴다.
+          </p>
+
+          <p>
+            <b>첫 번째 충돌은 얼음이다.</b> 물은 0 ℃에서 부피가 늘며 얼고, 배관을 채운 채 얼면 관을 갈라 놓는다.
+            그래서 무대부처럼 겨울에 문을 열어 두는 곳, 주차장 진입 램프, 창고의 처마 밑처럼 상시 난방이 어려운
+            구역에서는 배관에 물을 두지 않는다. 물 대신 압축공기나 질소를 채우면 동결 문제가 사라지지만, 공기는
+            압축될 수 있으므로 <b>물이 밀려 들어오는 시간</b>이라는 새 비용을 낸다.
+          </p>
+
+          <p>
+            <b>두 번째 충돌은 수손(水損)이다.</b> 배관에 물이 차 있으면 헤드 하나가 오작동하거나 배관이 파손될 때
+            그 물이 그대로 쏟아진다. 서버실·전산실·박물관·반도체 공정처럼 물 자체가 재산인 공간에서는 작은 누수도
+            화재보다 큰 손실이 된다. 이때는 2차측을 대기압으로 비워 두고, <b>두 개의 감지기가 동시에</b> 화재를
+            확인한 뒤에야 물을 들이는 방식이 쓰인다. 감지의 확증이 물을 들이는 대가로 지불되는 것이다.
+          </p>
+
+          <p>
+            <b>세 번째 충돌은 번지는 속도다.</b> 무대부의 막, 특수가연물 더미, 방화구획을 관통하는 컨베이어 주변처럼
+            불이 순식간에 넓은 면적으로 퍼지는 곳에서는 헤드 하나가 열려 국소를 적시는 것으로는 늦다. 이때는
+            헤드를 처음부터 열어 두고, 밸브 하나를 열면 담당 구역 전체가 동시에 물을 뿌리는 방식이 필요하다.
+            대신 오작동하면 그 넓은 면적이 한꺼번에 물에 잠긴다.
+          </p>
+
+          <div class="tbl-cap">표 8-1 · 네 방식 — 무엇을 2차측에 두고, 무엇으로 밸브를 여는가</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp wrap">
+              <thead><tr><th>방식</th><th>2차측 상태 · 헤드</th><th>밸브를 여는 신호</th><th>얻는 것 / 잃는 것</th></tr></thead>
+              <tbody>
+                <tr><td>습식</td><td>항상 물 · 폐쇄형</td><td>헤드 개방에 따른 2차측 압력 저하</td><td class="why">가장 빠르고 단순하다 / 동결과 수손에 무방비다</td></tr>
+                <tr><td>건식</td><td>압축공기 · 폐쇄형</td><td>공기 방출에 따른 2차측 압력 저하</td><td class="why">동결이 없다 / 공기가 빠지는 시간만큼 물이 늦다</td></tr>
+                <tr><td>준비작동식</td><td>대기압(감시용 저압) · 폐쇄형</td><td>교차회로 감지기 2개 동시 감지</td><td class="why">오작동에 물이 없어 수손이 작다 / 감지와 충수만큼 늦다</td></tr>
+                <tr><td>일제살수식</td><td>대기압 · 개방형</td><td>감지기 또는 수동 기동</td><td class="why">넓은 면적을 동시에 적신다 / 오작동 시 수손이 가장 크다</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <b>부압식이라는 다섯 번째 갈래.</b> 준비작동식의 변형으로, 2차측을 대기압보다 낮은 부압으로 유지하는
+            방식이 있다. 배관이나 헤드가 손상되면 물이 새는 대신 <b>공기가 빨려 들어와</b> 압력이 변하고, 그 변화로
+            손상을 먼저 알아챈다. 물이 없는 상태를 유지하면서 누설까지 감시하려는 발상이다. 네 방식의 경계는
+            이처럼 “2차측에 무엇을 두는가”와 “무엇이 밸브를 여는가”라는 두 축으로 정리된다.
+          </p>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 344 216" role="img" aria-label="네 가지 스프링클러 방식의 2차측 상태와 밸브 개방 신호를 비교한 도해">
+                <defs>
+                  <marker id="m81" class="mk" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z"/></marker>
+                </defs>
+                <text x="12" y="14" class="tm" font-size="8">2차측에 무엇이 차 있는가</text>
+                <text x="12" y="30" class="tb" font-size="7.6">물</text>
+                <line x1="30" y1="27" x2="120" y2="27" class="ln-b"/>
+                <text x="128" y="30" class="tb" font-size="7.6">공기</text>
+                <line x1="148" y1="27" x2="238" y2="27" class="ln-b dash"/>
+                <text x="246" y="30" class="tr" font-size="7.6">대기압</text>
+                <line x1="280" y1="27" x2="332" y2="27" class="ln-mid dash"/>
+
+                <rect x="12" y="42" width="74" height="150" rx="7" class="box"/>
+                <text x="49" y="57" class="tk" font-size="8.4" text-anchor="middle">습식</text>
+                <rect x="22" y="66" width="54" height="20" rx="4" class="bar-1"/>
+                <text x="49" y="80" class="tk" font-size="7" text-anchor="middle">물</text>
+                <text x="49" y="100" class="tm" font-size="6.6" text-anchor="middle">헤드 열림</text>
+                <line x1="49" y1="104" x2="49" y2="116" class="ln" marker-end="url(#m81)"/>
+                <text x="49" y="128" class="tb" font-size="6.6" text-anchor="middle">즉시 방수</text>
+                <text x="49" y="146" class="tm" font-size="6.4" text-anchor="middle">동결 · 수손</text>
+                <text x="49" y="158" class="tr" font-size="6.4" text-anchor="middle">취약</text>
+
+                <rect x="94" y="42" width="74" height="150" rx="7" class="box"/>
+                <text x="131" y="57" class="tk" font-size="8.4" text-anchor="middle">건식</text>
+                <rect x="104" y="66" width="54" height="20" rx="4" class="bar-3"/>
+                <text x="131" y="80" class="tk" font-size="7" text-anchor="middle">공기</text>
+                <text x="131" y="100" class="tm" font-size="6.6" text-anchor="middle">공기 방출</text>
+                <line x1="131" y1="104" x2="131" y2="116" class="ln" marker-end="url(#m81)"/>
+                <text x="131" y="128" class="tb" font-size="6.6" text-anchor="middle">충수 후 방수</text>
+                <text x="131" y="146" class="tm" font-size="6.4" text-anchor="middle">동결 없음</text>
+                <text x="131" y="158" class="tr" font-size="6.4" text-anchor="middle">도달 지연</text>
+
+                <rect x="176" y="42" width="74" height="150" rx="7" class="box"/>
+                <text x="213" y="57" class="tk" font-size="8.4" text-anchor="middle">준비작동식</text>
+                <rect x="186" y="66" width="54" height="20" rx="4" class="ln-soft" fill="none"/>
+                <text x="213" y="80" class="tm" font-size="6.8" text-anchor="middle">대기압</text>
+                <text x="213" y="100" class="tm" font-size="6.4" text-anchor="middle">감지기 2회로</text>
+                <line x1="213" y1="104" x2="213" y2="116" class="ln" marker-end="url(#m81)"/>
+                <text x="213" y="128" class="tb" font-size="6.4" text-anchor="middle">밸브 열고 충수</text>
+                <text x="213" y="146" class="tm" font-size="6.4" text-anchor="middle">수손 없음</text>
+                <text x="213" y="158" class="tr" font-size="6.4" text-anchor="middle">두 단계 지연</text>
+
+                <rect x="258" y="42" width="74" height="150" rx="7" class="box"/>
+                <text x="295" y="57" class="tk" font-size="8.4" text-anchor="middle">일제살수식</text>
+                <rect x="268" y="66" width="54" height="20" rx="4" class="ln-soft" fill="none"/>
+                <text x="295" y="80" class="tm" font-size="6.8" text-anchor="middle">대기압</text>
+                <text x="295" y="100" class="tm" font-size="6.4" text-anchor="middle">개방형 헤드</text>
+                <line x1="295" y1="104" x2="295" y2="116" class="ln" marker-end="url(#m81)"/>
+                <text x="295" y="128" class="tb" font-size="6.4" text-anchor="middle">전 구역 동시</text>
+                <text x="295" y="146" class="tm" font-size="6.4" text-anchor="middle">폭발적 화재</text>
+                <text x="295" y="158" class="tr" font-size="6.4" text-anchor="middle">대량 수손</text>
+
+                <text x="12" y="206" class="tm" font-size="6.8">아래로 갈수록 ‘물이 도착하는 시간’이 길어지고, 위로 갈수록 ‘물이 새었을 때의 손실’이 커진다.</text>
+              </svg>
+            </div>
+            <figcaption class="fig-cap"><b>그림 8-1</b> 네 방식의 두 축 — 2차측에 무엇을 두는지가 동결·수손을 정하고, 무엇이 밸브를 여는지가 도달 시간을 정한다.</figcaption>
+          </figure>
+        </section>
+
+        <!-- ══ 8.2 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s82">
+          <h2><span class="sn">8.2</span>유수검지장치 — 차압으로 여는 클래퍼</h2>
+
+          <p>
+            <b>밸브는 전기로 열리지 않는다.</b> 습식과 건식의 유수검지장치는 전원도, 감지기도 쓰지 않고 물이 흐르는
+            힘만으로 열린다. 그 중심에 <b>클래퍼(clapper)</b>라는 판이 있다. 평상시 클래퍼는 1차측(가압송수장치 쪽)의
+            수압에 눌려 시트에 붙어 있고, 2차측(헤드 쪽)의 압력이 반대편에서 이를 밀어 준다. 두 힘의 차가 클래퍼를
+            시트에 밀어 붙이는 순수압력이므로, <span class="hl b">2차측 압력이 조금만 떨어져도 차압이 커져 클래퍼가
+            밀려 올라간다</span>. 스프링이 없어도 닫힘을 유지하고, 동시에 역류를 막는 체크밸브 역할까지 겸한다.
+          </p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">F = ( P<sub>1</sub> − P<sub>2</sub> ) · A<sub>c</sub></span>
+            <ul class="sym">
+              <li><span class="vs">F</span> : 클래퍼를 시트에 누르는 순수압력(N)</li>
+              <li><span class="vs">P<sub>1</sub></span> : 1차측 수압(㎫)</li>
+              <li><span class="vs">P<sub>2</sub></span> : 2차측 압력(㎫)</li>
+              <li><span class="vs">A<sub>c</sub></span> : 클래퍼의 유효면적(㎡)</li>
+            </ul>
+            <p class="sym-note">압력은 단위면적당 힘이므로, 면적을 곱하면 힘이 된다(1 ㎫ = 1 N/㎟ = 10<sup>6</sup> N/㎡).</p>
+            <p class="sym-eg">유효면적 0.02 ㎡, 1차측 0.35 ㎫, 2차측 0.30 ㎫인 대기 상태에서 F = (0.35 − 0.30) × 0.02 × 10<sup>6</sup> =
+              <span class="num">1,000 N</span>이다. 헤드가 열려 2차측이 0.05 ㎫로 떨어지면 F = 0.30 × 0.02 × 10<sup>6</sup> =
+              <span class="num">6,000 N</span> — 여섯 배의 힘이 클래퍼를 밀어 올린다.</p>
+          </div>
+
+          <p>
+            <b>열린 뒤에 무슨 일이 일어나는가.</b> 클래퍼가 열리면 1차측 물이 2차측으로 넘어가고, 그 흐름이
+            압력스위치를 눌러 화재 신호를 보내며, 물이 리타딩 체임버를 거치며 경보를 울린다. 동시에 2차측 압력이
+            더 떨어지므로 클래퍼는 완전히 열린 자리에 머문다. 이때 흐름이 끊기면 클래퍼는 다시 닫히므로,
+            <b>클래퍼의 위치 자체가 유수(有水)의 증거</b>가 된다. 유수검지장치라는 이름이 여기서 나온다.
+          </p>
+
+          <p>
+            <b>펌프는 그 다음에 따라온다.</b> 도시상수도만으로도 초기 방수는 가능하지만, 여러 헤드가 동시에 열리면
+            관로 압력이 곧바로 무너진다. 그래서 기동용수압개폐장치가 배관 압력의 하강을 감지해 펌프를 기동하고,
+            유수검지장치의 발신 신호가 이를 보조한다. 펌프가 한 번 기동하면 <b>자동으로 정지하지 않는다</b>. 화재가
+            꺼진 뒤에도 물이 계속 흐르는 것이 정상 동작이며, 정지는 사람이 확인하고 누른다.
+          </p>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 344 224" role="img" aria-label="수원에서 펌프, 유수검지장치의 클래퍼와 리타딩 체임버, 교차배관과 가지배관, 헤드로 이어지는 습식 스프링클러 계통도">
+                <defs>
+                  <marker id="m82" class="mk" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z"/></marker>
+                  <marker id="m82b" class="mk-b" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z"/></marker>
+                  <marker id="m82r" class="mk" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z"/></marker>
+                </defs>
+                <rect x="14" y="154" width="58" height="52" rx="4" class="box"/>
+                <path d="M16,176 L70,176 L70,204 L16,204 Z" class="bar-2"/>
+                <text x="43" y="168" class="tb" font-size="7" text-anchor="middle">수원</text>
+                <text x="43" y="147" class="tm" font-size="6.4" text-anchor="middle">1.6 ㎥ × 기준개수</text>
+
+                <line x1="72" y1="192" x2="96" y2="192" class="ln-b" marker-end="url(#m82b)"/>
+                <circle cx="116" cy="192" r="19" class="box"/>
+                <circle cx="116" cy="192" r="12" class="ln-b"/>
+                <path d="M116,182 L116,202 M106,192 L126,192 M109,185 L123,199 M123,185 L109,199" class="ln-mid"/>
+                <text x="116" y="221" class="tk" font-size="6.8" text-anchor="middle">펌프</text>
+
+                <line x1="136" y1="192" x2="170" y2="192" class="ln-b" marker-end="url(#m82b)"/>
+                <path d="M146,186 L154,198 M154,186 L146,198" class="ln-r"/>
+                <text x="150" y="182" class="tm" font-size="6" text-anchor="middle">체크</text>
+                <circle cx="164" cy="180" r="6" class="box"/>
+                <line x1="164" y1="180" x2="168" y2="175" class="ln-r"/>
+                <text x="164" y="170" class="tr" font-size="6" text-anchor="middle">0.35</text>
+
+                <rect x="180" y="146" width="46" height="64" rx="5" class="box"/>
+                <line x1="203" y1="160" x2="203" y2="196" class="ln-ink2"/>
+                <path d="M186,192 L218,178" class="ln-thick"/>
+                <text x="203" y="140" class="tk" font-size="6.6" text-anchor="middle">유수검지장치</text>
+                <text x="226" y="176" class="tr" font-size="6" text-anchor="start">클래퍼</text>
+
+                <rect x="228" y="150" width="26" height="24" rx="4" class="box"/>
+                <circle cx="241" cy="162" r="3" class="bar-1"/>
+                <text x="241" y="186" class="tm" font-size="5.8" text-anchor="middle">리타딩</text>
+                <line x1="226" y1="162" x2="228" y2="162" class="ln-mid"/>
+
+                <line x1="203" y1="146" x2="203" y2="74" class="ln-b" marker-end="url(#m82b)"/>
+                <text x="207" y="112" class="tb" font-size="6.2">2차측</text>
+                <circle cx="228" cy="96" r="6" class="box"/>
+                <line x1="228" y1="96" x2="232" y2="91" class="ln-r"/>
+                <text x="228" y="86" class="tr" font-size="6" text-anchor="middle">0.30</text>
+
+                <line x1="203" y1="74" x2="322" y2="74" class="ln-ink2"/>
+                <text x="250" y="70" class="tm" font-size="6.2">교차배관 40 ㎜ 이상</text>
+                <line x1="203" y1="96" x2="322" y2="96" class="ln-ink2"/>
+                <text x="252" y="108" class="tm" font-size="6.2">가지배관 (헤드 8개 이하)</text>
+
+                <line x1="236" y1="96" x2="236" y2="112" class="ln-b"/>
+                <line x1="262" y1="96" x2="262" y2="112" class="ln-b"/>
+                <line x1="288" y1="96" x2="288" y2="112" class="ln-b"/>
+                <line x1="312" y1="96" x2="312" y2="112" class="ln-b"/>
+                <path d="M231,112 L241,112 L236,119 Z" class="bar-1"/>
+                <path d="M257,112 L267,112 L262,119 Z" class="bar-1"/>
+                <path d="M283,112 L293,112 L288,119 Z" class="bar-1"/>
+                <path d="M307,112 L317,112 L312,119 Z" class="bar-1"/>
+                <text x="312" y="132" class="tr" font-size="6" text-anchor="middle">68 ℃</text>
+                <path d="M274,126 C270,140 278,146 288,150 M290,126 C294,138 300,144 306,150" class="ln-b dash"/>
+
+                <line x1="322" y1="74" x2="322" y2="150" class="ln-mid"/>
+                <rect x="316" y="150" width="12" height="10" rx="2" class="box"/>
+                <text x="322" y="172" class="tm" font-size="5.8" text-anchor="middle">시험</text>
+
+                <path d="M236,178 C230,168 232,160 236,152 C240,160 242,168 236,178 Z" class="f-flame"/>
+                <text x="228" y="176" class="tr" font-size="6" text-anchor="end">화원</text>
+                <text x="14" y="16" class="tm" font-size="7">물은 헤드까지 한 번도 멈추지 않고 이어진다 — 밸브 하나가 그 길의 목을 쥐고 있다.</text>
+              </svg>
+            </div>
+            <figcaption class="fig-cap"><b>그림 8-2</b> 습식 계통 — 수원·펌프·체크밸브·유수검지장치(클래퍼)·교차배관·가지배관·헤드. 2차측 압력이 떨어지는 순간 클래퍼가 열리고, 그 흐름이 곧 신호가 된다.</figcaption>
+          </figure>
+        </section>
+
+        <!-- ══ 8.3 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s83">
+          <h2><span class="sn">8.3</span>지연과 가속 — 리타딩 체임버와 급속개방장치</h2>
+
+          <p>
+            <b>배관의 압력은 화재 없이도 흔들린다.</b> 급수 압력의 변동, 충압펌프의 기동, 다른 설비의 사용,
+            급격한 밸브 조작이 만드는 수격은 2차측 압력을 순간적으로 떨어뜨린다. 습식 유수검지장치가 이 미세한
+            흔들림마다 경보를 울린다면, 건물 전체가 하루에도 몇 번씩 헛경보에 멈출 것이다. 그래서 클래퍼가 열린
+            직후의 물을 곧바로 경보로 바꾸지 않고, <b>잠시 모아 두었다가 판단하는</b> 장치를 둔다. 이것이
+            리타딩 체임버(retarding chamber)다.
+          </p>
+
+          <p>
+            <b>작은 구멍이 시간을 만든다.</b> 체임버로 들어오는 물은 작은 오리피스를 지난다. 압력이 잠깐 떨어져
+            소량의 물이 흘러들면 그 물은 오리피스로 빠져나가고 압력스위치는 눌리지 않는다. 반대로 헤드가 열려
+            <span class="hl">지속적인 유량</span>이 흐르면 유입량이 배출량을 앞질러 체임버의 수위가 차오르고, 물이
+            스위치를 밀어 올려 경보가 울린다. 지연 시간은 체임버의 부피와 오리피스의 유량으로 정해지므로,
+            설계값이 아니라 <b>제품의 물리량</b>이다. 통상 수십 초(제품에 따라 30~90초)의 지연이 생긴다.
+          </p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">Q<sub>o</sub> = C · A<sub>o</sub> · <span class="fx-rad">√<span class="fx-rad-v">2 · ΔP / ρ</span></span>&nbsp;&nbsp;,&nbsp;&nbsp; t<sub>지연</sub> ≈ <span class="fx-frac"><span class="fx-num">V<sub>c</sub></span><span class="fx-den">Q<sub>o</sub></span></span></span>
+            <ul class="sym">
+              <li><span class="vs">Q<sub>o</sub></span> : 오리피스를 지나는 유량(㎥/s)</li>
+              <li><span class="vs">C</span> : 유량계수(무차원, 보통 0.6 전후)</li>
+              <li><span class="vs">A<sub>o</sub></span> : 오리피스 단면적(㎡)</li>
+              <li><span class="vs">ΔP</span> : 오리피스 앞뒤의 압력차(㎩)</li>
+              <li><span class="vs">ρ</span> : 물의 밀도(㎏/㎥, 약 1,000)</li>
+              <li><span class="vs">V<sub>c</sub></span> : 체임버의 유효부피(㎥)</li>
+            </ul>
+            <p class="sym-eg">체임버 0.5 L, 오리피스 3 ㎟, 압력차 0.02 ㎫이면 Q<sub>o</sub> ≒ 0.70 L/min이므로
+              t<sub>지연</sub> ≈ 0.5 ÷ 0.70 × 60 ≒ <span class="num">43초</span>가 된다. 같은 체임버에서 압력차가 네 배가 되면
+              유량은 두 배가 되어 지연은 절반이 된다.</p>
+          </div>
+
+          <p>
+            <b>건식은 반대 문제를 안는다.</b> 2차측이 공기로 차 있으면 헤드가 열려도 압력은 천천히 떨어진다.
+            공기는 압축될 수 있어서 일부가 빠져나가도 남은 공기가 팽창하며 압력을 지지하고, 물이 배관에 들어오면
+            그 물이 남은 공기를 다시 압축하며 흐른다. 그래서 <b>물이 가장 먼 헤드에 닿는 시간</b>이 화재 성장
+            시간과 경쟁하게 된다. 이 지연을 줄이는 장치가 급속개방장치다.
+          </p>
+
+          <p>
+            <b>액셀러레이터는 밸브를 빨리 열고, 익조스터는 공기를 빨리 뺀다.</b> 액셀러레이터는 2차측 압력이
+            일정 비율로 떨어지는 것을 감지하면 1차측 수압을 밸브의 중간 챔버에 작용시켜 클래퍼를 조기에 연다.
+            익조스터는 이젝터(분사 노즐)로 배관 안의 공기를 밖으로 빨아내 압력 강하 자체를 가속한다. 둘은
+            같은 목표를 서로 다른 지점에서 앞당기며, 배관 내용적이 큰 건식설비에서 함께 쓰이기도 한다.
+            <span class="hl b">동결을 피하려고 공기를 넣은 대가를, 공기를 빼는 속도로 되사는 셈</span>이다.
+          </p>
+
+          <div class="tbl-cap">표 8-2 · 밸브를 이루는 부품 — 누가 무엇을 판단하는가</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp wrap">
+              <thead><tr><th>부품</th><th>하는 일</th><th>없으면 생기는 일</th></tr></thead>
+              <tbody>
+                <tr><td>클래퍼</td><td>1차측과 2차측의 차압으로 열리고 닫히며, 역류를 막는다</td><td class="why">압력이 떨어져도 물이 흐르지 않거나, 한 번 흐른 물이 되돌아온다</td></tr>
+                <tr><td>리타딩 체임버</td><td>작은 오리피스로 유입을 지연시켜 지속 유량만 경보로 인정한다</td><td class="why">수격·급수 변동마다 헛경보가 울린다</td></tr>
+                <tr><td>압력스위치</td><td>유수에 따른 압력 변화를 전기 신호로 바꾼다</td><td class="why">밸브는 열렸는데 수신기에 화재 신호가 가지 않는다</td></tr>
+                <tr><td>액셀러레이터</td><td>2차측 압력 저하를 감지해 1차측 수압으로 클래퍼를 조기에 연다</td><td class="why">건식 배관이 길수록 물이 도착하는 시간이 길어진다</td></tr>
+                <tr><td>익조스터</td><td>이젝터로 배관 안의 공기를 강제로 빼낸다</td><td class="why">공기 압축 때문에 압력 강하가 더디고 충수가 늦다</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 344 200" role="img" aria-label="습식과 건식 설비에서 헤드 개방부터 방수까지 걸리는 시간을 비교한 시간축 도해">
+                <defs>
+                  <marker id="m83" class="mk" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z"/></marker>
+                  <marker id="m83g" class="mk-g" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z"/></marker>
+                  <marker id="m83b" class="mk-b" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z"/></marker>
+                </defs>
+                <text x="12" y="16" class="tk" font-size="8">헤드 개방 → 방수까지의 시간 예산</text>
+                <line x1="30" y1="46" x2="330" y2="46" class="ln-mid"/>
+
+                <text x="12" y="42" class="tb" font-size="7">습식</text>
+                <rect x="30" y="34" width="14" height="12" rx="2" class="bar-1"/>
+                <rect x="44" y="34" width="70" height="12" rx="2" class="bar-2"/>
+                <rect x="114" y="34" width="26" height="12" rx="2" class="bar-3"/>
+                <text x="44" y="30" class="tm" font-size="5.8">클래퍼</text>
+                <text x="79" y="30" class="tm" font-size="5.8" text-anchor="middle">리타딩 지연</text>
+                <text x="127" y="30" class="tm" font-size="5.8" text-anchor="middle">방수</text>
+
+                <line x1="30" y1="82" x2="330" y2="82" class="ln-mid"/>
+                <text x="12" y="78" class="tb" font-size="7">건식</text>
+                <rect x="30" y="70" width="14" height="12" rx="2" class="bar-1"/>
+                <rect x="44" y="70" width="46" height="12" rx="2" class="bar-3"/>
+                <rect x="90" y="70" width="88" height="12" rx="2" class="f-smoke2"/>
+                <rect x="178" y="70" width="26" height="12" rx="2" class="bar-3"/>
+                <text x="44" y="66" class="tm" font-size="5.8">클래퍼</text>
+                <text x="134" y="66" class="tm" font-size="5.8" text-anchor="middle">공기 방출 · 물 충수</text>
+                <text x="191" y="66" class="tm" font-size="5.8" text-anchor="middle">방수</text>
+                <line x1="90" y1="90" x2="178" y2="90" class="ln-g" marker-start="url(#m83g)" marker-end="url(#m83g)"/>
+                <text x="134" y="102" class="tg" font-size="6" text-anchor="middle">급속개방장치가 줄이는 구간</text>
+
+                <line x1="30" y1="132" x2="330" y2="132" class="ln-mid"/>
+                <text x="12" y="128" class="tb" font-size="7">준비작동식</text>
+                <rect x="30" y="120" width="40" height="12" rx="2" class="f-margin"/>
+                <rect x="70" y="120" width="52" height="12" rx="2" class="bar-3"/>
+                <rect x="122" y="120" width="30" height="12" rx="2" class="bar-2"/>
+                <text x="50" y="116" class="tm" font-size="5.8" text-anchor="middle">감지 2회로</text>
+                <text x="96" y="116" class="tm" font-size="5.8" text-anchor="middle">충수</text>
+                <text x="137" y="116" class="tm" font-size="5.8" text-anchor="middle">헤드 열림</text>
+                <text x="158" y="128" class="tm" font-size="6">← 여기서부터 방수</text>
+
+                <line x1="30" y1="170" x2="330" y2="170" class="ln-mid"/>
+                <text x="12" y="166" class="tb" font-size="7">일제살수식</text>
+                <rect x="30" y="158" width="44" height="12" rx="2" class="f-margin"/>
+                <rect x="74" y="158" width="18" height="12" rx="2" class="bar-1"/>
+                <rect x="92" y="158" width="30" height="12" rx="2" class="bar-2"/>
+                <text x="52" y="154" class="tm" font-size="5.8" text-anchor="middle">감지·수동</text>
+                <text x="83" y="154" class="tm" font-size="5.8" text-anchor="middle">밸브</text>
+                <text x="107" y="154" class="tm" font-size="5.8" text-anchor="middle">동시 방수</text>
+                <text x="126" y="170" class="tm" font-size="6">헤드는 이미 열려 있다</text>
+
+                <text x="12" y="192" class="tm" font-size="6.6">가로축은 개념적인 시간이며, 실제 값은 배관 내용적·압력·제품 성능에 따라 달라진다.</text>
+              </svg>
+            </div>
+            <figcaption class="fig-cap"><b>그림 8-3</b> 네 방식의 시간 예산 — 습식은 리타딩 지연이, 건식은 공기 배출과 충수가, 준비작동식은 감지와 충수가 각각 지배한다.</figcaption>
+          </figure>
+        </section>
+
+        <!-- ══ 8.4 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s84">
+          <h2><span class="sn">8.4</span>수원과 방수량의 산술</h2>
+
+          <p>
+            <b>80 L/min은 어디서 온 숫자인가.</b> 헤드의 방수구는 작은 오리피스다. 오리피스를 지나는 유량은
+            압력의 제곱근에 비례하므로, 기준은 “0.1 ㎫에서 80 L/min”이라는 한 점으로 헤드의 성능을 규정한다.
+            이 한 점이 있으면 다른 압력에서의 유량은 비례식으로 계산된다. 0.1 ㎫는 물기둥 10.2 m에 해당하며,
+            이 높이의 압력이 물방울을 충분히 잘게 부수어 연소면을 뚫고 스며들게 하는 최소선으로 잡힌 값이다.
+            압력이 이보다 낮으면 물방울이 커져 연소면 위를 흘러내리고, 1.2 ㎫를 넘으면 안개처럼 흩어져
+            연소면에 닿기 전에 날아간다.
+          </p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">Q = K · <span class="fx-rad">√<span class="fx-rad-v">P</span></span>&nbsp;&nbsp;,&nbsp;&nbsp; K = <span class="fx-frac"><span class="fx-num">Q<sub>0</sub></span><span class="fx-den"><span class="fx-rad">√<span class="fx-rad-v">P<sub>0</sub></span></span></span></span></span>
+            <ul class="sym">
+              <li><span class="vs">Q</span> : 방수량(L/min)</li>
+              <li><span class="vs">K</span> : 헤드의 유량계수(L/(min·㎫<sup>0.5</sup>))</li>
+              <li><span class="vs">P</span> : 헤드 선단의 방수압력(㎫)</li>
+              <li><span class="vs">Q<sub>0</sub></span> : 기준 방수량(L/min, 80)</li>
+              <li><span class="vs">P<sub>0</sub></span> : 기준 방수압력(㎫, 0.1)</li>
+            </ul>
+            <p class="sym-eg">K = 80 ÷ √0.1 ≒ <span class="num">253</span>이므로, 0.05 ㎫에서는 253 × √0.05 ≒
+              <span class="num">57 L/min</span>, 0.2 ㎫에서는 <span class="num">113 L/min</span>이 된다. 압력을 네 배로 올리면
+              유량은 두 배가 될 뿐이다.</p>
+          </div>
+
+          <p>
+            <b>20분은 무엇을 사는 시간인가.</b> 기준은 수원의 저수량을 “헤드 1개당 1.6 ㎥”로 정한다. 이 값은
+            80 L/min으로 20분 동안 뿌리는 양과 정확히 같다(80 × 20 = 1,600 L). 20분은 화재를 완전히 끄는 시간이
+            아니라, <b>소방대가 도착해 수원을 이어 받을 때까지 버티는 시간</b>이다. 같은 기준이 비상전원의 작동
+            시간(20분)과 내연기관의 연료량(20분 운전분)에도 반복되는 것은 우연이 아니다. 세 장치가 같은 가정
+            위에 서 있다.
+          </p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">V = n · 1.6 = <span class="fx-frac"><span class="fx-num">n · 80 · 20</span><span class="fx-den">1,000</span></span></span>
+            <ul class="sym">
+              <li><span class="vs">V</span> : 수원의 유효수량(㎥)</li>
+              <li><span class="vs">n</span> : 기준개수(개) — 동시에 열린다고 보는 헤드의 수</li>
+              <li><span class="vs">80</span> : 헤드 1개의 기준 방수량(L/min)</li>
+              <li><span class="vs">20</span> : 기준 방수시간(min)</li>
+              <li><span class="vs">1,000</span> : L를 ㎥로 바꾸는 환산계수</li>
+            </ul>
+            <p class="sym-eg">기준개수 20개인 판매시설이면 V = 20 × 1.6 = <span class="num">32 ㎥</span>이고, 여기에 유효수량의
+              3분의 1 이상을 옥상에 두어야 하므로 옥상수조는 <span class="num">약 10.7 ㎥</span> 이상이 된다.</p>
+          </div>
+
+          <div class="tbl-cap">표 8-3 · 기준개수 — 건물이 클수록, 높을수록, 가연물이 많을수록 커진다</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp wrap">
+              <thead><tr><th>설치장소</th><th>기준개수</th><th>왜 이 값인가</th></tr></thead>
+              <tbody>
+                <tr><td>지하층을 제외한 층수 10층 이하 — 그 밖의 것, 헤드 부착 높이 8 m 미만</td><td><span class="num">10</span></td><td class="why">표준적인 사무·근린 공간 — 헤드가 연기를 만나면 곧 열린다</td></tr>
+                <tr><td>지하층을 제외한 층수 10층 이하 — 공장(특수가연물 제외) <b>또는</b> 그 밖의 것 중 헤드 부착 높이 8 m 이상</td><td><span class="num">20</span></td><td class="why">공장은 부착 높이와 무관하게 20개이고, 그 밖의 용도는 천장이 8 m 이상이면 연기가 늦게 닿아 화재가 커진 뒤 열린다</td></tr>
+                <tr><td>근린생활·판매·운수시설 또는 복합건축물 중 판매시설이 설치되는 것</td><td><span class="num">30</span></td><td class="why">가연물이 밀집하고 불특정 다수가 오가며 화재하중이 크다</td></tr>
+                <tr><td>특수가연물을 저장·취급하는 공장</td><td><span class="num">30</span></td><td class="why">급격한 성장과 폭발적 연소 — 동시에 열리는 헤드가 많다</td></tr>
+                <tr><td>지하층을 제외한 층수 11층 이상, 지하가, 지하역사</td><td><span class="num">30</span></td><td class="why">소방대 접근과 피난에 시간이 걸리고, 수직으로 번지면 되돌리기 어렵다</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <b>표의 비고가 함정이다.</b> 하나의 대상물이 두 줄에 해당하면 <b>큰 쪽</b>을 기준으로 한다. 다만 각
+            기준개수에 해당하는 수원을 <b>별도로</b> 설치하면 작은 쪽을 따를 수 있다. 수원을 나누면 유량은 줄지만
+            배관·펌프·유수검지장치도 나뉘어 관리 부담이 늘어난다. 숫자를 고르는 문제가 아니라 수원을 하나로 둘지
+            나눌지의 결정이 먼저다. 수리계산에 따르는 경우에는 기준개수 대신 <b>1분당 송수량에 20을 곱한 양</b>이
+            저수량이 되므로, 계산 결과가 기준개수보다 작더라도 20분이라는 시간은 줄지 않는다.
+          </p>
+        </section>
+
+        <!-- ══ 8.5 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s85">
+          <h2><span class="sn">8.5</span>배관 구경과 압력의 예산</h2>
+
+          <p>
+            <b>구경은 유속을 정하고, 유속은 손실을 정한다.</b> 같은 유량이 좁은 관을 지나면 빨라지고, 빨라진 물은
+            관벽과 마찰하며 압력을 잃는다. 연속방정식으로 유속을 유량과 구경의 함수로 바꾸면 손실은 유량의 제곱을
+            구경의 다섯 제곱으로 나눈 값에 비례한다. 다섯 제곱이라는 지수가 구경을 키우는 결정을 매우 효율적으로
+            만든다. 같은 유량에서 40 ㎜를 50 ㎜로 올리면 손실은 <span class="eq">(40 ÷ 50)<sup>5</sup> ≒ 0.33</span>,
+            즉 <b>3분의 1</b>로 줄어든다.
+          </p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">h<sub>f</sub> = f · <span class="fx-frac"><span class="fx-num">L</span><span class="fx-den">D</span></span> · <span class="fx-frac"><span class="fx-num">V<sup>2</sup></span><span class="fx-den">2g</span></span>&nbsp;&nbsp;,&nbsp;&nbsp; V = <span class="fx-frac"><span class="fx-num">4Q</span><span class="fx-den">πD<sup>2</sup></span></span>&nbsp;&nbsp;→&nbsp;&nbsp; h<sub>f</sub> ∝ <span class="fx-frac"><span class="fx-num">Q<sup>2</sup></span><span class="fx-den">D<sup>5</sup></span></span></span>
+            <ul class="sym">
+              <li><span class="vs">h<sub>f</sub></span> : 마찰손실수두(m)</li>
+              <li><span class="vs">f</span> : 관마찰계수(무차원)</li>
+              <li><span class="vs">L</span> : 관의 길이(m)</li>
+              <li><span class="vs">D</span> : 관의 내경(m)</li>
+              <li><span class="vs">V</span> : 평균 유속(m/s)</li>
+              <li><span class="vs">Q</span> : 유량(㎥/s)</li>
+              <li><span class="vs">g</span> : 중력가속도(9.8 m/s²)</li>
+            </ul>
+            <p class="sym-eg">유량 1,600 L/min(0.0267 ㎥/s)이 40 ㎜ 관을 지나면 V = 4 × 0.0267 ÷ (3.14 × 0.04<sup>2</sup>) ≒
+              <span class="num">21 m/s</span>로, 기준 유속 6 ㎧를 크게 넘는다. 같은 유량이 50 ㎜ 관에서는
+              <span class="num">13.6 m/s</span>, 65 ㎜에서는 <span class="num">8 m/s</span>가 된다.</p>
+          </div>
+
+          <p>
+            <b>교차배관 40 ㎜와 수직배수배관 50 ㎜는 서로 다른 이유로 정해진 값이다.</b> 교차배관은 여러 개의
+            가지배관에 물을 나눠 주는 관이다. 가지배관 하나에 헤드가 최대 여덟 개까지 붙으므로, 분기점에 가까운
+            교차배관일수록 많은 유량이 모인다. 그 유량을 유속 6 ㎧ 아래로 통과시키려면 최소한 40 ㎜가 필요하다.
+            다만 패들형유수검지장치를 쓰면 교차배관을 그 장치의 구경과 같게 할 수 있는데, 패들형은 유량의 흐름을
+            패들의 움직임으로 직접 감지하므로 큰 관경에서도 압력 손실 없이 배치할 수 있기 때문이다.
+          </p>
+
+          <p>
+            수직배수배관은 물을 빼는 관이다. 이 관은 평상시 비어 있다가 시험·보수·동절기 대비로 물을 뺄 때 흐르고,
+            건식·준비작동식에서는 <b>공기가 드나드는 통로</b>도 겸한다. 물과 공기가 한 관을 오가면 물이 남아
+            고이기 쉬우므로, 남은 물이 관을 막지 않도록 50 ㎜라는 여유를 둔다. 구경이 작으면 배수가 느려지고,
+            겨울에는 남은 물이 얼어 관을 갈라 놓는다.
+          </p>
+
+          <div class="tbl-cap">표 8-4 · 배관과 급수의 수치 — 값마다 ‘무엇을 지키는 숫자’인지</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp wrap">
+              <thead><tr><th>항목</th><th>기준값</th><th>지키는 것</th></tr></thead>
+              <tbody>
+                <tr><td>교차배관</td><td><span class="num">40 ㎜</span> 이상</td><td class="why">여러 가지배관의 유량을 유속 6 ㎧ 아래로 나르는 최소 구경</td></tr>
+                <tr><td>수직배수배관</td><td><span class="num">50 ㎜</span> 이상</td><td class="why">물·공기의 배출 통로 — 남은 물의 동결과 공기 고임을 막는다</td></tr>
+                <tr><td>가지배관 유속</td><td><span class="num">6</span> ㎧ 이하</td><td class="why">헤드 선단 압력의 균형 — 소음과 마모의 상한</td></tr>
+                <tr><td>그 밖의 배관 유속</td><td><span class="num">10</span> ㎧ 이하</td><td class="why">수격과 관벽 침식의 상한</td></tr>
+                <tr><td>가지배관의 헤드</td><td>분기점 기준 한쪽 <span class="num">8</span>개 이하</td><td class="why">분기 후 유량이 몰려도 압력이 고르게 나뉘도록</td></tr>
+                <tr><td>펌프 성능</td><td>정격토출량 <span class="num">150 %</span>에서 정격압력의 <span class="num">65 %</span> 이상 · 체절 시 <span class="num">140 %</span> 이하</td><td class="why">헤드가 더 열려도 압력이 무너지지 않고, 닫힌 상태에서도 관이 견디도록</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <b>수격은 배관이 스스로 만드는 지진이다.</b> 물은 거의 압축되지 않으므로, 흐르던 물을 급히 멈추면
+            그 운동에너지가 압력파로 바뀐다. 압력 상승은 물의 밀도, 음속, 속도 변화량의 곱으로 근사된다.
+            물속 음속이 약 1,400 m/s이므로 2 m/s의 흐름을 순간에 멈추면 이론상 2.8 ㎫ — 배관의 사용압력을 훌쩍
+            넘는 압력이 생긴다. 그래서 밸브는 천천히 닫고, 급격한 개폐가 반복되는 곳에는 완충 장치를 둔다.
+            건식설비가 물을 채울 때 공기를 압축하며 흐르는 것도 이 압력파를 부드럽게 만드는 효과가 있다.
+          </p>
+        </section>
+
+        <!-- ══ 8.6 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s86">
+          <h2><span class="sn">8.6</span>헤드 배치의 기하학</h2>
+
+          <p>
+            <b>2.1 m는 살수의 도달거리다.</b> 헤드의 반사판은 물을 원뿔 모양으로 퍼뜨린다. 헤드에서 멀어질수록
+            물방울이 흩어져 단위면적당 물의 양이 줄고, 바닥에 닿는 속도도 떨어진다. 기준은 천장의 어느 점이라도
+            헤드에서 수평거리 <b>2.1 m</b> 안에 있도록 배치하라고 요구한다. 이 값은 “이 거리까지는 물이 연소면을
+            적실 만큼 도달한다”는 살수 시험의 결과다.
+          </p>
+
+          <p>
+            <b>그 값이 격자 간격을 만든다.</b> 헤드를 정사각형으로 배열하면 가장 먼 점은 격자의 네 헤드가 만드는
+            정사각형의 중심이다. 중심까지의 거리는 한 변의 길이를 √2로 나눈 값이므로, 한 변이 3.0 m이면
+            3.0 ÷ √2 ≒ 2.12 m가 되어 2.1 m 기준에 거의 맞는다. 그래서 실무에서 흔히 쓰는 3.0 m × 3.0 m 격자는
+            임의의 숫자가 아니라 <span class="hl b">2.1 m에서 역산된 값</span>이다. 내화구조에서는 2.3 m까지
+            허용되므로 격자를 3.2 m 안팎으로 넓힐 수 있고, 무대부와 특수가연물 저장소는 1.7 m로 조여 격자가
+            2.4 m로 좁아진다.
+          </p>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 340 308" role="img" aria-label="3미터 격자로 배치한 헤드 네 개와 각 헤드의 살수 반경 2.1미터 원이 겹치는 평면 도해 — 네 원이 격자 중심에서 만나지 못하는 2.12미터를 표시">
+                <defs>
+                  <marker id="m84" class="mk" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z"/></marker>
+                </defs>
+                <text x="12" y="16" class="tm" font-size="7.4">천장 평면 · 헤드 4개가 만드는 한 격자</text>
+                <rect x="120" y="90" width="100" height="100" class="f-smoke2"/>
+                <g class="ln-mid">
+                  <line x1="120" y1="90" x2="220" y2="90"/>
+                  <line x1="120" y1="190" x2="220" y2="190"/>
+                  <line x1="120" y1="90" x2="120" y2="190"/>
+                  <line x1="220" y1="90" x2="220" y2="190"/>
+                </g>
+                <circle cx="120" cy="90" r="70" class="ln-b dash" fill="none" opacity="0.7"/>
+                <circle cx="220" cy="90" r="70" class="ln-b dash" fill="none" opacity="0.7"/>
+                <circle cx="120" cy="190" r="70" class="ln-b dash" fill="none" opacity="0.7"/>
+                <circle cx="220" cy="190" r="70" class="ln-b dash" fill="none" opacity="0.7"/>
+                <circle cx="120" cy="90" r="4" class="bar-1"/>
+                <circle cx="220" cy="90" r="4" class="bar-1"/>
+                <circle cx="120" cy="190" r="4" class="bar-1"/>
+                <circle cx="220" cy="190" r="4" class="bar-1"/>
+                <circle cx="170" cy="140" r="3.4" class="f-flame"/>
+                <line x1="120" y1="90" x2="170" y2="140" class="ln-r"/>
+                <text x="186" y="114" class="tr" font-size="7">2.12 m</text>
+                <text x="120" y="82" class="tk" font-size="6.4" text-anchor="middle">H</text>
+                <text x="220" y="82" class="tk" font-size="6.4" text-anchor="middle">H</text>
+                <text x="120" y="204" class="tk" font-size="6.4" text-anchor="middle">H</text>
+                <text x="220" y="204" class="tk" font-size="6.4" text-anchor="middle">H</text>
+                <line x1="120" y1="214" x2="220" y2="214" class="ln" marker-start="url(#m84)" marker-end="url(#m84)"/>
+                <text x="170" y="226" class="tk" font-size="7" text-anchor="middle">3.0 m</text>
+                <text x="296" y="96" class="tm" font-size="6.6" text-anchor="middle">살수반경</text>
+                <text x="296" y="107" class="tb" font-size="7" text-anchor="middle">2.1 m</text>
+                <text x="170" y="284" class="tm" font-size="6.8" text-anchor="middle">격자 한 변 3.0 m의 절반 대각선 2.12 m — 기준 2.1 m보다 2 ㎝ 크다.</text>
+                <text x="170" y="298" class="tm" font-size="6.8" text-anchor="middle">그래서 간격을 3.0 m로 잡고, 헤드를 더 넓게 벌리지 않는다.</text>
+              </svg>
+            </div>
+            <figcaption class="fig-cap"><b>그림 8-4</b> 3.0 m 격자의 기하 — 네 헤드가 만드는 정사각형의 중심이 2.12 m로, 기준 2.1 m에 맞춰진다. 격자 간격은 기준에서 역산된 결과다.</figcaption>
+          </figure>
+
+          <p>
+            <b>높이가 기준개수를 바꾸는 이유.</b> 천장이 높으면 연기가 헤드에 닿기까지 시간이 걸리고, 그동안 화재는
+            더 커진다. 더 큰 화재가 더 많은 헤드를 동시에 열게 하므로, 부착 높이 8 m 이상인 공간은 기준개수를
+            10개에서 20개로 올린다. 같은 이유로 창고의 적재 높이가 높은 곳은 살수 장애를 피하기 위해 헤드를
+            적재물 위에 두거나 중간층에 배치한다.
+          </p>
+
+          <p>
+            <b>감열부는 작은 온도계다.</b> 폐쇄형 헤드의 유리벌브에는 열팽창계수가 큰 액체가 들어 있다. 온도가
+            오르면 액체가 팽창해 벌브를 깨고, 그 충격으로 방수구를 막던 캡이 빠지면서 물이 뿜어진다. 벌브의
+            색은 작동 온도를 표시하며, 주위의 평상시 최고온도보다 충분히 높은 것을 골라 여름철 헛작동을 막는다.
+            공동주택·노유자시설의 거실, 숙박시설의 침실, 병원의 입원실, 전기차 충전구역에는 같은 온도에서도
+            더 빨리 반응하는 <b>조기반응형 헤드</b>를 쓴다. 잠든 사람과 거동이 어려운 사람이 있는 곳에서는
+            몇 초의 차이가 곧 피난의 성패이기 때문이다.
+          </p>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 340 190" role="img" aria-label="폐쇄형 스프링클러헤드의 단면 — 프레임, 유리벌브, 캡, 오리피스, 반사판의 구성">
+                <defs>
+                  <marker id="m85" class="mk" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 z"/></marker>
+                </defs>
+                <line x1="120" y1="26" x2="220" y2="26" class="ln-thick"/>
+                <text x="120" y="18" class="tm" font-size="6.6">천장 · 반자</text>
+                <rect x="156" y="26" width="28" height="16" rx="2" class="box"/>
+                <text x="170" y="37" class="tm" font-size="5.6" text-anchor="middle">오리피스</text>
+                <path d="M150,42 L170,58 L190,42 Z" class="ln-soft" fill="none"/>
+                <path d="M158,44 L170,54 L182,44" class="ln-ink2"/>
+                <rect x="164" y="58" width="12" height="10" rx="2" class="bar-muted"/>
+                <text x="196" y="66" class="tm" font-size="5.8">캡</text>
+                <path d="M170,68 L170,96" class="ln-mid"/>
+                <ellipse cx="170" cy="82" rx="5" ry="14" class="f-flame" opacity="0.7"/>
+                <text x="196" y="86" class="tr" font-size="5.8">유리벌브 68 ℃</text>
+                <path d="M132,102 L208,102" class="ln-ink2"/>
+                <path d="M132,102 L146,112 L194,112 L208,102" class="ln-mid"/>
+                <text x="214" y="110" class="tm" font-size="5.8">반사판</text>
+                <path d="M136,114 C120,132 108,144 96,152 M170,116 L170,156 M204,114 C220,132 232,144 244,152" class="ln-b dash"/>
+                <text x="170" y="176" class="tb" font-size="6.4" text-anchor="middle">살수 — 반사판이 물줄기를 원뿔로 펴 준다</text>
+                <line x1="232" y1="60" x2="238" y2="48" class="ln-r" marker-end="url(#m85)"/>
+                <text x="240" y="44" class="tr" font-size="6">열</text>
+              </svg>
+            </div>
+            <figcaption class="fig-cap"><b>그림 8-5</b> 폐쇄형 헤드의 단면 — 벌브가 열을 받아 터지면 캡이 빠지고, 반사판이 물줄기를 원뿔로 펴 연소면을 덮는다.</figcaption>
+          </figure>
+        </section>
+
+        <!-- ══ 8.7 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s87">
+          <h2><span class="sn">8.7</span>방호구역과 일제개방밸브</h2>
+
+          <p>
+            <b>밸브 하나가 담당하는 면적에는 한계가 있다.</b> 폐쇄형 설비의 방호구역은 바닥면적 3,000 ㎡를 넘지
+            않는다. 격자형 배관으로 수리계산을 갖추면 3,700 ㎡까지 넓힐 수 있지만, 이는 배관을 그물처럼 엮어
+            유량을 여러 방향에서 나눠 보내는 조건에서만 가능하다. 면적을 제한하는 이유는 세 가지다. 유수검지장치
+            하나가 감당할 수 있는 유량의 한계, 소방대가 도착해 <b>어느 밸브를 잠가야 하는지</b> 찾아낼 수 있는
+            범위, 그리고 배관이 길어질수록 커지는 마찰손실이다.
+          </p>
+
+          <p>
+            <b>층도 같은 이유로 제한된다.</b> 방호구역은 두 개 층에 걸치지 않는다. 다만 한 층의 헤드가 10개 이하로
+            적거나 복층형 공동주택처럼 구조가 단순하면 세 개 층까지 묶을 수 있다. 층이 늘면 배관의 수직 길이가
+            늘고, 물이 오르는 높이만큼 압력이 깎인다. 같은 0.35 ㎫이라도 10 m 위층에서는 0.25 ㎫이 된다.
+          </p>
+
+          <p>
+            <b>일제살수식은 다르게 센다.</b> 헤드가 열려 있는 설비에서는 밸브가 열리는 순간 담당 구역의 모든 헤드가
+            물을 뿌리므로, 방수구역의 헤드 수가 곧 유량이다. 기준은 하나의 방수구역에 50개 이하, 여러 구역으로
+            나눌 때는 한 구역이 25개 이상이 되도록 정한다. 50개면 50 × 80 = 4,000 L/min이므로, 수원과 펌프가
+            감당할 수 있는 상한이 여기서 정해진다. 반대로 25개보다 작게 나누면 밸브와 배관이 늘어나고, 오작동 시
+            잠기는 면적은 줄지만 관리할 지점이 많아진다.
+          </p>
+
+          <p>
+            <b>열리는 조건은 두 개의 증거다.</b> 준비작동식과 일제살수식은 감지기 두 개의 회로가 동시에 반응해야
+            밸브가 열린다. 하나의 감지기는 먼지, 담배 연기, 조리 증기에도 반응하지만 두 개가 동시에 반응할 확률은
+            훨씬 낮다. 이 교차회로가 수손을 막는 두 번째 방어선이며, 밸브 옆의 수동 기동장치는 자동 장치가
+            실패했을 때 사람이 직접 열 수 있게 한다.
+          </p>
+
+          <div class="tbl-cap">표 8-5 · 방호구역과 방수구역 — 담당 면적의 한계</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp wrap">
+              <thead><tr><th>구분</th><th>기준</th><th>왜 이 값인가</th></tr></thead>
+              <tbody>
+                <tr><td>폐쇄형 방호구역</td><td><span class="num">3,000 ㎡</span> 이하 (격자형 수리계산 시 <span class="num">3,700 ㎡</span>)</td><td class="why">유수검지장치 하나가 감당할 유량과 소방대의 확인 범위</td></tr>
+                <tr><td>층 수</td><td><span class="num">2</span>개 층 미만 (헤드 10개 이하·복층형 공동주택은 3개 층)</td><td class="why">수직 배관의 압력 손실과 층별 식별</td></tr>
+                <tr><td>개방형 방수구역</td><td><span class="num">2</span>개 층 미만</td><td class="why">동시 방수의 유량을 예측 가능하게</td></tr>
+                <tr><td>방수구역 헤드 수</td><td><span class="num">50</span>개 이하 (분할 시 <span class="num">25</span>개 이상)</td><td class="why">50 × 80 = 4,000 L/min — 수원·펌프의 상한</td></tr>
+                <tr><td>밸브 개방</td><td>교차회로 감지 2회로 + 수동 기동</td><td class="why">한 개의 오신호로 물을 들이지 않는다</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ══ 8.8 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s88">
+          <h2><span class="sn">8.8</span>완공과 유지관리 — 물이 도달하는지 확인하는 일</h2>
+
+          <p>
+            <b>시험장치는 ‘가짜 헤드’다.</b> 설비의 성능은 도면이 아니라 물이 실제로 도착하는지로 판정한다.
+            습식에서는 유수검지장치 2차 측 배관에, 건식에서는 유수검지장치에서 가장 먼 가지배관 끝에 시험장치를
+            두고, 개폐밸브를 열어 물이 나오는지 확인한다. 이때 개폐밸브를 완전히 연 뒤 <b>1분 이내에 물이 방사</b>되어야
+            한다. 건식에서 2차 측 설비의 내용적이 2,840 L를 넘으면 이 조건이 특히 중요해진다. 배관이 길수록
+            공기를 밀어내는 시간이 길어지고, 실제 화재에서도 그만큼 물이 늦게 도착한다는 뜻이기 때문이다.
+          </p>
+
+          <p>
+            <b>지하주차장은 습식이 원칙이다.</b> 주차장은 겨울에도 램프를 통해 찬 공기가 들어오지만, 실제로는
+            배관이 천장에 붙어 있고 차량 열로 동결 위험이 낮다. 기준은 지하주차장의 설비를 습식으로 두되,
+            헤드의 작동만으로도 유수검지장치가 열리는 방식이면 예외를 인정한다. 예외를 인정하는 조건도 결국
+            “물이 늦게 도착하지 않을 것”이다.
+          </p>
+
+          <p>
+            <b>성능을 무너뜨리는 것은 큰 고장이 아니다.</b> 현장에서 가장 흔한 실패는 밸브가 잠긴 채 방치되는 것이다.
+            공사나 보수를 위해 잠근 개폐밸브가 다시 열리지 않으면, 배관과 헤드는 멀쩡해도 물은 흐르지 않는다.
+            그래서 급수를 차단하는 밸브에는 개폐 상태를 감시하는 스위치를 달아 감시제어반에 표시하고, 잠기면
+            경보가 울리게 한다. 밸브 손잡이의 위치를 눈으로 확인하는 것만으로는 부족하다.
+          </p>
+
+          <p>
+            <b>겨울은 배관의 계절이다.</b> 건식설비는 압축공기 속의 수증기가 응축해 드럼이나 가지배관에 물방울로
+            남는다. 이 물이 얼면 관이 갈라지고, 녹으면서 누수가 된다. 그래서 건식·준비작동식 배관은 헤드를 향해
+            <b>500분의 1</b>(수평주행배관)과 <b>250분의 1</b>(가지배관)의 기울기를 두어 물이 헤드 쪽으로 흘러
+            빠지게 한다. 습식은 반대로 배관을 수평으로 두고, 물이 남는 곳에 배수밸브를 둔다. 물이 있는 곳과
+            없는 곳에 따라 기울기의 방향이 반대가 되는 이유다.
+          </p>
+
+          <div class="tbl-cap">표 8-6 · 완공과 유지관리 — 확인해야 할 여섯 지점</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp wrap">
+              <thead><tr><th>항목</th><th>기준</th><th>확인하는 것</th></tr></thead>
+              <tbody>
+                <tr><td>시험장치</td><td>배관 구경 <span class="num">25 ㎜</span> 이상, 개방 후 <span class="num">1분</span> 이내 방수 (건식 2차측 <span class="num">2,840 L</span> 초과 시)</td><td class="why">물이 가장 먼 헤드까지 실제로 도달하는가</td></tr>
+                <tr><td>급수 밸브</td><td>개폐표시형 + 탬퍼스위치</td><td class="why">잠긴 밸브를 감시제어반이 알아채는가</td></tr>
+                <tr><td>펌프</td><td>기동 후 자동 정지 금지 · 성능시험배관은 정격토출량의 <span class="num">175 %</span> 측정</td><td class="why">화재 중 펌프가 꺼지지 않고, 성능을 실제로 잴 수 있는가</td></tr>
+                <tr><td>충압펌프</td><td>최고위 살수장치 자연압보다 <span class="num">0.2 ㎫</span> 이상 또는 정격토출압력과 같게</td><td class="why">주펌프의 잦은 기동과 압력 저하를 막는가</td></tr>
+                <tr><td>비상전원</td><td><span class="num">20분</span> 이상 유효하게 작동</td><td class="why">정전 시에도 수원의 20분을 지킬 수 있는가</td></tr>
+                <tr><td>동결·배수</td><td>건식 기울기 <span class="num">1/500</span>·<span class="num">1/250</span>, 습식은 수평 + 배수밸브</td><td class="why">남은 물이 얼어 배관을 갈라 놓지 않는가</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ══ 8.9 ══════════════════════════════════════════ -->
+        <section class="ch-sec" id="s89">
+          <h2><span class="sn">8.9</span>설계 검토의 점검 항목</h2>
+
+          <p>
+            마지막으로 도면과 계산서를 다시 볼 때의 확인 항목을 정리한다. 값의 오류보다 <b>전제의 오류</b>가 훨씬 많다.
+            특히 “이 공간은 얼지 않는다”는 가정과 “이 밸브는 열려 있다”는 가정이 가장 자주 틀린다.
+          </p>
+
+          <ul class="checks">
+            <li data-n="1"><b>방식의 선택</b><span>동결·수손·연소 확대 중 이 공간의 지배 제약은 무엇인가.</span></li>
+            <li data-n="2"><b>2차측 상태</b><span>물·공기·대기압 중 무엇이며, 그에 맞는 밸브와 헤드인가.</span></li>
+            <li data-n="3"><b>기준개수</b><span>용도·층수·부착 높이로 10·20·30을 바르게 골랐는가.</span></li>
+            <li data-n="4"><b>수원</b><span>1.6 ㎥ × 기준개수, 옥상에 3분의 1 이상인가.</span></li>
+            <li data-n="5"><b>방수압</b><span>헤드 선단 0.1~1.2 ㎫를 만족하는가. 최고층에서 다시 계산했는가.</span></li>
+            <li data-n="6"><b>배관</b><span>교차배관 40 ㎜, 수직배수배관 50 ㎜, 유속 6·10 ㎧ 이하인가.</span></li>
+            <li data-n="7"><b>헤드</b><span>수평거리 2.1 m(1.7·2.3 m 예외)와 부착면 30 ㎝ 이하인가.</span></li>
+            <li data-n="8"><b>방호구역</b><span>3,000 ㎡·2개 층, 일제개방밸브는 50개·25개 조건인가.</span></li>
+            <li data-n="9"><b>시험</b><span>가장 먼 가지배관 끝의 시험장치로 1분 이내 방수가 되는가.</span></li>
+            <li data-n="10"><b>유지관리</b><span>잠긴 밸브를 감시하는가. 동절기 배수 경로가 있는가.</span></li>
+          </ul>
+
+          <div class="ch-sum">
+            <b>제8장의 정리</b>
+            <p>① 네 방식의 차이는 물의 성질이 아니라 <b>2차측에 무엇을 두는가</b>와 <b>무엇이 밸브를 여는가</b>에서 나온다.</p>
+            <p>② 유수검지장치는 <b>차압</b>으로 열리고, 리타딩 체임버는 지연을, 급속개방장치는 가속을 맡는다.</p>
+            <p>③ 수원과 배관과 헤드 간격은 모두 <b>80 L/min · 0.1 ㎫ · 20분</b>이라는 한 점에서 계산된 결과다.</p>
+          </div>
+
+          <div class="study-bar">
+            <label class="check-label"><input type="checkbox" data-done="2026-12-04::1" onchange="onDone(this)"> 이 장 학습 완료</label>
+            <span class="save-state"></span>
+          </div>
+        </section>
+      </article>
+
+      <p class="foot-note">
+        참고 · NFTC 103(스프링클러설비의 화재안전기술기준, 시행 2026.7.1., 국립소방연구원공고 제2026-35호) §2.1.1.1·표 2.1.1.1 / §2.2.1.5·2.2.1.10·2.2.1.11·2.2.1.14.1·2.2.1.17 /
+        §2.3.1 / §2.4.1 / §2.5.3.3·2.5.6.2·2.5.9.2·2.5.10.1·2.5.12·2.5.14·2.5.15·2.5.16·2.5.17 / §2.6.1·2.6.2·2.6.3 / §2.7.3·2.7.5·2.7.7 / §2.8.1.3 / §2.9.3.2 — 국가법령정보센터 원문 대조 /
+        「소방시설 설치 및 관리에 관한 법률」 §2①6나목. 리타딩 체임버·액셀러레이터·익조스터는 조문이 아니라 유수검지장치의 제품(형식승인) 구성과 해설서에서 다루는 부분이므로, 이 장에서는 원리로만 서술했다.
+      </p>
+      <script>
+  (function () {
+    var root = document.getElementById("sprSim");
+    if (!root) return;
+    var cvs = document.getElementById("sprCanvas");
+    var ctx = cvs.getContext("2d");
+    var W = 1000, H = 620, dpr = 1, compact = false;
+
+    var $ = function (id) { return document.getElementById(id); };
+    var elStageNo = $("sprStageNo"), elStageName = $("sprStageName"), elClock = $("sprClock"),
+        elClock2 = $("sprClock2"), elP1 = $("sprP1"), elP2 = $("sprP2"), elQ = $("sprQ"),
+        elT = $("sprT"), elN = $("sprN"), elNarr = $("sprNarr"), elJumps = $("sprJumps"),
+        elPlay = $("sprPlay"), elReset = $("sprReset"), elVoice = $("sprVoice"), elSfx = $("sprSfx"),
+        elTag = $("sprModeTag"), elOvlMode = $("sprOvlMode"), elOvlState = $("sprOvlState");
+
+    var SPEED = 1.7;
+
+    // ── 방식별 단계 ─────────────────────────────────────────────
+    var MODES = {
+      wet: {
+        label: "습식", ovl: "습식 · 2차측 물",
+        stages: [
+          { t: "대기 — 배관에 물이 가득", s: "대기", d: 3.5, p1: .35, p2: .30, n: 0, pump: 0, fire: 0, temp: 20, wet: 1, st: "정상 감시",
+            say: "이십 도의 실내에서 일차 측과 이차 측 배관은 모두 물로 가득 차 있습니다. 클래퍼는 수압 차이로 닫혀 있습니다." },
+          { t: "발화 — 천장으로 연기", s: "발화", d: 6.5, p1: .35, p2: .30, n: 0, pump: 0, fire: .22, temp: 26, wet: 1, st: "화재 감지", fx: "fire",
+            say: "불이 나면 뜨거운 연기가 천장으로 올라갑니다. 천장에 붙은 헤드가 그 연기를 가장 먼저 만납니다." },
+          { t: "감열 — 벌브가 68 ℃를 향해", s: "감열", d: 7.5, p1: .35, p2: .30, n: 0, pump: 0, fire: .45, temp: 48, wet: 1, st: "감열 중",
+            say: "헤드 속 유리벌브의 액체가 팽창합니다. 육십팔 도에 이르면 유리가 깨지고 캡이 빠집니다." },
+          { t: "헤드 개방 — 물이 뿜어진다", s: "개방", d: 4, p1: .35, p2: .07, n: 1, pump: 0, fire: .55, temp: 68, wet: 1, st: "방수 시작", fx: "spray",
+            say: "헤드가 열리자 이차 측의 물이 곧바로 뿜어져 나갑니다. 이차 측 압력이 무너지고 일차 측과의 차이가 커집니다." },
+          { t: "클래퍼 개방 — 경보 확인", s: "밸브", d: 7, p1: .35, p2: .05, n: 1, pump: 0, fire: .55, temp: 60, wet: 1, st: "경보", fx: "alarm",
+            say: "차압이 클래퍼를 밀어 올립니다. 리타딩 체임버는 수십 초 동안 물을 모아 진짜 화재인지 확인한 뒤 경보를 울립니다." },
+          { t: "펌프 기동 — 임펠러 회전", s: "펌프", d: 5.5, p1: .45, p2: .18, n: 1, pump: 1, fire: .5, temp: 52, wet: 1, st: "가압", fx: "pump",
+            say: "압력이 더 떨어지자 펌프가 기동합니다. 임펠러가 돌면서 기준 방수량을 밀어 올립니다." },
+          { t: "방수·진압 — 불이 줄어든다", s: "진압", d: 10, p1: .45, p2: .22, n: 2, pump: 1, fire: .18, temp: 40, wet: 1, st: "진압",
+            say: "물이 연소면을 덮자 불의 크기가 줄어듭니다. 열을 받은 헤드만 열리고, 나머지는 닫힌 채 기다립니다." }
+        ]
+      },
+      dry: {
+        label: "건식", ovl: "건식 · 2차측 압축공기",
+        stages: [
+          { t: "대기 — 2차측은 압축공기", s: "대기", d: 3.5, p1: .35, p2: .25, n: 0, pump: 0, fire: 0, temp: 20, wet: 0, st: "정상 감시",
+            say: "이차 측 배관에는 압축공기가 채워져 있습니다. 물은 밸브 앞에서 멈춰 있어 배관이 얼지 않습니다." },
+          { t: "발화 — 천장으로 연기", s: "발화", d: 6.5, p1: .35, p2: .25, n: 0, pump: 0, fire: .22, temp: 26, wet: 0, st: "화재 감지", fx: "fire",
+            say: "불이 납니다. 연기가 천장으로 올라가 헤드를 감쌉니다." },
+          { t: "헤드 개방 — 공기가 빠진다", s: "개방", d: 4.5, p1: .35, p2: .14, n: 0, pump: 0, fire: .45, temp: 68, wet: 0, st: "공기 방출", fx: "valve",
+            say: "헤드가 열리자 압축공기가 빠져나갑니다. 공기는 압축될 수 있어 압력이 천천히 떨어집니다." },
+          { t: "클래퍼 개방 — 수압이 민다", s: "밸브", d: 5, p1: .35, p2: .08, n: 0, pump: 0, fire: .5, temp: 68, wet: .12, st: "밸브 개방", fx: "alarm",
+            say: "이차 측 압력이 충분히 낮아지자 일차 측 수압이 클래퍼를 밀어 올립니다." },
+          { t: "충수 — 물이 배관을 채운다", s: "충수", d: 8, p1: .35, p2: .06, n: 0, pump: 0, fire: .55, temp: 68, wet: .8, st: "충수 중",
+            say: "물이 빈 배관을 채웁니다. 남은 공기를 압축하며 흐르므로 먼 헤드까지 시간이 걸립니다." },
+          { t: "펌프 기동 — 물이 도착", s: "펌프", d: 5, p1: .45, p2: .16, n: 1, pump: 1, fire: .5, temp: 60, wet: 1, st: "방수 시작", fx: "pump",
+            say: "급속개방장치가 이 시간을 줄입니다. 액셀러레이터는 밸브를 조기에 열고, 익조스터는 공기를 빨아냅니다." },
+          { t: "방수·진압 — 불이 줄어든다", s: "진압", d: 10, p1: .45, p2: .2, n: 2, pump: 1, fire: .18, temp: 40, wet: 1, st: "진압",
+            say: "물이 도착해 방수가 시작되고 화재가 줄어듭니다." }
+        ]
+      },
+      pre: {
+        label: "준비작동식", ovl: "준비작동식 · 2차측 대기압",
+        stages: [
+          { t: "대기 — 2차측 대기압", s: "대기", d: 3.5, p1: .35, p2: .04, n: 0, pump: 0, fire: 0, temp: 20, wet: 0, st: "정상 감시",
+            say: "이차 측은 대기압입니다. 배관에 물이 없으므로 헤드가 오작동해도 물이 새지 않습니다." },
+          { t: "발화 — 천장으로 연기", s: "발화", d: 6, p1: .35, p2: .04, n: 0, pump: 0, fire: .22, temp: 26, wet: 0, st: "화재 감지", fx: "fire",
+            say: "불이 납니다." },
+          { t: "감지기 1회로 — 경보만", s: "감지1", d: 5.5, p1: .35, p2: .04, n: 0, pump: 0, fire: .35, temp: 40, wet: 0, st: "1회로 감지", fx: "alarm",
+            say: "첫 번째 감지기가 반응합니다. 경보는 울리지만 밸브는 아직 열리지 않습니다." },
+          { t: "감지기 2회로 — 교차회로 성립", s: "감지2", d: 4.5, p1: .35, p2: .04, n: 0, pump: 0, fire: .45, temp: 55, wet: 0, st: "교차회로", fx: "valve",
+            say: "두 번째 회로의 감지기가 함께 반응합니다. 교차회로가 성립해야 진짜 화재로 인정합니다." },
+          { t: "밸브 개방·충수", s: "충수", d: 8, p1: .35, p2: .12, n: 0, pump: 0, fire: .5, temp: 66, wet: .95, st: "충수 중",
+            say: "밸브가 열리고 물이 배관을 채웁니다. 이때부터는 습식과 같아집니다." },
+          { t: "헤드 개방 — 방수 시작", s: "개방", d: 4, p1: .35, p2: .07, n: 1, pump: 0, fire: .55, temp: 68, wet: 1, st: "방수 시작", fx: "spray",
+            say: "열을 받은 헤드가 열리며 방수가 시작됩니다." },
+          { t: "펌프 기동·진압", s: "진압", d: 10, p1: .45, p2: .2, n: 2, pump: 1, fire: .16, temp: 40, wet: 1, st: "진압", fx: "pump",
+            say: "펌프가 기동하고 화재가 진압됩니다." }
+        ]
+      },
+      deluge: {
+        label: "일제살수식", ovl: "일제살수식 · 개방형 헤드",
+        stages: [
+          { t: "대기 — 개방형 헤드", s: "대기", d: 3.5, p1: .35, p2: .02, n: 0, pump: 0, fire: 0, temp: 20, wet: 0, st: "정상 감시",
+            say: "헤드는 처음부터 열려 있습니다. 이차 측은 대기압이고 밸브만 닫혀 있습니다." },
+          { t: "발화 — 급속 성장", s: "발화", d: 5.5, p1: .35, p2: .02, n: 0, pump: 0, fire: .5, temp: 20, wet: 0, st: "화재 감지", fx: "fire",
+            say: "불이 나고 빠르게 번집니다. 무대부와 특수가연물이 이 방식의 자리입니다." },
+          { t: "감지 — 화재 확인", s: "감지", d: 4.5, p1: .35, p2: .02, n: 0, pump: 0, fire: .7, temp: 20, wet: 0, st: "감지", fx: "alarm",
+            say: "감지기가 화재를 확인합니다." },
+          { t: "일제개방밸브 개방", s: "밸브", d: 4, p1: .35, p2: .12, n: 0, pump: 0, fire: .8, temp: 20, wet: .6, st: "밸브 개방", fx: "valve",
+            say: "일제개방밸브가 열립니다. 담당 구역 전체가 하나의 방수구역이 됩니다." },
+          { t: "전 헤드 동시 방수", s: "방수", d: 7, p1: .4, p2: .16, n: 4, pump: 0, fire: .55, temp: 20, wet: 1, st: "동시 방수", fx: "spray",
+            say: "담당 구역의 모든 헤드가 동시에 물을 뿌립니다. 넓은 면적을 한꺼번에 적십니다." },
+          { t: "펌프 기동 — 유량 유지", s: "펌프", d: 4.5, p1: .45, p2: .2, n: 4, pump: 1, fire: .4, temp: 20, wet: 1, st: "가압", fx: "pump",
+            say: "펌프가 기준 유량을 밀어 올립니다." },
+          { t: "진압 — 넓은 면적 젖는다", s: "진압", d: 10, p1: .45, p2: .22, n: 4, pump: 1, fire: .12, temp: 20, wet: 1, st: "진압",
+            say: "넓은 면적이 한꺼번에 젖으며 화재가 꺼집니다. 대신 오작동하면 같은 면적이 물에 잠깁니다." }
+        ]
+      }
+    };
+
+    var mode = "wet", si = 0, st = 0, playing = false, elapsed = 0, lastT = 0, tNow = 0;
+    var disp = { p1: .35, p2: .30, n: 0, temp: 20, fire: 0, pump: 0, wet: 1, open: 0, chamber: 0, alarm: 0, accel: 0 };
+
+    function stages() { return MODES[mode].stages; }
+    function cur() { return stages()[si]; }
+    function totalDur() { var s = 0; stages().forEach(function (x) { s += x.d; }); return s; }
+    function elapsedAt(i) { var s = 0; for (var k = 0; k < i; k++) s += stages()[k].d; return s; }
+
+    function setTransform() {
+      var r = cvs.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (cvs.width !== Math.round(W * dpr) || cvs.height !== Math.round(H * dpr)) {
+        cvs.width = Math.round(W * dpr);
+        cvs.height = Math.round(H * dpr);
+      }
+      compact = r.width > 0 && r.width < 520;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // ── 팔레트 ────────────────────────────────────────────────
+    function pal() {
+      var dark = document.documentElement.dataset.theme === "dark";
+      return dark ? {
+        bg1: "#0a1220", bg2: "#0f1c30", ink: "#e8f0fb", mut: "#9db0c8", line: "#324862",
+        card: "#152238", steel: "#6b83a3", water: "#38bdf8", water2: "#a5e8ff", air: "#67e8f9",
+        fire1: "#fef08a", fire2: "#fb923c", fire3: "#ef4444", smoke: "#7e93ad", floor: "#182a42",
+        wall: "#1b2c45", glow: "rgba(56,189,248,.20)"
+      } : {
+        bg1: "#fbfdff", bg2: "#e9f3ff", ink: "#1b2b41", mut: "#5c7089", line: "#b9cee6",
+        card: "#ffffff", steel: "#7f97b5", water: "#2563eb", water2: "#93c5fd", air: "#22d3ee",
+        fire1: "#fde047", fire2: "#fb923c", fire3: "#ef4444", smoke: "#93a4b8", floor: "#d9e6f5",
+        wall: "#eef5fe", glow: "rgba(37,99,235,.12)"
+      };
+    }
+
+    function rr(x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function F(base) { return compact ? Math.round(base * 1.28) : base; }
+    function txt(s, x, y, size, color, weight, align) {
+      var z = F(size);
+      ctx.font = (weight || 700) + " " + z + "px Pretendard, -apple-system, 'Noto Sans KR', sans-serif";
+      ctx.fillStyle = color;
+      ctx.textAlign = align || "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(s, x, y);
+    }
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+
+    // ── 정적 구조 ─────────────────────────────────────────────
+    var FLOOR = 560, CEIL = 80, WALLX = 460;
+    var SEG = [
+      { a: [396, 360], b: [396, 88] },
+      { a: [396, 88], b: [956, 88] },
+      { a: [500, 88], b: [500, 170] },
+      { a: [500, 170], b: [956, 170] }
+    ];
+    (function () {
+      var c = 0;
+      SEG.forEach(function (s) {
+        s.len = Math.hypot(s.b[0] - s.a[0], s.b[1] - s.a[1]);
+        s.cum = c; c += s.len;
+      });
+      SEG.total = c;
+    })();
+    var HEADS = [570, 680, 790, 900];
+
+    // ── 파티클 ────────────────────────────────────────────────
+    var drops = [], puffs = [], splashes = [], embers = [];
+    var puffAcc = 0;
+
+    function spawnDrops(dt) {
+      var nOpen = Math.round(disp.n);
+      if (nOpen > 0) {
+        var n = 6 + nOpen * 26 * dt;
+        var cnt = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
+        for (var i = 0; i < cnt; i++) {
+          var hi = Math.floor(Math.random() * nOpen);
+          var hx = HEADS[Math.min(HEADS.length - 1, hi)];
+          drops.push({ x: hx + rnd(-11, 11), y: 214, vx: rnd(-52, 52), vy: rnd(110, 180), life: 1 });
+        }
+      }
+      for (var d = drops.length - 1; d >= 0; d--) {
+        var p = drops[d];
+        p.vy += 280 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 0.5;
+        if (p.y > FLOOR - 3 || p.life <= 0) {
+          if (p.y > FLOOR - 10 && splashes.length < 70) splashes.push({ x: p.x, y: FLOOR - 2, r: 2, a: .75 });
+          drops.splice(d, 1);
+        }
+      }
+      for (var s = splashes.length - 1; s >= 0; s--) {
+        splashes[s].r += dt * 30; splashes[s].a -= dt * 1.8;
+        if (splashes[s].a <= 0) splashes.splice(s, 1);
+      }
+    }
+    function spawnPuffs(dt) {
+      puffAcc += dt;
+      if (disp.fire > .05 && puffAcc > .10) {
+        puffAcc = 0;
+        puffs.push({ x: 828 + rnd(-26, 26), y: FLOOR - 150 - rnd(0, 40), r: rnd(8, 13), a: .20, vy: -rnd(86, 118), vx: rnd(-8, 10), life: 1 });
+      }
+      for (var i = puffs.length - 1; i >= 0; i--) {
+        var p = puffs[i];
+        p.y += p.vy * dt; p.x += p.vx * dt; p.r = Math.min(34, p.r + dt * 8); p.life -= dt * .10;
+        if (p.y < CEIL + 40) { p.y = CEIL + 40; p.vy = 0; p.vx += 20 * dt; p.life -= dt * .55; }
+        if (p.life <= 0 || p.x > W - 10) puffs.splice(i, 1);
+      }
+      if (disp.fire > .25 && Math.random() < dt * 14) {
+        embers.push({ x: 820 + rnd(-34, 34), y: FLOOR - rnd(10, 90), vx: rnd(-12, 12), vy: -rnd(30, 70), life: 1 });
+      }
+      for (var e = embers.length - 1; e >= 0; e--) {
+        var q = embers[e];
+        q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 24 * dt; q.life -= dt * .7;
+        if (q.life <= 0) embers.splice(e, 1);
+      }
+    }
+
+    // ── 그리기 ────────────────────────────────────────────────
+    function draw() {
+      var P = pal(), t = tNow;
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, P.bg1); g.addColorStop(1, P.bg2);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+      // 화재실의 열기 — 불이 커질수록 실내가 붉게 물든다
+      if (disp.fire > .03) {
+        var rg = ctx.createRadialGradient(820, FLOOR - 40, 20, 820, FLOOR - 60, 520);
+        rg.addColorStop(0, "rgba(251,146,60," + (disp.fire * .30).toFixed(3) + ")");
+        rg.addColorStop(.45, "rgba(239,68,68," + (disp.fire * .10).toFixed(3) + ")");
+        rg.addColorStop(1, "rgba(239,68,68,0)");
+        ctx.fillStyle = rg; ctx.fillRect(WALLX, CEIL, W - WALLX, FLOOR - CEIL);
+      }
+
+      // 바닥 · 천장
+      ctx.fillStyle = P.floor; ctx.fillRect(0, FLOOR, W, H - FLOOR);
+      ctx.strokeStyle = P.line; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, FLOOR + .5); ctx.lineTo(W, FLOOR + .5); ctx.stroke();
+      ctx.fillStyle = P.card; ctx.fillRect(0, CEIL - 10, W, 10);
+      ctx.strokeStyle = P.line; ctx.beginPath(); ctx.moveTo(0, CEIL - .5); ctx.lineTo(W, CEIL - .5); ctx.stroke();
+
+      // 벽
+      ctx.fillStyle = P.wall; ctx.fillRect(WALLX - 8, 104, 16, FLOOR - 104);
+      ctx.strokeStyle = P.line; ctx.lineWidth = 1.6;
+      ctx.strokeRect(WALLX - 8, 104, 16, FLOOR - 104);
+      if (!compact) txt("펌프실", 60, 232, 15, P.mut, 700, "left");
+      if (!compact) txt("화재실", 930, 232, 15, P.mut, 700, "end");
+
+      drawSmoke(P, t);
+      drawTank(P, t);
+      drawPump(P, t);
+      drawPipes(P, t);
+      drawValve(P, t);
+      drawHeads(P, t);
+      drawFire(P, t);
+      drawLabels(P);
+      drawProgress(P);
+    }
+
+    function drawSmoke(P, t) {
+      if (disp.fire > .02) {
+        var th = 16 + disp.fire * 56;
+        var x0 = 600, x1 = 958;
+        ctx.save();
+        ctx.beginPath(); ctx.moveTo(x0, CEIL);
+        for (var x = x0; x <= x1; x += 14) {
+          ctx.lineTo(x, CEIL + th * (0.45 + 0.55 * Math.abs(Math.sin((x - x0) / 150))) + Math.sin((x / 52) + t * 1.1) * 4);
+        }
+        ctx.lineTo(x1, CEIL); ctx.closePath();
+        var sg = ctx.createLinearGradient(x0, 0, x1, 0);
+        sg.addColorStop(0, "rgba(0,0,0,0)");
+        sg.addColorStop(.3, P.smoke);
+        sg.addColorStop(1, P.smoke);
+        ctx.fillStyle = sg; ctx.globalAlpha = .15 + disp.fire * .12; ctx.fill();
+        ctx.restore();
+      }
+      for (var i = 0; i < puffs.length; i++) {
+        var p = puffs[i];
+        var pg = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r);
+        pg.addColorStop(0, P.smoke); pg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+        ctx.fillStyle = pg; ctx.globalAlpha = Math.max(0, p.a * p.life); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawTank(P, t) {
+      rr(36, 396, 148, 160, 9);
+      ctx.fillStyle = P.card; ctx.fill();
+      ctx.strokeStyle = P.steel; ctx.lineWidth = 2.6; ctx.stroke();
+      ctx.save(); rr(40, 400, 140, 152, 7); ctx.clip();
+      var wl = 462;
+      var wg = ctx.createLinearGradient(0, wl, 0, FLOOR);
+      wg.addColorStop(0, P.water2); wg.addColorStop(1, P.water);
+      ctx.fillStyle = wg; ctx.globalAlpha = .92;
+      ctx.beginPath(); ctx.moveTo(40, wl);
+      for (var x = 40; x <= 180; x += 8) ctx.lineTo(x, wl + Math.sin(x / 16 + t * 2) * 2.6);
+      ctx.lineTo(180, FLOOR); ctx.lineTo(40, FLOOR); ctx.closePath(); ctx.fill();
+      ctx.restore(); ctx.globalAlpha = 1;
+      txt("수원", 110, 418, 22, P.ink, 800, "center");
+      txt("1.6 ㎥ × 기준개수", 110, 442, 14, P.mut, 700, "center");
+    }
+
+    function drawPump(P, t) {
+      var cx = 256, cy = 500, r = 44;
+      pipeLine(P, [[184, 500], [212, 500]], true, 1);
+      pipeLine(P, [[300, 500], [322, 500], [322, 420], [354, 420]], true, 1);
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.2832);
+      ctx.fillStyle = P.card; ctx.fill();
+      ctx.strokeStyle = disp.pump > .4 ? "#22c55e" : P.steel; ctx.lineWidth = 3.4; ctx.stroke();
+      if (disp.pump > .2) {
+        ctx.beginPath(); ctx.arc(cx, cy, r + 7 + Math.sin(t * 4) * 2, 0, 6.2832);
+        ctx.strokeStyle = "rgba(34,197,94,.32)"; ctx.lineWidth = 4; ctx.stroke();
+      }
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(disp.pump > .05 ? t * 9 * (0.4 + disp.pump) : 0);
+      for (var i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.beginPath(); ctx.moveTo(7, -4); ctx.quadraticCurveTo(26, -13, 32, 0);
+        ctx.quadraticCurveTo(24, 10, 7, 5); ctx.closePath();
+        ctx.fillStyle = disp.pump > .3 ? P.water : P.steel; ctx.globalAlpha = .95; ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(0, 0, 7, 0, 6.2832); ctx.fillStyle = P.ink; ctx.fill();
+      ctx.restore();
+      txt("펌프", cx, cy + 62, 21, P.ink, 800, "center");
+      if (!compact) txt(disp.pump > .3 ? "기동 · 회전" : "대기", cx, cy + 82, 15, disp.pump > .3 ? "#16a34a" : P.mut, 700, "center");
+    }
+
+    function pipeLine(P, pts, water, width) {
+      var w = width || 1;
+      ctx.save();
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      var path = function () {
+        ctx.beginPath(); pts.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
+      };
+      path(); ctx.strokeStyle = P.line; ctx.lineWidth = 16 * w; ctx.stroke();
+      path(); ctx.strokeStyle = P.card; ctx.lineWidth = 12 * w; ctx.stroke();
+      if (water) {
+        path(); ctx.strokeStyle = P.water; ctx.lineWidth = 8 * w; ctx.globalAlpha = .95; ctx.stroke();
+        ctx.globalAlpha = .8; ctx.setLineDash([16, 34]); ctx.lineDashOffset = -((tNow * (130 + (disp.pump > .4 ? 130 : 0))) % 50);
+        path(); ctx.strokeStyle = P.water2; ctx.lineWidth = 3 * w; ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        path(); ctx.strokeStyle = P.air; ctx.lineWidth = 3.4 * w; ctx.globalAlpha = .9;
+        ctx.setLineDash([10, 17]); ctx.lineDashOffset = -((tNow * 110) % 27); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+
+    function drawPipes(P, t) {
+      var wetLen = SEG.total * Math.min(1, Math.max(0, disp.wet));
+      SEG.forEach(function (s) {
+        var vis = Math.max(0, Math.min(s.len, wetLen - s.cum));
+        var path = function () {
+          ctx.beginPath(); ctx.moveTo(s.a[0], s.a[1]); ctx.lineTo(s.b[0], s.b[1]);
+        };
+        path(); ctx.strokeStyle = P.line; ctx.lineWidth = 16; ctx.stroke();
+        path(); ctx.strokeStyle = P.card; ctx.lineWidth = 12; ctx.stroke();
+        if (vis < s.len - .5) {
+          path(); ctx.strokeStyle = P.air; ctx.lineWidth = 3.4; ctx.globalAlpha = .85;
+          ctx.setLineDash([10, 17]); ctx.lineDashOffset = -((t * 110) % 27); ctx.stroke();
+          ctx.setLineDash([]); ctx.globalAlpha = 1;
+        }
+        if (vis > .5) {
+          path(); ctx.strokeStyle = P.water; ctx.lineWidth = 8; ctx.globalAlpha = .95;
+          ctx.setLineDash([vis, s.len * 3]); ctx.lineDashOffset = 0; ctx.stroke();
+          ctx.setLineDash([]);
+          path(); ctx.strokeStyle = P.water2; ctx.lineWidth = 2.8; ctx.globalAlpha = .85;
+          ctx.setLineDash([vis * .85, s.len * 3]); ctx.lineDashOffset = -((t * 170) % 46); ctx.stroke();
+          ctx.setLineDash([]); ctx.globalAlpha = 1;
+        }
+      });
+
+      // 압력계
+      gauge(P, 322, 392, 21, disp.p1, .6);
+      gauge(P, 432, 338, 21, disp.p2, .6);
+    }
+
+    function gauge(P, cx, cy, r, v, max) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, 6.2832);
+      ctx.fillStyle = P.card; ctx.fill(); ctx.strokeStyle = P.steel; ctx.lineWidth = 2.2; ctx.stroke();
+      var a0 = Math.PI * .75, a1 = Math.PI * 2.25;
+      ctx.beginPath(); ctx.arc(cx, cy, r - 4, a0, a1);
+      ctx.strokeStyle = P.line; ctx.lineWidth = 3; ctx.stroke();
+      var frac = Math.max(0, Math.min(1, v / max));
+      ctx.beginPath(); ctx.arc(cx, cy, r - 4, a0, a0 + (a1 - a0) * frac);
+      ctx.strokeStyle = frac > .65 ? "#dc2626" : P.water; ctx.lineWidth = 3; ctx.stroke();
+      var ang = a0 + (a1 - a0) * frac;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(ang) * (r - 7), cy + Math.sin(ang) * (r - 7));
+      ctx.strokeStyle = P.ink; ctx.lineWidth = 2.4; ctx.stroke();
+      txt((Math.round(v * 100) / 100).toFixed(2), cx, cy + 4, 12, P.mut, 800, "center");
+    }
+
+    function drawValve(P, t) {
+      // 몸체
+      rr(356, 372, 80, 100, 8);
+      ctx.fillStyle = P.card; ctx.fill();
+      ctx.strokeStyle = P.steel; ctx.lineWidth = 2.8; ctx.stroke();
+      // 상·하실의 성격 (2차측 / 1차측)
+      ctx.save(); rr(359, 375, 74, 94, 6); ctx.clip();
+      ctx.fillStyle = P.water; ctx.globalAlpha = .08; ctx.fillRect(359, 375, 74, 94);
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      // 유입·유출 스텁
+      ctx.strokeStyle = P.steel; ctx.lineWidth = 15;
+      ctx.beginPath(); ctx.moveTo(354, 420); ctx.lineTo(340, 420); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(396, 372); ctx.lineTo(396, 356); ctx.stroke();
+      // 시트
+      ctx.beginPath(); ctx.moveTo(418, 434); ctx.lineTo(432, 442); ctx.lineTo(418, 450); ctx.closePath();
+      ctx.fillStyle = P.steel; ctx.fill();
+      // 클래퍼
+      var open = disp.open;
+      ctx.save();
+      ctx.translate(368, 442); ctx.rotate(-open * 1.15);
+      var cg = ctx.createLinearGradient(0, -7, 0, 7);
+      cg.addColorStop(0, P.steel); cg.addColorStop(.45, P.ink); cg.addColorStop(1, P.steel);
+      ctx.fillStyle = cg;
+      rr(0, -7, 54, 14, 6); ctx.fill();
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(368, 442, 4.4, 0, 6.2832); ctx.fillStyle = P.ink; ctx.fill();
+      txt("2차", 428, 386, 12, P.mut, 800, "right");
+      txt("1차", 428, 460, 12, P.mut, 800, "right");
+      // 리타딩 체임버
+      pipeLine(P, [[436, 404], [450, 404]], disp.wet > .3, 0.8);
+      rr(450, 384, 44, 42, 7);
+      ctx.fillStyle = P.card; ctx.fill(); ctx.strokeStyle = P.steel; ctx.lineWidth = 2; ctx.stroke();
+      var lv = disp.chamber || 0;
+      if (lv > 0) {
+        ctx.save(); rr(453, 387, 38, 36, 5); ctx.clip();
+        ctx.fillStyle = P.water; ctx.globalAlpha = .9;
+        var wy = 423 - 34 * lv;
+        ctx.fillRect(453, wy, 38, 423 - wy);
+        ctx.restore(); ctx.globalAlpha = 1;
+      }
+      // 압력스위치
+      ctx.beginPath(); ctx.arc(472, 370, 6.4, 0, 6.2832);
+      ctx.fillStyle = (disp.alarm > .3) ? "#ef4444" : P.steel; ctx.fill();
+      if (disp.alarm > .3) {
+        ctx.beginPath(); ctx.arc(472, 370, 9 + Math.sin(t * 5) * 3, 0, 6.2832);
+        ctx.strokeStyle = "rgba(239,68,68,.45)"; ctx.lineWidth = 2; ctx.stroke();
+      }
+      txt("리타딩", 502, 396, 12, P.mut, 800, "left");
+      txt("체임버", 502, 410, 12, P.mut, 800, "left");
+      // 급속개방장치
+      if (mode === "dry" || mode === "pre") {
+        pipeLine(P, [[396, 318], [458, 318]], false, 0.7);
+        rr(458, 296, 52, 44, 7);
+        ctx.fillStyle = P.card; ctx.fill();
+        ctx.strokeStyle = disp.accel > .3 ? "#f59e0b" : P.steel; ctx.lineWidth = disp.accel > .3 ? 3 : 1.8; ctx.stroke();
+        txt("급속", 484, 311, 13, P.mut, 800, "center");
+        txt("개방", 484, 327, 13, P.mut, 800, "center");
+      }
+      txt("유수검지장치", 396, 506, 20, P.ink, 800, "center");
+    }
+
+    function drawHeads(P, t) {
+      var nOpen = Math.round(disp.n);
+      HEADS.forEach(function (hx, i) {
+        var open = i < nOpen;
+        pipeLine(P, [[hx, 170], [hx, 194]], disp.wet > .5, 0.5);
+        ctx.beginPath(); ctx.moveTo(hx - 9, 196); ctx.lineTo(hx + 9, 196);
+        ctx.lineTo(hx + 5, 204); ctx.lineTo(hx - 5, 204); ctx.closePath();
+        ctx.fillStyle = P.steel; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(hx - 13, 212); ctx.lineTo(hx + 13, 212);
+        ctx.strokeStyle = open ? "#ef4444" : P.ink; ctx.lineWidth = 2.8; ctx.stroke();
+        ctx.beginPath(); ctx.arc(hx, 205, 4, 0, 6.2832);
+        ctx.fillStyle = open ? "#ef4444" : (disp.temp > 52 ? "#f97316" : "#eab308"); ctx.fill();
+        if (open) {
+          ctx.beginPath(); ctx.arc(hx, 205, 8 + Math.sin(t * 6 + i) * 2, 0, 6.2832);
+          ctx.strokeStyle = "rgba(239,68,68,.45)"; ctx.lineWidth = 2; ctx.stroke();
+        }
+      });
+      // 물안개 (헤드 아래 옅은 원뿔)
+      if (nOpen > 0) {
+        HEADS.slice(0, nOpen).forEach(function (hx) {
+          var mg = ctx.createLinearGradient(0, 214, 0, 470);
+          mg.addColorStop(0, "rgba(96,165,250,.22)");
+          mg.addColorStop(1, "rgba(96,165,250,0)");
+          ctx.beginPath(); ctx.moveTo(hx - 8, 214); ctx.lineTo(hx + 8, 214);
+          ctx.lineTo(hx + 62, 470); ctx.lineTo(hx - 62, 470); ctx.closePath();
+          ctx.fillStyle = mg; ctx.fill();
+        });
+      }
+      // 물방울
+      for (var d = 0; d < drops.length; d++) {
+        var p = drops[d];
+        ctx.beginPath(); ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x - p.vx * .014, p.y - p.vy * .014);
+        ctx.strokeStyle = P.water; ctx.lineWidth = 2.6; ctx.globalAlpha = .9; ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      splashes.forEach(function (s) {
+        ctx.beginPath(); ctx.ellipse(s.x, s.y, s.r, s.r * .32, 0, 0, 6.2832);
+        ctx.strokeStyle = P.water2; ctx.globalAlpha = s.a; ctx.lineWidth = 1.6; ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+      // 시험장치
+      pipeLine(P, [[956, 170], [956, 232]], disp.wet > .5, 0.55);
+      rr(946, 232, 20, 15, 3);
+      ctx.fillStyle = P.card; ctx.fill(); ctx.strokeStyle = P.steel; ctx.lineWidth = 1.6; ctx.stroke();
+      if (!compact) txt("시험장치", 940, 262, 13, P.mut, 700, "end");
+    }
+
+    function drawFire(P, t) {
+      var f = disp.fire;
+      if (f <= .02) return;
+      var bx = 820, by = FLOOR - 4;
+      var hgt = 66 + f * 210;
+      ctx.save();
+      // 불빛
+      var lg = ctx.createRadialGradient(bx, by - hgt * .4, 10, bx, by - hgt * .4, hgt * 1.1);
+      lg.addColorStop(0, "rgba(253,224,71," + (.32 * f).toFixed(3) + ")");
+      lg.addColorStop(.5, "rgba(251,146,60," + (.18 * f).toFixed(3) + ")");
+      lg.addColorStop(1, "rgba(251,146,60,0)");
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(bx, by - hgt * .4, hgt * 1.1, 0, 6.2832); ctx.fill();
+      for (var i = 0; i < 9; i++) {
+        var off = (i - 4) * 15;
+        var hh = hgt * (0.5 + 0.5 * Math.abs(Math.sin(i * 1.9 + 1.3)));
+        var wob = Math.sin(t * 5 + i * 1.3) * 9;
+        ctx.beginPath();
+        ctx.moveTo(bx + off - 14, by);
+        ctx.bezierCurveTo(bx + off - 20 + wob, by - hh * .45, bx + off - 6 + wob, by - hh * .8, bx + off + wob * .7, by - hh);
+        ctx.bezierCurveTo(bx + off + 12 + wob, by - hh * .55, bx + off + 18, by - hh * .2, bx + off + 14, by);
+        ctx.closePath();
+        var fg = ctx.createLinearGradient(0, by - hh, 0, by);
+        fg.addColorStop(0, P.fire1); fg.addColorStop(.4, P.fire2); fg.addColorStop(1, P.fire3);
+        ctx.fillStyle = fg; ctx.globalAlpha = .5 + f * .4; ctx.fill();
+      }
+      ctx.globalAlpha = .9;
+      ctx.beginPath(); ctx.ellipse(bx, by - 2, 58, 9, 0, 0, 6.2832);
+      ctx.fillStyle = "#4a3220"; ctx.globalAlpha = .32 * f; ctx.fill();
+      ctx.globalAlpha = 1;
+      // 불티
+      embers.forEach(function (q) {
+        ctx.beginPath(); ctx.arc(q.x, q.y, 2.2, 0, 6.2832);
+        ctx.fillStyle = q.life > .5 ? P.fire1 : P.fire2; ctx.globalAlpha = Math.max(0, q.life); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      txt("화원", bx - 96, FLOOR - 30, 15, P.mut, 800, "end");
+    }
+
+    function drawLabels(P) {
+      if (!compact) {
+        txt("교차배관 40 ㎜ 이상", 720, 74, 14, P.mut, 700, "center");
+        txt("가지배관", 880, 158, 14, P.mut, 700, "center");
+        txt("헤드", HEADS[1] + 20, 205, 14, P.mut, 700, "left");
+      }
+
+    }
+
+    function drawProgress(P) {
+      var tot = totalDur(), e = Math.min(elapsed, tot);
+      ctx.fillStyle = P.line; ctx.globalAlpha = .45;
+      rr(30, 608, 940, 5, 2.5); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = P.water;
+      rr(30, 608, Math.max(3, 940 * (e / tot)), 5, 2.5); ctx.fill();
+    }
+
+    // ── 값 계산 ───────────────────────────────────────────────
+    function indexOfFx(fx) {
+      var ss = stages();
+      for (var i = 0; i < ss.length; i++) if (ss[i].fx === fx) return i;
+      return 99;
+    }
+    function targets() {
+      var s = cur(), p = Math.min(1, st / Math.max(.001, s.d));
+      var t2 = { p1: s.p1, p2: s.p2, n: s.n, pump: s.pump, fire: s.fire, temp: s.temp, wet: s.wet };
+      if (s.temp >= 60 && si > 0 && stages()[si - 1].temp < s.temp) {
+        t2.temp = stages()[si - 1].temp + (s.temp - stages()[si - 1].temp) * Math.min(1, p * 1.25);
+      }
+      if (s.wet > 0 && s.wet < 1 && si > 0) {
+        t2.wet = Math.min(1, stages()[si - 1].wet + (s.wet - stages()[si - 1].wet) * Math.min(1, p * 1.35));
+      }
+      t2.open = Math.max(0, Math.min(1, (0.32 - t2.p2) / 0.24));
+      t2.chamber = Math.max(0, Math.min(1, (0.30 - t2.p2) / 0.26));
+      t2.alarm = (si >= indexOfFx("alarm")) ? 1 : 0;
+      t2.accel = (mode === "dry" || mode === "pre") && disp.wet > 0 ? 1 : 0;
+      return t2;
+    }
+
+    function smooth(dt) {
+      var T = targets(), k = Math.min(1, dt * 3.2), kt = Math.min(1, dt * 2.2);
+      disp.p1 += (T.p1 - disp.p1) * k;
+      disp.p2 += (T.p2 - disp.p2) * k;
+      disp.n += (T.n - disp.n) * Math.min(1, dt * 2.6);
+      disp.pump += (T.pump - disp.pump) * kt;
+      disp.fire += (T.fire - disp.fire) * Math.min(1, dt * 1.6);
+      disp.temp += (T.temp - disp.temp) * Math.min(1, dt * 1.4);
+      disp.wet += (T.wet - disp.wet) * Math.min(1, dt * 2.4);
+      disp.open += (T.open - disp.open) * Math.min(1, dt * 4);
+      disp.chamber += (T.chamber - disp.chamber) * Math.min(1, dt * 2);
+      disp.alarm = T.alarm; disp.accel = T.accel;
+    }
+
+    // ── UI ────────────────────────────────────────────────────
+    function fmt(v, d) { return (Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); }
+    function updateUI() {
+      var s = cur();
+      elStageNo.textContent = String(si + 1);
+      elStageName.textContent = s.t;
+      elClock.textContent = fmt(elapsed, 1) + " s";
+      elClock2.innerHTML = fmt(elapsed, 1) + "<i>s</i>";
+      elP1.innerHTML = fmt(disp.p1, 2) + "<i>㎫</i>";
+      elP2.innerHTML = fmt(disp.p2, 2) + "<i>㎫</i>";
+      elQ.innerHTML = String(Math.round(disp.n * 80)) + "<i>L/min</i>";
+      elT.innerHTML = String(Math.round(disp.temp)) + "<i>℃</i>";
+      elN.innerHTML = String(Math.round(disp.n)) + "<i>개</i>";
+      elOvlState.textContent = s.st;
+      elOvlState.className = /감지|경보|방수|가압|충수|밸브|교차/.test(s.st) ? "hot" : "ok";
+      var btns = elJumps.querySelectorAll("[data-si]");
+      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", Number(btns[i].dataset.si) === si);
+      elNarr.innerHTML = "<b>" + (si + 1) + "단계</b> · " + s.say;
+    }
+
+    function renderJumps() {
+      elJumps.innerHTML = stages().map(function (s, i) {
+        return '<button type="button" class="spr-jump' + (i === si ? " on" : "") + '" data-si="' + i + '">' + (i + 1) + ' ' + s.s + "</button>";
+      }).join("");
+      elJumps.querySelectorAll("[data-si]").forEach(function (b) {
+        b.addEventListener("click", function () { jump(Number(b.dataset.si)); });
+      });
+    }
+
+    function onStage(playFx) {
+      updateUI();
+      var s = cur();
+      if (voiceOn) speak(s.say);
+      if (playFx && sfxOn) playFxFor(s.fx);
+    }
+
+    function jump(i) {
+      si = Math.max(0, Math.min(stages().length - 1, i));
+      st = 0; elapsed = elapsedAt(si);
+      var prev = si === 0 ? stages()[0] : stages()[si - 1];
+      disp.wet = prev.wet; disp.temp = si === 0 ? 20 : prev.temp; disp.fire = si === 0 ? 0 : prev.fire;
+      disp.n = si === 0 ? 0 : prev.n;
+      onStage(false);
+    }
+
+    function setMode(m) {
+      mode = m;
+      si = 0; st = 0; elapsed = 0; playing = false; drops = []; puffs = []; splashes = []; embers = [];
+      disp = { p1: .35, p2: stages()[0].p2, n: 0, temp: 20, fire: 0, pump: 0, wet: stages()[0].wet, open: 0, chamber: 0, alarm: 0, accel: 0 };
+      elTag.textContent = MODES[m].label;
+      elOvlMode.textContent = MODES[m].ovl;
+      root.querySelectorAll(".spr-mode").forEach(function (b) {
+        var on = b.dataset.mode === m;
+        b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      elPlay.textContent = "▶ 재생";
+      renderJumps(); onStage(false);
+    }
+
+    function togglePlay() {
+      playing = !playing;
+      elPlay.textContent = playing ? "❚❚ 일시정지" : "▶ 재생";
+      if (playing) {
+        lastT = 0;
+        if (si === stages().length - 1 && st >= cur().d - .01) { si = 0; st = 0; elapsed = 0; }
+        if (sfxOn) ac();
+        speak(cur().say);
+      } else if (voiceOn && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function reset() {
+      si = 0; st = 0; elapsed = 0; playing = false;
+      drops = []; puffs = []; splashes = []; embers = [];
+      disp = { p1: .35, p2: stages()[0].p2, n: 0, temp: 20, fire: 0, pump: 0, wet: stages()[0].wet, open: 0, chamber: 0, alarm: 0, accel: 0 };
+      elPlay.textContent = "▶ 재생";
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      onStage(false);
+    }
+
+    // ── 음성 ──────────────────────────────────────────────────
+    var voiceOn = false, koVoice = null;
+    function pickVoice() {
+      if (!("speechSynthesis" in window)) return;
+      var vs = window.speechSynthesis.getVoices() || [];
+      koVoice = vs.filter(function (v) { return /^ko([-_]KR)?$/i.test(v.lang) || /Korean/i.test(v.name); })[0] || null;
+    }
+    if ("speechSynthesis" in window) {
+      pickVoice();
+      try { window.speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
+    }
+    function speak(text) {
+      if (!voiceOn || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "ko-KR"; u.rate = 0.97; u.pitch = 1.02; u.volume = 1;
+        if (koVoice) u.voice = koVoice;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    // ── 효과음 (순수 JS 합성) ─────────────────────────────────
+    var AC = null, sfxOn = false;
+    function ac() {
+      if (!AC) {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        AC = new C();
+      }
+      if (AC.state === "suspended") AC.resume();
+      return AC;
+    }
+    function tone(f0, f1, dur, type, vol, delay) {
+      var c = ac(); if (!c) return;
+      var t0 = c.currentTime + (delay || 0);
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(f0, t0);
+      if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g).connect(c.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    }
+    function noise(dur, freq, q, vol, delay, type) {
+      var c = ac(); if (!c) return;
+      var t0 = c.currentTime + (delay || 0);
+      var len = Math.max(1, Math.floor(c.sampleRate * dur));
+      var buf = c.createBuffer(1, len, c.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = c.createBufferSource(); src.buffer = buf;
+      var f = c.createBiquadFilter(); f.type = type || "lowpass"; f.frequency.value = freq; f.Q.value = q || 0.7;
+      var g = c.createGain();
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(f).connect(g).connect(c.destination);
+      src.start(t0);
+    }
+    function playFxFor(fx) {
+      if (!fx) return;
+      if (fx === "fire") { noise(1.0, 520, .6, .05, 0, "bandpass"); tone(90, 60, .7, "sine", .03); }
+      if (fx === "alarm") { tone(880, 880, .16, "square", .045); tone(660, 660, .16, "square", .045, .19); tone(880, 880, .16, "square", .045, .38); tone(660, 660, .22, "square", .045, .57); }
+      if (fx === "pump") { tone(58, 104, .9, "sawtooth", .05); noise(.9, 320, .8, .03, .1); }
+      if (fx === "valve") { noise(.28, 1400, .9, .05, 0, "bandpass"); tone(1200, 380, .22, "triangle", .03); }
+      if (fx === "spray") { noise(1.7, 1800, .5, .055); noise(1.7, 700, .4, .03, .05); }
+    }
+
+    // ── 루프 ──────────────────────────────────────────────────
+    function loop(now) {
+      if (!lastT) lastT = now;
+      var dt = Math.min(.06, (now - lastT) / 1000);
+      lastT = now; tNow = now / 1000;
+
+      if (document.hidden) { requestAnimationFrame(loop); return; }
+
+      if (playing) {
+        st += dt * SPEED; elapsed += dt * SPEED;
+        var guard = 0;
+        while (st >= cur().d && guard++ < 10) {
+          if (si >= stages().length - 1) { st = cur().d; playing = false; elPlay.textContent = "▶ 다시 재생"; break; }
+          st -= cur().d; si++; onStage(true);
+        }
+      }
+      smooth(dt);
+      spawnDrops(dt);
+      spawnPuffs(dt);
+      draw();
+      updateUI();
+      requestAnimationFrame(loop);
+    }
+
+    // ── 연결 ──────────────────────────────────────────────────
+    root.querySelectorAll(".spr-mode").forEach(function (b) {
+      b.addEventListener("click", function () { setMode(b.dataset.mode); });
+    });
+    elPlay.addEventListener("click", togglePlay);
+    elReset.addEventListener("click", reset);
+    elVoice.addEventListener("click", function () {
+      voiceOn = !voiceOn;
+      elVoice.classList.toggle("on", voiceOn);
+      elVoice.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+      elVoice.textContent = voiceOn ? "🔊 설명" : "🔈 설명";
+      if (voiceOn) { pickVoice(); speak(cur().say); }
+      else if (window.speechSynthesis) window.speechSynthesis.cancel();
+    });
+    elSfx.addEventListener("click", function () {
+      sfxOn = !sfxOn;
+      elSfx.classList.toggle("on", sfxOn);
+      elSfx.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+      elSfx.textContent = sfxOn ? "🔔 소리" : "🔕 소리";
+      if (sfxOn) { ac(); playFxFor(cur().fx || "alarm"); }
+    });
+    window.addEventListener("resize", function () { setTransform(); });
+    new MutationObserver(function () {}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+    setTransform();
+    setMode("wet");
+    requestAnimationFrame(loop);
+  })();
+  </script>
+
+</section>

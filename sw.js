@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-10j";   // 12-10 집중 배경음(fx-ambient.js)을 index·pe·essay 에도 연결 — 화안기·기술사·서술형 상단 칩
+const VERSION = "2026-12-10k";   // 12-10 교안 경량화 — 과거 회차 패널을 data/study-rounds/<회차>.html 로 분리(첫 로딩 1.1MB→0.37MB)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -49,6 +49,16 @@ const CORE_URLS = [
   "./data/study-sections.json",   // 📚 문제 해설 → 교안 절 모달 (2차 패치)
   "./data/nftc-clauses.json",     // § 조문 뱃지 → NFTC 원문 팝업 (3차 패치 · 오프라인에서도 열린다)
   "./data/study-units.json",      // 단원 메타 — 3줄 골격·숫자 짝·계산·개정 뱃지 (5차)
+  "./data/study-rounds/2026-12-08.html",   // 지난 회차 교안 조각 — 교안이 그 회차를 열 때 fetch 로 채운다(2026-12-10 경량화)
+  "./data/study-rounds/2026-12-07.html",
+  "./data/study-rounds/2026-12-06.html",
+  "./data/study-rounds/2026-12-05.html",
+  "./data/study-rounds/2026-12-04.html",
+  "./data/study-rounds/2026-12-03.html",
+  "./data/study-rounds/2026-12-02.html",
+  "./data/study-rounds/2026-12-01.html",
+  "./data/study-rounds/2026-11-30.html",
+  "./data/study-rounds/2026-11-29.html",
   "./data/sim-presets.json",      // 시뮬레이터 단골 오답·합격 기준 프리셋 (2026-12-10 분리)
   "./data/radio/index.json",      // 라디오 회차 목록 — 이 목록에 날짜가 있어야 회차 메타를 읽는다
   "./data/radio/radio-2026-12-10.meta.json",   // 최근 회차 메타(오프라인 수치표·구술 인출)

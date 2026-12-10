@@ -109,6 +109,13 @@ def main():
 
         # ── 교안 ───────────────────────────────────────────
         print("\n[교안]")
+        # 지연 로드 회귀 — 첫 로딩 무게(2026-12-10 경량화)
+        study_src = open(os.path.join(ROOT, "study.html"), encoding="utf-8").read()
+        study_kb = len(study_src.encode("utf-8")) / 1024
+        ok("study.html 500 KB 미만(과거 회차는 조각으로 분리)", study_kb < 500, f"{study_kb:.0f} KB")
+        lazy_n = study_src.count('data-lazy="data/study-rounds/')
+        ok("과거 회차 10개가 조각으로 나뉨", lazy_n == 10, str(lazy_n))
+        ok("최근 2회차는 문서 안에 그대로", '<span class="sn">13.1</span>' in study_src and '<span class="sn">14.1</span>' in study_src)
         ctx, pg = page_for("study.html", wait=2400)
         openp = panel(pg)
         ok("열린 회차 = 12-10", openp.count() == 1 and openp.is_visible(), str(openp.count()))
@@ -157,8 +164,28 @@ def main():
             pg.wait_for_timeout(200)
             body = four.first.locator(".fx5-calc-step.on").inner_text()
             ok("중간 전개 본문 열림", len(body.strip()) > 5, body[:40])
-        ok("계산 3탭 하위 호환(12-09)", panel(pg, "2026-12-09").locator(".fx5-calc:not([data-fx5-calc-4])").count() >= 1,
-           str(panel(pg, "2026-12-09").locator(".fx5-calc:not([data-fx5-calc-4])").count()))
+        # calc.mid 보강 결과 — 12-09(예전 3탭)까지 전 항목이 4탭이어야 한다
+        grade4 = pg.evaluate("""() => {
+          const out = {};
+          ['2026-12-10', '2026-12-09'].forEach(rid => {
+            const p = document.querySelector('.round-panel[data-round-id="' + rid + '"]');
+            if (!p) return;
+            out[rid] = [p.querySelectorAll('.fx5-calc[data-fx5-calc-4]').length, p.querySelectorAll('.fx5-calc').length];
+          });
+          return out;
+        }""")
+        grade4_ok = bool(grade4) and all(v[0] == v[1] and v[1] >= 3 for v in grade4.values())
+        grade4_tabs = pg.evaluate("""() => {
+          const out = {};
+          document.querySelectorAll('.round-panel[data-round-id="2026-12-09"] .fx5-calc').forEach((c, i) => {
+            out[i] = [...c.querySelectorAll('.fx5-calc-tab')].map(b => b.textContent.replace(/^\\d+\\s*/, ''));
+          });
+          return out;
+        }""")
+        ok("계산 4탭 — 12-09·12-10 전 항목", grade4_ok, json.dumps(grade4))
+        ok("계산 4탭 이름 = 공식·대입·중간 전개·검산",
+           all(len(t) == 4 and t[2] == "중간 전개" and t[3] == "검산" for t in grade4_tabs.values() if t),
+           json.dumps(grade4_tabs, ensure_ascii=False))
         ok("미니 목차", pg.locator("#fx5Toc li").count() >= 8, str(pg.locator("#fx5Toc li").count()))
         ok("개정 뱃지", openp.locator(".fx5-rev").count() >= 1, str(openp.locator(".fx5-rev").count()))
         ok("표 안내 1줄 × 10표", openp.locator(".tbl-tip").count() == 10,
@@ -273,7 +300,121 @@ def main():
         pg.locator(".fx-inspect-x").click()
         pg.wait_for_timeout(300)
         ok("검수표 닫힘", pg.locator(".fx-inspect-modal").count() == 0)
+
+        # ── 과거 회차 지연 로드 (2026-12-10 경량화) ───────────
+        print("\n[교안 · 과거 회차]")
+        p08 = panel(pg, "2026-12-08")
+        ok("열기 전에는 빈 껍데기", p08.count() == 1 and p08.locator(".ch-sec").count() == 0,
+           str(p08.locator(".ch-sec").count()))
+        head = pg.locator("#roundChips .rt-toggle").first
+        if head.count() and not pg.evaluate("() => document.getElementById('roundChips').classList.contains('is-open')"):
+            head.click()
+            pg.wait_for_timeout(300)
+        chip8 = pg.locator('#roundChips [data-round="2026-12-08"]')
+        ok("회차 칩에 제목(색인)", chip8.count() == 1 and "분말소화설비" in chip8.inner_text(),
+           chip8.inner_text() if chip8.count() else "칩 없음")
+        chip8.click()
+        pg.wait_for_timeout(1400)
+        ok("칩 → 8회차 패널을 받아 채움", p08.get_attribute("data-loaded") == "1" and p08.locator(".ch-sec").count() == 8,
+           f"loaded={p08.get_attribute('data-loaded')} · 절 {p08.locator('.ch-sec').count()}")
+        ok("8회차 패널이 화면에", p08.is_visible())
+        ok("제목·상단 배지도 8회차", "2026-12-08" in text_of(pg, "#roundBadge"), text_of(pg, "#roundBadge"))
+        ok("8회차 시뮬레이터(pw1) 빠른 버튼", p08.locator("[data-sim-bad='pw1']").count() == 1,
+           str(p08.locator("[data-sim-bad='pw1']").count()))
+        if p08.locator("[data-sim-bad='pw1']").count():
+            box = p08.locator("#pw1")
+            before_txt = box.inner_text()
+            box.locator("[data-sim-bad='pw1']").click()
+            pg.wait_for_timeout(400)
+            ok("8회차 시뮬 프리셋이 화면을 바꿈", box.inner_text() != before_txt)
+        ok("8회차 표·조문 뱃지 스캔", p08.locator(".fx-clause").count() > 0,
+           str(p08.locator(".fx-clause").count()))
+        ok("8회차 미니 목차가 새로 그려짐", "2026-12-08" in text_of(pg, "#fx5Toc"))
+        # 오프라인에서도 한 번 받은 조각은 스스로 서비스워커 캐시에서 온다 — 재방문(캐시) 확인
+        pg.evaluate("() => setRound('2026-12-10')")
+        pg.wait_for_timeout(400)
+        pg.evaluate("() => setRound('2026-12-08')")
+        pg.wait_for_timeout(600)
+        ok("다시 열어도 그대로(재요청 없이 유지)", p08.locator(".ch-sec").count() == 8 and p08.is_visible(),
+           str(p08.locator(".ch-sec").count()))
+
+        # ── 약점 절 점프 — 아직 열지 않은 과거 회차(12-08)로 ──
+        pg.evaluate("""() => {
+          localStorage.removeItem('fire_pe_wrong_v1');
+          localStorage.setItem('fire_quiz_wrong_v1', JSON.stringify([
+            { round: '2026-12-08 오후', ref: '(12.3 정압작동)', topic: '축압식 가압식' }
+          ]));
+        }""")
+        pg.reload(wait_until="load")
+        pg.wait_for_timeout(2400)
+        jump2 = pg.locator("#fx5WeakJump")
+        ok("색인으로 열지 않은 회차 약점 찾기", jump2.is_visible() and "2026-12-08" in jump2.inner_text(),
+           jump2.inner_text()[:60] if jump2.count() else "카드 없음")
+        wchip = jump2.locator("[data-weak-round='2026-12-08']").first
+        ok("약점 칩에 절 번호", wchip.count() == 1 and re.search(r"12\.\d", wchip.inner_text()) is not None,
+           wchip.inner_text() if wchip.count() else "")
+        wchip.click()
+        pg.wait_for_timeout(900)
+        ok("약점 점프 — 조각 회차를 받아 연다",
+           panel(pg, "2026-12-08").is_visible() and panel(pg, "2026-12-08").locator(".ch-sec").count() == 8,
+           f"절 {panel(pg, '2026-12-08').locator('.ch-sec').count()}")
+        ok("점프한 절이 강조됨", pg.locator(".round-panel[data-round-id='2026-12-08'] .fx5-flash").count() >= 1,
+           str(pg.locator(".fx5-flash").count()))
+        ok("점프한 절이 화면 안", p08.is_visible() and p08.locator("#s123").is_visible())
         ctx.close()
+
+        # ── 갤럭시 탭 S10 울트라 — 세로 900 · 가로 1480 ───────────
+        print("\n[교안 · 태블릿 S10 울트라]")
+        for w, h, tag in ((900, 1400, "세로 900"), (1480, 925, "가로 1480")):
+            for theme in ("light", "dark"):
+                ctx = browser.new_context(viewport={"width": w, "height": h})
+                ctx.add_init_script(
+                    "try{localStorage.setItem('fxAuth.v1', JSON.stringify({v:1,h:'b12e6dbd761132ad6dc816312ee18b3dcf75141d7d45826b5f97d793fe960199',exp:Date.now()+86400000}));"
+                    "localStorage.setItem('fx_theme','" + theme + "');}catch(e){}"
+                )
+                pg2 = ctx.new_page()
+                pg2.on("pageerror", lambda e: errors.append(f"study-{w}-{theme}: " + str(e)))
+                pg2.goto(f"http://127.0.0.1:{PORT}/study.html", wait_until="load", timeout=45000)
+                pg2.wait_for_timeout(2200)
+                m = pg2.evaluate("""() => {
+                  const r = el => el ? Math.round(el.getBoundingClientRect().width) : 0;
+                  const p = document.querySelector('.round-panel:not([hidden])');
+                  const c = p.querySelector('.card').getBoundingClientRect();
+                  return {
+                    vw: innerWidth, doc: document.documentElement.scrollWidth,
+                    card: Math.round(c.width), left: Math.round(c.left),
+                    right: Math.round(innerWidth - c.right),
+                    bar: r(document.querySelector('.fx5-studybar')),
+                    chips: r(document.getElementById('roundChips')),
+                    pairs: r(p.querySelector('.fx5-pairs')),
+                    calc: r(p.querySelector('.fx5-calc')),
+                    sim: r(p.querySelector('.pw-sim, .hy-sim, .sim-wrap'))
+                  };
+                }""")
+                ok(f"{tag} {theme} — 가로 남침 없음", m["doc"] == m["vw"], f"{m['doc']} > {m['vw']}")
+                ok(f"{tag} {theme} — 본문 가운데 정렬", abs(m["left"] - m["right"]) <= 2,
+                   f"좌 {m['left']} · 우 {m['right']}")
+                ok(f"{tag} {theme} — 본문 860px 한 기둥", m["card"] == 860, str(m["card"]))
+                ok(f"{tag} {theme} — 숫자 짝·검색줄도 같은 폭",
+                   abs(m["pairs"] - m["card"]) <= 2 and abs(m["bar"] - m["card"]) <= 2,
+                   f"짝 {m['pairs']} · 검색줄 {m['bar']} · 본문 {m['card']}")
+                ok(f"{tag} {theme} — 회차 목록도 같은 폭", abs(m["chips"] - m["card"]) <= 2, str(m["chips"]))
+                ok(f"{tag} {theme} — 계산 카드는 본문 안", 0 < m["calc"] <= m["card"], f"{m['calc']} / {m['card']}")
+                if w == 900:
+                    # 조각 회차도 같은 폭·넘침 없이 열린다
+                    pg2.evaluate("() => setRound('2026-12-06')")
+                    pg2.wait_for_timeout(1500)
+                    m2 = pg2.evaluate("""() => {
+                      const p = document.querySelector('.round-panel:not([hidden])');
+                      const c = p.querySelector('.card').getBoundingClientRect();
+                      return { doc: document.documentElement.scrollWidth, vw: innerWidth,
+                               card: Math.round(c.width), secs: p.querySelectorAll('.ch-sec').length,
+                               sim: Math.round((p.querySelector('.mist-sim') || {getBoundingClientRect: () => ({width: 0})}).getBoundingClientRect().width) };
+                    }""")
+                    ok(f"{tag} — 조각 회차(12-06)도 같은 폭·넘침 없음",
+                       m2["doc"] == m2["vw"] and m2["card"] == 860 and m2["secs"] == 9,
+                       json.dumps(m2))
+                ctx.close()
 
         # ── 라디오 ─────────────────────────────────────────
         print("\n[라디오]")

@@ -196,12 +196,34 @@ def pick_blocks(body: str, max_p=3, max_tbl=2, max_fig=1, p_chars=900) -> list[s
     return parts
 
 
+def source_docs() -> list[str]:
+    """교안 원문 — study.html + 지난 회차 조각(data/study-rounds/*.html).
+
+    2026-12-10 경량화 뒤로는 최근 2회차만 study.html 안에 있고, 그 이전 회차는
+    data/study-rounds/<회차>.html 로 나뉘어 있다. 절 색인은 둘 다 읽어야
+    지난 회차 문제의 [📚 해당 절 보기]가 계속 열린다.
+    """
+    docs = [SRC.read_text(encoding="utf-8")]
+    frag_dir = ROOT / "data" / "study-rounds"
+    if frag_dir.is_dir():
+        for f in sorted(frag_dir.glob("*.html")):
+            try:
+                docs.append(f.read_text(encoding="utf-8"))
+            except OSError:
+                continue
+    return docs
+
+
 def collect_sections() -> tuple[list[dict], list[dict]]:
-    """study.html 을 한 번 훑어 (회차, 절) 원자료를 모은다."""
-    src = SRC.read_text(encoding="utf-8")
+    """study.html 과 조각 파일을 훑어 (회차, 절) 원자료를 모은다."""
     rounds_raw = []
-    for rm in ROUND_RE.finditer(src):
+    seen: set[str] = set()
+    for src in source_docs():
+      for rm in ROUND_RE.finditer(src):
         round_id = rm.group(1)
+        if round_id in seen:
+            continue
+        seen.add(round_id)
         tail = src[rm.end():]
         nxt = ROUND_RE.search(tail)
         panel = tail[: nxt.start()] if nxt else tail

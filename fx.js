@@ -5579,6 +5579,9 @@
         .observe(document.body, { attributes: true, subtree: true, attributeFilter: ["hidden"] });
     } catch (e) {}
   }
+  /* 교안의 과거 회차는 조각으로 따로 받아 온다(2026-12-10) — 그 패널에도 같은 규칙을 적용하려면
+     화면(study.html 의 FQROUNDS 로더)이 이 함수를 한 번 더 부를 수 있어야 한다. */
+  window.__fxGridTables = initGridTables;
 
   /* ── 👆 좌우 스와이프로 탭 넘기기 (2026-12-10) ────────────────────
      폰에서 손가락을 좌우로 확실히 밀면 상단 탭바의 이전·다음 탭으로 넘어간다.

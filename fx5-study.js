@@ -30,6 +30,18 @@
   function panelNow() { return $(".round-panel:not([hidden])") || $(".round-panel"); }
   function sectionsOf(panel) { return $$(".ch-sec", panel); }
 
+  /* ── 회차 지연 로드 (2026-12-10 경량화) ─────────────────
+     과거 회차 패널은 study.html 이 아니라 data/study-rounds/<회차>.html 에 있다.
+     study.html 의 FQROUNDS 가 그 조각을 받아 패널을 채우고, 다 채우면
+     document 에 fq:round-loaded 를 쏜다. 로더가 없는 페이지·문서에서는
+     예전처럼 DOM 만 보고 돈다(지금 화면에 있는 회차만). */
+  function roundLoader() { return window.FQROUNDS || null; }
+  function ensureRound(date) {
+    var L = roundLoader();
+    if (!L || typeof L.ensure !== "function") return null;
+    try { return L.ensure(date); } catch (e) { return null; }
+  }
+
   /* ── 단원 꾸미기 ───────────────────────────────────────── */
   function decorate() {
     $$(".round-panel").forEach(function (panel) {
@@ -247,6 +259,17 @@
         weakIndex[num] = { round: round, id: sec.id, title: title };
       });
     });
+    /* 아직 열지 않은 과거 회차 — 색인(`fq-rounds-index`)이 알려 준다.
+       문서에 이미 있는 회차가 이기고(위에서 먼저 채웠다), 빈 번호만 채운다. */
+    var L = roundLoader();
+    if (L && L.sections) {
+      Object.keys(L.sections).forEach(function (round) {
+        (L.sections[round] || []).forEach(function (s) {
+          if (!s || !s.num || weakIndex[s.num]) return;
+          weakIndex[s.num] = { round: round, id: s.id, title: s.title || "" };
+        });
+      });
+    }
   }
 
   function weakCountOf(panel) {
@@ -301,12 +324,19 @@
   }
 
   function jumpToWeak(round, secId) {
-    if (!showRound(round)) return;
-    var sec = document.getElementById(secId);
-    if (!sec) return;
-    try { sec.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { try { sec.scrollIntoView(); } catch (e2) {} }
-    sec.classList.add("fx5-flash");
-    window.setTimeout(function () { sec.classList.remove("fx5-flash"); }, 1600);
+    function go() {
+      if (!showRoundNow(round)) return;
+      var sec = document.getElementById(secId);
+      if (!sec) return;
+      try { sec.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { try { sec.scrollIntoView(); } catch (e2) {} }
+      sec.classList.add("fx5-flash");
+      window.setTimeout(function () { sec.classList.remove("fx5-flash"); }, 1600);
+    }
+    /* 과거 회차(조각)면 먼저 받아 온 뒤에 그 절로 간다 */
+    var p = ensureRound(round);
+    if (p && typeof p.then === "function") {
+      p.then(go, function () { go(); });
+    } else go();
   }
 
   /* ── 필터 적용 ───────────────────────────────────────── */
@@ -535,7 +565,7 @@
      교안 페이지 자체의 회차 전환(setRound)이 제목·배지·진행률까지 함께 바꾼다.
      그 함수가 있으면 먼저 부르고, 패널의 hidden 속성·class 를 같이 맞춘다
      (페이지 CSS 에 .hidden { display:none !important } 가 걸려 있어 둘 다 필요). */
-  function showRound(date) {
+  function showRoundNow(date) {
     var panels = $$(".round-panel");
     var hit = null;
     panels.forEach(function (p) { if (p.getAttribute("data-round-id") === date) hit = p; });
@@ -556,13 +586,30 @@
     apply();
     return true;
   }
+  /* 조각 회차면 받아 온 뒤에 그린다(약속을 돌려준다 — 기다릴 곳은 jumpToWeak) */
+  function showRound(date) {
+    var p = ensureRound(date);
+    if (p && typeof p.then === "function") {
+      return p.then(function () { return showRoundNow(date); }, function () { return showRoundNow(date); });
+    }
+    return showRoundNow(date);
+  }
   function fromHash() {
     var h = String(location.hash || "");
     var m = h.match(/^#r-(\d{4}-\d{2}-\d{2})$/);
     if (m) showRound(m[1]);
   }
 
-  /* ── 시작 ─────────────────────────────────────────────── */
+  /* 새로 들어온 회차 패널에 5차 부품을 다시 적용한다(지연 로드 뒤 한 번) */
+  function refresh() {
+    decorate();        /* 숫자 짝 · 3줄 골격 · 계산 카드 · 개정 뱃지 */
+    addSimButtons();   /* 시뮬 단골 오답 · 합격 기준 버튼 */
+    indexSections();   /* 모든 회차 약점 색인 */
+    buildToc();
+    apply();
+  }
+
+  /* ── 시작 ────────────────────────────────────────── */
   function boot() {
     buildBar();
     decorate();
@@ -573,6 +620,10 @@
     window.FX5STUDY.weakNums = state.weakNums;
     window.FX5STUDY.jumpToWeak = jumpToWeak;
     window.FX5STUDY.showRound = showRound;
+    window.FX5STUDY.refresh = refresh;
+    document.addEventListener("fq:round-loaded", function () {
+      try { refresh(); } catch (e) {}
+    });
     var wn = document.getElementById("fx5WeakN");
     if (wn) wn.textContent = String(Object.keys(state.weakNums).length);
     var revN = $$(".fx5-rev").length;

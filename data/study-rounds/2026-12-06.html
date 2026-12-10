@@ -1,0 +1,1811 @@
+<section class="round-panel" data-round-id="2026-12-06">
+
+      <style>
+        /* ── 2026-12-06 · 물분무·미분무 시뮬레이션 전용 (이 패널 안에서만) ── */
+        .mist-sim {
+          margin: 14px 0 4px; padding: 11px 11px 12px;
+          border: 1px solid var(--line); border-radius: 16px;
+          background: linear-gradient(180deg, var(--card-soft) 0%, var(--card) 100%);
+        }
+        .mist-hd { display: flex; align-items: center; gap: 8px; }
+        .mist-hd > b { font-size: 13px; font-weight: 800; color: var(--ink); letter-spacing: -.2px; }
+        .mist-hd .tag {
+          margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: .2px;
+          color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+          border-radius: 999px; padding: 2px 7px; white-space: nowrap; max-width: 58%;
+          overflow: hidden; text-overflow: ellipsis;
+        }
+        .mist-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
+        .mist-mode {
+          font-family: inherit; cursor: pointer; text-align: center;
+          border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+          border-radius: 10px; padding: 6px 3px; font-size: 11px; font-weight: 800;
+          letter-spacing: -.3px; line-height: 1.25; transition: border-color .15s, background .15s, color .15s;
+        }
+        .mist-mode small { display: block; font-size: 8.4px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; margin-top: 1px; }
+        .mist-mode.on { color: #fff; border-color: transparent; background: #2563eb; box-shadow: 0 4px 12px -6px rgba(37,99,235,.8); }
+        .mist-mode.on small { color: rgba(255,255,255,.82); }
+        .mist-mode[data-mode="xfmr"].on { background: #b45309; box-shadow: 0 4px 12px -6px rgba(180,83,9,.85); }
+        .mist-mode[data-mode="server"].on { background: #0e7490; box-shadow: 0 4px 12px -6px rgba(14,116,144,.85); }
+        .mist-mode[data-mode="tank"].on { background: #7c3aed; box-shadow: 0 4px 12px -6px rgba(124,58,237,.85); }
+
+        .mist-stage { display: flex; align-items: center; gap: 6px; margin-top: 9px; min-width: 0; }
+        .mist-stage .n {
+          flex: 0 0 auto; width: 17px; height: 17px; border-radius: 5px; display: grid; place-items: center;
+          background: #1d4ed8; color: #fff; font-size: 9.5px; font-weight: 800;
+        }
+        .mist-stage .t { font-size: 11.6px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .mist-stage .c { margin-left: auto; flex: 0 0 auto; font-size: 9.4px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+        .mist-canvas {
+          position: relative; margin-top: 7px; border-radius: 12px; overflow: hidden;
+          border: 1px solid var(--line); background: var(--card);
+        }
+        .mist-canvas canvas { display: block; width: 100%; height: auto; }
+        .mist-ovl {
+          position: absolute; left: 7px; top: 7px; display: flex; gap: 4px; flex-wrap: wrap;
+          pointer-events: none; max-width: calc(100% - 14px);
+        }
+        .mist-ovl span {
+          font-size: 9px; font-weight: 800; letter-spacing: -.2px; border-radius: 999px;
+          padding: 2px 7px; background: rgba(255,255,255,.9); color: #334155;
+          border: 1px solid rgba(148,163,184,.55); backdrop-filter: blur(3px);
+        }
+        .mist-ovl span.hot { background: #fef2f2; color: #b42318; border-color: #fecaca; }
+        .mist-ovl span.ok { background: #ecfdf5; color: #04794a; border-color: #a7f3d0; }
+        html[data-theme="dark"] .mist-ovl span { background: rgba(15,23,42,.82); color: #cbd5e1; border-color: rgba(148,163,184,.4); }
+        html[data-theme="dark"] .mist-ovl span.hot { background: rgba(127,29,29,.85); color: #fecaca; border-color: #7f1d1d; }
+        html[data-theme="dark"] .mist-ovl span.ok { background: rgba(6,78,59,.85); color: #a7f3d0; border-color: #065f46; }
+
+        .mist-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 7px; }
+        .mist-tile {
+          background: var(--card); border: 1px solid var(--line); border-radius: 9px;
+          padding: 4px 7px 5px; min-width: 0;
+        }
+        .mist-tile u {
+          display: block; text-decoration: none; font-size: 8.5px; font-weight: 800; color: var(--ink-3);
+          letter-spacing: -.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .mist-tile b {
+          display: block; font-size: 13px; font-weight: 800; color: var(--ink);
+          font-variant-numeric: tabular-nums; letter-spacing: -.4px; line-height: 1.25;
+        }
+        .mist-tile b i { font-style: normal; font-size: 8.4px; color: var(--ink-3); font-weight: 800; margin-left: 1px; }
+        .mist-tile.warn b { color: #c2410c; }
+        .mist-tile.hot b { color: #dc2626; font-size: 10.4px; line-height: 1.3; }
+        .mist-tile.ok b { color: #0f766e; }
+
+        .mist-ctl { display: flex; align-items: center; gap: 5px; margin-top: 8px; }
+        .mist-btn {
+          font-family: inherit; cursor: pointer; border: 1.5px solid var(--line-2);
+          background: var(--card); color: var(--ink-2); border-radius: 9px;
+          font-size: 11px; font-weight: 800; padding: 6px 9px; line-height: 1;
+          display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+          transition: background .15s, border-color .15s, color .15s, transform .08s;
+        }
+        .mist-btn:active { transform: translateY(1px); }
+        .mist-btn.play { background: #2563eb; border-color: #2563eb; color: #fff; flex: 1 1 auto; justify-content: center; }
+        .mist-btn.on { border-color: #2563eb; color: var(--blue-d); background: var(--blue-l); }
+
+        .mist-set { margin-top: 7px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+        .mist-set > summary {
+          cursor: pointer; list-style: none; padding: 6px 9px; font-size: 10.6px; font-weight: 800;
+          color: var(--ink-2); display: flex; align-items: center; gap: 5px;
+        }
+        .mist-set > summary::-webkit-details-marker { display: none; }
+        .mist-set > summary::after { content: "▾"; margin-left: auto; color: var(--ink-3); font-size: 10px; }
+        .mist-set[open] > summary::after { content: "▴"; }
+        .mist-set .body { padding: 0 9px 8px; }
+        .mist-row { display: grid; grid-template-columns: 66px 1fr 62px; align-items: center; gap: 6px; margin-top: 6px; }
+        .mist-row[hidden] { display: none; }
+        .mist-row label { font-size: 9.8px; font-weight: 800; color: var(--ink-3); white-space: nowrap; }
+        .mist-row output { font-size: 9.6px; font-weight: 800; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+        .mist-row input[type="range"] { width: 100%; accent-color: #2563eb; height: 16px; }
+        .mist-row select {
+          width: 100%; font-family: inherit; font-size: 10.6px; font-weight: 700;
+          color: var(--ink); background: var(--card); border: 1px solid var(--line-2);
+          border-radius: 7px; padding: 3px 4px;
+        }
+        .mist-warn {
+          margin: 7px 0 0; padding: 5px 8px; border-radius: 8px; font-size: 9.8px; line-height: 1.5;
+          background: var(--blue-l); color: var(--blue-d); border: 1px solid var(--blue-l2); font-weight: 700;
+        }
+        .mist-warn.hot { background: #fef2f2; color: #b42318; border-color: #fecaca; }
+        .mist-warn[hidden] { display: none; }
+        html[data-theme="dark"] .mist-warn { background: rgba(30,58,138,.35); color: #bfdbfe; border-color: #1e3a8a; }
+        html[data-theme="dark"] .mist-warn.hot { background: rgba(127,29,29,.5); color: #fecaca; border-color: #7f1d1d; }
+        .mist-note { margin: 6px 0 0; font-size: 9.4px; line-height: 1.5; color: var(--ink-3); }
+
+        .mist-narr {
+          margin-top: 7px; padding: 7px 9px; border-radius: 9px;
+          background: var(--card); border: 1px dashed var(--line-2);
+          font-size: 10.8px; line-height: 1.55; color: var(--ink-2); min-height: 34px;
+        }
+        .mist-narr b { color: var(--ink); }
+        .mist-jumps { display: flex; gap: 5px; overflow-x: auto; margin-top: 7px; padding-bottom: 2px; scrollbar-width: thin; }
+        .mist-jumps::-webkit-scrollbar { height: 3px; }
+        .mist-jumps::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 999px; }
+        .mist-jump {
+          flex: 0 0 auto; font-family: inherit; cursor: pointer; white-space: nowrap;
+          border: 1px solid var(--line); background: var(--card); color: var(--ink-2);
+          border-radius: 8px; padding: 5px 8px; font-size: 9.6px; font-weight: 800; letter-spacing: -.2px;
+        }
+        .mist-jump.on { border-color: #2563eb; color: var(--blue-d); background: var(--blue-l); }
+        .mist-foot { margin: 6px 2px 0; font-size: 9.6px; line-height: 1.5; color: var(--ink-3); }
+
+        @media (min-width: 700px) {
+          .mist-canvas { max-width: 640px; margin-left: auto; margin-right: auto; }
+        }
+        @media (min-width: 640px) {
+          .mist-tiles { grid-template-columns: repeat(6, 1fr); }
+          .mist-narr { font-size: 11.6px; }
+          .mist-row { grid-template-columns: 82px 1fr 78px; }
+        }
+        @media (max-width: 420px) {
+          .mist-sim { padding: 9px 8px 10px; border-radius: 14px; }
+          .mist-mode { font-size: 10.2px; padding: 5px 2px; }
+          .mist-mode small { font-size: 8px; }
+          .mist-tile b { font-size: 12.2px; }
+          .mist-tile.hot b { font-size: 9.6px; }
+          .mist-stage .t { font-size: 11px; }
+          .mist-row { grid-template-columns: 58px 1fr 56px; }
+          .mist-row label { font-size: 9.2px; }
+          .mist-row output { font-size: 9px; }
+        }
+        @media (max-width: 560px) {
+          .round-panel[data-round-id="2026-12-06"] table.cmp.dl td { padding-top: 1px; padding-bottom: 1px; }
+          .round-panel[data-round-id="2026-12-06"] table.cmp.dl td[data-l] { margin-top: 2px; }
+          .round-panel[data-round-id="2026-12-06"] table.cmp.dl td:first-child { margin-bottom: 3px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .mist-mode, .mist-btn { transition: none; }
+        }
+      </style>
+
+      <article class="card">
+        <!-- ══ 장 머리 ═══════════════════════════════════════ -->
+        <header class="ch-cover">
+          <span class="eyebrow">소방방재공학 교재 · 제10장 · 수계 소화설비</span>
+          <h1>물방울을 작게 만든다는 것 — <em>물분무와 미분무</em>, 같은 물의 두 가지 크기</h1>
+          <p class="ch-abstract">
+            물 한 컵을 창밖으로 던지면 한 덩어리로 떨어지고, 같은 물을 분무기에 담아 뿌리면 안개가 된다. 물의 양은 같은데
+            달라진 것은 <b>표면적</b>이다. 한 덩어리로 떨어지는 물은 불꽃 속을 스쳐 지나가지만, 안개가 되면 같은 양이 훨씬 넓은
+            면으로 열을 받아 그 자리에서 증발한다. 물분무와 미분무는 이 한 가지 생각에서 출발해 서로 다른 제도가 된 두 설비다.
+            이 장은 왜 입자를 작게 만드는가(10.1)에서 시작해, 물분무가 실제로 무엇을 하는가(10.2), 어디에 왜 설치하는가(10.3),
+            물을 얼마나 대어야 하는가(10.4), 유류탱크에서는 같은 물분무가 왜 다른 일을 하는가(10.5),
+            미분무는 무엇을 숫자로 정하고 무엇을 설계에 맡겼는가(10.6)를 차례로 다룬다. 마지막 세 절은 두 설비를 한 표에
+            놓고(10.7), 계통이 무너지는 자리(10.8)와, 도면을 넘기기 전에 확인할 것(10.9)을 짚는다.
+          </p>
+          <div class="meta-row">
+            <span class="meta-pill">10.1 ~ 10.9 · 아홉 개 절</span>
+            <span class="meta-pill">표 9 · 그림 4</span>
+            <span class="meta-pill">입자 · 수원 · 이격거리</span>
+
+            <button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="study" data-fx-report-round="2026-12-06" data-fx-report-label="오늘의 공부 · 제10장 · 물분무와 미분무" data-fx-report-context="교안 본문·표·수식의 오류">⚠️ 오류 신고</button></div>
+
+        </header>
+
+        <!-- ══ 시뮬레이터 ═════════════════════════════════════ -->
+        <div class="mist-sim" id="mistSim" aria-label="물분무·미분무 4방식 7단계 시뮬레이션">
+          <div class="mist-hd">
+            <b>⚙️ 물분무·미분무 시뮬레이터</b>
+            <span class="tag" id="mistModeTag">차고 물분무 · 20 L/(min·㎡)</span>
+          </div>
+          <div class="mist-modes" role="group" aria-label="방식 선택">
+            <button type="button" class="mist-mode on" data-mode="garage" aria-pressed="true">차고<small>물분무 20 L</small></button>
+            <button type="button" class="mist-mode" data-mode="xfmr" aria-pressed="false">변압기<small>물분무·이격</small></button>
+            <button type="button" class="mist-mode" data-mode="server" aria-pressed="false">전산실<small>미분무</small></button>
+            <button type="button" class="mist-mode" data-mode="tank" aria-pressed="false">유류탱크<small>냉각·별표 6</small></button>
+          </div>
+
+          <div class="mist-stage" aria-live="polite">
+            <span class="n" id="mistStageNo">1</span>
+            <span class="t" id="mistStageName">화재 — 차량 한 대가 탄다</span>
+            <span class="c" id="mistClock">모의 0.0 s</span>
+          </div>
+
+          <div class="mist-canvas">
+            <canvas id="mistCanvas" width="1000" height="560" aria-label="수원·펌프·제어밸브·배관·헤드·방호대상으로 이어지는 계통과 단계별 방수 상태를 그린 시뮬레이션"></canvas>
+            <div class="mist-ovl">
+              <span id="mistOvlMode">NFTC 104 2.1.1 · 20분 고정</span>
+              <span id="mistOvlState" class="ok">대기</span>
+            </div>
+          </div>
+
+          <div class="mist-tiles">
+            <div class="mist-tile"><u>방수량</u><b id="mistQ">0<i>L/min</i></b></div>
+            <div class="mist-tile"><u id="mistSrcLbl">수원 · 20분</u><b id="mistSrc">0<i>㎥</i></b></div>
+            <div class="mist-tile"><u>누적 방수량</u><b id="mistCum">0<i>L</i></b></div>
+            <div class="mist-tile"><u>표면 온도(개념)</u><b id="mistTemp">900<i>℃</i></b></div>
+            <div class="mist-tile" id="mistExtraTile"><u id="mistExtraLbl">단위 방수량</u><b id="mistExtra">20<i>L/(min·㎡)</i></b></div>
+            <div class="mist-tile" id="mistVerdictTile"><u>기준 판정</u><b id="mistVerdict">산정 완료</b></div>
+          </div>
+
+          <div class="mist-ctl">
+            <button type="button" class="mist-btn play" id="mistPlay">▶ 재생</button>
+            <button type="button" class="mist-btn" id="mistReset" aria-label="초기화">↺</button>
+            <button type="button" class="mist-btn" id="mistVoice" aria-pressed="false" title="단계별 음성 설명">🔈 설명</button>
+            <button type="button" class="mist-btn" id="mistSfx" aria-pressed="false" title="상황별 효과음">🔔 소리</button>
+          </div>
+
+          <details class="mist-set" id="mistSet">
+            <summary>🎚 조건 바꾸기 — 면적·압력·이격거리</summary>
+            <div class="body">
+              <div class="mist-row" data-row="garage">
+                <label for="mistArea">방수구역</label>
+                <input type="range" id="mistArea" min="100" max="2000" step="50" value="500" aria-label="최대 방수구역 바닥면적 100에서 2000 제곱미터">
+                <output id="mistAreaOut">500 ㎡</output>
+              </div>
+              <div class="mist-row" data-row="xfmr">
+                <label for="mistSurf">표면적</label>
+                <input type="range" id="mistSurf" min="20" max="600" step="10" value="120" aria-label="변압기 바닥부분을 제외한 표면적 20에서 600 제곱미터">
+                <output id="mistSurfOut">120 ㎡</output>
+              </div>
+              <div class="mist-row" data-row="xfmr">
+                <label for="mistVolt">전압</label>
+                <select id="mistVolt" aria-label="전기기기 전압">
+                  <option value="66">66 ㎸ 이하</option>
+                  <option value="77" selected>66 초과 77 ㎸ 이하</option>
+                  <option value="110">77 초과 110 ㎸ 이하</option>
+                  <option value="154">110 초과 154 ㎸ 이하</option>
+                  <option value="181">154 초과 181 ㎸ 이하</option>
+                  <option value="220">181 초과 220 ㎸ 이하</option>
+                  <option value="275">220 초과 275 ㎸ 이하</option>
+                  <option value="999">275 ㎸ 초과(표 밖)</option>
+                </select>
+                <output id="mistVoltOut">80 ㎝ 필요</output>
+              </div>
+              <div class="mist-row" data-row="xfmr">
+                <label for="mistGap">실제 거리</label>
+                <input type="range" id="mistGap" min="30" max="300" step="5" value="85" aria-label="헤드와 전기기기 사이 실제 거리 30에서 300 센티미터">
+                <output id="mistGapOut">85 ㎝</output>
+              </div>
+              <div class="mist-row" data-row="server">
+                <label for="mistN">헤드 수</label>
+                <input type="range" id="mistN" min="4" max="40" step="1" value="20" aria-label="미분무 헤드 개수 4에서 40">
+                <output id="mistNOut">20 개</output>
+              </div>
+              <div class="mist-row" data-row="server">
+                <label for="mistD">설계유량</label>
+                <input type="range" id="mistD" min="2" max="20" step="0.5" value="5" aria-label="헤드 한 개의 설계유량 2에서 20 리터 매분">
+                <output id="mistDOut">5 L/min</output>
+              </div>
+              <div class="mist-row" data-row="server">
+                <label for="mistT">설계시간</label>
+                <input type="range" id="mistT" min="5" max="30" step="1" value="10" aria-label="설계방수시간 5에서 30 분">
+                <output id="mistTOut">10 분</output>
+              </div>
+              <div class="mist-row" data-row="server">
+                <label for="mistS">안전율</label>
+                <input type="range" id="mistS" min="1.2" max="1.5" step="0.05" value="1.2" aria-label="안전율 1.2에서 1.5">
+                <output id="mistSOut">1.20 이상</output>
+              </div>
+              <div class="mist-row" data-row="tank">
+                <label for="mistCirc">원주길이</label>
+                <input type="range" id="mistCirc" min="50" max="400" step="10" value="120" aria-label="탱크 원주길이 50에서 400 미터">
+                <output id="mistCircOut">120 m</output>
+              </div>
+              <p class="mist-warn" id="mistWarn" hidden></p>
+              <p class="mist-note">※ 여기서 바꾸는 값은 <b>산식의 쓰임을 보이기 위한 예시 조건</b>입니다. 입력한 조건이 법정 적합이라는 뜻이 아니고, 화면의 판정은 ‘해당 기준 항목의 조건을 채웠는가’만 봅니다. 안전율은 <b>1.2 미만을 입력할 수 없습니다</b>(2.3.4의 최솟값). 미분무의 설계유량은 <b>L/min</b>으로 받아 수원 ㎥ 계산에서 1,000으로 나눕니다.</p>
+            </div>
+          </details>
+
+          <div class="mist-narr" id="mistNarr"></div>
+          <div class="mist-jumps" id="mistJumps" role="group" aria-label="단계 이동"></div>
+          <p class="mist-foot">※ 경과초는 <b>모의 시간</b>이며 화면이 빨리 감습니다. 판정 타일은 모의 시간과 설계 방수시간을 비교하지 않고, 입력한 조건과 해당 기준값만 대조합니다. 수치 배지가 붙은 값만 기준값입니다.</p>
+        </div>
+
+        <nav class="ch-toc" aria-label="이 장의 구성">
+            <b>이 장의 구성</b>
+            <ol>
+              <li><span>10.1</span>왜 물방울을 작게 만드는가</li>
+              <li><span>10.2</span>물분무는 실제로 무엇을 하는가</li>
+              <li><span>10.3</span>어디에, 왜 설치하는가 — 목록과 이격거리</li>
+              <li><span>10.4</span>수원·급수·방수량 — 20분이 기준이다</li>
+              <li><span>10.5</span>유류탱크의 물분무 — 같은 이름, 다른 일</li>
+              <li><span>10.6</span>미분무 — 숫자를 정하지 않고 설계를 증명한다</li>
+              <li><span>10.7</span>두 설비를 한 표에</li>
+              <li><span>10.8</span>계통이 무너지는 자리</li>
+              <li><span>10.9</span>도면을 넘기기 전에</li>
+            </ol>
+          </nav>
+
+        <!-- ══ 10.1 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s101">
+          <h2><span class="sn">10.1</span>왜 물방울을 작게 만드는가</h2>
+
+          <p>
+            <b>물방울 하나의 부피는 지름의 세제곱에, 표면적은 제곱에 비례한다.</b> 그래서 지름을 반으로 줄이면 부피는 8분의 1이
+            되지만 표면적은 4분의 1로밖에 줄지 않는다. 같은 물 1 L를 지름 1 ㎜의 구형 방울로 나누면 <b>약 191만 개</b>,
+            0.1 ㎜로 나누면 <b>약 19억 1천만 개</b>가 된다. 개수는 1,000배가 되는데 총 표면적은 10배가 된다. <b>같은 물이 10배
+            넓은 면으로 열을 받는다는 뜻</b>이다.
+          </p>
+          <p>
+            흔히 쓰는 “1 L에 1,900개”라는 숫자는 1 mL 기준이다. 1 mL를 1 ㎜ 방울로 나누면 약 1,910개, 0.1 ㎜로 나누면 약
+            191만 개가 된다. 단위를 1 L로 올리면 각각 1,000배가 되어 위의 값이 된다. <b>같은 계산을 두 단위에 쓰면 1,000배가
+            어긋나므로, 개수를 말할 때는 반드시 기준 부피를 함께 말해야 한다.</b>
+          </p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">
+              <span class="fx-frac"><span class="fx-num">6</span><span class="fx-den">d</span></span>
+              <span class="ko"> = 비표면적</span>
+            </span>
+            <ul class="sym">
+              <li><span class="vs">d</span> : 물방울의 지름(m)</li>
+              <li>비표면적 : 단위 체적당 표면적(㎡/㎥)</li>
+            </ul>
+            <p class="sym-eg">예시 — 지름 1 ㎜이면 6 ÷ 0.001 = <span class="num">6,000 ㎡/㎥</span>, 지름 0.1 ㎜이면 6 ÷ 0.0001 = <span class="num">60,000 ㎡/㎥</span>다. 지름 5 ㎜는 1,200 ㎡/㎥이므로 세 값의 비는 <span class="num">1 : 5 : 50</span>이다.</p>
+          </div>
+
+          <p>
+            이 표면적이 네 가지 일을 한다.
+          </p>
+          <ul>
+            <li><b>열흡수</b> — 열은 표면에서 들어온다. 표면이 넓으면 물방울 전체가 빨리 뜨거워지고, 같은 시간에 더 많은 열을 빼앗는다.</li>
+            <li><b>증발</b> — 물 1 kg이 100 ℃에서 전부 증발하는 데는 <b>2,257 kJ</b>이 든다. 물 1 kg을 1 K 올리는 데 드는 4.18 kJ의 약 540배다. 20 ℃의 물을 100 ℃까지 올리는 80 K 가열분이 334.4 kJ/kg이므로, 증발 한 번은 그 가열분의 <b>약 6.7배</b>, 0 ℃에서 100 K 올리는 가열분 418 kJ/kg과 비교하면 <b>약 5.4배</b>의 열을 가져간다. 그래서 물의 소화력은 “차가운 물”이 아니라 <b>“증발하는 물”</b>에서 나온다.</li>
+            <li><b>산소 희석</b> — 증발한 수증기가 화점 주변의 공기를 밀어내고 산소 농도를 낮춘다. 다만 이 희석은 <b>공간이 어느 정도 닫혀 있을 때</b> 의미가 있고, 열린 공간에서는 대류가 곧바로 공기를 다시 채운다.</li>
+            <li><b>복사열 감쇠</b> — 물안개는 불꽃의 적외선을 흡수하고 산란시킨다. 안개층 하나가 그 뒤쪽으로 가는 복사열을 줄여 옆 기기와 피난로를 지킨다. 이것도 <b>안개가 충분히 두꺼울 때</b>의 일이다.</li>
+          </ul>
+
+          <p>
+            <b>증발은 끓는점에서만 일어나지 않는다.</b> 물은 100 ℃ 아래에서도 증기압만큼 증발하고, 화재 현장처럼 공기가 뜨겁고 건조하면
+            방울이 100 ℃에 이르기 전에 상당 부분 증발한다. 그래서 입자가 작다는 것의 효과는 <b>증발 속도</b>만으로 정해지지 않는다.
+            방울이 작으면 빨리 증발하지만, 너무 작으면 화점에 닿기 전에 증발해 버려 연료 표면에는 열을 전하지 못한다. 열(온도와 복사),
+            공기 흐름, 방울이 날아가는 거리와 속도가 함께 작용해 <b>어디서 얼마나 열을 가져가는가</b>가 정해진다. 이것이 물분무와
+            미분무를 설계할 때 “입자 크기 하나만 작게”로 끝나지 않는 이유다.
+          </p>
+
+          <p>
+            <b>물분무헤드가 물을 부수는 방식은 두 가지다.</b> 1.7.1.1은 헤드가 “직선류 또는 나선류의 물을 <b>충돌·확산</b>시켜
+            미립상태로 분무”한다고 정의한다. 물을 좁은 오리피스로 밀어낸 뒤 판에 부딪쳐 퍼뜨리는 충돌형과, 선회류를 만들어 원심력으로
+            터뜨리는 나선형이 그것이다. 어느 쪽이든 물의 압력이 입자를 만드는 에너지이고, 그래서 <b>압력이 떨어지면 입자가 굵어진다.</b>
+            헤드 끝의 압력이 10.4의 h₁이고, 그 압력이 물방울의 크기와 방사량을 동시에 정한다.
+          </p>
+
+          <p>
+            여기서 두 설비의 제도적 차이가 갈린다. <b>NFTC 104는 물방울 지름을 규정하지 않는다.</b> 1.7.1.1은 “미립상태로 분무하는
+            헤드”라고만 정의하고, 방사량과 시간을 숫자로 못 박는다. 반대로 <b>NFTC 104A는 입자를 숫자로 정의한다.</b> 1.7.1.2는 미분무를
+            “최소설계압력에서 헤드로부터 방출되는 물입자 중 <b>99 %의 누적체적분포가 400 ㎛ 이하</b>로 분무되고 A·B·C급 화재에 적응성을
+            갖는 것”으로 규정한다. 개수의 비율이 아니라 <b>체적의 비율</b>이라는 점이 중요하다. 굵은 방울 몇 개가 전체 부피의 1 %를 넘으면
+            그 물은 미분무가 아니다. 400 ㎛는 <b>모든 방울의 크기가 400 ㎛</b>라는 뜻이 아니라, 부피 기준 99 %가 그 아래에 들어온다는
+            <b>분포의 눈금</b>이다. 그래서 미분무의 헤드 하나에는 수십에서 수백 ㎛의 방울이 섞여 나온다.
+          </p>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 720 320" role="img" aria-label="같은 1리터의 물을 지름 5밀리미터, 1밀리미터, 0.1밀리미터 방울로 나눌 때 비표면적이 1 대 5 대 50으로 커지는 것을 보여 주는 도해">
+                <text x="20" y="30" class="tk" font-size="18">같은 물 1 L — 방울을 작게 만들면 표면적이 커진다</text>
+
+                <circle cx="70" cy="112" r="27" class="bar-1"/>
+                <circle cx="170" cy="112" r="12" class="bar-2"/>
+                <g class="bar-3">
+                  <circle cx="262" cy="92" r="4"/><circle cx="280" cy="104" r="4"/><circle cx="266" cy="120" r="4"/>
+                  <circle cx="292" cy="86" r="4"/><circle cx="300" cy="116" r="4"/><circle cx="284" cy="132" r="4"/>
+                  <circle cx="312" cy="100" r="4"/><circle cx="318" cy="128" r="4"/><circle cx="252" cy="134" r="4"/>
+                  <circle cx="330" cy="88" r="4"/><circle cx="334" cy="112" r="4"/><circle cx="270" cy="74" r="4"/>
+                </g>
+
+                <text x="70" y="170" class="tk" font-size="15" text-anchor="middle">5 ㎜</text>
+                <text x="170" y="170" class="tk" font-size="15" text-anchor="middle">1 ㎜</text>
+                <text x="292" y="170" class="tk" font-size="15" text-anchor="middle">0.1 ㎜</text>
+                <text x="70" y="192" class="tm" font-size="14" text-anchor="middle">1,200 ㎡/㎥</text>
+                <text x="170" y="192" class="tm" font-size="14" text-anchor="middle">6,000 ㎡/㎥</text>
+                <text x="292" y="192" class="tm" font-size="14" text-anchor="middle">60,000 ㎡/㎥</text>
+                <text x="70" y="212" class="tb" font-size="14" text-anchor="middle">1</text>
+                <text x="170" y="212" class="tb" font-size="14" text-anchor="middle">5</text>
+                <text x="292" y="212" class="tb" font-size="14" text-anchor="middle">50</text>
+
+                <line x1="380" y1="240" x2="700" y2="240" class="ln-ink2"/>
+                <rect x="400" y="234" width="40" height="6" class="bar-1"/>
+                <rect x="470" y="210" width="40" height="30" class="bar-1"/>
+                <rect x="540" y="240" width="40" height="0" class="bar-1"/>
+                <rect x="540" y="60" width="40" height="180" class="bar-1"/>
+                <text x="420" y="258" class="tm" font-size="13" text-anchor="middle">5 ㎜</text>
+                <text x="490" y="258" class="tm" font-size="13" text-anchor="middle">1 ㎜</text>
+                <text x="560" y="258" class="tm" font-size="13" text-anchor="middle">0.1 ㎜</text>
+                <text x="610" y="96" class="tr" font-size="14">상대값</text>
+                <text x="610" y="118" class="tr" font-size="14">1 : 5 : 50</text>
+                <text x="610" y="146" class="tm" font-size="12.5">비표면적 기준</text>
+                <text x="610" y="166" class="tm" font-size="12.5">(증발 속도 아님)</text>
+
+                <text x="20" y="292" class="tm" font-size="13">막대는 6 ÷ d 로 계산한 비표면적의 상대값이다. 개수는 1 L 기준 191만 개 · 19억 1천만 개(1 ㎜ · 0.1 ㎜).</text>
+              </svg>
+            </div>
+            <figcaption class="fig-cap"><b>그림 10-1</b> 비표면적의 비는 <b>1 : 5 : 50</b>이다. 이 값은 증발 속도가 아니라 단위 체적당 표면적이며, 실제 증발은 열·기류·도달 거리가 함께 정한다.</figcaption>
+          </figure>
+        </section>
+
+        <!-- ══ 10.2 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s102">
+          <h2><span class="sn">10.2</span>물분무는 실제로 무엇을 하는가</h2>
+
+          <p>
+            물분무의 작용은 네 가지로 정리되지만, 네 가지 모두 <b>조건이 갖춰질 때</b> 일어난다. “물을 뿌리면 산소가 차단된다”처럼
+            단정하면 안 되고, 무엇이 어느 자리에서 일어나는지를 함께 봐야 한다.
+          </p>
+
+          <div class="tbl-cap">표 10-1 · 물분무의 네 가지 작용 — 무엇이 일어나고, 어디서 결정적인가</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>작용</th><th>무엇을 하는가</th><th>어디서 결정적인가</th></tr></thead>
+              <tbody>
+                <tr><td>냉각</td><td data-l="무엇을 하는가">물막이 표면을 적셔 온도 상승을 늦춘다</td><td data-l="어디서 결정적인가" class="why">변압기 외함·케이블·탱크 벽처럼 <b>열을 받아 강도가 떨어지는 고체</b></td></tr>
+                <tr><td>산소 희석</td><td data-l="무엇을 하는가">증발한 수증기가 화점 주변 공기를 밀어낸다</td><td data-l="어디서 결정적인가" class="why">환기가 제한된 실·지하층. 열린 공간에서는 대류가 곧 공기를 다시 채운다</td></tr>
+                <tr><td>복사열 감쇠</td><td data-l="무엇을 하는가">안개층이 적외선을 흡수·산란해 뒤쪽으로 가는 열을 줄인다</td><td data-l="어디서 결정적인가" class="why">인접 기기·옆 탱크·피난로. 안개가 두꺼울 때의 일이다</td></tr>
+                <tr><td>연소물 적심</td><td data-l="무엇을 하는가">고체 표면을 적셔 열분해(가연성 가스 발생)를 억제한다</td><td data-l="어디서 결정적인가" class="why">적재물·케이블 피복처럼 표면에서 가스가 나오는 연료</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <b>물분무의 대가는 물 자체다.</b> 10.4의 예시처럼 한 구획에 수십에서 수백 톤을 쏟는다. 그래서 두 가지가 늘 따라붙는다.
+            첫째, <b>수손</b>이다. 전산실·통신기기실에 물을 뿌리면 불이 꺼진 뒤에도 기기가 살아나지 않는다. 별표 4가 전기실을 300 ㎡
+            이상으로 자르고, 가연성 절연유와 피복을 쓰지 않는 전기실을 대상에서 빼는 이유도 여기에 있다. 둘째, <b>배수</b>다.
+            차고·주차장의 배수설비 조항(2.8)이 따로 있는 것은 물을 쏘는 설비에는 물이 빠질 길이 함께 설계되어야 한다는 뜻이다.
+            물분무는 “물을 아껴 끄는” 설비가 아니라 <b>“좁은 구획에 충분한 물을 확보해 끄는”</b> 설비다.
+          </p>
+
+          <p>
+            <b>물분무를 유류 화재의 유면 소화 설비로 단정하면 안 된다.</b> 물은 기름보다 무거워 유면 아래로 가라앉고, 가라앉은 물이
+            증발하면 부피가 커져 유면을 찢어 젖은 기름방울을 밀어 올린다. 그래서 유면이 열린 유류에는 물을 직접 뿌리는 방식이
+            소화 기구로 성립하기 어렵다. 다만 이것은 <b>“모든 유류에 물분무가 금지된다”는 뜻도, “어떤 유류에는 반드시 통한다”는 뜻도
+            아니다.</b> 유종(인화점·점도·수용성), 화재의 규모, 함께 쓰는 설비(포·분말 등)의 적응성, 그리고 그 조합에 대한 검증 여부가
+            각각 다르다. 물분무가 유류와 만나는 대표적인 자리는 <b>탱크의 벽</b>이고, 유면을 덮는 일은 포소화설비가 맡는다(10.5).
+          </p>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 760 380" role="img" aria-label="변압기 위로 물분무를 뿌릴 때 적신 물막, 수증기 돔에 의한 공기 유입 저지, 안개 뒤로 약하게 이어지는 복사열, 적재물 적심의 네 작용을 번호로 표시한 단면도">
+                <rect x="50" y="60" width="660" height="270" rx="8" class="ln-soft"/>
+                <text x="58" y="52" class="tm" font-size="12">천장</text>
+                <line x1="50" y1="330" x2="710" y2="330" class="ln-ink2"/>
+                <text x="58" y="350" class="tm" font-size="12">바닥</text>
+                <line x1="50" y1="100" x2="710" y2="100" class="ln-mid dash"/>
+
+                <g class="ln-b"><line x1="250" y1="100" x2="250" y2="118"/><line x1="350" y1="100" x2="350" y2="118"/></g>
+                <rect x="238" y="112" width="24" height="10" rx="3" class="bar-1"/>
+                <rect x="338" y="112" width="24" height="10" rx="3" class="bar-1"/>
+
+                <path d="M250 124 L214 230 L286 230 Z" fill="#2563eb" opacity=".16"/>
+                <path d="M350 124 L318 230 L382 230 Z" fill="#2563eb" opacity=".16"/>
+
+                <rect x="210" y="230" width="180" height="100" rx="6" class="box"/>
+                <text x="300" y="286" class="tk" font-size="14" text-anchor="middle">변압기 외함</text>
+                <text x="300" y="308" class="tm" font-size="11.5" text-anchor="middle">절연유 · 권선</text>
+                <text x="300" y="252" class="tb" font-size="11.5" text-anchor="middle">적신 물막 ①</text>
+                <rect x="210" y="224" width="180" height="7" rx="3" class="bar-1"/>
+
+                <g class="f-flame">
+                  <path d="M252 224 q-9 -26 12 -38 q-2 18 9 23 q8 -12 5 -23 q20 17 12 38 Z"/>
+                  <path d="M316 224 q-8 -22 10 -32 q-1 15 8 19 q7 -10 4 -19 q17 14 11 32 Z"/>
+                </g>
+
+                <path d="M222 170 q78 -26 156 0 q-78 15 -156 0 Z" class="f-smoke"/>
+                <text x="300" y="150" class="tm" font-size="11.5" text-anchor="middle">수증기 돔 ②</text>
+                <g class="ln-mid"><line x1="128" y1="176" x2="212" y2="174"/><line x1="472" y1="176" x2="388" y2="174"/></g>
+                <path d="M212 174 l-9 -6 l1 10 Z" class="mk path"/>
+                <path d="M388 174 l9 -6 l-1 10 Z" class="mk path"/>
+                <text x="60" y="176" class="tm" font-size="11">공기 유입</text>
+                <text x="524" y="162" class="tm" font-size="11">공기 유입</text>
+
+                <g class="ln-r dash">
+                  <path d="M392 212 q52 -22 96 0"/>
+                  <path d="M488 212 q46 -16 86 0" opacity=".4"/>
+                </g>
+                <text x="492" y="208" class="tr" font-size="11.5">복사열 ③</text>
+                <text x="492" y="228" class="tm" font-size="10.5">안개 뒤에서 약하게 이어짐</text>
+
+                <rect x="560" y="268" width="120" height="62" rx="5" class="ln-soft"/>
+                <text x="620" y="252" class="tm" font-size="11" text-anchor="middle">적재물 ④</text>
+                <g class="ln-b"><line x1="578" y1="288" x2="662" y2="288"/><line x1="578" y1="304" x2="662" y2="304"/></g>
+                <g class="ln-mid"><line x1="590" y1="316" x2="590" y2="326"/><line x1="620" y1="316" x2="620" y2="322"/><line x1="650" y1="316" x2="650" y2="325"/></g>
+
+                <text x="50" y="374" class="tm" font-size="11">냉각·희석·감쇠·적심은 조건이 갖춰질 때의 일이다. 복사열은 물층 뒤에서도 약하게 남는다.</text>
+              </svg>
+            </div>
+            <figcaption class="fig-cap"><b>그림 10-2</b> 네 작용은 서로 다른 자리에서 일어난다. 물막은 표면을 식히고, 수증기는 공기와 섞이며, 복사열은 안개 뒤에서도 <b>약하게 이어진다</b>.</figcaption>
+          </figure>
+        </section>
+
+        <!-- ══ 10.3 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s103">
+          <h2><span class="sn">10.3</span>어디에, 왜 설치하는가 — 목록과 이격거리</h2>
+
+          <p>
+            설치 대상은 NFTC 104가 아니라 <b>「소방시설법 시행령」 별표 4 제1호바목</b>이 정한다. 기술기준은 “무엇을 어떻게”를 정하고,
+            대상은 법령이 정한다는 분업이다.
+          </p>
+
+          <div class="tbl-cap">표 10-2 · 물분무등소화설비의 설치 대상(별표 4 제1호바목)</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>대상</th><th>조건</th></tr></thead>
+              <tbody>
+                <tr><td>항공기 격납고</td><td data-l="조건">전부</td></tr>
+                <tr><td>차고·주차용 건축물, 철골 조립식 주차시설</td><td data-l="조건">연면적 <b>800 ㎡ 이상</b></td></tr>
+                <tr><td>건축물 내부 차고·주차장</td><td data-l="조건">용도 면적 합계 <b>200 ㎡ 이상</b>인 부분(50세대 미만 연립·다세대 제외)</td></tr>
+                <tr><td>기계장치에 의한 주차시설</td><td data-l="조건"><b>20대 이상</b></td></tr>
+                <tr><td>전기실·발전실·변전실·축전지실·통신기기실·전산실 등</td><td data-l="조건">바닥면적 <b>300 ㎡ 이상</b>(한 방화구획 내 2 이상 실은 합산). 가연성 절연유·피복을 쓰지 않는 전기실은 제외</td></tr>
+                <tr><td>중·저준위 방사성폐기물 저장시설</td><td data-l="조건">소화수 수집·처리설비가 없는 경우 — 이 시설에는 CO₂·할론·불활성기체</td></tr>
+                <tr><td>터널</td><td data-l="조건">행정안전부령이 정하는 터널 — <b>물분무소화설비</b></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            전기실이 목록에 있는 이유는 <b>기기 표면 냉각과 소화</b>다. 변압기 절연유에 불이 붙으면 외함이 뜨거워져 절연이 무너지고,
+            그 열이 옆 기기로 옮겨 붙는다. 물분무는 외함 표면을 적셔 이 연쇄를 늦춘다. 여기에 조건이 하나 붙는다.
+          </p>
+
+          <p>
+            <b>고압의 전기기기가 있는 장소는 전기기기와 물분무헤드 사이에 전압에 따른 거리를 두어야 한다.</b> 성능기준(NFPC 104 제10조제2항)이
+            전압별 <b>안전이격 의무</b>를 정하고, 기술기준(NFTC 104 2.7.2)이 그 거리를 <b>표 2.7.2의 상세 구간</b>으로 나눈다. 즉 둘은 같은
+            의무의 상위·하위 규정이지, 서로 다른 판단 기준이 아니다.
+          </p>
+
+          <div class="tbl-cap">표 10-3 · 표 2.7.2 — 전기기기와 물분무헤드 사이의 거리</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl">
+              <thead><tr><th>전압(㎸)</th><th>거리(㎝)</th></tr></thead>
+              <tbody>
+                <tr><td>66 이하</td><td data-l="거리">70 이상</td></tr>
+                <tr><td>66 초과 77 이하</td><td data-l="거리">80 이상</td></tr>
+                <tr><td>77 초과 110 이하</td><td data-l="거리">110 이상</td></tr>
+                <tr><td>110 초과 154 이하</td><td data-l="거리">150 이상</td></tr>
+                <tr><td>154 초과 181 이하</td><td data-l="거리">180 이상</td></tr>
+                <tr><td>181 초과 220 이하</td><td data-l="거리">210 이상</td></tr>
+                <tr><td>220 초과 275 이하</td><td data-l="거리">260 이상</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            이 기준은 <b>헤드를 어디에 달 수 있는가</b>를 정하는 설치 기준이다. 물이 전기를 통하지 않으니 충전부에 그대로 뿌려도 된다는 뜻이 아니고,
+            이격거리를 지켰으니 헤드가 기기를 향해 마음대로 방수해도 된다는 뜻도 아니다. <b>사람이 충전부 부근에서 수동으로 방수하는 상황의
+            허용 기준은 이 표에 없다.</b> 그 판단은 별도의 안전 절차와 책임의 영역이다.
+          </p>
+          <p>
+            이격거리를 벌리면 헤드가 기기에서 멀어져 <b>살수밀도가 떨어지는 긴장</b>이 생긴다. 거리를 지키면서 물을 채우는 두 조건의 동시
+            만족이 전기실 설계의 문제다. 그래서 표 2.7.2는 “최소거리”이고, 그 거리에서 필요한 밀도를 얻을 수 있는지는 헤드 배치와
+            방사압력으로 따로 확인해야 한다.
+          </p>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 760 360" role="img" aria-label="전기기기와 헤드 사이의 이격거리 d를 이중 화살표로 표시하고, 전압 구간이 올라갈수록 최소거리가 칠십에서 이백육십 센티미터까지 계단처럼 커지는 꺾은선 계단 그래프">
+                <rect x="50" y="140" width="130" height="110" rx="6" class="box"/>
+                <text x="115" y="186" class="tk" font-size="13" text-anchor="middle">전기기기</text>
+                <text x="115" y="206" class="tm" font-size="11" text-anchor="middle">변압기·부싱</text>
+                <g class="ln-mid"><line x1="90" y1="140" x2="90" y2="116"/><line x1="140" y1="140" x2="140" y2="116"/></g>
+
+                <rect x="218" y="128" width="26" height="13" rx="3" class="bar-1"/>
+                <g class="ln-b"><line x1="231" y1="141" x2="231" y2="160"/></g>
+                <path d="M231 160 l-5 11 l10 0 Z" class="bar-1"/>
+                <path d="M231 171 L212 244 L250 244 Z" fill="#2563eb" opacity=".16"/>
+
+                <line x1="192" y1="266" x2="262" y2="266" class="ln-ink2"/>
+                <path d="M192 266 l10 -5 l0 10 Z" class="mk path"/>
+                <path d="M262 266 l-10 -5 l0 10 Z" class="mk path"/>
+                <text x="227" y="288" class="tr" font-size="12" text-anchor="middle">d ≥ 표 2.7.2</text>
+
+                <line x1="330" y1="290" x2="732" y2="290" class="ln-ink2"/>
+                <line x1="330" y1="110" x2="330" y2="290" class="ln-ink2"/>
+                <text x="336" y="100" class="tk" font-size="12">최소거리(㎝)</text>
+
+                <polyline points="360,241 400,241 400,236 440,236 440,219 480,219 480,197 520,197 520,181 560,181 560,164 600,164 600,137 700,137"
+                          fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round"/>
+                <g class="ln-mid">
+                  <line x1="360" y1="290" x2="360" y2="298"/><line x1="440" y1="290" x2="440" y2="298"/>
+                  <line x1="520" y1="290" x2="520" y2="298"/><line x1="600" y1="290" x2="600" y2="298"/>
+                </g>
+                <text x="360" y="316" class="tm" font-size="11" text-anchor="middle">66</text>
+                <text x="440" y="316" class="tm" font-size="11" text-anchor="middle">110</text>
+                <text x="520" y="316" class="tm" font-size="11" text-anchor="middle">181</text>
+                <text x="600" y="316" class="tm" font-size="11" text-anchor="middle">275</text>
+                <text x="640" y="316" class="tm" font-size="11">㎸</text>
+
+                <text x="322" y="245" class="tm" font-size="10.5" text-anchor="end">70</text>
+                <text x="322" y="201" class="tm" font-size="10.5" text-anchor="end">150</text>
+                <text x="322" y="141" class="tm" font-size="10.5" text-anchor="end">260</text>
+
+                <text x="50" y="344" class="tr" font-size="11.5">이 거리는 헤드를 띄우는 기준이다 — 물이 절연체라서 뿌려도 된다는 뜻이 아니다.</text>
+              </svg>
+            </div>
+            <figcaption class="fig-cap"><b>그림 10-3</b> 전압이 올라갈수록 최소거리가 계단처럼 커진다(70 ㎝ → 260 ㎝). 275 ㎸를 넘는 전압은 이 표에 구간이 없다.</figcaption>
+          </figure>
+
+          <p>
+            헤드를 아예 두지 않을 수 있는 곳도 정해져 있다(2.12.1). 물과 심하게 반응하는 물질, 끓어 넘칠 위험이 있는 물질,
+            그리고 <b>운전 중 표면온도가 260 ℃ 이상이 되어 분무 시 그 부분을 손상시킬 우려가 있는 기계장치</b>가 있는 장소다.
+            “260 ℃ 이상이면 무조건 제외”가 아니라, <b>분무가 그 부분을 손상시킬 우려</b>라는 조건이 함께 성립해야 한다. 온도가 높아도
+            물이 닿지 않는 구조이거나 손상 우려가 없다면 이 조항으로 설치를 면제할 근거가 되지 않는다.
+          </p>
+
+          <p>
+            <b>터널은 순서를 바꿔 읽으면 안 되는 자리다.</b> 별표 4가 행정안전부령이 정하는 터널에 <b>물분무소화설비</b>를 지정하였으므로,
+            그 터널에는 물분무를 설치할 의무가 먼저 있다. NFTC 104A가 터널·지하가를 전제로 조항(2.7.1.3)을 두었다는 사실은
+            <b>미분무가 적법하게 적용되는 경우에 적용되는 기준</b>이 있다는 뜻이지, 물분무 의무를 미분무로 대체할 수 있다는 허용 조항이
+            아니다. 미분무로 가려면 그 설비가 해당 대상에 적법하게 적용될 수 있는 근거를 별도로 확인해야 한다.
+          </p>
+        </section>
+
+        <!-- ══ 10.4 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s104">
+          <h2><span class="sn">10.4</span>수원·급수·방수량 — 20분이 기준이다</h2>
+
+          <p>
+            NFTC 104의 수원은 <b>최대 방수구역의 바닥면적에 1 ㎡당 방수량을 곱하고, 여기에 20분을 곱한 양</b>이다. 여기서 두 가지를
+            정확히 나눠야 한다. <b>50 ㎡ 하한은 특수가연물과 차고·주차장에만</b> 적용되고, 바닥면적이 아닌 기준 면적을 쓰는 대상이 따로 있다.
+          </p>
+
+          <div class="tbl-cap">표 10-4 · 수원 산정의 다섯 가지 기준 — 면적의 뜻과 단위가 다르다</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>대상</th><th>기준 면적</th><th>1 ㎡당 방수량</th></tr></thead>
+              <tbody>
+                <tr><td>특수가연물 저장·취급</td><td data-l="기준 면적">최대 방수구역 바닥면적(<b>50 ㎡ 미만이면 50 ㎡</b>)</td><td data-l="1 ㎡당 방수량">10 L/(min·㎡)</td></tr>
+                <tr><td>차고·주차장</td><td data-l="기준 면적">최대 방수구역 바닥면적(<b>50 ㎡ 미만이면 50 ㎡</b>)</td><td data-l="1 ㎡당 방수량">20 L/(min·㎡)</td></tr>
+                <tr><td>절연유 봉입 변압기</td><td data-l="기준 면적"><b>바닥부분을 제외한 표면적</b>의 합</td><td data-l="1 ㎡당 방수량">10 L/(min·㎡)</td></tr>
+                <tr><td>케이블트레이·케이블덕트</td><td data-l="기준 면적"><b>투영된 바닥면적</b></td><td data-l="1 ㎡당 방수량">12 L/(min·㎡)</td></tr>
+                <tr><td>콘베이어 벨트</td><td data-l="기준 면적"><b>벨트 부분의 바닥면적</b></td><td data-l="1 ㎡당 방수량">10 L/(min·㎡)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul>
+            <li>다섯 줄 모두 <b>20분</b>이다. 방수시간이 대상별로 달라지지 않는 것이 물분무의 특징이다.</li>
+            <li><b>50 ㎡ 하한은 위의 두 줄에만</b> 붙는다. 변압기 표면적이 40 ㎡라고 해서 50 ㎡로 올리는 것이 아니다.</li>
+            <li>단위를 구분해야 한다. <b>L/(min·㎡)는 면적당 밀도</b>, <b>L/min는 유량</b>이다. 밀도에 면적을 곱해야 유량이 되고, 유량에 시간을 곱해야 수원이 된다.</li>
+            <li>차고·주차장이 20 L/(min·㎡)인 이유는 연료가 흘러 고인 액체면이 있어 <b>단위 면적당 열방출률이 높기</b> 때문이다. 같은 면적에 두 배의 물을 대는 것이 아니라 두 배의 열을 상대하는 것이다.</li>
+          </ul>
+
+          <p>
+            예시 계산 — 차고의 최대 방수구역을 500 ㎡로 잡으면 밀도 20 L/(min·㎡) × 500 ㎡ = <b>10,000 L/min</b>이고,
+            20분이면 10,000 × 20 = <b>200,000 L = 200 ㎥</b>다. 여기서 500 ㎡는 계산의 쓰임을 보이기 위한 <b>가정값</b>이며, 실제
+            설계에서는 도면의 최대 방수구역을 확인해야 한다. 이 숫자가 물분무를 소규모 구획에 쓰는 이유다. 물분무는 물을 아끼는 설비가
+            아니고, <b>구획을 좁게 잡아 수원을 줄이는</b> 설비다.
+          </p>
+          <p>
+            펌프의 1분당 토출량은 같은 표의 단위면적당 방수량에 면적을 곱한 양 이상이고(2.2.1.2), 양정은 다음 식으로 구한다(2.2.1.3).
+          </p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">
+              H = h<sub>1</sub> + h<sub>2</sub>
+              <span class="ko">　… (2.2.1.3)</span>
+            </span>
+            <ul class="sym">
+              <li><span class="vs">H</span> : 펌프의 양정(m)</li>
+              <li><span class="vs">h<sub>1</sub></span> : 물분무헤드의 설계압력 환산수두(m)</li>
+              <li><span class="vs">h<sub>2</sub></span> : 배관의 마찰손실 수두(m)</li>
+            </ul>
+            <p class="sym-eg">예시 — 헤드 설계압력이 0.15 ㎫이면 h₁ ≈ 15 m이고, 배관 마찰손실 h₂가 8 m이면 필요한 양정은 15 + 8 = <span class="num">23 m</span>다.</p>
+          </div>
+
+          <p>
+            <b>h₁에 고정값이 없다.</b> 설계자가 헤드의 방수압력을 정하고 그 압력을 수두로 환산해 넣는다. 포소화설비처럼 “표의 값”이라고 답을
+            정해 주는 표가 NFTC 104에는 없다. 그래서 “물분무헤드의 방수압력은 몇 ㎫인가”라는 질문에는 <b>그런 고정값이 기준에 없다</b>는 것이
+            답이고, 대신 설계압력·살수밀도·헤드 배치로 성능을 확인한다.
+          </p>
+          <p>
+            수원을 수조로 둘 때는 <b>전용수조</b>가 원칙이고(2.1.2), 다른 설비와 겸용할 때는 물분무 쪽 풋밸브·흡수구·급수구와 상대 설비의
+            그것 사이에 있는 수량을 <b>유효수량</b>으로 본다(2.1.3). 옥내소화전·스프링클러·간이스프링클러·조기진압용 스프링클러·포·옥외소화전과
+            수원을 겸용하면 <b>각 설비 소요량의 합</b>이 원칙이고, 둘 이상의 고정식 설비가 방화벽과 방화문으로 구획되어 있으면
+            <b>최대의 것 이상</b>으로 줄일 수 있다(2.13.1). 펌프를 겸용할 때도 토출량은 합이 원칙, 구획된 경우 최대값까지 완화된다(2.13.2).
+          </p>
+        </section>
+
+        <!-- ══ 10.5 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s105">
+          <h2><span class="sn">10.5</span>유류탱크의 물분무 — 같은 이름, 다른 일</h2>
+
+          <p>
+            유류를 저장하는 위험물 탱크는 NFTC 104 소관이 아니다. <b>「위험물안전관리법 시행규칙」</b> 소관이고, 여기에 물분무라는 이름이
+            두 번 나온다. 두 기준은 목적이 다르므로 한 표에 놓더라도 <b>같은 설비의 두 숫자로 읽으면 안 된다.</b>
+          </p>
+
+          <div class="tbl-cap">표 10-5 · 유류탱크의 물분무 두 근거 — 냉각과 소화는 다른 일이다</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>근거</th><th>언제 쓰는가</th><th>방사량</th><th>방수시간</th></tr></thead>
+              <tbody>
+                <tr><td>별표 6 Ⅱ.5</td><td data-l="언제 쓰는가">보유공지를 줄이는 대신 탱크를 방호(옥외탱크저장소, <b>냉각</b>)</td><td data-l="방사량">탱크 <b>원주길이 1 m당 37 L/min 이상</b></td><td data-l="방수시간"><b>20분 이상</b></td></tr>
+                <tr><td>별표 17 5.아</td><td data-l="언제 쓰는가">물분무소화설비의 설치기준(<b>소화</b>)</td><td data-l="방사량">방사구역 <b>150 ㎡ 이상</b>(표면적이 150 ㎡ 미만이면 그 표면적), <b>1 ㎡당 20 L/(min·㎡)</b></td><td data-l="방수시간"><b>30분</b></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            두 숫자가 엇갈리는 이유는 <b>목적이 다르기</b> 때문이다. 앞은 <b>냉각</b>이고 뒤는 <b>소화</b>다. 보유공지 축소용 방호는 탱크 벽을
+            식혀 버티게 하는 일이므로 원주길이(둘레)를 기준으로 삼고, 소화는 방호대상 표면 전체에 물을 뿌리는 일이므로 면적을 기준으로 삼는다.
+            그래서 “물분무를 설치했으니 소화된다”도, “물분무는 소화설비가 아니다”도 반쪽짜리 답이다. <b>어느 기준의 물분무인지 함께 말해야</b> 한다.
+          </p>
+          <p>
+            별표 17의 기준에는 두 가지를 더 붙여 읽어야 한다. 표면적이 <b>150 ㎡ 미만이면 그 표면적 전체</b>가 방사구역이 되고(작은 탱크에
+            150 ㎡를 억지로 채우지 않는다), 둘 이상의 방사구역을 <b>동시에 방사</b>하는 경우에는 <b>각 방사구역의 끝부분에서 350 ㎪ 이상</b>의
+            압력이 나와야 한다. 배관이 길어지면 끝에서 압력이 떨어지기 때문이다.
+          </p>
+
+          <p>
+            탱크 벽을 식히는 까닭은 강판이 먼저 무너지기 때문이다. 불꽃이 닿는 쪽 강판은 국부적으로 뜨거워져 강도가 떨어지고, 열을 받아
+            늘어나 변형되며, 액면 아래 용접부에 균열이 생기면 내용물이 통째로 쏟아진다. 물막은 이 붕괴를 늦춘다.
+          </p>
+          <p>
+            <b>보일오버는 다른 사건이다.</b> 탱크 바닥에 고인 물층이 위에서 내려오는 <b>열층에 닿아</b> 100 ℃를 넘으면 급격히 증기가 되고,
+            그 팽창이 불붙은 기름을 탱크 밖으로 밀어 올린다. 조건은 <b>열층이 하부 물층에 도달하는 것</b>이고, 그래서 보일오버는 물이 있는
+            탱크에서 화재가 오래 지속될 때의 문제다. 반면 <b>외부 냉각은 강판과 내부 액면으로 들어가는 열을 줄이는 방호</b>다. 벽을 식히면
+            유면 온도가 오르는 속도가 느려져 보일오버에 이르는 시간이 늘어나지만, <b>보일오버를 없애는 것이 아니라 시간을 벌어 주는 것</b>이다.
+            두 목적을 같은 말로 뭉뚱그리면 “물을 뿌리면 보일오버가 막힌다”는 잘못된 결론이 된다.
+          </p>
+          <p>
+            보강링이 있는 탱크에는 분무헤드를 <b>보강링 아래</b>에 단다. 화재 때 1 ㎡당 <b>20 ㎾ 이상</b>의 복사열을 받는 인접 탱크 표면도 함께
+            방호한다. 그래서 유류탱크의 설계는 조합으로 간다. <b>포를 방출해 유면을 덮고, 물분무로 탱크 벽과 옆 탱크를 식힌다.</b> 물은 유면을
+            덮지 못하고, 거품은 강판을 식히지 못한다.
+          </p>
+          <p>
+            유류 전반에 대해 “물분무 금지”나 “물분무 허용”으로 단정할 수는 없다. 유종과 소화설비의 적응성, 탱크 형식, 저장 온도,
+            함께 쓰는 설비의 조합에 따라 판단이 달라지고, 그 판단은 별표 6·별표 17과 위험물 세부기준의 해당 조항, 그리고 제품·시스템의
+            적응성 자료로 확인해야 한다. 교안이 확실히 말할 수 있는 것은 <b>“어느 기준의 물분무인지 먼저 밝혀라”</b>까지다.
+          </p>
+          <p>
+            탱크에 물분무를 붙이는 일은 배관의 일이기도 하다. 탱크가 높으면 노즐까지의 압력 손실이 커지고, 겨울에는 노즐과 배관이 얼어
+            방수량이 조용히 줄어든다. 유량이 줄면 경보가 울리지 않고 벽만 뜨거워지므로, <b>유지관리에서 확인해야 하는 것은 “물이 나오는가”가
+            아니라 “정해진 양이 나오는가”</b>이다. 그래서 탱크용 물분무는 수원의 양(20분)과 방사량(원주길이당 37 L/min)을 함께 관리한다.
+          </p>
+        </section>
+
+        <!-- ══ 10.6 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s106">
+          <h2><span class="sn">10.6</span>미분무 — 숫자를 정하지 않고 설계를 증명한다</h2>
+
+          <p>
+            미분무소화설비는 <b>가압된 물이 헤드 통과 후 미세한 입자로 분무되어 소화성능을 가지는 설비</b>이고, 소화력을 높이기 위해
+            <b>강화액 등을 첨가할 수 있다</b>(1.7.1.1). 물만 쓰는 방식(1.7.1.2)과 첨가제를 쓰는 방식을 함께 담되, <b>첨가제를 넣어도 미분무</b>라는
+            점이 요점이다. “미분무는 물만 쓴다”도, “약제를 넣으면 미분무가 아니다”도 틀린 말이다.
+          </p>
+          <p>
+            NFTC 104A는 방수량을 고정값으로 주지 않는다. 대신 <b>제품별로 검증된 설계값</b>과 <b>법정 최솟값</b>을 함께 두고, 그 값으로 만든
+            설계를 기관이 검증하게 한다. 그래서 “미분무는 숫자가 없다”가 아니라, <b>“설계자가 정하고 기준이 최소선을 긋는다”</b>가 정확한 서술이다.
+          </p>
+
+          <div class="tbl-cap">표 10-6 · 미분무의 압력 3등급 — 자르는 쪽이 다르다</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>등급</th><th>경계</th><th>무엇으로 자르는가</th></tr></thead>
+              <tbody>
+                <tr><td>저압</td><td data-l="경계"><b>최고</b>사용압력 1.2 ㎫ 이하</td><td data-l="무엇으로 자르는가">그 설비가 낼 수 있는 <b>최고</b> 압력</td></tr>
+                <tr><td>중압</td><td data-l="경계"><b>사용</b>압력 1.2 ㎫ 초과 ~ 3.5 ㎫ 이하</td><td data-l="무엇으로 자르는가">실제 <b>사용</b> 압력</td></tr>
+                <tr><td>고압</td><td data-l="경계"><b>최저</b>사용압력 3.5 ㎫ 초과</td><td data-l="무엇으로 자르는가">그 설비의 <b>최저</b> 사용압력</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            저압·중압은 “최고”로 자르고 고압은 “최저”로 자른다. 경계를 넘는 쪽이 다르다는 이 비대칭이 그대로 함정이 된다. 중압을 “최고사용압력
+            1.2~3.5 ㎫”로 옮겨 적으면 경계의 의미가 바뀐다. 미분무를 “고압 설비”라고만 부르면 저압·중압 설비를 통째로 지운다.
+          </p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">
+              Q = N × D × T × S + V
+              <span class="ko">　… (2.3.4)</span>
+            </span>
+            <ul class="sym">
+              <li><span class="vs">Q</span> : 수원의 양(㎥)</li>
+              <li><span class="vs">N</span> : 헤드의 개수(개)</li>
+              <li><span class="vs">D</span> : 설계유량(㎥/min)</li>
+              <li><span class="vs">T</span> : 설계방수시간(min)</li>
+              <li><span class="vs">S</span> : 안전율(<b>1.2 이상</b>)</li>
+              <li><span class="vs">V</span> : 배관의 총체적(㎥)</li>
+            </ul>
+            <p class="sym-eg">예시 — 헤드 20개, 설계유량 0.005 ㎥/min, 설계방수시간 10분, 안전율 1.2, 배관 총체적 0.1 ㎥이면 20 × 0.005 × 10 × 1.2 + 0.1 = <span class="num">1.3 ㎥</span>다. 설계유량을 L/min로 받았다면 1,000으로 나눠 ㎥/min로 맞춘 뒤 식에 넣는다.</p>
+          </div>
+
+          <div class="tbl-cap">표 10-7 · 수원 식의 기호 — 무엇이 설계값이고 무엇이 기준값인가</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>기호</th><th>정해 주는 쪽</th></tr></thead>
+              <tbody>
+                <tr><td>N · D</td><td data-l="정해 주는 쪽">제품과 배치 — 헤드별 방출량은 제품 시험값에서 온다</td></tr>
+                <tr><td>T</td><td data-l="정해 주는 쪽">설계자 — 화재 시나리오로 정하고 검증받는다</td></tr>
+                <tr><td>S</td><td data-l="정해 주는 쪽"><b>기준</b> — 1.2 이상(최솟값)</td></tr>
+                <tr><td>V</td><td data-l="정해 주는 쪽">배관 설계 — 방수 시작 때 배관을 채우는 물</td></tr>
+                <tr><td>400 ㎛</td><td data-l="정해 주는 쪽"><b>기준</b> — 최소설계압력에서 D<sub>v,0.99</sub></td></tr>
+                <tr><td>필터 80 %</td><td data-l="정해 주는 쪽"><b>기준</b> — 실제 제품 오리피스 지름 기준</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            세 가지가 이 식에만 있다. <b>안전율 1.2 이상</b> — 미세한 오리피스로 나가는 유량은 제품마다 편차가 있고 이물질에 민감하므로
+            불확실성을 미리 얹는다. <b>설계방수시간 T가 고정값이 아니다</b> — 설계자가 화재 시나리오로 정하고 기관이 검증한다. <b>배관 총체적 V를
+            더한다</b> — 방수 시작 순간 배관을 채우는 물도 수원에서 나가고, 그 물은 화점에 닿지 못한다.
+          </p>
+          <p>
+            그래서 104A는 숫자 대신 <b>증명</b>을 요구한다. 점화원의 형태, 처음 타는 연료, 화재 위치, 문과 창의 초기 상태와 시간에 따른 변화,
+            공조 방식, 시공 유형과 내장재를 고려해 하나의 발화원을 가정한 <b>설계도서</b>를 쓰고(2.1.1), 허가·동의 전에 <b>성능시험기관의
+            검증</b>을 받아야 한다(2.2.1). <b>물분무는 기준을 지키는 설비이고, 미분무는 설계를 증명하는 설비</b>다.
+          </p>
+
+          <p>
+            방호구역과 방수구역도 숫자로 묶여 있다. 폐쇄형은 <b>하나의 방호구역이 2개 층에 미치지 않아야</b> 하고(2.6.1.2), 개방형은
+            <b>하나의 방수구역이 2개 층에 미치지 않아야</b> 하며 그 구역을 담당하는 헤드 수는 <b>최대 설계개수 이하</b>로 한다. 다만 구역을
+            둘 이상으로 나눌 때는 한 구역이 <b>최대 설계개수의 2분의 1 이상</b>을 맡아야 한다(2.7.1.2). 나눠 놓고 한 구역만 열리면 성능이
+            모자라므로, 나누는 대신 최소한의 크기를 지키게 한 것이다.
+          </p>
+          <p>
+            폐쇄형 헤드의 표시온도는 평상시 최고주위온도와 다음 관계를 만족해야 한다(2.10.4).
+          </p>
+
+          <div class="fbox">
+            <span class="eqline eqline-math">
+              T<sub>a</sub> = 0.9 × T<sub>m</sub> − 27.3
+              <span class="ko">　… (2.10.4)</span>
+            </span>
+            <ul class="sym">
+              <li><span class="vs">T<sub>a</sub></span> : 최고주위온도(℃)</li>
+              <li><span class="vs">T<sub>m</sub></span> : 헤드의 표시온도(℃)</li>
+            </ul>
+            <p class="sym-eg">예시 — 표시온도 68 ℃ 헤드이면 0.9 × 68 − 27.3 = <span class="num">33.9 ℃</span>까지의 장소에 쓸 수 있다.</p>
+          </div>
+
+          <p>
+            물 자체의 조건도 다르다. 먹는물 수준의 물을 쓰고 입자·용해고체·염분이 없어야 하며(2.3.1), 연결부와 주배관 유입측에 청소구가 있는
+            필터·스트레이너를 두되 <b>메쉬는 실제 제품 오리피스 지름의 80 % 이하</b>로 한다(2.3.2·2.3.3). “400 ㎛의 80 %”가 아니라 <b>그 제품의
+            오리피스</b>가 기준이다. 오리피스 지름은 제품마다 다르므로 메쉬도 제품에 맞춰 정해진다. 구성요소는 <b>STS304 이상</b>(2.8.1),
+            배관은 배관용 스테인리스 강관이다. 오리피스가 막히면 끝이므로 재료와 여과가 설비 성능의 절반을 차지한다.
+          </p>
+          <p>
+            적용처는 물분무와 같은 목록(별표 4 제1호바목)을 쓴다. <b>법이 “전산실은 미분무, 차고는 물분무”라고 나눠 두지 않았다.</b>
+            어느 쪽을 놓을지는 수손과 배수, 유지관리, 검증 부담으로 정하는 설계의 문제다. 다만 104A에는 현장별 조항이 있다.
+            <b>터널·지하가 등</b>에서는 동시에 방수해야 하는 방수구역을 화재가 난 구역과 접한 구역으로 한다(2.7.1.3). <b>주차장은 습식 외의
+            방식</b>으로 해야 한다(2.8.10). 앞서 10.3에서 본 것처럼, 이 조항들은 미분무가 적법하게 적용되는 경우에 적용되는 기준이고,
+            지정 터널의 물분무 의무를 대체하는 근거가 아니다.
+          </p>
+        </section>
+
+        <!-- ══ 10.7 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s107">
+          <h2><span class="sn">10.7</span>두 설비를 한 표에</h2>
+
+          <div class="tbl-cap">표 10-8 · 물분무와 미분무 — 여덟 항목으로 나란히</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>항목</th><th>물분무 (NFTC 104)</th><th>미분무 (NFTC 104A)</th></tr></thead>
+              <tbody>
+                <tr><td>입자 기준</td><td data-l="물분무">규정 없음 — “미립상태로 분무”</td><td data-l="미분무"><b>D<sub>v,0.99</sub> 400 ㎛ 이하</b>(최소설계압력)</td></tr>
+                <tr><td>압력</td><td data-l="물분무">고정 등급 없음, 설계압력 h<sub>1</sub></td><td data-l="미분무">저압 1.2 이하 · 중압 1.2~3.5 · 고압 3.5 초과</td></tr>
+                <tr><td>방수량</td><td data-l="물분무">면적당 밀도 × <b>20분</b> 고정</td><td data-l="미분무">N × D × T × S + V, T·S 설계값</td></tr>
+                <tr><td>수원 산정</td><td data-l="물분무">수원표 5종(면적 기준)</td><td data-l="미분무">설계도서 + 성능시험기관 검증</td></tr>
+                <tr><td>첨가제</td><td data-l="물분무">해당 없음</td><td data-l="미분무">강화액 등 <b>첨가 가능</b></td></tr>
+                <tr><td>재료·여과</td><td data-l="물분무">탄소강관·스테인리스 등</td><td data-l="미분무"><b>STS304 이상</b>, 메쉬 = 오리피스의 80 % 이하</td></tr>
+                <tr><td>화재 등급</td><td data-l="물분무">A·B(표면) 중심</td><td data-l="미분무"><b>A·B·C</b></td></tr>
+                <tr><td>판단의 축</td><td data-l="물분무">기준을 지켰는가</td><td data-l="미분무">설계를 증명했는가</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            표를 읽는 방법은 하나다. <b>왼쪽은 숫자를 지키는 설비, 오른쪽은 숫자를 만드는 설비</b>다. 물분무는 20분과 면적당 방사량이 정해져
+            있어 설계자가 지킬 것이 명확하고 검사도 그 숫자로 한다. 미분무는 헤드 하나의 유량부터 설계자가 정하므로, 설계도서와 검증 기록이
+            곧 기준이 된다. 그래서 같은 방을 두고도 선택의 근거가 다르다. 물이 많이 들어가도 되는 곳, 배수가 되는 곳, 장기간 방치되어도
+            유지관리가 단순한 곳이면 물분무가 낫다. 수손이 치명적이고 기기가 밀집한 곳, 물의 양을 줄여야 하는 곳이면 설계 부담을 감수하고
+            미분무를 택한다.
+          </p>
+
+          <p>
+            <b>사례로 두 산정을 나란히 놓아 보자.</b> 차고의 최대 방수구역 500 ㎡를 물분무로 설계하면, 밀도 20 L/(min·㎡) × 500 ㎡ =
+            10,000 L/min이고 20분을 곱해 200 ㎥의 수원이 나온다. 같은 500 ㎡ 공간에 미분무를 적용하는 경우를 생각해 보면, 헤드 수와 설계유량,
+            설계방수시간은 제품과 화재 시나리오가 정하므로 위의 200 ㎥와 <b>같은 조건의 두 값이 아니다.</b> 예컨대 헤드 20개, 헤드당
+            5 L/min, 10분, 안전율 1.2, 배관 0.1 ㎥이면 20 × 0.005 × 10 × 1.2 + 0.1 = 1.3 ㎥라는 산술이 나오지만, 이것은 <b>다른 조건의
+            예시</b>이고 두 설비의 우열이나 수손·배수 배율을 뜻하지 않는다. 같은 화재, 같은 공간, 같은 작동 조건에서 동등 성능이 검증된
+            값이 아니면 두 숫자를 크기로 비교해서는 안 된다. 산술이 맞는지와 비교가 성립하는지는 다른 문제다.
+          </p>
+
+          <figure class="fig">
+            <div class="fig-box">
+              <svg viewBox="0 0 760 400" role="img" aria-label="왼쪽은 차고 오백 제곱미터에 이십 리터 매분 제곱미터를 곱해 만 리터 매분, 이십 분을 곱해 이백 세제곱미터가 되는 물분무 산정 흐름이고, 오른쪽은 미분무 예시 조건의 산식 흐름으로 일 점 삼 세제곱미터가 되는 도해. 두 예시는 조건이 달라 크기를 비교할 수 없다고 표시">
+                <rect x="8" y="8" width="366" height="330" rx="12" class="ln-soft"/>
+                <rect x="386" y="8" width="366" height="330" rx="12" class="ln-soft"/>
+                <text x="24" y="34" class="tk" font-size="15">물분무 · 차고 500 ㎡</text>
+                <text x="24" y="54" class="tm" font-size="12">20분은 기준값(고정)</text>
+                <text x="402" y="34" class="tk" font-size="15">미분무 · 예시 조건</text>
+                <text x="402" y="54" class="tm" font-size="12">N 20 · D 5 L/min · T 10분</text>
+
+                <rect x="24" y="68" width="150" height="38" rx="7" class="box"/>
+                <text x="99" y="84" class="tm" font-size="11" text-anchor="middle">최대 방수구역</text>
+                <text x="99" y="99" class="tk" font-size="13" text-anchor="middle">500 ㎡</text>
+                <path d="M99 110 l0 20" class="ln"/><path d="M99 130 l-5 -11 l10 0 Z" class="mk path"/>
+                <rect x="24" y="134" width="150" height="38" rx="7" class="box"/>
+                <text x="99" y="150" class="tm" font-size="11" text-anchor="middle">× 단위 방수량</text>
+                <text x="99" y="165" class="tk" font-size="13" text-anchor="middle">20 L/(min·㎡)</text>
+                <path d="M99 176 l0 20" class="ln"/><path d="M99 196 l-5 -11 l10 0 Z" class="mk path"/>
+                <rect x="24" y="200" width="150" height="38" rx="7" class="box"/>
+                <text x="99" y="216" class="tm" font-size="11" text-anchor="middle">= 유량</text>
+                <text x="99" y="231" class="tk" font-size="13" text-anchor="middle">10,000 L/min</text>
+                <path d="M99 242 l0 20" class="ln"/><path d="M99 262 l-5 -11 l10 0 Z" class="mk path"/>
+                <rect x="24" y="266" width="150" height="38" rx="7" class="box"/>
+                <text x="99" y="282" class="tm" font-size="11" text-anchor="middle">× 20분</text>
+                <text x="99" y="297" class="tk" font-size="13" text-anchor="middle">200,000 L</text>
+                <text x="212" y="240" class="tb" font-size="20">= 200 ㎥</text>
+                <text x="212" y="266" class="tm" font-size="11.5">수원(20분 고정)</text>
+
+                <rect x="402" y="68" width="150" height="34" rx="7" class="box"/>
+                <text x="477" y="89" class="tm" font-size="11.5" text-anchor="middle">N × D = 20 × 0.005</text>
+                <path d="M477 106 l0 16" class="ln"/><path d="M477 122 l-5 -11 l10 0 Z" class="mk path"/>
+                <rect x="402" y="126" width="150" height="34" rx="7" class="box"/>
+                <text x="477" y="140" class="tm" font-size="11" text-anchor="middle">× T × S</text>
+                <text x="477" y="154" class="tk" font-size="12.5" text-anchor="middle">0.12 ㎥</text>
+                <path d="M477 164 l0 16" class="ln"/><path d="M477 180 l-5 -11 l10 0 Z" class="mk path"/>
+                <rect x="402" y="184" width="150" height="34" rx="7" class="box"/>
+                <text x="477" y="198" class="tm" font-size="11" text-anchor="middle">+ V(배관 총체적)</text>
+                <text x="477" y="212" class="tk" font-size="12.5" text-anchor="middle">0.1 ㎥</text>
+                <path d="M477 222 l0 16" class="ln"/><path d="M477 238 l-5 -11 l10 0 Z" class="mk path"/>
+                <rect x="402" y="242" width="150" height="34" rx="7" class="box"/>
+                <text x="477" y="256" class="tm" font-size="11" text-anchor="middle">Q</text>
+                <text x="477" y="270" class="tk" font-size="12.5" text-anchor="middle">1.3 ㎥</text>
+                <text x="590" y="250" class="tb" font-size="20">= 1.3 ㎥</text>
+                <text x="590" y="276" class="tm" font-size="11.5">설계·검증 대상</text>
+
+                <text x="24" y="318" class="tr" font-size="12.5">두 예시는 화재·공간·작동 조건이 달라 크기를 비교할 수 없다 — 각 산술만 확인한다.</text>
+                <text x="24" y="378" class="tm" font-size="12">왼쪽은 기준값이 시간과 밀도를 정하고, 오른쪽은 설계자가 유량과 시간을 정한 뒤 검증을 받는다.</text>
+              </svg>
+            </div>
+            <figcaption class="fig-cap"><b>그림 10-4</b> 두 산정은 같은 조건의 비교가 아니다. 왼쪽은 20분·밀도가 고정이고, 오른쪽은 유량·시간이 설계값이며 <b>각 예시의 산술만</b> 확인할 수 있다.</figcaption>
+          </figure>
+
+          <p>
+            사례에서 실제로 비교할 수 있는 것은 <b>무엇이 정해져 있고 무엇이 설계자의 몫인가</b>다. 물분무는 시간(20분)과 밀도가 정해져
+            있고, 미분무는 시간과 유량이 설계자의 몫이며 대신 검증이 따라붙는다. <b>어느 쪽이 더 좋은 설비인가라는 질문에는 답이 없고,
+            어느 쪽이 이 방에 맞는가라는 질문에만 답이 있다.</b>
+          </p>
+        </section>
+
+        <!-- ══ 10.8 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s108">
+          <h2><span class="sn">10.8</span>계통이 무너지는 자리</h2>
+
+          <p>
+            수원과 헤드가 맞아도 계통이 무너지면 설비는 물을 내지 못한다. 아래 일곱 자리는 서로 다른 부품에서 생기지만, 결과는 같다 —
+            <b>계산서에는 맞는 설비가 현장에서 물을 내지 못한다.</b>
+          </p>
+
+          <div class="tbl-cap">표 10-9 · 계통의 일곱 자리 — 무엇이 무너지고, 어떤 숫자가 지키는가</div>
+          <div class="tbl-hint">↔ 표는 좌우로 밀어서 볼 수 있어요</div>
+          <div class="tbl-scroll">
+            <table class="cmp dl wrap">
+              <thead><tr><th>자리</th><th>무엇이 무너지는가</th><th>지키는 기준</th></tr></thead>
+              <tbody>
+                <tr><td>기동</td><td data-l="무엇이 무너지는가">압력이 떨어져도 펌프가 서지 않거나, 서 버린다</td><td data-l="지키는 기준">기동용수압개폐장치(압력챔버 100 L 이상), 충압펌프 0.2 ㎫, <b>주 가압송수장치 자동정지 금지</b></td></tr>
+                <tr><td>수격·체절</td><td data-l="무엇이 무너지는가">체절압력이 배관과 부품을 밀어낸다</td><td data-l="지키는 기준"><b>구경 20 ㎜ 이상</b> 배관에 릴리프밸브, 체절압력 미만에서 열림</td></tr>
+                <tr><td>막힘·부식</td><td data-l="무엇이 무너지는가">작은 오리피스가 막혀 유량이 조용히 줄어든다</td><td data-l="지키는 기준">흡입 측 여과장치, 스트레이너 청소구, <b>설계 최대방출량</b>으로 청소</td></tr>
+                <tr><td>동결</td><td data-l="무엇이 무너지는가">겨울에 물이 얼어 배관이 갈라진다</td><td data-l="지키는 기준">수원·수조·배관·가압송수장치·비상전원의 동결방지조치, 보온재 <b>난연재료 성능 이상</b></td></tr>
+                <tr><td>배수</td><td data-l="무엇이 무너지는가">쏟은 물이 빠질 길이 없어 되돌아온다</td><td data-l="지키는 기준">높이 <b>10 ㎝ 이상</b> 경계턱, <b>40 m 이하</b>마다 기름분리장치, 바닥 기울기 <b>2/100 이상</b></td></tr>
+                <tr><td>송수구</td><td data-l="무엇이 무너지는가">소방차가 물을 댈 자리가 없거나 막혀 있다</td><td data-l="지키는 기준">구경 <b>65 ㎜ 쌍구형</b>, 지면에서 <b>0.5~1 m</b>, 층 바닥면적 <b>3,000 ㎡마다 1개 이상</b>(5개 초과 시 5개)</td></tr>
+                <tr><td>전원</td><td data-l="무엇이 무너지는가">상용전원이 끊기면 설비가 멈춘다</td><td data-l="지키는 기준">비상전원으로 <b>20분 이상</b> 유효 작동, 자동 절환</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>
+            <b>기동에서 가장 자주 틀리는 것은 자동정지다.</b> 주 가압송수장치는 기동 후 자동으로 정지되지 않아야 한다(2.2.1.14).
+            화재가 꺼진 뒤 다시 붙는 경우가 있고, 꺼졌다고 판단하는 것은 사람이다. 다만 <b>충압펌프는 예외</b>다. 충압펌프는 압력이 회복되면
+            멈추도록 두는 것이 정상 동작이고, 자동정지 금지는 주 가압송수장치에 대한 규정이다. 이 예외를 빠뜨리면 “충압펌프도 계속 돌아야
+            한다”는 잘못된 결론이 된다. 충압펌프의 토출압력은 최고위 살수장치의 자연압보다 <b>적어도 0.2 ㎫</b> 크게 하거나 정격토출압력과
+            같게 한다(2.2.1.11.1).
+          </p>
+          <p>
+            <b>수격은 두 가지를 나눠 읽어야 한다.</b> 토출 측 체크밸브와 펌프 사이에서 분기한 <b>구경 20 ㎜ 이상의 배관</b>에는 체절압력 미만에서
+            열리는 <b>릴리프밸브</b>를 단다(2.3.7). 여기서 20 ㎜는 릴리프밸브를 다는 분기배관의 구경이지, 순환배관의 구경이 아니다. 순환배관은
+            별도 조항이고, 릴리프밸브의 조건은 “체절압력 미만에서 열릴 것”이다. 두 조건을 한 문장으로 뭉뚱그리면 어느 것을 답해야 하는지
+            흐려진다.
+          </p>
+          <p>
+            <b>송수구는 “넘을 때마다”가 아니다.</b> 한 층의 바닥면적이 3,000 ㎡를 넘을 때마다 1개 이상을 두되, <b>5개를 초과하는 경우에는
+            5개</b>로 한다(2.4.1.5). 3,000 ㎡ 단위로 계속 늘어나는 것이 아니라 상한이 있다. 구경 65 ㎜ 쌍구형(2.4.1.3)이고 지면에서
+            0.5 m 이상 1 m 이하(2.4.1.6)다. 펌프가 멈춘 건물에서 물을 대는 마지막 길이므로, 송수구가 막히거나 개폐밸브가 잠겨 있으면
+            나머지 계통은 의미가 없어진다.
+          </p>
+          <p>
+            <b>배수는 10.4의 숫자와 직접 이어진다.</b> 500 ㎡ 차고는 20분에 200 ㎥를 쏟는다. 경계턱과 기름분리장치, 바닥 기울기(2.8.1)가
+            없으면 그 물이 어디로 가는지가 문제가 된다. 배수는 소화 성능이 아니라 <b>소화 뒤의 건물</b>을 지키는 설비다.
+          </p>
+        </section>
+
+        <!-- ══ 10.9 ═════════════════════════════════════════ -->
+        <section class="ch-sec" id="s109">
+          <h2><span class="sn">10.9</span>도면을 넘기기 전에</h2>
+
+          <p>
+            마지막으로 도면과 계산서를 다시 볼 때의 확인 항목이다. 값의 오류보다 <b>전제의 오류</b>가 훨씬 많다. 특히 “50 ㎡를 모든 대상에
+            적용했다”, “이격거리만 지키면 된다”, “유류에는 물분무를 쓰면 안 된다”는 세 전제가 가장 자주 틀린다.
+          </p>
+
+          <ul class="checks">
+            <li data-n="1"><b>대상 확인</b><span>방호대상이 별표 4 제1호바목의 어느 줄에 걸리는가. 전기실이면 300 ㎡와 “가연성 절연유·피복 미사용” 제외 조건을 확인했는가.</span></li>
+            <li data-n="2"><b>기준 면적</b><span>수원의 기준 면적이 최대 방수구역인가. 50 ㎡ 하한은 <b>특수가연물·차고·주차장에만</b> 적용했는가.</span></li>
+            <li data-n="3"><b>면적의 뜻</b><span>변압기는 바닥 제외 표면적, 케이블트레이는 투영 바닥면적, 콘베이어는 벨트 부분으로 계산했는가.</span></li>
+            <li data-n="4"><b>단위</b><span>밀도 L/(min·㎡)에 면적을 곱해 유량 L/min을 얻고, 유량에 시간을 곱해 수원 L를 얻었는가. 두 단위를 섞지 않았는가.</span></li>
+            <li data-n="5"><b>이격과 밀도</b><span>표 2.7.2 거리를 지키면서 필요한 살수밀도를 얻는가. 이격으로 생긴 사각지대를 다른 헤드가 덮는가.</span></li>
+            <li data-n="6"><b>260 ℃ 예외</b><span>설치제외를 “260 ℃ 이상이면 무조건”으로 적용하지 않았는가. <b>분무로 손상될 우려</b>라는 조건을 확인했는가.</span></li>
+            <li data-n="7"><b>유류탱크</b><span>NFTC 104가 아니라 위험물 시행규칙으로 갔는가. 냉각(원주 37 L/min·20분)과 소화(20 L/(min·㎡)·30분) 가운데 무엇을 설계하는지 적었는가.</span></li>
+            <li data-n="8"><b>미분무 검증</b><span>설계도서와 성능시험기관 검증 계획이 있는가. 안전율 1.2 이상과 배관 총체적을 수원에 넣었는가.</span></li>
+            <li data-n="9"><b>여과·재료</b><span>메쉬가 <b>실제 제품 오리피스의 80 % 이하</b>인가. STS304 이상, 청소구 위치가 고정되었는가.</span></li>
+            <li data-n="10"><b>계통</b><span>충압펌프 예외, 릴리프밸브 20 ㎜(분기배관), 송수구 3,000 ㎡마다·최대 5개, 비상전원 20분, 배수·동결 대책이 도면에 있는가.</span></li>
+          </ul>
+
+          <div class="ch-sum">
+            <b>제10장의 정리</b>
+            <p>① 물의 소화력은 <b>표면적</b>에서 나온다. 같은 1 L가 1 ㎜면 약 191만 개, 0.1 ㎜면 약 19억 1천만 개이고 비표면적 비는 <b>1 : 5 : 50</b>이다.</p>
+            <p>② 증발잠열 2,257 kJ/kg은 100 K 가열분(418 kJ/kg)의 <b>약 5.4배</b>, 20→100 ℃ 가열분(334.4 kJ/kg)의 <b>약 6.7배</b>다. 그래서 “증발하는 물”이 일한다.</p>
+            <p>③ 물분무는 <b>기준을 지키는 설비</b>(20분·면적당 밀도·h<sub>1</sub>), 미분무는 <b>설계를 증명하는 설비</b>(N·D·T·S+V, D<sub>v,0.99</sub> 400 ㎛, 압력 3등급).</p>
+            <p>④ 이격거리는 <b>헤드를 띄우는 설치 기준</b>이고, 충전부 수동 방수의 허용 기준이 아니다. 260 ℃ 예외도 “분무로 손상될 우려”가 조건이다.</p>
+            <p>⑤ 유류탱크는 <b>별표 6(냉각·원주 37 L/min·20분)</b>과 <b>별표 17(소화·20 L/(min·㎡)·30분)</b>을 구분하고, 보일오버와 외부 냉각의 목적을 섞지 않는다.</p>
+          </div>
+
+          <div class="study-bar">
+            <label class="check-label"><input type="checkbox" data-done="2026-12-06::1" onchange="onDone(this)"> 이 장 학습 완료</label>
+            <span class="save-state"></span>
+          </div>
+        </section>
+      </article>
+
+      <p class="foot-note">
+        참고 · NFTC 104(물분무소화설비의 화재안전기술기준, 국립소방연구원공고 제2024-36호, 시행 2024.7.1.) §1.7.1.1 / §2.1.1~2.1.4 / §2.2.1.2·2.2.1.3·2.2.1.9~2.2.1.14 / §2.3 / §2.4 / §2.6 / §2.7.2 및 표 2.7.2 / §2.8 / §2.9.2.2 / §2.12.1 / §2.13 ·
+        NFTC 104A(미분무소화설비의 화재안전기술기준, 소방청공고 제2022-214호, 시행 2023.2.10.) §1.7.1 / §2.1~2.3 / §2.5~2.10 / §2.14 ·
+        NFPC 104(소방청고시 제2025-25호, 시행 2026.3.1.) 제10조제2항 · 「소방시설 설치 및 관리에 관한 법률 시행령」 별표 4 제1호바목(시행 2026.10.2.) ·
+        「위험물안전관리법 시행규칙」 별표 6 Ⅱ.5 · 별표 17 5.아 — 국가법령정보센터 원문 대조.
+        시뮬레이터의 온도·입자·시간 변화는 원리를 보이기 위한 <b>개념 모델</b>이며, 기준 적합성 판정 도구가 아니다. 화면의 판정은 해당 기준 항목의 조건 충족만 표시하고,
+        소화 성능이나 안전성의 합격을 뜻하지 않는다. 설계유량·안전율·이격거리 입력값은 산식의 쓰임을 보이기 위한 예시 조건이다.
+        <br />
+        제작: 머꽁이부하 (2026-12-06 06:58) · 검수: ChatGPT (2026-12-06 06:31)
+      </p>
+
+      <script>
+  (function () {
+    var root = document.getElementById("mistSim");
+    if (!root) return;
+    var cvs = document.getElementById("mistCanvas");
+    if (!cvs) return;
+    var ctx = cvs.getContext("2d");
+    var W = 1000, H = 560, dpr = 1, compact = false, SX = 3.1;
+
+    var $ = function (id) { return document.getElementById(id); };
+    var elStageNo = $("mistStageNo"), elStageName = $("mistStageName"), elClock = $("mistClock"),
+        elQ = $("mistQ"), elSrc = $("mistSrc"), elSrcLbl = $("mistSrcLbl"), elCum = $("mistCum"),
+        elTemp = $("mistTemp"), elExtra = $("mistExtra"), elExtraLbl = $("mistExtraLbl"),
+        elVerdict = $("mistVerdict"), elVerdictTile = $("mistVerdictTile"), elExtraTile = $("mistExtraTile"),
+        elNarr = $("mistNarr"), elJumps = $("mistJumps"), elPlay = $("mistPlay"), elReset = $("mistReset"),
+        elVoice = $("mistVoice"), elSfx = $("mistSfx"), elTag = $("mistModeTag"),
+        elOvlMode = $("mistOvlMode"), elOvlState = $("mistOvlState"), elWarn = $("mistWarn"),
+        elArea = $("mistArea"), elAreaOut = $("mistAreaOut"), elSurf = $("mistSurf"), elSurfOut = $("mistSurfOut"),
+        elCirc = $("mistCirc"), elCircOut = $("mistCircOut"), elN = $("mistN"), elNOut = $("mistNOut"),
+        elD = $("mistD"), elDOut = $("mistDOut"), elT = $("mistT"), elTOut = $("mistTOut"),
+        elS = $("mistS"), elSOut = $("mistSOut"), elVolt = $("mistVolt"), elVoltOut = $("mistVoltOut"),
+        elGap = $("mistGap"), elGapOut = $("mistGapOut");
+
+    var SPEED = 1.3;
+    var RM = false;
+    try { RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+    // ── 단계 ─────────────────────────────────────────────────
+    var STAGES = [
+      { s: "화재", d: 3.6, say: "불은 연료 표면에서 시작됩니다. 아직 물은 나가지 않습니다.", fx: "fire" },
+      { s: "감지", d: 3.2, say: "감지기가 화재를 확인합니다. 감지는 밸브를 여는 신호이지 방수는 아닙니다.", fx: "alarm" },
+      { s: "기동", d: 3.8, say: "신호를 받은 제어밸브가 열리고, 가압송수장치가 기동합니다.", fx: "valve" },
+      { s: "가압", d: 4.2, say: "물이 배관을 채우고 헤드 앞의 압력이 올라갑니다. 아직 물이 헤드에 닿기 전입니다.", fx: "pump" },
+      { s: "도달·방수", d: 5.6, say: "물이 헤드에 도달한 뒤에야 방수가 시작됩니다. 압력이 형성된 것과 방수는 다른 상태입니다.", fx: "spray" },
+      { s: "억제", d: 6.4, say: "증발이 열을 가져가고 수증기가 공기를 희석합니다. 조건이 갖춰질 때의 일입니다.", fx: "hold" },
+      { s: "판정", d: 5.0, say: "설계 조건을 채웠는지 확인합니다. 합격 판정이 아니라 기준 항목의 조건 확인입니다.", fx: "verdict" }
+    ];
+
+    var M = {
+      garage: {
+        tag: "차고 물분무 · 20 L/(min·㎡)", ovl: "NFTC 104 2.1.1 · 20분 고정",
+        t: ["화재 — 차량 한 대가 탄다", "감지 — 감지기 신호", "기동 — 기동용수압개폐장치", "가압 — 펌프 기동·배관 충수", "도달·방수 — 20 L/(min·㎡)", "억제 — 물막과 수증기", "판정 — 20분 수원 확인"],
+        ex: ["", "감지기 신호가 기동용수압개폐장치를 엽니다.", "기동용수압개폐장치가 열려 압력이 떨어지면 가압송수장치가 기동합니다.", "펌프가 정격에 도달해 배관을 물로 채웁니다.", "개방형 물분무헤드가 1 ㎡당 20 L/min으로 방수합니다.", "물막이 외함과 적재물을 적시고, 증발이 열을 가져갑니다.", "20분분 수원과 배수 계획을 확인합니다."]
+      },
+      xfmr: {
+        tag: "변압기 물분무 · 표면적 기준", ovl: "표 2.7.2 이격 · 10 L/(min·㎡)",
+        t: ["화재 — 절연유와 외함", "감지 — 감지기 신호", "기동 — 제어밸브 개방·펌프 기동", "가압 — 설계압력 h₁ 형성", "도달·방수 — 이격거리 조건", "억제 — 외함 온도 하강", "판정 — 이격거리와 수원"],
+        ex: ["", "감지기 신호가 제어밸브를 엽니다.", "제어밸브가 열리고 주 가압송수장치가 기동합니다.", "헤드 앞 압력이 설계압력 h₁에 도달합니다.", "헤드는 기기에서 표 2.7.2의 최소거리만큼 떨어져 방수합니다.", "물막이 외함 표면을 적셔 온도 상승을 늦춥니다.", "전압에 해당하는 최소거리와 실제 거리를 대조합니다."]
+      },
+      server: {
+        tag: "전산실 미분무 · N·D·T·S+V", ovl: "NFTC 104A 2.3.4 · D(v,0.99) 400 ㎛",
+        t: ["화재 — 서버랙 연기", "감지 — 교차회로 2회로", "기동 — 제어밸브 개방", "가압 — 최소설계압력", "도달·방수 — 400 ㎛ 이하 입자", "억제 — 안개층 형성", "판정 — 설계조건 확인"],
+        ex: ["", "교차회로방식이면 2회로가 모두 동작해야 신호를 냅니다(구현한 예시 조건).", "개방형 미분무는 헤드가 열리는 것이 아니라 제어밸브가 개방됩니다.", "제품의 최소설계압력까지 올라가는지가 관건입니다.", "최소설계압력에서 누적체적 99 %가 400 ㎛ 이하인 입자가 나옵니다.", "안개가 공간에 머물며 열을 흡수하고 산소를 희석합니다.", "안전율 1.2와 배관 총체적이 수원에 들어갔는지 확인합니다."]
+      },
+      tank: {
+        tag: "유류탱크 냉각 · 별표 6 Ⅱ.5", ovl: "원주 37 L/(min·m) · 20분 이상",
+        t: ["화재 — 유면 화염", "감지 — 감지기 신호", "기동 — 제어밸브·펌프", "가압 — 노즐 압력 형성", "도달·방수 — 원주 1 m당 37 L/min", "억제 — 벽 온도 하강", "판정 — 별표 6 기준(20분)"],
+        ex: ["", "감지기 신호가 제어밸브를 엽니다.", "제어밸브가 열리고 가압송수장치가 기동합니다.", "탱크가 높으면 노즐까지의 마찰손실이 커집니다.", "탱크 원주 1 m당 37 L/min 이상으로 벽을 적십니다.", "강판으로 들어가는 열이 줄어 붕괴와 보일오버가 늦춰집니다.", "별표 6의 냉각 기준(20분)만 봅니다. 별표 17의 30분은 다른 기준입니다."]
+      }
+    };
+
+    var mode = "garage", si = 0, sTime = 0, playing = false, lastT = 0, spraySec = 0, cooling = 0;
+    var voiceOn = false, sfxOn = false, voice = null;
+
+    // ── 입력·계산 ────────────────────────────────────────────
+    function num(el, def) { var v = Number(el && el.value); return isFinite(v) ? v : def; }
+    function voltReq(v) {
+      if (v <= 66) return 70;
+      if (v <= 77) return 80;
+      if (v <= 110) return 110;
+      if (v <= 154) return 150;
+      if (v <= 181) return 180;
+      if (v <= 220) return 210;
+      if (v <= 275) return 260;
+      return null;
+    }
+    function calc() {
+      var area = num(elArea, 500), surf = num(elSurf, 120), circ = num(elCirc, 120),
+          N = num(elN, 20), D = num(elD, 5), T = num(elT, 10), S = num(elS, 1.2),
+          volt = num(elVolt, 77), gap = num(elGap, 85);
+      if (S < 1.2) S = 1.2;
+      var o = { area: area, surf: surf, circ: circ, N: N, D: D, T: T, S: S, V: 0.1, volt: volt, gap: gap };
+      if (mode === "garage") { o.density = 20; o.rate = area * o.density; o.srcL = o.rate * 20; o.designT = 20; }
+      else if (mode === "xfmr") { o.density = 10; o.rate = surf * o.density; o.srcL = o.rate * 20; o.designT = 20; }
+      else if (mode === "tank") { o.rate = circ * 37; o.srcL = o.rate * 20; o.designT = 20; }
+      else { o.rate = N * D; o.srcM3 = N * (D / 1000) * T * S + o.V; o.designT = T; }
+      o.req = voltReq(volt);
+      return o;
+    }
+    function fmt(n, d) {
+      if (!isFinite(n)) return "0";
+      return n.toLocaleString("ko-KR", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+    }
+
+    // ── 팔레트 ──────────────────────────────────────────────
+    function pal() {
+      var dark = document.documentElement.dataset.theme === "dark";
+      return dark ? {
+        bg1: "#0a1220", bg2: "#0f1c30", ink: "#e8f0fb", mut: "#9db0c8", line: "#324862",
+        card: "#152238", steel: "#6b83a3", water: "#38bdf8", water2: "#a5e8ff",
+        fire1: "#fde68a", fire2: "#fb923c", fire3: "#ef4444", smoke: "#8ba1bb",
+        ok: "#34d399", hot: "#f87171", fuel: "#a16207", glow: "rgba(56,189,248,.18)"
+      } : {
+        bg1: "#fbfdff", bg2: "#eaf3ff", ink: "#1b2b41", mut: "#5c7089", line: "#b9cee6",
+        card: "#ffffff", steel: "#7f97b5", water: "#2563eb", water2: "#93c5fd",
+        fire1: "#fde047", fire2: "#fb923c", fire3: "#ef4444", smoke: "#93a4b8",
+        ok: "#0f766e", hot: "#dc2626", fuel: "#a16207", glow: "rgba(37,99,235,.10)"
+      };
+    }
+    function rr(x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function txt(s, x, y, size, color, weight, align) {
+      var z = Math.max(6, size * SX);
+      ctx.font = (weight || 700) + " " + z.toFixed(1) + "px Pretendard, -apple-system, 'Noto Sans KR', sans-serif";
+      ctx.fillStyle = color;
+      ctx.textAlign = align || "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(s, x, y);
+    }
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function setTransform() {
+      var r = cvs.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      if (cvs.width !== Math.round(W * dpr) || cvs.height !== Math.round(H * dpr)) {
+        cvs.width = Math.round(W * dpr);
+        cvs.height = Math.round(H * dpr);
+      }
+      compact = r.width > 0 && r.width < 520;
+      SX = r.width > 0 ? W / r.width : 3.1;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function arrow(x1, y1, x2, y2, color, size) {
+      var a = Math.atan2(y2 - y1, x2 - x1), s = size || 11;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - Math.cos(a - 0.45) * s, y2 - Math.sin(a - 0.45) * s);
+      ctx.lineTo(x2 - Math.cos(a + 0.45) * s, y2 - Math.sin(a + 0.45) * s);
+      ctx.closePath();
+      ctx.fillStyle = color; ctx.fill();
+    }
+
+    // ── 계통 경로 ────────────────────────────────────────────
+    var PIPE = [[150, 404], [206, 404], [206, 124], [930, 124]];
+    var PIPE_LEN = 0, PIPE_SEG = [];
+    (function () {
+      for (var i = 1; i < PIPE.length; i++) {
+        var a = PIPE[i - 1], b = PIPE[i];
+        var len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        PIPE_SEG.push({ a: a, b: b, len: len, cum: PIPE_LEN });
+        PIPE_LEN += len;
+      }
+    })();
+    function strokePipePartial(frac, color, width) {
+      var d = PIPE_LEN * Math.max(0, Math.min(1, frac));
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(PIPE[0][0], PIPE[0][1]);
+      for (var i = 0; i < PIPE_SEG.length; i++) {
+        var s = PIPE_SEG[i];
+        if (d >= s.cum + s.len) ctx.lineTo(s.b[0], s.b[1]);
+        else if (d > s.cum) {
+          var t = (d - s.cum) / (s.len || 1);
+          ctx.lineTo(s.a[0] + (s.b[0] - s.a[0]) * t, s.a[1] + (s.b[1] - s.a[1]) * t);
+          break;
+        } else break;
+      }
+      ctx.stroke();
+    }
+
+    // ── 파티클 ──────────────────────────────────────────────
+    var drops = [], mists = [], steam = [], embers = [];
+    function headXs() {
+      if (mode === "garage") return [380, 560, 740, 890];
+      if (mode === "xfmr") return [330, 430];
+      if (mode === "server") return [620, 740, 860, 940];
+      return [560, 700, 840];
+    }
+    function sceneTop() { return mode === "tank" ? 240 : 300; }
+    function spawn(dt) {
+      if (RM) return;
+      if (si >= 4 && disp.spray) {
+        var hs = headXs();
+        for (var i = 0; i < hs.length; i++) {
+          var n = (mode === "server" ? 7 : 3) * dt * 60 / 60 * 2.2;
+          var c = Math.floor(n) + (Math.random() < n % 1 ? 1 : 0);
+          for (var k = 0; k < c; k++) {
+            if (mode === "server") mists.push({ x: hs[i] + rnd(-6, 6), y: 140, vx: rnd(-26, 26), vy: rnd(16, 38), r: rnd(1.2, 2.6), life: 1 });
+            else drops.push({ x: hs[i] + rnd(-5, 5), y: 140, vx: rnd(-30, 30), vy: rnd(150, 210), life: 1 });
+          }
+        }
+      }
+      if (si >= 4 && disp.spray && !RM) {
+        var sn = 2.4 * dt * (mode === "server" ? 6 : 14);
+        var sc = Math.floor(sn) + (Math.random() < sn % 1 ? 1 : 0);
+        for (var q = 0; q < sc; q++) steam.push({ x: rnd(380, 900), y: sceneTop() + 20, vx: rnd(-16, 16), vy: rnd(-46, -20), r: mode === "server" ? rnd(4, 9) : rnd(6, 13), life: 1 });
+      }
+      if (si < 5 && !RM) {
+        var en = 8 * dt * (si === 0 ? 1.6 : 1);
+        var ec = Math.floor(en) + (Math.random() < en % 1 ? 1 : 0);
+        for (var e = 0; e < ec; e++) embers.push({ x: rnd(400, 880), y: sceneTop() + 30, vx: rnd(-12, 12), vy: rnd(-56, -24), r: rnd(4, 11), life: 1 });
+      }
+    }
+    function step(dt) {
+      var i, p;
+      for (i = drops.length - 1; i >= 0; i--) {
+        p = drops[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 40 * dt;
+        if (p.y > 520) drops.splice(i, 1);
+      }
+      for (i = mists.length - 1; i >= 0; i--) {
+        p = mists[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 2 * dt;
+        p.life -= dt * 0.35;
+        if (p.life <= 0 || p.y > 500) mists.splice(i, 1);
+      }
+      for (i = steam.length - 1; i >= 0; i--) {
+        p = steam[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.r += (mode === "server" ? 7 : 12) * dt; p.life -= dt * 0.5;
+        if (p.life <= 0) steam.splice(i, 1);
+      }
+      for (i = embers.length - 1; i >= 0; i--) {
+        p = embers[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 0.6;
+        if (p.life <= 0) embers.splice(i, 1);
+      }
+    }
+
+    var disp = { spray: 0 };
+    function smooth(dt) {
+      var target = (si >= 4) ? 1 : 0;
+      disp.spray += (target - disp.spray) * Math.min(1, dt * 5);
+    }
+
+    // ── 그리기 ──────────────────────────────────────────────
+    function draw() {
+      setTransform();
+      var P = pal(), t = performance.now() / 1000;
+      var o = calc();
+      var viol = (mode === "xfmr" && (o.req === null || o.gap < o.req));
+      var g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, P.bg1); g.addColorStop(1, P.bg2);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+      // ── 수원 ──
+      rr(36, 340, 104, 120, 8);
+      ctx.fillStyle = P.card; ctx.fill();
+      ctx.strokeStyle = P.line; ctx.lineWidth = 1.6; ctx.stroke();
+      var wl = 356 + Math.min(80, spraySec * 0.25);
+      ctx.fillStyle = P.water; ctx.globalAlpha = .22;
+      ctx.fillRect(40, wl, 96, 456 - wl);
+      ctx.globalAlpha = 1;
+      txt("수원", 88, 362, 10.5, P.mut, 800, "center");
+      txt(mode === "server" ? "Q 식" : "20분", 88, 382, 8.4, P.mut, 700, "center");
+
+      // ── 펌프 ──
+      var pumping = si >= 2;
+      ctx.beginPath(); ctx.arc(206, 404, 26, 0, 6.3);
+      ctx.fillStyle = P.card; ctx.fill(); ctx.strokeStyle = pumping ? P.water : P.line; ctx.lineWidth = 2; ctx.stroke();
+      ctx.save(); ctx.translate(206, 404);
+      ctx.rotate(pumping ? t * 7 : 0);
+      for (var b = 0; b < 4; b++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -16);
+        ctx.strokeStyle = pumping ? P.water : P.steel; ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.stroke();
+      }
+      ctx.restore();
+      txt("펌프", 206, 448, 9, P.mut, 800, "center");
+
+      // ── 배관 ──
+      strokePipePartial(1, P.steel, 7);
+      var fill = si < 3 ? 0 : si === 3 ? Math.min(1, sTime / 3.2) : 1;
+      if (fill > 0) strokePipePartial(fill, P.water, 4.6);
+
+      // ── 제어밸브 ──
+      var open = si >= 2;
+      ctx.save();
+      ctx.translate(206, 264); ctx.rotate(open ? Math.PI / 4 : 0);
+      rr(-11, -11, 22, 22, 4);
+      ctx.fillStyle = open ? P.water : P.card; ctx.fill();
+      ctx.strokeStyle = open ? P.water : P.steel; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+      txt(open ? "제어밸브 개방" : "제어밸브 닫힘", 228, 264, 8.6, open ? P.water : P.mut, 800, "left");
+
+      // ── 방호 대상 장면 ──
+      if (mode === "garage") drawGarage(P, t, o, viol);
+      else if (mode === "xfmr") drawXfmr(P, t, o, viol);
+      else if (mode === "server") drawServer(P, t, o, viol);
+      else drawTank(P, t, o, viol);
+
+      // ── 입자 ──
+      ctx.fillStyle = mode === "server" ? P.water2 : P.water;
+      ctx.globalAlpha = viol ? .35 : .75;
+      for (var i = 0; i < drops.length; i++) {
+        ctx.beginPath(); ctx.arc(drops[i].x, drops[i].y, 2.1, 0, 6.3); ctx.fill();
+      }
+      for (var j = 0; j < mists.length; j++) {
+        ctx.globalAlpha = (viol ? .3 : .7) * mists[j].life;
+        ctx.beginPath(); ctx.arc(mists[j].x, mists[j].y, mists[j].r, 0, 6.3); ctx.fill();
+      }
+      ctx.globalAlpha = .3; ctx.fillStyle = P.smoke;
+      for (var s2 = 0; s2 < steam.length; s2++) {
+        ctx.globalAlpha = .22 * steam[s2].life;
+        ctx.beginPath(); ctx.arc(steam[s2].x, steam[s2].y, steam[s2].r, 0, 6.3); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = P.fire2;
+      for (var e = 0; e < embers.length; e++) {
+        ctx.globalAlpha = embers[e].life * .8;
+        ctx.beginPath(); ctx.arc(embers[e].x, embers[e].y, embers[e].r * .5, 0, 6.3); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // ── 하단 상태 ──
+      txt(stageLine(), 40, 536, 9.6, P.mut, 700);
+      if (viol) {
+        rr(38, 486, 300, 28, 8);
+        ctx.fillStyle = P.hot; ctx.globalAlpha = .12; ctx.fill(); ctx.globalAlpha = 1;
+        ctx.strokeStyle = P.hot; ctx.lineWidth = 1.6; ctx.stroke();
+        txt("이격 미달 · 성능 미판정", 210, 500, 9.4, P.hot, 800, "center");
+      }
+    }
+    function stageLine() {
+      if (si === 0) return "① 화재 — 아직 물은 나가지 않음";
+      if (si === 1) return "② 감지 — 밸브를 여는 신호";
+      if (si === 2) return "③ 기동 — 제어밸브 개방 · 가압송수장치 기동";
+      if (si === 3) return "④ 가압 — 배관 충수 · 헤드 도달 전";
+      if (si === 4) return "⑤ 도달·방수 — 헤드에 물이 닿은 뒤";
+      if (si === 5) return "⑥ 억제 — 조건이 갖춰질 때의 냉각·희석";
+      return "⑦ 판정 — 기준 항목의 조건 확인";
+    }
+    function drawGarage(P, t, o, viol) {
+      rr(320, 300, 600, 220, 8); ctx.strokeStyle = P.line; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+      var hs = headXs();
+      for (var i = 0; i < hs.length; i++) {
+        ctx.fillStyle = P.steel; ctx.fillRect(hs[i] - 12, 124, 24, 9);
+        if (disp.spray > .2 && !viol) {
+          ctx.beginPath(); ctx.moveTo(hs[i], 134);
+          ctx.lineTo(hs[i] - 52, 470); ctx.lineTo(hs[i] + 52, 470); ctx.closePath();
+          ctxFill(P.water, .13);
+        }
+      }
+      rr(520, 372, 320, 68, 10);
+      ctx.fillStyle = P.card; ctx.fill(); ctx.strokeStyle = P.steel; ctx.lineWidth = 2; ctx.stroke();
+      rr(566, 344, 150, 36, 8);
+      ctx.fillStyle = P.card; ctx.fill(); ctx.strokeStyle = P.steel; ctx.stroke();
+      ctx.beginPath(); ctx.arc(564, 440, 18, 0, 6.3); ctx.fillStyle = P.steel; ctx.fill();
+      ctx.beginPath(); ctx.arc(796, 440, 18, 0, 6.3); ctx.fill();
+      txt("차량", 680, 414, 11, P.mut, 800, "center");
+      if (si < 5) {
+        for (var f = 0; f < 4; f++) {
+          var fx = 610 + f * 40, hgt = 34 + Math.sin(t * 9 + f) * 12;
+          ctx.beginPath(); ctx.moveTo(fx - 12, 372);
+          ctx.quadraticCurveTo(fx - 18, 372 - hgt * .6, fx, 372 - hgt);
+          ctx.quadraticCurveTo(fx + 18, 372 - hgt * .5, fx + 12, 372);
+          ctx.closePath(); ctxFill(P.fire3, .8);
+        }
+      }
+    }
+    function drawXfmr(P, t, o, viol) {
+      var req = o.req, gap = o.gap;
+      rr(700, 330, 200, 170, 6);
+      ctx.fillStyle = P.card; ctx.fill();
+      ctx.strokeStyle = viol ? P.hot : P.water; ctx.lineWidth = 2.4; ctx.stroke();
+      txt("전기기기", 800, 398, 11, P.ink, 800, "center");
+      txt("절연유 외함", 800, 442, 8.6, P.mut, 700, "center");
+      ctx.fillStyle = P.steel;
+      ctx.fillRect(726, 300, 16, 32); ctx.fillRect(786, 296, 16, 36); ctx.fillRect(846, 300, 16, 32);
+      var hs = headXs();
+      for (var i = 0; i < hs.length; i++) {
+        ctx.fillStyle = viol ? P.hot : P.steel; ctx.fillRect(hs[i] - 12, 124, 24, 9);
+        if (disp.spray > .2) {
+          ctx.beginPath(); ctx.moveTo(hs[i], 134);
+          ctx.lineTo(hs[i] + 150, 470); ctx.lineTo(hs[i] + 240, 250); ctx.closePath();
+          ctxFill(viol ? P.hot : P.water, viol ? .1 : .13);
+        }
+      }
+      rr(724, 324, 152, 8, 3);
+      ctx.fillStyle = P.water; ctx.globalAlpha = si >= 4 ? .85 : .25; ctx.fill(); ctx.globalAlpha = 1;
+      if (si < 5) {
+        for (var f = 0; f < 3; f++) {
+          var fx = 750 + f * 44, hgt = 30 + Math.sin(t * 8 + f) * 10;
+          ctx.beginPath(); ctx.moveTo(fx - 11, 324);
+          ctx.quadraticCurveTo(fx - 16, 324 - hgt * .6, fx, 324 - hgt);
+          ctx.quadraticCurveTo(fx + 16, 324 - hgt * .5, fx + 11, 324);
+          ctx.closePath(); ctxFill(P.fire3, .8);
+        }
+      }
+      // 이격 치수선
+      var hy = 250;
+      ctx.strokeStyle = viol ? P.hot : P.ok; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(500, hy); ctx.lineTo(700, hy); ctx.stroke();
+      arrow(500, hy, 706, hy, viol ? P.hot : P.ok);
+      arrow(700, hy, 494, hy, viol ? P.hot : P.ok);
+      txt("d = " + fmt(gap, 0) + " ㎝", 600, hy - 22, 10.5, viol ? P.hot : P.ok, 800, "center");
+      txt("표 최소 " + (req === null ? "표 밖" : fmt(req, 0) + " ㎝"), 600, hy + 24, 9.2, P.mut, 700, "center");
+    }
+    function drawServer(P, t, o, viol) {
+      rr(320, 300, 600, 220, 8); ctx.strokeStyle = P.line; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]);
+      for (var i = 0; i < 3; i++) {
+        rr(590 + i * 108, 300, 88, 200, 6);
+        ctx.fillStyle = P.card; ctx.fill(); ctx.strokeStyle = P.steel; ctx.lineWidth = 1.6; ctx.stroke();
+        for (var r = 0; r < 4; r++) {
+          ctx.fillStyle = P.steel; ctx.globalAlpha = .55;
+          ctx.fillRect(600 + i * 108, 316 + r * 44, 68, 22); ctx.globalAlpha = 1;
+        }
+      }
+      txt("서버랙", 700, 288, 10, P.mut, 800, "center");
+      var hs = headXs();
+      for (var h = 0; h < hs.length; h++) {
+        ctx.fillStyle = P.steel; ctx.fillRect(hs[h] - 11, 124, 22, 9);
+        if (disp.spray > .2) {
+          ctx.beginPath(); ctx.moveTo(hs[h], 134);
+          ctx.lineTo(hs[h] - 46, 490); ctx.lineTo(hs[h] + 46, 490); ctx.closePath();
+          ctxFill(P.water2, .12);
+        }
+      }
+      if (disp.spray > .2) {
+        ctx.fillStyle = P.water2; ctx.globalAlpha = .16;
+        rr(560, 200, 400, 300, 18); ctx.fill(); ctx.globalAlpha = 1;
+      }
+      // 압력 등급
+      var pr = Number(elD && 0) || 0;
+      var pv = mode === "server" ? 2.0 : 0;
+      var grade = pv <= 1.2 ? "저압" : pv <= 3.5 ? "중압" : "고압";
+      rr(326, 300, 250, 128, 8);
+      ctx.fillStyle = P.card; ctx.fill(); ctx.strokeStyle = P.line; ctx.lineWidth = 1.2; ctx.stroke();
+      txt("제어밸브 " + (si >= 2 ? "개방" : "닫힘"), 342, 328, 9.6, si >= 2 ? P.water : P.mut, 800);
+      txt("개방형 — 헤드가 열리는 것이 아님", 342, 364, 8.6, P.mut, 700);
+      txt("압력 등급 예시 " + grade + " · 경계 1.2/3.5 ㎫", 342, 400, 8.6, P.mut, 700);
+    }
+    function drawTank(P, t, o, viol) {
+      // 탱크 단면
+      ctx.beginPath();
+      ctx.moveTo(560, 250); ctx.lineTo(560, 500);
+      ctx.quadraticCurveTo(700, 526, 840, 500);
+      ctx.lineTo(840, 250);
+      ctx.strokeStyle = P.steel; ctx.lineWidth = 3; ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(560, 250); ctx.lineTo(840, 250);
+      ctx.stroke();
+      // 유면
+      ctx.fillStyle = P.fuel; ctx.globalAlpha = .35;
+      ctx.beginPath(); ctx.moveTo(562, 330); ctx.lineTo(838, 330); ctx.lineTo(838, 500);
+      ctx.quadraticCurveTo(700, 524, 562, 500); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+      // 물막
+      if (si >= 4) {
+        ctx.strokeStyle = P.water; ctx.lineWidth = 4; ctx.globalAlpha = .85;
+        ctx.beginPath(); ctx.moveTo(566, 260); ctx.lineTo(566, 496); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(834, 260); ctx.lineTo(834, 496); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      // 화염
+      if (si < 5) {
+        for (var f = 0; f < 7; f++) {
+          var fx = 600 + f * 34, hgt = 40 + Math.sin(t * 8 + f * 1.3) * 14;
+          ctx.beginPath(); ctx.moveTo(fx - 13, 330);
+          ctx.quadraticCurveTo(fx - 18, 330 - hgt * .6, fx, 330 - hgt);
+          ctx.quadraticCurveTo(fx + 18, 330 - hgt * .5, fx + 13, 330);
+          ctx.closePath(); ctxFill(P.fire3, .82);
+        }
+      }
+      txt("유면", 848, 330, 9.6, P.mut, 700);
+      // 노즐
+      var hs = headXs();
+      for (var i = 0; i < hs.length; i++) {
+        ctx.fillStyle = P.steel; ctx.fillRect(hs[i] - 12, 124, 24, 9);
+        if (disp.spray > .2) {
+          ctx.beginPath(); ctx.moveTo(hs[i], 134);
+          ctx.lineTo(hs[i] - 34, 470); ctx.lineTo(hs[i] + 34, 470); ctx.closePath();
+          ctxFill(P.water, .12);
+        }
+      }
+    }
+    function ctxFill(color, alpha) {
+      ctx.fillStyle = color; ctx.globalAlpha = alpha; ctx.fill(); ctx.globalAlpha = 1;
+    }
+
+    // ── UI ───────────────────────────────────────────────────
+    function verdictOf(o, viol) {
+      if (mode === "xfmr") {
+        if (o.req === null) return { t: "표 밖 — 판정 불가", cls: "warn" };
+        if (o.gap < o.req) return { t: "이격 미달 — 설계 실패", cls: "hot" };
+        return { t: "이격 충족 · 성능 미판정", cls: "ok" };
+      }
+      if (mode === "server") return { t: "식 충족 · 검증 필요", cls: "ok" };
+      if (mode === "tank") return { t: "냉각 기준 적용", cls: "ok" };
+      return { t: "산정 완료 · 성능 미판정", cls: "ok" };
+    }
+    function updateUI() {
+      var o = calc();
+      var viol = (mode === "xfmr" && (o.req === null || o.gap < o.req));
+
+      elQ.innerHTML = fmt(o.rate, 0) + "<i>L/min</i>";
+      if (mode === "server") {
+        elSrcLbl.textContent = "수원 · N·D·T·S+V";
+        elSrc.innerHTML = fmt(o.srcM3, 2) + "<i>㎥</i>";
+      } else {
+        elSrcLbl.textContent = "수원 · 20분";
+        elSrc.innerHTML = fmt(o.srcL / 1000, 1) + "<i>㎥</i>";
+      }
+      elCum.innerHTML = fmt(o.rate * spraySec / 60, 0) + "<i>L</i>";
+      elTemp.innerHTML = fmt(cooling, 0) + "<i>℃</i>";
+
+      if (mode === "xfmr") {
+        elExtraLbl.textContent = "이격거리";
+        elExtra.innerHTML = o.req === null ? "표 밖" : fmt(o.gap, 0) + " / " + fmt(o.req, 0) + "<i>㎝</i>";
+      } else if (mode === "server") {
+        elExtraLbl.textContent = "압력 등급(예시)";
+        elExtra.innerHTML = "중압<i>1.2 초과~3.5 이하</i>";
+      } else if (mode === "tank") {
+        elExtraLbl.textContent = "원주 방사량";
+        elExtra.innerHTML = "37<i>L/(min·m)</i>";
+      } else {
+        elExtraLbl.textContent = "단위 방수량";
+        elExtra.innerHTML = "20<i>L/(min·㎡)</i>";
+      }
+
+      var v = verdictOf(o, viol);
+      elVerdict.textContent = v.t;
+      elVerdictTile.className = "mist-tile " + v.cls;
+      elExtraTile.className = "mist-tile" + (viol ? " hot" : "");
+
+      elStageNo.textContent = String(si + 1);
+      elStageName.textContent = M[mode].t[si];
+      elClock.textContent = "모의 " + sTime.toFixed(1) + " s";
+      elOvlState.textContent = si === 0 ? "화재" : si === 6 ? (viol ? "미달" : "확인") : si >= 4 ? "방수" : si >= 2 ? "기동" : "감지";
+      elOvlState.className = si === 0 ? "hot" : (si === 6 && viol) ? "hot" : si >= 4 ? "ok" : "";
+
+      if (mode === "xfmr") {
+        elWarn.hidden = false;
+        elWarn.className = "mist-warn" + (viol ? " hot" : "");
+        if (o.req === null) {
+          elWarn.textContent = "입력 전압 275 ㎸ 초과 — 표 2.7.2에 구간이 없어 이 표로는 최소거리를 정할 수 없습니다.";
+        } else {
+          elWarn.textContent = "입력 " + fmt(o.volt, 0) + " ㎸ → 표 최소 " + fmt(o.req, 0) + " ㎝ · 실제 " + fmt(o.gap, 0) + " ㎝ → " +
+            (viol ? "미달(설치 이격 위반)" : "이격만 충족(살수밀도는 별도 검토)");
+        }
+        elWarn.hidden = false;
+      } else {
+        elWarn.hidden = true;
+      }
+
+      var jl = elJumps.querySelectorAll(".mist-jump");
+      for (var i = 0; i < jl.length; i++) jl[i].classList.toggle("on", i === si);
+    }
+    function narrate() {
+      var s = STAGES[si];
+      elNarr.innerHTML = "<b>" + (si + 1) + "단계 · " + s.s + "</b> — " + s.say + " " + (M[mode].ex[si] || "");
+      if (voiceOn) speak(s.say + " " + (M[mode].ex[si] || ""));
+    }
+    function buildJumps() {
+      elJumps.innerHTML = "";
+      STAGES.forEach(function (s, i) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "mist-jump";
+        b.textContent = (i + 1) + " " + s.s;
+        b.addEventListener("click", function () { gotoStage(i, true); });
+        elJumps.appendChild(b);
+      });
+    }
+    function gotoStage(i, auto) {
+      si = Math.max(0, Math.min(STAGES.length - 1, i));
+      sTime = 0;
+      if (si < 4) spraySec = 0;
+      narrate(); updateUI();
+      if (auto) play();
+    }
+    function play() {
+      if (si >= STAGES.length - 1 && sTime >= STAGES[si].d) reset();
+      playing = true; elPlay.textContent = "⏸ 일시정지";
+    }
+    function pause() { playing = false; elPlay.textContent = "▶ 재생"; }
+    function togglePlay() { if (playing) pause(); else play(); }
+    function reset() {
+      si = 0; sTime = 0; spraySec = 0; cooling = 900; playing = false;
+      disp = { spray: 0 }; drops = []; mists = []; steam = []; embers = [];
+      elPlay.textContent = "▶ 재생";
+      narrate(); updateUI();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+    }
+    function setMode(m) {
+      mode = m;
+      root.querySelectorAll(".mist-mode").forEach(function (b) {
+        var on = b.dataset.mode === m;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      elTag.textContent = M[m].tag;
+      elOvlMode.textContent = M[m].ovl;
+      root.querySelectorAll(".mist-row").forEach(function (r) {
+        r.hidden = r.dataset.row !== m;
+      });
+      reset();
+    }
+
+    // ── 음성·효과음 ──────────────────────────────────────────
+    function pickVoice() {
+      if (!window.speechSynthesis) return null;
+      var vs = window.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < vs.length; i++) if (/ko/i.test(vs[i].lang)) { voice = vs[i]; break; }
+      return voice;
+    }
+    function speak(text) {
+      if (!window.speechSynthesis) return;
+      try {
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "ko-KR"; u.rate = 0.98; u.pitch = 1.0;
+        if (!voice) pickVoice();
+        if (voice) u.voice = voice;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+    var AC = null;
+    function ac() {
+      if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+      if (AC && AC.state === "suspended") { try { AC.resume(); } catch (e) {} }
+      return AC;
+    }
+    function tone(f0, f1, dur, type, vol, delay) {
+      var c = ac(); if (!c) return;
+      var t0 = c.currentTime + (delay || 0);
+      var o = c.createOscillator(), g = c.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(f0, t0);
+      if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g).connect(c.destination);
+      o.start(t0); o.stop(t0 + dur + 0.02);
+    }
+    function noise(dur, freq, q, vol, delay, type) {
+      var c = ac(); if (!c) return;
+      var t0 = c.currentTime + (delay || 0);
+      var len = Math.max(1, Math.floor(c.sampleRate * dur));
+      var buf = c.createBuffer(1, len, c.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = c.createBufferSource(); src.buffer = buf;
+      var f = c.createBiquadFilter(); f.type = type || "lowpass"; f.frequency.value = freq; f.Q.value = q || 0.7;
+      var g = c.createGain();
+      g.gain.setValueAtTime(0, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(f).connect(g).connect(c.destination);
+      src.start(t0);
+    }
+    function playFx(kind) {
+      if (!sfxOn || !kind) return;
+      var o = calc();
+      var viol = (mode === "xfmr" && (o.req === null || o.gap < o.req));
+      if (kind === "fire") { noise(1.1, 520, 0.6, 0.045, 0, "bandpass"); tone(90, 58, 0.8, "sine", 0.028); }
+      if (kind === "alarm") { tone(880, 880, 0.16, "square", 0.03, 0); tone(880, 880, 0.16, "square", 0.03, 0.24); }
+      if (kind === "valve") { noise(0.24, 1400, 0.9, 0.045, 0, "bandpass"); tone(1100, 360, 0.18, "triangle", 0.028); }
+      if (kind === "pump") { tone(58, 104, 0.9, "sawtooth", 0.045); noise(0.9, 320, 0.8, 0.026, 0.1); }
+      if (kind === "spray") { if (viol) { noise(1.4, 900, 0.7, 0.03); } else { noise(1.6, 1800, 0.5, 0.045); } }
+      if (kind === "hold") { tone(120, 96, 1.1, "sine", 0.03); }
+      if (kind === "verdict") {
+        if (viol) { tone(300, 160, 0.55, "sawtooth", 0.05); }
+        else { tone(520, 520, 0.14, "triangle", 0.035, 0); tone(660, 660, 0.18, "triangle", 0.032, 0.18); }
+      }
+    }
+
+    // ── 루프 ────────────────────────────────────────────────
+    function loop(now) {
+      if (!lastT) lastT = now;
+      var dt = Math.min(0.06, (now - lastT) / 1000);
+      lastT = now;
+
+      if (root.getBoundingClientRect().width <= 0) { requestAnimationFrame(loop); return; }
+
+      if (playing) {
+        sTime += dt * SPEED;
+        if (si >= 4) spraySec += dt * SPEED;
+        if (si >= 4) cooling = Math.max(120, cooling - dt * SPEED * (mode === "server" ? 18 : 26));
+        if (sTime >= STAGES[si].d) {
+          if (si >= STAGES.length - 1) { sTime = STAGES[si].d; pause(); }
+          else { sTime = 0; si++; narrate(); playFx(STAGES[si].fx); }
+        }
+      }
+      smooth(dt); spawn(dt); step(dt); draw(); updateUI();
+      requestAnimationFrame(loop);
+    }
+
+    // ── 연결 ────────────────────────────────────────────────
+    root.querySelectorAll(".mist-mode").forEach(function (b) {
+      b.addEventListener("click", function () { setMode(b.dataset.mode); });
+    });
+    elPlay.addEventListener("click", togglePlay);
+    elReset.addEventListener("click", reset);
+    elVoice.addEventListener("click", function () {
+      voiceOn = !voiceOn;
+      elVoice.classList.toggle("on", voiceOn);
+      elVoice.setAttribute("aria-pressed", voiceOn ? "true" : "false");
+      elVoice.textContent = voiceOn ? "🔊 설명" : "🔈 설명";
+      if (voiceOn) { pickVoice(); speak(STAGES[si].say); }
+      else if (window.speechSynthesis) window.speechSynthesis.cancel();
+    });
+    elSfx.addEventListener("click", function () {
+      sfxOn = !sfxOn;
+      elSfx.classList.toggle("on", sfxOn);
+      elSfx.setAttribute("aria-pressed", sfxOn ? "true" : "false");
+      elSfx.textContent = sfxOn ? "🔔 소리" : "🔕 소리";
+      if (sfxOn) { ac(); playFx(STAGES[si].fx || "fire"); }
+    });
+    elArea.addEventListener("input", function () { elAreaOut.textContent = fmt(Number(this.value), 0) + " ㎡"; updateUI(); });
+    elSurf.addEventListener("input", function () { elSurfOut.textContent = fmt(Number(this.value), 0) + " ㎡"; updateUI(); });
+    elCirc.addEventListener("input", function () { elCircOut.textContent = fmt(Number(this.value), 0) + " m"; updateUI(); });
+    elN.addEventListener("input", function () { elNOut.textContent = fmt(Number(this.value), 0) + " 개"; updateUI(); });
+    elD.addEventListener("input", function () { elDOut.textContent = fmt(Number(this.value), 1) + " L/min"; updateUI(); });
+    elT.addEventListener("input", function () { elTOut.textContent = fmt(Number(this.value), 0) + " 분"; updateUI(); });
+    elS.addEventListener("input", function () {
+      var v = Number(this.value);
+      if (v < 1.2) { this.value = "1.2"; v = 1.2; }
+      elSOut.textContent = v.toFixed(2) + " 이상";
+      updateUI();
+    });
+    elVolt.addEventListener("change", function () {
+      var v = Number(this.value), r = voltReq(v);
+      elVoltOut.textContent = r === null ? "표 밖" : fmt(r, 0) + " ㎝ 필요";
+      updateUI();
+    });
+    elGap.addEventListener("input", function () { elGapOut.textContent = fmt(Number(this.value), 0) + " ㎝"; updateUI(); });
+    window.addEventListener("resize", function () { setTransform(); });
+    if (window.speechSynthesis) window.speechSynthesis.onvoiceschanged = function () { pickVoice(); };
+
+    // 초기 표시
+    cooling = 900;
+    setTransform();
+    buildJumps();
+    setMode("garage");
+    elVoltOut.textContent = "80 ㎝ 필요";
+    requestAnimationFrame(loop);
+  })();
+      </script>
+    </section>
