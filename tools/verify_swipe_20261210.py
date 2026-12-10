@@ -130,9 +130,17 @@ def browser_checks():
         # ── (2) 홈 ─────────────────────────────────────────────
         print("\n[2] 홈")
         ctx, page, errs = open_page(browser, "home.html")
+        # ⏱️ 공부시간 같은 '같은 주소·다른 폴더' 링크는 스와이프 순서에서 빠져야 한다
+        #   (로컬에서는 절대주소라 origin 이 달라 자동으로 빠지므로, 같은 origin 다른 경로로 바꿔 재현)
+        page.evaluate("""() => {
+            const a = document.querySelector('.pagenav a[title*="공부시간"]') ||
+                      document.querySelector('.pagenav a[href*="study-tracker"]');
+            if (a) a.setAttribute('href', '/study-tracker-sim/?v=27');
+        }""")
+        page.wait_for_timeout(120)
         swipe(page, 300, 500, 120, 500)
         if wait_nav(page, "study.html"):
-            ok("홈에서 ← 스와이프 → study.html")
+            ok("홈에서 ← 스와이프 → study.html (같은 origin 다른 폴더 링크는 건너뛴다)")
         else:
             bad("홈에서 ← 스와이프가 이동하지 않았다 (%s)" % page.url)
         page.wait_for_timeout(500)
@@ -352,7 +360,8 @@ def static_checks():
     print("\n[1] 정적 검사")
     p = os.path.join(HERE, "fx.js")
     s = open(p, encoding="utf-8").read()
-    for w in ("function initSwipe", "initSwipe();", "window.__fxSwipeHandled", "SWIPE_MIN_X = 72", "SWIPE_RATIO = 1.6"):
+    for w in ("function initSwipe", "initSwipe();", "window.__fxSwipeHandled", "SWIPE_MIN_X = 72",
+              "SWIPE_RATIO = 1.6", "p !== dir"):
         (ok if w in s else bad)("fx.js — %s" % w)
     if "window.addEventListener(\"touchstart\"" in s and "{ passive: true }" in s:
         ok("터치 리스너는 passive (스크롤 막지 않음)")
@@ -360,8 +369,51 @@ def static_checks():
         bad("터치 리스너 passive 배선 확인 불가")
 
 
+def live_checks():
+    """배포본(GitHub Pages)에서 실제로 넘어가는지 — 서비스 워커·캐시를 거친 진짜 화면."""
+    from playwright.sync_api import sync_playwright
+    import urllib.request
+
+    BASE = "https://insuyun0731.github.io/fire-quiz/"
+    print("\n[L] 라이브")
+    try:
+        js = urllib.request.urlopen(BASE + "fx.js?v=48", timeout=30).read().decode("utf-8", "replace")
+        (ok if "p !== dir" in js else bad)("라이브 fx.js 에 사이트 폴더 경계 규칙 있음")
+        (ok if "function initSwipe" in js else bad)("라이브 fx.js 에 initSwipe 있음")
+    except Exception as e:
+        bad("라이브 fx.js 를 받지 못했다: %s" % e)
+        return
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        for name, start, expect in (("home → ← → study", "home.html", "study.html"),
+                                    ("study → ← → radio", "study.html", "radio.html"),
+                                    ("index → ← → pe", "index.html", "pe.html")):
+            ctx = browser.new_context(viewport={"width": 400, "height": 820},
+                                      device_scale_factor=2, has_touch=True, is_mobile=True)
+            ctx.add_init_script(auth_init("light"))
+            page = ctx.new_page()
+            page.goto(BASE + start, wait_until="load", timeout=60000)
+            page.wait_for_timeout(2200)
+            swipe(page, 320, 560, 110, 560)
+            got = ""
+            for _ in range(40):
+                page.wait_for_timeout(150)
+                if expect in page.url:
+                    got = page.url
+                    break
+            if got:
+                ok("라이브 %s" % name)
+            else:
+                bad("라이브 %s 실패 (현재 %s)" % (name, page.url))
+            ctx.close()
+        browser.close()
+
+
 if __name__ == "__main__":
     static_checks()
     browser_checks()
+    if "--live" in sys.argv:
+        live_checks()
     print("\n%s  실패 %d / 통과 %d" % ("실패" if fails else "전부 통과", len(fails), len(oks)))
     sys.exit(1 if fails else 0)

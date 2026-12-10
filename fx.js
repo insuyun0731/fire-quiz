@@ -5580,8 +5580,8 @@
      폰에서 손가락을 좌우로 확실히 밀면 상단 탭바의 이전·다음 탭으로 넘어간다.
      기준은 페이지 안의 원본 탭바(.pagenav)이고, 탭 순서는 HTML 그대로
      [🏠 홈 → ⏱️ 공부시간 → 📚 오늘의 공부 → 🎧 라디오 → 🔥 화안기 → 📝 기술사
-      → ✍️ 서술형 → 🎨 예습 웹툰]. ⏱️ 공부시간은 study-tracker(다른 주소·다른 앱)라
-     스와이프로 건너가면 되돌아올 길이 없으므로 목록에서 뺀다.
+      → ✍️ 서술형 → 🎨 예습 웹툰]. ⏱️ 공부시간은 이 사이트 폴더 밖(study-tracker)의 다른 앱이라
+     스와이프로 건너가면 되돌아올 길(그쪽엔 fx.js 가 없다)이 없으므로 목록에서 뺀다.
      오작동 방지 — 세로 스크롤(|dx| ≤ |dy|×1.6)·짧은 이동(72px 미만)·1.5초 넘는 길게 끌기,
      입력칸·버튼·표·코드 위에서 시작한 터치, 가로 스크롤 되는 상자 안쪽,
      다른 스크립트가 먼저 가져간 제스처(window.__fxSwipeHandled), 열린 모달 안쪽은 건드리지 않는다.
@@ -5627,12 +5627,19 @@
     var nav = document.querySelector(".pagenav:not(.fx-navbar)");
     if (!nav) return null;
     var as = nav.querySelectorAll("a[href]"), items = [], i;
+    /* 이 사이트 안의 디렉터리 — ⏱️ 공부시간(study-tracker)은 주소는 같아도 다른 앱이라 뺀다 */
+    var dir = location.pathname.replace(/[^\/]*$/, "");
     for (i = 0; i < as.length; i++) {
       var a = as[i], tgt = String(a.getAttribute("target") || "").toLowerCase();
       if (tgt && tgt !== "_self") continue;
       var u;
       try { u = new URL(a.getAttribute("href"), document.baseURI); } catch (e) { continue; }
-      if (u.origin !== location.origin) continue;      // ⏱️ 공부시간 = study-tracker
+      if (u.origin !== location.origin) continue;
+      /* 이 사이트 안의 페이지만. 폴더로 끝나는 링크는 '이 사이트 폴더'를 가리질 때만(→ /) 받고,
+         같은 주소라도 다른 폴더의 앱(⏱️ study-tracker)은 뺀다. */
+      var p = u.pathname;
+      if (p.charAt(p.length - 1) === "/") { if (p !== dir) continue; }
+      else if (p.indexOf(dir) !== 0) continue;
       items.push({ href: u.href, name: swipeTabName(u) });
     }
     if (items.length < 2) return null;
