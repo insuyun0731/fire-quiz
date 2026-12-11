@@ -4102,46 +4102,116 @@ body.fx-calc-on .fx-jump { display: none; }
    → 폰에서는 ① 동기화 배지를 ☁️ 아이콘만(읽어 주는 이름은 aria-label 그대로)
      ② 글자 크기 손잡이를 24px 셋으로 ③ 배경음 칩의 ▶ 글자를 감춰
      제목 자리를 늘 비워 둔다. 제목은 최소 폭을 지켜 절대 0으로 눌리지 않는다.
+
+   2026-12-11 (2차 · 윤인수 님 캡처 "날짜가 잘리고 구름 칩이 찌그러짐") —
+   한 줄에 [로고 · 제목 · 날짜 · 동기화 · 글자크기 · 배경음 · 테마] 를 다 밀어 넣으면
+   폰 폭에서는 날짜가 `2026년 12월 11일 (…` 로 말줄임되고, font-size:0 으로
+   글자를 감춘 동기화 칩은 내용 높이가 0 이 되어 위아래로 눌린 타원이 됐다.
+   → 폰에서는 두 줄로 나눈다.
+       1줄 : 로고 · 제목/날짜 · 동기화 칩 · 테마(🌙)
+       2줄 : 글자 크기 · 배경음  (오른쪽 정렬 · .hub-tools 한 덩어리)
+     동기화 칩은 30×30 으로 크기를 못 박아 어떤 폰 폭에서도 찌그러지지 않는다.
    ══════════════════════════════════════════════════════════════ */
+
+/* 머리말 오른쪽 도구 묶음 — 글자 크기(fx-readability) · 배경음(fx-ambient).
+   두 스크립트가 각자 .hub-top 에 넣던 것을 이 상자 하나에 모아, 폰에서 함께
+   둘째 줄로 내려가게 한다. (없는 페이지는 빈 상자라 아무 일도 없다) */
+.hub-tools { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+
 @media (max-width: 560px) {
-  .hub-top { gap: 7px !important; }
-  .hub-brand { flex: 1 1 auto; min-width: 88px; }
+  .hub-top { flex-wrap: wrap !important; gap: 7px !important; row-gap: 8px !important; }
+  .hub-brand { flex: 1 1 auto; min-width: 110px; }
   .hub-brand b { font-size: 14.5px; letter-spacing: -.5px; }
   .hub-brand em { font-size: 9.5px; }
   .hub-logo { flex-basis: 34px; height: 34px; border-radius: 11px; }
 
-  /* 동기화 배지 — 글자는 aria-label 에 남기고 화면에는 ☁️ 만 */
+  /* 도구 묶음은 둘째 줄 전체를 쓴다(오른쪽 정렬) — 제목·날짜가 첫 줄을 다 쓴다 */
+  .hub-tools { order: 9; flex: 1 0 100%; justify-content: flex-end; }
+
+  /* 동기화 배지 — 글자는 aria-label 에 남기고 화면에는 ☁️ 만.
+     2026-12-11: 글자를 font-size:0 으로 감추면 높이도 0 이 되어 10px 타원으로
+     찌그러졌다. 칸 자체를 30×30 으로 못 박고 아이콘만 가운데 둔다. */
   .badge-sync,
   #syncStatus,
-  .hm-chip#hmChipSync {
-    font-size: 0 !important;
-    line-height: 1 !important;
-    min-width: 26px !important;
-    padding: 0 6px !important;
-    justify-content: center;
-    letter-spacing: 0 !important;
+  #pvSync,
+  #fxNetChip,
+  .hm-chip#hmChipSync,
+  .ah-hubchip[data-fq-chip] {
+    box-sizing: border-box !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex: 0 0 30px !important;
+    width: 30px !important; min-width: 30px !important;
+    height: 30px !important; min-height: 30px !important; max-height: 30px !important;
+    padding: 0 !important; margin: 0 !important;
+    font-size: 0 !important; line-height: 0 !important; letter-spacing: 0 !important;
+    border-radius: 999px !important;
   }
   .badge-sync::before,
   #syncStatus::before,
-  .hm-chip#hmChipSync::before {
+  #pvSync::before,
+  #fxNetChip::before,
+  .hm-chip#hmChipSync::before,
+  .ah-hubchip[data-fq-chip]::before {
     content: "☁️";
-    font-size: 13px;
-    line-height: 1;
+    display: block;
+    font-size: 14px;
+    line-height: 14px;
   }
   /* 상태가 나쁠 때는 아이콘으로도 바로 보이게 — 초록 테두리(정상) / 주황(밀림·실패) */
   .badge-sync.error::before,
   #syncStatus.error::before,
-  .hm-chip--warn::before { content: "⚠️"; }
-  .badge-sync.ok, #syncStatus.ok { border-color: #BFDCC2 !important; }
-  .badge-sync.error, #syncStatus.error { border-color: #E7A98F !important; background: #FBEDE6 !important; }
-  html[data-theme="dark"] .badge-sync.ok, html[data-theme="dark"] #syncStatus.ok { border-color: #2F5A38 !important; }
-  html[data-theme="dark"] .badge-sync.error, html[data-theme="dark"] #syncStatus.error { border-color: #7A4128 !important; background: #2A1A13 !important; }
+  #pvSync.error::before,
+  #fxNetChip.is-warn::before,
+  #fxNetChip.warn::before,
+  .hm-chip--warn::before,
+  .ah-hubchip.is-warn::before { content: "⚠️"; }
+  .badge-sync.ok, #syncStatus.ok, #pvSync.ok { border-color: #BFDCC2 !important; }
+  .badge-sync.error, #syncStatus.error, #pvSync.error { border-color: #E7A98F !important; background: #FBEDE6 !important; }
+  html[data-theme="dark"] .badge-sync.ok, html[data-theme="dark"] #syncStatus.ok, html[data-theme="dark"] #pvSync.ok { border-color: #2F5A38 !important; }
+  html[data-theme="dark"] .badge-sync.error, html[data-theme="dark"] #syncStatus.error, html[data-theme="dark"] #pvSync.error { border-color: #7A4128 !important; background: #2A1A13 !important; }
 
   .fxTxt-btn { width: 24px; }
   [data-fx-ambient] .fxAmb-st { display: none !important; }
   [data-fx-ambient] .fxAmb-main { padding: 0 7px !important; }
 }
+
+/* home.html 은 자기 규칙으로 동기화 칩을 10px 상태 점으로 그린다. 그 위에 fx.css 의
+   ☁️ 글자가 얹히면서 10px 칸 밖으로 삐져나와 '납작하게 찌그러진 초록 타원'이 됐다
+   (2026-12-11 윤인수 님 캡처). 폰·태블릿 어디서나 다른 페이지와 같은 30px 원으로 통일한다. */
+.hm-body #hmChipSync {
+  box-sizing: border-box !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 30px !important;
+  width: 30px !important; min-width: 30px !important;
+  height: 30px !important; min-height: 30px !important; max-height: 30px !important;
+  padding: 0 !important; margin: 0 !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 999px !important;
+  overflow: hidden;
+  background: var(--card-soft) !important;
+  box-shadow: none !important;
+  font-size: 0 !important; line-height: 0 !important; letter-spacing: 0 !important;
+}
+.hm-body #hmChipSync::before { content: "☁️"; display: block; font-size: 13px; line-height: 14px; }
+.hm-body #hmChipSync.hm-chip--ok {
+  background: var(--green-l) !important; border-color: #8FE3B8 !important;
+}
+.hm-body #hmChipSync.hm-chip--warn {
+  background: var(--yellow-l) !important; border-color: var(--warn-line) !important;
+}
+.hm-body #hmChipSync.hm-chip--warn::before { content: "⚠️"; }
+.hm-body #hmChipSync.hm-chip--off {
+  background: var(--card-soft) !important; border-color: var(--line) !important;
+}
+html[data-theme="dark"] .hm-body #hmChipSync { background: #243450 !important; border-color: #2F4059 !important; }
+html[data-theme="dark"] .hm-body #hmChipSync.hm-chip--ok { background: #12301F !important; border-color: #1E5B3A !important; }
+html[data-theme="dark"] .hm-body #hmChipSync.hm-chip--warn { background: #2E2708 !important; border-color: #7C4A1A !important; }
+
 @media (max-width: 360px) {
-  .hub-brand { min-width: 64px; }
+  .hub-brand { min-width: 96px; }
   .fxTxt-btn { width: 22px; }
 }

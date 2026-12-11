@@ -59,7 +59,11 @@
 
   function mount() {
     if (document.querySelector(".fxTxt")) return true;
-    var host = document.querySelector(".topbar .hub-top") ||
+    /* 2026-12-11: 머리말 오른쪽 도구 상자(.hub-tools)가 있으면 그 안에 넣는다.
+       폰에서 글자 크기·배경음이 함께 둘째 줄로 내려가 제목·날짜 자리를 비켜 준다. */
+    var tools = document.querySelector(".topbar .hub-tools") || document.querySelector(".hub-tools");
+    var host = tools ||
+               document.querySelector(".topbar .hub-top") ||
                document.querySelector(".hub-top") ||
                document.querySelector(".topbar-inner");
     if (!host) return false;
@@ -82,7 +86,7 @@
     });
 
     var anchor = host.querySelector("[data-fx-ambient]") || host.querySelector("[data-theme-toggle]");
-    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(wrap, anchor);
+    if (anchor && anchor.parentNode && anchor.parentNode === host) anchor.parentNode.insertBefore(wrap, anchor);
     else host.appendChild(wrap);
     apply(cur);
     return true;

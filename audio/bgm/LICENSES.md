@@ -1,8 +1,8 @@
 # 집중 배경음(연주 BGM) 음원 출처·라이선스
 
-공부사이트 머리말 `🎧 집중 배경음` 패널의 **연주 BGM** 채널에서 쓰는 MP3 4곡입니다.
-모두 **Pixabay Content License** 로 배포되는 곡을 2026-12-10 에 내려받아 그대로 두었습니다
-(가공·변형 없음, 256 kbps 스테레오 MP3).
+공부사이트 머리말 `🎧 집중 배경음` 패널의 **연주 BGM** 채널에서 쓰는 MP3 8곡입니다.
+1~4번 곡은 **Pixabay Content License** 로 배포되는 곡을 2026-12-10 에 내려받아 그대로 두었고
+(가공·변형 없음, 256 kbps 스테레오 MP3), 5~8번 곡은 2026-12-11 에 **AI 로 새로 만든 오리지널**입니다.
 
 ## 라이선스 요약 — Pixabay Content License
 
@@ -14,7 +14,23 @@
   Content ID 통지가 갈 수 있다**는 뜻이고, 이 사이트에서 스트리밍 재생하는 데는 아무 제약이 없습니다.
   (사이트는 유튜브 업로드가 아니며, 필요하면 각 곡의 Pixabay 라이선스 증명서를 내려받아 두면 됩니다.)
 
-## 곡 목록
+## 2026-12-11 추가 — AI 생성 오리지널 4곡
+
+윤인수 님 지시("사운드트랙을 좀 더 추가하자 곡들을 / 공부 집중 잘되는 곡!", "곡이 근데 안끊겨야지")로
+아래 4곡을 새로 넣었습니다. **전부 이 프로젝트를 위해 AI 로 만든 오리지널 트랙**이라
+외부 저작권·출처 표기 의무가 없습니다. 앞뒤 무음은 잘라 두어 곡이 바로 시작·종료됩니다.
+
+| 파일 | 분위기 묶음 | 화면 이름 | 길이 | 크기(비트레이트) | 비고 |
+|---|---|---|---|---|---|
+| `night-lofi.mp3` | ☕ 로파이 · 카페 감성 | 🌃 심야 로파이 | 2:24 | 3.4 MB (192 kbps) | AI 생성 오리지널 |
+| `deep-focus.mp3` | 🌙 딥 포커스 · 앰비언트 | 🧠 딥 포커스 | 2:23 | 3.4 MB (192 kbps) | AI 생성 오리지널 |
+| `library-guitar.mp3` | 🎹 클래식 · 어쿠스틱 | 🎸 도서관 기타 | 2:23 | 3.4 MB (192 kbps) | AI 생성 오리지널 |
+| `dawn-cello.mp3` | 🎹 클래식 · 어쿠스틱 | 🎻 새벽 첼로 | 2:23 | 3.4 MB (192 kbps) | AI 생성 오리지널 |
+
+- 8곡 모두 두 대의 `<audio>` 덱 + Web Audio 게인으로 **4초 크로스페이드**하며 넘어갑니다
+  (`assets/fx-ambient.js` 의 `XFADE`). 패널에서 "🎚 이어듣기"(기본) / "🔂 한 곡 반복"을 고를 수 있습니다.
+
+## 곡 목록 (2026-12-10 들여온 4곡)
 
 | 파일 | 곡 / 아티스트 | 길이 | 크기(비트레이트) | 받은 곳 | 원본 통계(2026-12-10 기준) |
 |---|---|---|---|---|---|
@@ -23,8 +39,12 @@
 | `cafe-jazz.mp3` | Jazz Coffee Cozy Soothing Relaxing Atmosphere / **Denis-Pavlov-Music** | 5:57 | 11.4 MB (256 kbps) | <https://pixabay.com/music/traditional-jazz-jazz-coffee-cozy-soothing-relaxing-atmosphere-642377/> | 다운로드 1,505 · Editor's Choice · 밤 카페 재즈 피아노 |
 | `ambient-piano.mp3` | Meditative (drawing circles) - ambient version / **fugu_vibes (Anton Kochergin)** | 2:55 | 5.6 MB (256 kbps) | <https://pixabay.com/music/meditationspiritual-meditative-drawing-circles-ambient-version-646315/> | 다운로드 707 · Editor's Choice · 앰비언트 피아노 |
 
+> 화면 패널에서는 위 4곡을 분위기에 맞춰 묶어 보여 줍니다 — ☕ 로파이 · 카페 감성(로파이·심야 로파이·카페 재즈) /
+> 🎹 클래식 · 어쿠스틱(피아노·도서관 기타·새벽 첼로) / 🌙 딥 포커스 · 앰비언트(앰비언트·딥 포커스).
+> (카페 재즈는 아래 표의 `cafe-jazz.mp3`.)
+
 - 길이·비트레이트·채널 수는 내려받은 파일을 `ffprobe` 로 직접 확인한 값입니다.
-- 화면에는 `음원: Pixabay Content License — FASSounds · Twisterium · Denis-Pavlov-Music · fugu_vibes`
+- 화면에는 `음원 1~4: Pixabay Content License (FASSounds · Twisterium · Denis-Pavlov-Music · fugu_vibes) / 5~8: AI 생성 오리지널`
   한 줄을 패널 맨 아래에 적어 두었습니다(표기 의무는 아니고 예의).
 
 ## 바꿀 때

@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-11h";   // 12-11h — 머리말 폭·글자 크기 보강·웹툰 정렬/요일 스와이프·라디오 키워드
+const VERSION = "2026-12-11i";   // 12-11i — 머리말 두 줄(날짜·구름칩 안 눌림)·BGM 8곡 DJ 크로스페이드·PWA scope
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
