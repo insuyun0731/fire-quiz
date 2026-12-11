@@ -23,7 +23,9 @@
 
   function read() {
     try {
-      var v = Number(localStorage.getItem(KEY));
+      var raw = localStorage.getItem(KEY);
+      if (raw === null || raw === "") return 1;   /* 저장된 적 없음 → 보통 */
+      var v = Number(raw);
       if (v === 0 || v === 1 || v === 2) return v;
     } catch (e) {}
     return 1;
