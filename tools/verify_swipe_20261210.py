@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""전 탭 좌우 스와이프 탭 이동(fx.js initSwipe) 검증 — 2026-12-10
+"""좌우 스와이프 검증 — 2026-12-10 도입분을 2026-12-11 '최상위 잠금'으로 갱신
 
 실행
   python3 tools/verify_swipe_20261210.py
 
+배경 (2026-12-11 윤인수 님)
+  "최상위 버튼(오늘의 공부·라디오·화안기 등)에서는 스와이프 기능 잠그기"
+  긴 교안·라디오 대본을 세로로 읽다가 손가락이 조금 비뚤어지면 다음 탭으로
+  튕겨 읽던 자리를 잃었다. 그래서 최상위 탭 화면에서는 좌우 스와이프로
+  페이지를 넘기지 않는다(fx.js SWIPE_LOCK_PAGES · data-fx-swipe="off").
+  한 화면 안의 하위 이동(웹툰 요일·회차)은 각 화면이 자기 터치 핸들러로 처리한다.
+
 검사 항목 (실패하면 exit 1)
-  1  fx.js 에 initSwipe 배선이 있다 (boot 에서 호출)
-  2  홈에서 ← 스와이프 → study.html / → 스와이프(첫 탭)는 그대로
-  3  화안기(index)에서 ← → pe.html, → → radio.html
-  4  라디오에서 ← → index.html (회차 탭 버튼 위 스와이프는 넘어가지 않는다)
+  1  fx.js 에 initSwipe 배선과 최상위 잠금 목록이 있다
+  2  홈에서 ← / → 스와이프 모두 페이지가 넘어가지 않는다 (잠금)
+  3  화안기(index)에서도 ← / → 스와이프 모두 그대로 (잠금)
+  4  라디오도 본문 스와이프로 넘어가지 않는다 (잠금)
   5  세로 스크롤·짧은 이동·입력칸·가로 스크롤 표 안에서 시작한 터치는 넘어가지 않는다
   6  계산기 모달이 열려 있으면 넘어가지 않는다
-  7  웹툰 요일 탭(월~일)이 떠 있는 목록 화면에서는 넘어가지 않는다 (요일 탭 우선)
+  7  웹툰(preview-private)도 페이지가 넘어가지 않고, 요일 스와이프는
+     작품 회차 목록에서도 살아 있다(dayListOpen 이 series 를 막지 않는다)
   8  360·400·1120px 라이트/다크 — 가로 넘침 0, 콘솔 오류 0
   9  스와이프 뒤에도 스크롤·탭바 등 기존 기능 회귀 없음 (스크롤 400px → 고정 탭바 표시)
 """
@@ -139,17 +147,18 @@ def browser_checks():
         }""")
         page.wait_for_timeout(120)
         swipe(page, 300, 500, 120, 500)
-        if wait_nav(page, "study.html"):
-            ok("홈에서 ← 스와이프 → study.html (같은 origin 다른 폴더 링크는 건너뛴다)")
+        page.wait_for_timeout(900)
+        if "home.html" in page.url:
+            ok("홈(최상위)에서 ← 스와이프 — 페이지가 넘어가지 않는다 (잠금)")
         else:
-            bad("홈에서 ← 스와이프가 이동하지 않았다 (%s)" % page.url)
+            bad("홈에서 ← 스와이프가 페이지를 넘겼다 (%s)" % page.url)
         page.wait_for_timeout(500)
         ctx.close()
         ctx, page, errs = open_page(browser, "home.html")          # 첫 탭에서 → 스와이프
         swipe(page, 120, 500, 320, 500)
         page.wait_for_timeout(1200)
         if "home.html" in page.url:
-            ok("홈(첫 탭)에서 → 스와이프는 그대로 (튕기기)")
+            ok("홈(최상위)에서 → 스와이프 — 페이지가 넘어가지 않는다 (잠금)")
         else:
             bad("홈에서 → 스와이프가 엉뚱한 곳으로 갔다 (%s)" % page.url)
         if not errs:
@@ -163,20 +172,22 @@ def browser_checks():
         ctx, page, errs = open_page(browser, "index.html")
         page.screenshot(path=os.path.join(SHOTS, "index-before.png"))
         swipe(page, 300, 560, 110, 560)
-        if wait_nav(page, "pe.html"):
-            ok("화안기에서 ← 스와이프 → pe.html(기술사)")
+        page.wait_for_timeout(900)
+        if "index.html" in page.url:
+            ok("화안기(최상위)에서 ← 스와이프 — 페이지가 넘어가지 않는다 (잠금)")
         else:
-            bad("화안기에서 ← 스와이프 실패 (%s)" % page.url)
+            bad("화안기에서 ← 스와이프가 페이지를 넘겼다 (%s)" % page.url)
         page.wait_for_timeout(400)
         page.screenshot(path=os.path.join(SHOTS, "index-to-pe.png"))
         ctx.close()
 
         ctx, page, errs = open_page(browser, "index.html")
         swipe(page, 110, 560, 320, 560)
-        if wait_nav(page, "radio.html"):
-            ok("화안기에서 → 스와이프 → radio.html(라디오)")
+        page.wait_for_timeout(900)
+        if "index.html" in page.url:
+            ok("화안기(최상위)에서 → 스와이프 — 페이지가 넘어가지 않는다 (잠금)")
         else:
-            bad("화안기에서 → 스와이프 실패 (%s)" % page.url)
+            bad("화안기에서 → 스와이프가 페이지를 넘겼다 (%s)" % page.url)
         ctx.close()
 
         # ── (4) 라디오 — 내부 회차 탭 위에서는 넘어가지 않는다 ────────
@@ -201,10 +212,11 @@ def browser_checks():
         page.evaluate("window.scrollTo(0, 0)")
         page.wait_for_timeout(200)
         swipe(page, 320, 620, 100, 620)
-        if wait_path(page, ("/", "/index.html")):
-            ok("라디오 본문에서 ← 스와이프 → 화안기 (index) — %s" % page.url)
+        page.wait_for_timeout(1200)
+        if "radio.html" in page.url:
+            ok("라디오(최상위) 본문에서 ← 스와이프 — 페이지가 넘어가지 않는다 (잠금)")
         else:
-            bad("라디오 본문 스와이프 실패 (%s)" % page.url)
+            bad("라디오 본문 스와이프가 페이지를 넘겼다 (%s)" % page.url)
         if not errs:
             ok("라디오 콘솔 오류 없음")
         else:
@@ -272,8 +284,8 @@ def browser_checks():
             bad("계산기 모달을 열지 못해 검사 불가")
         ctx.close()
 
-        # ── (7) 웹툰 요일 탭 ───────────────────────────────────
-        print("\n[7] 웹툰 요일 탭 우선")
+        # ── (7) 웹툰 — 페이지 잠금 + 요일 스와이프 코드 경로 ─────────
+        print("\n[7] 웹툰(요일 스와이프)")
         ctx, page, errs = open_page(browser, "preview-private.html")
         shown = page.evaluate("""() => {
             const bar = document.getElementById('pvTabs');
@@ -290,20 +302,16 @@ def browser_checks():
             swipe(page, 330, 620, 90, 620)
             page.wait_for_timeout(1200)
             if "preview-private.html" in page.url:
-                ok("웹툰 요일 탭이 떠 있으면 페이지를 넘기지 않는다 (요일 탭 우선)")
+                ok("웹툰에서도 페이지를 넘기지 않는다 (최상위 잠금)")
             else:
                 bad("웹툰 목록에서 스와이프가 페이지를 넘겼다 (%s)" % page.url)
         else:
             bad("웹툰 요일 탭 줄을 띄우지 못했다 (%s)" % shown)
-        # 요일 탭이 없는(회차 보기) 상태에서는 페이지 이동 — 마지막 탭이라 → 로 이전 탭(서술형)
-        page.evaluate("() => { const bar = document.getElementById('pvTabs'); if (bar) bar.hidden = true; }")
-        page.wait_for_timeout(200)
-        swipe(page, 100, 620, 330, 620)
-        page.wait_for_timeout(1500)
-        if "essay.html" in page.url:
-            ok("웹툰 회차 보기(요일 탭 없음)에서는 → 스와이프로 이전 탭(서술형) 이동")
+        src = open(os.path.join(HERE, "preview-private.html"), encoding="utf-8").read()
+        if 'function dayListOpen() {\n      if (!S.listOpen || S.tab !== "serial") return false;' in src:
+            ok("회차 목록(작품 선택)에서도 요일 스와이프가 살아 있다 (dayListOpen 이 series 를 막지 않음)")
         else:
-            bad("요일 탭이 없는데도 웹툰 페이지에서 넘어가지 않았다 (%s)" % page.url)
+            bad("dayListOpen 이 아직 작품 선택을 막고 있다 (회차 목록에서 요일 스와이프 불가)")
         ctx.close()
 
         # ── (8) 레이아웃 회귀 ─────────────────────────────────

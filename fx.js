@@ -5771,9 +5771,39 @@
     window.setTimeout(function () { location.href = href; }, swipeReduce() ? 0 : 90);
   }
 
+  /* ── 최상위 화면에서는 탭 스와이프를 잠근다 (2026-12-11 윤인수 님) ──────
+     "최상위 버튼(오늘의 공부·라디오·화안기 등 최상위 화면/탭)에서는 스와이프 기능 잠그기"
+     긴 교안·라디오 대본을 세로로 읽다가 손가락이 조금 비뚤어지면 다음 탭으로
+     튕겨 읽던 자리를 잃었다. 그래서 이 사이트의 **최상위 탭 화면에서는**
+     좌우 스와이프로 페이지를 넘기지 않는다.
+     · 페이지가 스스로 정하게 하려면 <body data-fx-swipe="off"> 또는
+       data-fx-swipe="on" 을 준다(속성이 있으면 아래 목록보다 우선).
+     · 웹툰(preview-private)의 요일·회차 스와이프는 그 화면이 직접 처리하므로
+       여기서 막아도 그대로 동작한다.
+     · 회차·요일·문제처럼 '한 화면 안의 하위 이동'은 각 화면이 자기 터치
+       핸들러로 처리한다(이 잠금은 탭 전환에만 걸린다). */
+  var SWIPE_LOCK_PAGES = {
+    "home.html": 1, "study.html": 1, "radio.html": 1, "index.html": 1,
+    "pe.html": 1, "essay.html": 1, "calc.html": 1, "review.html": 1,
+    "preview-private.html": 1
+  };
+  function swipeLockedOnPage() {
+    try {
+      var b = String((document.body && document.body.getAttribute("data-fx-swipe")) || "").toLowerCase();
+      if (b === "off") return true;
+      if (b === "on") return false;
+      var h = String(document.documentElement.getAttribute("data-fx-swipe") || "").toLowerCase();
+      if (h === "off") return true;
+      if (h === "on") return false;
+    } catch (e) {}
+    return !!SWIPE_LOCK_PAGES[swipeTabName(new URL(location.href))];
+  }
+
   function initSwipe() {
     // 마우스만 있는 기기에서는 켜지 않는다 (데스크톱 드래그로 페이지가 튀지 않게)
     if (!("ontouchstart" in window) && !(navigator.maxTouchPoints > 0)) return;
+    // 최상위 화면이면 손가락 핸들러 자체를 달지 않는다(스크롤·탭 누르기만 남는다)
+    if (swipeLockedOnPage()) return;
     var s = null;
 
     window.addEventListener("touchstart", function (ev) {
