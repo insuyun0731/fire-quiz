@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-11c";   // 12-11c — 글자 크기 규칙이 fx.css 의 !important 를 이기도록 보강
+const VERSION = "2026-12-11d";   // 12-11d — 글자 크기 손잡이 폭 고정·자산 v=3
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
