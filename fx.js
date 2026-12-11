@@ -769,7 +769,10 @@
   }
 
   function initRadio() {
-    var list = [].slice.call(document.querySelectorAll("audio[src]"));
+    /* 집중 배경음의 <audio>(data-fx-ambient="bgm")는 라디오 회차가 아니다 —
+       이걸 함께 잡으면 홈·라디오의 재생 카드가 배경음 시간을 자기 회차처럼 보여 준다.
+       (2026-12-11 배경음을 모든 탭에 이어 붙이면서 생긴 충돌) */
+    var list = [].slice.call(document.querySelectorAll("audio[src]:not([data-fx-ambient])"));
     if (!list.length) return;
 
     var pos = parsePos();
