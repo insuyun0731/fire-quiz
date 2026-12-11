@@ -547,7 +547,7 @@
             <button type="button" class="pw-btn" data-act="play" id="adt1Play">▶ 재생</button>
             <button type="button" class="pw-btn" id="adt1Reset">↺ 초기화</button>
             <span class="pw-sp"></span>
-            <button type="button" class="pw-btn on" id="adt1Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn" id="adt1Voice" aria-pressed="false">🔇 내레이션</button>
             <button type="button" class="pw-btn on" id="adt1Sfx" aria-pressed="true">🎵 효과음</button>
           </div>
 
@@ -825,7 +825,7 @@
             <button type="button" class="pw-btn on" id="adt2Portal">👁 주된 출입구에서 전체 보임</button>
           </div>
           <div class="pw-ctl">
-            <button type="button" class="pw-btn on" id="adt2Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn" id="adt2Voice" aria-pressed="false">🔇 내레이션</button>
             <button type="button" class="pw-btn on" id="adt2Sfx" aria-pressed="true">🎵 효과음</button>
           </div>
 
@@ -991,7 +991,7 @@
             <button type="button" class="pw-btn" data-act="play" id="adt3Play">▶ 재생</button>
           </div>
           <div class="pw-ctl">
-            <button type="button" class="pw-btn on" id="adt3Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn" id="adt3Voice" aria-pressed="false">🔇 내레이션</button>
             <button type="button" class="pw-btn on" id="adt3Sfx" aria-pressed="true">🎵 효과음</button>
           </div>
 
@@ -1537,7 +1537,7 @@
           flame: { name: "불꽃감지기", short: "불꽃" }
         };
         var det = "diff";
-        var h = 3.0, growth = 1, t = 0, playing = false, voiceOn = true, sfxOn = true;
+        var h = 3.0, growth = 1, t = 0, playing = false, voiceOn = false, sfxOn = true;
         var detectT = null, said = {}, last = 0;
         var LIMIT = 40;
 
@@ -1814,7 +1814,7 @@
           narr: document.getElementById("adt2Narr"), tag: document.getElementById("adt2Tag")
         };
         var w = 52, d = 24, floors = 1, portal = false;
-        var prog = 1, playing = false, voiceOn = true, sfxOn = true, last = 0;
+        var prog = 1, playing = false, voiceOn = false, sfxOn = true, last = 0;
         var LIMIT = 3.0;
 
         function limit() { return portal ? 1000 : 600; }
@@ -1979,7 +1979,7 @@
           narr: document.getElementById("adt3Narr"), tag: document.getElementById("adt3Tag")
         };
         var A = false, B = false, cross = false, detAcc = false, rcvAcc = false;
-        var alarm = false, held = 0, t = 0, playing = true, voiceOn = true, sfxOn = true, last = 0;
+        var alarm = false, held = 0, t = 0, playing = false, voiceOn = false, sfxOn = true, last = 0;
         var HOLD = 5.0, LIMIT = 30;
 
         function count() { return (A ? 1 : 0) + (B ? 1 : 0); }
@@ -2166,7 +2166,8 @@
           sfxOn = !sfxOn; this.classList.toggle("on", sfxOn);
           this.textContent = sfxOn ? "🎵 효과음" : "🔕 효과음";
         });
-        el.play.classList.add("on");
+        el.play.classList.remove("on");
+        el.play.textContent = "▶ 재생";
         verdicts(); draw(); narrate(false);
         requestAnimationFrame(loop);
       })();

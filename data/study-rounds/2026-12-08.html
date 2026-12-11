@@ -443,7 +443,7 @@
             <button type="button" class="pw-btn" data-act="play" id="pw1Play">▶ 재생</button>
             <button type="button" class="pw-btn" id="pw1Reset">↺ 초기화</button>
             <span class="pw-sp"></span>
-            <button type="button" class="pw-btn on" id="pw1Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn" id="pw1Voice" aria-pressed="false">🔇 내레이션</button>
             <button type="button" class="pw-btn on" id="pw1Sfx" aria-pressed="true">🎵 효과음</button>
           </div>
 
@@ -591,7 +591,7 @@
             <span class="pw-sp"></span>
             <button type="button" class="pw-btn" data-act="play" id="pw2Play">▶ 재생</button>
             <button type="button" class="pw-btn" id="pw2Reset">↺ 초기화</button>
-            <button type="button" class="pw-btn on" id="pw2Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn" id="pw2Voice" aria-pressed="false">🔇 내레이션</button>
             <button type="button" class="pw-btn on" id="pw2Sfx" aria-pressed="true">🎵 효과음</button>
           </div>
 
@@ -819,7 +819,7 @@
             <button type="button" class="pw-btn on" id="pw3K2">제2·3종</button>
             <button type="button" class="pw-btn" id="pw3K4">제4종</button>
             <span class="pw-sp"></span>
-            <button type="button" class="pw-btn on" id="pw3Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn" id="pw3Voice" aria-pressed="false">🔇 내레이션</button>
             <button type="button" class="pw-btn on" id="pw3Sfx" aria-pressed="true">🎵 효과음</button>
           </div>
           <div class="pw-ctl">
@@ -1150,7 +1150,7 @@
           narr: document.getElementById("pw1Narr"), tag: document.getElementById("pw1Tag")
         };
         var mode = "hp", cb = 0.90, gas = 40;
-        var t = 0, playing = false, voiceOn = true, sfxOn = true, last = 0;
+        var t = 0, playing = false, voiceOn = false, sfxOn = true, last = 0;
         var press = 0, mass = 30, vented = 0, doneFire = false;
         var SET = 1.0;           /* 교육용 예시 설정압 */
         var USE = 1.6;           /* 축압식 교육용 예시 사용압 */
@@ -1503,7 +1503,7 @@
         };
         var VMIN = 15;              /* 교육용 가정: 이 아래에서 퇴적이 자란다 */
         var v = 18, elbows = 0, expander = false;
-        var dep = 0, delivered = 0, t = 0, playing = false, voiceOn = true, sfxOn = true, last = 0;
+        var dep = 0, delivered = 0, t = 0, playing = false, voiceOn = false, sfxOn = true, last = 0;
         var NEED = 77.4, saidStage = -1;
         var parts = [];
         for (var i = 0; i < 70; i++) parts.push({ x: Math.random(), y: Math.random(), r: 2 + Math.random() * 2.2 });
@@ -1738,7 +1738,7 @@
         var CAP = 2.58;             /* 교육용 설비 능력 */
         var mode = "total", kind = "2";
         var vol = 200, area = 2, lvol = 100, ratio = 0.20;
-        var need = 77.4, rel = 0, t = 0, playing = false, voiceOn = true, sfxOn = true, last = 0, saidKey = "";
+        var need = 77.4, rel = 0, t = 0, playing = false, voiceOn = false, sfxOn = true, last = 0, saidKey = "";
 
         function hoseTime() { var h = HOSE[kind]; return h.m / h.r * 60; }
         function computeNeed() {

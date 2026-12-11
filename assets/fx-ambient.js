@@ -16,6 +16,17 @@
    · 페이지 안의 라디오·영상(<audio>/<video>)이 재생되면 배경음은 자동으로 멈춘다.
      (우리가 트는 BGM <audio> 는 이 규칙에서 뺀다 — 스스로를 멈추면 안 되니까)
    · 고른 곡·환경음·볼륨은 localStorage(fx_ambient_v2) 에 남는다.
+
+   2026-12-11 (윤인수 님 지시: "사이트 배경음도 듣다가 다른탭 넘어가도 계속
+   이어지게 해") — 켜 둔 상태까지 저장해, 페이지·탭을 옮겨도 같은 소리가
+   이어지게 했다.
+     · 듣던 중에 다른 페이지로 넘어가면 새 페이지가 저장된 재생 상태를 읽어
+       스스로 켠다. 곡은 같은 자리에서 이어 붙인다(위치 저장).
+     · 브라우저가 자동 재생을 막으면(제스처 없음) 화면을 한 번 누르는 순간
+       이어지고, 그 전까지는 조용히 기다린다.
+     · 탭을 두 개 열면 먼저 듣던 탭이 양보한다(fx_ambient_owner_v1) —
+       같은 곡이 두 번 겹쳐 나지 않는다.
+     · 라디오·영상이 시작되면 예전처럼 배경음만 잠시 멈춘다.
    · 음원: Pixabay Content License(출처 표기 의무 없음).
      출처·라이선스 전문은 audio/bgm/LICENSES.md.
    ------------------------------------------------------------ */
@@ -25,6 +36,8 @@
 
   var LS_KEY = "fx_ambient_v2";
   var LS_OLD = "fx_ambient_v1";
+  var POS_KEY = "fx_ambient_pos_v1";      /* 곡 재생 위치 — 페이지를 옮겨도 이어 붙인다 */
+  var OWN_KEY = "fx_ambient_owner_v1";    /* 지금 소리를 내는 탭 하나 */
   var BGM_DIR = "audio/bgm/";
 
   /* ── 채널 1: 연주 BGM ───────────────────────────────────────
@@ -49,12 +62,17 @@
     bgm: { on: false, track: "lofi", vol: 0.5 },
     env: { on: false, kind: "rain", vol: 0.35 },
     last: { bgm: true, env: false },     /* 칩을 눌러 다시 켤 때의 조합 */
+    /* want = 사용자가 켜 두려는 상태. autoPaused(라디오)·다른 탭 양보 때는
+       on 만 내리고 want 는 그대로 둔다 — 다음 페이지에서 이어지도록. */
+    want: { bgm: false, env: false },
     autoPaused: false,
+    blocked: false,                      /* 자동 재생이 막혀 첫 터치를 기다리는 중 */
     error: ""
   };
 
   var NOTE_IDLE = "두 소리를 함께 켜서 섞어 들을 수 있어요.";
   var NOTE_AUTO = "라디오가 재생 중이라 배경음을 멈춰 두었어요.";
+  var NOTE_BLOCK = "듣던 소리를 이어 놓았어요. 화면을 한 번 누르면 바로 나옵니다.";
   var NOTE_ERROR = "음원을 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.";
 
   function oneOf(list, id) {
@@ -85,6 +103,10 @@
         state.last.bgm = !!o.last.bgm;
         state.last.env = !!o.last.env;
       }
+      if (o.play && typeof o.play === "object") {
+        state.want.bgm = !!o.play.bgm;
+        state.want.env = !!o.play.env;
+      }
     }
     try { apply(JSON.parse(localStorage.getItem(LS_KEY) || "null"), false); } catch (e) {}
     try {
@@ -98,7 +120,8 @@
       localStorage.setItem(LS_KEY, JSON.stringify({
         bgm: { track: state.bgm.track, vol: state.bgm.vol },
         env: { kind: state.env.kind, vol: state.env.vol },
-        last: { bgm: !!state.last.bgm, env: !!state.last.env }
+        last: { bgm: !!state.last.bgm, env: !!state.last.env },
+        play: { bgm: !!state.want.bgm, env: !!state.want.env }
       }));
     } catch (e) {}
   }
@@ -114,6 +137,124 @@
   };
   var envToken = 0;
   var bgmToken = 0;
+
+  /* ── 페이지·탭을 건너 이어 듣기 (2026-12-11) ───────────────
+     · TAB_ID : 이 탭의 이름. OWN_KEY 에 적어 두고, 다른 탭이 적으면 양보한다.
+     · 듣고 있던 곡의 위치를 POS_KEY 에 적어, 새 페이지가 같은 자리에서 이어 붙인다. */
+  var TAB_ID = "t" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  var beat = null;
+  var seekFor = "";          /* 이번 재생에서 위치를 맞춰야 할 곡 id */
+
+  function hasActivation() {
+    try {
+      if (!navigator.userActivation) return true;
+      return !!navigator.userActivation.hasBeenActive;
+    } catch (e) { return true; }
+  }
+
+  function claim() {
+    try { localStorage.setItem(OWN_KEY, JSON.stringify({ id: TAB_ID, ts: Date.now() })); } catch (e) {}
+  }
+
+  function startBeat() {
+    claim();
+    if (beat) return;
+    beat = setInterval(function () {
+      if (state.bgm.on || state.env.on) claim();
+    }, 4000);
+  }
+
+  function savePos(force) {
+    if (!engine.el) return;
+    if (!force && !state.bgm.on) return;
+    var t = Number(engine.el.currentTime || 0);
+    if (force && !(t > 0.5)) return;      /* 아직 트지 않은 곡으로 저장된 자리를 지우지 않는다 */
+    try {
+      localStorage.setItem(POS_KEY, JSON.stringify({
+        track: engine.elTrack,
+        t: t,
+        at: Date.now()
+      }));
+    } catch (e) {}
+  }
+
+  /* 저장된 자리 — 같은 곡을 듣고 있었을 때만. 페이지를 옮긴 시간만큼 앞으로 보낸다. */
+  function savedPos(trackId) {
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(POS_KEY) || "null"); } catch (e) { o = null; }
+    if (!o || o.track !== trackId) return 0;
+    var t = Number(o.t) || 0;
+    if (t < 1) return 0;
+    var gap = Math.max(0, (Date.now() - (Number(o.at) || Date.now())) / 1000);
+    return t + Math.min(gap, 2.5);       /* 페이지를 바꾸는 사이가 지나간 만큼 */
+  }
+
+  function applySavedPos(el, trackId) {
+    var t = savedPos(trackId);
+    if (!t) return;
+    function put() {
+      try {
+        var d = Number(el.duration) || 0;
+        var v = d > 0 ? (t % d) : t;
+        if (v > 0.5) el.currentTime = v;
+      } catch (e) {}
+    }
+    if (el.readyState >= 1) { put(); return; }
+    var once = function () {
+      el.removeEventListener("loadedmetadata", once);
+      el.removeEventListener("canplay", once);
+      put();
+    };
+    el.addEventListener("loadedmetadata", once);
+    el.addEventListener("canplay", once);
+  }
+
+  /* 자동 재생이 막혔을 때 — 화면의 첫 터치에서 이어서 튼다 */
+  var gestureArmed = false;
+  function armGesture() {
+    if (gestureArmed) return;
+    gestureArmed = true;
+    var fire = function (ev) {
+      /* 칩·설정 패널 안을 누른 것은 그 버튼이 직접 처리한다 */
+      var t = ev && ev.target;
+      if (t && t.closest && t.closest("[data-fx-ambient],#fxAmbPop")) return;
+      gestureArmed = false;
+      ["pointerdown", "keydown", "touchstart"].forEach(function (k) {
+        document.removeEventListener(k, fire, true);
+      });
+      state.blocked = false;
+      if (state.want.bgm) state.bgm.on = true;
+      if (state.want.env) state.env.on = true;
+      if (engine.ctx && engine.ctx.state === "suspended") {
+        try { engine.ctx.resume(); } catch (e) {}
+      }
+      paint();
+      syncAll();
+      startBeat();
+    };
+    ["pointerdown", "keydown", "touchstart"].forEach(function (k) {
+      document.addEventListener(k, fire, true);
+    });
+  }
+
+  /* 다른 탭이 소리를 내기 시작하면 이 탭은 조용히 양보한다(저장된 상태는 그대로) */
+  function yieldTo(otherId) {
+    if (!otherId || otherId === TAB_ID) return;
+    if (!state.bgm.on && !state.env.on) return;
+    state.autoPaused = false;
+    state.bgm.on = false;
+    state.env.on = false;
+    paint();
+    syncAll();
+  }
+  window.addEventListener("storage", function (ev) {
+    if (ev.key !== OWN_KEY || !ev.newValue) return;
+    var o = null;
+    try { o = JSON.parse(ev.newValue); } catch (e) { o = null; }
+    if (!o || !o.id) return;
+    if (Date.now() - (Number(o.ts) || 0) > 8000) return;   /* 옛 흔적은 무시 */
+    yieldTo(o.id);
+  });
 
   function ensureCtx() {
     if (!engine.ctx) {
@@ -414,6 +555,7 @@
     a.setAttribute("aria-hidden", "true");
     a.dataset.fxAmbient = "bgm";
     a.style.display = "none";
+    a.addEventListener("pause", function () { savePos(true); });
     document.body.appendChild(a);
     engine.el = a;
     return a;
@@ -434,6 +576,7 @@
   function bgmPause() {
     bgmToken++;
     var my = bgmToken;
+    savePos();                       /* 멈추기 직전 자리를 적어 둔다 */
     if (engine.ctx) rampTo(engine.bgmGain.gain, 0, 0.25);
     setTimeout(function () {
       if (my !== bgmToken || state.bgm.on) return;
@@ -451,7 +594,14 @@
     attachEl(el);
     if (engine.elTrack !== tr.id) {
       engine.elTrack = tr.id;
+      seekFor = tr.id;
       try { el.src = tr.file; el.load(); } catch (e) {}
+    } else if (!seekFor) {
+      seekFor = tr.id;                  /* 이 페이지에서 처음 트는 곡 — 저장된 자리로 */
+    }
+    if (seekFor === tr.id && !el.dataset.fxSeeked) {
+      applySavedPos(el, tr.id);
+      el.dataset.fxSeeked = "1";
     }
     var p;
     try { p = el.play(); } catch (e) { p = null; }
@@ -460,12 +610,22 @@
         if (my !== bgmToken || !state.bgm.on) return;
         rampTo(engine.bgmGain.gain, gainForVol(state.bgm.vol), 0.6);
         state.error = "";
+        state.blocked = false;
         paint();
       }).catch(function () {
-        /* 파일이 없거나 브라우저가 막은 경우 — 스위치를 되돌리고 한 줄로 알린다 */
         if (my !== bgmToken) return;
+        /* 제스처가 없어 브라우저가 막은 경우 — 켜 둔 상태를 유지하고 첫 터치를 기다린다 */
+        if (!hasActivation()) {
+          state.blocked = true;
+          armGesture();
+          paint();
+          return;
+        }
+        /* 파일이 없거나 브라우저가 막은 경우 — 스위치를 되돌리고 한 줄로 알린다 */
         state.bgm.on = false;
+        state.want.bgm = false;
         state.error = "bgm";
+        save();
         paint();
       });
     } else {
@@ -780,7 +940,9 @@
 
     if (noteEl) {
       if (state.error) { noteEl.textContent = NOTE_ERROR; noteEl.classList.add("err"); }
-      else {
+      else if (state.blocked && !any && (state.want.bgm || state.want.env)) {
+        noteEl.textContent = NOTE_BLOCK; noteEl.classList.remove("err");
+      } else {
         noteEl.textContent = (state.autoPaused && !any) ? NOTE_AUTO : NOTE_IDLE;
         noteEl.classList.remove("err");
       }
@@ -813,9 +975,10 @@
 
   function setBgm(on) {
     on = !!on;
-    if (state.bgm.on === on) { paint(); return; }
+    if (state.bgm.on === on) { state.want.bgm = on; save(); paint(); return; }
     state.bgm.on = on;
-    if (on) { state.autoPaused = false; state.error = ""; }
+    state.want.bgm = on;
+    if (on) { state.autoPaused = false; state.error = ""; state.blocked = false; startBeat(); }
     remember();
     paint();
     syncBgm();
@@ -823,9 +986,10 @@
 
   function setEnv(on) {
     on = !!on;
-    if (state.env.on === on) { paint(); return; }
+    if (state.env.on === on) { state.want.env = on; save(); paint(); return; }
     state.env.on = on;
-    if (on) { state.autoPaused = false; }
+    state.want.env = on;
+    if (on) { state.autoPaused = false; state.blocked = false; startBeat(); }
     remember();
     paint();
     syncEnv();
@@ -836,6 +1000,8 @@
     var changed = state.bgm.track !== id;
     state.bgm.track = id;
     state.error = "";
+    seekFor = id;
+    if (engine.el) delete engine.el.dataset.fxSeeked;
     save();
     if (!state.bgm.on) {          /* 곡만 고르고 스위치는 그대로 — 고르면 바로 듣게 */
       setBgm(true);
@@ -875,6 +1041,9 @@
       remember();                 /* 끄기 직전 조합을 기억 */
       state.bgm.on = false;
       state.env.on = false;
+      state.want.bgm = false;
+      state.want.env = false;
+      save();
       paint();
       syncAll();
       return;
@@ -883,16 +1052,29 @@
     if (!b && !e) { b = true; e = false; }     /* 한 번도 켠 적 없으면 로파이부터 */
     state.bgm.on = b;
     state.env.on = e;
+    state.want.bgm = b;
+    state.want.env = e;
     state.autoPaused = false;
+    state.blocked = false;
+    startBeat();
+    save();
     paint();
     syncAll();
   }
 
   function stopAll() {
-    if (!state.bgm.on && !state.env.on) return;
+    if (!state.bgm.on && !state.env.on) {
+      state.want.bgm = false;
+      state.want.env = false;
+      save();
+      return;
+    }
     remember();
     state.bgm.on = false;
     state.env.on = false;
+    state.want.bgm = false;
+    state.want.env = false;
+    save();
     paint();
     syncAll();
   }
@@ -908,6 +1090,7 @@
   document.addEventListener("play", function (ev) {
     if (!isMediaEl(ev.target)) return;
     if (state.bgm.on || state.env.on) {
+      /* 라디오·영상에 자리를 내준다 — want 는 그대로 두어 다음 페이지에서 이어진다 */
       state.autoPaused = true;
       state.bgm.on = false;
       state.env.on = false;
@@ -915,6 +1098,9 @@
       syncAll();
     }
   }, true);
+
+  /* 다른 소리를 듣다 돌아왔을 때의 자동 재개는 두지 않는다 —
+     라디오를 잠깐 멈출 때마다 배경음이 끼어들면 오히려 놀란다. */
 
   /* ── 설치 ───────────────────────────────────────────────── */
   function mount() {
@@ -1006,6 +1192,9 @@
         bgm: { on: state.bgm.on, track: state.bgm.track, vol: state.bgm.vol },
         env: { on: state.env.on, kind: state.env.kind, vol: state.env.vol },
         last: { bgm: state.last.bgm, env: state.last.env },
+        want: { bgm: state.want.bgm, env: state.want.env },
+        blocked: state.blocked,
+        owner: TAB_ID,
         autoPaused: state.autoPaused,
         error: state.error,
         ctx: engine.ctx ? engine.ctx.state : "none",
@@ -1048,7 +1237,48 @@
   function boot() {
     injectCss();
     if (!mount()) document.addEventListener("DOMContentLoaded", mount, { once: true });
+
+    /* 듣던 중에 넘어온 페이지면, 저장된 재생 상태를 그대로 이어서 켠다 */
+    if (state.want.bgm || state.want.env) {
+      state.bgm.on = !!state.want.bgm;
+      state.env.on = !!state.want.env;
+      startBeat();
+      paint();
+      syncAll();
+      if (!hasActivation()) armGesture();
+      /* 정말 소리가 나고 있는지 확인 — 막혔으면 첫 터치를 기다린다 */
+      setTimeout(function () {
+        var live = (state.bgm.on && engine.el && !engine.el.paused) ||
+                   (state.env.on && engine.ctx && engine.ctx.state === "running");
+        if (!live && (state.want.bgm || state.want.env)) {
+          state.blocked = true;
+          state.bgm.on = false;
+          state.env.on = false;
+          paint();
+          armGesture();
+        }
+      }, 700);
+    }
   }
+
+  /* 페이지를 떠나기 전에 곡 자리를 적어 둔다 — 다음 페이지가 그 자리에서 시작한다 */
+  window.addEventListener("pagehide", function () { savePos(true); });
+  /* 뒤로 가기로 돌아온 페이지(bfcache)는 소리가 끊겨 있으니 다시 이어 준다 */
+  window.addEventListener("pageshow", function (ev) {
+    if (!ev.persisted) return;
+    if (!(state.want.bgm || state.want.env)) return;
+    if (state.bgm.on || state.env.on) return;
+    state.bgm.on = !!state.want.bgm;
+    state.env.on = !!state.want.env;
+    paint();
+    syncAll();
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") savePos();
+    else if (engine.ctx && engine.ctx.state === "suspended" && (state.bgm.on || state.env.on)) {
+      try { engine.ctx.resume(); } catch (e) {}
+    }
+  });
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
   else boot();

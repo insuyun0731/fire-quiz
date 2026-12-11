@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-fxt="1">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -12,6 +12,38 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <title>📚 오늘의 공부 (2026-12-08)</title>
+  <link rel="stylesheet" href="assets/fx-readability.css?v=1" />
+  <script src="assets/fx-readability.js?v=1"></script>
+  <!-- ── 2026-12-11 · 나레이션 자동 재생 차단 ────────────────────────
+       윤인수 님: "강의교안 탭 들어가면 자동으로 나레이션 나와서 깜짝 놀라"
+       시뮬레이터의 낭독은 이제 기본이 꺼짐이고, 그와 별개로 **사용자가 이
+       화면을 한 번 직접 건드리기 전에는 어떤 낭독도 입을 열지 않는다**.
+       (브라우저가 폼 값을 복원하며 change 를 쏘거나, 회차 조각이 늦게 붙는
+        경우에도 소리가 새어 나오지 않게 하는 안전장치) -->
+  <script>
+  (function () {
+    "use strict";
+    var ss = window.speechSynthesis;
+    if (!ss || !ss.speak) return;
+    var nativeSpeak = ss.speak.bind(ss);
+    var unlocked = false;
+    function unlock() {
+      unlocked = true;
+      ["pointerdown", "keydown", "touchstart"].forEach(function (k) {
+        document.removeEventListener(k, unlock, true);
+      });
+    }
+    ["pointerdown", "keydown", "touchstart"].forEach(function (k) {
+      document.addEventListener(k, unlock, true);
+    });
+    ss.speak = function (u) {
+      if (!unlocked) return;          /* 첫 터치 전에는 조용히 무시 */
+      try { return nativeSpeak(u); } catch (e) {}
+    };
+    /* 페이지가 열리자마자 남아 있던 낭독이 있으면 즉시 끊는다 */
+    try { ss.cancel(); } catch (e) {}
+  })();
+  </script>
   <style>
     :root {
       --bg: #f4f6fb;
@@ -916,7 +948,7 @@
             <button type="button" class="pw-btn" id="cs1Fix">↩ 31 m 경계(10층)</button>
             <button type="button" class="pw-btn" id="cs1Reset">↺ 초기화</button>
             <span class="pw-sp"></span>
-            <button type="button" class="pw-btn on" id="cs1Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn" id="cs1Voice" aria-pressed="false">🔇 내레이션</button>
             <button type="button" class="pw-btn on" id="cs1Sfx" aria-pressed="true">🎵 효과음</button>
           </div>
 
@@ -1207,7 +1239,7 @@
             <button type="button" class="pw-btn" id="cs3Fix">↩ 60 × 60 m · 지상 50 m</button>
             <button type="button" class="pw-btn" id="cs3Reset">↺ 초기화</button>
             <span class="pw-sp"></span>
-            <button type="button" class="pw-btn on" id="cs3Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn" id="cs3Voice" aria-pressed="false">🔇 내레이션</button>
             <button type="button" class="pw-btn on" id="cs3Sfx" aria-pressed="true">🎵 효과음</button>
           </div>
 
@@ -1490,7 +1522,7 @@
             <button type="button" class="pw-btn" id="cs2Fix">↩ 70 m 경계(방수구 2개·손실 0)</button>
             <button type="button" class="pw-btn" id="cs2Reset">↺ 초기화</button>
             <span class="pw-sp"></span>
-            <button type="button" class="pw-btn on" id="cs2Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn" id="cs2Voice" aria-pressed="false">🔇 내레이션</button>
             <button type="button" class="pw-btn on" id="cs2Sfx" aria-pressed="true">🎵 효과음</button>
           </div>
 
@@ -1748,7 +1780,7 @@
       (function () {
         var cv = $("cs1Cv"); if (!cv) return;
         var elH = $("cs1Hr"), elF = $("cs1Fr"), elN = $("cs1Nr");
-        var on = true, sfxOn = true, prog = 1, raf = null, apt = false;
+        var on = false, sfxOn = true, prog = 1, raf = null, apt = false;
 
         function vals() {
           var h = parseFloat(elH.value) || 0;
@@ -1929,7 +1961,7 @@
       (function () {
         var cv = $("cs2Cv"); if (!cv) return;
         var elP = $("cs2Pr"), elH = $("cs2Hr"), elN = $("cs2Nr"), elK = $("cs2Kr");
-        var on = true, sfxOn = true, prog = 1, raf = null;
+        var on = false, sfxOn = true, prog = 1, raf = null;
 
         function vals() {
           var P = parseFloat(elP.value) || 0;
@@ -2087,7 +2119,7 @@
       (function () {
         var cv = $("cs3Cv"); if (!cv) return;
         var elA = $("cs3Ar"), elB = $("cs3Br"), elN = $("cs3Nr"), elE = $("cs3Er");
-        var on = true, sfxOn = true, prog = 1, raf = null, under = false;
+        var on = false, sfxOn = true, prog = 1, raf = null, under = false;
 
         function vals() {
           var a = parseInt(elA.value, 10) || 10;
@@ -2749,7 +2781,7 @@
             <button type="button" class="pw-btn" data-act="play" id="hy1Play">▶ 재생</button>
             <button type="button" class="pw-btn" id="hy1Reset">↺ 초기화</button>
             <span class="pw-sp"></span>
-            <button type="button" class="pw-btn on" id="hy1Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn" id="hy1Voice" aria-pressed="false">🔇 내레이션</button>
             <button type="button" class="pw-btn on" id="hy1Sfx" aria-pressed="true">🎵 효과음</button>
           </div>
 
@@ -3034,7 +3066,7 @@
             <button type="button" class="pw-btn" data-act="play" id="hy2Play">▶ 재생</button>
             <button type="button" class="pw-btn" id="hy2Reset">↺ 초기화</button>
             <span class="pw-sp"></span>
-            <button type="button" class="pw-btn on" id="hy2Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn" id="hy2Voice" aria-pressed="false">🔇 내레이션</button>
             <button type="button" class="pw-btn on" id="hy2Sfx" aria-pressed="true">🎵 효과음</button>
           </div>
 
@@ -3240,7 +3272,7 @@
             <button type="button" class="pw-btn" data-act="play" id="hy3Play">▶ 재생</button>
             <button type="button" class="pw-btn" id="hy3Reset">↺ 초기화</button>
             <span class="pw-sp"></span>
-            <button type="button" class="pw-btn on" id="hy3Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn" id="hy3Voice" aria-pressed="false">🔇 내레이션</button>
             <button type="button" class="pw-btn on" id="hy3Sfx" aria-pressed="true">🎵 효과음</button>
           </div>
 
@@ -3883,7 +3915,7 @@
       (function () {
         var cv = $("hy1Cv"); if (!cv) return;
         var elN = $("hy1Nr"), elF = $("hy1Fr");
-        var on = true, sfxOn = true, prog = 1, raf = null, exempt = false;
+        var on = false, sfxOn = true, prog = 1, raf = null, exempt = false;
 
         function vals() {
           var n = parseInt(elN.value, 10) || 0;
@@ -4051,7 +4083,7 @@
       (function () {
         var cv = $("hy2Cv"); if (!cv) return;
         var elP = $("hy2Pr"), elS = $("hy2Sr"), elF = $("hy2Fr");
-        var on = true, sfxOn = true, prog = 1, raf = null;
+        var on = false, sfxOn = true, prog = 1, raf = null;
 
         function vals() {
           var P = parseFloat(elP.value), s = parseFloat(elS.value), f = parseFloat(elF.value);
@@ -4190,7 +4222,7 @@
         var cv = $("hy3Cv"); if (!cv) return;
         var elP = $("hy3Pr"), elH = $("hy3Hr");
         var elBp = $("hy3Bp"), elBq = $("hy3Bq"), elBout = $("hy3Bout");
-        var on = true, sfxOn = true, prog = 1, raf = null, nUse = 2;
+        var on = false, sfxOn = true, prog = 1, raf = null, nUse = 2;
         var NOZ = 1.327e-4, CD = 0.9, K = 5.0e-7;   /* 손실 계수 — 교육용 가정 */
 
         function qPerNozzle(pr) {

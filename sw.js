@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-11a";   // 12-11 — 제15장 연결송수관설비 교안(시뮬레이터 cs1~cs3)·단원 메타 7절·절 색인
+const VERSION = "2026-12-11b";   // 12-11b — 글자 크기 3단계·배경음 탭 간 이어듣기·교안 자동 나레이션 차단
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -68,6 +68,8 @@ const CORE_URLS = [
   "./data/radio/radio-2026-12-09.meta.json",
   "./fx5-radio.js",               // 라디오 플레이어 부품 (5차)
   "./assets/fx-ambient.js",        // 집중 배경음 위젯 (2026-12-10)
+  "./assets/fx-readability.js",     // 글자 크기 3단계 손잡이 (2026-12-11)
+  "./assets/fx-readability.css",    // 읽기 편한 글자 크기 규칙 (2026-12-11)
   "./fx5-study.js",               // 교안 부품 (5차)
   "./fx5-quiz-search.js",         // 60문제 검색 (5차)
   "./fx.css",

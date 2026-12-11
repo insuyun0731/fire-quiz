@@ -1,0 +1,186 @@
+/* ============================================================
+   읽기 편한 글자 크기 (fx-readability.css) — 2026-12-11
+   ------------------------------------------------------------
+   윤인수 님 지시: "사이트 강의교안이나 이런거 글자크기가 너무 작아 /
+   탭에서도 계속 확대해서 보고"
+
+   · 교안·문제·해설·표·라디오 대본처럼 **읽는 글**만 키운다.
+     머리말·배지·시뮬레이터 조작부 같은 UI 는 그대로 둔다(레이아웃 보존).
+   · 크기는 html[data-fxt] 로 3단계 — 소(0) · 중(1, 기본) · 대(2).
+     모든 px 는 calc(<기준px> * var(--fxz)) 라서 한 값만 바꾸면 함께 움직인다.
+   · 태블릿·데스크톱(≥768px)에서는 기준값을 한 단계 더 올린다.
+   · 값을 기억하는 일은 fx-readability.js 가 맡는다(localStorage).
+   ============================================================ */
+
+:root {
+  --fxz: 1.04;              /* JS 가 없어도 지금보다 조금 크게 */
+  --fx-body: 16px;          /* 본문 문단 */
+  --fx-li: 15.5px;          /* 목록 */
+  --fx-tbl: 15px;           /* 표 셀 */
+  --fx-tblh: 14.5px;        /* 표 머리글 */
+  --fx-note: 15px;          /* 해설·노트·인용 */
+  --fx-h2: 20.5px;
+  --fx-h3: 17px;
+  --fx-h1: 23.5px;
+  --fx-line: 1.78;
+}
+html[data-fxt="0"] { --fxz: .94; }
+html[data-fxt="1"] { --fxz: 1.04; }   /* 기본 — 본문 16.6px(태블릿 17.7px) */
+html[data-fxt="2"] { --fxz: 1.16; }   /* 대 — 본문 18.6px(태블릿 19.7px) */
+
+@media (min-width: 768px) {
+  :root {
+    --fx-body: 17px;
+    --fx-li: 16.5px;
+    --fx-tbl: 15.5px;
+    --fx-tblh: 15px;
+    --fx-note: 16px;
+    --fx-h2: 21.5px;
+    --fx-h3: 17.8px;
+    --fx-h1: 25px;
+    --fx-line: 1.8;
+  }
+}
+
+/* ── 교안(오늘의 공부 · 지난 회차 조각) ─────────────────────── */
+html[data-fxt] .lede,
+html[data-fxt] .sheet-head .lede,
+html[data-fxt] .part p,
+html[data-fxt] .ch-sec p,
+html[data-fxt] .ch-sec .ex-list li,
+html[data-fxt] .ch-sum p,
+html[data-fxt] .ch-sum li,
+html[data-fxt] .part > p,
+html[data-fxt] .traps li,
+html[data-fxt] .closing,
+html[data-fxt] .fbox .fbox-note {
+  font-size: calc(var(--fx-body) * var(--fxz));
+  line-height: var(--fx-line);
+}
+html[data-fxt] .sheet-head h1,
+html[data-fxt] .ch-cover h1 {
+  font-size: calc(var(--fx-h1) * var(--fxz));
+  line-height: 1.34;
+}
+html[data-fxt] .ch-sec > h2 {
+  font-size: calc(var(--fx-h2) * var(--fxz));
+  line-height: 1.42;
+}
+html[data-fxt] .ch-sec h3,
+html[data-fxt] .part-h {
+  font-size: calc(var(--fx-h3) * var(--fxz));
+  line-height: 1.48;
+}
+html[data-fxt] table.cmp,
+html[data-fxt] table.cmp td {
+  font-size: calc(var(--fx-tbl) * var(--fxz));
+  line-height: 1.6;
+}
+html[data-fxt] table.cmp th {
+  font-size: calc(var(--fx-tblh) * var(--fxz));
+  line-height: 1.5;
+}
+html[data-fxt] table.cmp td.why { font-size: calc((var(--fx-tbl) - .5px) * var(--fxz)); }
+html[data-fxt] .tbl-tip .k { font-size: calc(13px * var(--fxz)); line-height: 1.55; }
+html[data-fxt] .foot-note { font-size: calc(13.5px * var(--fxz)); line-height: 1.65; }
+
+/* ── 문제(화안기·기술사)·복습 — 문제 지문·보기·해설 ────────── */
+html[data-fxt] .q-text { font-size: calc(17px * var(--fxz)); line-height: 1.72; }
+html[data-fxt] .opt-label { font-size: calc(15.8px * var(--fxz)); line-height: 1.6; }
+html[data-fxt] .explain,
+html[data-fxt] .explain p,
+html[data-fxt] .ok-line,
+html[data-fxt] .miss-line { font-size: calc(15.5px * var(--fxz)); line-height: 1.72; }
+html[data-fxt] .confuse-body,
+html[data-fxt] .confuse-depth .cd-body,
+html[data-fxt] .ci-prompt { font-size: calc(15px * var(--fxz)); line-height: 1.68; }
+html[data-fxt] .confused-title { font-size: calc(15.5px * var(--fxz)); line-height: 1.55; }
+html[data-fxt] .notes-list li { font-size: calc(15px * var(--fxz)); line-height: 1.66; }
+html[data-fxt] .intro-card p { font-size: calc(15.5px * var(--fxz)); line-height: 1.7; }
+html[data-fxt] .intro-card h1 { font-size: calc(var(--fx-h1) * var(--fxz)); }
+html[data-fxt] .review-round-title { font-size: calc(15px * var(--fxz)); }
+html[data-fxt] .history-item { font-size: calc(14.5px * var(--fxz)); }
+
+/* ── 서술형·계산 문제 — 주제·프롬프트·모범답안 본문 ─────────── */
+html[data-fxt] .essay-topic,
+html[data-fxt] .calc-topic { font-size: calc(17.5px * var(--fxz)); line-height: 1.55; }
+html[data-fxt] .prompt { font-size: calc(16px * var(--fxz)); line-height: 1.72; }
+html[data-fxt] .sec-body,
+html[data-fxt] .sec-body p,
+html[data-fxt] .bg-block .sec-body p,
+html[data-fxt] .ans-part p,
+html[data-fxt] .mb-body,
+html[data-fxt] .mb-body p { font-size: calc(15.8px * var(--fxz)); line-height: 1.72; }
+html[data-fxt] details.sec > summary { font-size: calc(15.5px * var(--fxz)); line-height: 1.5; }
+html[data-fxt] .ans-part h3 { font-size: calc(16px * var(--fxz)); line-height: 1.5; }
+html[data-fxt] .note-box,
+html[data-fxt] .caution-box,
+html[data-fxt] .calc-box,
+html[data-fxt] .guide-box p,
+html[data-fxt] .photo-note { font-size: calc(14.8px * var(--fxz)); line-height: 1.68; }
+html[data-fxt] .check-label { font-size: calc(15px * var(--fxz)); line-height: 1.55; }
+html[data-fxt] .memo { font-size: calc(15px * var(--fxz)); line-height: 1.7; }
+html[data-fxt] table.ans-table,
+html[data-fxt] table.ans-table td { font-size: calc(var(--fx-tbl) * var(--fxz)); line-height: 1.6; }
+html[data-fxt] table.ans-table th { font-size: calc(var(--fx-tblh) * var(--fxz)); }
+html[data-fxt] .cond-table,
+html[data-fxt] .cond-table td,
+html[data-fxt] .cond-table th { font-size: calc((var(--fx-tbl) - .5px) * var(--fxz)); line-height: 1.6; }
+
+/* ── 라디오 대본 ─────────────────────────────────────────────── */
+html[data-fxt] .cover .lede { font-size: calc(var(--fx-body) * var(--fxz)); line-height: var(--fx-line); }
+html[data-fxt] .cover h1 { font-size: calc(var(--fx-h1) * var(--fxz)); }
+html[data-fxt] .part-title { font-size: calc(16px * var(--fxz)); line-height: 1.5; }
+html[data-fxt] .part-body { font-size: calc(16px * var(--fxz)); line-height: 1.8; }
+html[data-fxt] details.q summary { font-size: calc(15.5px * var(--fxz)); line-height: 1.6; }
+html[data-fxt] .q-ans { font-size: calc(15.5px * var(--fxz)); line-height: 1.72; }
+html[data-fxt] .next-card p { font-size: calc(15.5px * var(--fxz)); line-height: 1.7; }
+
+/* ── 홈 대시보드 — 카드 안내문만 살짝 ───────────────────────── */
+html[data-fxt] .hm-guide-txt b,
+html[data-fxt] .hm-toon-txt,
+html[data-fxt] .hm-quick-go { font-size: calc(14px * var(--fxz)); }
+html[data-fxt] .hm-body .hm-fold-t { font-size: calc(14.5px * var(--fxz)); }
+
+/* ── 시뮬레이터 조작부는 그대로 — 여기까지 키우면 그림·버튼이 깨진다 ── */
+html[data-fxt] .pw-sim p,
+html[data-fxt] .pw-sim li,
+html[data-fxt] .pw-sim .pw-narr,
+html[data-fxt] .pw-sim .pw-note { font-size: 11.2px; line-height: 1.6; }
+html[data-fxt] .pw-sim .pw-narr b { font-size: 11.2px; }
+
+/* ── 글자 크기 조절 손잡이 (머리말) ─────────────────────────── */
+.fxTxt {
+  display: inline-flex; align-items: center; flex: 0 0 auto; overflow: hidden;
+  height: 34px; border-radius: 12px;
+  background: linear-gradient(180deg, #FFFFFF, #F1F5FD);
+  border: 1.5px solid #DCE4F2; box-shadow: 0 2px 0 #DCE4F2;
+  vertical-align: middle;
+}
+.fxTxt-btn {
+  appearance: none; -webkit-appearance: none; border: 0; background: transparent;
+  cursor: pointer; color: #64748B; font: inherit; line-height: 1;
+  height: 100%; padding: 0 6px; font-weight: 800;
+  transition: background .12s, color .12s;
+}
+.fxTxt-btn + .fxTxt-btn { border-left: 1px solid #E4EAF5; }
+.fxTxt-btn[data-fxt="0"] { font-size: 10px; }
+.fxTxt-btn[data-fxt="1"] { font-size: 12px; }
+.fxTxt-btn[data-fxt="2"] { font-size: 14.5px; }
+.fxTxt-btn:hover { background: rgba(37, 99, 235, .07); }
+.fxTxt-btn[aria-pressed="true"] {
+  color: #1D4ED8; background: linear-gradient(180deg, #EAF2FF, #DCE8FF);
+}
+.fxTxt-btn:focus-visible { outline: 2px solid #2563EB; outline-offset: -2px; }
+html[data-theme="dark"] .fxTxt {
+  background: linear-gradient(180deg, #2A3B56, #1E293B);
+  border-color: #3B4E6B; box-shadow: 0 2px 0 #16233A;
+}
+html[data-theme="dark"] .fxTxt-btn { color: #94A3B8; }
+html[data-theme="dark"] .fxTxt-btn + .fxTxt-btn { border-left-color: #3B4E6B; }
+html[data-theme="dark"] .fxTxt-btn:hover { background: rgba(96, 165, 250, .16); }
+html[data-theme="dark"] .fxTxt-btn[aria-pressed="true"] { color: #DBEAFE; background: #1E3A8A; }
+@media (max-width: 380px) {
+  .fxTxt-btn { padding: 0 5px; }
+}
+@media print { .fxTxt { display: none !important; } }
