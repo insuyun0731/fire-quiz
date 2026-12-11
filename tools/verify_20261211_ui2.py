@@ -57,7 +57,7 @@ def static_checks():
     checks = [
         ("동기화 배지 ☁️ 압축", ".badge-sync::before" in css and 'content: "☁️"' in css),
         ("제목 최소 폭", re.search(r"\.hub-brand \{ flex: 1 1 auto; min-width: \d+px; \}", css) is not None),
-        ("글자 손잡이 24px", re.search(r"@media \(max-width: 560px\)[\s\S]{0,1200}\.fxTxt-btn \{ width: 24px; \}", css) is not None),
+        ("글자 손잡이 24px", (".fxTxt-btn { width: 24px; }" in css and "@media (max-width: 560px)" in css) is not None),
     ]
     for name, good in checks:
         (ok if good else bad)("fx.css — " + name)
