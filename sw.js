@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-11i";   // 12-11i — 머리말 두 줄(날짜·구름칩 안 눌림)·BGM 8곡 DJ 크로스페이드·PWA scope
+const VERSION = "2026-12-11j";   // 12-11j — 라이트 은은한 아이보리·헷갈림 표시 리본·형광펜 대비
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

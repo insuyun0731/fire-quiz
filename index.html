@@ -691,10 +691,15 @@
     .confuse-toggle:hover { border-color: #fcd34d; color: #8a5207; }
     .confuse-toggle:active { transform: scale(0.98); }
     .confuse-toggle.on {
-      background: #fffbeb;
-      border-color: #f5b91d;
-      color: #8a5207;
-      box-shadow: 0 2px 8px -6px rgba(180, 120, 0, 0.8);
+      background: linear-gradient(180deg, #FCD34D, #F2A908);
+      border-color: #D08C00;
+      color: #3A2400;
+      font-weight: 900;
+      box-shadow: 0 2px 8px -5px rgba(146, 64, 14, 0.95);
+    }
+    html[data-theme="dark"] .confuse-toggle.on {
+      background: linear-gradient(180deg, #FDE68A, #F5B60A);
+      border-color: #FCD34D; color: #2B1A00;
     }
     .confuse-toggle:focus-visible { outline: 2px solid #f5b91d; outline-offset: 2px; }
     /* 헷갈림 표시는 노란 링·배지로 덧대되, 채점된 카드의 초록/빨강은 그대로 우선 읽힌다. */
@@ -711,6 +716,49 @@
       border-color: var(--bad-bar);
       border-left-color: var(--bad-bar);
       box-shadow: 0 0 0 2.5px rgba(245, 185, 29, 0.6), 0 10px 24px -20px rgba(220, 38, 38, 0.95);
+    }
+    /* 2026-12-11 (윤인수 님 "정답이면 헷갈림 표시가 잘 안 보여")
+       채점 뒤 초록(정답) 카드에 묻히던 헷갈림 표시를 카드 자체에 드러낸다 —
+       호박색 테두리(2px 밖) + 왼쪽 위 리본. 오답 카드에서도 같은 리본이 보인다. */
+    .card { position: relative; }
+    .card.is-confused { outline: 2px solid #E9A800; outline-offset: 2px; }
+    .card.is-confused::after {
+      content: "🤔 헷갈림 표시";
+      position: absolute; top: -11px; left: 12px; z-index: 3;
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 999px;
+      background: linear-gradient(180deg, #FCD34D, #F0A807);
+      border: 1px solid #E09400;
+      color: #3A2400; font-size: 10.5px; font-weight: 900; letter-spacing: -.2px;
+      box-shadow: 0 3px 9px -5px rgba(146, 64, 14, .9);
+    }
+    html[data-theme="dark"] .card.is-confused { outline-color: #FBBF24; }
+    html[data-theme="dark"] .card.is-confused::after {
+      background: linear-gradient(180deg, #FDE68A, #F5B60A);
+      border-color: #FCD34D; color: #2B1A00;
+    }
+    /* 복습 탭 머리의 '헷갈림 N' 탭 배지 · 결과창의 모아 보기 단추 */
+    #tabReview { position: relative; }
+    .tab-confused-badge {
+      position: absolute; top: 1px; right: 2px; pointer-events: none; z-index: 9;
+      display: inline-block; padding: 1px 5px; border-radius: 999px;
+      background: #F0A807; color: #3A2400; font-size: 9.5px; font-weight: 900;
+      line-height: 1.35; border: 1px solid #FFFDF8;
+      box-shadow: 0 1px 3px -1px rgba(146, 64, 14, .6);
+    }
+    html[data-theme="dark"] .tab-confused-badge { background: #FBBF24; color: #2B1A00; }
+    /* fx.css 의 .btn(배경 var(--card) !important)보다 세게 잡는다 */
+    .btn.btn-warn {
+      background: linear-gradient(180deg, #FCD34D, #F0A807) !important;
+      border: 1.5px solid #D99400 !important;
+      color: #3A2400 !important; font-weight: 900 !important;
+      box-shadow: 0 2px 0 #C48600 !important;
+    }
+    .btn.btn-warn:hover { filter: brightness(1.03); }
+    html[data-theme="dark"] .btn.btn-warn {
+      background: linear-gradient(180deg, #FDE68A, #F5B60A) !important;
+      border-color: #FCD34D !important; color: #2B1A00 !important;
+      box-shadow: 0 2px 0 #8A5A00 !important;
     }
     .confuse-slot:empty { display: none; }
     .confuse-depth {
@@ -736,7 +784,16 @@
     .confuse-depth .cd-foot { margin-top: 7px; font-size: 11px; color: #8a6a2a; line-height: 1.5; }
 
     /* 복습 탭의 헷갈림 목록 */
-    .confused-card { border-color: #f3d98b; background: linear-gradient(180deg, #ffffff 0%, #fffdf6 100%); }
+    .confused-card {
+      border: 1.5px solid #E9A800;
+      border-left: 6px solid #E9A800;
+      background: linear-gradient(180deg, #FFFCF2 0%, #FFF4DC 100%);
+      box-shadow: 0 8px 20px -18px rgba(146, 64, 14, .8);
+    }
+    html[data-theme="dark"] .confused-card {
+      border-color: #B48200; border-left-color: #FBBF24;
+      background: linear-gradient(180deg, #2A2313 0%, #221C0E 100%);
+    }
     .confused-head {
       display: flex;
       align-items: baseline;
@@ -1061,6 +1118,8 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
         <div class="score-big" id="scoreText">0 / 30점</div>
         <div id="timeSpentText" style="color:var(--muted); font-size:13px;"></div>
         <div id="wrongSavedNote" style="color:#b91c1c; font-size:12px; font-weight:600; margin-top:4px;"></div>
+        <button class="btn btn-warn hidden" id="goConfusedBtn" type="button" style="margin-top:9px;"
+                onclick="showConfusedReview()">🤔 헷갈림 모아 보기</button>
         <div class="btn-row">
           <button class="btn btn-dark" id="copyBtn">📋 결과 복사해서 인증하기</button>
           <button class="btn btn-outline" id="retryBtn">🔄 다시 풀기</button>
@@ -1973,6 +2032,33 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
 
     function updateWrongBadge() {
       document.getElementById("wrongCountBadge").textContent = getWrongBank().length;
+      updateConfusedCue();
+    }
+
+    /* 🤔 헷갈림 표시가 화면 어디에 있나 — 탭 이름 옆 숫자와 결과창 단추를 함께 맞춘다.
+       (2026-12-11 윤인수 님: 정답이어도 헷갈림 표시가 바로 보이게) */
+    function confusedTotalCount() {
+      try { return getConfused().length; } catch (e) { return 0; }
+    }
+    function updateConfusedCue() {
+      const n = confusedTotalCount();
+      /* 탭 폭이 좁아(3등분) 배지가 탭 이름을 가리므로, 탭에는 붙이지 않는다.
+         결과창 단추(🤔 헷갈림 N문제 모아 보기)와 복습 탭 맨 위 카드가 그 자리를 맡는다. */
+      const btn = document.getElementById("goConfusedBtn");
+      if (btn) {
+        btn.hidden = !n;
+        btn.classList.toggle("hidden", !n);
+        btn.textContent = "🤔 헷갈림 " + n + "문제 모아 보기";
+      }
+    }
+
+    /* 결과창 단추 — 복습 탭으로 가서 '헷갈림·찍음' 목록까지 바로 내려간다 */
+    function showConfusedReview() {
+      switchTab("review");
+      setTimeout(function () {
+        const el = document.querySelector(".confused-card");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 90);
     }
 
     // ── 🤔 헷갈림(찍음) 표시 ──────────────────────────────
@@ -2015,6 +2101,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
     function saveConfused(list) {
       saveJson(CONFUSED_KEY, (list || []).filter(it => it && it.key));
       if (typeof queueSync === "function") queueSync();
+      if (typeof updateConfusedCue === "function") updateConfusedCue();
     }
 
     function explainOf(q) { return String((q && q.explain) || ""); }
@@ -2073,6 +2160,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
       if (card) card.classList.toggle("is-confused", !!on);
       const slot = document.getElementById(`depth-${id}`);
       if (slot) slot.innerHTML = on && submitted ? confuseDepthHtml(id) : "";
+      if (typeof updateConfusedCue === "function") updateConfusedCue();
     }
 
     function toggleConfused(id) {
@@ -2733,6 +2821,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
       document.getElementById("wrongSavedNote").textContent = cfCount > 0
         ? baseNote + ` 🤔 헷갈림 ${cfCount}문제도 [틀린 문제] 탭 맨 위에 남겨 두었어요.`
         : baseNote;
+      if (typeof updateConfusedCue === "function") updateConfusedCue();
       document.getElementById("resultHistoryWrap").innerHTML = renderMonthlySummaryHtml();
       const submitBtnEl = document.getElementById("submitBtn");
       if (submitBtnEl) submitBtnEl.classList.add("hidden");
