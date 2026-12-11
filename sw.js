@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-11k";   // 12-11k — 홈 바탕까지 웜 아이보리로(머리말·BGM·헷갈림 포함)
+const VERSION = "2026-12-12a";   // 12-12a — 12-12 제연설비(501A) 교안 설치·단원 메타 병합
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
