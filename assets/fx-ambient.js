@@ -912,7 +912,8 @@
     mainBtn.setAttribute("aria-label", any ? "집중 배경음 끄기 (" + names.join(" + ") + " 재생 중)" : "집중 배경음 켜기");
     mainBtn.setAttribute("title", state.autoPaused && !any
       ? "라디오 재생으로 배경음을 멈췄어요"
-      : (any ? "집중 배경음 끄기 — " + names.join(" + ") : "집중 배경음 켜기"));
+      : (any ? "집중 배경음 끄기 — " + names.join(" + ")
+        : (state.blocked ? "듣던 소리가 대기 중 — 화면을 한 번 누르면 이어집니다" : "집중 배경음 켜기")));
     var st = mainBtn.querySelector(".fxAmb-st");
     if (st) st.textContent = any ? "⏸" : "▶";
     var cEl = mainBtn.querySelector(".fxAmb-cnt");
