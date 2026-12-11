@@ -187,3 +187,85 @@ html[data-theme="dark"] .fxTxt-btn[aria-pressed="true"] { color: #DBEAFE; backgr
   .fxTxt-btn { width: 23px; }
 }
 @media print { .fxTxt { display: none !important; } }
+
+/* ── 2026-12-11 보강 ─────────────────────────────────────────────
+   "글자크기 조절해도 오늘의 공부에 여전히 글자크기 작은 부분 존재"
+   교안·시뮬레이터 안에서 아직 9~11px 로 남아 있던 **읽는 글**을 같은
+   배율에 태운다. 표 머리·버튼·배지 같은 조작부는 그대로 둔다.
+   (study.html 은 페이지 <style> 이 fx.css 뒤에 오므로 !important 로 이긴다)
+   ──────────────────────────────────────────────────────────────── */
+html[data-fxt] .fbox small,
+html[data-fxt] .fbox .fbox-note small { font-size: calc(14px * var(--fxz)) !important; line-height: 1.65 !important; }
+html[data-fxt] .fx5-pair-note { font-size: calc(13.5px * var(--fxz)) !important; line-height: 1.55 !important; }
+html[data-fxt] .fx5-pairs-head .n,
+html[data-fxt] .fx5-pairs-head { font-size: calc(13px * var(--fxz)) !important; }
+html[data-fxt] .tbl-cap { font-size: calc(13px * var(--fxz)) !important; line-height: 1.5 !important; }
+html[data-fxt] .fig-cap,
+html[data-fxt] figure figcaption { font-size: calc(13px * var(--fxz)) !important; line-height: 1.55 !important; }
+html[data-fxt] .meta-pill { font-size: calc(13px * var(--fxz)) !important; line-height: 1.45 !important; }
+html[data-fxt] .eyebrow { font-size: calc(13px * var(--fxz)) !important; }
+html[data-fxt] .ch-toc > b,
+html[data-fxt] .ch-sum > b { font-size: calc(13.5px * var(--fxz)) !important; }
+html[data-fxt] .fx5-calc-what { font-size: calc(12.5px * var(--fxz)) !important; }
+html[data-fxt] .fx5-calc-h { font-size: calc(13px * var(--fxz)) !important; }
+html[data-fxt] #fx5StudyHint,
+html[data-fxt] .fx5-studybar .fx5-hint { font-size: calc(13px * var(--fxz)) !important; line-height: 1.55 !important; }
+html[data-fxt] .fx5-skel-h .tag { font-size: calc(11.5px * var(--fxz)) !important; }
+
+/* 시뮬레이터 설명 — 숫자·판정식·안내문은 읽는 글이므로 함께 키운다.
+   (슬라이더·모드 버튼·타일 값 같은 조작부는 그대로) */
+html[data-fxt] .pw-narr,
+html[data-fxt] .pw-narr b,
+html[data-fxt] .pw-sim .pw-narr,
+html[data-fxt] .pw-sim .pw-narr b { font-size: calc(13.5px * var(--fxz)) !important; line-height: 1.62 !important; }
+html[data-fxt] .pw-note,
+html[data-fxt] .pw-note b,
+html[data-fxt] .pw-sim .pw-note,
+html[data-fxt] .pw-sim .pw-note b { font-size: calc(13px * var(--fxz)) !important; line-height: 1.6 !important; }
+html[data-fxt] .pw-hint,
+html[data-fxt] .pw-hint b,
+html[data-fxt] .pw-sim .pw-hint { font-size: calc(13px * var(--fxz)) !important; line-height: 1.6 !important; }
+html[data-fxt] .sim-fold .sf-row,
+html[data-fxt] .sim-fold .sf-row b,
+html[data-fxt] .sim-fold .sf-row span { font-size: calc(12.5px * var(--fxz)) !important; line-height: 1.6 !important; }
+html[data-fxt] .pw-slider label { font-size: calc(12.5px * var(--fxz)) !important; }
+html[data-fxt] .pw-slider label b { font-size: calc(13px * var(--fxz)) !important; }
+
+/* 폰에서 카드형으로 풀리는 수치표 — 11px/9.8px 로 고정돼 있던 것을 배율에 태운다 */
+@media (max-width: 560px) {
+  html[data-fxt] table.cmp.cmp-grid { font-size: calc(11.6px * var(--fxz)) !important; }
+  html[data-fxt] table.cmp.cmp-grid thead th { font-size: calc(11.2px * var(--fxz)) !important; }
+  html[data-fxt] table.cmp.cmp-grid td:first-child,
+  html[data-fxt] table.cmp.cmp-grid td.why { font-size: calc(11.4px * var(--fxz)) !important; }
+}
+
+/* 시뮬레이터 판정 알약·타일 이름표 — 결론을 읽는 줄이라 조금 더 키운다 */
+html[data-fxt] .pw-verdict span,
+html[data-fxt] .pw-verdict span b { font-size: calc(12.5px * var(--fxz)) !important; line-height: 1.45 !important; }
+html[data-fxt] .pw-tile > i { font-size: calc(11px * var(--fxz)) !important; }
+html[data-fxt] .pw-hd .pw-tag { font-size: calc(11px * var(--fxz)) !important; }
+
+/* 시뮬레이터 그림 안의 상태 글자(건식 가능 · …)와 '더 보기' 줄 */
+html[data-fxt] .pw-sim .t,
+html[data-fxt] .pw-sim .t b { font-size: calc(12.5px * var(--fxz)) !important; line-height: 1.45 !important; }
+html[data-fxt] .fx5-pairs-more { font-size: calc(12.5px * var(--fxz)) !important; }
+
+/* 서술형 골격·계산 단계·기호 풀이·접이식 안내 — 11px 대로 남아 있던 읽는 글 */
+html[data-fxt] .fx5-skel li,
+html[data-fxt] .fx5-skel li span,
+html[data-fxt] .fx5-skel li b { font-size: calc(13.5px * var(--fxz)) !important; line-height: 1.6 !important; }
+html[data-fxt] .fx5-skel-h { font-size: calc(13px * var(--fxz)) !important; }
+html[data-fxt] .fx5-calc-step,
+html[data-fxt] .fx5-calc-step code,
+html[data-fxt] .fx5-calc-step p { font-size: calc(12.8px * var(--fxz)) !important; line-height: 1.62 !important; }
+html[data-fxt] .fbox ul.sym li,
+html[data-fxt] .fbox ul.sym li b { font-size: calc(13.5px * var(--fxz)) !important; line-height: 1.62 !important; }
+html[data-fxt] .fx-hide-note { font-size: calc(13px * var(--fxz)) !important; }
+html[data-fxt] .sim-fold > summary { font-size: calc(13px * var(--fxz)) !important; }
+html[data-fxt] #fx5Toc > summary { font-size: calc(13.5px * var(--fxz)) !important; }
+html[data-fxt] #fx5Toc > summary .hint { font-size: calc(12.5px * var(--fxz)) !important; }
+html[data-fxt] #fx5StudyNone { font-size: calc(13px * var(--fxz)) !important; }
+html[data-fxt] table.pw-table,
+html[data-fxt] table.pw-table th,
+html[data-fxt] table.pw-table td { font-size: calc(12.5px * var(--fxz)) !important; line-height: 1.55 !important; }
+html[data-fxt] .fx5-rev { font-size: calc(11.5px * var(--fxz)) !important; }
