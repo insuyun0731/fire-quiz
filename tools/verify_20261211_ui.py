@@ -163,7 +163,7 @@ def main():
     print("\n【6】 sw.js — 캐시 버전·새 자산")
     sw = read("sw.js")
     m = re.search(r'const VERSION = "([^"]+)"', sw)
-    if m and m.group(1).endswith("b"):
+    if m and re.match(r"2026-12-11[b-z]$", m.group(1)):
         ok("VERSION", m.group(1))
     else:
         bad("VERSION 이 올라가지 않음", m.group(1) if m else "none")

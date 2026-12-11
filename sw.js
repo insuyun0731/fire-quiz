@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-11b";   // 12-11b — 글자 크기 3단계·배경음 탭 간 이어듣기·교안 자동 나레이션 차단
+const VERSION = "2026-12-11c";   // 12-11c — 글자 크기 규칙이 fx.css 의 !important 를 이기도록 보강
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
