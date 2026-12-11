@@ -6318,7 +6318,10 @@
         var rid = String(c.getAttribute("data-round") || "");
         if (rid) {
           var panel = document.querySelector('.round-panel[data-round-id="' + rid.replace(/"/g, '\\"') + '"]');
-          var h1 = panel ? panel.querySelector(".ch-cover h1, h1") : null;
+          if (panel && panel.getAttribute("data-chip-title")) {
+            title = panel.getAttribute("data-chip-title");
+          }
+          var h1 = !title && panel ? panel.querySelector(".ch-cover h1, h1") : null;
           if (h1) {
             var em = h1.querySelector("em");
             title = (em ? em.textContent : h1.textContent) || "";
