@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-11j";   // 12-11j — 라이트 은은한 아이보리·헷갈림 표시 리본·형광펜 대비
+const VERSION = "2026-12-11k";   // 12-11k — 홈 바탕까지 웜 아이보리로(머리말·BGM·헷갈림 포함)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
