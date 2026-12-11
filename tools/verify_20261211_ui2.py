@@ -13,7 +13,7 @@
     3  fx.js — 최상위 화면 스와이프 잠금(SWIPE_LOCK_PAGES · data-fx-swipe)
     4  preview-private.html — 정렬 손잡이(#pvSort·S.sort·setSort)와
        작품 회차 목록에서도 요일 스와이프(dayListOpen 이 series 를 막지 않음)
-    5  sw.js 캐시 버전 · 전 페이지 fx.css?v=50 · fx-readability.css?v=5
+    5  sw.js 캐시 버전 · 전 페이지 fx.css?v=50 · fx-readability.css?v=6
   B. 브라우저 (--browser)
     6  머리말 360·390px — 제목 폭 60/80px 이상, 항목끼리 겹침 없음, 화면 밖으로 안 나감
     7  글자 크기 2단계 — 오늘의 공부(sheet)의 읽는 글 12px 미만 0건
@@ -88,8 +88,8 @@ def static_checks():
              "calc.html", "review.html", "preview-private.html"]
     stale = [p for p in pages if "fx.css?v=50" not in read(p)]
     (ok if not stale else bad)("전 페이지 fx.css?v=50", stale[:3])
-    stale = [p for p in pages if "fx-readability.css?v=5" not in read(p)]
-    (ok if not stale else bad)("전 페이지 fx-readability.css?v=5", stale[:3])
+    stale = [p for p in pages if "fx-readability.css?v=6" not in read(p)]
+    (ok if not stale else bad)("전 페이지 fx-readability.css?v=6", stale[:3])
 
 
 def browser_checks():

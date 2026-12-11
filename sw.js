@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-11f";   // 12-11f — 머리말 폭 정리·글자 크기 보강·웹툰 정렬/요일 스와이프
+const VERSION = "2026-12-11g";   // 12-11g — 머리말 폭·글자 크기 보강·웹툰 정렬/요일 스와이프·라디오 키워드
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
