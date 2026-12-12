@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-12a";   // 12-12a — 12-12 제연설비(501A) 교안 설치·단원 메타 병합
+const VERSION = "2026-12-12b";   // 12-12b — 점심 60문제(특별피난계단 제연설비 501A) 게시
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
