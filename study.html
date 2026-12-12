@@ -844,6 +844,819 @@
       }
     </style>
 
+<style id="smk3-style">
+#smk3 *,#smk3 *::before,#smk3 *::after{box-sizing:border-box}
+#smk3{
+    --line:rgba(126,190,235,.20);
+    --txt:#dcecff; --mut:#8aa2ba;
+    --cyan:#22e9ff; --aqua:#7bffe6; --blue:#2b7bff;
+    --gold:#ffc44d; --amber:#ff9a2e;
+    --fire:#ff4d00; --magenta:#ff2fd0; --smoke:#93a9bb;
+    --ok:#22f5a0; --alarm:#ff2d55;
+    --w1:41.94%; --w2:72.58%;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Noto Sans Mono CJK KR",monospace;
+  }
+#smk3 .smk3-hmi{margin:0;padding:0;max-width:100%}
+#smk3 .smk3-hmi{
+    background:
+      radial-gradient(1000px 520px at 18% -10%, rgba(0,150,220,.20), transparent 62%),
+      radial-gradient(900px 460px at 92% -6%, rgba(255,47,208,.13), transparent 62%),
+      radial-gradient(1200px 700px at 50% 120%, rgba(255,80,0,.08), transparent 60%),
+      linear-gradient(180deg,#050a12 0%,#070e18 45%,#04080e 100%);
+    color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Noto Sans CJK KR",sans-serif;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;
+    padding:10px 8px 26px;letter-spacing:-.01em;
+  }
+#smk3 .wrap{max-width:1240px;margin:0 auto}
+#smk3 .bez{
+    position:relative;padding:9px;border-radius:16px;
+    background:linear-gradient(175deg,#17293c 0%,#0a1523 40%,#050b13 100%);
+    box-shadow:0 30px 80px rgba(0,0,0,.8), 0 0 0 1px rgba(34,233,255,.14),
+               inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 60px rgba(0,0,0,.6);
+  }
+#smk3 .bez::before,#smk3 .bez::after{
+    content:"";position:absolute;width:8px;height:8px;border-radius:50%;
+    background:radial-gradient(circle at 35% 32%,#d6e9f8,#1d2c3c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.6);
+  }
+#smk3 .bez::before{left:5px;top:5px}
+#smk3 .bez::after{right:5px;bottom:5px}
+#smk3 .screen{
+    position:relative;border-radius:11px;overflow:hidden;padding:10px 10px 8px;
+    background:
+      radial-gradient(760px 380px at 14% -10%, rgba(0,150,220,.35), transparent 62%),
+      radial-gradient(620px 340px at 104% 0%, rgba(255,47,208,.16), transparent 60%),
+      radial-gradient(700px 420px at 50% 118%, rgba(255,90,0,.10), transparent 62%),
+      linear-gradient(168deg,#0a1b2b 0%,#07131f 48%,#08161f 100%);
+    box-shadow:inset 0 0 0 1px rgba(34,233,255,.16), inset 0 0 90px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+#smk3 .screen::before{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(rgba(126,190,235,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(126,190,235,.045) 1px,transparent 1px);
+    background-size:38px 38px;
+    -webkit-mask-image:radial-gradient(140% 110% at 50% 0%,#000 48%,transparent 100%);
+    mask-image:radial-gradient(140% 110% at 50% 0%,#000 48%,transparent 100%);
+  }
+#smk3 .screen::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:9;opacity:.28;
+    background:repeating-linear-gradient(180deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);
+    mix-blend-mode:overlay;
+  }
+#smk3 .screen > *{position:relative;z-index:1}
+#smk3 .topbar{
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;
+    padding:7px 11px;border-radius:8px;
+    background:linear-gradient(180deg,rgba(80,190,255,.16),rgba(8,22,36,.85));
+    border:1px solid rgba(34,233,255,.28);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 4px 18px rgba(0,0,0,.5), 0 0 26px rgba(34,233,255,.10);
+  }
+#smk3 .tb-l{display:flex;flex-direction:column;gap:1px;min-width:0}
+#smk3 .tb-l .site{font-size:13px;font-weight:800;color:#f2fbff;letter-spacing:.06em;white-space:nowrap;text-shadow:0 0 16px rgba(34,233,255,.6)}
+#smk3 .tb-l small{font-size:8px;color:#6e8ba6;letter-spacing:.16em;white-space:nowrap}
+#smk3 .tb-m{text-align:center;min-width:0}
+#smk3 .tb-m h1{
+    margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em;color:#f6fcff;
+    text-shadow:0 0 22px rgba(34,233,255,.45), 0 1px 4px rgba(0,0,0,.9);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+#smk3 .tb-m small{display:block;font-size:8px;letter-spacing:.2em;color:#57d6ef;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#smk3 .tb-r{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+#smk3 #smk3-sndBtn{
+    appearance:none;cursor:pointer;font-family:inherit;font-size:9px;font-weight:800;letter-spacing:.04em;
+    color:#c8f6ff;background:linear-gradient(180deg,rgba(34,233,255,.22),rgba(10,50,70,.7));
+    border:1px solid rgba(34,233,255,.5);border-radius:20px;padding:3px 10px;white-space:nowrap;
+    box-shadow:0 0 14px rgba(34,233,255,.25), inset 0 1px 0 rgba(255,255,255,.2);transition:.2s;
+  }
+#smk3 #smk3-sndBtn.off{color:#8fa2b4;border-color:rgba(150,170,190,.35);background:linear-gradient(180deg,rgba(120,140,160,.14),rgba(20,30,40,.6));box-shadow:none}
+#smk3 #smk3-sndBtn:hover{filter:brightness(1.15)}
+#smk3 .led{width:9px;height:9px;border-radius:50%;background:#2b3745;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6);flex:none}
+#smk3 .led.on{background:radial-gradient(circle at 35% 32%,#d6ffef,var(--ok));box-shadow:0 0 14px rgba(34,245,160,1),inset 0 0 0 1px rgba(0,0,0,.4)}
+#smk3 .led.bad{background:radial-gradient(circle at 35% 32%,#ffd0d8,var(--alarm));box-shadow:0 0 16px rgba(255,45,85,1);animation:smk3-blink .9s steps(2,end) infinite}
+@keyframes smk3-blink{50%{opacity:.28}}
+#smk3 .tb-r b{font-size:10px;font-weight:800;letter-spacing:.08em;color:#d8eeff;white-space:nowrap}
+#smk3 #smk3-clock{font-family:var(--mono);font-size:10px;color:#79d8f0;font-variant-numeric:tabular-nums;white-space:nowrap}
+#smk3 .main{display:grid;grid-template-columns:minmax(0,1fr) 222px;gap:10px;margin-top:9px;align-items:stretch}
+#smk3 .plant{
+    position:relative;display:grid;
+    grid-template-columns:84px minmax(0,1fr) 46px;
+    grid-template-rows:34px minmax(0,1fr) 118px;
+    border-radius:10px;padding:6px;
+    background:
+      radial-gradient(560px 300px at 8% 104%, rgba(0,160,220,.22), transparent 70%),
+      radial-gradient(420px 240px at 74% 46%, rgba(255,90,0,.13), transparent 72%),
+      radial-gradient(500px 280px at 96% 8%, rgba(255,47,208,.10), transparent 70%),
+      linear-gradient(180deg,#061019 0%,#050b13 58%,#07141d 100%);
+    border:1px solid rgba(34,233,255,.22);
+    box-shadow:inset 0 0 60px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.07), 0 10px 30px rgba(0,0,0,.55);
+    overflow:hidden;
+  }
+#smk3 .plant.paused *,#smk3 .plant.paused *::before,#smk3 .plant.paused *::after{animation-play-state:paused !important}
+#smk3 .plant::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:5;
+    background:
+      radial-gradient(230px 170px at 7% 90%, rgba(34,233,255,.20), transparent 70%),
+      radial-gradient(300px 190px at 62% 47%, rgba(255,90,20,.16), transparent 72%),
+      radial-gradient(220px 220px at 100% 6%, rgba(255,47,208,.12), transparent 70%);
+    mix-blend-mode:screen;
+  }
+#smk3 #smk3-flow{position:absolute;inset:0;z-index:4;pointer-events:none}
+#smk3 .stack{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:7px;min-width:0;height:100%}
+#smk3 .floor{
+    position:relative;display:grid;flex:1;min-height:92px;
+    grid-template-columns:minmax(0,1.32fr) minmax(0,.96fr) minmax(0,.84fr);
+    border-radius:7px;border:1px solid rgba(120,200,240,.26);
+    background:
+      radial-gradient(120% 90% at 50% -20%, rgba(90,200,255,.16), transparent 60%),
+      linear-gradient(180deg,rgba(16,42,62,.9),rgba(6,16,26,.92) 55%,rgba(4,10,17,.95));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.10), inset 0 -14px 26px rgba(0,0,0,.55), 0 4px 14px rgba(0,0,0,.5);
+    transition:border-color .4s, box-shadow .4s;
+    overflow:hidden;
+  }
+#smk3 .floor::before{
+    content:"";position:absolute;inset:0;pointer-events:none;border-radius:7px;
+    background:
+      linear-gradient(90deg,rgba(255,47,208,.14),transparent 26%),
+      linear-gradient(270deg,rgba(34,233,255,.16),transparent 30%);
+    mix-blend-mode:screen;opacity:.7;
+  }
+#smk3 .floor::after{
+    content:"" ;position:absolute;left:0;right:0;bottom:0;height:7px;
+    background:linear-gradient(180deg,rgba(120,190,230,.22),rgba(0,0,0,.75));
+    box-shadow:0 -1px 0 rgba(255,255,255,.14), 0 -8px 18px rgba(0,0,0,.45);
+  }
+#smk3 .floor .rm.g::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:46%;pointer-events:none;z-index:0;
+    background:linear-gradient(180deg,rgba(34,233,255,.10),transparent 85%);
+  }
+#smk3 .floor.fire .rm.g::before{background:linear-gradient(180deg,rgba(255,120,40,.16),transparent 85%)}
+#smk3 .rm.g{
+    background:
+      repeating-linear-gradient(90deg,rgba(120,190,230,.045) 0 1px,transparent 1px 26px),
+      radial-gradient(130% 80% at 50% 118%,rgba(34,233,255,.10),transparent 72%);
+  }
+#smk3 .floor.fire .rm.g{background:radial-gradient(130% 80% at 50% 118%,rgba(255,110,30,.13),transparent 72%)}
+#smk3 .spr{position:absolute;right:11px;top:34px;width:15px;opacity:.55;z-index:2}
+#smk3 .floor.fire .spr{opacity:.9;filter:drop-shadow(0 0 6px rgba(255,80,20,.7))}
+#smk3 .floor.fire .rm.g::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+    background:
+      radial-gradient(80% 45% at 40% 12%,rgba(150,165,180,.30),transparent 70%),
+      radial-gradient(60% 40% at 75% 20%,rgba(255,90,60,.14),transparent 70%),
+      linear-gradient(180deg,rgba(70,80,92,.42),transparent 55%);
+  }
+#smk3 .floor.fire{
+    border-color:rgba(255,90,20,.65);
+    box-shadow:inset 0 0 46px rgba(255,77,0,.22), 0 0 24px rgba(255,77,0,.25), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+#smk3 .floor.fire::before{background:linear-gradient(90deg,rgba(255,120,0,.22),rgba(255,47,208,.10) 40%,rgba(34,233,255,.10))}
+#smk3 .rm{position:relative;min-width:0;padding:31px 6px 8px}
+#smk3 .rm + .rm{border-left:1px solid rgba(120,200,240,.28);box-shadow:-1px 0 0 rgba(0,0,0,.4), 1px 0 12px rgba(0,180,255,.08)}
+#smk3 .rm .rname{
+    position:absolute;left:7px;top:15px;font-size:10px;font-weight:800;color:#b7d6ea;white-space:nowrap;letter-spacing:.02em;
+    text-shadow:0 1px 4px rgba(0,0,0,.9);
+  }
+#smk3 .rm.l .rname{color:#d6f6ff;text-shadow:0 0 12px rgba(34,233,255,.7),0 1px 4px rgba(0,0,0,.9)}
+#smk3 .fl-tag{
+    position:absolute;right:5px;top:15px;font-family:var(--mono);font-size:9px;font-weight:800;
+    color:#a6ecff;background:linear-gradient(180deg,rgba(0,190,255,.28),rgba(0,80,120,.4));
+    border:1px solid rgba(34,233,255,.45);border-radius:3px;padding:0 4px;line-height:14px;
+    box-shadow:0 0 12px rgba(34,233,255,.25), inset 0 1px 0 rgba(255,255,255,.25);
+  }
+#smk3 .floor.fire .fl-tag{
+    color:#ffe3d6;background:linear-gradient(180deg,rgba(255,77,0,.45),rgba(120,20,0,.6));
+    border-color:rgba(255,120,40,.8);box-shadow:0 0 16px rgba(255,77,0,.7);text-shadow:0 0 8px rgba(255,90,0,.9);
+  }
+#smk3 .floor.fire .fl-tag::after{content:" 화재"}
+#smk3 .glass{
+    position:absolute;left:0;top:30px;bottom:10px;width:11px;border-radius:1px;
+    background:
+      repeating-linear-gradient(180deg,rgba(255,255,255,.55) 0 1.5px,rgba(120,200,240,.0) 1.5px 22px),
+      linear-gradient(180deg,rgba(190,245,255,.85),rgba(50,130,190,.30) 42%,rgba(190,245,255,.7));
+    box-shadow:0 0 16px rgba(80,210,255,.45), inset 0 0 0 1px rgba(220,250,255,.5);
+  }
+#smk3 .glass::after{
+    content:"";position:absolute;left:2.5px;top:8%;width:2.5px;height:40%;border-radius:2px;
+    background:linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,0));
+  }
+#smk3 .glass::before{
+    content:"";position:absolute;left:0;right:0;top:0;bottom:0;
+    border-left:1px solid rgba(255,255,255,.35);border-right:1px solid rgba(255,255,255,.35);
+  }
+#smk3 .rm.l::after{
+    content:"";position:absolute;inset:3px;border:1px dashed rgba(34,233,255,0);border-radius:5px;
+    transition:border-color .45s,box-shadow .45s;pointer-events:none;
+  }
+#smk3 .plant[data-mode="fire"] .rm.l::after,#smk3 .plant[data-mode="door"] .rm.l::after{border-color:rgba(34,233,255,.55);box-shadow:inset 0 0 26px rgba(34,233,255,.14)}
+#smk3 .plant[data-mode="over"] .rm.l::after{border-color:rgba(255,196,77,.6);box-shadow:inset 0 0 26px rgba(255,196,77,.14)}
+#smk3 .flame{position:absolute;left:48%;bottom:8px;width:38%;max-width:104px;z-index:3;pointer-events:none;filter:drop-shadow(0 0 14px rgba(255,110,20,.55))}
+#smk3 .flame .f1{transform-origin:50% 100%;animation:smk3-sway 1.05s ease-in-out infinite alternate}
+#smk3 .flame .f2{transform-origin:50% 100%;animation:smk3-sway2 .68s ease-in-out infinite alternate}
+#smk3 .flame .f3{transform-origin:50% 100%;animation:smk3-sway .5s ease-in-out infinite alternate-reverse}
+@keyframes smk3-sway{from{transform:scaleY(.88) skewX(-3deg)}to{transform:scaleY(1.06) skewX(3deg)}}
+@keyframes smk3-sway2{from{transform:scaleY(1.04) skewX(4deg)}to{transform:scaleY(.84) skewX(-4deg)}}
+#smk3 .ceil{position:absolute;left:0;right:0;top:0;height:18px;z-index:2;pointer-events:none}
+#smk3 .duct{
+    position:absolute;height:11px;border-radius:2px;overflow:hidden;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0 30px, rgba(3,10,18,.85) 30px 33px, rgba(190,240,255,.55) 33px 35px, rgba(255,255,255,0) 35px 36px),
+      linear-gradient(180deg,#0a2233 0 10%,#1d5a78 22%,#4fa6c8 34%,#d6f6ff 44%,#ffffff 50%,#9dd6ee 58%,#3d7e9f 74%,#123447 88%,#061520 100%);
+    box-shadow:0 3px 8px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.6), 0 0 16px rgba(0,190,255,.22);
+  }
+#smk3 .duct::after{
+    content:"";position:absolute;left:0;right:0;top:2px;height:2px;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.9),transparent 70%);
+    opacity:.7;
+  }
+#smk3 .duct.sup{left:0;width:62%;top:2px}
+#smk3 .duct.exh{
+    left:84%;right:0;top:-5px;height:10px;opacity:0;transition:opacity .45s;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0) 0 30px, rgba(24,8,2,.85) 30px 33px, rgba(255,215,180,.5) 33px 35px, rgba(255,255,255,0) 35px 36px),
+      linear-gradient(180deg,#2a0f06 0 10%,#6e2f16 22%,#a95a2f 34%,#ffd2a8 44%,#fff4e8 50%,#e8a878 58%,#8a3f1f 74%,#2a1006 88%,#140602 100%);
+    box-shadow:0 3px 8px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,230,200,.5), 0 0 16px rgba(255,110,40,.25);
+  }
+#smk3 .plant[data-mode="fire"] .floor.fire .duct.exh,#smk3 .plant[data-mode="door"] .floor.fire .duct.exh,#smk3 .plant[data-mode="over"] .floor.fire .duct.exh{opacity:1}
+#smk3 .riser{
+    position:relative;border-radius:3px;overflow:hidden;
+    background:
+      repeating-linear-gradient(180deg, rgba(255,255,255,0) 0 34px, rgba(3,10,18,.9) 34px 37px, rgba(190,240,255,.6) 37px 39px, rgba(255,255,255,0) 39px 40px),
+      linear-gradient(90deg,#05131d 0 8%,#1a5271 22%,#4aa2c4 34%,#d8f8ff 44%,#ffffff 50%,#a2daef 58%,#3f81a2 74%,#0f2c3d 88%,#04101a 100%);
+    box-shadow:0 0 14px rgba(0,0,0,.7), inset 0 0 0 1px rgba(190,240,255,.28), 0 0 22px rgba(0,190,255,.18);
+  }
+#smk3 .riser::after{
+    content:"";position:absolute;left:3px;top:0;width:2px;bottom:0;
+    background:linear-gradient(180deg,transparent,rgba(255,255,255,.85),transparent);
+    opacity:.5;
+  }
+#smk3 .riser.s{grid-column:1;grid-row:2;margin:0 4px 0 2px}
+#smk3 .riser.s::before{
+    content:"급기 수직풍도";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    writing-mode:vertical-rl;text-orientation:mixed;
+    font-size:8.5px;letter-spacing:.18em;color:#eafcff;white-space:nowrap;
+    text-shadow:0 1px 4px #000,0 0 10px rgba(0,0,0,1);
+  }
+#smk3 .riser.e{
+    grid-column:3;grid-row:1 / 3;margin:0 2px 0 4px;
+    background:
+      repeating-linear-gradient(180deg, rgba(255,255,255,0) 0 34px, rgba(20,6,2,.9) 34px 37px, rgba(255,205,165,.5) 37px 39px, rgba(255,255,255,0) 39px 40px),
+      linear-gradient(90deg,#1a0803 0 8%,#71301a 22%,#b56234 34%,#ffd8b4 44%,#fff6ec 50%,#e9ab7e 58%,#8f4122 74%,#2b1006 88%,#140602 100%);
+    box-shadow:0 0 14px rgba(0,0,0,.7), inset 0 0 0 1px rgba(255,205,165,.25), 0 0 22px rgba(255,110,40,.16);
+  }
+#smk3 .riser.e::before{
+    content:"배출 수직풍도";position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);
+    writing-mode:vertical-rl;text-orientation:mixed;
+    font-size:8.5px;letter-spacing:.18em;color:#fff0e2;white-space:nowrap;
+    text-shadow:0 1px 4px #000,0 0 10px rgba(0,0,0,1);
+  }
+#smk3 .roof{
+    grid-column:2;grid-row:1;position:relative;display:flex;align-items:center;justify-content:space-between;
+    border:1px dashed rgba(120,200,240,.24);border-radius:5px;padding:0 9px;margin-bottom:6px;
+    font-size:8.5px;letter-spacing:.12em;color:#7d95ab;
+    background:linear-gradient(180deg,rgba(20,60,90,.35),rgba(4,12,20,.35));
+  }
+#smk3 .roof .outlet{display:flex;align-items:center;gap:5px;color:#ffc9a4}
+#smk3 .roof .outlet i{
+    display:block;width:24px;height:11px;border-radius:2px;
+    background:repeating-linear-gradient(90deg,#b98868 0 2px,#33190d 2px 4px);
+    box-shadow:inset 0 0 0 1px rgba(255,225,195,.5),0 0 12px rgba(255,120,40,.45);
+  }
+#smk3 .vent{position:absolute;top:2px;width:34px;margin-left:-17px;z-index:6;pointer-events:none}
+#smk3 .vent.sup{left:62%}
+#smk3 .vent.stair{left:84%;display:none}
+#smk3 .plant[data-method="both"] .duct.sup{width:84%}
+#smk3 .plant[data-method="both"] .vent.stair{display:block}
+#smk3 .plant[data-method="both"] .floor[data-fl="1"] .vent.stair,#smk3 .plant[data-method="both"] .floor[data-fl="2"] .vent.stair{display:none}
+#smk3 .vent .dm{
+    position:relative;width:30px;height:22px;margin:0 auto;border-radius:2px;
+    background:linear-gradient(180deg,#0d2c3f,#061620);
+    border:1.5px solid #63b6d6;
+    box-shadow:0 3px 7px rgba(0,0,0,.8), inset 0 0 8px rgba(0,0,0,.8), 0 0 14px rgba(0,190,255,.28);
+    perspective:120px;transform-style:preserve-3d;
+  }
+#smk3 .vent .dm .lv{
+    position:absolute;left:2px;right:2px;height:3px;border-radius:1px;
+    background:linear-gradient(180deg,#eafcff,#7fc4dd 45%,#2d6f8c);
+    box-shadow:0 1px 2px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.85);
+    transform-origin:50% 50%;
+    transform:rotateX(calc(78deg * var(--o,0.1)));
+  }
+#smk3 .vent .dm .lv:nth-child(1){top:3px}
+#smk3 .vent .dm .lv:nth-child(2){top:7.5px}
+#smk3 .vent .dm .lv:nth-child(3){top:12px}
+#smk3 .vent .dm .lv:nth-child(4){top:16.5px}
+#smk3 .vent .act{
+    position:absolute;right:-5px;top:3px;width:7px;height:11px;border-radius:1.5px;
+    background:linear-gradient(180deg,#ffd479,#a06a12);border:1px solid #ffe6a8;box-shadow:0 0 8px rgba(255,196,77,.5);
+  }
+#smk3 .vent .vtag{display:block;margin-top:2px;text-align:center;font-size:7.5px;color:#a9dcea;white-space:nowrap;text-shadow:0 1px 4px #000}
+#smk3 .vent .vtag b{color:#eafcff;font-family:var(--mono);font-size:8px}
+#smk3 .dr{position:absolute;bottom:8px;width:0;height:60px;z-index:7;perspective:260px;--dw:38px}
+#smk3 .dr.main{left:var(--w1)}
+#smk3 .dr.stair{left:var(--w2)}
+#smk3 .dr .frame{
+    position:absolute;left:-3px;top:-3px;width:6px;height:66px;border-radius:1px;
+    background:linear-gradient(180deg,#8fc8de,#2c5c74 60%,#123243);
+    box-shadow:0 0 10px rgba(0,190,255,.35);
+  }
+#smk3 .dr .frame::after{
+    content:"";position:absolute;left:var(--dw);top:0;width:3px;height:100%;border-radius:1px;
+    background:linear-gradient(180deg,#8fc8de,#2c5c74 60%,#123243);box-shadow:0 0 8px rgba(0,190,255,.3);
+  }
+#smk3 .dr .leaf{
+    position:absolute;left:0;top:0;width:var(--dw);height:58px;
+    transform-origin:0% 50%;transform:rotateY(-64deg);transform-style:preserve-3d;
+    border-radius:2px;
+    background:
+      linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0) 18%),
+      repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 1px,transparent 1px 6px),
+      linear-gradient(100deg,#9fd8ea 0%,#4e8fa8 38%,#dff4fb 52%,#3f7d96 68%,#1e4a60 100%);
+    box-shadow:0 6px 16px rgba(0,0,0,.8), inset 0 0 0 1px rgba(220,250,255,.55), inset -6px 0 14px rgba(0,0,0,.35);
+    will-change:transform;
+  }
+#smk3 .dr .leaf::before{
+    content:"";position:absolute;left:5px;right:5px;top:26px;height:4px;border-radius:2px;
+    background:linear-gradient(180deg,#ffe9b0,#c98f26 55%,#6d4a08);
+    box-shadow:0 1px 3px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.8);
+  }
+#smk3 .dr .leaf::after{
+    content:"";position:absolute;right:2px;top:6px;width:22px;height:3px;border-radius:2px;
+    transform:rotate(18deg);transform-origin:right center;
+    background:linear-gradient(180deg,#cfe6f2,#557d92);
+    box-shadow:0 1px 2px rgba(0,0,0,.6);
+  }
+#smk3 .dr .dtag{position:absolute;left:3px;top:calc(100% + 1px);font-size:6.5px;color:#8ce6ff;white-space:nowrap;text-shadow:0 1px 4px #000}
+#smk3 .relief{position:absolute;left:calc(var(--w1) + 2px);top:30px;width:30px;height:24px;z-index:6;pointer-events:none;opacity:.3;transition:opacity .45s}
+#smk3 .plant[data-relief="1"] .relief{opacity:1}
+#smk3 .relief .flap{
+    position:absolute;left:0;top:4px;width:17px;height:16px;border-radius:2px;
+    background:linear-gradient(150deg,#fff0cd,#d8a45e 45%,#8a5c22);
+    border:1px solid #fff3d6;transform-origin:100% 50%;
+    box-shadow:0 3px 8px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.8);
+    will-change:transform;
+  }
+#smk3 .relief em{position:absolute;left:-3px;top:-10px;font-style:normal;font-size:6.5px;color:#ffd9a8;white-space:nowrap;text-shadow:0 1px 4px #000}
+#smk3 .stairs{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);width:78%;max-width:96px;opacity:.95}
+#smk3 .dps{position:absolute;right:6px;top:26px;width:22px;opacity:.9;z-index:5;pointer-events:none}
+#smk3 .dps .tube{stroke:#63d8ff;stroke-width:1.1;fill:none;opacity:.55;filter:drop-shadow(0 0 3px rgba(34,233,255,.6))}
+#smk3 .gi{
+    position:absolute;z-index:8;display:inline-flex;flex-direction:column;gap:1px;
+    padding:3px 7px 4px;border-radius:4px;
+    background:linear-gradient(180deg,#f7fcff 0%,#cfe4f2 52%,#a9c4d8 100%);
+    border:1px solid #7b9ab2;
+    box-shadow:0 6px 16px rgba(0,0,0,.75), inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.2), 0 0 18px rgba(0,190,255,.22);
+  }
+#smk3 .gi::after{
+    content:"";position:absolute;inset:0;border-radius:4px;pointer-events:none;
+    background:linear-gradient(160deg,rgba(255,255,255,.9) 0 22%,rgba(255,255,255,.15) 30%,transparent 46%);
+    opacity:.5;
+  }
+#smk3 .gi > span{font-size:7.5px;color:#3a5a74;position:relative;z-index:1;letter-spacing:.01em}
+#smk3 .gi .val{display:flex;align-items:baseline;gap:2px;position:relative;z-index:1}
+#smk3 .gi b{font-family:var(--mono);font-size:15px;font-weight:800;color:#062338;font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+#smk3 .gi u{text-decoration:none;font-size:8px;font-weight:700;color:#33546e}
+#smk3 .gi.ok b{color:#00714f}
+#smk3 .gi.warn b{color:#9a4b00}
+#smk3 .gi.bad b{color:#b3001f}
+#smk3 .gi.dim b{color:#5d758a}
+#smk3 .gi.lb{right:5px;bottom:7px}
+#smk3 .gi.gl{left:6px;bottom:7px}
+#smk3 .gi.hide{display:none}
+#smk3 .basef{grid-column:1;grid-row:3;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;padding-bottom:4px}
+#smk3 .fanbox{position:relative;width:74px;height:74px;display:grid;place-items:center}
+#smk3 .fanbox::after{
+    content:"";position:absolute;inset:-10px;border-radius:50%;
+    background:radial-gradient(circle,rgba(34,233,255,.30),rgba(255,47,208,.10) 45%,transparent 70%);
+    opacity:0;transition:opacity .6s;filter:blur(2px);
+  }
+#smk3 .plant[data-mode="fire"] .fanbox::after,#smk3 .plant[data-mode="door"] .fanbox::after,#smk3 .plant[data-mode="over"] .fanbox::after{opacity:1}
+#smk3 .fan{width:74px;height:74px;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.9))}
+#smk3 .fan .rot{transform-origin:52px 58px;will-change:transform}
+#smk3 .fanlabel{font-size:8px;color:#a9dcea;white-space:nowrap;text-shadow:0 1px 3px #000}
+#smk3 .supplytag{
+    font-size:8px;font-weight:800;letter-spacing:.12em;color:#eafdff;
+    background:linear-gradient(180deg,#1cb6e8,#06466c);
+    border:1px solid #7ceeff;border-radius:3px;padding:0 6px;line-height:14px;
+    box-shadow:0 0 16px rgba(34,233,255,.7), inset 0 1px 0 rgba(255,255,255,.4);
+  }
+#smk3 .basen{grid-column:2;grid-row:3;position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:4px 4px 4px 12px;min-width:0}
+#smk3 .basen .cp{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:96px;border-radius:5px;padding:4px 6px 5px;
+    background:linear-gradient(180deg,rgba(24,52,76,.9),rgba(6,16,26,.95));
+    border:1px solid rgba(34,233,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 4px 12px rgba(0,0,0,.55);
+  }
+#smk3 .cp-hd{display:block;font-size:7px;letter-spacing:.14em;color:#6fc8e8}
+#smk3 .cp-leds{display:flex;gap:4px;margin:3px 0}
+#smk3 .cp-leds i{display:block;width:6px;height:6px;border-radius:50%;background:#26323e;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6)}
+#smk3 .cp-leds i.on{background:radial-gradient(circle at 35% 32%,#d6ffef,#22f5a0);box-shadow:0 0 8px rgba(34,245,160,.9)}
+#smk3 .cp-txt{display:block;font-size:6.5px;color:#8fb8cd;letter-spacing:.02em}
+#smk3 .basen .basen-hd{font-size:7.5px;letter-spacing:.18em;color:#5fc0e0;text-shadow:0 0 10px rgba(34,233,255,.35)}
+#smk3 .basen .note{font-size:8px;line-height:1.55;color:#8aa6bd}
+#smk3 .basen .note b{color:#cfe9fa;font-weight:700}
+#smk3 .basen .gi{position:static;align-self:flex-start;flex-direction:row;align-items:center;gap:7px;padding:2px 8px}
+#smk3 .basen .gi > span{font-size:8px}
+#smk3 .basen .gi b{font-size:16px}
+#smk3 .baser{grid-column:3;grid-row:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#smk3 .exhtag{
+    font-size:8px;font-weight:800;letter-spacing:.08em;color:#fff0e4;
+    background:linear-gradient(180deg,#e2591f,#7a1f08);border:1px solid #ffa06a;border-radius:3px;
+    padding:2px 4px;line-height:11px;box-shadow:0 0 16px rgba(255,110,40,.6);writing-mode:vertical-rl;
+  }
+#smk3 .side{display:flex;flex-direction:column;gap:7px;min-width:0}
+#smk3 .glasscard{
+    position:relative;border-radius:8px;
+    background:linear-gradient(180deg,rgba(24,52,76,.85),rgba(6,16,26,.92));
+    border:1px solid rgba(34,233,255,.22);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16), inset 0 0 26px rgba(0,0,0,.6), 0 6px 18px rgba(0,0,0,.5);
+    overflow:hidden;
+  }
+#smk3 .glasscard::before{
+    content:"";position:absolute;left:0;right:0;top:0;height:44%;pointer-events:none;
+    background:linear-gradient(170deg,rgba(255,255,255,.16),rgba(255,255,255,.02) 60%,transparent);
+  }
+#smk3 .verdict{display:flex;align-items:center;gap:8px;padding:7px 9px;
+    background:linear-gradient(180deg,rgba(34,245,160,.24),rgba(4,32,24,.9));
+    border:1px solid rgba(34,245,160,.55);
+    box-shadow:0 0 26px rgba(34,245,160,.22), inset 0 1px 0 rgba(255,255,255,.2);
+  }
+#smk3 .verdict .vdot{width:11px;height:11px;border-radius:50%;background:var(--ok);box-shadow:0 0 16px rgba(34,245,160,1);flex:none}
+#smk3 .verdict b{font-size:12px;font-weight:800;color:#dcffef;letter-spacing:.02em}
+#smk3 .verdict small{margin-left:auto;font-size:8px;color:#86eec2;white-space:nowrap}
+#smk3 .verdict.bad{background:linear-gradient(180deg,rgba(255,45,85,.28),rgba(38,4,10,.92));border-color:rgba(255,45,85,.7);box-shadow:0 0 30px rgba(255,45,85,.3)}
+#smk3 .verdict.bad .vdot{background:var(--alarm);box-shadow:0 0 18px rgba(255,45,85,1);animation:smk3-blink .9s steps(2,end) infinite}
+#smk3 .verdict.bad b{color:#ffe2e7}
+#smk3 .verdict.bad small{color:#ff9aa9}
+#smk3 .gauges{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#smk3 .ag{padding:3px 4px 1px}
+#smk3 .ag svg{display:block;width:100%;height:auto}
+#smk3 .ag .lab{display:flex;justify-content:space-between;align-items:baseline;padding:0 2px 1px}
+#smk3 .ag .lab span{font-size:7.5px;color:#79c8e8;letter-spacing:.06em}
+#smk3 .ag .lab b{font-family:var(--mono);font-size:10.5px;color:#eafcff;font-variant-numeric:tabular-nums}
+#smk3 .ag .lab u{text-decoration:none;font-size:7px;color:#6c93ad;margin-left:2px}
+#smk3 .setbox{border-radius:6px;overflow:hidden;border:1px solid #62a37a;
+    background:linear-gradient(180deg,#d9efd9,#a9cdb0);
+    box-shadow:0 6px 18px rgba(0,0,0,.6), inset 0 1px 0 #fff;color:#0d2b19}
+#smk3 .sb-hd{background:linear-gradient(180deg,#3c7f4f,#1f4c31);color:#ecfff2;font-size:9px;font-weight:800;letter-spacing:.08em;padding:3px 8px}
+#smk3 .sb-row{display:flex;align-items:center;gap:5px;padding:2.5px 8px;border-top:1px solid rgba(24,70,44,.16);font-size:9px;color:#1c4029}
+#smk3 .sb-row:first-of-type{border-top:none}
+#smk3 .sb-row span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#smk3 .sb-row b{font-family:var(--mono);font-size:11px;font-weight:800;color:#0a2c17;
+    background:linear-gradient(180deg,#f9fff9,#e2f2e4);border:1px solid #7fa98a;border-radius:2px;padding:0 4px;line-height:15px;
+    font-variant-numeric:tabular-nums;box-shadow:inset 0 1px 2px rgba(0,0,0,.1)}
+#smk3 .sb-row u{text-decoration:none;font-size:8px;color:#39604a;width:20px;flex:none}
+#smk3 .lampbox,#smk3 .meters,#smk3 .trendbox{padding:0}
+#smk3 .mt-hd{font-size:8px;letter-spacing:.16em;color:#6fc8e8;padding:3px 8px;border-bottom:1px solid rgba(34,233,255,.16);background:rgba(0,150,220,.12)}
+#smk3 .lp{display:flex;align-items:center;gap:5px;padding:3px 8px;border-top:1px solid rgba(120,200,240,.08);font-size:8.5px;color:#a9c6dc}
+#smk3 .lp:first-of-type{border-top:none}
+#smk3 .lp .d{width:7px;height:7px;border-radius:50%;flex:none;background:#2b3745}
+#smk3 .lp.ok .d{background:var(--ok);box-shadow:0 0 9px rgba(34,245,160,1)}
+#smk3 .lp.bad .d{background:var(--alarm);box-shadow:0 0 9px rgba(255,45,85,1)}
+#smk3 .lp span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#smk3 .lp em{font-style:normal;font-family:var(--mono);font-size:9px;color:#e3f7ff}
+#smk3 .lp i{font-style:normal;font-size:7.5px;color:#6886a0;white-space:nowrap}
+#smk3 .lp.bad em{color:#ffa9b6}
+#smk3 .mt-row{display:flex;align-items:baseline;gap:5px;padding:2.5px 8px;font-size:9px;color:#a9c6dc;border-top:1px solid rgba(120,200,240,.08)}
+#smk3 .mt-row:first-of-type{border-top:none}
+#smk3 .mt-row span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#smk3 .mt-row b{font-family:var(--mono);font-size:11px;font-weight:700;color:#e9f8ff;font-variant-numeric:tabular-nums}
+#smk3 .mt-row u{text-decoration:none;font-size:8px;color:#7c98ae;width:28px;flex:none}
+#smk3 .trendbox{padding:4px 8px 5px}
+#smk3 .trendbox .th{display:flex;justify-content:space-between;font-size:8px;color:#6fc8e8;letter-spacing:.08em;margin-bottom:2px}
+#smk3 .trendbox canvas{display:block;width:100%;height:42px}
+#smk3 .formula{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:8px}
+#smk3 .fc{border:1px solid rgba(34,233,255,.18);border-radius:7px;padding:5px 8px 6px;min-width:0;
+    background:linear-gradient(180deg,rgba(16,44,66,.9),rgba(4,12,20,.92));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 0 20px rgba(0,120,180,.10)}
+#smk3 .fc .k{display:block;font-size:8px;letter-spacing:.05em;color:#5fc0e0}
+#smk3 .fc .e{display:block;font-family:var(--mono);font-size:9.5px;color:#cfeeff;margin:1px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#smk3 .fc .n{display:block;font-family:var(--mono);font-size:11px;font-weight:800;color:#3dffb4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 0 12px rgba(61,255,180,.4)}
+#smk3 .fc.bad .n{color:#ff8fa3;text-shadow:0 0 12px rgba(255,45,85,.4)}
+#smk3 .deck{margin-top:8px;border:1px solid rgba(34,233,255,.18);border-radius:8px;padding:7px 9px;
+    background:linear-gradient(180deg,rgba(14,38,58,.85),rgba(4,10,18,.92));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#smk3 .dk-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:6px}
+#smk3 .dk-row:last-child{margin-bottom:0}
+#smk3 .dk-lbl{font-size:8.5px;letter-spacing:.08em;color:#6fc8e8;min-width:52px;flex:none}
+#smk3 .btn{
+    appearance:none;border:1px solid rgba(120,200,240,.34);border-radius:5px;
+    background:linear-gradient(180deg,#17304a,#0c1b28);color:#bdd8ec;
+    font-family:inherit;font-size:10px;font-weight:700;padding:5px 10px;cursor:pointer;line-height:1.2;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 6px rgba(0,0,0,.6);
+    transition:all .18s;white-space:nowrap;
+  }
+#smk3 .btn:hover{border-color:rgba(34,233,255,.6);color:#f0feff;box-shadow:0 0 14px rgba(34,233,255,.25)}
+#smk3 .btn.on{background:linear-gradient(180deg,#0d9fd6,#06466b);border-color:#5eeaff;color:#f0feff;
+    box-shadow:0 0 20px rgba(34,233,255,.55), inset 0 1px 0 rgba(255,255,255,.3)}
+#smk3 .btn.danger.on{background:linear-gradient(180deg,#d21f3a,#73000f);border-color:#ff4d6a;box-shadow:0 0 20px rgba(255,45,85,.6), inset 0 1px 0 rgba(255,255,255,.25)}
+#smk3 .btn.sm{font-size:9px;padding:4px 8px;font-weight:600}
+#smk3 .btn.play{font-size:11px;padding:7px 16px;font-weight:800;
+    background:linear-gradient(180deg,#12b9e8,#075a80);border-color:#5eeaff;color:#f2feff;
+    box-shadow:0 0 26px rgba(34,233,255,.45), inset 0 1px 0 rgba(255,255,255,.35)}
+#smk3 .btn.play.on{background:linear-gradient(180deg,#20d0f5,#0a86b0);box-shadow:0 0 32px rgba(34,233,255,.75), inset 0 1px 0 rgba(255,255,255,.45)}
+#smk3 .btn.ghost{background:linear-gradient(180deg,#122334,#0a1520)}
+#smk3 .playrow{gap:6px;padding-bottom:6px;margin-bottom:6px;border-bottom:1px dashed rgba(34,233,255,.2)}
+#smk3 .prog{flex:1;min-width:80px;height:7px;border-radius:4px;background:rgba(2,6,12,.95);
+    box-shadow:inset 0 0 0 1px rgba(34,233,255,.3), inset 0 2px 4px rgba(0,0,0,.8);overflow:hidden}
+#smk3 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0a86b8,#22e9ff 70%,#b6ffff);
+    box-shadow:0 0 14px rgba(34,233,255,.95)}
+#smk3 .steps{display:flex;gap:4px;flex-wrap:wrap}
+#smk3 .step{font-size:8px;color:#6886a0;border:1px solid rgba(120,200,240,.22);border-radius:11px;padding:1px 7px;
+    background:rgba(4,14,24,.8);white-space:nowrap;transition:all .28s}
+#smk3 .step.on{color:#021a22;background:linear-gradient(180deg,#a6fbff,#22e9ff);border-color:#d8ffff;font-weight:800;
+    box-shadow:0 0 18px rgba(34,233,255,.8)}
+#smk3 .step.done{color:#6ff0b8;border-color:rgba(34,245,160,.45)}
+#smk3 .stage-note{display:flex;gap:7px;align-items:flex-start;margin-top:2px;padding:5px 9px;border-radius:6px;
+    background:rgba(34,233,255,.08);border:1px solid rgba(34,233,255,.22);font-size:9px;line-height:1.5;color:#bfdcee}
+#smk3 .stage-note b{color:#6ff4ff;flex:none;text-shadow:0 0 12px rgba(34,233,255,.6)}
+#smk3 .stage-note span{min-width:0}
+#smk3 .sliders{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px;margin-top:2px}
+#smk3 .sld{min-width:0}
+#smk3 .sld > span{display:flex;justify-content:space-between;gap:6px;font-size:8.5px;color:#9fbcd4;margin-bottom:3px}
+#smk3 .sld > span b{font-family:var(--mono);font-size:10px;color:#e9f9ff;font-weight:700;font-variant-numeric:tabular-nums}
+#smk3 .sld input{-webkit-appearance:none;appearance:none;width:100%;height:16px;background:transparent;margin:0;display:block}
+#smk3 .sld input::-webkit-slider-runnable-track{height:5px;border-radius:3px;
+    background:linear-gradient(90deg,rgba(34,233,255,.9),rgba(34,233,255,.18));
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.8), inset 0 0 0 1px rgba(34,233,255,.3)}
+#smk3 .sld input::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;margin-top:-4px;
+    background:radial-gradient(circle at 35% 30%,#ffffff,#22e9ff 55%,#066a8c);
+    border:1px solid #d8ffff;box-shadow:0 0 14px rgba(34,233,255,1),0 1px 4px rgba(0,0,0,.8);cursor:pointer}
+#smk3 .sld input::-moz-range-track{height:5px;border-radius:3px;background:rgba(34,233,255,.35)}
+#smk3 .sld input::-moz-range-thumb{width:13px;height:13px;border:1px solid #d8ffff;border-radius:50%;background:#22e9ff}
+#smk3 .ticker{display:flex;align-items:center;gap:6px;margin-top:7px;padding:4px 8px;border-radius:5px;
+    background:rgba(2,7,13,.9);border:1px solid rgba(34,233,255,.2);font-size:9px;color:#a9c6dc;min-height:24px}
+#smk3 .ticker .tk-led{width:6px;height:6px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);flex:none;animation:smk3-blink 2s steps(2,end) infinite}
+#smk3 .ticker b{font-size:8px;letter-spacing:.12em;color:#5fc0e0;flex:none}
+#smk3 .ticker p{margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+#smk3 .why{margin-top:8px;border:1px solid rgba(34,233,255,.18);border-radius:8px;overflow:hidden;background:rgba(3,10,18,.75)}
+#smk3 .why summary{cursor:pointer;list-style:none;padding:5px 10px;font-size:9px;font-weight:800;letter-spacing:.05em;color:#6ff4ff;
+    background:rgba(34,233,255,.09);border-bottom:1px solid rgba(34,233,255,.18)}
+#smk3 .why summary::-webkit-details-marker{display:none}
+#smk3 .why-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#smk3 .wy{padding:6px 10px;border-top:1px solid rgba(120,200,240,.09);font-size:8.5px;line-height:1.55;color:#a4bcd2;min-width:0}
+#smk3 .wy:nth-child(odd){border-right:1px solid rgba(120,200,240,.09)}
+#smk3 .wy:nth-child(1),#smk3 .wy:nth-child(2){border-top:none}
+#smk3 .wy b{display:block;color:#eaf9ff;font-size:9.5px;margin-bottom:1px}
+#smk3 .wy b em{font-style:normal;font-family:var(--mono);color:#6ff4ff;font-size:10.5px;margin-right:5px}
+#smk3 .wy i{font-style:normal;color:#5fc0e0}
+#smk3 .foot{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;padding:5px 9px;border-radius:6px;
+    background:rgba(2,7,13,.7);border:1px dashed rgba(120,200,240,.18);font-size:8px;color:#7d95ab;line-height:1.5}
+#smk3 .foot b{color:#a9c8de;font-weight:700}
+#smk3 .foot .miss{color:#c9b0ff}
+#smk3 .foot .miss b{color:#dcc9ff}
+@container smk (max-width: 880px){
+#smk3 .main{grid-template-columns:minmax(0,1fr)}
+#smk3 .plant{grid-template-rows:34px auto 118px;height:auto}
+#smk3 .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#smk3 .side .verdict,#smk3 .side .gauges,#smk3 .side .trendbox{grid-column:1/-1}
+#smk3 .formula{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+}
+@container smk (max-width: 620px){
+#smk3 .smk3-hmi{padding:6px 5px 20px}
+#smk3 .bez{padding:6px;border-radius:13px}
+#smk3 .screen{padding:7px 6px 6px;border-radius:9px}
+#smk3 .tb-m h1{font-size:11.5px}
+#smk3 .tb-m small{font-size:7px;letter-spacing:.1em}
+#smk3 .tb-l .site{font-size:10px}
+#smk3 .tb-l small{display:none}
+#smk3 #smk3-clock{font-size:9px}
+#smk3 #smk3-sndBtn{font-size:8px;padding:2px 7px}
+#smk3 .plant{grid-template-columns:48px minmax(0,1fr) 28px;padding:4px;grid-template-rows:26px auto 96px}
+#smk3 .floor{min-height:98px}
+#smk3 .rm{padding:25px 4px 4px}
+#smk3 .rm .rname{font-size:8.5px;left:4px;top:14px}
+#smk3 .fl-tag{font-size:8px;right:3px;line-height:12px;padding:0 3px}
+#smk3 .gi{padding:1px 4px 2px}
+#smk3 .gi > span{font-size:6.5px}
+#smk3 .gi b{font-size:11.5px}
+#smk3 .gi u{font-size:7px}
+#smk3 .dr{height:50px;bottom:7px;--dw:28px}
+#smk3 .dr .leaf{height:48px}
+#smk3 .dr .dtag{display:none}
+#smk3 .dr .leaf::before{top:21px}
+#smk3 .vent{width:26px;margin-left:-13px}
+#smk3 .vent .dm{width:23px;height:18px}
+#smk3 .vent .dm .lv{height:2.5px}
+#smk3 .vent .dm .lv:nth-child(1){top:2.5px}
+#smk3 .vent .dm .lv:nth-child(2){top:6px}
+#smk3 .vent .dm .lv:nth-child(3){top:9.5px}
+#smk3 .vent .dm .lv:nth-child(4){top:13px}
+#smk3 .vent .vtag{font-size:6px}
+#smk3 .vent .vtag b{font-size:6.5px}
+#smk3 .vent .act{width:5px;height:9px;right:-4px}
+#smk3 .riser.s::before,#smk3 .riser.e::before{font-size:6.5px;letter-spacing:.04em}
+#smk3 .sliders{grid-template-columns:minmax(0,1fr);gap:6px}
+#smk3 .dk-lbl{min-width:44px;font-size:8px}
+#smk3 .btn{font-size:9px;padding:5px 8px}
+#smk3 .btn.sm{font-size:8px;padding:4px 6px}
+#smk3 .btn.play{font-size:10px;padding:6px 10px}
+#smk3 .side{grid-template-columns:minmax(0,1fr)}
+#smk3 .basen .note{font-size:7px}
+#smk3 .basen .cp{display:none}
+#smk3 .fanbox,#smk3 .fan{width:44px;height:44px}
+#smk3 .fanlabel{font-size:7px}
+#smk3 .supplytag{font-size:7px;padding:0 4px}
+#smk3 .foot{font-size:7px}
+#smk3 .why-grid{grid-template-columns:minmax(0,1fr)}
+#smk3 .wy:nth-child(odd){border-right:none}
+#smk3 .wy:nth-child(2){border-top:1px solid rgba(120,200,240,.09)}
+#smk3 .formula{gap:5px}
+#smk3 .fc .e{font-size:9px}
+#smk3 .fc .n{font-size:9.5px}
+#smk3 .relief{width:22px;height:20px}
+#smk3 .relief .flap{width:13px;height:13px}
+#smk3 .relief em{display:none}
+#smk3 .flame{left:50%;width:40%;max-width:62px}
+#smk3 .stairs{max-width:70px}
+#smk3 .dps{display:none}
+
+}
+@container smk (max-width: 400px){
+#smk3 .tb-l{display:none}
+#smk3 .topbar{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+#smk3 .tb-m{text-align:left}
+#smk3 .tb-m h1{font-size:10.5px}
+#smk3 .plant{grid-template-columns:40px minmax(0,1fr) 24px}
+#smk3 .floor{min-height:94px}
+#smk3 .gi b{font-size:10.5px}
+#smk3 .fanbox,#smk3 .fan{width:38px;height:38px}
+
+}
+
+#smk3 .smk3-hmi{container-type:inline-size;container-name:smk;overflow-x:clip}/* ── 테마 분기 (2026-12-12) ─────────────────────────────────────────────
+   라이트: 웜 아이보리 교안 위에 얹히는 쿨 슬레이트/스틸 방재실 패널
+   다크  : 지금까지의 짙은 네이비/슬레이트 HMI (값은 시안 그대로)
+   설비·불꽃·네온 기류가 보이는 .plant 설계 영역과 계기·차압 추이는
+   두 테마 모두 깊은 슬레이트를 유지한다 (바늘·눈금·궤적 대비 확보).      */
+#smk3{
+  --smk-shell:
+    radial-gradient(900px 460px at 16% -12%, rgba(120,170,210,.30), transparent 62%),
+    radial-gradient(700px 380px at 104% -6%, rgba(160,190,220,.22), transparent 62%),
+    linear-gradient(168deg,#f6f9fc 0%,#e8eff6 46%,#eef3f8 100%);
+  --smk-frame:linear-gradient(175deg,#fbfcfe 0%,#e2eaf2 42%,#cbd8e4 100%);
+  --smk-frame-shadow:0 16px 36px rgba(34,54,74,.20), 0 0 0 1px rgba(96,124,150,.30),
+               inset 0 1px 0 #ffffff, inset 0 0 22px rgba(140,165,190,.28);
+  --smk-dot:radial-gradient(circle at 35% 32%,#ffffff,#9fb2c4);
+  --smk-grid:rgba(70,110,145,.055);
+  --smk-scan:.10;
+  --smk-screen-shadow:inset 0 0 0 1px rgba(120,150,180,.38), inset 0 2px 22px rgba(50,80,110,.10), inset 0 1px 0 #ffffff;
+  --smk-top:linear-gradient(180deg,#ffffff,#e9f1f8);
+  --smk-top-bd:#b9cad9;
+  --smk-top-shadow:inset 0 1px 0 #ffffff, 0 3px 12px rgba(40,64,88,.14);
+  --smk-txt-0:#102538;
+  --smk-txt-1:#16324a;
+  --smk-txt-2:#1c3c53;
+  --smk-txt-3:#54708a;
+  --smk-ink:#0f2434;
+  --smk-ink2:#3d5568;
+  --smk-accent:#0b6b86;
+  --smk-accent-2:#17607d;
+  --smk-title-glow:none;
+}
+html[data-theme="dark"] #smk3{
+  --smk-shell:
+    radial-gradient(760px 380px at 14% -10%, rgba(0,150,220,.35), transparent 62%),
+    radial-gradient(620px 340px at 104% 0%, rgba(255,47,208,.16), transparent 60%),
+    radial-gradient(700px 420px at 50% 118%, rgba(255,90,0,.10), transparent 62%),
+    linear-gradient(168deg,#0a1b2b 0%,#07131f 48%,#08161f 100%);
+  --smk-frame:linear-gradient(175deg,#17293c 0%,#0a1523 40%,#050b13 100%);
+  --smk-frame-shadow:0 30px 80px rgba(0,0,0,.8), 0 0 0 1px rgba(34,233,255,.14),
+               inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 60px rgba(0,0,0,.6);
+  --smk-dot:radial-gradient(circle at 35% 32%,#d6e9f8,#1d2c3c);
+  --smk-grid:rgba(126,190,235,.045);
+  --smk-scan:.28;
+  --smk-screen-shadow:inset 0 0 0 1px rgba(34,233,255,.16), inset 0 0 90px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.08);
+  --smk-top:linear-gradient(180deg,rgba(80,190,255,.16),rgba(8,22,36,.85));
+  --smk-top-bd:rgba(34,233,255,.28);
+  --smk-top-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 4px 18px rgba(0,0,0,.5), 0 0 26px rgba(34,233,255,.10);
+  --smk-txt-0:#f6fcff;
+  --smk-txt-1:#f2fbff;
+  --smk-txt-2:#d8eeff;
+  --smk-txt-3:#6e8ba6;
+  --smk-ink:#eafcff;
+  --smk-ink2:#a9c6dc;
+  --smk-accent:#6fc8e8;
+  --smk-accent-2:#79d8f0;
+  --smk-title-glow:0 0 22px rgba(34,233,255,.45), 0 1px 4px rgba(0,0,0,.9);
+}
+
+/* ── 껍데기·상단 바: 두 테마 공통(변수로 갈린다) ── */
+#smk3 .smk3-hmi{background:var(--smk-shell)}
+#smk3 .bez{background:var(--smk-frame);box-shadow:var(--smk-frame-shadow)}
+#smk3 .bez::before,#smk3 .bez::after{background:var(--smk-dot)}
+#smk3 .screen{background:var(--smk-shell);box-shadow:var(--smk-screen-shadow)}
+#smk3 .screen::before{background-image:linear-gradient(var(--smk-grid) 1px,transparent 1px),linear-gradient(90deg,var(--smk-grid) 1px,transparent 1px)}
+#smk3 .screen::after{opacity:var(--smk-scan)}
+#smk3 .topbar{background:var(--smk-top);border-color:var(--smk-top-bd);box-shadow:var(--smk-top-shadow)}
+#smk3 .tb-l .site{color:var(--smk-txt-1);text-shadow:var(--smk-title-glow)}
+#smk3 .tb-l small{color:var(--smk-txt-3)}
+#smk3 .tb-m h1{color:var(--smk-txt-0);text-shadow:var(--smk-title-glow)}
+#smk3 .tb-m small{color:var(--smk-accent-2)}
+#smk3 .tb-r b{color:var(--smk-txt-2)}
+#smk3 #smk3-clock{color:var(--smk-accent-2)}
+
+/* ══ 라이트 모드 전용: 종이 위에서 읽히는 쿨 슬레이트 패널 ═══════════ */
+html:not([data-theme="dark"]) #smk3 #smk3-sndBtn{
+  color:#0b6b86;background:linear-gradient(180deg,#ffffff,#e3ebf3);border-color:#a8bccd;
+  box-shadow:0 1px 3px rgba(30,60,85,.16), inset 0 1px 0 #fff;
+}
+html:not([data-theme="dark"]) #smk3 #smk3-sndBtn.off{color:#4a6377;border-color:#b9cad9;background:linear-gradient(180deg,#f4f7fa,#e2eaf2);box-shadow:none}
+
+html:not([data-theme="dark"]) #smk3 .glasscard{
+  background:linear-gradient(180deg,#ffffff,#f3f8fb);border-color:#c8d8e5;
+  box-shadow:inset 0 1px 0 #fff, 0 4px 12px rgba(40,64,88,.10);
+}
+html:not([data-theme="dark"]) #smk3 .glasscard::before{opacity:0}
+html:not([data-theme="dark"]) #smk3 .mt-hd{color:#2e6079;background:#eaf2f8;border-bottom-color:#c8d8e5}
+html:not([data-theme="dark"]) #smk3 .lp{color:#3d5568;border-top-color:rgba(90,125,155,.16)}
+html:not([data-theme="dark"]) #smk3 .lp em{color:#0f2434}
+html:not([data-theme="dark"]) #smk3 .lp i{color:#54708a}
+html:not([data-theme="dark"]) #smk3 .lp .d{background:#b8c7d4}
+html:not([data-theme="dark"]) #smk3 .lp.bad em{color:#b3122f}
+html:not([data-theme="dark"]) #smk3 .mt-row{color:#3d5568;border-top-color:rgba(90,125,155,.16)}
+html:not([data-theme="dark"]) #smk3 .mt-row b{color:#0f2434}
+html:not([data-theme="dark"]) #smk3 .mt-row u{color:#54708a}
+html:not([data-theme="dark"]) #smk3 .verdict{background:linear-gradient(180deg,#ecfdf5,#ffffff);border-color:#25b47c;box-shadow:0 4px 14px rgba(20,120,85,.14)}
+html:not([data-theme="dark"]) #smk3 .verdict b{color:#075e3d}
+html:not([data-theme="dark"]) #smk3 .verdict small{color:#0a7a52}
+html:not([data-theme="dark"]) #smk3 .verdict.bad{background:linear-gradient(180deg,#fff1f3,#ffffff);border-color:#dc2b4d;box-shadow:0 4px 14px rgba(190,30,60,.14)}
+html:not([data-theme="dark"]) #smk3 .verdict.bad b{color:#9f1239}
+html:not([data-theme="dark"]) #smk3 .verdict.bad small{color:#b3122f}
+
+/* 계기·차압 추이: 라이트에서도 어두운 계기창 유지 (바늘·눈금·궤적 대비) */
+html:not([data-theme="dark"]) #smk3 .gauges,
+html:not([data-theme="dark"]) #smk3 .trendbox{background:linear-gradient(180deg,#17303f,#0c1a25);border-color:#2c4b60;box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 4px 12px rgba(40,64,88,.16)}
+html:not([data-theme="dark"]) #smk3 .gauges::before,
+html:not([data-theme="dark"]) #smk3 .trendbox::before{opacity:0}
+html:not([data-theme="dark"]) #smk3 .ag .lab span,
+html:not([data-theme="dark"]) #smk3 .trendbox .th{color:#9fe0ff}
+html:not([data-theme="dark"]) #smk3 .ag .lab b{color:#eafcff}
+html:not([data-theme="dark"]) #smk3 .ag .lab u{color:#8ab6cf}
+
+html:not([data-theme="dark"]) #smk3 .fc{background:linear-gradient(180deg,#fbfdff,#eff5fa);border-color:#c6d6e3;box-shadow:0 1px 3px rgba(40,64,88,.08)}
+html:not([data-theme="dark"]) #smk3 .fc .k{color:#2e6079}
+html:not([data-theme="dark"]) #smk3 .fc .e{color:#17364b}
+html:not([data-theme="dark"]) #smk3 .fc .n{color:#07714c}
+html:not([data-theme="dark"]) #smk3 .fc.bad .n{color:#b3122f}
+html:not([data-theme="dark"]) #smk3 .deck{background:linear-gradient(180deg,#f4f9fd,#e9f1f8);border-color:#c6d6e3;box-shadow:inset 0 1px 0 #fff}
+html:not([data-theme="dark"]) #smk3 .dk-lbl{color:#2e6079}
+html:not([data-theme="dark"]) #smk3 .btn{background:linear-gradient(180deg,#ffffff,#e3ebf3);color:#1c3c53;border-color:#a8bccd;box-shadow:inset 0 1px 0 #fff, 0 1px 3px rgba(30,60,85,.14)}
+html:not([data-theme="dark"]) #smk3 .btn.ghost{background:linear-gradient(180deg,#f7fafc,#e6eef5)}
+html:not([data-theme="dark"]) #smk3 .btn:hover{border-color:#0b93bd;color:#0b3a52}
+html:not([data-theme="dark"]) #smk3 .btn.on{background:linear-gradient(180deg,#0d9fd6,#0a6f9c);color:#fff;border-color:#0a6f9c;box-shadow:0 2px 8px rgba(10,110,155,.35), inset 0 1px 0 rgba(255,255,255,.35)}
+html:not([data-theme="dark"]) #smk3 .btn.danger.on{background:linear-gradient(180deg,#cf1e3c,#8c0d22);border-color:#8c0d22;color:#fff}
+html:not([data-theme="dark"]) #smk3 .btn.play{background:linear-gradient(180deg,#0fa8d6,#0a6f9c);border-color:#0a6f9c;color:#fff;box-shadow:0 4px 12px rgba(10,110,155,.35)}
+html:not([data-theme="dark"]) #smk3 .btn.play.on{background:linear-gradient(180deg,#0b93bd,#085a7d)}
+html:not([data-theme="dark"]) #smk3 .stage-note{background:#eaf3fa;border-color:#bfd4e2;color:#274659}
+html:not([data-theme="dark"]) #smk3 .stage-note b{color:#0b6b86}
+html:not([data-theme="dark"]) #smk3 .ticker{background:#eef4f9;border-color:#c4d5e2;color:#22425c}
+html:not([data-theme="dark"]) #smk3 .prog{background:#dbe5ee;box-shadow:inset 0 0 0 1px #b9cad9, inset 0 2px 4px rgba(40,64,88,.12)}
+html:not([data-theme="dark"]) #smk3 .prog i{background:linear-gradient(90deg,#0a86b8,#17b9de 70%,#7fe6ff);box-shadow:0 0 8px rgba(15,168,214,.55)}
+html:not([data-theme="dark"]) #smk3 .step{color:#4f7188;border-color:#c2d3e0;background:#fff}
+html:not([data-theme="dark"]) #smk3 .step.on{color:#04202b;background:linear-gradient(180deg,#a8f6ff,#2fd8f5);border-color:#0fa8d6;box-shadow:0 0 10px rgba(15,168,214,.45)}
+html:not([data-theme="dark"]) #smk3 .step.done{color:#0a7a52;border-color:#7fceac}
+html:not([data-theme="dark"]) #smk3 .sld > span{color:#3d5568}
+html:not([data-theme="dark"]) #smk3 .sld > span b{color:#0f2434}
+html:not([data-theme="dark"]) #smk3 .sld input::-webkit-slider-runnable-track{
+  background:linear-gradient(90deg,#0fa8d6,rgba(15,168,214,.28));
+  box-shadow:inset 0 1px 3px rgba(20,50,70,.28), inset 0 0 0 1px rgba(15,120,160,.35)}
+html:not([data-theme="dark"]) #smk3 .sld input::-webkit-slider-thumb{
+  background:radial-gradient(circle at 35% 30%,#ffffff,#2fd8f5 55%,#0a6f9c);
+  border-color:#8fdcf5;box-shadow:0 1px 4px rgba(20,50,70,.35)}
+
+html:not([data-theme="dark"]) #smk3 .why{background:#f7fafc;border-color:#ccdae6}
+html:not([data-theme="dark"]) #smk3 .why summary{color:#0b6b86;background:#eaf2f8;border-bottom-color:#ccdae6}
+html:not([data-theme="dark"]) #smk3 .wy{color:#3d5568;border-top-color:#dbe4ec}
+html:not([data-theme="dark"]) #smk3 .wy:nth-child(odd){border-right-color:#dbe4ec}
+html:not([data-theme="dark"]) #smk3 .wy b{color:#0f2434}
+html:not([data-theme="dark"]) #smk3 .wy b em{color:#0b6b86}
+html:not([data-theme="dark"]) #smk3 .wy i{color:#17607d}
+html:not([data-theme="dark"]) #smk3 .foot{background:#f4f8fb;border-color:#c3d3e0;color:#4a6377}
+html:not([data-theme="dark"]) #smk3 .foot b{color:#1c3c53}
+html:not([data-theme="dark"]) #smk3 .foot .miss{color:#6b32a8}
+html:not([data-theme="dark"]) #smk3 .foot .miss b{color:#55278a}
+
+/* 라이트: 발광·네온만 눌러 종이 위에서도 눈이 편하게 */
+html:not([data-theme="dark"]) #smk3 .supplytag{background:linear-gradient(180deg,#0ea5d0,#075e80);box-shadow:0 0 0 1px #bfeaff}
+html:not([data-theme="dark"]) #smk3 .exhtag{background:linear-gradient(180deg,#d1490f,#7a1f08);box-shadow:0 0 0 1px #ffcfae}
+
+/* ── study.html 이식용 조정 (2026-12-12 · 교안 카드 안에 들어가며) ── */
+#smk3{padding:11px 11px 12px}
+#smk3 .smk3-hmi{margin-top:8px;padding:7px 6px 9px;border-radius:15px}
+#smk3 .wrap{max-width:none}
+#smk3 .foot{font-size:8px}
+#smk3 .dkgrp{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap;flex:0 0 auto;min-width:0}
+@container smk (max-width:640px){#smk3 .dkgrp{flex:1 1 100%}}
+@container smk (max-width:880px){#smk3 .meters{grid-column:1/-1}}
+#smk3 .dk-row{row-gap:6px}
+#smk3 .smk3-hmi p{margin:0;font-size:inherit;line-height:inherit}
+#smk3 .ticker p{font-size:9px;line-height:1.35}
+#smk3 .smk3-hmi h1{margin:0}
+
+    </style>
+
     <article class="card">
       <div class="sheet-head ch-cover">
         <span class="eyebrow">제16장 · 2026-12-12 (토)</span>
@@ -1089,83 +1902,447 @@
           <p><b>판정</b> — <b >부적합</b>. 과압방지조치(2.8.1)가 없고, 가동 중 실제 개방력이 110 N을 넘으면 개방력(2.3.2)에도 걸린다. 판정은 실측으로 한다.</p>
         </div>
 
-        <!-- ── 시뮬레이터 ① ───────────────────────────── -->
-        <div class="pw-sim" id="smk1">
+        <!-- ── 시뮬레이터 ① · 방재실 HMI (2026-12-12 이식) ───────────────────── -->
+        <div class="pw-sim" id="smk3">
           <div class="pw-hd">
-            <b>시뮬레이터 ① 닫힌 문의 차압 · 열린 문의 방연풍속</b>
-            <span class="pw-tag" id="smk1Tag">두 방어 — 조건이 다르다</span>
+            <b>시뮬레이터 ① 방재실 HMI — 평상시에서 과압 해소까지 한 화면</b>
+            <span class="pw-tag">바람·연기·차압이 함께 움직인다</span>
           </div>
 
-          <div class="pw-modes two" role="group" aria-label="부속실이 면하는 옥내의 형태">
-            <button type="button" class="pw-mode on" data-s1m="room">옥내가 거실<small>0.7 ㎧</small></button>
-            <button type="button" class="pw-mode" data-s1m="corr">옥내가 복도<small>방화구조 · 0.5 ㎧</small></button>
+          <div class="smk3-hmi">
+            <div class="wrap">
+            <div class="bez">
+            <div class="screen">
+
+              <div class="topbar">
+                <div class="tb-l"><span class="site">합동방재센터</span><small>FIRE CONTROL ROOM</small></div>
+                <div class="tb-m">
+                  <h1>특별피난계단 계단실 및 부속실 제연설비</h1>
+                  <small>SMOKE CONTROL SYSTEM · NFTC 501A</small>
+                </div>
+                <div class="tb-r">
+                  <button id="smk3-sndBtn" type="button" aria-pressed="true">🔊 사운드 ON</button>
+                  <span class="led on" id="smk3-sysLed"></span>
+                  <b id="smk3-sysTxt">정상 감시</b>
+                  <time id="smk3-clock">--:--:--</time>
+                </div>
+              </div>
+
+              <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+                <defs>
+                  <linearGradient id="smk3-stG" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#9fd8ee"/><stop offset="1" stop-color="#1c4a60"/>
+                  </linearGradient>
+                  <radialGradient id="smk3-devBody" cx=".35" cy=".3" r=".8">
+                    <stop offset="0" stop-color="#dff8ff"/><stop offset=".55" stop-color="#4e8ba6"/>
+                    <stop offset="1" stop-color="#123243"/>
+                  </radialGradient>
+                </defs>
+              </svg>
+
+              <div class="main">
+                <div class="plant" id="smk3-plant" data-mode="normal" data-method="lobby" data-relief="0">
+                  <div class="roof">
+                    <span>옥상 · R층</span>
+                    <span class="outlet"><i></i>옥상 배출구</span>
+                  </div>
+
+                  <div class="riser s" aria-hidden="true"></div>
+                  <div class="riser e" aria-hidden="true"></div>
+
+                  <div class="stack">
+
+                    <!-- 3F -->
+                    <div class="floor" data-fl="3">
+                      <div class="rm g"><span class="glass"></span><span class="fl-tag">3F</span><span class="rname">옥내 거실</span><svg class="spr" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1 v9" stroke="#8fc6dd" stroke-width="1.4" fill="none"/><path d="M12 10 l-7 6 M12 10 l7 6 M12 10 l0 9" stroke="#bfe9ff" stroke-width="1.1" fill="none" opacity=".85"/><circle cx="12" cy="10" r="2" fill="#ffd479" stroke="#ffe9b0" stroke-width=".6"/></svg></div>
+                      <div class="rm l"><span class="rname">부속실</span>
+                        <svg class="dps" viewBox="0 0 24 34" aria-hidden="true">
+                          <rect x="3" y="2" width="18" height="13" rx="2.5" fill="url(#smk3-devBody)" stroke="#7fd4f0" stroke-width=".8"/>
+                          <rect x="5.5" y="4.5" width="13" height="8" rx="1" fill="#062531" stroke="#2f7f9c" stroke-width=".5"/>
+                          <text x="12" y="10.4" font-size="4.6" fill="#7bffe6" text-anchor="middle" font-family="ui-monospace,monospace">DP</text>
+                          <path class="tube" d="M8 15 C6 20 4 24 3 30"/>
+                          <path class="tube" d="M15 15 C17 20 19 23 20 29"/>
+                        </svg>
+                        <div class="gi lb dim" data-g="dp3"><span>차압</span><div class="val"><b data-f="dp3">0</b><u>㎩</u></div></div>
+                      </div>
+                      <div class="rm s"><span class="rname">계단실</span>
+                        <svg class="stairs" viewBox="0 0 100 54" aria-hidden="true">
+                          <path d="M4 50 L4 40 L18 40 L18 31 L32 31 L32 22 L46 22 L46 13 L60 13 L60 4 L74 4" fill="none" stroke="url(#smk3-stG)" stroke-width="7" stroke-linejoin="round"/>
+                          <path d="M4 44 L18 44 L18 35 L32 35 L32 26 L46 26 L46 17 L60 17 L60 8 L74 8" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.4"/>
+                          <path d="M8 40 L8 30 L22 30 L22 21 L36 21 L36 12 L50 12 L50 3 L64 3" fill="none" stroke="#7fe6ff" stroke-width="1.6" opacity=".65"/>
+                          <path d="M74 4 L96 4 L96 50" fill="none" stroke="#2a5f76" stroke-width="2"/>
+                        </svg>
+                      </div>
+                      <div class="ceil">
+                        <i class="duct sup"></i><i class="duct exh"></i>
+                        <div class="vent sup" data-vent="3">
+                          <div class="dm" data-dm><i class="lv"></i><i class="lv"></i><i class="lv"></i><i class="lv"></i><span class="act"></span></div>
+                          <span class="vtag">급기구</span>
+                        </div>
+                        <div class="vent stair" data-vent="s3">
+                          <div class="dm" data-dm><i class="lv"></i><i class="lv"></i><i class="lv"></i><i class="lv"></i><span class="act"></span></div>
+                          <span class="vtag">계단실 급기구</span>
+                        </div>
+                      </div>
+                      <div class="dr stair"><span class="frame"></span><span class="leaf"></span></div>
+                    </div>
+
+                    <!-- 2F -->
+                    <div class="floor fire" data-fl="2">
+                      <div class="rm g">
+                        <span class="glass"></span>
+                        <span class="fl-tag">2F</span><span class="rname">옥내 거실</span><svg class="spr" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1 v9" stroke="#8fc6dd" stroke-width="1.4" fill="none"/><path d="M12 10 l-7 6 M12 10 l7 6 M12 10 l0 9" stroke="#bfe9ff" stroke-width="1.1" fill="none" opacity=".85"/><circle cx="12" cy="10" r="2" fill="#ffd479" stroke="#ffe9b0" stroke-width=".6"/></svg>
+                        <svg class="flame" viewBox="0 0 64 48" aria-hidden="true">
+                          <defs>
+                            <radialGradient id="smk3-flGlow" cx=".5" cy=".85" r=".6">
+                              <stop offset="0" stop-color="#ff8a1e" stop-opacity=".55"/>
+                              <stop offset="1" stop-color="#ff2f7a" stop-opacity="0"/>
+                            </radialGradient>
+                            <linearGradient id="smk3-flCore" x1="0" y1="1" x2="0" y2="0">
+                              <stop offset="0" stop-color="#fff7cf"/><stop offset=".32" stop-color="#ffcf35"/>
+                              <stop offset=".66" stop-color="#ff6a00"/><stop offset="1" stop-color="#ff2d55" stop-opacity="0"/>
+                            </linearGradient>
+                            <linearGradient id="smk3-flMid" x1="0" y1="1" x2="0" y2="0">
+                              <stop offset="0" stop-color="#fffbe6"/><stop offset=".5" stop-color="#ffe08a"/>
+                              <stop offset="1" stop-color="#ffb300" stop-opacity="0"/>
+                            </linearGradient>
+                          </defs>
+                          <ellipse cx="32" cy="41" rx="29" ry="11" fill="url(#smk3-flGlow)"/>
+                          <g class="f1"><path d="M32 3 C42 16 46 24 41 33 C37 40 27 40 23 33 C18 24 24 14 32 3 Z" fill="url(#smk3-flCore)"/></g>
+                          <g class="f2"><path d="M32 13 C38 21 40 26 36 32 C33 36 29 35 27 31 C24 26 27 20 32 13 Z" fill="url(#smk3-flMid)" opacity=".95"/></g>
+                          <g class="f3"><path d="M32 22 C35 26 35 29 33 32 C31 34 30 33 30 30 C29 27 30 25 32 22 Z" fill="#fffdf0"/></g>
+                        </svg>
+                        <div class="gi gl hide" id="smk3-giV"><span>방연풍속</span><div class="val"><b data-f="v">—</b><u>㎧</u></div></div>
+                      </div>
+                      <div class="rm l"><span class="rname">부속실</span>
+                        <svg class="dps" viewBox="0 0 24 34" aria-hidden="true">
+                          <rect x="3" y="2" width="18" height="13" rx="2.5" fill="url(#smk3-devBody)" stroke="#7fd4f0" stroke-width=".8"/>
+                          <rect x="5.5" y="4.5" width="13" height="8" rx="1" fill="#062531" stroke="#2f7f9c" stroke-width=".5"/>
+                          <text x="12" y="10.4" font-size="4.6" fill="#7bffe6" text-anchor="middle" font-family="ui-monospace,monospace">DP</text>
+                          <path class="tube" d="M8 15 C6 20 4 24 3 30"/>
+                          <path class="tube" d="M15 15 C17 20 19 23 20 29"/>
+                        </svg>
+                        <div class="gi lb" data-g="dp2"><span>부속실 차압</span><div class="val"><b data-f="dp2">0</b><u>㎩</u></div></div>
+                      </div>
+                      <div class="rm s"><span class="rname">계단실</span>
+                        <svg class="stairs" viewBox="0 0 100 54" aria-hidden="true">
+                          <path d="M4 50 L4 40 L18 40 L18 31 L32 31 L32 22 L46 22 L46 13 L60 13 L60 4 L74 4" fill="none" stroke="url(#smk3-stG)" stroke-width="7" stroke-linejoin="round"/>
+                          <path d="M4 44 L18 44 L18 35 L32 35 L32 26 L46 26 L46 17 L60 17 L60 8 L74 8" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.4"/>
+                          <path d="M8 40 L8 30 L22 30 L22 21 L36 21 L36 12 L50 12 L50 3 L64 3" fill="none" stroke="#7fe6ff" stroke-width="1.6" opacity=".65"/>
+                          <path d="M74 4 L96 4 L96 50" fill="none" stroke="#2a5f76" stroke-width="2"/>
+                        </svg>
+                        <div class="gi lb dim hide" data-g="dps"><span>계단실</span><div class="val"><b data-f="dps">0</b><u>㎩</u></div></div>
+                      </div>
+
+                      <div class="ceil">
+                        <i class="duct sup"></i><i class="duct exh"></i>
+                        <div class="vent sup" data-vent="2">
+                          <div class="dm" data-dm><i class="lv"></i><i class="lv"></i><i class="lv"></i><i class="lv"></i><span class="act"></span></div>
+                          <span class="vtag">전동댐퍼 <b data-f="dang">0</b>°</span>
+                        </div>
+                      </div>
+                      <div class="dr main"><span class="frame"></span><span class="leaf"></span><span class="dtag">출입문</span></div>
+                      <div class="dr stair"><span class="frame"></span><span class="leaf"></span></div>
+                      <div class="relief" aria-hidden="true"><span class="flap"></span><em>과압방지</em></div>
+                    </div>
+
+                    <!-- 1F -->
+                    <div class="floor" data-fl="1">
+                      <div class="rm g"><span class="glass"></span><span class="fl-tag">1F</span><span class="rname">옥내 거실</span><svg class="spr" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1 v9" stroke="#8fc6dd" stroke-width="1.4" fill="none"/><path d="M12 10 l-7 6 M12 10 l7 6 M12 10 l0 9" stroke="#bfe9ff" stroke-width="1.1" fill="none" opacity=".85"/><circle cx="12" cy="10" r="2" fill="#ffd479" stroke="#ffe9b0" stroke-width=".6"/></svg></div>
+                      <div class="rm l"><span class="rname">부속실</span>
+                        <div class="gi lb dim" data-g="dp1"><span>차압</span><div class="val"><b data-f="dp1">0</b><u>㎩</u></div></div>
+                      </div>
+                      <div class="rm s"><span class="rname">계단실</span>
+                        <svg class="stairs" viewBox="0 0 100 54" aria-hidden="true">
+                          <path d="M4 50 L4 40 L18 40 L18 31 L32 31 L32 22 L46 22 L46 13 L60 13 L60 4 L74 4" fill="none" stroke="url(#smk3-stG)" stroke-width="7" stroke-linejoin="round"/>
+                          <path d="M4 44 L18 44 L18 35 L32 35 L32 26 L46 26 L46 17 L60 17 L60 8 L74 8" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.4"/>
+                          <path d="M8 40 L8 30 L22 30 L22 21 L36 21 L36 12 L50 12 L50 3 L64 3" fill="none" stroke="#7fe6ff" stroke-width="1.6" opacity=".65"/>
+                          <path d="M74 4 L96 4 L96 50" fill="none" stroke="#2a5f76" stroke-width="2"/>
+                        </svg>
+                      </div>
+                      <div class="ceil">
+                        <i class="duct sup"></i><i class="duct exh"></i>
+                        <div class="vent sup" data-vent="1">
+                          <div class="dm" data-dm><i class="lv"></i><i class="lv"></i><i class="lv"></i><i class="lv"></i><span class="act"></span></div>
+                        </div>
+                      </div>
+                      <div class="dr stair"><span class="frame"></span><span class="leaf"></span></div>
+                    </div>
+
+                  </div>
+
+                  <!-- 시로코 팬 -->
+                  <div class="basef">
+                    <div class="fanbox">
+                      <svg class="fan" viewBox="0 0 116 116" aria-hidden="true">
+                        <defs>
+                          <linearGradient id="smk3-caseG" x1="0.15" y1="0" x2="0.9" y2="1">
+                            <stop offset="0" stop-color="#d9f4ff"/><stop offset=".28" stop-color="#68b4d2"/>
+                            <stop offset=".55" stop-color="#2a6c8c"/><stop offset=".8" stop-color="#123a52"/>
+                            <stop offset="1" stop-color="#071c2a"/>
+                          </linearGradient>
+                          <linearGradient id="smk3-motorG" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0" stop-color="#cfe6f4"/><stop offset=".35" stop-color="#5f8aa4"/>
+                            <stop offset="1" stop-color="#0d2a3c"/>
+                          </linearGradient>
+                          <radialGradient id="smk3-inletG" cx=".45" cy=".4" r=".7">
+                            <stop offset="0" stop-color="#04141f"/><stop offset=".7" stop-color="#0a2b3d"/>
+                            <stop offset="1" stop-color="#071c28"/>
+                          </radialGradient>
+                          <linearGradient id="smk3-bladeG2" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#a7e9ff"/>
+                            <stop offset="1" stop-color="#2d7fa3"/>
+                          </linearGradient>
+                        </defs>
+
+                        <ellipse cx="52" cy="105" rx="42" ry="6" fill="rgba(0,0,0,.55)"/>
+
+                        <!-- 방진 스프링 + 가대 -->
+                        <g stroke="#7fb8d0" stroke-width="1.6" fill="none" opacity=".9">
+                          <path d="M18 96 l0 -3 l4 -2 l-8 -2 l8 -2 l-8 -2 l4 -2"/>
+                          <path d="M52 96 l0 -3 l4 -2 l-8 -2 l8 -2 l-8 -2 l4 -2"/>
+                          <path d="M86 96 l0 -3 l4 -2 l-8 -2 l8 -2 l-8 -2 l4 -2"/>
+                        </g>
+                        <rect x="6" y="96" width="100" height="8" rx="2.5" fill="url(#smk3-motorG)" stroke="#8fd0e8" stroke-width=".8"/>
+                        <rect x="6" y="102" width="100" height="3" rx="1" fill="#04121c" opacity=".9"/>
+
+                        <!-- 스크롤 케이싱 -->
+                        <path d="M52 12 A40 40 0 1 0 92 52 L74 52 A22 22 0 1 1 52 30 Z"
+                              fill="url(#smk3-caseG)" stroke="#bfeaff" stroke-width="1.2"/>
+                        <path d="M52 16 A36 36 0 1 0 88 52" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4" opacity=".8"/>
+                        <path d="M92 8 L92 52 L74 52 L74 8 Z" fill="url(#smk3-caseG)" stroke="#bfeaff" stroke-width="1.1"/>
+                        <rect x="70" y="4" width="26" height="7" rx="1.5" fill="url(#smk3-motorG)" stroke="#bfeaff" stroke-width=".8"/>
+                        <g fill="#dff8ff">
+                          <circle cx="74" cy="7.5" r=".9"/><circle cx="82" cy="7.5" r=".9"/><circle cx="90" cy="7.5" r=".9"/>
+                        </g>
+
+                        <!-- 흡입구 링 + 임펠러 -->
+                        <circle cx="52" cy="58" r="24" fill="url(#smk3-inletG)" stroke="#9fe4f8" stroke-width="1.6"/>
+                        <g class="rot" id="smk3-fanBlades">
+                          <g fill="url(#smk3-bladeG2)" opacity=".92">
+                            <path d="M52 58 C56 50 63 45 70 44 C69 53 62 59 52 58 Z"/>
+                            <path d="M52 58 C56 50 63 45 70 44 C69 53 62 59 52 58 Z" transform="rotate(60 52 58)"/>
+                            <path d="M52 58 C56 50 63 45 70 44 C69 53 62 59 52 58 Z" transform="rotate(120 52 58)"/>
+                            <path d="M52 58 C56 50 63 45 70 44 C69 53 62 59 52 58 Z" transform="rotate(180 52 58)"/>
+                            <path d="M52 58 C56 50 63 45 70 44 C69 53 62 59 52 58 Z" transform="rotate(240 52 58)"/>
+                            <path d="M52 58 C56 50 63 45 70 44 C69 53 62 59 52 58 Z" transform="rotate(300 52 58)"/>
+                          </g>
+                        </g>
+                        <circle cx="52" cy="58" r="6" fill="#dff8ff" stroke="#2f7f9c"/>
+                        <circle cx="52" cy="58" r="2.2" fill="#0d3448"/>
+                        <g fill="#dff8ff" opacity=".95">
+                          <circle cx="52" cy="37" r="1.2"/><circle cx="67" cy="43" r="1.2"/><circle cx="73" cy="58" r="1.2"/>
+                          <circle cx="67" cy="73" r="1.2"/><circle cx="52" cy="79" r="1.2"/><circle cx="37" cy="73" r="1.2"/>
+                          <circle cx="31" cy="58" r="1.2"/><circle cx="37" cy="43" r="1.2"/>
+                        </g>
+
+                        <!-- 모터 + 벨트가드 -->
+                        <rect x="86" y="34" width="22" height="26" rx="5" fill="url(#smk3-motorG)" stroke="#c8ecff" stroke-width="1"/>
+                        <g stroke="#0a2233" stroke-width="1.1" opacity=".7">
+                          <line x1="89" y1="38" x2="105" y2="38"/><line x1="89" y1="42" x2="105" y2="42"/>
+                          <line x1="89" y1="46" x2="105" y2="46"/><line x1="89" y1="50" x2="105" y2="50"/>
+                          <line x1="89" y1="54" x2="105" y2="54"/>
+                        </g>
+                        <path d="M76 34 C86 26 100 26 108 34" fill="none" stroke="#ffd479" stroke-width="2.4" opacity=".8"/>
+                        <circle cx="97" cy="62" r="3" fill="#0b2637" stroke="#7fd4f0" stroke-width=".8"/>
+
+                        <!-- 유연 커넥터 -->
+                        <g stroke="#8fd0e8" stroke-width="1" fill="none" opacity=".85">
+                          <path d="M70 3 q6 -3 12 0 q6 3 12 0"/>
+                        </g>
+                      </svg>
+                    </div>
+                    <span class="fanlabel">급기송풍기</span>
+                    <span class="supplytag">SUPPLY</span>
+                  </div>
+
+                  <div class="basen">
+                    <span class="basen-hd">기계실 · 송풍기실</span>
+                    <div class="gi" id="smk3-giQ"><span>급기 풍량</span><div class="val"><b data-f="q">0.00</b><u>㎥/s</u></div></div>
+                    <div class="note">
+                      <b>원심(시로코) 팬</b> · 모터 + 벨트가드 · 방진 스프링<br>
+                      감지기 동작 → 급기댐퍼 <b>전 층 개방</b> + 송풍기 기동
+                    </div>
+                    <div class="cp">
+                      <span class="cp-hd">제연 제어반</span>
+                      <div class="cp-leds"><i class="on"></i><i class="on"></i><i></i><i class="on"></i></div>
+                      <span class="cp-txt">자동 · 원격 감시</span>
+                    </div>
+                  </div>
+
+                  <div class="baser"><span class="exhtag">배출</span></div>
+
+                  <canvas id="smk3-flow" aria-hidden="true"></canvas>
+                </div>
+
+                <aside class="side">
+                  <div class="glasscard verdict" id="smk3-verdict">
+                    <span class="vdot"></span><b id="smk3-vdTxt">대기</b><small id="smk3-vdSub">설비 정지</small>
+                  </div>
+
+                  <div class="glasscard gauges">
+                    <div class="ag" id="smk3-agDP"><div class="lab"><span>차압</span><b data-f="dp2">0</b><u>㎩</u></div></div>
+                    <div class="ag" id="smk3-agV"><div class="lab"><span>방연풍속</span><b data-f="v">—</b><u>㎧</u></div></div>
+                  </div>
+
+                  <div class="setbox">
+                    <div class="sb-hd">설정값 · SETTING</div>
+                    <div class="sb-row"><span>목표 차압</span><b data-f="setdp">40</b><u>㎩</u></div>
+                    <div class="sb-row"><span>방연풍속 기준</span><b data-f="vreq">0.70</b><u>㎧</u></div>
+                    <div class="sb-row"><span>최소 차압</span><b data-f="dpmin">40</b><u>㎩</u></div>
+                    <div class="sb-row"><span>송풍기 능력</span><b data-f="qcap">1.96</b><u>㎥/s</u></div>
+                    <div class="sb-row"><span>문 틈새 면적</span><b data-f="gap">0.0111</b><u>㎡</u></div>
+                  </div>
+
+                  <div class="glasscard lampbox">
+                    <div class="mt-hd">판정 · JUDGE</div>
+                    <div class="lp" id="smk3-lp1"><span class="d"></span><span>최소차압</span><em data-f="lp1v">0 ㎩</em><i>≥40</i></div>
+                    <div class="lp" id="smk3-lp2"><span class="d"></span><span>방연풍속</span><em data-f="lp2v">—</em><i>≥0.70</i></div>
+                    <div class="lp" id="smk3-lp3"><span class="d"></span><span>나머지 층 70%</span><em data-f="lp3v">—</em><i>≥28</i></div>
+                    <div class="lp" id="smk3-lp4"><span class="d"></span><span>개방력 차압분</span><em data-f="lp4v">0 N</em><i>실측 ≤110</i></div>
+                    <div class="lp" id="smk3-lp5"><span class="d"></span><span>계단실 압력차</span><em data-f="lp5v">—</em><i>≤5</i></div>
+                  </div>
+
+                  <div class="glasscard meters">
+                    <div class="mt-row"><span>누설량</span><b data-f="leak">0.000</b><u>㎥/s</u></div>
+                    <div class="mt-row"><span>요구 급기량</span><b data-f="req">—</b><u>㎥/s</u></div>
+                    <div class="mt-row"><span>개방력 차압분</span><b data-f="force">0</b><u>N</u></div>
+                  </div>
+
+                  <div class="glasscard trendbox">
+                    <div class="th"><span>부속실 차압 추이</span><span id="smk3-trendNow">0 ㎩</span></div>
+                    <canvas id="smk3-trend" width="200" height="42" aria-label="부속실 차압 추이 그래프"></canvas>
+                  </div>
+                </aside>
+              </div>
+
+              <div class="formula">
+                <div class="fc" id="smk3-fcLeak">
+                  <span class="k">틈새 누설량 · 0.827·A·√ΔP</span>
+                  <span class="e" data-f="feLeak">0.827 × 0.0444 × √45</span>
+                  <span class="n" data-f="fnLeak">0.246 ㎥/s</span>
+                </div>
+                <div class="fc" id="smk3-fcSpill">
+                  <span class="k">방연풍량 · A문 × v</span>
+                  <span class="e" data-f="feSpill">2.1 × 0.70</span>
+                  <span class="n" data-f="fnSpill">1.470 ㎥/s</span>
+                </div>
+                <div class="fc" id="smk3-fcFan">
+                  <span class="k">송풍기 여유 · 1.15 × 요구량</span>
+                  <span class="e" data-f="feFan">1.15 × (0.246 + 1.470)</span>
+                  <span class="n" data-f="fnFan">1.973 ㎥/s</span>
+                </div>
+                <div class="fc" id="smk3-fcForce">
+                  <span class="k">개방력 차압분 · ΔP·A·W/2 ÷ 0.9</span>
+                  <span class="e" data-f="feForce">45 × 2.1 × 0.5 ÷ 0.9</span>
+                  <span class="n" data-f="fnForce">52.5 N</span>
+                </div>
+              </div>
+
+              <div class="deck">
+                <div class="dk-row playrow">
+                  <button class="btn play" id="smk3-btnPlay" type="button">▶ 시뮬레이션 재생</button>
+                  <button class="btn ghost" id="smk3-btnPause" type="button">⏸ 일시정지</button>
+                  <button class="btn ghost" id="smk3-btnReset" type="button">↺ 처음부터</button>
+                  <div class="prog"><i id="smk3-prog"></i></div>
+                  <div class="steps" id="smk3-steps">
+                    <span class="step" data-i="0">① 평상시</span>
+                    <span class="step" data-i="1">② 화재 가압</span>
+                    <span class="step" data-i="2">③ 문 1개 개방</span>
+                    <span class="step" data-i="3">④ 과압 해소</span>
+                  </div>
+                </div>
+
+                <div class="dk-row">
+                  <span class="dk-lbl">운전 모드</span>
+                  <button class="btn on" data-mode="normal" type="button">평상시</button>
+                  <button class="btn" data-mode="fire" type="button">화재 가압</button>
+                  <button class="btn" data-mode="door" type="button">문 1개 개방</button>
+                  <button class="btn danger" data-mode="over" type="button">과압 상태</button>
+                  <span style="margin-left:auto;display:flex;align-items:center;gap:5px">
+                    <span class="led" id="smk3-runLed"></span><span style="font-size:8px;letter-spacing:.12em;color:#6fc8e8">RUN</span>
+                  </span>
+                </div>
+
+                <div class="dk-row">
+                              <span class="dkgrp"><span class="dk-lbl">제연 방식</span>
+                              <button class="btn sm on" data-method="lobby" type="button">부속실 단독 · 거실 0.70 ㎧</button>
+                              <button class="btn sm" data-method="both" type="button">계단실+부속실 동시 · 0.50 ㎧</button></span>
+                              <span class="dkgrp"><span class="dk-lbl">과압방지</span>
+                              <button class="btn sm on" data-relief="1" type="button">있음 · 해소</button>
+                              <button class="btn sm" data-relief="0" type="button">없음 · 부적합</button></span>
+                              <span class="dkgrp"><span class="dk-lbl">스프링클러</span>
+                              <button class="btn sm on" data-spr="0" type="button">없음 · 40 ㎩</button>
+                              <button class="btn sm" data-spr="1" type="button">있음 · 12.5 ㎩</button></span>
+                            </div>
+
+                <div class="dk-row sliders">
+                  <label class="sld">
+                    <span>급기 풍량 (송풍기)<b><span data-f="qf">1.96</span> ㎥/s</b></span>
+                    <input id="smk3-rFan" type="range" min="0.60" max="2.60" step="0.01" value="1.96" aria-label="급기 풍량" />
+                  </label>
+                  <label class="sld">
+                    <span>설정 차압 (자동차압급기댐퍼)<b><span data-f="setdp">40</span> ㎩</b></span>
+                    <input id="smk3-rDp" type="range" min="20" max="90" step="1" value="40" aria-label="설정 차압" />
+                  </label>
+                  <label class="sld">
+                    <span>문 틈새 면적 (1개)<b><span data-f="gap">0.0111</span> ㎡</b></span>
+                    <input id="smk3-rGap" type="range" min="0.004" max="0.030" step="0.0001" value="0.0111" aria-label="문 틈새 면적" />
+                  </label>
+                </div>
+
+                <div class="stage-note"><b id="smk3-stageTag">수동 조작</b><span id="smk3-stageNote">계기와 아래 수치가 같은 계산에서 움직인다 — 풍량·설정차압·틈새를 바꾸면 차압과 개방력이 함께 따라온다.</span></div>
+
+                <div class="ticker">
+                  <span class="tk-led"></span><b>EVENT</b>
+                  <p id="smk3-ticker">평상시 — 급기댐퍼 전 층 폐쇄 · 송풍기 정지 · 제연구역 차압 0 ㎩</p>
+                </div>
+              </div>
+
+              <details class="why" open>
+                <summary>왜 이 숫자인가 — 구조 원리 네 줄</summary>
+                <div class="why-grid">
+                  <div class="wy">
+                    <b><em>40 ㎩</em>연기가 문틈을 거슬러 올라오지 못하는 최소 압력차</b>
+                    압력이 조금이라도 높으면 문틈에서 공기가 <i>제연구역 → 옥내</i>로 나가고 연기는 그 흐름을 거슬러 들어오지 못한다.
+                    스프링클러가 있으면 연기층이 냉각·하강해 같은 방어를 <i>12.5 ㎩</i>로 얻는다.
+                  </div>
+                  <div class="wy">
+                    <b><em>0.70 / 0.50 ㎧</em>문이 열린 순간은 압력 대신 속도로 막는다</b>
+                    개구부가 열리면 차압은 무너지지만 공급량은 남아 <i>문 단면을 지나는 속도</i>가 된다. 부속실 문 하나만 막으면 되는
+                    단독 제연은 거실 기준 0.70, 계단실까지 함께 가압하면 0.50 ㎧로 낮아진다.
+                  </div>
+                  <div class="wy">
+                    <b><em>110 N</em>차압의 상한을 정하는 것은 숫자가 아니라 사람의 힘</b>
+                    차압은 문짝 전체를 밀어 <i>손잡이에서 이겨야 하는 힘</i>으로 바뀐다. 그래서 조문에는 “40~60 ㎩” 같은 상한이 없고,
+                    가동 중 실측 개방력이 110 N을 넘는지로만 판정한다.
+                  </div>
+                  <div class="wy">
+                    <b><em>1.15배</em>풍도에서 새는 10 %와 여유를 함께 담은 송풍기</b>
+                    급기량은 <i>누설 + 방연</i>으로 따로 구해 더하고, 송풍기는 그 1.15배로 잡는다. 풍도 누설이 10 %를 넘으면
+                    이 여유가 먼저 사라진다 — 여유율이 아니라 <i>상한</i>이다.
+                  </div>
+                </div>
+              </details>
+
+              <div class="foot">
+                <span><b>최소차압</b> 40 ㎩ 이상 · 스프링클러 12.5 ㎩ (NFTC 501A 2.3.1)</span>
+                <span><b>개방력</b> 110 N 이하 · 실측 판정 (2.3.2)</span>
+                <span><b>일시 개방 시</b> 나머지 층 70 % (2.3.3) · <b>계단실·부속실</b> 5 ㎩ 이하 (2.3.4)</span>
+                <span><b>방연풍속</b> 0.50 / 0.70 ㎧ (2.7.1)</span>
+                <span><b>과압방지</b> 플랩댐퍼·자동차압급기댐퍼 (2.8.1)</span>
+                <span class="miss"><b>실패 조건 체험</b> — 풍량을 1.50 ㎥/s로 내리고 ③ 문 1개 개방에서 방연풍속 미달 확인</span>
+              </div>
+
+            </div>
+            </div>
+            </div>
           </div>
 
-          <div class="pw-stage">
-            <span class="n">1</span>
-            <span class="t" id="smk1Stg">문을 닫으면 차압으로, 열면 방연풍속으로 막습니다</span>
-            <span class="clk" id="smk1Clk">—</span>
-          </div>
-
-          <div class="pw-canvas">
-            <canvas id="smk1Cv" width="1000" height="560" role="img" aria-label="계단실과 부속실, 옥내 단면. 문이 닫혀 있으면 문틈으로 공기가 부속실에서 옥내로 새는 화살표가 차압에 비례해 길어지고, 문을 열면 개구부를 가로지르는 방연풍속 화살표가 공급 풍량에 비례해 나타나는 그림"></canvas>
-          </div>
-
-          <div class="pw-grid">
-            <div class="pw-tile"><i>차압 (닫힘)</i><b><span id="smk1P">40</span> <small>㎩</small></b></div>
-            <div class="pw-tile"><i>차압 합력 ΔP×A</i><b><span id="smk1F">84</span> <small>N</small></b></div>
-            <div class="pw-tile"><i>손잡이 차압 기여분</i><b><span id="smk1H">46.7</span> <small>N</small></b></div>
-            <div class="pw-tile"><i>방연풍속 (열림)</i><b><span id="smk1V">—</span> <small>㎧</small></b></div>
-          </div>
-
-          <div class="pw-verdict">
-            <span class="pw-chip" id="smk1ChipA">—</span>
-            <span class="pw-chip" id="smk1ChipB">—</span>
-            <span class="pw-chip dim" id="smk1ChipC">개방력 판정은 실측(2.3.2)</span>
-          </div>
-
-          <div class="pw-slider">
-            <label>차압 <b><span id="smk1Pv">40</span> ㎩</b></label>
-            <input type="range" id="smk1Pr" min="0" max="80" step="1" value="40" aria-label="제연구역과 옥내의 차압" />
-          </div>
-          <div class="pw-slider">
-            <label>문 폭 <b><span id="smk1Wv">1.0</span> m</b> (높이 2.1 m 고정)</label>
-            <input type="range" id="smk1Wr" min="0.8" max="1.4" step="0.05" value="1.0" aria-label="문 폭" />
-          </div>
-          <div class="pw-slider">
-            <label>급기량(공급 풍량) <b><span id="smk1Qv">1.47</span> ㎥/s</b></label>
-            <input type="range" id="smk1Qr" min="0.2" max="2.5" step="0.01" value="1.47" aria-label="제연구역에 공급되는 풍량" />
-          </div>
-
-          <div class="pw-ctl">
-            <button type="button" class="pw-btn" id="smk1Door">🚪 문 열기</button>
-            <button type="button" class="pw-btn" id="smk1Spr">💧 스프링클러 없음</button>
-            <button type="button" class="pw-btn" data-act="play" id="smk1Play">▶ 재생</button>
-            <button type="button" class="pw-btn" id="smk1Reset">↺ 초기화</button>
-            <span class="pw-sp"></span>
-            <button type="button" class="pw-btn on" id="smk1Voice" aria-pressed="true">🔊 내레이션</button>
-            <button type="button" class="pw-btn on" id="smk1Sfx" aria-pressed="true">🎵 효과음</button>
-          </div>
-
-          <div class="pw-ctl">
-            <button type="button" class="pw-btn" id="smk1Bad">⚠ 단골 오답(차압 20 ㎩ · 문 닫힘)</button>
-            <button type="button" class="pw-btn" id="smk1Good">✅ 합격 기준(40 ㎩ · 방연풍속 충족)</button>
-          </div>
-
-          <details class="sim-fold">
-            <summary>공식 → 대입 → 중간 전개 → 검산 펼치기</summary>
-            <p class="sf-row"><span>공식</span> 차압 합력 <b>F = ΔP × A</b> · 모멘트 <b>M = F × W/2</b> · 손잡이 <b>F<sub>손</sub> = M ÷ L<sub>팔</sub></b></p>
-            <p class="sf-row"><span>대입</span> ΔP = <b id="smk1E1">40 ㎩</b> · A = <b id="smk1E2">2.10 ㎡</b> · W = <b id="smk1E3">1.00 m</b> · L<sub>팔</sub> = 0.90 m</p>
-            <p class="sf-row"><span>중간</span> <b id="smk1E4">F = 40 × 2.10 = 84 N → M = 84 × 0.50 = 42.0 N·m</b></p>
-            <p class="sf-row"><span>검산</span> <b id="smk1E5">F손 = 42.0 ÷ 0.90 ≈ 46.7 N</b> — 차압 기여분이며 실제 개방력은 아니다.</p>
-            <p class="sf-row"><span>방연풍속</span> <b>v = 공급 풍량 ÷ 문 개구부 면적</b>. 문을 열면 차압은 급격히 낮아지지만 0 ㎩가 되지는 않으며, 방어는 속도로 넘어간다.</p>
-          </details>
-
-          <p class="pw-narr" id="smk1Narr">문이 닫힌 상태입니다. 차압 40 ㎩는 기준을 만족하고, 차압이 손잡이에 거는 기여분은 약 46.7 N입니다.</p>
-          <p class="pw-note"><b>실패 조건 체험</b> — 차압을 <b> 39 ㎩</b>로 내려 ‘최소차압 미달’을 확인하고, 다시 40 ㎩로 올린 뒤 <b> 문 열기</b>를 눌러 방연풍속 타일이 0.7 ㎧(복도 모드에서는 0.5 ㎧)를 넘는지 본다. 공급 풍량을 1.0 ㎥/s까지 내리면
-            문을 연 순간 방연풍속이 목표 아래로 떨어진다.</p><p class="pw-note">손잡이 기여분은 차압을 올릴수록 커지지만 <b> 110 N과 직접 비교하지 않는다</b> —
-            개방력은 전 출입문을 닫고 가동한 상태에서 재는 실측값이다(2. 22. 2. 5. 3).</p>
+          <p class="pw-note"><b>실패 조건 체험</b> — 급기 풍량을 <b>1.50 ㎥/s</b>로 내리고 <b>③ 문 1개 개방</b>에서 방연풍속이 기준 아래로 떨어지는지 본다. 과압방지 없음으로 바꾸면 ④에서 차압이 100 ㎩를 넘어 개방력 차압분이 110 N을 넘는다.</p>
+          <p class="pw-note">화면의 <b>개방력 차압분</b>(ΔP×A×W/2÷0.9)은 문짝에 걸리는 차압이 손잡이에 남기는 몫이다. 실제 개방력은 자동폐쇄장치·경첩·래치 저항까지 더해 <b>가동 중 실측</b>으로 110 N 이하를 판정한다(개방력, 2.3.2).</p>
         </div>
+
       </section>
 
       <!-- ══ 16.3 ═════════════════════════════════════════ -->
@@ -1795,6 +2972,8 @@
       제작: 머꽁이부하 (2026-12-12 06:42) · 검수: ChatGPT (2026-12-11 06:10 / 07:00)
       <br />
       07:00 검수 반영: 머꽁이부하 (2026-12-12 06:42, ChatGPT 12-11 07:00 지적 — 급기량 구성 막대 도해의 단위 환산 두 단계 표기·동일 문 4개 합계 표현 한정)
+      <br />
+      23:00 화면 개편: 시뮬레이터 ①을 <b>방재실 HMI</b>(3개 층 단면·급기 수직풍도·시로코 팬·자동차압급기댐퍼·방화문·과압방지 플랩, 기류·연기 입자, 4단계 재생/일시정지, 사운드·앰비언트 BGM)로 교체했습니다. 수치와 판정식은 그대로이고, 개방력은 <b>차압분</b>과 <b>실측 판정</b>을 화면에서 분리해 표기합니다.
     </p>
 
     <div data-inspection-mount data-inspection-src="#fx-inspection-data-1212"></div>
@@ -1919,236 +3098,861 @@
       function fmt2(v) { return (Math.round(v * 100) / 100).toFixed(2); }
       function fmt3(v) { return (Math.round(v * 1000) / 1000).toFixed(3); }
 
-      /* ══════════════════════════════════════════════════════
-         ① 닫힌 문의 차압 · 열린 문의 방연풍속
-         ══════════════════════════════════════════════════════ */
-      (function () {
-        var cv = $("smk1Cv"); if (!cv) return;
-        var elP = $("smk1Pr"), elW = $("smk1Wr"), elQ = $("smk1Qr");
-        var on = true, sfxOn = true, prog = 1, raf = null;
-        var open = false, corr = false, spr = false;
+        /* ── 2026-12-12 · 방재실 HMI 시뮬레이터 (smk3) — 2026-12-12 23:5x 이식 ───────── */
+    (function(){
+      "use strict";
+      const ROOT = document.getElementById("smk3");
+      if (!ROOT) return;
+      const $  = (s,r)=> (r||ROOT).querySelector(s);
+      const $$ = (s,r)=> Array.prototype.slice.call((r||ROOT).querySelectorAll(s));
 
-        function vals() {
-          var dP = parseFloat(elP.value) || 0;
-          var w = parseFloat(elW.value) || 1;
-          var q = parseFloat(elQ.value) || 0;
-          var A = w * 2.1;
-          var need = spr ? 12.5 : 40;
-          var vT = corr ? 0.5 : 0.7;
-          var F = dP * A, M = F * (w / 2), Fh = M / 0.90;
-          var v = q / A;
-          return { dP: dP, w: w, q: q, A: A, need: need, vT: vT, F: F, M: M, Fh: Fh, v: v };
-        }
+      const A_DOOR = 2.1, W_DOOR = 1.0, L_ARM = 0.9, CD = 0.827, NDOOR = 4;
+      const S = { mode:"normal", method:"lobby", spr:false, relief:true, fan:1.96, setdp:40, gap:0.0111 };
 
-        function tiles() {
-          var v = vals();
-          $("smk1Pv").textContent = v.dP.toFixed(0);
-          $("smk1Wv").textContent = v.w.toFixed(2);
-          $("smk1Qv").textContent = v.q.toFixed(2);
-          $("smk1P").textContent = v.dP.toFixed(0);
-          $("smk1F").textContent = Math.round(v.F);
-          $("smk1H").textContent = v.Fh.toFixed(1);
-          $("smk1V").textContent = open ? v.v.toFixed(2) : "—";
+      const dpMin  = ()=> S.spr ? 12.5 : 40;
+      const vReq   = ()=> S.method === "both" ? 0.5 : 0.7;
+      const leakOf = (dp, n)=> CD * S.gap * (n||NDOOR) * Math.sqrt(Math.max(dp,0));
+      const forceOf= dp => dp * (A_DOOR * W_DOOR / 2 / L_ARM);
+      const R = n => Math.round(n);
+      const clamp = (v,a,b)=> Math.max(a, Math.min(b, v));
 
-          var a = $("smk1ChipA"), b = $("smk1ChipB");
-          var okP = v.dP >= v.need;
-          a.textContent = okP
-            ? "✅ 최소차압 충족 — " + v.dP.toFixed(0) + " ㎩ ≥ " + v.need + " ㎩"
-            : "❌ 최소차압 미달 — " + v.dP.toFixed(0) + " ㎩ < " + v.need + " ㎩";
-          a.className = "pw-chip " + (okP ? "ok" : "bad");
+      /* ══════════ 사운드 ══════════ */
+      const Sound = (function(){
+        let ctx=null, master=null, sfxBus=null, bgmBus=null, fanNode=null, fanGain=null, fanFilter=null;
+        let on=true, ready=false, bgmTimer=null, bgmPlaying=false, chordIdx=0;
+        let noiseBuf=null;
 
-          if (!open) {
-            b.textContent = "문 닫힘 — 방연풍속은 개방 시 값";
-            b.className = "pw-chip";
-          } else {
-            var okV = v.v >= v.vT;
-            b.textContent = (okV ? "✅ 방연풍속 충족 — " : "❌ 방연풍속 미달 — ") + v.v.toFixed(2) + " ㎧ / 목표 " + v.vT + " ㎧";
-            b.className = "pw-chip " + (okV ? "ok" : "bad");
+        function makeNoise(){
+          const len = ctx.sampleRate*2, buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          let last=0;
+          for(let i=0;i<len;i++){
+            const w = Math.random()*2-1;
+            last = (last + 0.02*w)/1.02;
+            d[i] = last*3.2 + w*0.35;
           }
-
-          $("smk1Stg").textContent = open
-            ? "문 열림 — 개구부 차압은 낮아지고 방어는 방연풍속으로 넘어갑니다"
-            : (okP ? "문 닫힘 — 차압으로 연기 침투를 막습니다" : "문 닫힘 — 차압이 기준 아래로 떨어졌습니다");
-
-          $("smk1E1").textContent = v.dP.toFixed(0) + " ㎩";
-          $("smk1E2").textContent = v.A.toFixed(2) + " ㎡";
-          $("smk1E3").textContent = v.w.toFixed(2) + " m";
-          $("smk1E4").textContent = "F = " + v.dP.toFixed(0) + " × " + v.A.toFixed(2) + " = " + Math.round(v.F) + " N → M = " + Math.round(v.F) + " × " + (v.w / 2).toFixed(2) + " = " + v.M.toFixed(1) + " N·m";
-          $("smk1E5").textContent = "F손 = " + v.M.toFixed(1) + " ÷ 0.90 ≈ " + v.Fh.toFixed(1) + " N";
+          return buf;
         }
-
-        function draw() {
-          var o = fit(cv, 0.58), c = o.c, W = o.W, H = o.H, p = pal(), v = vals();
-          c.fillStyle = p.bg; c.fillRect(0, 0, W, H);
-
-          var top = 24, bot = H - 30;
-          var x0 = W * 0.03;
-          var xStairW = W * 0.18;
-          var xStair = x0, xSupX = xStair + xStairW, xSupW = W * 0.36;
-          var doorX = xSupX + xSupW;
-          var xRoom = doorX + 8, xRoomW = W - xRoom - x0;
-
-          c.save();
-          c.fillStyle = p.card; c.strokeStyle = p.line; c.lineWidth = 1.2;
-          rr(c, xStair, top, xStairW, bot - top, 6); c.fill(); c.stroke();
-          c.fillStyle = p.blueL; c.strokeStyle = p.blue; c.lineWidth = 1.3;
-          rr(c, xSupX, top, xSupW, bot - top, 6); c.fill(); c.stroke();
-          c.fillStyle = p.redL; c.strokeStyle = p.red; c.lineWidth = 1.2;
-          rr(c, xRoom, top, xRoomW, bot - top, 6); c.fill(); c.stroke();
-          c.restore();
-
-          txt(c, "계단실", xStair + xStairW / 2, top + 12, 8, p.ink2, "center", 800);
-          txt(c, "부속실", xSupX + xSupW / 2, top + 12, 8.2, p.blue, "center", 800);
-          txt(c, "+" + v.dP.toFixed(0) + " ㎩", xSupX + xSupW / 2, top + 26, 7.4, p.blue, "center", 800);
-          txt(c, "옥내", xRoom + xRoomW / 2, top + 12, 8, p.red, "center", 800);
-          txt(c, "0 ㎩ 기준", xRoom + xRoomW / 2, top + 26, 6.8, p.red, "center", 700);
-
-          var g1 = top + (bot - top) * 0.34, g2 = top + (bot - top) * 0.74;
-
-          c.save(); c.fillStyle = p.ink3;
-          c.fillRect(doorX - 3, top, 4, g1 - top);
-          c.fillRect(doorX - 3, g2, 4, bot - g2);
-          c.restore();
-
-          if (!open) {
-            c.save(); c.strokeStyle = p.ink2; c.lineWidth = 3;
-            c.beginPath(); c.moveTo(doorX - 1, g1); c.lineTo(doorX - 1, g2); c.stroke();
-            c.restore();
-            txt(c, "문 닫힘", xSupX + xSupW - 8, top + 42, 6.8, p.ink3, "right", 700);
-
-            var n = 3;
-            for (var i = 0; i < n; i++) {
-              var yy = g1 + ((g2 - g1) / (n + 1)) * (i + 1);
-              var len = 10 + (v.dP / 80) * (xRoomW * 0.45);
-              arrow(c, doorX - 3, yy, doorX - 3 + len, yy, p.blue, 1.7);
-            }
-            txt(c, "틈새 누설 — 차압에 비례", xSupX + 6, bot - 12, 6.8, p.blue, "left", 800);
-
-            arrow(c, xRoom + xRoomW - 8, top + 56, doorX + 26, top + 56, p.red, 1.2);
-            txt(c, "연기 침투 시도 — 밀려남", xRoom + xRoomW - 8, top + 44, 6.6, p.red, "right", 700);
-          } else {
-            var L = (g2 - g1) * 0.92;
-            var ex = doorX - 3 - L * 0.86, ey = g2 - L * 0.50;
-            c.save();
-            c.strokeStyle = p.ink3; c.lineWidth = 1; c.setLineDash([3, 3]);
-            c.beginPath(); c.arc(doorX - 3, g2, L, -Math.PI * 5 / 6, -Math.PI / 2); c.stroke();
-            c.restore();
-            c.save(); c.strokeStyle = p.ink2; c.lineWidth = 2.6;
-            c.beginPath(); c.moveTo(doorX - 3, g2); c.lineTo(ex, ey); c.stroke();
-            c.restore();
-            txt(c, "문 열림", xSupX + xSupW - 8, top + 42, 6.8, p.ink3, "right", 700);
-
-            var n2 = 3;
-            for (var k = 0; k < n2; k++) {
-              var yy2 = g1 + ((g2 - g1) / (n2 + 1)) * (k + 1);
-              var len2 = Math.min(xRoomW * 0.78, 12 + (v.v / 1.2) * (xRoomW * 0.62));
-              arrow(c, doorX - 3, yy2, doorX - 3 + len2, yy2, p.blue, 2.4);
-            }
-            txt(c, "방연 " + v.v.toFixed(2) + " ㎧ / 목표 " + v.vT.toFixed(1),
-              xSupX + 6, bot - 12, 6.8, v.v >= v.vT ? p.green : p.red, "left", 800);
-
-            arrow(c, xRoom + xRoomW - 8, top + 56, doorX + 26, top + 56, p.red, 1.2);
-            txt(c, "연기 침투 시도 — 밀려남", xRoom + xRoomW - 8, top + 42, 6.6, p.red, "right", 700);
-          }
-
-          txt(c, "ΔP×A = " + Math.round(v.F) + " N(문짝 합력) · 손잡이 차압 기여분 " + v.Fh.toFixed(1) + " N — 실제 개방력 아님",
-            x0, H - 12, 6.8, p.ink3, "left", 700);
+        function init(){
+          if(ctx) return ctx;
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if(!AC) return null;
+          ctx = new AC();
+          master = ctx.createGain(); master.gain.value = on ? 0.9 : 0; master.connect(ctx.destination);
+          sfxBus = ctx.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
+          bgmBus = ctx.createGain(); bgmBus.gain.value = 0.0; bgmBus.connect(master);
+          noiseBuf = makeNoise();
+          ready = true;
+          return ctx;
         }
+        function resume(){ if(ctx && ctx.state === "suspended") ctx.resume(); }
+        function now(){ return ctx ? ctx.currentTime : 0; }
 
-        function narrator() {
-          var v = vals(), s;
-          if (!open) {
-            s = v.dP >= v.need
-              ? "문이 닫힌 상태입니다. 차압 " + v.dP.toFixed(0) + " 파스칼은 최소차압 " + v.need + " 파스칼을 만족합니다. 차압이 손잡이에 거는 기여분은 약 " + v.Fh.toFixed(1) + " 뉴턴이지만, 실제 개방력은 실측값입니다."
-              : "문이 닫힌 상태입니다. 차압 " + v.dP.toFixed(0) + " 파스칼은 최소차압 " + v.need + " 파스칼에 못 미쳐 연기가 침투할 수 있습니다.";
-          } else {
-            s = "문이 열렸습니다. 개구부 차압은 급격히 낮아지지만 0 은 아니고, 방어는 방연풍속으로 넘어갑니다. 지금 방연풍속은 " + v.v.toFixed(2) + " 미터 매초로 목표 " + v.vT + " 미터 매초 " + (v.v >= v.vT ? "를 만족합니다." : "에 미달합니다.");
-          }
-          $("smk1Narr").textContent = s;
-          return s;
+        function fanStart(){
+          if(!ready) return;
+          if(fanNode) return;
+          const src = ctx.createBufferSource();
+          src.buffer = noiseBuf; src.loop = true;
+          fanFilter = ctx.createBiquadFilter(); fanFilter.type = "bandpass"; fanFilter.frequency.value = 420; fanFilter.Q.value = 0.8;
+          fanGain = ctx.createGain(); fanGain.gain.value = 0.0;
+          src.connect(fanFilter); fanFilter.connect(fanGain); fanGain.connect(sfxBus);
+          src.start();
+          fanNode = src;
         }
-
-        var t0 = 0;
-        function loop(ts) {
-          if (!t0) t0 = ts;
-          prog = Math.min(1, (ts - t0) / 1200);
-          draw();
-          $("smk1Clk").textContent = Math.round(prog * 100) + " %";
-          if (prog < 1) raf = requestAnimationFrame(loop);
-          else { raf = null; $("smk1Clk").textContent = "완료"; if (sfxOn) okTone(); }
+        function fanLevel(v){
+          if(!ready || !fanGain) return;
+          const t = now();
+          fanGain.gain.setTargetAtTime(0.03 + 0.20*v, t, 0.25);
+          fanFilter.frequency.setTargetAtTime(320 + 900*v, t, 0.3);
         }
+        function whoosh(dur, f0, f1, gain){
+          if(!ready) return;
+          const t = now();
+          const src = ctx.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+          const bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.1;
+          bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t+dur);
+          const g = ctx.createGain(); g.gain.value = 0;
+          g.gain.linearRampToValueAtTime(gain, t+0.05);
+          g.gain.exponentialRampToValueAtTime(0.0008, t+dur);
+          src.connect(bp); bp.connect(g); g.connect(sfxBus);
+          src.start(t); src.stop(t+dur+0.05);
+        }
+        function tone(freq, dur, gain, type, slideTo){
+          if(!ready) return;
+          const t = now();
+          const o = ctx.createOscillator(); o.type = type || "sine"; o.frequency.value = freq;
+          if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t+dur);
+          const g = ctx.createGain(); g.gain.value = 0;
+          g.gain.linearRampToValueAtTime(gain, t+0.012);
+          g.gain.exponentialRampToValueAtTime(0.0005, t+dur);
+          o.connect(g); g.connect(sfxBus); o.start(t); o.stop(t+dur+0.02);
+        }
+        function click(){
+          if(!ready || !on) return;
+          tone(1650, 0.035, 0.045, "square", 900);
+        }
+        function doorOpen(){
+          if(!ready || !on) return;
+          tone(180, 0.09, 0.10, "triangle", 90);
+          whoosh(0.85, 1100, 220, 0.30);
+          tone(320, 0.16, 0.05, "sine", 520);
+        }
+        function doorClose(){
+          if(!ready || !on) return;
+          tone(90, 0.28, 0.16, "sine", 48);
+          whoosh(0.3, 600, 160, 0.16);
+        }
+        function alarm(){
+          if(!ready || !on) return;
+          [0, .22].forEach((d, i) => {
+            setTimeout(() => { tone(i ? 988 : 740, 0.16, 0.09, "sine"); tone(i ? 1480 : 1110, 0.1, 0.03, "triangle"); }, d*1000);
+          });
+        }
+        function good(){
+          if(!ready || !on) return;
+          [523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => tone(f, 0.42, 0.055, "sine"), i*90));
+        }
+        function bgmChord(){
+          if(!ready || !bgmPlaying) return;
+          const chords = [
+            [220.00, 261.63, 329.63],
+            [174.61, 220.00, 261.63],
+            [196.00, 246.94, 293.66],
+            [261.63, 329.63, 392.00]
+          ];
+          const freqs = chords[chordIdx % chords.length]; chordIdx++;
+          const t = now(), G = 5.2;
+          const g = ctx.createGain(); g.gain.value = 0; g.connect(bgmBus);
+          const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 760; lp.Q.value = 0.4;
+          lp.connect(g);
+          const oscs = [];
+          freqs.forEach((f, i) => {
+            const o = ctx.createOscillator();
+            o.type = i === 0 ? "sine" : "triangle";
+            o.frequency.value = f * (i === 2 ? 1.001 : 1);
+            const og = ctx.createGain(); og.gain.value = i === 0 ? 0.55 : 0.30;
+            o.connect(og); og.connect(lp); o.start(t); oscs.push(o);
+          });
+          const drone = ctx.createOscillator(); drone.type = "sine"; drone.frequency.value = 55;
+          const dg = ctx.createGain(); dg.gain.value = 0.22; drone.connect(dg); dg.connect(g); drone.start(t); oscs.push(drone);
 
-        [elP, elW, elQ].forEach(function (el) {
-          el.addEventListener("input", function () { tiles(); draw(); });
-          el.addEventListener("change", function () { tiles(); draw(); say(narrator(), on); });
-        });
-        Array.prototype.forEach.call(document.querySelectorAll("#smk1 [data-s1m]"), function (b) {
-          b.addEventListener("click", function () {
-            corr = b.getAttribute("data-s1m") === "corr";
-            Array.prototype.forEach.call(document.querySelectorAll("#smk1 [data-s1m]"), function (x) { x.classList.toggle("on", x === b); });
-            tiles(); draw(); say(narrator(), on); if (sfxOn) okTone();
-          });
-        });
-        $("smk1Door").addEventListener("click", function () {
-          open = !open;
-          this.textContent = open ? "🚪 문 닫기" : "🚪 문 열기";
-          this.classList.toggle("on", open);
-          tiles(); draw(); say(narrator(), on); if (sfxOn) (open ? okTone : warnTone)();
-        });
-        $("smk1Spr").addEventListener("click", function () {
-          spr = !spr;
-          this.textContent = spr ? "💧 스프링클러 있음" : "💧 스프링클러 없음";
-          this.classList.toggle("on", spr);
-          tiles(); draw(); say(narrator(), on);
-        });
-        $("smk1Play").addEventListener("click", function () {
-          if (raf) { cancelAnimationFrame(raf); raf = null; }
-          if (prog >= 1) prog = 0;
-          t0 = 0; raf = requestAnimationFrame(loop); say(narrator(), on);
-        });
-        $("smk1Bad").addEventListener("click", function () {
-          elP.value = 20; elW.value = 1.0; elQ.value = 1.47; open = false; spr = false; corr = false;
-          $("smk1Door").textContent = "🚪 문 열기"; $("smk1Door").classList.remove("on");
-          $("smk1Spr").textContent = "💧 스프링클러 없음"; $("smk1Spr").classList.remove("on");
-          Array.prototype.forEach.call(document.querySelectorAll("#smk1 [data-s1m]"), function (x) {
-            x.classList.toggle("on", x.getAttribute("data-s1m") === "room");
-          });
-          if (raf) { cancelAnimationFrame(raf); raf = null; }
-          prog = 1; $("smk1Clk").textContent = "—";
-          tiles(); draw(); if (sfxOn) warnTone(); say(narrator(), on);
-        });
-        $("smk1Good").addEventListener("click", function () {
-          elP.value = 40; elW.value = 1.0; elQ.value = 1.47; open = true; spr = false; corr = false;
-          $("smk1Door").textContent = "🚪 문 닫기"; $("smk1Door").classList.add("on");
-          $("smk1Spr").textContent = "💧 스프링클러 없음"; $("smk1Spr").classList.remove("on");
-          Array.prototype.forEach.call(document.querySelectorAll("#smk1 [data-s1m]"), function (x) {
-            x.classList.toggle("on", x.getAttribute("data-s1m") === "room");
-          });
-          if (raf) { cancelAnimationFrame(raf); raf = null; }
-          prog = 1; $("smk1Clk").textContent = "—";
-          tiles(); draw(); if (sfxOn) okTone(); say(narrator(), on);
-        });
-        $("smk1Reset").addEventListener("click", function () {
-          elP.value = 40; elW.value = 1.0; elQ.value = 1.47; open = false; spr = false; corr = false;
-          $("smk1Door").textContent = "🚪 문 열기"; $("smk1Door").classList.remove("on");
-          $("smk1Spr").textContent = "💧 스프링클러 없음"; $("smk1Spr").classList.remove("on");
-          Array.prototype.forEach.call(document.querySelectorAll("#smk1 [data-s1m]"), function (x) {
-            x.classList.toggle("on", x.getAttribute("data-s1m") === "room");
-          });
-          if (raf) { cancelAnimationFrame(raf); raf = null; }
-          prog = 1; $("smk1Clk").textContent = "—";
-          tiles(); draw(); narrator();
-        });
-        $("smk1Voice").addEventListener("click", function () {
-          on = !on; this.classList.toggle("on", on); this.textContent = on ? "🔊 내레이션" : "🔇 내레이션";
-          if (!on && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-        });
-        $("smk1Sfx").addEventListener("click", function () {
-          sfxOn = !sfxOn; this.classList.toggle("on", sfxOn); this.textContent = sfxOn ? "🎵 효과음" : "🔕 효과음";
-        });
-        (window.__fxRedraw = window.__fxRedraw || []).push(function () { tiles(); draw(); });
-        tiles(); draw();
+          g.gain.linearRampToValueAtTime(0.26, t + 1.6);
+          g.gain.setValueAtTime(0.26, t + G - 1.6);
+          g.gain.linearRampToValueAtTime(0, t + G);
+          oscs.forEach(o => o.stop(t + G + 0.1));
+          if(bgmPlaying) bgmTimer = setTimeout(bgmChord, (G - 1.2) * 1000);
+        }
+        function bgmStart(){
+          if(!ready) return;
+          bgmPlaying = true;
+          bgmBus.gain.cancelScheduledValues(now());
+          bgmBus.gain.setTargetAtTime(on ? 0.55 : 0, now(), 0.8);
+          if(!bgmTimer) bgmChord();
+        }
+        function bgmStop(){
+          if(!ready) return;
+          bgmPlaying = false;
+          if(bgmTimer){ clearTimeout(bgmTimer); bgmTimer = null; }
+          bgmBus.gain.cancelScheduledValues(now());
+          bgmBus.gain.setTargetAtTime(0, now(), 0.35);
+        }
+        function setOn(v){
+          on = v;
+          if(!ctx) { if(v) { init(); resume(); } return; }
+          master.gain.setTargetAtTime(v ? 0.9 : 0, now(), 0.15);
+          if(v) resume();
+        }
+        return {
+          init, resume, fanStart, fanLevel, doorOpen, doorClose, alarm, good, click,
+          bgmStart, bgmStop, setOn,
+          isReady: ()=> ready,
+          isOn: ()=> on
+        };
       })();
+
+      /* ══════════ 단계 ══════════ */
+      const SEQ = [
+        { key:"normal", tag:"① 평상시", dur:4200,
+          note:"문이 닫혀 있고 압력차가 없으면 문틈을 지나는 기류도 없다 — 제연은 아직 준비 상태다." },
+        { key:"fire", tag:"② 화재 감지 → 가압", dur:6200,
+          note:"급기량이 문틈 누설량과 같아지는 지점에서 차압이 선다. 누설이 √ΔP에 비례하므로 차압은 공급량의 제곱으로 오른다." },
+        { key:"door", tag:"③ 피난 문 1개 개방", dur:6800,
+          note:"열린 층은 차압이 무너지고(0 ㎩에 가깝게) 방어가 방연풍속으로 넘어간다. 닫힌 나머지 층은 70 %(28 ㎩) 이상을 지킨다." },
+        { key:"over", tag:"④ 과압 → 방지장치 동작", dur:7400,
+          note:"문이 모두 닫히면 누설보다 공급이 커져 압력이 오른다. 플랩댐퍼가 압력을 빼고 자동차압급기댐퍼가 풍량을 줄여 개방력을 110 N 이하로 되돌린다." }
+      ];
+      const seq = { on:false, idx:0, t:0, playing:false };
+      const disp = { dp1:0, dp2:0, dp3:0, dps:0, v:0, damper:0, q:0, relief:0, door:0, flap:0, fan:0 };
+      let paused = false;
+
+      function overState(){
+        if(seq.on && seq.idx === 3 && seq.playing){
+          const p = seq.t / SEQ[3].dur;
+          if(p < .40) return { dp: Math.min(160, 30 + 46*S.fan), relief:0 };
+          return { dp: 48, relief:1 };
+        }
+        if(!S.relief) return { dp: Math.min(160, 30 + 46*S.fan), relief:0 };
+        return { dp: 48, relief:1 };
+      }
+
+      function targets(){
+        const t = { dp1:0, dp2:0, dp3:0, dps:0, v:0, damper:0, q:0, relief:0, door:0, dpClosed:0, vOn:false, on:S.mode !== "normal" };
+        if(!t.on) return t;
+        t.q = S.fan;
+        let base;
+        const need = leakOf(S.setdp);
+        if(S.fan >= need){ base = S.setdp; t.damper = clamp(need/S.fan*100, 4, 100); }
+        else { base = Math.pow(S.fan/(CD*S.gap*NDOOR), 2); t.damper = 100; }
+        if(S.mode === "over"){
+          const o = overState(); base = o.dp; t.relief = o.relief;
+          t.damper = o.relief ? clamp(leakOf(48)/S.fan*100, 10, 100) : 100;
+        }
+        t.dp1 = t.dp2 = t.dp3 = base; t.dpClosed = base;
+        if(S.mode === "door"){
+          const other = leakOf(base, 3);
+          t.v = Math.max(0, (S.fan - other)/A_DOOR); t.vOn = true;
+          t.dp2 = clamp(1.5 + 8*Math.min(1, t.v), 1, 12);
+          t.damper = clamp((1.47 + leakOf(base))/S.fan*100, 4, 100);
+          t.door = 1;
+        }
+        if(S.method === "both") t.dps = (S.mode === "over" && !t.relief) ? Math.max(0, base - 14) : Math.max(0, base - 2);
+        return t;
+      }
+
+      /* ══════════ 요소 ══════════ */
+      const plant = $("#smk3-plant");
+      const fields = {};
+      $$("[data-f]").forEach(el => { (fields[el.dataset.f] = fields[el.dataset.f] || []).push(el); });
+      function put(k, v){ const a = fields[k]; if(a) for(let i=0;i<a.length;i++){ if(a[i].textContent !== v) a[i].textContent = v; } }
+
+      const els = {
+        dp2: $$('[data-g="dp2"]'), dp1: $$('[data-g="dp1"]'), dp3: $$('[data-g="dp3"]'),
+        dps: $$('[data-g="dps"]'), giV: $("#smk3-giV"),
+        verdict: $("#smk3-verdict"), vdTxt: $("#smk3-vdTxt"), vdSub: $("#smk3-vdSub"),
+        sysLed: $("#smk3-sysLed"), sysTxt: $("#smk3-sysTxt"), runLed: $("#smk3-runLed"),
+        ticker: $("#smk3-ticker"), prog: $("#smk3-prog"), stageTag: $("#smk3-stageTag"), stageNote: $("#smk3-stageNote"),
+        lvs: $$(".vent .lv"), leafs: $$(".dr .leaf"), fan: $("#smk3-fanBlades"),
+        flap: $(".relief .flap"), trendNow: $("#smk3-trendNow"),
+        fcFan: $("#smk3-fcFan"), fcForce: $("#smk3-fcForce")
+      };
+      const lamp = {};
+      ["lp1","lp2","lp3","lp4","lp5"].forEach(id => { lamp[id] = { el: $("#smk3-"+id), em: $("#smk3-"+id+" em"), i: $("#smk3-"+id+" i") }; });
+
+      /* ══════════ 게이지 ══════════ */
+      function buildGauge(host, max, label, warnFrac){
+        const cx = 60, cy = 62, R1 = 45, R2 = 37, R3 = 29, n = 12;
+        let s = '<svg viewBox="0 0 120 74">';
+        s += '<path d="M'+(cx-R1)+' '+cy+' A'+R1+' '+R1+' 0 0 1 '+(cx+R1)+' '+cy+'" fill="none" stroke="rgba(90,170,210,.20)" stroke-width="9" stroke-linecap="round"/>';
+        if(warnFrac != null){
+          const a0 = Math.PI*(1-warnFrac);
+          s += '<path d="M'+(cx+Math.cos(a0)*R1).toFixed(1)+' '+(cy-Math.sin(a0)*R1).toFixed(1)+' A'+R1+' '+R1+' 0 0 1 '+(cx+R1)+' '+cy+'" fill="none" stroke="rgba(34,245,160,.55)" stroke-width="9" stroke-linecap="round"/>';
+        }
+        for(let i=0;i<=n;i++){
+          const rad = Math.PI*(1 - i/n);
+          const x1 = cx+Math.cos(rad)*R1, y1 = cy-Math.sin(rad)*R1;
+          const rr = i%3===0 ? R2-4 : R2;
+          const x2 = cx+Math.cos(rad)*rr, y2 = cy-Math.sin(rad)*rr;
+          s += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="'+(i%3===0?'rgba(200,240,255,.9)':'rgba(110,180,215,.5)')+'" stroke-width="'+(i%3===0?1.5:1)+'"/>';
+          if(i%3===0){
+            const v = max*i/n;
+            s += '<text x="'+(cx+Math.cos(rad)*R3).toFixed(1)+'" y="'+(cy-Math.sin(rad)*R3+2.6).toFixed(1)+'" font-size="6.4" fill="#8fc4d8" text-anchor="middle" font-family="ui-monospace,monospace">'+(v>=10?Math.round(v):v.toFixed(1))+'</text>';
+          }
+        }
+        s += '<g class="needle" transform="rotate(-90 '+cx+' '+cy+')">'
+           + '<line x1="'+cx+'" y1="'+cy+'" x2="'+cx+'" y2="'+(cy-R2-1)+'" stroke="#ff3d5a" stroke-width="2.2" stroke-linecap="round" style="filter:drop-shadow(0 0 5px rgba(255,61,90,.95))"/>'
+           + '</g>';
+        s += '<circle cx="'+cx+'" cy="'+cy+'" r="5.2" fill="#08202f" stroke="#7fe6ff" stroke-width="1.2"/>'
+           + '<circle cx="'+cx+'" cy="'+cy+'" r="1.8" fill="#c8ffff"/>';
+        s += '</svg>';
+        host.insertAdjacentHTML("beforeend", s);
+        return host.querySelector(".needle");
+      }
+      const needleDP = buildGauge($("#smk3-agDP"), 120, "dp", 40/120);
+      const needleV  = buildGauge($("#smk3-agV"), 1.2, "v", 0.7/1.2);
+
+      /* ══════════ 파티클 ══════════ */
+      const cvs = $("#smk3-flow"), ctx = cvs.getContext("2d");
+      let W=0, H=0, DPR=1;
+      const G = { floors:[], riserX:0, riserTop:0, riserBot:0, exX:0, exTop:0 };
+
+      function measure(){
+        const pr = plant.getBoundingClientRect();
+        DPR = Math.min(2, window.devicePixelRatio || 1);
+        W = pr.width; H = pr.height;
+        cvs.width = Math.round(W*DPR); cvs.height = Math.round(H*DPR);
+        cvs.style.width = W+"px"; cvs.style.height = H+"px";
+        ctx.setTransform(DPR,0,0,DPR,0,0);
+        const rel = el => { const r = el.getBoundingClientRect(); return { x:r.left-pr.left, y:r.top-pr.top, w:r.width, h:r.height }; };
+        const rs = rel($(".riser.s")), re = rel($(".riser.e"));
+        G.riserX = rs.x + rs.w/2; G.riserTop = rs.y; G.riserBot = rs.y + rs.h;
+        G.exX = re.x + re.w/2; G.exTop = re.y;
+        G.floors = [3,2,1].map(f => {
+          const fl = rel($('.floor[data-fl="'+f+'"]'));
+          const pipe = rel($('.floor[data-fl="'+f+'"] .duct.sup'));
+          const vent = rel($('.floor[data-fl="'+f+'"] .vent.sup'));
+          const exd = rel($('.floor[data-fl="'+f+'"] .duct.exh'));
+          const drEl = $('.floor[data-fl="'+f+'"] .dr.main') || $('.floor[data-fl="'+f+'"] .dr.stair');
+          const dr = drEl ? rel(drEl) : { x:0, y:0, w:0, h:0 };
+          const g = rel($('.floor[data-fl="'+f+'"] .rm.g'));
+          return { f:f, y:fl.y, h:fl.h, pipeY: pipe.y + pipe.h/2, ventX: vent.x + vent.w/2,
+                   ventY: vent.y, doorX: dr.x, doorY: dr.y + dr.h*0.44,
+                   exhX: exd.x + exd.w*0.12, exhY: exd.y + exd.h/2,
+                   gx:g.x, gy:g.y, gw:g.w, gh:g.h };
+        });
+      }
+
+      function pathOf(pts){
+        const segs=[]; let total=0;
+        for(let i=1;i<pts.length;i++){
+          const a=pts[i-1], b=pts[i];
+          const len = Math.hypot(b[0]-a[0], b[1]-a[1]);
+          segs.push({a:a,b:b,len:len,acc:total}); total += len;
+        }
+        return { segs:segs, total: total||1 };
+      }
+      function at(p,t){
+        const d = t*p.total;
+        for(let i=0;i<p.segs.length;i++){
+          const s=p.segs[i];
+          if(d <= s.acc + s.len){
+            const k = s.len ? (d-s.acc)/s.len : 0;
+            return [s.a[0]+(s.b[0]-s.a[0])*k, s.a[1]+(s.b[1]-s.a[1])*k];
+          }
+        }
+        const l = p.segs[p.segs.length-1];
+        return [l.b[0], l.b[1]];
+      }
+
+      function sprite(inner, mid, size){
+        const c = document.createElement("canvas"); c.width = c.height = size;
+        const g = c.getContext("2d");
+        const grd = g.createRadialGradient(size/2,size/2,0,size/2,size/2,size/2);
+        grd.addColorStop(0, inner); grd.addColorStop(.30, mid); grd.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = grd; g.fillRect(0,0,size,size);
+        return c;
+      }
+      const SP = {
+        sup:   sprite("rgba(240,255,255,1)","rgba(34,200,255,.85)",26),
+        sup2:  sprite("rgba(225,250,255,1)","rgba(43,123,255,.80)",22),
+        jet:   sprite("rgba(255,253,230,1)","rgba(255,180,20,.85)",28),
+        leak:  sprite("rgba(255,248,215,1)","rgba(255,196,77,.65)",16),
+        ex:    sprite("rgba(255,238,225,1)","rgba(255,100,30,.75)",22),
+        smoke: sprite("rgba(200,212,224,.50)","rgba(110,130,150,.26)",48),
+        smokeR:sprite("rgba(255,150,140,.46)","rgba(150,40,30,.20)",56),
+        ember: sprite("rgba(255,235,170,1)","rgba(255,70,0,.9)",14)
+      };
+
+      const parts = [];
+      const acc = { sup:0, jet:0, leak:0, ex:0, smoke:0, ember:0 };
+      const countType = t => { let n=0; for(let i=0;i<parts.length;i++) if(parts[i].type===t) n++; return n; };
+
+      function topUp(dt){
+        const T = targets(), on = T.on;
+        const flow = on ? Math.max(.2, disp.q/2.6) : 0;
+
+        const supTarget = on ? Math.round(14 + 44*Math.pow(Math.min(1, Math.max(.18, disp.damper/100)), .6)) : 0;
+        acc.sup += dt*(supTarget*1.7 + 3);
+        while(acc.sup > 1){
+          acc.sup -= 1;
+          if(countType("sup") < supTarget){
+            const fl = G.floors[Math.floor(Math.random()*G.floors.length)];
+            if(fl){
+              const pts = [[G.riserX, G.riserBot-8],[G.riserX, fl.pipeY],[fl.ventX-6, fl.pipeY],[fl.ventX, fl.pipeY+16],[fl.ventX, fl.ventY+fl.h*0.45]];
+              parts.push({ type:"sup", p:pathOf(pts), t:Math.random()*0.05, speed:.15+.17*flow+Math.random()*.07,
+                           size:5.5+Math.random()*3.5, spr:Math.random()>.45?SP.sup:SP.sup2, wob:1.6, ph:Math.random()*6.28 });
+            }
+          }
+        }
+
+        const jetTarget = (S.mode==="door" && T.vOn) ? 38 : 0;
+        acc.jet += dt*jetTarget*1.8;
+        while(acc.jet > 1){
+          acc.jet -= 1;
+          if(countType("jet") < jetTarget){
+            const fl = G.floors[1];
+            if(fl){
+              const y0 = fl.doorY + (Math.random()-.5)*7;
+              parts.push({ type:"jet", p:pathOf([[fl.ventX, y0],[fl.doorX+6, y0],[fl.doorX-62, y0-(Math.random()*12-4)]]),
+                           t:Math.random()*.05, speed:.8+Math.random()*.5, size:6.5+Math.random()*4.5,
+                           spr:SP.jet, wob:3.2, ph:Math.random()*6.28 });
+            }
+          }
+        }
+
+        const leakTarget = (on && S.mode!=="door") ? 26 : 0;
+        acc.leak += dt*leakTarget*1.2;
+        while(acc.leak > 1){
+          acc.leak -= 1;
+          if(countType("leak") < leakTarget){
+            const fl = G.floors[1];
+            if(fl){
+              const y0 = fl.doorY + (Math.random()-.5)*9;
+              parts.push({ type:"leak", p:pathOf([[fl.doorX+1, y0],[fl.doorX-28-Math.random()*12, y0]]),
+                           t:Math.random()*.05, speed:.32+Math.random()*.18, size:5.2+Math.random()*2.6,
+                           spr:SP.leak, wob:.7, ph:Math.random()*6.28 });
+            }
+          }
+        }
+
+        const exTarget = on ? 18 : 0;
+        acc.ex += dt*exTarget*1.25;
+        while(acc.ex > 1){
+          acc.ex -= 1;
+          if(countType("ex") < exTarget){
+            const fl = G.floors[1];
+            if(fl){
+              parts.push({ type:"ex", p:pathOf([[fl.exhX, fl.exhY],[G.exX, fl.exhY],[G.exX, G.exTop+12]]),
+                           t:Math.random()*.05, speed:.40+Math.random()*.15, size:4.2+Math.random()*2,
+                           spr:SP.ex, wob:1.6, ph:Math.random()*6.28 });
+            }
+          }
+        }
+
+        acc.smoke += dt*30;
+        while(acc.smoke > 1){
+          acc.smoke -= 1;
+          if(countType("smoke") < 34){
+            const fl = G.floors[1];
+            if(fl){
+              parts.push({ type:"smoke", x: fl.gx + fl.gw*(.1+Math.random()*.78), y: fl.gy + fl.h*.92,
+                           vx:(Math.random()-.5)*8, vy:-(9+Math.random()*20), life:0, max:2.8+Math.random()*2.2,
+                           size:16+Math.random()*18, spr: Math.random()>.6?SP.smokeR:SP.smoke, ph:Math.random()*6.28 });
+            }
+          }
+        }
+
+        acc.ember += dt*15;
+        while(acc.ember > 1){
+          acc.ember -= 1;
+          if(countType("ember") < 16){
+            const fl = G.floors[1];
+            if(fl){
+              parts.push({ type:"ember", x: fl.gx + fl.gw*(.15+Math.random()*.42), y: fl.gy + fl.h*.93,
+                           vx:(Math.random()-.5)*20, vy:-(28+Math.random()*55), life:0, max:1.1+Math.random()*.9,
+                           size:1.8+Math.random()*2.2, spr:SP.ember, ph:Math.random()*6.28 });
+            }
+          }
+        }
+      }
+
+      function updateParts(dt){
+        for(let i=parts.length-1;i>=0;i--){
+          const q = parts[i];
+          if(q.type === "smoke" || q.type === "ember"){
+            q.life += dt;
+            q.x += (q.vx + Math.sin(q.life*1.6 + q.ph)*15)*dt;
+            q.y += q.vy*dt;
+            if(q.life > q.max) parts.splice(i,1);
+          }else{
+            q.t += q.speed*dt;
+            if(q.t >= 1) parts.splice(i,1);
+          }
+        }
+      }
+
+      function drawParts(){
+        ctx.clearRect(0,0,W,H);
+        ctx.globalCompositeOperation = "source-over";
+        for(let i=0;i<parts.length;i++){
+          const q = parts[i];
+          if(q.type !== "smoke") continue;
+          const k = q.life/q.max, s = q.size*(1+k*1.6);
+          ctx.globalAlpha = Math.sin(Math.min(1,k)*Math.PI)*1.0;
+          ctx.drawImage(q.spr, q.x-s, q.y-s, s*2, s*2);
+        }
+        ctx.globalCompositeOperation = "lighter";
+        for(let i=0;i<parts.length;i++){
+          const q = parts[i];
+          if(q.type === "smoke") continue;
+          let x, y, a = 1;
+          if(q.type === "ember"){ x=q.x; y=q.y; a = Math.max(0, 1-q.life/q.max); }
+          else{
+            const pt = at(q.p, Math.min(1,q.t)); x = pt[0]; y = pt[1];
+            if(q.wob) x += Math.sin(q.t*13 + q.ph)*q.wob*0.45;
+            a = Math.min(1, Math.sin(Math.min(1,q.t)*Math.PI)*2.4);
+            if(q.type === "leak") a *= .7;
+            /* 꼬리 */
+            if(q.type !== "leak"){
+              for(let k=1;k<=3;k++){
+                const pt2 = at(q.p, Math.max(0, q.t - k*0.012));
+                const s2 = q.size*(1-k*0.22);
+                ctx.globalAlpha = a*(0.34 - k*0.08);
+                ctx.drawImage(q.spr, pt2[0]-s2, pt2[1]-s2, s2*2, s2*2);
+              }
+            }
+          }
+          const s = q.size*(0.9+Math.random()*0.2);
+          ctx.globalAlpha = a;
+          ctx.drawImage(q.spr, x-s, y-s, s*2, s*2);
+        }
+        ctx.globalAlpha = 1;
+        ctx.globalCompositeOperation = "source-over";
+      }
+
+      /* ══════════ 렌더 ══════════ */
+      let lastLamp = {};
+      function render(){
+        const T = targets();
+        const d1 = disp.dp1, d2 = disp.dp2, d3 = disp.dp3;
+        const dpClosed = Math.max((S.mode === "door") ? Math.min(d1,d3) : Math.min(d1,d2,d3), 0);
+
+        put("dp2", String(R(d2))); put("dp1", String(R(d1))); put("dp3", String(R(d3)));
+        put("dps", T.dps ? String(R(disp.dps)) : "—");
+        put("v", T.vOn ? disp.v.toFixed(2) : "—");
+        put("q", (T.on ? disp.q : 0).toFixed(2));
+        put("qcap", S.fan.toFixed(2));
+        put("leak", leakOf(dpClosed).toFixed(3));
+        put("req", T.on ? (T.vOn ? (1.47+leakOf(dpClosed)) : leakOf(dpClosed)).toFixed(3) : "—");
+        put("force", String(R(forceOf(Math.max(d1,d2,d3)))));
+        put("dang", String(R(disp.damper*0.9)));
+        put("setdp", String(R(S.setdp)));
+        put("dpmin", S.spr ? "12.5" : "40");
+        put("vreq", vReq().toFixed(2));
+        put("gap", S.gap.toFixed(4));
+        put("qf", S.fan.toFixed(2));
+
+        const paint = (list, st) => list.forEach(el => { el.classList.remove("ok","bad","warn","dim"); el.classList.add(st); });
+        paint(els.dp2, S.mode === "door" ? (disp.v >= vReq() ? "ok" : "bad") : (d2 >= dpMin() ? "ok" : (d2 > .5 ? "bad" : "dim")));
+        paint(els.dp1, d1 >= dpMin() ? "ok" : (d1 > .5 ? "bad" : "dim"));
+        paint(els.dp3, d3 >= dpMin() ? "ok" : (d3 > .5 ? "bad" : "dim"));
+        els.dps.forEach(el => {
+          el.classList.toggle("hide", !T.dps);
+          el.classList.remove("ok","bad","warn","dim");
+          el.classList.add(!T.dps ? "dim" : (Math.abs(d2-disp.dps) <= 5 ? "ok" : "bad"));
+        });
+        els.giV.classList.toggle("hide", !T.vOn);
+        if(T.vOn){ els.giV.classList.remove("ok","bad","warn","dim"); els.giV.classList.add(disp.v >= vReq() ? "ok" : "bad"); }
+
+        const closedMin = (S.mode === "door") ? Math.min(d1,d3) : Math.min(d1,d2,d3);
+        const okDP = T.on && closedMin >= dpMin() - .05;
+        const okV  = T.vOn ? disp.v >= vReq() - .005 : null;
+        const ok70 = (S.mode === "door") ? closedMin >= .7*dpMin() - .05 : null;
+        const fMax = forceOf(Math.max(d1,d2,d3));
+        const okF = fMax <= 110.5;
+        const okSt = T.dps ? Math.abs(d2-disp.dps) <= 5.05 : null;
+
+        const setLamp = (id, st, txt) => {
+          const o = lamp[id];
+          if(lastLamp[id+"t"] !== txt){ o.em.textContent = txt; lastLamp[id+"t"] = txt; }
+          if(lastLamp[id+"s"] !== st){ o.el.classList.toggle("ok", st === true); o.el.classList.toggle("bad", st === false); lastLamp[id+"s"] = st; }
+        };
+        setLamp("lp1", T.on ? okDP : null, R(closedMin)+" ㎩");
+        setLamp("lp2", okV, okV===null ? "—" : disp.v.toFixed(2)+" ㎧");
+        setLamp("lp3", ok70, ok70===null ? "—" : R(closedMin)+" ㎩");
+        setLamp("lp4", T.on ? okF : null, R(fMax)+" N");
+        setLamp("lp5", T.on ? okSt : null, okSt===null ? "—" : Math.abs(d2-disp.dps).toFixed(1)+" ㎩");
+        lamp.lp1.i.textContent = "≥" + (S.spr ? "12.5" : "40");
+        lamp.lp2.i.textContent = "≥" + vReq().toFixed(2);
+        lamp.lp3.i.textContent = "≥" + (0.7*dpMin()%1===0 ? (0.7*dpMin()).toFixed(0) : (0.7*dpMin()).toFixed(1));
+
+        const chk = [okDP, okF, okSt].filter(x => x !== null);
+        if(S.mode === "door") chk.push(okV, ok70);
+        if(S.mode === "over") chk.push(S.relief);
+        const bads = chk.filter(x => x === false).length;
+        const allOK = bads === 0 && T.on;
+
+        els.verdict.classList.toggle("bad", T.on && !allOK);
+        const vt = !T.on ? "대기" : (allOK ? "적합" : "부적합");
+        if(els.vdTxt.textContent !== vt) els.vdTxt.textContent = vt;
+        const vs = !T.on ? "설비 정지 · 0 ㎩" : (allOK ? "기준 충족" : bads+"개 항목 미달");
+        if(els.vdSub.textContent !== vs) els.vdSub.textContent = vs;
+
+        els.sysLed.className = "led " + (!T.on ? "on" : (allOK ? "on" : "bad"));
+        els.sysTxt.textContent = !T.on ? "정상 감시" : (allOK ? "제연 가동" : "경보 · 부적합");
+        els.runLed.className = "led " + (T.on ? "on" : "");
+
+        /* 기계 */
+        const lv = clamp(disp.damper/100, 0, 1);
+        plant.style.setProperty("--o", lv.toFixed(3));
+        els.lvs.forEach(el => { el.style.setProperty("--o", (0.06 + 0.92*lv).toFixed(3)); });
+        els.leafs.forEach(el => { el.style.transform = "rotateY(" + (-64 + 56*disp.door).toFixed(1) + "deg)"; });
+        els.fan.style.transform = "rotate(" + disp.fan.toFixed(1) + "deg)";
+        els.flap.style.transform = "rotate(" + (-64*disp.relief).toFixed(1) + "deg)";
+        plant.dataset.relief = disp.relief > .5 ? "1" : "0";
+        if (plant.dataset.mode !== S.mode) plant.dataset.mode = S.mode;
+
+        needleDP.setAttribute("transform", "rotate(" + (-90 + 180*clamp(d2/120,0,1)).toFixed(2) + " 60 62)");
+        needleV.setAttribute("transform", "rotate(" + (-90 + 180*clamp(disp.v/1.2,0,1)).toFixed(2) + " 60 62)");
+
+        /* 수치 */
+        const qLeak = leakOf(dpClosed), qSpill = A_DOOR*vReq(), qFanReq = 1.15*(qLeak+qSpill);
+        put("feLeak", "0.827 × " + (S.gap*NDOOR).toFixed(4) + " × √" + R(dpClosed));
+        put("fnLeak", qLeak.toFixed(3) + " ㎥/s");
+        put("feSpill", "2.1 × " + vReq().toFixed(2));
+        put("fnSpill", qSpill.toFixed(3) + " ㎥/s");
+        put("feFan", "1.15 × (" + qLeak.toFixed(3) + " + " + qSpill.toFixed(3) + ")");
+        put("fnFan", qFanReq.toFixed(3) + " ㎥/s · 능력 " + S.fan.toFixed(2));
+        els.fcFan.classList.toggle("bad", S.fan < qFanReq - .005);
+        const maxDp = Math.max(d1,d2,d3);
+        put("feForce", R(maxDp) + " × 2.1 × 0.5 ÷ 0.9");
+        put("fnForce", R(forceOf(maxDp)) + " N · 기준 110");
+        els.fcForce.classList.toggle("bad", forceOf(maxDp) > 110.5);
+
+        const failing = T.on && ((S.mode === "door" && okV === false) || (S.mode !== "door" && okDP === false));
+        plant.classList.toggle("fail", !!failing);
+
+        let msg;
+        if(!T.on) msg = "평상시 — 급기댐퍼 전 층 폐쇄 · 송풍기 정지 · 제연구역 차압 0 ㎩";
+        else if(S.mode === "fire") msg = "2F 감지기 동작 → 전 층 급기댐퍼 개방 + 송풍기 기동 · 부속실 " + R(d2) + " ㎩ 형성 (댐퍼 " + R(disp.damper) + " % 조절)";
+        else if(S.mode === "door") msg = "2F 출입문 개방 → 그 층은 방연풍속 " + disp.v.toFixed(2) + " ㎧로 방어 · 나머지 층 " + R(closedMin) + " ㎩(" + Math.round(closedMin/dpMin()*100) + " %) 유지";
+        else if(disp.relief > .5) msg = "과압 발생 → 과압방지장치 동작 · 차압 " + R(d2) + " ㎩로 해소 · 개방력 " + R(forceOf(d2)) + " N (≤110)";
+        else msg = "과압 발생 + 방지장치 없음 → 차압 " + R(d2) + " ㎩ · 개방력 " + R(forceOf(d2)) + " N"
+                   + (forceOf(d2) > 110.5 ? " — 110 N 초과 (2.3.2 부적합)" : " — 2.8.1 과압방지조치 없음");
+        if(failing) msg += (S.mode === "door") ? " · 방연풍속 미달 → 연기가 문으로 역류" : " · 최소차압 미달 → 문틈으로 연기 침투";
+        if(els.ticker.textContent !== msg) els.ticker.textContent = msg;
+
+        const cur = seq.on ? seq.idx : null;
+        $$(".step").forEach(el => {
+          const i = +el.dataset.i;
+          el.classList.toggle("on", cur === i);
+          el.classList.toggle("done", cur !== null && i < cur);
+        });
+        if(cur !== null){
+          if(els.stageTag.textContent !== SEQ[cur].tag) els.stageTag.textContent = SEQ[cur].tag;
+          if(els.stageNote.textContent !== SEQ[cur].note) els.stageNote.textContent = SEQ[cur].note;
+          els.prog.style.width = (100*(cur + seq.t/SEQ[cur].dur)/SEQ.length).toFixed(1) + "%";
+        }else{
+          els.stageTag.textContent = paused ? "일시정지" : (T.on ? "수동 운전" : "평상시");
+          els.stageNote.textContent = paused
+            ? "일시정지 — 입자와 기계가 멈춘 상태다. 다시 재생을 누르면 이어서 움직인다."
+            : (T.on
+                ? "화재 가압 운전 중 — 전 층 급기댐퍼가 열리고 자동차압급기댐퍼가 문틈 누설량만큼만 통과시켜 차압을 유지한다. ▶ 재생을 누르면 ① 평상시부터 4단계를 차례로 보여준다."
+                : "평상시 — 급기댐퍼 전 층 폐쇄 · 송풍기 정지. ▶ 시뮬레이션 재생을 누르면 화재 감지부터 과압 해소까지 4단계가 이어진다.");
+          els.prog.style.width = "0%";
+        }
+        els.trendNow.textContent = R(d2) + " ㎩";
+
+        return { allOK: allOK && T.on, okV: okV, okDP: okDP, on: T.on };
+      }
+
+      /* ══════════ 루프 ══════════ */
+      let last = performance.now(), trendT = 0, soundState = {};
+      function loop(now){
+        const dt = Math.min(.06, (now - last)/1000 || .016);
+        last = now;
+
+        /* 회차를 바꾸거나 접어 두면 화면에서 빠진다 — 그동안은 계산·그리기를 멈춘다 */
+        if (!plant.offsetParent || !plant.offsetWidth) { requestAnimationFrame(loop); return; }
+
+        if(!paused){
+          const T = targets();
+          const ease = (cur, tgt, tau) => cur + (tgt - cur)*(1 - Math.exp(-dt/tau));
+          disp.dp1 = ease(disp.dp1, T.dp1, T.dp1 > disp.dp1 ? .9 : .42);
+          disp.dp2 = ease(disp.dp2, T.dp2, T.dp2 > disp.dp2 ? .9 : .5);
+          disp.dp3 = ease(disp.dp3, T.dp3, T.dp3 > disp.dp3 ? .9 : .42);
+          disp.dps = ease(disp.dps, T.dps, .85);
+          disp.v   = ease(disp.v, T.v, .6);
+          disp.damper = ease(disp.damper, T.damper, .6);
+          disp.q   = ease(disp.q, T.q, .45);
+          disp.relief = ease(disp.relief, T.relief, .32);
+          disp.door = ease(disp.door, T.door, .26);
+          disp.fan += dt * (T.on ? (170 + 560*clamp(S.fan/2.6,0,1)) : 0);
+
+          updateParts(dt);
+          topUp(dt);
+
+          if(seq.playing){
+            seq.t += dt*1000;
+            if(seq.t > SEQ[seq.idx].dur){
+              seq.t = 0; seq.idx = (seq.idx + 1) % SEQ.length;
+              S.mode = SEQ[seq.idx].key;
+              syncModeButtons();
+            }
+          }
+          trendT += dt;
+        }
+
+        const r = render();
+        drawParts();
+
+        /* ── 사운드 반응 ── */
+        if(Sound.isReady()){
+          const speed = r.on ? clamp(disp.q/2.6, 0, 1) : 0;
+          Sound.fanLevel(paused ? 0 : speed);
+          if(soundState.door === undefined) soundState.door = disp.door;
+          if(disp.door > .55 && soundState.door <= .55) Sound.doorOpen();
+          if(disp.door < .3 && soundState.door >= .3) Sound.doorClose();
+          soundState.door = disp.door;
+          const hardFail = (S.mode === "over" && !S.relief) || (S.mode === "door" && r.okV === false);
+          if(r.on && hardFail && !soundState.alarm && !paused){ Sound.alarm(); soundState.alarm = true; }
+          if((!r.on || r.allOK) && soundState.alarm){ soundState.alarm = false; }
+          if(r.on && r.allOK && !soundState.good){ Sound.good(); soundState.good = true; }
+          if(!r.allOK && soundState.good){ soundState.good = false; }
+        }
+
+        if(!paused && trendT > 1.1){
+          trendT = 0;
+          buf.push(disp.dp2); buf.shift(); drawTrend();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      /* ══════════ 재생 제어 ══════════ */
+      function syncModeButtons(){
+        $$(".btn[data-mode]").forEach(x => x.classList.toggle("on", x.dataset.mode === S.mode));
+      }
+      function startAudio(){
+        Sound.init(); Sound.resume();
+        if(!Sound.isReady()) return;
+        if(!Sound.fanStarted){ Sound.fanStart(); Sound.fanStarted = true; }
+      }
+      function play(){
+        startAudio();
+        if(!seq.on){ seq.on = true; seq.idx = 0; seq.t = 0; }
+        seq.playing = true; paused = false;
+        S.mode = SEQ[seq.idx].key;
+        syncModeButtons();
+        plant.classList.remove("paused");
+        $("#smk3-btnPlay").textContent = "▶ 재생 중";
+        $("#smk3-btnPlay").classList.add("on");
+        Sound.bgmStart();
+      }
+      function pause(){
+        seq.playing = false; paused = true;
+        plant.classList.add("paused");
+        $("#smk3-btnPlay").textContent = "▶ 시뮬레이션 재생";
+        $("#smk3-btnPlay").classList.remove("on");
+        Sound.bgmStop();
+      }
+      function reset(){
+        seq.on = false; seq.playing = false; seq.idx = 0; seq.t = 0; paused = false;
+        plant.classList.remove("paused");
+        $("#smk3-btnPlay").textContent = "▶ 시뮬레이션 재생";
+        $("#smk3-btnPlay").classList.remove("on");
+        S.mode = "normal"; syncModeButtons();
+        ["dp1","dp2","dp3","dps","v","damper","q","relief","door"].forEach(k => disp[k] = 0);
+        parts.length = 0;
+        buf.fill(0); drawTrend();
+        Sound.bgmStop();
+        render();
+      }
+      $("#smk3-btnPlay").addEventListener("click", play);
+      $("#smk3-btnPause").addEventListener("click", pause);
+      $("#smk3-btnReset").addEventListener("click", reset);
+
+      function manual(silent){
+        if(seq.on || paused){
+          seq.on = false; seq.playing = false; paused = false;
+          plant.classList.remove("paused");
+          $("#smk3-btnPlay").textContent = "▶ 시뮬레이션 재생";
+          $("#smk3-btnPlay").classList.remove("on");
+          Sound.bgmStop();
+        }
+        startAudio();
+        if(!silent) Sound.click();
+      }
+      $$("[data-mode]").forEach(b => b.addEventListener("click", () => {
+        manual(); S.mode = b.dataset.mode; syncModeButtons();
+      }));
+      $$("[data-method]").forEach(b => b.addEventListener("click", () => {
+        manual(); S.method = b.dataset.method; plant.dataset.method = S.method;
+        $$(".btn[data-method]").forEach(x => x.classList.toggle("on", x === b));
+      }));
+      $$("[data-relief]").forEach(b => b.addEventListener("click", () => {
+        manual(); S.relief = b.dataset.relief === "1";
+        $$(".btn[data-relief]").forEach(x => x.classList.toggle("on", x === b));
+      }));
+      $$("[data-spr]").forEach(b => b.addEventListener("click", () => {
+        manual(); S.spr = b.dataset.spr === "1";
+        $$(".btn[data-spr]").forEach(x => x.classList.toggle("on", x === b));
+      }));
+      const onSlide = (id, key, parse) => {
+        const el = $(id);
+        el.addEventListener("pointerdown", () => { manual(); startAudio(); });
+        el.addEventListener("input", e => {
+          S[key] = parse(e.target.value);
+          if(!Sound.isReady()) startAudio();
+        });
+      };
+      onSlide("#smk3-rFan", "fan", parseFloat);
+      onSlide("#smk3-rDp", "setdp", parseFloat);
+      onSlide("#smk3-rGap", "gap", parseFloat);
+
+      /* 사운드 토글 */
+      let soundOn = true;
+      $("#smk3-sndBtn").addEventListener("click", () => {
+        soundOn = !soundOn;
+        const b = $("#smk3-sndBtn");
+        b.textContent = soundOn ? "🔊 사운드 ON" : "🔇 사운드 OFF";
+        b.classList.toggle("off", !soundOn);
+        b.setAttribute("aria-pressed", String(soundOn));
+        if(soundOn){ startAudio(); Sound.setOn(true); if(seq.playing) Sound.bgmStart(); }
+        else { Sound.setOn(false); }
+      });
+
+      /* ══════════ 추이 ══════════ */
+      const cv = $("#smk3-trend"), cx = cv.getContext("2d");
+      const buf = new Array(64).fill(0);
+      let tdpr = 1;
+      function sizeTrend(){
+        tdpr = Math.min(2, window.devicePixelRatio || 1);
+        const w = cv.clientWidth || 190, h = cv.clientHeight || 42;
+        cv.width = Math.round(w*tdpr); cv.height = Math.round(h*tdpr);
+        drawTrend();
+      }
+      function drawTrend(){
+        const w = cv.width/tdpr, h = cv.height/tdpr;
+        cx.setTransform(tdpr,0,0,tdpr,0,0);
+        cx.clearRect(0,0,w,h);
+        cx.strokeStyle = "rgba(120,200,240,.13)"; cx.lineWidth = 1;
+        for(let i=1;i<4;i++){ const y = Math.round(h*i/4)+.5; cx.beginPath(); cx.moveTo(0,y); cx.lineTo(w,y); cx.stroke(); }
+        const max = Math.max(60, Math.max.apply(null, buf)*1.2);
+        const step = w/(buf.length-1);
+        const yOf = v => h - (v/max)*(h-4) - 2;
+        cx.strokeStyle = "rgba(255,196,77,.5)"; cx.setLineDash([3,3]);
+        cx.beginPath(); cx.moveTo(0, yOf(dpMin())); cx.lineTo(w, yOf(dpMin())); cx.stroke(); cx.setLineDash([]);
+        const g = cx.createLinearGradient(0,0,0,h);
+        g.addColorStop(0,"rgba(34,233,255,.45)"); g.addColorStop(1,"rgba(34,233,255,0)");
+        cx.beginPath(); cx.moveTo(0,h);
+        buf.forEach((v,i)=> cx.lineTo(i*step, yOf(v)));
+        cx.lineTo(w,h); cx.closePath(); cx.fillStyle = g; cx.fill();
+        cx.beginPath();
+        buf.forEach((v,i)=>{ const x=i*step, y=yOf(v); i ? cx.lineTo(x,y) : cx.moveTo(x,y); });
+        cx.strokeStyle = "#22e9ff"; cx.lineWidth = 1.8; cx.lineJoin = "round";
+        cx.shadowColor = "rgba(34,233,255,.95)"; cx.shadowBlur = 8; cx.stroke(); cx.shadowBlur = 0;
+      }
+
+      function tick(){
+        try{
+          $("#smk3-clock").textContent = new Intl.DateTimeFormat("ko-KR",{
+            timeZone:"Asia/Seoul", hour12:false, hour:"2-digit", minute:"2-digit", second:"2-digit"
+          }).format(new Date());
+        }catch(e){}
+      }
+
+      function boot(){
+        measure();
+        sizeTrend();
+        plant.dataset.method = S.method;
+        tick(); setInterval(tick, 1000);
+        /* 열었을 때 바로 살아 있는 화재 가압 상태로 시작 (재생을 누르면 ①부터) */
+        S.mode = "fire";
+        syncModeButtons();
+        const T0 = targets();
+        disp.dp1 = disp.dp2 = disp.dp3 = T0.dp2;
+        disp.q = T0.q; disp.damper = T0.damper;
+        lastLamp = {};
+        render();
+        requestAnimationFrame(loop);
+      }
+      window.addEventListener("resize", () => { measure(); sizeTrend(); });
+      window.addEventListener("load", () => { try{ measure(); sizeTrend(); }catch(e){} });
+      /* 컨테이너 폭이 바뀌면(회차 전환·화면 회전·글자 크기) 입자 경로를 다시 잡는다 */
+      if (window.ResizeObserver) {
+        let roT = 0;
+        new ResizeObserver(() => {
+          clearTimeout(roT);
+          roT = setTimeout(() => { try{ measure(); sizeTrend(); }catch(e){} }, 120);
+        }).observe(plant);
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) { try{ measure(); sizeTrend(); }catch(e){} }
+      });
+      window.addEventListener("orientationchange", () => setTimeout(() => { measure(); sizeTrend(); }, 250));
+      if(document.readyState === "complete") boot();
+      else window.addEventListener("load", boot);
+      setTimeout(() => { try{ measure(); sizeTrend(); }catch(e){} }, 700);
+    })();
 
       /* ══════════════════════════════════════════════════════
          ② 급기량 산정 — 요구량과 실제 공급 풍량

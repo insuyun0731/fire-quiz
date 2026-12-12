@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-12i";   // 12-12i — 5단계 루틴 잘림 고정 · 폰/태블릿 탭 두 줄 · 숫자 줄바꿈 방지 · 알림바 ±15초 · BGM 16곡+노이즈 6종 · 오프라인 목록에 비공개 웹툰 페이지 추가
+const VERSION = "2026-12-12j";   // 12-12j — 12-12 교안 시뮬레이터 ①을 방재실 HMI(3층 단면·기류/연기 입자·4단계 재생·사운드/BGM·라이트/다크)로 교체
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
