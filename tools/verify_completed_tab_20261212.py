@@ -238,6 +238,12 @@ def main():
                 check("완결" in head, "회차 목록 머리 '🏁 완결 회차'", head)
                 home = page.eval_on_selector("#pvSeriesHome", "n => n.textContent.replace(/\\s+/g,' ').trim()")
                 check("코드네임 제로" in home and "완결" in home, "작품 머리에 완결 표시", home)
+                # 뒤로가기 — 완결 작품 목록 → 완결 카드
+                page.go_back()
+                page.wait_for_timeout(1200)
+                check(active_tab(page) == ["완결"], "뒤로가기 → 완결 탭 유지", active_tab(page))
+                nback = page.eval_on_selector_all("#pvListUl .wt-work-btn", "ns => ns.length")
+                check(nback == 4, "뒤로가기 → 완결 작품 카드 4장", nback)
 
             # ── 5) 검색 ──────────────────────────────────────────────
             print("\n[5] 검색")
