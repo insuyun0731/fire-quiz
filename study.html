@@ -625,7 +625,8 @@
       .round-panel { display: block !important; }
       .round-panel > .card { max-width: none !important; }
     }
-  </style>
+      .hl-num.fx-long { white-space: normal; }   /* 2026-12-13 · 긴 구절 강조는 줄바꿈 허용 */
+</style>
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
   <style>
@@ -678,7 +679,1825 @@
     <!-- 회차 목록 — 가로 칩 줄 대신 세로 접이식 목록 (2026-12-09) —
          sticky 머리말 안에 두면 목록을 펼 때 머리말이 화면을 덮으므로 본문 맨 위로 옮겼다. -->
     <div class="round-tabs" id="roundChips"></div>
-        <!-- ══════════════════════════════════════════════════════════
+            <!-- ══════════════════════════════════════════════════════════
+         2026-12-13 · 제17장 · 거실 제연설비(NFTC 501)
+         ══════════════════════════════════════════════════════════ -->
+<section class="round-panel" data-round-id="2026-12-13" data-round="2026-12-13" data-chip-title="거실 제연설비(501)">
+<style>
+      /* ── 시뮬레이터 공통 CSS (2026-12-10 계승 · 12-11 cs1~cs3) ── */
+      .pw-sim {
+        margin: 15px 0 4px; padding: 11px 11px 12px;
+        border: 1px solid var(--line); border-radius: 16px;
+        background: linear-gradient(180deg, var(--card-soft) 0%, var(--card) 100%);
+      }
+      .pw-hd { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .pw-hd > b { font-size: 13px; font-weight: 800; color: var(--ink); letter-spacing: -.2px; }
+      .pw-hd .pw-tag {
+        margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: .2px;
+        color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+        border-radius: 999px; padding: 2px 7px; white-space: nowrap; max-width: 60%;
+        overflow: hidden; text-overflow: ellipsis;
+      }
+      .pw-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
+      .pw-modes.two { grid-template-columns: repeat(2, 1fr); }
+      .pw-mode {
+        font-family: inherit; cursor: pointer; text-align: center;
+        border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+        border-radius: 10px; padding: 6px 3px; font-size: 11px; font-weight: 800;
+        letter-spacing: -.3px; line-height: 1.25; transition: border-color .15s, background .15s, color .15s;
+      }
+      .pw-mode small { display: block; font-size: 8.4px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; margin-top: 1px; }
+      .pw-mode.on { color: #fff; border-color: transparent; background: #2563eb; box-shadow: 0 4px 12px -6px rgba(37,99,235,.8); }
+      .pw-mode.on small { color: rgba(255,255,255,.82); }
+      .pw-mode[data-m="local"].on { background: #b45309; box-shadow: 0 4px 12px -6px rgba(180,83,9,.85); }
+      .pw-mode[data-m="hose"].on { background: #0e7490; box-shadow: 0 4px 12px -6px rgba(14,116,144,.85); }
+
+      .pw-stage { display: flex; align-items: center; gap: 6px; margin-top: 9px; min-width: 0; }
+      .pw-stage .n {
+        flex: 0 0 auto; width: 17px; height: 17px; border-radius: 5px; display: grid; place-items: center;
+        background: #1d4ed8; color: #fff; font-size: 9.5px; font-weight: 800;
+      }
+      .pw-stage .t { font-size: 11.6px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pw-stage .clk { margin-left: auto; flex: 0 0 auto; font-size: 9.4px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+      .pw-canvas { position: relative; margin-top: 7px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
+      .pw-canvas canvas { display: block; width: 100%; height: auto; }
+      .pw-ovl { position: absolute; left: 7px; top: 7px; display: flex; gap: 4px; flex-wrap: wrap; pointer-events: none; max-width: calc(100% - 14px); }
+      .pw-ovl span {
+        font-size: 9px; font-weight: 800; letter-spacing: -.2px; border-radius: 999px; padding: 2px 7px;
+        background: rgba(255,255,255,.9); color: #334155; border: 1px solid rgba(148,163,184,.55);
+      }
+      html[data-theme="dark"] .pw-ovl span { background: rgba(15,23,42,.82); color: #e2e8f0; border-color: #334155; }
+
+      .pw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; }
+      .pw-tile { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 5px 8px 6px; min-width: 0; }
+      .pw-tile i { display: block; font-style: normal; font-size: 8.5px; font-weight: 800; color: var(--ink-3); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pw-tile b { display: block; font-size: 15.5px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.5px; line-height: 1.25; }
+      .pw-tile b small { font-size: 9px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; }
+      .pw-tile.bad b { color: #dc2626; }
+      .pw-tile.ok b { color: #059669; }
+
+      .pw-ctl { display: flex; align-items: center; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+      .pw-btn {
+        font-family: inherit; cursor: pointer; border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+        border-radius: 9px; padding: 5px 9px; font-size: 10.6px; font-weight: 800; letter-spacing: -.2px;
+      }
+      .pw-btn.on { background: var(--blue); border-color: transparent; color: #fff; }
+      .pw-btn[data-act="play"] { background: #1d4ed8; border-color: transparent; color: #fff; }
+      .pw-btn[data-act="play"].on { background: #b45309; }
+      .pw-sp { flex: 1 1 auto; }
+
+      .pw-slider { margin-top: 7px; }
+      .pw-slider > label { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 9.8px; font-weight: 800; color: var(--ink-3); letter-spacing: -.1px; }
+      .pw-slider > label b { font-size: 10.4px; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .pw-slider input[type="range"] { width: 100%; margin: 2px 0 0; accent-color: #2563eb; height: 18px; }
+
+      .pw-verdict { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 7px; }
+      .pw-chip {
+        font-size: 9.6px; font-weight: 800; border-radius: 999px; padding: 3px 8px;
+        border: 1px solid var(--line); background: var(--card); color: var(--ink-3); letter-spacing: -.2px;
+      }
+      .pw-chip.ok { color: #04794a; background: #e7f8ef; border-color: #b7ebcd; }
+      .pw-chip.bad { color: #b42318; background: #fef0f0; border-color: #fbcfc9; }
+      .pw-chip.mid { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+      html[data-theme="dark"] .pw-chip { background: #111c2e; border-color: #2c3b52; color: #94a3b8; }
+      html[data-theme="dark"] .pw-chip.ok { background: #06281c; border-color: #14563a; color: #6ee7b7; }
+      html[data-theme="dark"] .pw-chip.bad { background: #2a0f10; border-color: #5f1d1d; color: #fca5a5; }
+      html[data-theme="dark"] .pw-chip.mid { background: #2a2110; border-color: #5c4413; color: #fcd34d; }
+
+      .pw-narr { margin-top: 7px; font-size: 11.2px; line-height: 1.6; color: var(--ink-2); letter-spacing: -.2px; min-height: 2.9em; }
+      .pw-narr b { color: var(--ink); font-weight: 800; }
+      .pw-note { margin: 6px 0 0; font-size: 9.6px; line-height: 1.55; color: var(--ink-3); }
+      .pw-hint { margin: 5px 1px 0; font-size: 9.6px; line-height: 1.55; color: var(--ink-3); letter-spacing: -.1px; }
+      .pw-hint b { color: var(--ink-2); font-weight: 800; }
+      .pw-table { width: 100%; border-collapse: collapse; font-size: 10.4px; margin-top: 6px; }
+      .pw-table th, .pw-table td { border: 1px solid var(--line); padding: 3px 5px; text-align: center; }
+      .pw-table th { background: var(--card-soft); font-weight: 800; color: var(--ink-2); font-size: 9.6px; }
+      #pw1 .pw-modes { grid-template-columns: repeat(4, 1fr); }
+      #pw1 .pw-mode, #pw2 .pw-mode { font-size: 10px; padding: 5px 2px; }
+      #pw1 .pw-mode small, #pw2 .pw-mode small { font-size: 8.2px; }
+      @media (max-width: 420px) {
+        .pw-tile b { font-size: 14px; }
+        .pw-mode { font-size: 10.4px; padding: 5px 2px; }
+        .pw-narr { font-size: 10.6px; min-height: 3.2em; }
+      }
+    </style>
+
+    <style>
+      /* ── 2026-12-10 추가분 · 12-11 계승 ─────────────── */
+      .ch-sec .ex-list { margin: 8px 0 10px; padding-left: 18px; }
+      .ch-sec .ex-list li { font-size: 12.8px; line-height: 1.72; color: var(--ink-2); margin: 0 0 6px; }
+      .ch-sec .ex-list li b { color: var(--ink); font-weight: 800; }
+      .pw-chip.dim { opacity: .48; }
+      .pw-table-wrap { overflow-x: auto; margin-top: 6px; }
+      .pw-table input[type="number"] {
+        width: 78px; font-family: inherit; font-size: 11px; font-weight: 800; color: var(--ink);
+        background: var(--card); border: 1.5px solid var(--line); border-radius: 8px;
+        padding: 4px 6px; text-align: right;
+      }
+      .pw-table input[type="number"]:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+      @media (max-width: 420px) {
+        .ch-sec .ex-list li { font-size: 12.2px; }
+        .pw-table { font-size: 9.8px; }
+        .pw-table input[type="number"] { width: 64px; font-size: 10.2px; }
+      }
+    </style>
+
+        <style>
+      /* ── 2026-12-12 추가분 · 계산 펼치기 · 판정 안내 ───────────── */
+      .sim-fold { margin-top: 7px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 6px 9px; }
+      .sim-fold > summary { cursor: pointer; font-size: 10.6px; font-weight: 800; color: var(--blue-d); letter-spacing: -.2px; }
+      .sim-fold .sf-row { margin: 4px 0 0; font-size: 10.4px; line-height: 1.62; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .sim-fold .sf-row b { color: var(--ink); font-weight: 800; }
+      .sim-fold .sf-row span { color: var(--ink-3); font-weight: 800; }
+      .ch-sec .pw-table td:first-child { white-space: normal; }
+      .note-line { margin: 6px 0 0; font-size: 10.4px; line-height: 1.6; color: var(--ink-3); }
+    </style>
+
+
+<style>
+      /* ── 2026-12-12 추가분 · 사례 상자 · 말미 상자 ───────────── */
+      .fbox .eqline.eq-block { display: block; white-space: nowrap; }
+      .case-box {
+        margin: 12px 0 4px; padding: 9px 11px 10px;
+        border: 1px solid var(--line); border-left: 3px solid var(--amber, #d97706);
+        border-radius: 10px; background: var(--card-soft);
+      }
+      .case-box p { margin: 0; font-size: 12.2px; line-height: 1.7; color: var(--ink-2); }
+      .case-box p + p { margin-top: 3px; }
+      .case-box p b { color: var(--ink); font-weight: 800; }
+      html[data-theme="dark"] .case-box { border-left-color: #fbbf24; }
+      .exam-box {
+        margin: 14px 0 4px; padding: 11px 12px 12px;
+        border: 1px solid var(--line); border-radius: 12px; background: var(--card-soft);
+      }
+      .exam-box .exam-h {
+        margin: 0 0 7px; font-size: 11.4px; font-weight: 800; letter-spacing: -.2px;
+        color: var(--blue-d);
+      }
+      .exam-box .exam-p { margin: 0; font-size: 12.2px; line-height: 1.75; color: var(--ink-2); }
+      .exam-box .exam-p + .exam-p { margin-top: 4px; }
+      .exam-box .exam-p b { color: var(--ink); font-weight: 800; }
+      .exam-box .exam-n { margin: 7px 0 0; font-size: 10.6px; line-height: 1.6; color: var(--ink-3); }
+      .exam-box .ex-list { margin: 0; padding-left: 17px; }
+      @media (max-width: 420px) {
+        .case-box p, .exam-box .exam-p { font-size: 11.8px; }
+      }
+    </style>
+    <article class="card">
+      <div class="sheet-head ch-cover">
+        <span class="eyebrow">제17장 · 2026-12-13 (일)</span>
+        <h1>빼내는 제연 — <em>천장의 배출구</em>, <em>바닥의 유입구</em> · 거실 제연설비</h1>
+        <p class="lede">
+          어젯밤 예습 웹툰에서는 옥외의 공기를 부속실에 밀어 넣어 <b>제연구역의 압력을 옥내보다 높인 공기</b>가 문틈으로 연기를 밀어냈다.
+        </p>
+        <p class="lede">
+          문이 열린 순간에는 문을 가로지르는 공기 기둥이 연기를 막아 섰다(부속실 단독 제연에서 옥내가 거실인 경우의 <b>0.7 ㎧</b>).
+          그 설비는 연기를 빼지 않았다. 들어오지 못하게 밀어냈다.
+        </p>
+        <p class="lede">
+          오늘의 설비는 방향이 반대다 — 불이 난 <b>거실의 연기를 천장에서 빼내고, 낮은 곳에서 신선한 공기를 들여보낸다</b>(제연설비의 정의, 1.7.1.1).
+          그래서 물어야 할 것도 바뀐다. 얼마나 세게 미는가가 아니라 <b>어디서 빼고, 어디로 넣고, 몇 ㎥를 빼야 하는가</b>다.
+        </p>
+        <p class="lede">
+          이 장의 뼈대는 세 숫자다. 배출량은 <b class="hl-num">400 ㎡</b>에서 한 번 갈리고(면적비례 → 정액), 400 ㎡ 이상은
+          <b class="hl-num">직경 40 m 원</b> 안에 들어가는지로 다시 갈린다(40,000 ↔ 45,000).
+        </p>
+        <p class="lede">
+          제연경계로 구획된 구역은 그 <b>수직거리</b>에 따라 표에서 값을 받는다. 여기에
+          <b class="hl-exc">제연경계 폭 0.6 m 이상·수직거리 2 m 이내(구조상 불가피하면 2 m 초과 가능)</b>라는 기하 조건이 붙는다.
+        </p>
+        <p class="lede">
+          <b class="hl-trap">가장 자주 뒤집히는 자리는 “직경 40 m 원”을 배출구 하나의 담당 면적으로 읽는 것</b>이다 —
+          이 원은 배출구의 사정거리가 아니라 <b>예상제연구역 전체가 그 원 안에 들어가는지</b>를 보는 구획 기준이다.
+        </p>
+        <div class="meta-row">
+          <span class="meta-pill">제연설비의 화재안전기술기준(NFTC 501) · 시행 2024. 10. 1.</span>
+          <span class="meta-pill">17.1 ~ 17.6 · 표 12 · 도해 4</span>
+          <span class="meta-pill">시뮬레이터 2</span>
+          <span class="meta-pill">학습 30분</span>
+        </div>
+      </div>
+
+      <div class="ch-toc">
+        <b>이 장의 차례</b>
+        <ol>
+          <li><span>17.1</span>왜 거실은 빼고 계단실은 미는가 — 제연의 두 방향과 제연구역 구획</li>
+          <li><span>17.2</span>제연경계 폭 0.6 m와 수직거리 2 m — 그릇의 깊이와 머리 위 공간</li>
+          <li><span>17.3</span>배출량의 세 구간 — 400 ㎡·직경 40 m·통로, 그리고 수직거리 표</li>
+          <li><span>17.4</span>배출구와 유입구의 자리 — 10 m는 누구의 거리인가</li>
+          <li><span>17.5</span>배출기와 풍도 — 15와 20, 두 풍속이 붙는 자리</li>
+          <li><span>17.6</span>작동·전원·성능확인 — 준공 시험에서 갈린다</li>
+        </ol>
+      </div>
+
+      <!-- ══ 17.1 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s171">
+        <h2><span class="sn">17.1</span>왜 거실은 빼고 계단실은 미는가 — 제연의 두 방향과 제연구역 구획</h2>
+
+        <h3>① 이 설비의 정의는 “동시에”로 시작한다</h3>
+        <p>
+          용어 정의는 제연설비를 이렇게 정한다. 화재가 발생한 거실의 <b>연기를 배출함과 동시에 옥외의 신선한 공기를 공급</b>해
+          거주자가 안전하게 피난하고 소방대가 원활한 소화활동을 할 수 있도록 연기를 제어하는 설비다(제연설비의 정의, 1.7.1.1).
+          이 정의는 2024. 10. 1.에 신설됐다.
+        </p>
+        <p>
+          배출만으로는 이 정의를 채울 수 없다. 방을 밀폐한 채 빼내면 실내가 음압이 되어 배출량이 줄고, 문을 열 때마다 바깥 공기가 역류한다.
+          <b>넣는 쪽이 있어야 빼는 쪽이 계속 일한다.</b> 그래서 배출량(17.3)과 유입(17.4)은 한 쌍의 조건이다.
+        </p>
+
+        <h3>② 12-12의 설비와 방향이 반대다</h3>
+        <p>
+          어제 다룬 특별피난계단의 계단실·부속실 제연설비는 공기를 <b>피난로 쪽으로 밀어 넣어</b> 연기의 침입을 막았다.
+          오늘의 설비는 공기를 <b>화재실에서 빼내</b> 연기를 옥외로 보낸다.
+          같은 “제연”이라는 이름을 쓰지만 <b>공기를 어느 쪽으로 움직이는가</b>가 반대다.
+        </p>
+
+        <div class="tbl-cap">표 17-1 · 거실 제연과 계단실·부속실 제연의 방향 비교</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>무엇을 정하는가</th><th>거실 제연설비</th><th>계단실·부속실 제연설비(참조)</th></tr></thead>
+            <tbody>
+              <tr><td>연기를 다루는 방식</td><td>화재실의 연기를 옥외로 <b>배출</b></td><td>옥내 공기를 밀어내 연기의 <b>침입을 차단</b></td></tr>
+              <tr><td>기준이 되는 수치</td><td>배출량(㎥/h), 배출구·유입구의 자리, 풍도 풍속</td><td>최소차압(㎩), 방연풍속(㎧), 급기량</td></tr>
+              <tr><td>보호 대상</td><td>불이 난 방 안의 피난자·소방대</td><td>계단실로 내려가는 피난로</td></tr>
+              <tr><td>무너지는 양상</td><td>배출량 부족·배출구 위치 오류로 연기가 아래층을 덮는다</td><td>차압 부족으로 연기가 문틈으로 넘어온다</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 제연설비의 정의(1.7.1.1), 12-12 회차 기준(NFTC 501A)의 제연방식 규정.</p>
+
+        <p>
+          <b class="hl-trap">40 ㎩·110 N·0.7 ㎧는 계단실·부속실의 값이고, 40,000 ㎥/h·0.6 m·5 ㎧는 거실 제연의 값이다.</b>
+          값을 서로 바꿔 쓰면 답안이 통째로 틀린다.
+        </p>
+        <p>
+          0.7 ㎧도 모든 계단실 제연에 붙는 값이 아니다. <b>부속실 단독 제연 + 옥내가 거실</b>일 때의 조건값이고,
+          계단실을 함께 제연하거나 계단실만 제연할 때는 옥내 형태와 관계없이 0.5 ㎧다. 이 장에서는 그 값을 구조 비교로만 인용한다.
+        </p>
+
+        <h3>③ 제연구역은 다섯 조건을 동시에 만족해야 한다</h3>
+        <div class="tbl-cap">표 17-2 · 제연구역 구획 조건</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>조건</th><th>값</th><th>왜 이 조건인가</th></tr></thead>
+            <tbody>
+              <tr><td>하나의 제연구역 면적</td><td><b class="hl-num">1,000 ㎡ 이내</b></td><td>배출구와 송풍기 한 조가 감당할 연기 발생량의 상한</td></tr>
+              <tr><td>거실과 통로</td><td>각각 제연구획</td><td>연기가 통로로 넘어가면 피난로가 먼저 막힌다</td></tr>
+              <tr><td>통로의 보행중심선 길이</td><td>60 m 이하</td><td>통로는 폭이 좁아 연기가 길이 방향으로 빠르게 이동한다</td></tr>
+              <tr><td>하나의 제연구역이 들어가는 원</td><td>직경 60 m 원 안</td><td>구역이 길게 늘어지면 배출구에서 먼 끝의 연기를 모으기 어렵다</td></tr>
+              <tr><td>층</td><td>2 이상의 층에 미치지 않도록</td><td>연기는 위층으로 올라가므로 층이 섞이면 배출량 산정이 성립하지 않는다</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 제연구역 구획 규정(2.1.1.1~2.1.1.5). 층 구분이 불분명한 부분은 다른 부분과 별도로 제연구획한다.</p>
+
+        <p>
+          <b class="hl-exc">직경 40 m 원의 면적은 약 1,257 ㎡로 1,000 ㎡보다 넓다.</b> 그래서 면적 조건과 원 조건은 서로를 대신하지 못한다.
+          가늘고 긴 복도는 면적이 작아도 원을 벗어나고, 정사각형에 가까운 홀은 원 안에 들어가도 면적이 넘는다.
+        </p>
+        <p>
+          직경 60 m(모든 제연구역)와 보행중심선 60 m(통로에만 붙는 별도 조건)도 같은 값이 두 자리에 붙은 것일 뿐, 같은 조건이 아니다.
+        </p>
+
+        <h3>④ 작은 거실은 통로의 배출로 갈음할 수 있다 — 단, 경유거실은 안 된다</h3>
+        <p>
+          바닥면적이 <b class="hl-num">50 ㎡ 미만</b>인 거실이 통로에 인접해 있으면, 그 거실에서 직접 배출하지 않고
+          <b>인접한 통로의 배출로 갈음</b>할 수 있다(통로배출 갈음, 2.2.2).
+        </p>
+        <p>
+          이때 면적은 <b>제연경계에 따른 구획을 제외</b>하고 세되, <b class="hl-exc">거실과 통로 사이의 구획은 제연경계여도 제외하지 않는다</b>.
+          다만 그 거실이 <b>다른 거실의 피난을 위한 경유거실</b>이면 직접 배출해야 한다.
+        </p>
+        <p>
+          갈음이 허용되는 이유는 연기량이 작기 때문이고, 경유거실은 그 방을 지나야 다른 방에서 나올 수 있어 그 방에 연기가 차면 피난이 끊긴다.
+          같은 50 ㎡라도 <b>지나가는 방인지 아닌지</b>가 결론을 바꾼다.
+        </p>
+        <p>
+          한편 통로의 주요구조부가 내화구조이고 마감이 불연·난연재료이며 가연성 물질이 없으면, 그 통로를
+          <b>예상제연구역으로 간주하지 않을 수 있다</b>(2.2.3). 다만 화재 시 연기 유입이 우려되는 통로는 제외한다.
+        </p>
+        <p>
+          이 갈음(2.2.2)과 <b>통로 자체를 예상제연구역으로 보는 경우(2.3.3)</b>는 서로 다른 제도다.
+          갈음은 “작은 거실의 배출을 통로가 대신한다”이고, 통로 자체 구역은 “통로가 스스로 45,000 ㎥/h를 가진다”이다(17.3).
+        </p>
+
+        <h3>⑤ 제연구역 수를 세는 계산</h3>
+        <div class="fbox">
+          <span class="eqline eqline-math">N = max( ⌈A ÷ 1,000⌉ , ⌈L ÷ 60⌉ )</span>
+          <ul class="sym">
+            <li>N : 필요한 제연구역 수(개)</li>
+            <li>A : 제연구획 대상 바닥면적(㎡)</li>
+            <li>L : 통로의 보행중심선 길이(m) — 통로가 없으면 이 항은 0으로 본다</li>
+          </ul>
+          <p class="sym-eg">• 대입 : A = 2,600 ㎡, L = 148 m</p>
+          <p class="sym-eg">• 전개 : ⌈2,600 ÷ 1,000⌉ = ⌈2.60⌉ = 3 · ⌈148 ÷ 60⌉ = ⌈2.47⌉ = 3</p>
+          <p class="sym-eg">• 결론 : N = max(3, 3) = 3구역</p>
+          <p class="sym-eg">• 검산 : 867 + 867 + 866 = 2,600 ㎡ · 통로 49.3 + 49.3 + 49.4 = 148 m</p>
+        </div>
+        <p>
+          계산 결과가 3구역이면 각 구역의 최대 대각선이 <b>직경 60 m 안</b>에 들어가는지, 어느 구역도 2개 층에 걸치지 않는지를
+          도면에서 다시 확인한다. 이 계산은 <b>구획의 개수</b>를 정하는 것이고, 각 구역이 받을 배출량은 17.3에서 따로 정한다.
+        </p>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 사무실 두 실을 벽으로 나눠 놓고, 배출풍도는 하나로 묶어 한 실에만 배출구를 달았다.</p>
+          <p><b>즉시 증상</b> — 배출구가 없는 실은 배출량 산정에서 빠진 채 남고, 그 실에서 가장 먼 지점은 배출구까지 수평거리가 10 m를 넘는다.</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 거실과 통로를 각각 제연구획하는 규정(2.1.1.2)과 배출구 수평거리 규정(2.4.2)에 걸린다.</p>
+        </div>
+
+        <figure class="fig">
+          <div class="fig-box">
+            <svg viewBox="0 0 560 250" role="img" aria-label="왼쪽은 불이 난 거실의 단면으로 천장 가까운 벽 상부에 배출구가 있고 반대쪽 아래에 유입구가 있어 공기가 바닥에서 연기층 아래를 지나 천장으로 올라가는 그림. 오른쪽은 계단실과 부속실 단면으로 부속실 천장에 급기구가 있고 문틈으로 공기가 옥내로 나가는 화살표가 있는 그림">
+              <text x="140" y="16" class="tk" font-size="10" text-anchor="middle">거실 제연 — 빼낸다</text>
+              <rect x="24" y="34" width="232" height="152" fill="none" class="ln-ink2" />
+              <rect x="24" y="34" width="232" height="26" class="f-smoke2" />
+              <text x="140" y="50" class="tm" font-size="8" text-anchor="middle">연기층</text>
+              <rect x="196" y="40" width="26" height="12" class="box" />
+              <text x="209" y="34" class="tb" font-size="8" text-anchor="middle">배출구</text>
+              <path d="M209 40 L209 12 L262 12" class="ln-b" />
+              <text x="266" y="15" class="tb" font-size="7.6">배출풍도 → 옥상</text>
+              <rect x="34" y="166" width="26" height="12" class="box" />
+              <text x="47" y="192" class="tg" font-size="8" text-anchor="middle">유입구</text>
+              <path d="M47 166 L47 140 L120 140 L120 118 L188 118 L188 80" class="ln-g" />
+              <path d="M182 86 L188 78 L194 86" class="ln-g" />
+              <text x="120" y="136" class="tg" font-size="7.4" text-anchor="middle">바닥 공기가 연기층을 밀어 올린다</text>
+              <path d="M84 184 L84 172 L104 172 L104 160 L124 160 L124 148" class="ln-muted dash" />
+              <text x="140" y="212" class="tm" font-size="7.6" text-anchor="middle">불기둥 · 연기 생성</text>
+              <path d="M104 186 L104 178 M110 186 L110 176 M116 186 L116 180" class="ln-r" />
+
+              <text x="424" y="16" class="tk" font-size="10" text-anchor="middle">계단실·부속실 — 민다</text>
+              <rect x="316" y="34" width="104" height="152" fill="none" class="ln-ink2" />
+              <rect x="420" y="34" width="116" height="152" fill="none" class="ln-ink2" />
+              <text x="368" y="50" class="tm" font-size="8" text-anchor="middle">계단실</text>
+              <text x="478" y="50" class="tm" font-size="8" text-anchor="middle">부속실</text>
+              <rect x="446" y="44" width="26" height="12" class="box" />
+              <text x="459" y="38" class="tb" font-size="8" text-anchor="middle">급기구</text>
+              <path d="M459 56 L459 96 L478 96 L478 120" class="ln-b" />
+              <path d="M472 114 L478 122 L484 114" class="ln-b" />
+              <path d="M420 146 L400 146" class="ln-g" />
+              <path d="M406 140 L398 146 L406 152" class="ln-g" />
+              <text x="398" y="164" class="tg" font-size="7.6" text-anchor="middle">문틈</text>
+              <text x="424" y="196" class="tm" font-size="7.6" text-anchor="middle">옥내 → 부속실 → 계단실 방향으로 밀어낸다</text>
+              <text x="280" y="236" class="tm" font-size="7.8" text-anchor="middle">개념도 · 화살표는 공기가 가는 방향, 이름표는 설비가 실제로 있는 자리</text>
+            </svg>
+          </div>
+          <p class="fig-cap"><b>도해 17-1</b> · 빼내는 제연과 밀어내는 제연 — 같은 제연 계통을 반대 방향에서 본다</p>
+        </figure>
+      </section>
+
+      <!-- ══ 17.2 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s172">
+        <h2><span class="sn">17.2</span>제연경계 폭 0.6 m와 수직거리 2 m — 그릇의 깊이와 머리 위 공간</h2>
+
+        <h3>① 폭과 수직거리는 반대 방향으로 재는 값이다</h3>
+        <p>
+          용어 정의는 두 값을 이렇게 가른다. <b>제연경계의 폭</b>은 제연경계가 면한 천장 또는 반자로부터
+          <b>그 제연경계의 수직하단 끝부분까지의 거리</b>다(1.7.1.5).
+        </p>
+        <p>
+          <b>수직거리</b>는 제연경계의 하단 끝으로부터 <b>그 수직한 하부 바닥면까지의 거리</b>다(1.7.1.6).
+          천장에서 아래로 재면 폭, 그 끝에서 다시 바닥까지 재면 수직거리다.
+        </p>
+        <p>
+          두 값을 더하면 천장 높이가 되므로, <b class="hl-trap">폭을 늘리면 수직거리가 줄어든다.</b> 값을 따로 외우면 이 관계를 놓친다.
+        </p>
+
+        <h3>② 값은 “폭 0.6 m 이상, 수직거리 2 m 이내”</h3>
+        <div class="tbl-cap">표 17-3 · 제연경계의 두 치수</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>치수</th><th>기준</th><th>재는 자리</th><th>단서</th></tr></thead>
+            <tbody>
+              <tr><td>제연경계의 폭</td><td><b class="hl-num">0.6 m 이상</b></td><td>천장·반자 → 제연경계 수직하단</td><td>없음</td></tr>
+              <tr><td>수직거리</td><td><b class="hl-num">2 m 이내</b></td><td>제연경계 하단 → 바닥면</td><td><b class="hl-exc">구조상 불가피한 경우에는 2 m를 초과할 수 있다</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 제연경계 기준(2.1.2.2), 용어 정의(1.7.1.5·1.7.1.6).</p>
+
+        <h3>③ 폭 0.6 m가 만드는 것 — 연기 저장고의 깊이</h3>
+        <p>
+          제연경계 아래로 연기가 넘어오려면 그 폭만큼 연기층이 두꺼워져야 한다. 폭이 0.6 m면 연기층이 0.6 m를 채우기 전까지는
+          경계 밖으로 새지 않고, 경계 안에 담아 둘 수 있는 부피는 <b>면적 × 폭</b>이다.
+        </p>
+        <div class="fbox">
+          <span class="eqline eqline-math">V<sub>저류</sub> = A<sub>구역</sub> × h<sub>폭</sub></span>
+          <ul class="sym">
+            <li>V<sub>저류</sub> : 제연경계가 담아 두는 연기의 부피(㎥)</li>
+            <li>A<sub>구역</sub> : 제연구역의 바닥면적(㎡)</li>
+            <li>h<sub>폭</sub> : 제연경계의 폭(m)</li>
+          </ul>
+          <p class="sym-eg">• 대입 : A<sub>구역</sub> = 500 ㎡, h<sub>폭</sub> = 0.6 m</p>
+          <p class="sym-eg">• 전개 : V = 500 × 0.6 = 300 ㎥</p>
+          <p class="sym-eg">• 비교 : 폭 0.4 m로 시공하면 500 × 0.4 = 200 ㎥ — 저장고가 100 ㎥(33 %) 줄어든다</p>
+          <p class="sym-eg">• 검산 : 100 ÷ 300 = 0.33 → 폭의 감소율 0.4 ÷ 0.6 = 0.67과 같은 비율</p>
+        </div>
+        <p>
+          이 계산은 정확한 연기 거동 모형이 아니라 <b>폭이 줄면 담을 수 있는 양이 비례해 줄어든다</b>는 것을 보여 주는 기하 어림이다.
+          실제 연기층 두께는 화재성장속도·천장 높이·배출량·유입기류가 함께 정한다.
+        </p>
+        <p>
+          <b>0.6 m라는 폭과 수직거리 2 m 이내는 제연경계의 기하 조건이지, 실제 연기층 높이의 한계값이 아니다.</b>
+          연기층이 2 m 아래로 내려왔는지는 배출량과 화재 조건으로 따로 판단할 일이고, 이 조항이 정한 값이 아니다.
+        </p>
+
+        <h3>④ 수직거리 2 m가 지키는 것 — 걷는 높이</h3>
+        <p>
+          수직거리는 사람이 지나가는 공간의 높이다. 기준은 폭을 키우라고 하면서 동시에
+          <b class="hl-num fx-long">하단이 바닥에서 2 m보다 높이 떠 있지 않게</b> 묶는다.
+        </p>
+        <p>
+          이 2 m는 배출구·유입구의 숫자와도 이어진다. 400 ㎡ 이상 거실이나 통로에서 벽에 배출구를 달면
+          <b>배출구 하단과 바닥의 최단거리 2 m 이상</b>이고(2.4.1.2.1), 400 ㎡ 이상 거실의 유입구는
+          <b>바닥에서 1.5 m 이하</b>다(2.5.2.2).
+        </p>
+        <p>
+          위는 2 m, 아래는 1.5 m — 이 두 선 사이가 사람이 서 있는 구역이고, 제연은 그 구역을 비워 두는 일이다.
+          다만 2 m 배출구 조건은 <b>400 ㎡ 이상 거실과 통로의 벽 설치</b>에 붙는 조건임을 구분해 둔다.
+        </p>
+
+        <h3>⑤ 제연경계의 재질과 가동식 요구</h3>
+        <p>
+          제연경계의 재질은 내화재료·불연재료 또는 제연경계벽으로 성능을 인정받은 것으로,
+          화재 시 쉽게 변형·파괴되지 않고 연기가 누설되지 않는 <b>기밀성 있는 재료</b>여야 한다(2.1.2.1).
+        </p>
+        <p>
+          가동식은 배연 시 기류에 따라 하단이 쉽게 흔들리지 않고, <b>급속히 하강해 인명에 위해를 주지 않는 구조</b>여야 한다(2.1.2.3).
+          가동식 제연경계벽은 평소 천장에 접혀 있다가 화재 시 내려온다.
+        </p>
+        <p>
+          내려오는 속도가 느리면 연기가 먼저 넘어가고, 너무 빠르면 아래에 있는 사람을 친다.
+          <b>기밀·흔들림·하강 속도</b> 세 가지가 한 조항에 묶여 있는 이유다.
+        </p>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 천장 마감을 낮추면서 제연경계 폭을 0.35 m로 줄여 시공했다.</p>
+          <p><b>즉시 증상</b> — 연기층이 0.35 m만 차도 경계를 넘어 옆 구역으로 흘러가고, 옆 구역은 배출량 산정의 전제와 실제 형상이 어긋난다.</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 제연경계 폭 0.6 m 이상 기준(2.1.2.2)에 걸린다.</p>
+        </div>
+
+        <figure class="fig">
+          <div class="fig-box">
+            <svg viewBox="0 0 520 226" role="img" aria-label="천장에서 내려온 제연경계벽의 단면. 왼쪽 세로 치수선은 천장에서 하단까지의 폭 0.6 미터 이상, 오른쪽 세로 치수선은 하단에서 바닥까지의 수직거리 2 미터 이내를 표시하고, 위쪽에는 연기층 띠, 오른쪽에는 배출구가 있다">
+              <rect x="40" y="30" width="420" height="150" fill="none" class="ln-ink2" />
+              <rect x="40" y="30" width="190" height="34" class="f-smoke2" />
+              <rect x="40" y="30" width="420" height="4" class="bar-1" opacity="0.25" />
+              <rect x="228" y="30" width="14" height="46" fill="var(--ink-2)" opacity="0.85" />
+              <text x="235" y="92" class="tk" font-size="8" text-anchor="middle">제연경계벽</text>
+              <path d="M188 34 L188 76 M184 34 L192 34 M184 76 L192 76" class="ln-r" />
+              <text x="182" y="58" class="tr" font-size="8" text-anchor="end">폭 0.6 m 이상</text>
+              <path d="M262 76 L262 180 M258 76 L266 76 M258 180 L266 180" class="ln-g" />
+              <text x="268" y="132" class="tg" font-size="8">수직거리 2 m 이내</text>
+              <rect x="404" y="40" width="24" height="11" class="box" />
+              <text x="416" y="34" class="tb" font-size="7.6" text-anchor="middle">배출구</text>
+              <circle cx="120" cy="166" r="9" fill="none" class="ln-mid" />
+              <path d="M120 175 L120 182 M112 182 L128 182" class="ln-mid" />
+              <text x="120" y="200" class="tm" font-size="7.6" text-anchor="middle">서 있는 사람</text>
+              <text x="252" y="214" class="tm" font-size="7.6" text-anchor="middle">연기층 두께는 화재성장·배출량이 함께 정한다 — 이 그림은 기하 조건만 표시한 개념도</text>
+            </svg>
+          </div>
+          <p class="fig-cap"><b>도해 17-2</b> · 제연경계의 폭과 수직거리 — 한 값을 키우면 다른 값이 줄어든다</p>
+        </figure>
+      </section>
+      <!-- ══ 17.3 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s173">
+        <h2><span class="sn">17.3</span>배출량의 세 구간 — 400 ㎡·직경 40 m·통로, 그리고 수직거리 표</h2>
+
+        <h3>① 400 ㎡ 미만 — 면적에 비례하고, 최소값이 있다</h3>
+        <p>
+          바닥면적 400 ㎡ 미만으로 구획된 예상제연구역의 배출량은 <b>바닥면적 1 ㎡당 1 ㎥/min 이상</b>이고,
+          예상제연구역에 대한 <b class="hl-num fx-long">최소 배출량은 5,000 ㎥/h 이상</b>이다(2.3.1.1). 여기서도 면적을 셀 때
+          <b>제연경계에 따른 구획은 제외</b>하되 <b>거실과 통로 사이의 구획은 제외하지 않는다</b>(2.3.1).
+        </p>
+        <p>
+          두 값을 함께 두는 이유는 단위가 다르기 때문이다. 1 ㎡당 값은 면적에 따라 커지지만, 아주 작은 실에서는 그 값이 너무 작아진다.
+          60 ㎡ 실이면 60 ㎥/min = 3,600 ㎥/h로 최소값보다 작다. 이때는 <b>5,000 ㎥/h가 적용</b>된다.
+        </p>
+        <p>
+          <b>1 ㎥/min과 ㎥/h를 섞으면 60배가 틀어진다.</b> 360 ㎡ 실의 배출량은 360 ㎥/min이고, 시간당으로 바꾸면
+          360 × 60 = 21,600 ㎥/h다. 시간당 값과 분당 값을 같은 줄에 놓고 비교하지 않는다.
+        </p>
+
+        <h3>② 50 ㎡ 미만 거실의 통로배출 갈음 — 수직거리까지 본다</h3>
+        <p>
+          17.1 ④의 갈음(2.2.2)을 쓰면 배출량은 면적비례가 아니라 <b>통로 보행중심선의 길이와 수직거리</b>로 정해진다(2.3.1.2).
+          이 표가 갈음에만 붙는 이유는, 거실 대신 통로를 빼내는 방식이라 배출구가 통로 끝에 몰리기 때문이다.
+        </p>
+
+        <div class="tbl-cap">표 17-4 · 통로배출 갈음의 배출량(표 2.3.1.2)</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>보행중심선 길이</th><th>수직거리</th><th>배출량</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td rowspan="4">40 m 이하</td><td>2 m 이하</td><td><b>25,000 ㎥/h 이상</b></td><td>벽으로 구획된 경우를 포함</td></tr>
+              <tr><td>2 m 초과 2.5 m 이하</td><td>30,000 ㎥/h 이상</td><td>—</td></tr>
+              <tr><td>2.5 m 초과 3 m 이하</td><td>35,000 ㎥/h 이상</td><td>—</td></tr>
+              <tr><td>3 m 초과</td><td>45,000 ㎥/h 이상</td><td>—</td></tr>
+              <tr><td rowspan="4">40 m 초과 60 m 이하</td><td>2 m 이하</td><td>30,000 ㎥/h 이상</td><td>벽으로 구획된 경우를 포함</td></tr>
+              <tr><td>2 m 초과 2.5 m 이하</td><td>35,000 ㎥/h 이상</td><td>—</td></tr>
+              <tr><td>2.5 m 초과 3 m 이하</td><td>40,000 ㎥/h 이상</td><td>—</td></tr>
+              <tr><td>3 m 초과</td><td>50,000 ㎥/h 이상</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 통로배출 갈음 배출량(2.3.1.2·표 2.3.1.2) — 공고 원문 표로 대조했다. 수직거리가 구획 부분에 따라 다르면 긴 쪽을 기준으로 한다(2.3.5).</p>
+
+        <h3>③ 400 ㎡ 이상 거실과 통로 — 직경 40 m 원이 기준이다</h3>
+        <p>
+          바닥면적 400 ㎡ 이상인 거실의 예상제연구역은 <b>직경 40 m인 원의 범위 안</b>에 있으면
+          <b class="hl-num fx-long">40,000 ㎥/h 이상</b>, 그 범위를 <b>초과</b>하면 <b>45,000 ㎥/h 이상</b>이다(2.3.2.1·2.3.2.2).
+          예상제연구역이 통로인 경우에는 45,000 ㎥/h 이상이다(2.3.3).
+        </p>
+        <p>
+          이 원은 배출구 하나가 연기를 모을 수 있는 사정거리도, 면적으로 환산한 담당 범위도 아니다.
+          <b>예상제연구역 전체가 그 원 안에 들어가는지</b>를 보는 구획 기준이다.
+          원 지름 40 m는 제연구역 최대 지름 60 m보다 작으므로, 1,000 ㎡ 이하라도 길게 늘어진 구역은 원을 벗어난다.
+        </p>
+
+        <div class="tbl-cap">표 17-5 · 400 ㎡ 이상 거실과 통로의 기본 배출량</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>예상제연구역</th><th>배출량</th><th>판단 기준</th></tr></thead>
+            <tbody>
+              <tr><td>400 ㎡ 이상 거실, 직경 40 m 원 안</td><td><b>40,000 ㎥/h 이상</b></td><td>구역 전체가 원 안에 들어간다</td></tr>
+              <tr><td>400 ㎡ 이상 거실, 원을 초과</td><td>45,000 ㎥/h 이상</td><td>구역의 한 끝이 원 밖으로 나간다</td></tr>
+              <tr><td>통로</td><td>45,000 ㎥/h 이상</td><td>원 안팎을 따지지 않고 정액이다</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 400 ㎡ 이상 거실의 배출량(2.3.2.1·2.3.2.2), 통로의 배출량(2.3.3).</p>
+
+        <h3>④ 제연경계로 구획되어 있으면 수직거리 표로 내려간다</h3>
+        <p>
+          위 세 갈래 모두 <b>예상제연구역이 제연경계로 구획된 경우</b>에는 그 수직거리에 따라 표에서 정한 배출량을 따른다.
+          원 안의 거실은 <b>표 2.3.2.1</b>, 원을 초과한 거실과 통로는 <b>표 2.3.2.2</b>를 쓴다(2.3.2.1·2.3.2.2·2.3.3).
+        </p>
+
+        <div class="tbl-cap">표 17-6 · 수직거리에 따른 배출량 — 원 안(표 2.3.2.1)과 원 초과·통로(표 2.3.2.2)</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>수직거리</th><th>원 안 거실(표 2.3.2.1)</th><th>원 초과 거실·통로(표 2.3.2.2)</th></tr></thead>
+            <tbody>
+              <tr><td>2 m 이하</td><td><b>40,000 ㎥/h 이상</b></td><td>45,000 ㎥/h 이상</td></tr>
+              <tr><td>2 m 초과 2.5 m 이하</td><td>45,000 ㎥/h 이상</td><td>50,000 ㎥/h 이상</td></tr>
+              <tr><td>2.5 m 초과 3 m 이하</td><td>50,000 ㎥/h 이상</td><td>55,000 ㎥/h 이상</td></tr>
+              <tr><td>3 m 초과</td><td>60,000 ㎥/h 이상</td><td><b>65,000 ㎥/h 이상</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 표 2.3.2.1·표 2.3.2.2 — 공고 원문 표로 대조했다. 수직거리가 구획 부분에 따라 다르면 수직거리가 긴 것을 기준으로 한다(2.3.5).</p>
+
+        <p>
+          <b class="hl-trap">“40,000~60,000 ㎥/h”처럼 하나의 구간으로 묶으면 두 표가 뒤섞인다.</b> 60,000은 원 안 거실이 수직거리 3 m를 넘을 때의
+          값이고, 두 번째 표(원 초과·통로)의 최솟값은 45,000이다. 같은 수직거리라도 어느 표를 보는지에 따라 값이 5,000씩 다르다.
+        </p>
+
+        <h3>⑤ 공동예상제연구역 — 벽이면 더하고, 제연경계면 가장 큰 것 하나</h3>
+        <p>
+          2 이상의 예상제연구역을 구분하지 않고 동시에 배출하려면 배출량이 달라진다(2.3.4).
+          구획 방식이 벽인지 제연경계인지가 계산을 바꾸고, <b class="hl-exc">거실과 통로는 공동예상제연구역으로 묶을 수 없다</b>.
+        </p>
+
+        <div class="tbl-cap">표 17-7 · 공동예상제연구역의 배출량과 크기 제한</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>구획 방식</th><th>배출량</th><th>크기 제한</th></tr></thead>
+            <tbody>
+              <tr><td>각 예상제연구역이 <b>벽</b>으로 구획(출입구만 제연경계인 경우 포함)</td><td>각 배출량을 <b>합한 것 이상</b></td><td>없음. 다만 400 ㎡ 미만 구역은 아래 단서를 따른다</td></tr>
+              <tr><td>각 예상제연구역이 <b>제연경계</b>로 구획(일부가 제연경계인 경우 포함, 출입구만 제연경계인 경우 제외)</td><td>각 배출량 중 <b>최대의 것</b></td><td>거실이면 1,000 ㎡ 이하·직경 40 m 원 안, 통로면 보행중심선 40 m 이하</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 공동예상제연구역 규정(2.3.4·2.3.4.1·2.3.4.2). 거실과 통로는 공동예상제연구역으로 할 수 없다(2.3.4 단서).</p>
+
+        <p>
+          벽으로 구획된 공동예상제연구역에 <b>400 ㎡ 미만 구역이 섞여 있으면</b> 계산이 한 번 더 갈린다.
+          그때는 각 구역을 <b>바닥면적 1 ㎡당 1 ㎥/min</b>으로 산정하고, <b>공동예상제연구역 전체</b>의 배출량을
+          <b>5,000 ㎥/h 이상</b>으로 잡는다(2.3.4.1 단서).
+        </p>
+        <p>
+          여기서 흔한 오답이 <b>구역마다 최소값 5,000을 붙여 더하는 것</b>이다. 5,000은 공동 전체에 한 번 붙는 최소값이고,
+          개별 구역은 면적비례 값으로 계산해 더한다. 작은 구역 셋을 5,000씩 세면 필요 없는 15,000이 만들어진다.
+        </p>
+        <p>
+          <b>“합”과 “최대”를 바꿔 쓰는 것이 이 장의 단골 오답이다.</b> 벽으로 나뉜 두 실에 최대값 하나를 적용하면
+          한쪽 실의 배출량이 통째로 빠지고, 제연경계로 이어진 두 구역에 합산값을 적용하면 송풍기를 필요 이상으로 키운다.
+        </p>
+
+        <h3>⑥ 계산 — 세 구간을 실제로 판정하기</h3>
+        <div class="fbox">
+          <span class="eqline eqline-math">Q = max( 60 × A , 5,000 )  [㎥/h]</span>
+          <ul class="sym">
+            <li>Q : 400 ㎡ 미만 예상제연구역의 필요 배출량(㎥/h)</li>
+            <li>A : 예상제연구역의 바닥면적(㎡)</li>
+            <li>60 : 1 ㎡당 1 ㎥/min을 시간당으로 바꾸는 계수(60 min/h)</li>
+          </ul>
+          <p class="sym-eg">• 대입(360 ㎡) : 60 × 360 = 21,600 ㎥/h → 5,000보다 크므로 21,600 ㎥/h</p>
+          <p class="sym-eg">• 대입(60 ㎡) : 60 × 60 = 3,600 ㎥/h → 최소값 적용 5,000 ㎥/h</p>
+          <p class="sym-eg">• 대입(399 ㎡) : 60 × 399 = 23,940 ㎥/h — 400 ㎡ 미만의 마지막 값</p>
+          <p class="sym-eg">• 대입(400 ㎡) : 면적비례가 끝나고 원 안이면 40,000, 원을 넘으면 45,000 ㎥/h</p>
+          <p class="sym-eg">• 검산(520 ㎡를 면적비례로 오산) : 60 × 520 = 31,200 &lt; 40,000 → 면적비례는 이 구간에 쓰지 않는다</p>
+        </div>
+        <p>
+          399 ㎡와 400 ㎡ 사이에서 값이 23,940에서 40,000으로 뛴다. <b class="hl-trap">21,600은 360 ㎡의 예시일 뿐, 400 ㎡ 직전의 값이 아니다.</b>
+          경계를 외울 때는 399 ㎡의 23,940과 400 ㎡의 40,000을 한 쌍으로 둔다.
+        </p>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 벽으로 나뉜 두 실(각 420 ㎡·480 ㎡)을 공동예상제연구역으로 묶고, 배출량을 큰 실 기준 45,000 ㎥/h 하나로 잡았다.</p>
+          <p><b>즉시 증상</b> — 두 실이 각각 직경 40 m 원 안이라면 합은 40,000 + 40,000 = 80,000 ㎥/h이고, 480 ㎡ 실만 원을 넘는다면 45,000 + 40,000 = 85,000 ㎥/h다. 어느 경우에도 45,000은 그 절반 남짓이다.</p>
+          <p><b>판정</b> — <b>부적합</b>. 벽으로 구획된 공동예상제연구역은 각 배출량을 합한 것 이상이어야 한다(2.3.4.1).</p>
+        </div>
+
+        <!-- ── 시뮬레이터 ① ───────────────────────────── -->
+        <div class="pw-sim" id="rs1">
+          <div class="pw-hd">
+            <b>시뮬레이터 ① 400 ㎡ 경계와 직경 40 m 원 — 배출량이 뛰는 자리</b>
+            <span class="pw-tag" id="rs1Tag">벽 구획 거실만 모의</span>
+          </div>
+
+          <div class="pw-modes two" role="group" aria-label="구획 방식">
+            <button type="button" class="pw-mode on" data-r1c="in">직경 40 m 원 안<small>400 ㎡ 이상</small></button>
+            <button type="button" class="pw-mode" data-r1c="out">원 초과<small>45,000 ㎥/h</small></button>
+          </div>
+
+          <div class="pw-stage">
+            <span class="n">1</span>
+            <span class="t" id="rs1Stg">면적을 400 ㎡ 위로 올리면 기준이 면적비례에서 정액으로 바뀝니다</span>
+            <span class="clk" id="rs1Clk">—</span>
+          </div>
+
+          <div class="pw-canvas">
+            <canvas id="rs1Cv" width="1000" height="520" role="img" aria-label="왼쪽은 벽으로 구획된 거실 단면으로 천장의 배출구와 바닥의 유입구, 연기가 천장에 쌓인 개념 표시. 오른쪽은 바닥면적에 따른 필요 배출량 그래프로 400 제곱미터에서 값이 뛰는 지점과 현재 위치를 표시"></canvas>
+          </div>
+
+          <div class="pw-grid">
+            <div class="pw-tile"><i>적용 기준 배출량</i><b><span id="rs1Req">40,000</span> <small>㎥/h</small></b></div>
+            <div class="pw-tile"><i>설정 배출량</i><b><span id="rs1Set">40,000</span> <small>㎥/h</small></b></div>
+            <div class="pw-tile"><i>기준 대비</i><b><span id="rs1Pct">100</span> <small>%</small></b></div>
+            <div class="pw-tile"><i>판정</i><b><span id="rs1Vd">충족</span></b></div>
+          </div>
+
+          <div class="pw-verdict">
+            <span class="pw-chip" id="rs1ChipA">—</span>
+            <span class="pw-chip" id="rs1ChipB">—</span>
+            <span class="pw-chip dim" id="rs1ChipC">벽 구획 거실의 배출량만 봅니다</span>
+          </div>
+
+          <div class="pw-slider">
+            <label>바닥면적 <b><span id="rs1Av">400</span> ㎡</b></label>
+            <input type="range" id="rs1Ar" min="60" max="1400" step="1" value="400" aria-label="예상제연구역 바닥면적" />
+          </div>
+          <div class="pw-slider">
+            <label>설정 배출량 <b><span id="rs1Qv">40,000</span> ㎥/h</b></label>
+            <input type="range" id="rs1Qr" min="0" max="80000" step="500" value="40000" aria-label="설계 배출량" />
+          </div>
+
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn" data-act="play" id="rs1Play">▶ 재생</button>
+            <button type="button" class="pw-btn" id="rs1Reset">↺ 초기화</button>
+            <span class="pw-sp"></span>
+            <button type="button" class="pw-btn on" id="rs1Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn on" id="rs1Sfx" aria-pressed="true">🎵 효과음</button>
+          </div>
+
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn" id="rs1Bad">⚠ 단골 오답(400 ㎡에 21,600)</button>
+            <button type="button" class="pw-btn" id="rs1Good">✅ 합격 기준(400 ㎡·원 안)</button>
+          </div>
+
+          <details class="sim-fold">
+            <summary>공식 → 대입 → 중간 전개 → 검산 펼치기</summary>
+            <p class="sf-row"><span>공식</span> 400 ㎡ 미만 <b>Q = max(60 × A, 5,000)</b> ㎥/h · 400 ㎡ 이상 <b>40,000(원 안) / 45,000(원 초과)</b> ㎥/h</p>
+            <p class="sf-row"><span>대입</span> A = <b id="rs1E1">400 ㎡</b> · 구획 = <b id="rs1E2">원 안</b></p>
+            <p class="sf-row"><span>중간</span> <b id="rs1E3">400 ㎡ 이상이므로 면적비례를 쓰지 않고 40,000 ㎥/h</b></p>
+            <p class="sf-row"><span>검산</span> <b id="rs1E4">400 ㎡ 직전 399 ㎡는 60 × 399 = 23,940 ㎥/h</b> — 경계에서 값이 뛴다.</p>
+            <p class="sf-row"><span>주의</span> 이 모의는 <b>벽으로 구획된 거실</b>만 다룹니다. 제연경계로 구획된 구역은 수직거리에 따라 표 2.3.2.1·표 2.3.2.2의 값을 따로 적용해야 합니다.</p>
+          </details>
+
+          <p class="pw-narr" id="rs1Narr">400 ㎡ 원 안 거실입니다. 기준은 40,000 ㎥/h이고 설정값도 같아 충족합니다.</p>
+          <p class="pw-note">
+            <b>실패 조건 체험</b> — 면적을 <b>399 ㎡</b>로 내려 기준이 23,940 ㎥/h가 되는 것을 본 뒤, <b>400 ㎡</b>로 올려 기준이 40,000으로 뛰는지 확인하세요.
+          </p>
+          <p class="pw-note">
+            이어서 <b>원 초과</b>를 눌러 45,000이 되는지 보고, 설정값을 40,000에 두면 미달이 되는지 봅니다.
+            1,400 ㎡까지 올리면 단일 제연구역 한계(1,000 ㎡)를 넘어 <b>이 모의의 대상이 아님</b>으로 바뀝니다.
+          </p>
+        </div>
+      </section>
+      <!-- ══ 17.4 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s174">
+        <h2><span class="sn">17.4</span>배출구와 유입구의 자리 — 10 m는 누구의 거리인가</h2>
+
+        <h3>① 400 ㎡ 미만 거실의 배출구는 “중간 윗부분”</h3>
+        <p>
+          바닥면적 400 ㎡ 미만 예상제연구역(통로 제외)이 <b>벽으로 구획</b>되어 있으면, 배출구는
+          <b>천장 또는 반자와 바닥 사이의 중간 윗부분</b>에 설치한다(2.4.1.1.1).
+        </p>
+        <p>
+          같은 구역의 일부가 <b>제연경계로 구획</b>되어 있으면 <b>천장·반자 또는 이에 가까운 벽의 부분</b>에 두고,
+          벽에 설치할 때는 <b>배출구 하단이 그 구역에서 폭이 가장 짧은 제연경계의 하단보다 높게</b> 해야 한다(2.4.1.1.2).
+        </p>
+        <p>
+          “중간 윗부분”과 “가장 짧은 제연경계의 하단보다 높게”는 같은 목적을 다르게 표현한 것이다.
+          연기층은 천장부터 차례로 두꺼워지므로, <b>연기층 안쪽에 입구가 있어야</b> 빼낼 것이 있다. 원문에 m 값은 없어 도해에서는 천장 높이의 절반으로 그린다.
+        </p>
+
+        <h3>② 400 ㎡ 이상 거실과 통로는 벽 설치에 2 m 조건이 붙는다</h3>
+        <p>
+          통로인 예상제연구역과 바닥면적 400 ㎡ 이상인 거실은 <b>천장·반자 또는 이에 가까운 벽의 부분</b>에 배출구를 둔다.
+          벽에 설치한 경우에는 <b class="hl-num fx-long">배출구 하단과 바닥 간의 최단거리가 2 m 이상</b>이어야 한다(2.4.1.2.1).
+        </p>
+        <p>
+          제연경계로 구획된 경우에는 <b>제연경계를 포함한 부분</b>에도 설치할 수 있고, 이때도 배출구를 벽 또는 제연경계에 달면
+          <b>하단이 가장 짧은 제연경계의 하단보다 높아야</b> 한다(2.4.1.2.2). 두 조건은 “연기층 안에서 빼라”는 한 가지 요구의 두 얼굴이다.
+        </p>
+
+        <div class="tbl-cap">표 17-8 · 배출구 설치 위치 — 네 갈래</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>대상</th><th>벽으로 구획</th><th>제연경계로 구획(일부 포함)</th></tr></thead>
+            <tbody>
+              <tr><td>400 ㎡ 미만 거실(통로 제외)</td><td>천장 또는 반자와 바닥 사이의 중간 윗부분</td><td>천장·반자 또는 가까운 벽. 벽 설치 시 하단이 가장 짧은 제연경계 하단보다 높게</td></tr>
+              <tr><td>400 ㎡ 이상 거실</td><td>천장·반자 또는 가까운 벽. 벽 설치 시 하단~바닥 2 m 이상</td><td>제연경계를 포함한 부분. 벽·제연경계 설치 시 하단이 가장 짧은 제연경계 하단보다 높게</td></tr>
+              <tr><td>통로</td><td>천장·반자 또는 가까운 벽. 벽 설치 시 하단~바닥 2 m 이상</td><td>제연경계를 포함한 부분. 같은 하단 조건</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 배출구 설치 위치(2.4.1.1.1·2.4.1.1.2·2.4.1.2.1·2.4.1.2.2). 원문에 “중간 윗부분”의 m 값은 없다.</p>
+
+        <h3>③ 배출구 10 m는 “구역의 각 지점 → 배출구” 거리다</h3>
+        <p>
+          예상제연구역의 <b>각 부분으로부터 하나의 배출구까지의 수평거리는 10 m 이내</b>여야 한다(2.4.2).
+          이 10 m는 <b class="hl-trap">유입구와 배출구 사이의 간격이 아니다.</b> 구역 안 어느 점에서든 배출구까지 10 m 안에 닿는지를 보는 값이다.
+        </p>
+        <p>
+          그래서 방의 크기가 이 값을 정한다. 한 변 20 m인 정사각형 거실(400 ㎡)의 한가운데에 배출구 하나를 두면 가장 먼 모서리까지는
+          √(10² + 10²) ≈ 14.1 m로 10 m를 넘는다. 배출구를 더 달거나 구역을 나눠야 한다.
+        </p>
+        <p>
+          배출량은 합계로 판정하지만 수평거리는 <b>배출구 하나하나</b>로 판정한다. 두 값이 함께 움직이는 이유가 여기에 있다.
+        </p>
+
+        <h3>④ 유입구는 세 갈래 — 5 m·1.5 m·벽 외 기준</h3>
+        <div class="tbl-cap">표 17-9 · 공기유입구 위치</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>대상</th><th>기준</th><th>단서</th></tr></thead>
+            <tbody>
+              <tr><td>(a) 400 ㎡ 미만 거실</td><td>공기유입구와 배출구간 <b class="hl-num">직선거리 5 m 이상</b> 또는 <b>구획된 실 장변의 2분의 1 이상</b></td><td>제연경계에 따른 구획은 제외(거실과 통로의 구획은 예외). <b class="hl-exc">공연장·집회장·위락시설 용도 부분이 200 ㎡를 초과하면 (b)를 적용</b></td></tr>
+              <tr><td>(b) 400 ㎡ 이상 거실</td><td><b>바닥으로부터 1.5 m 이하</b>, 주변에 공기 유입 장애가 없도록</td><td>제연경계에 따른 구획은 제외(거실과 통로의 구획은 예외)</td></tr>
+              <tr><td>(c) 그 밖(통로 포함)</td><td>벽에 설치하면 (b)의 1.5 m 이하. 벽 외의 장소면 <b>상단이 천장·반자와 바닥 사이 중간 아랫부분보다 낮게</b>, <b>수직거리가 가장 짧은 제연경계 하단보다 낮게</b></td><td>제연경계로 인접한 구역의 유입공기를 그 구역으로 유입시키는 경우에는 이 기준을 적용하지 않는다</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 공기유입구 위치(2.5.2.1·2.5.2.2·2.5.2.3·2.5.2.3.1·2.5.2.3.2).</p>
+
+        <p>
+          400 ㎡ 미만에서 “5 m 이상 <b>또는</b> 장변의 2분의 1”이라는 두 갈래가 붙은 이유는 방의 모양이 다르기 때문이다.
+          가로로 긴 방은 5 m만 띄워도 대각으로 마주 보지만, 정사각형에 가까운 방은 5 m로 부족해 장변의 절반을 요구한다.
+          둘 중 하나만 만족하면 되고, 둘 다 만족할 필요는 없다.
+        </p>
+        <p>
+          <b>5 m와 1.5 m를 모든 거실에 동시에 적용하면 판정이 틀린다.</b> 5 m(또는 장변의 1/2)는 <b>400 ㎡ 미만 거실</b>의 값이고,
+          1.5 m는 <b>400 ㎡ 이상 거실</b>과 통로 등에 붙는 값이다. 400 ㎡를 넘는 거실에 5 m를 요구하는 조항은 없다.
+        </p>
+
+        <h3>⑤ 유입 풍속 — 일반 5 ㎧, 바닥 상향 분출은 1 ㎧ 이하</h3>
+        <p>
+          예상제연구역에 <b>공기가 유입되는 순간의 풍속은 5 ㎧ 이하</b>여야 하고, 유입구의 구조는
+          <b>유입공기를 상향으로 분출하지 않도록</b> 해야 한다(2.5.5). 다만 <b>유입구를 바닥에 설치하는 경우에는 상향 분출이 가능</b>하며,
+          이때의 풍속은 <b>1 ㎧ 이하</b>다.
+        </p>
+        <p>
+          여기서 “바닥에서 넣는다”는 대표적인 배치이지, 모든 유입구를 바닥에 두라는 설치 의무가 아니다.
+          400 ㎡ 이상 거실은 1.5 m 이하이면 되고, 벽면 하부에 댈 수도 있다. 바닥 분출은 연기층을 직접 밀어 올리는 대신 국소 기류가 세지므로 1 ㎧로 더 낮춘다.
+        </p>
+        <p>
+          세게 부으면 두 가지가 같이 일어난다. 유입 제트가 천장의 연기층을 흔들어 아래로 섞어 내리고,
+          배출구와 가까우면 신선한 공기가 연기를 지나지 않고 곧장 빠지는 <b>단락(숏서킷)</b>이 생긴다.
+        </p>
+        <p>
+          <b>플러그홀링</b>은 이것들과 다른 현상이다. 배출구가 국소적으로 너무 세게 빨아들이면 연기층 아래의 공기가 그 구멍으로 함께 빨려 들어가
+          연기층이 오히려 두꺼워지고 아래로 내려온다. 원인은 <b>과도한 국소 배출</b>이고, 유입 제트나 단락과 구분해 읽는다.
+        </p>
+
+        <h3>⑥ 유입구의 크기 — 배출량 1 ㎥/min당 35 ㎠</h3>
+        <p>
+          공기유입구의 크기는 해당 예상제연구역 <b>배출량 1 ㎥/min에 대하여 35 ㎠ 이상</b>이다(2.5.6).
+          유입량 자체는 “배출량의 배출에 지장이 없는 양”으로 정한다(2.5.7). 숫자 판정은 성능확인(2.10.3.2)의 유입구별 60 %·합계 설계유입량으로 한다.
+        </p>
+        <div class="fbox">
+          <span class="eqline eqline-math">A<sub>유입</sub> ≥ ( Q ÷ 60 ) × 35  [㎠]</span>
+          <ul class="sym">
+            <li>A<sub>유입</sub> : 필요한 공기유입구의 총 면적(㎠)</li>
+            <li>Q : 예상제연구역의 배출량(㎥/h)</li>
+            <li>35 : 배출량 1 ㎥/min당 요구 면적(㎠)</li>
+          </ul>
+          <p class="sym-eg">• 대입 : Q = 40,000 ㎥/h</p>
+          <p class="sym-eg">• 전개 : 40,000 ÷ 60 = 666.666… ㎥/min → 666.666… × 35 = 23,333.33 ㎠</p>
+          <p class="sym-eg">• 환산 : 23,333.33 ㎠ = 2.3333… ㎡ → 소수 둘째 자리에서 올림하여 <b>2.34 ㎡ 이상</b></p>
+          <p class="sym-eg">• 검산 : 2.34 ㎡ × 10,000 = 23,400 ㎠ ≥ 23,333.33 ㎠</p>
+        </div>
+        <p>
+          <b class="hl-trap">2.33 ㎡를 적합 최소값으로 쓰면 33.33 ㎠가 모자란다.</b> 2.33 ㎡ = 23,300 ㎠로 요구값 23,333.33 ㎠보다 33.33 ㎠ 작다. 100 ㎠는 2.34와 2.33의 표시값 차이다.
+          답안에는 <b>2.34 ㎡ 이상</b>으로 적는다. 실제 유입 유량 기준의 속도 조건(5 ㎧·1 ㎧)은 면적과 별도로 확인한다.
+        </p>
+
+        <h3>⑦ 인접 구역의 공기를 끌어오는 경우</h3>
+        <p>
+          인접한 제연구역 또는 통로의 공기를 해당 구역의 유입으로 쓰는데, 그 인접 구역의 유입구가 <b>제연경계 하단보다 높으면</b>
+          화재 시 그 유입구(또는 그 구역을 지나는 유입풍도의 댐퍼)가 <b>자동폐쇄</b>되어야 한다(2.5.4.1·2.5.4.2).
+        </p>
+        <p>
+          높은 곳의 구멍은 평소에는 공기를 받지만, 화재 시에는 그 구멍으로 <b>연기가 넘어오는 통로</b>가 된다.
+          그래서 자동폐쇄를 붙여 두 갈래 중 하나를 닫는다. 이 단서가 2.5.2.3의 예외와 같은 자리에서 나온다.
+        </p>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 400 ㎡ 이상 거실에서 유입구를 배출구가 있는 같은 벽의 위쪽(바닥에서 2.6 m)에 나란히 설치했다.</p>
+          <p><b>즉시 증상</b> — 신선한 공기가 천장에 닿자마자 옆 배출구로 빠져나가 연기층을 밀지 못하고, 유입구 바로 앞은 맑은데 방 안쪽은 뿌옇다.</p>
+          <p><b>판정</b> — <b>부적합</b>. 400 ㎡ 이상 거실 유입구의 바닥 1.5 m 이하 기준(2.5.2.2)에 걸린다. 이 상태만으로 연기층 높이를 단정하지는 않고, 성능확인에서 유입량을 잰다.</p>
+        </div>
+
+        <!-- ── 시뮬레이터 ② ───────────────────────────── -->
+        <div class="pw-sim" id="rs2">
+          <div class="pw-hd">
+            <b>시뮬레이터 ② 400 ㎡ 이상 거실 — 배출구 최원단과 유입구 높이</b>
+            <span class="pw-tag" id="rs2Tag">20 m × 20 m = 400 ㎡</span>
+          </div>
+
+          <div class="pw-modes" role="group" aria-label="배출구 개수">
+            <button type="button" class="pw-mode on" data-r2n="1">배출구 1개<small>최원단 14.1 m</small></button>
+            <button type="button" class="pw-mode" data-r2n="2">배출구 2개<small>최원단 11.2 m</small></button>
+            <button type="button" class="pw-mode" data-r2n="4">배출구 4개<small>최원단 7.1 m</small></button>
+          </div>
+
+          <div class="pw-stage">
+            <span class="n">2</span>
+            <span class="t" id="rs2Stg">배출구 10 m는 구역 각 지점에서 배출구까지의 거리입니다</span>
+            <span class="clk" id="rs2Clk">—</span>
+          </div>
+
+          <div class="pw-canvas">
+            <canvas id="rs2Cv" width="1000" height="520" role="img" aria-label="한 변 20 미터 정사각형 거실의 단면과 평면. 배출구 1개·2개·4개 배치에 따라 구역 각 지점에서 배출구까지의 최원단 수평거리를 10 미터 도달 범위와 함께 보여 준다. 유입구 높이와 유입 공기 흐름선, 연기층의 개념 표시. 유입구가 높으면 공기가 천장으로 곧장 올라가 배출구로 빠지는 단락 흐름이 그려진다"></canvas>
+          </div>
+
+          <div class="pw-grid">
+            <div class="pw-tile"><i>배출구 최원단</i><b><span id="rs2Far">14.1</span> <small>m</small></b></div>
+            <div class="pw-tile"><i>유입구 높이</i><b><span id="rs2H">1.2</span> <small>m</small></b></div>
+            <div class="pw-tile"><i>유입 풍속</i><b><span id="rs2V">3.0</span> <small>㎧</small></b></div>
+            <div class="pw-tile"><i>유입구↔배출구</i><b><span id="rs2D">6.0</span> <small>m</small></b></div>
+          </div>
+
+          <div class="pw-verdict">
+            <span class="pw-chip" id="rs2ChipA">—</span>
+            <span class="pw-chip" id="rs2ChipB">—</span>
+            <span class="pw-chip" id="rs2ChipC">—</span>
+            <span class="pw-chip dim" id="rs2ChipD">5 m 기준은 400 ㎡ 미만 거실의 것</span>
+          </div>
+
+          <div class="pw-slider">
+            <label>유입구 높이 <b><span id="rs2Hv">1.2</span> m</b></label>
+            <input type="range" id="rs2Hr" min="0.3" max="3.0" step="0.1" value="1.2" aria-label="유입구 높이" />
+          </div>
+          <div class="pw-slider">
+            <label>유입구↔배출구 수평거리 <b><span id="rs2Dv">6.0</span> m</b></label>
+            <input type="range" id="rs2Dr" min="2" max="18" step="0.5" value="6" aria-label="유입구와 배출구의 수평거리" />
+          </div>
+          <div class="pw-slider">
+            <label>유입 풍속 <b><span id="rs2Vv">3.0</span> ㎧</b></label>
+            <input type="range" id="rs2Vr" min="0" max="8" step="0.1" value="3" aria-label="유입 풍속" />
+          </div>
+
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn" id="rs2Floor">🟫 바닥 상향 분출</button>
+            <button type="button" class="pw-btn" data-act="play" id="rs2Play">▶ 재생</button>
+            <button type="button" class="pw-btn" id="rs2Reset">↺ 초기화</button>
+            <span class="pw-sp"></span>
+            <button type="button" class="pw-btn on" id="rs2Voice" aria-pressed="true">🔊 내레이션</button>
+            <button type="button" class="pw-btn on" id="rs2Sfx" aria-pressed="true">🎵 효과음</button>
+          </div>
+
+          <div class="pw-ctl">
+            <button type="button" class="pw-btn" id="rs2Bad">⚠ 단골 오답(유입 2.6 m · 풍속 7 ㎧)</button>
+            <button type="button" class="pw-btn" id="rs2Good">✅ 합격 기준(1.2 m · 3 ㎧ · 4개)</button>
+          </div>
+
+          <details class="sim-fold">
+            <summary>공식 → 대입 → 중간 전개 → 검산 펼치기</summary>
+            <p class="sf-row"><span>공식</span> 배출구 최원단 <b>d = √(x² + y²)</b> · 10 m 이내(2.4.2) · 유입구 높이 1.5 m 이하(2.5.2.2)</p>
+            <p class="sf-row"><span>대입</span> 20 m × 20 m 거실 · 배출구 <b id="rs2E1">1개(중앙)</b> · 유입구 높이 <b id="rs2E2">1.2 m</b></p>
+            <p class="sf-row"><span>중간</span> <b id="rs2E3">d = √(10² + 10²) = √200 ≈ 14.1 m</b></p>
+            <p class="sf-row"><span>검산</span> <b id="rs2E4">14.1 m &gt; 10 m → 배출구를 더 달거나 구역을 나눈다</b></p>
+            <p class="sf-row"><span>주의</span> 배출구를 2개(5, 10)·(15, 10)에 두면 모서리까지 √125 ≈ 11.2 m로 <b>아직 미달</b>이고, 4개를 (5, 5)·(5, 15)·(15, 5)·(15, 15)에 두어야 √50 ≈ 7.1 m로 10 m 이내가 됩니다. <b>유입구↔배출구 거리는 판정 기준이 아닙니다</b> — 5 m는 400 ㎡ 미만 거실의 값입니다.</p>
+          </details>
+
+          <p class="pw-narr" id="rs2Narr">배출구 1개, 최원단 14.1 m로 10 m를 넘습니다. 유입구는 1.2 m로 높이 기준은 만족합니다.</p>
+          <p class="pw-note">
+            <b>실패 조건 체험</b> — 유입구를 <b>2.6 m</b>로 올려 1.5 m 기준을 넘기고, 풍속을 <b>7 ㎧</b>로 올려 5 ㎧ 상한을 넘겨 보세요.
+            바닥 상향 분출을 켜면 풍속 상한이 1 ㎧로 바뀝니다.
+          </p>
+          <p class="pw-note">
+            <b>배출구를 늘려 보기</b> — 2개를 누르면 모서리까지 11.2 m로 아직 미달이고, 4개를 (5, 5)·(5, 15)·(15, 5)·(15, 15)에 두면 7.1 m로 10 m를 만족합니다.
+          </p>
+        </div>
+      </section>
+
+      <!-- ══ 17.5 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s175">
+        <h2><span class="sn">17.5</span>배출기와 풍도 — 15와 20, 두 풍속이 붙는 자리</h2>
+
+        <h3>① 배출기는 배출량 이상, 열은 따로 견딘다</h3>
+        <p>
+          배출기의 배출 능력은 17.3의 배출량 이상이어야 한다(2.6.1.1). 배출기와 배출풍도의 접속부분에 쓰는
+          <b>캔버스는 내열성</b>(석면재료 제외)이어야 하고(2.6.1.2), <b>전동기 부분과 배풍기 부분을 분리</b>해 설치하며
+          <b>배풍기 부분은 유효한 내열처리</b>를 해야 한다(2.6.1.3).
+        </p>
+        <p>
+          전동기를 분리하는 이유는 열이다. 화재실의 연기는 250 ℃를 넘는 경우가 많아, 전동기를 연기 흐름 안에 두면 베어링과 절연이 먼저 버티지 못한다.
+          회전부만 열에 강하게 만들고 구동부를 바깥으로 옮기는 구성이 이 조항이다.
+        </p>
+
+        <h3>② 배출풍도의 강판 두께는 표로 정해진다</h3>
+        <p>
+          배출풍도는 <b>아연도금강판 또는 이와 동등 이상의 내식성·내열성</b>이 있는 것으로 하고,
+          불연재료(석면재료 제외)인 <b>단열재로 풍도 외부에 유효한 단열처리</b>를 하며,
+          강판 두께는 <b>풍도단면의 긴 변 또는 직경의 크기</b>에 따라 표에서 정한 기준 이상으로 한다(2.6.2.1).
+        </p>
+
+        <div class="tbl-cap">표 17-10 · 배출풍도 크기에 따른 강판 두께(표 2.6.2.1)</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>긴 변 또는 직경</th><th>450 ㎜ 이하</th><th>450 ㎜ 초과 750 ㎜ 이하</th><th>750 ㎜ 초과 1,500 ㎜ 이하</th><th>1,500 ㎜ 초과 2,250 ㎜ 이하</th><th>2,250 ㎜ 초과</th></tr></thead>
+            <tbody>
+              <tr><td>강판 두께</td><td><b class="hl-num">0.5 ㎜</b></td><td>0.6 ㎜</td><td>0.8 ㎜</td><td>1.0 ㎜</td><td><b class="hl-num">1.2 ㎜ 이상</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 배출풍도(2.6.2.1·표 2.6.2.1) — 공고 원문 표로 대조했다. 유입풍도도 이 두께 기준을 인용한다(2.7.1).</p>
+
+        <p>
+          단열은 두 가지를 동시에 한다. 연기 온도가 식어 풍도 안에서 응축·부식하는 것을 막고, 풍도 표면이 주변 가연물에 열을 전하는 것을 막는다.
+          <b class="hl-exc">강판 두께는 수직풍도의 표와 같은 표가 아니다.</b> 배출풍도·유입풍도의 표(표 2.6.2.1)이고, 계단실 제연의 수직풍도 기준과 섞지 않는다.
+        </p>
+
+        <h3>③ 15와 20 — 흡입측이 더 느린 이유</h3>
+        <div class="tbl-cap">표 17-11 · 풍도별 풍속 상한</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>자리</th><th>상한</th><th>근거</th></tr></thead>
+            <tbody>
+              <tr><td>배출기 흡입측 풍도</td><td><b class="hl-num">15 ㎧ 이하</b></td><td>2.6.2.2</td></tr>
+              <tr><td>배출측 풍도</td><td>20 ㎧ 이하</td><td>2.6.2.2</td></tr>
+              <tr><td>유입풍도</td><td>20 ㎧ 이하</td><td>2.7.1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 배출풍도 풍속(2.6.2.2), 유입풍도(2.7.1). 유입구에서 실내로 들어오는 순간의 5 ㎧·1 ㎧(17.4 ⑤)와는 다른 값이다.</p>
+
+        <p>
+          빨아들이는 쪽은 풍도 안이 음압이라 흐름이 벽에서 떨어지기 쉽고, 속도가 빠를수록 압력손실이 커져 송풍기가 하려던 일을 풍도 저항에 다 쓴다.
+          반대로 밀어내는 쪽은 양압이 흐름을 벽 쪽으로 붙여 주므로 더 빠르게 보낼 수 있다.
+        </p>
+        <p>
+          <b class="hl-trap">“배출 풍속 20 ㎧ 이하”만 외우면 흡입측 조항을 놓친다.</b> 두 값은 한 조항 안에 나란히 있고, 같은 풍량이면 흡입측 관이 더 굵어진다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">A = Q<sub>s</sub> ÷ v</span>
+          <ul class="sym">
+            <li>A : 풍도 단면적(㎡)</li>
+            <li>Q<sub>s</sub> : 풍량(㎥/s) — ㎥/h 값을 3,600으로 나눈 값</li>
+            <li>v : 허용 풍속(㎧)</li>
+          </ul>
+          <p class="sym-eg">• 대입 : Q = 40,000 ㎥/h → 40,000 ÷ 3,600 = 11.11 ㎥/s, 배출측 v = 20 ㎧</p>
+          <p class="sym-eg">• 전개 : A = 11.11 ÷ 20 = 0.556 ㎡</p>
+          <p class="sym-eg">• 환산 : d = √( 4 × 0.556 ÷ 3.14 ) = √0.708 = 0.842 m → 약 850 ㎜</p>
+          <p class="sym-eg">• 검산 : 0.556 × 20 × 3,600 = 40,032 ㎥/h · 흡입측은 11.11 ÷ 15 = 0.741 ㎡ → d ≈ 1,000 ㎜</p>
+        </div>
+
+        <h3>④ 유입풍도와 옥외 개구부</h3>
+        <p>
+          유입풍도도 아연도금강판 또는 동등 이상의 내식성·내열성 재료를 쓰고, 풍도 안 풍속은 <b>20 ㎧ 이하</b>이며
+          강판 두께는 배출풍도 기준을 따른다(2.7.1). 옥외에 면하는 배출구와 공기유입구는 <b>비·눈이 들어가지 않도록</b> 하고,
+          <b>배출된 연기가 공기유입구로 순환유입되지 않도록</b> 해야 한다(2.7.2).
+        </p>
+        <p>
+          순환유입은 조용히 성능을 깎는다. 옥상에서 배출구와 유입구가 가까우면 빼낸 연기가 다시 들어와 실내 연기 농도가 내려가지 않는다.
+        </p>
+
+        <h3>⑤ 댐퍼 — 2024. 10. 1. 신설된 세 가지</h3>
+        <p>
+          제연설비 풍도에 댐퍼를 설치하는 경우, <b>확인·정비할 수 있는 점검구</b>를 풍도에 두고, 댐퍼가 반자 내부에 있으면
+          <b>댐퍼 직근의 반자에도 지름 60 cm 이상의 원이 내접할 수 있는 크기의 점검구</b>를 설치해 제연설비용임을 표시해야 한다(2.8.1.1).
+        </p>
+        <p>
+          댐퍼의 <b>개방·폐쇄 상태를 제어반에서 상시 확인</b>할 수 있어야 하고(2.8.1.2), 공기조화설비와 겸용하는 경우
+          <b>풍량조절댐퍼가 설비별 작동 시 각각의 풍량을 충족하는 개구율로 자동 조절</b>되어야 한다(2.8.1.3).
+        </p>
+        <p>
+          세 조항이 한꺼번에 신설된 것은 같은 현장 문제에서 나온 것이다. 점검구가 없으면 댐퍼가 열렸는지 볼 수 없고,
+          제어반 표시가 없으면 멀리서 알 수 없으며, 겸용 설비에서 개구율이 고정되면 제연할 때 풍량이 모자란다.
+        </p>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 배출풍도 강판을 한 단계 얇게 시공하고, 흡입측 풍도 단면을 배출측과 같은 크기로 맞췄다.</p>
+          <p><b>즉시 증상</b> — 흡입측 풍속이 15 ㎧를 넘어 풍도가 웅웅 울리고 풍량이 설계값에 못 미치며, 얇은 강판은 진동으로 이음부가 벌어진다.</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 배출풍도 풍속 기준(표 17-11의 흡입측 15 ㎧)과 강판 두께 표(표 2.6.2.1)에 동시에 걸린다.</p>
+        </div>
+      </section>
+      <!-- ══ 17.6 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s176">
+        <h2><span class="sn">17.6</span>작동·전원·성능확인 — 준공 시험에서 갈린다</h2>
+
+        <h3>① 감지기가 서고, 세 가지가 함께 움직인다</h3>
+        <p>
+          제연설비의 작동은 해당 제연구역의 <b>화재감지기와 연동</b>되어야 하고, 예상제연구역(또는 인접장소)마다 설치된
+          <b>수동기동장치 및 제어반에서 수동으로 기동</b>할 수 있어야 한다(2.9.2, 2024. 10. 1. 개정).
+        </p>
+        <p>
+          작동에는 <b>제연경계벽 및 벽의 작동</b>, <b>공기유입·연기배출 관련 댐퍼의 작동</b>, <b>공기유입송풍기·배출송풍기의 작동</b>이
+          포함된다(2.9.3.1~2.9.3.3, 신설). 수동기동장치는 <b class="hl-num fx-long">바닥으로부터 0.8 m 이상 1.5 m 이하</b>의 높이에,
+          문 개방 등으로 위치 확인에 장애가 없고 접근이 쉬운 곳에 둔다(2.9.3).
+        </p>
+        <p>
+          0.8~1.5 m는 서 있는 사람이 허리를 굽히지 않고 누를 수 있는 높이다. 연기가 차오르는 상황에서 낮은 곳은 시야가 흐리고
+          높은 곳은 손이 닿지 않는다. 이 높이가 <b>유입구 1.5 m</b>와 같은 숫자라고 해서 같은 뜻은 아니다.
+        </p>
+
+        <h3>② 비상전원은 20분을 버틴다</h3>
+        <p>
+          비상전원은 자가발전설비·축전지설비 또는 전기저장장치로 설치하되, 점검에 편리하고 화재·침수 피해 우려가 없는 곳에 두고,
+          제연설비를 <b>유효하게 20분 이상 작동</b>할 수 있게 하며, 상용전원이 끊기면 <b>자동으로 비상전원으로 절환</b>되어야 한다(2.9.1.1~2.9.1.3).
+        </p>
+        <p>
+          비상전원 설치장소는 다른 장소와 <b>방화구획</b>하고(2.9.1.4), 실내에 두면 <b>비상조명등</b>을 설치한다(2.9.1.5).
+          다만 <b>2 이상의 변전소에서 동시에 공급받거나 자동 절환되는 상용전원이 있으면 비상전원을 두지 않을 수 있다</b>(2.9.1 단서).
+        </p>
+        <p>
+          20분은 피난과 초기 소화활동이 겹치는 시간대를 기준으로 잡은 값이다. 계단실·부속실 제연의 20분과 같은 시간이지만,
+          거실 제연에서는 그 시간 동안 <b>배출 송풍기와 유입 송풍기가 동시에</b> 돌아야 하므로 전원 용량이 더 크게 필요하다.
+        </p>
+
+        <h3>③ 성능확인 — 2024. 10. 1. 신설된 시험·측정·조정</h3>
+        <p>
+          제연설비는 설계목적에 적합한지 검토하고, 성능과 관련된 건물의 모든 부분(건축설비 포함)이 완성되는 시점에 맞추어
+          <b>시험·측정 및 조정</b>을 해야 한다(2.10.1). 시험에서는 <b>송풍기 풍량과 모터의 전류·전압</b>을 측정하고(2.10.2.1),
+          <b>화재감지기(수동기동장치 포함)를 동작시켜</b> 정상 작동을 확인한다(2.10.2.2).
+        </p>
+        <p>
+          이어서 <b>모든 유입구·배출구에서 공기유입량·유입풍속·배출량</b>을 측정한다(2.10.2.3).
+          측정은 <b>출입문·방화셔터·공기조화설비 등이 제연설비와 연동된 상태</b>에서 해야 한다(2.10.2.4).
+          문을 열어 둔 채 재면 그 값은 실제 화재 시의 값이 아니다.
+        </p>
+
+        <h3>④ 판정은 두 축 — 개별 60 %와 합계 설계배출량</h3>
+        <div class="tbl-cap">표 17-12 · 성능확인의 판정 두 축</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>판정 축</th><th>기준</th><th>이 축만 보면 놓치는 것</th></tr></thead>
+            <tbody>
+              <tr><td>배출구별</td><td>측정 배출량 ≥ <b class="hl-num fx-long">0.60 × 그 배출구의 설계 배출량</b></td><td>총량이 모자라도 각 구멍이 60 %만 넘으면 통과처럼 보인다</td></tr>
+              <tr><td>제연구역 합계</td><td>측정 배출량 합계 ≥ <b class="hl-num">제연구역 설계배출량</b></td><td>한 구멍이 100 %, 다른 구멍이 20 %여도 합계로는 통과할 수 있다</td></tr>
+              <tr><td>유입</td><td>유입구별 0.60 × 설계 유입량, 합계는 설계유입량 충족</td><td>배출이 기준을 넘으면 유입 일부 미달이 허용된다(2.10.3.3)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 성능확인 평가 기준(2.10.3.1·2.10.3.2·2.10.3.3).</p>
+
+        <p>
+          여기서 <b class="hl-trap">“60 %”의 분모는 구 수가 아니라 그 배출구의 설계 배출량</b>이다. 설계가 네 구멍에 균등 배분된 것은
+          예제의 가정일 뿐, “설계배출량 ÷ 구 수 × 0.6”이 보편식은 아니다.
+        </p>
+        <p>
+          <b>두 축을 모두 통과</b>해야 하고, 유입만 단서로 완화된다. 그 단서도 조건이 있다 —
+          <b class="hl-exc">제연구역의 구획이 설계조건과 동일한 조건</b>에서 측정한 배출량이 설계배출량 이상일 때만
+          유입량의 일부 미달을 적합으로 본다(2.10.3.3). “배출량만 맞으면 유입은 상관없다”가 아니다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">판정 = (각 배출구 ≥ 0.60 × 그 배출구 설계값) AND (Σ측정 ≥ 설계배출량)</span>
+          <ul class="sym">
+            <li>설계배출량 : 제연구역에 대해 17.3 기준으로 산정한 값(㎥/h)</li>
+            <li>각 배출구 설계값 : 그 배출구에 배분된 설계 배출량 — 네 구멍 균등 배분은 이 예의 가정</li>
+            <li>Σ측정 : 실측 배출량의 합(㎥/h)</li>
+          </ul>
+          <p class="sym-eg">• 대입 : 설계 40,000 ㎥/h · 배출구 4개(각 10,000) · 실측 6,500 / 6,200 / 6,100 / 6,000</p>
+          <p class="sym-eg">• 전개 1(개별) : 0.60 × 10,000 = 6,000 → 네 구멍 모두 6,000 이상 충족</p>
+          <p class="sym-eg">• 전개 2(합계) : 6,500 + 6,200 + 6,100 + 6,000 = 24,800 ㎥/h</p>
+          <p class="sym-eg">• 결론 : 24,800 &lt; 40,000 → <b>부적합</b>(합계 축에서 떨어짐)</p>
+          <p class="sym-eg">• 검산 : 24,800 ÷ 40,000 = 0.62 → 설계의 62 %만 배출</p>
+        </div>
+
+        <h3>⑤ 설치제외 — 배출구·유입구를 두지 않아도 되는 곳</h3>
+        <p>
+          제연설비를 설치해야 하는 특정소방대상물 가운데 <b>화장실·목욕실·주차장</b>,
+          <b>발코니를 설치한 숙박시설(가족호텔·휴양콘도미니엄)의 객실</b>,
+          <b>사람이 상주하지 않는 기계실·전기실·공조실·50 ㎡ 미만의 창고</b>로 사용되는 부분은
+          배출구·공기유입구의 설치 및 배출량 산정에서 제외할 수 있다(2.11.1).
+        </p>
+        <p>
+          공통점은 사람이 오래 머무는 공간이 아니라는 것이다. 다만 “제외할 수 있다”이므로, 그 부분이 다른 구역의 배출 경로를 막는 위치라면
+          제외가 오히려 손해가 된다.
+        </p>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 준공 시험에서 배출구별 측정만 하고 합계를 계산하지 않은 채 “각 구멍 60 % 통과”로 준공했다.</p>
+          <p><b>즉시 증상</b> — 실제 운전에서 배출량이 설계의 60 %대에 머물고, 연기층이 설계 가정보다 아래로 내려온다.</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 성능확인 평가 기준(2.10.3.1)의 합계 축을 확인하지 않은 시험이다.</p>
+        </div>
+      </section>
+
+      <!-- ══ 말미 상자 ═════════════════════════════════════ -->
+      <div class="exam-box">
+        <p class="exam-h">오늘 13:00 60문제에서 뒤집히는 자리 — 여덟 가지</p>
+        <ol class="ex-list">
+          <li><b>직경 40 m 원</b>을 배출구 하나의 담당 면적으로 읽으면 40,000/45,000이 뒤집힌다. 원은 <b>예상제연구역 전체</b>가 들어가는지의 기준이다.</li>
+          <li><b>400 ㎡ 미만</b>인데 21,600 ㎥/h를 경계값으로 쓰면 틀린다. 21,600은 360 ㎡의 값이고, 399 ㎡는 <b>23,940 ㎥/h</b>다. 400 ㎡ 미만 기본식(60 × A, 최소 5,000 ㎥/h)과 400 ㎡ 이상 기본 수치(원 안 40,000·원 초과와 통로 45,000)는 <b>제연경계 구획의 수직거리 표(표 2.3.2.1·2.3.2.2)와 다른 갈래</b>다.</li>
+          <li>배출구 <b>10 m</b>를 유입구와의 간격으로 쓰면 안 된다. 구역 <b>각 지점 → 배출구</b>의 수평거리다.</li>
+          <li><b>5 m</b>는 400 ㎡ 미만 거실, <b>1.5 m</b>는 400 ㎡ 이상 거실의 유입구 값이다. 두 값을 한 거실에 겹쳐 적용하지 않는다.</li>
+          <li>공동예상제연구역은 <b>벽 구획이면 각 배출량의 합, 제연경계 구획이면 각 배출량 중 최대</b>다. 400 ㎡ 미만 구역은 기본식(60 × A)으로 산정하고 공동 전체 최소 5,000 ㎥/h를 한 번 적용하는 것은 <b>벽 구획 갈래</b>의 것이며, 제연경계 구획은 수직거리 표(표 2.3.2.1·2.3.2.2)의 값과 거실 1,000 ㎡·직경 40 m·통로 보행중심선 40 m 제한을 쓴다.</li>
+          <li>유입구 면적 40,000 ㎥/h에서 최소는 <b>2.34 ㎡ 이상</b>이다. 2.33 ㎡(23,300 ㎠)는 요구값 23,333.33 ㎠보다 <b>33.33 ㎠</b> 모자란다.</li>
+          <li>배출 풍속은 <b>흡입측 15 ㎧·배출측 20 ㎧</b>다. 20만 외우면 흡입측을 놓친다.</li>
+          <li>성능확인은 <b>배출구별 0.60 × 그 배출구 설계값</b>과 <b>합계 설계배출량</b> 두 축이다. 유입 완화(2.10.3.3)는 구획 동일·배출 충족이 조건이다.</li>
+        </ol>
+      </div>
+
+      <div class="exam-box">
+        <p class="exam-h">저녁 18:00 서술형 3줄 골격 예고</p>
+        <p class="exam-p"><b>정의</b> — 거실 제연설비는 화재실의 연기를 배출함과 동시에 옥외의 신선한 공기를 공급해 피난과 소화활동을 돕는 설비다(1.7.1.1).</p>
+        <p class="exam-p"><b>기준</b> — 400 ㎡ 미만은 60 × A와 5,000 중 큰 값, 400 ㎡ 이상은 직경 40 m 원 안 40,000·원 초과와 통로 45,000이며, 제연경계 구획은 수직거리 표(2.3.2.1·2.3.2.2)를 따른다.</p>
+        <p class="exam-p"><b>설치·유지</b> — 배출구는 연기층 안(400 ㎡ 이상 벽 설치 시 하단 2 m 이상), 유입구는 400 ㎡ 미만 거실이면 배출구와 5 m 또는 장변 절반 이상(공연장·집회장·위락시설 200 ㎡ 초과 부분은 1.5 m 이하), 400 ㎡ 이상 거실이면 1.5 m 이하, 그 밖의 구획은 벽·벽 외 기준으로 나누어 두고(두 갈래 모두 제연경계 구획은 제외, 거실↔통로 구획은 예외) 풍속은 5 ㎧ 이하(바닥 상향 1 ㎧ 이하)로 두고, 성능확인은 배출구별 60 %와 합계 설계배출량을 모두 본다.</p>
+        <p class="exam-n">저녁 서술형은 이 세 줄을 목차로 펴고, 17.3의 배출량 산정 → 17.4의 배치 → 17.6의 성능확인 순으로 전개한다.</p>
+      </div>
+
+      <div class="study-bar">
+        <label class="check-label"><input type="checkbox" data-done="2026-12-13::1" onchange="onDone(this)"> 이 장 학습 완료</label>
+        <span class="save-state"></span>
+      </div>
+    </article>
+
+    <p class="foot-note">
+      참고 · 제연설비의 화재안전기술기준(NFTC 501, 국립소방연구원공고 제2024-52호, <b>시행 2024. 10. 1.</b>, 2024. 10. 1. 일부개정) —
+      용어의 정의(1.7) / 제연설비·제연구역 구획(2.1) / 제연방식(2.2) / 배출량 및 배출방식(2.3) / 배출구(2.4) / 공기유입방식 및 유입구(2.5) /
+      배출기 및 배출풍도(2.6) / 유입풍도(2.7) / 댐퍼(2.8) / 전원·기동(2.9) / 성능확인(2.10) / 설치제외(2.11).
+      표 2.3.1.2(통로배출 갈음)·표 2.3.2.1·표 2.3.2.2(수직거리별)·표 2.6.2.1(강판 두께)은 <b>국가법령정보센터 공고 원문 표로 대조</b>해 옮겼습니다.
+      성능기준(제연설비의 화재안전성능기준, NFPC 501)은 직접 대조하지 않았고, 기술기준 1.2.2가 정한 효력 관계만 서술했습니다.
+      “직경 40 m 원의 면적 약 1,257 ㎡”, “플러그홀링의 원인”, “흡입측이 더 느린 이유” 등 조문에 직접 적히지 않은 설명은 <b>설계 해석</b>이며,
+      실제 적합 판정은 원문 조항과 성능확인 실측(2.10)으로 합니다.
+      시뮬레이터의 수치와 그림은 <b>교육용 개념 표시</b>이며 설비 적합성 판정 도구가 아닙니다.
+      <br />
+      이 장은 2026-12-13 07:00 공개분이며, 같은 날 13:00 점심은 <b>화안기 30문제 + 기술사 30문제, 총 60문제</b>로 이어집니다.
+      <br />
+      제작: 머꽁이부하 (2026-12-13 07:06) · 검수: ChatGPT (2026-12-12 06:10 / 07:00)
+    </p>
+
+    <div data-inspection-mount data-inspection-src="#fx-inspection-data-1213"></div>
+
+    <script type="application/json" id="fx-inspection-data-1213">
+    {
+      "title": "2026-12-13 아침 교안·거실 제연설비 검수표",
+      "updatedAt": "2026-12-12 07:00",
+      "summary": "제17장 초안을 공고 원문 표와 대조해 고친 내용입니다. 배출량 표 네 개의 실제 값을 채우고, 직경 40 미터 원이 무엇을 재는 기준인지 바로잡았으며, 배출구 10 미터와 유입구 간격을 분리하고, 유입구 최소 면적을 올림값으로 고쳤습니다.",
+      "items": [
+        { "category": "배출량 표", "status": "추가", "target": "17.3 표 17-4·표 17-6", "detail": "초안에서 값이 비어 있던 통로배출 갈음 표와 수직거리별 배출량 표를 공고 원문으로 확인해 채웠습니다. 보행중심선 40 미터 이하는 수직거리에 따라 25,000·30,000·35,000·45,000, 40 미터 초과 60 미터 이하는 30,000·35,000·40,000·50,000이고, 2 미터 이하 행은 벽으로 구획된 경우를 포함합니다. 원 안 거실은 40,000·45,000·50,000·60,000, 원 초과 거실과 통로는 45,000·50,000·55,000·65,000입니다." },
+        { "category": "직경 40 미터의 뜻", "status": "수정", "target": "여는 글·17.3", "detail": "40 미터 원을 배출구 하나의 담당 범위나 면적 환산값으로 설명한 부분을 지우고, 예상제연구역 전체가 그 원 안에 들어가는지를 보는 구획 기준으로 바꿨습니다. 40,000에서 60,000 사이를 하나의 구간으로 묶던 서술도 없앴습니다." },
+        { "category": "400 제곱미터 미만 경계", "status": "수정", "target": "17.3 본문·시뮬레이터 ①·단원 계산", "detail": "21,600을 400 제곱미터 직전 값처럼 읽을 수 있던 서술을 360 제곱미터의 예시로 한정하고, 399 제곱미터의 23,940과 400 제곱미터의 40,000을 경계 한 쌍으로 세웠습니다. 면적비례식은 60 곱하기 면적과 5,000을 같은 단위에서 비교하는 꼴로 통일했습니다." },
+        { "category": "공동예상제연구역", "status": "수정", "target": "17.3 표 17-7·해설", "detail": "벽으로 구획된 공동예상제연구역에 400 제곱미터 미만 구역이 섞일 때는 각 구역을 면적비례로 산정하고 5,000은 공동 전체 최소값으로 한 번만 적용한다고 밝혔습니다. 구역마다 5,000을 더하는 계산이 왜 틀린지도 함께 적었습니다." },
+        { "category": "배출구 거리", "status": "수정", "target": "17.4·시뮬레이터 ②", "detail": "배출구 10 미터를 유입구와 배출구 사이 간격으로 판정하던 부분을 없앴습니다. 10 미터는 구역의 각 지점에서 배출구까지의 수평거리이고, 시뮬레이터는 배출구 개수에 따라 최원단 거리를 따로 계산합니다." },
+        { "category": "시뮬레이터 ② 좌표·판정", "status": "수정", "target": "시뮬레이터 ② 그림·수치·낭독·학습 안내·단원 계산", "detail": "배출구 2개를 (6, 10)·(14, 10)에 그려 놓고 최원단을 7.1 미터로 통과시키던 오류를 고쳤습니다. 20 미터 곱하기 20 미터 평면에서 2개 배치(5, 10)·(15, 10)는 모서리까지 √125 ≈ 11.2 미터로 미달이고, (5, 5)·(5, 15)·(15, 5)·(15, 15)의 4개 배치라야 √50 ≈ 7.07 미터로 10 미터 이내입니다. 좌표·최원단 수치·10 미터 도달 범위 원·판정 칩·낭독·학습 안내·단원 계산의 2개/4개 값을 모두 같은 값으로 맞췄습니다." },
+        { "category": "단원 요약 적용 조건", "status": "수정", "target": "17.3·17.4 단원 요약·말미 두 상자", "detail": "400 제곱미터 미만 기본식(60 × A, 최소 5,000)과 400 제곱미터 이상 기본 수치(원 안 40,000·원 초과와 통로 45,000)를 제연경계 구획의 수직거리 표(2.3.2.1·2.3.2.2) 적용과 갈래로 나눠 적었습니다. 공동배출 5,000은 벽 구획 갈래에 묶고, 유입구 5 미터·1.5 미터 요약에는 공연장·집회장·위락시설 200 제곱미터 초과 부분, 제연경계 구획 제외(거실과 통로 구획은 예외), 그 밖의 구획의 벽·벽 외 분기를 함께 적었습니다. 2.34 제곱미터와 23,333.33 제곱센티미터는 같은 요구값의 단위 환산 예시로 두었습니다." } ,
+        { "category": "유입구 조건", "status": "수정", "target": "17.4 표 17-9·해설", "detail": "유입구를 세 갈래로 나눠 400 제곱미터 미만 거실의 5 미터 또는 장변 절반, 400 제곱미터 이상 거실의 1.5 미터 이하, 그 밖의 벽과 벽 외 기준을 구분했습니다. 공연장·집회장·위락시설 200 제곱미터 초과 단서와 제연경계 구획 제외도 넣었습니다." },
+        { "category": "유입구 면적", "status": "수정", "target": "17.4 계산·단원 계산", "detail": "배출량 40,000 세제곱미터 매시에서 유입구 최소 면적을 2.34 제곱미터 이상으로 올림해 적었습니다. 2.33 제곱미터는 23,300 제곱센티미터로 요구값 23,333.33 제곱센티미터보다 33.33 제곱센티미터 모자란 값이라 적합 최소값으로 쓰지 않습니다." },
+        { "category": "유입 풍속", "status": "수정", "target": "17.4 ⑤", "detail": "일반 유입 5 미터 매초와 바닥 상향 분출 1 미터 매초 이하를 분리하고, 바닥 설치는 대표 배치일 뿐 설치 의무가 아님을 밝혔습니다. 플러그홀링은 과도한 국소 배출로 아래 공기가 빨려 들어가는 현상으로 바로잡아 유입 제트·단락과 구분했습니다." },
+        { "category": "성능확인", "status": "수정", "target": "17.6 표 17-12·계산·단원 골격", "detail": "60 퍼센트의 분모를 구 수가 아니라 그 배출구의 설계 배출량으로 바로잡고, 균등 배분은 예제의 가정임을 밝혔습니다. 유입 완화는 구획이 설계조건과 같고 배출량이 설계 이상일 때만 적용된다는 조건도 함께 적었습니다." },
+        { "category": "풍도 두께", "status": "추가", "target": "17.5 표 17-10", "detail": "배출풍도 강판 두께 표를 공고 원문으로 확인해 채웠습니다. 긴 변 또는 직경 450 밀리미터 이하 0.5, 750 이하 0.6, 1,500 이하 0.8, 2,250 이하 1.0, 2,250 초과 1.2 밀리미터 이상이며, 유입풍도가 이 기준을 인용한다는 점도 적었습니다." },
+        { "category": "계단실 제연과의 구분", "status": "수정", "target": "여는 글·17.1", "detail": "옥내보다 무거워진 공기가 연기를 밀어낸다는 설명을, 옥외 공기를 공급해 제연구역의 압력을 더 높인 공기가 밀어낸다는 설명으로 바꿨습니다. 0.7 미터 매초는 부속실 단독 제연이면서 옥내가 거실인 경우의 조건값으로 한정했습니다." },
+        { "category": "교안 말미", "status": "추가", "target": "말미 두 상자", "detail": "오늘 13시 60문제에서 뒤집히는 자리 여덟 가지와 저녁 서술형 3줄 골격 예고를 교안 끝에 넣었습니다." },
+        { "category": "단원 자료·화면 검증", "status": "확인", "target": "단원 메타·시뮬레이터 2개·표·도해", "detail": "여섯 절의 단원 메타에 정의·기준·유지 골격과 숫자 짝, 공식·대입·중간 전개·검산 네 칸 계산, 개정 표시, 시뮬레이터 연결을 채웠습니다. 두 시뮬레이터 모두 값이 바뀌면 그림이 즉시 따라 그려지는지, 재생·초기화와 내레이션·효과음 음소거가 되는지, 400·760·1120 픽셀 라이트·다크에서 가로로 넘치지 않는지 확인했습니다." }
+      ]
+    }
+    </script>
+    <script>
+    /* ── 2026-12-13 · 거실 제연설비 시뮬레이터 2개 (rs1 · rs2) ───────── */
+    (function () {
+      "use strict";
+
+      /* ══ 공통: 효과음 · 내레이션 · 색 ═══════════════════════ */
+      var AC = null;
+      function ac() {
+        if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } }
+        if (AC && AC.state === "suspended") { try { AC.resume(); } catch (e) {} }
+        return AC;
+      }
+      function tone(freq, dur, type, vol) {
+        var a = ac(); if (!a) return;
+        try {
+          var o = a.createOscillator(), g = a.createGain();
+          o.type = type || "sine"; o.frequency.value = freq;
+          g.gain.setValueAtTime(vol || 0.05, a.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + dur);
+          o.connect(g); g.connect(a.destination);
+          o.start(); o.stop(a.currentTime + dur);
+        } catch (e) {}
+      }
+      function warnTone() { tone(320, 0.16, "square", 0.05); setTimeout(function () { tone(240, 0.22, "square", 0.05); }, 150); }
+      function okTone() { tone(660, 0.1, "sine", 0.05); setTimeout(function () { tone(880, 0.14, "sine", 0.045); }, 110); }
+      function say(text, on) {
+        if (!on || !window.speechSynthesis) return;
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "ko-KR"; u.rate = 1.02; u.pitch = 1.0;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+      function cssv(name, fb) {
+        try {
+          var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+          return v || fb;
+        } catch (e) { return fb; }
+      }
+      function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
+      function fmt1(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+
+      /* ══ 시뮬레이터 ① 배출량 — 400 ㎡ 경계와 직경 40 m 원 ═══════════ */
+      (function () {
+        var el = document.getElementById("rs1");
+        if (!el) return;
+        var cv = document.getElementById("rs1Cv");
+        var ctx = cv.getContext("2d");
+        var A = 400, circle = "in", Q = 40000, playing = false, voice = true, sfx = true, phase = 0, raf = null;
+        var prevVerdict = null;
+
+        var rA = document.getElementById("rs1Ar");
+        var rQ = document.getElementById("rs1Qr");
+
+        function req(a, cir) {
+          if (a > 1000) return { q: null, kind: "over" };
+          if (a < 400) return { q: Math.max(60 * a, 5000), kind: "area" };
+          return { q: cir === "in" ? 40000 : 45000, kind: cir };
+        }
+
+        function layout() {
+          var cw = el.clientWidth || 400;
+          var narrow = cw < 520;
+          var W = narrow ? 640 : 1000, H = narrow ? 900 : 520;
+          if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+          return { narrow: narrow, W: W, H: H };
+        }
+
+        function paint() {
+          var L = layout(), W = L.W, H = L.H;
+          var ink = cssv("--ink", "#16181d"), ink2 = cssv("--ink-2", "#465266"), ink3 = cssv("--ink-3", "#7b8595");
+          var line = cssv("--line", "#e3e7ef"), card = cssv("--card", "#ffffff");
+          var blue = cssv("--blue", "#2563eb"), red = cssv("--red", "#dc2626"), green = cssv("--green", "#059669");
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = card; ctx.fillRect(0, 0, W, H);
+
+          var r = req(A, circle), na = r.q === null;
+          var ratio = na ? 0 : (Q / r.q);
+          var thick = na ? 0.34 : Math.max(0.16, Math.min(0.86, 0.20 + 0.62 * (1 - Math.min(1.2, ratio) / 1.2)));
+
+          var F1 = L.narrow ? 20 : 17, F2 = L.narrow ? 17 : 14;
+
+          /* ── 거실 단면(개념) ── */
+          var x0, y0, rw, rh;
+          if (L.narrow) { x0 = 24; y0 = 62; rw = W - 48; rh = 292; }
+          else { x0 = 40; y0 = 70; rw = 470; rh = 330; }
+
+          ctx.strokeStyle = ink2; ctx.lineWidth = 2.4;
+          ctx.strokeRect(x0, y0, rw, rh);
+          ctx.beginPath(); ctx.moveTo(x0, y0 + 6); ctx.lineTo(x0 + rw, y0 + 6);
+          ctx.lineWidth = 5; ctx.strokeStyle = ink2; ctx.stroke();
+
+          var sh = rh * thick;
+          ctx.fillStyle = "rgba(120,140,170,0.30)";
+          ctx.fillRect(x0 + 2, y0 + 8, rw - 4, sh);
+          ctx.strokeStyle = "rgba(110,130,165,0.75)"; ctx.lineWidth = 1.4;
+          ctx.setLineDash([9, 6]);
+          ctx.beginPath(); ctx.moveTo(x0 + 2, y0 + 8 + sh); ctx.lineTo(x0 + rw - 2, y0 + 8 + sh); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = ink3; ctx.font = "600 " + F1 + "px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText("연기층 (개념 표시)", x0 + 14, y0 + 32 + Math.min(sh, 40));
+
+          /* 배출구 */
+          ctx.fillStyle = blue;
+          ctx.fillRect(x0 + rw - 98, y0 + 10, 62, 20);
+          ctx.fillStyle = ink; ctx.font = "700 " + F1 + "px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("배출구", x0 + rw - 67, y0 - 10);
+          ctx.strokeStyle = blue; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(x0 + rw - 67, y0 + 10); ctx.lineTo(x0 + rw - 67, y0 - 34); ctx.lineTo(x0 + rw - 4, y0 - 34); ctx.stroke();
+          ctx.fillStyle = blue; ctx.font = "700 " + F2 + "px sans-serif"; ctx.textAlign = "right";
+          ctx.fillText("옥상", x0 + rw - 6, y0 - 44);
+
+          /* 유입구 */
+          ctx.fillStyle = green;
+          ctx.fillRect(x0 + 16, y0 + rh - 34, 58, 20);
+          ctx.fillStyle = ink; ctx.font = "700 " + F1 + "px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText("유입구", x0 + 14, y0 + rh + 30);
+
+          var gy = y0 + rh - 24;
+          var topY = y0 + 8 + sh + 30;
+          ctx.strokeStyle = green; ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(x0 + 76, gy);
+          ctx.lineTo(x0 + 160, gy);
+          ctx.lineTo(x0 + 160, topY);
+          ctx.lineTo(x0 + rw - 67, topY);
+          ctx.lineTo(x0 + rw - 67, topY + 4);
+          ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x0 + rw - 77, topY - 12); ctx.lineTo(x0 + rw - 67, topY + 2); ctx.lineTo(x0 + rw - 57, topY - 12); ctx.stroke();
+
+          /* 불기둥 */
+          ctx.strokeStyle = red; ctx.lineWidth = 2;
+          for (var i = 0; i < 3; i++) {
+            var fx = x0 + 220 + i * 16;
+            ctx.beginPath(); ctx.moveTo(fx, y0 + rh); ctx.lineTo(fx + Math.sin(phase + i) * 3, y0 + rh - 44 - i * 10); ctx.stroke();
+          }
+          ctx.fillStyle = red; ctx.font = "700 " + F2 + "px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText("불", x0 + 218, y0 + rh - 58);
+
+          /* 판정 문구 */
+          var okc = na ? ink3 : (ratio >= 1 ? green : red);
+          ctx.fillStyle = okc;
+          ctx.font = "800 " + (L.narrow ? 21 : 18) + "px sans-serif"; ctx.textAlign = "left";
+          var msg = na ? "1,000 ㎡ 초과 — 구역을 나눠야 합니다" : (ratio >= 1 ? "배출량 기준 충족" : "배출량 기준 미달");
+          ctx.fillText(msg, x0 + 6, y0 + rh + (L.narrow ? 72 : 62));
+
+          /* ── 면적-배출량 그래프 ── */
+          var gx, gy0, gw, gh;
+          if (L.narrow) { gx = 112; gy0 = 566; gw = W - 176; gh = 294; }
+          else { gx = 580; gy0 = 90; gw = 380; gh = 300; }
+
+          ctx.strokeStyle = line; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(gx, gy0); ctx.lineTo(gx, gy0 + gh); ctx.lineTo(gx + gw, gy0 + gh); ctx.stroke();
+          ctx.fillStyle = ink3; ctx.font = "600 " + F2 + "px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("바닥면적(㎡)", gx + gw / 2, gy0 + gh + 30);
+          ctx.save(); ctx.translate(gx - 66, gy0 + gh / 2); ctx.rotate(-Math.PI / 2);
+          ctx.fillText("필요 배출량(㎥/h)", 0, 0); ctx.restore();
+
+          function px(a) { return gx + (a - 60) / (1400 - 60) * gw; }
+          function py(q) { return gy0 + gh - Math.min(q, 70000) / 70000 * gh; }
+
+          [0, 20000, 40000, 60000].forEach(function (q) {
+            ctx.strokeStyle = line; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(gx, py(q)); ctx.lineTo(gx + gw, py(q)); ctx.stroke();
+            ctx.fillStyle = ink3; ctx.font = "600 " + (F2 - 1) + "px sans-serif"; ctx.textAlign = "right";
+            ctx.fillText(fmt(q), gx - 8, py(q) + 5);
+          });
+          [400, 1000].forEach(function (a) {
+            ctx.strokeStyle = "rgba(150,160,180,0.55)"; ctx.setLineDash([6, 5]);
+            ctx.beginPath(); ctx.moveTo(px(a), gy0); ctx.lineTo(px(a), gy0 + gh); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = ink3; ctx.font = "600 " + (F2 - 1) + "px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(fmt(a), px(a), gy0 + gh + 22);
+          });
+
+          ctx.strokeStyle = blue; ctx.lineWidth = 3;
+          ctx.beginPath();
+          var first = true;
+          for (var a2 = 60; a2 <= 1000; a2 += 5) {
+            var qq = req(a2, circle).q;
+            if (qq === null) continue;
+            if (first) { ctx.moveTo(px(a2), py(qq)); first = false; } else { ctx.lineTo(px(a2), py(qq)); }
+          }
+          ctx.stroke();
+          ctx.strokeStyle = red; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+          var q399 = 60 * 399, q400 = circle === "in" ? 40000 : 45000;
+          ctx.beginPath(); ctx.moveTo(px(399.5), py(q399)); ctx.lineTo(px(400.5), py(q400)); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = red; ctx.font = "700 " + (F2 - 1) + "px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText("400 ㎡에서 점프", px(420), py(q400) - 10);
+
+          if (!na) {
+            ctx.fillStyle = ratio >= 1 ? green : red;
+            ctx.beginPath(); ctx.arc(px(A), py(r.q), 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = ink; ctx.font = "800 " + (F2 - 1) + "px sans-serif"; ctx.textAlign = "left";
+            ctx.fillText(fmt(A) + " ㎡ · " + fmt(r.q), Math.min(px(A) + 16, gx + gw - 180), Math.max(py(r.q) - 16, gy0 + 22));
+          } else {
+            ctx.fillStyle = ink3; ctx.font = "700 " + F2 + "px sans-serif"; ctx.textAlign = "left";
+            ctx.fillText("이 그래프는 1,000 ㎡까지입니다", gx + 10, gy0 + 26);
+          }
+        }
+
+        function chips(r, na, ratio) {
+          var a = document.getElementById("rs1ChipA"), b = document.getElementById("rs1ChipB");
+          if (na) {
+            a.className = "pw-chip mid"; a.textContent = "⚠ 1,000 ㎡ 초과 — 단일 제연구역 아님";
+            b.className = "pw-chip dim"; b.textContent = "구역을 나눠 각각 산정";
+          } else if (r.kind === "area") {
+            a.className = "pw-chip"; a.textContent = "400 ㎡ 미만 — " + fmt(r.q) + " ㎥/h";
+            b.className = "pw-chip " + (ratio >= 1 ? "ok" : "bad");
+            b.textContent = ratio >= 1 ? "✅ 기준 충족" : "⚠ 배출량 미달";
+          } else {
+            a.className = "pw-chip"; a.textContent = (r.kind === "in" ? "원 안" : "원 초과") + " — " + fmt(r.q) + " ㎥/h";
+            b.className = "pw-chip " + (ratio >= 1 ? "ok" : "bad");
+            b.textContent = ratio >= 1 ? "✅ 기준 충족" : "⚠ 배출량 미달";
+          }
+        }
+
+        function update(speak) {
+          var r = req(A, circle), na = r.q === null;
+          var ratio = na ? 0 : Q / r.q;
+          document.getElementById("rs1Av").textContent = fmt(A);
+          document.getElementById("rs1Qv").textContent = fmt(Q);
+          document.getElementById("rs1Req").textContent = na ? "—" : fmt(r.q);
+          document.getElementById("rs1Set").textContent = fmt(Q);
+          document.getElementById("rs1Pct").textContent = na ? "—" : Math.round(ratio * 100);
+          document.getElementById("rs1Vd").textContent = na ? "대상 아님" : (ratio >= 1 ? "충족" : "미달");
+          document.getElementById("rs1Vd").style.color = na ? "" : (ratio >= 1 ? "#059669" : "#dc2626");
+          chips(r, na, ratio);
+
+          document.getElementById("rs1E1").textContent = fmt(A) + " ㎡";
+          document.getElementById("rs1E2").textContent = A < 400 ? "400 ㎡ 미만" : (circle === "in" ? "원 안" : "원 초과");
+          if (na) {
+            document.getElementById("rs1E3").textContent = "1,000 ㎡를 넘어 단일 제연구역의 대상이 아닙니다";
+            document.getElementById("rs1E4").textContent = "구역을 나눠 각 구역마다 17.3으로 다시 산정합니다";
+          } else if (A < 400) {
+            document.getElementById("rs1E3").textContent = "Q = max(60 × " + fmt(A) + ", 5,000) = " + fmt(r.q) + " ㎥/h";
+            document.getElementById("rs1E4").textContent = "400 ㎡ 직전 399 ㎡는 60 × 399 = 23,940 ㎥/h";
+          } else {
+            document.getElementById("rs1E3").textContent = "400 ㎡ 이상이므로 " + (circle === "in" ? "원 안 40,000" : "원 초과 45,000") + " ㎥/h";
+            document.getElementById("rs1E4").textContent = "같은 구역을 원 안·밖으로 바꾸면 기준이 5,000 ㎥/h 달라집니다";
+          }
+
+          var narr;
+          if (na) narr = "1,000 제곱미터를 넘어 단일 제연구역이 아닙니다. 구역을 나눠야 합니다.";
+          else if (ratio >= 1) narr = fmt(A) + " 제곱미터, 기준 " + fmt(r.q) + " 세제곱미터 매시, 설정 " + fmt(Q) + "로 기준을 충족합니다.";
+          else narr = fmt(A) + " 제곱미터, 기준 " + fmt(r.q) + " 세제곱미터 매시인데 설정이 " + fmt(Q) + "로 미달입니다.";
+          document.getElementById("rs1Narr").textContent = narr;
+
+          var st = document.getElementById("rs1Stg");
+          if (na) st.textContent = "1,000 ㎡를 넘으면 구역을 나눠 각각 산정합니다";
+          else if (A < 400) st.textContent = "400 ㎡ 미만 — 면적에 60을 곱하고 5,000과 비교합니다";
+          else st.textContent = circle === "in" ? "400 ㎡ 이상 원 안 — 40,000 ㎥/h" : "400 ㎡ 이상 원 초과 — 45,000 ㎥/h";
+
+          paint();
+          var now = na ? "na" : (ratio >= 1 ? "ok" : "bad");
+          if (sfx && prevVerdict !== null && prevVerdict !== now) {
+            if (now === "ok") okTone(); else warnTone();
+          }
+          prevVerdict = now;
+          if (speak) say(narr, voice);
+        }
+
+        rA.addEventListener("input", function () { A = +rA.value; update(true); });
+        rQ.addEventListener("input", function () { Q = +rQ.value; update(false); });
+        Array.prototype.forEach.call(el.querySelectorAll("[data-r1c]"), function (btn) {
+          btn.addEventListener("click", function () {
+            circle = btn.getAttribute("data-r1c");
+            Array.prototype.forEach.call(el.querySelectorAll("[data-r1c]"), function (b) { b.classList.toggle("on", b === btn); });
+            update(true);
+          });
+        });
+        document.getElementById("rs1Bad").addEventListener("click", function () {
+          A = 400; Q = 21600; circle = "in"; rA.value = 400; rQ.value = 21600;
+          Array.prototype.forEach.call(el.querySelectorAll("[data-r1c]"), function (b) { b.classList.toggle("on", b.getAttribute("data-r1c") === "in"); });
+          update(true);
+        });
+        document.getElementById("rs1Good").addEventListener("click", function () {
+          A = 400; Q = 40000; circle = "in"; rA.value = 400; rQ.value = 40000;
+          Array.prototype.forEach.call(el.querySelectorAll("[data-r1c]"), function (b) { b.classList.toggle("on", b.getAttribute("data-r1c") === "in"); });
+          update(true);
+        });
+        document.getElementById("rs1Reset").addEventListener("click", function () {
+          A = 400; Q = 40000; circle = "in"; rA.value = 400; rQ.value = 40000;
+          Array.prototype.forEach.call(el.querySelectorAll("[data-r1c]"), function (b) { b.classList.toggle("on", b.getAttribute("data-r1c") === "in"); });
+          update(false);
+        });
+        var vBtn = document.getElementById("rs1Voice"), sBtn = document.getElementById("rs1Sfx");
+        vBtn.addEventListener("click", function () {
+          voice = !voice; vBtn.classList.toggle("on", voice); vBtn.setAttribute("aria-pressed", voice ? "true" : "false");
+          if (!voice && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        });
+        sBtn.addEventListener("click", function () {
+          sfx = !sfx; sBtn.classList.toggle("on", sfx); sBtn.setAttribute("aria-pressed", sfx ? "true" : "false");
+        });
+
+        function loop() {
+          if (!playing) return;
+          phase += 0.12;
+          paint();
+          document.getElementById("rs1Clk").textContent = "재생 중";
+          raf = requestAnimationFrame(loop);
+        }
+        var playBtn = document.getElementById("rs1Play");
+        playBtn.addEventListener("click", function () {
+          playing = !playing;
+          playBtn.classList.toggle("on", playing);
+          playBtn.textContent = playing ? "⏸ 일시정지" : "▶ 재생";
+          document.getElementById("rs1Clk").textContent = playing ? "재생 중" : "—";
+          if (playing) loop(); else if (raf) cancelAnimationFrame(raf);
+        });
+
+        new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+        var rid = null;
+        window.addEventListener("resize", function () { if (rid) clearTimeout(rid); rid = setTimeout(paint, 150); });
+        update(false);
+      })();
+
+      /* ══ 시뮬레이터 ② 배출구 최원단 · 유입구 높이 ═════════════════ */
+      (function () {
+        var el = document.getElementById("rs2");
+        if (!el) return;
+        var cv = document.getElementById("rs2Cv");
+        var ctx = cv.getContext("2d");
+        var nOut = 1, hIn = 1.2, dIn = 6.0, vIn = 3.0, floorJet = false, playing = false, voice = true, sfx = true, phase = 0, raf = null;
+        var prevVerdict = null;
+
+        var rH = document.getElementById("rs2Hr");
+        var rD = document.getElementById("rs2Dr");
+        var rV = document.getElementById("rs2Vr");
+
+        function farDist() {
+          if (nOut === 1) return Math.sqrt(200);
+          if (nOut === 2) return Math.sqrt(125);
+          return Math.sqrt(50);
+        }
+
+        function layout() {
+          var cw = el.clientWidth || 400;
+          var narrow = cw < 520;
+          var W = narrow ? 640 : 1000, H = narrow ? 830 : 520;
+          if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+          return { narrow: narrow, W: W, H: H };
+        }
+
+        function paint() {
+          var L = layout(), W = L.W, H = L.H;
+          var ink = cssv("--ink", "#16181d"), ink2 = cssv("--ink-2", "#465266"), ink3 = cssv("--ink-3", "#7b8595");
+          var line = cssv("--line", "#e3e7ef"), card = cssv("--card", "#ffffff");
+          var blue = cssv("--blue", "#2563eb"), red = cssv("--red", "#dc2626"), green = cssv("--green", "#059669");
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = card; ctx.fillRect(0, 0, W, H);
+
+          var F1 = L.narrow ? 20 : 17, F2 = L.narrow ? 17 : 14;
+          var far = farDist(), okFar = far <= 10, okH = hIn <= 1.5;
+          var vLimit = floorJet ? 1 : 5, okV = vIn <= vLimit;
+          var shortCircuit = hIn > 1.5;
+
+          var x0, y0, rw, rh;
+          if (L.narrow) { x0 = 74; y0 = 62; rw = W - 124; rh = 300; }
+          else { x0 = 80; y0 = 80; rw = 700; rh = 320; }
+
+          ctx.strokeStyle = ink2; ctx.lineWidth = 2.4;
+          ctx.strokeRect(x0, y0, rw, rh);
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(x0, y0 + 6); ctx.lineTo(x0 + rw, y0 + 6); ctx.stroke();
+
+          var thick = shortCircuit ? 0.46 : 0.28;
+          var sh = rh * thick;
+          ctx.fillStyle = "rgba(120,140,170,0.28)";
+          ctx.fillRect(x0 + 3, y0 + 8, rw - 6, sh);
+          ctx.strokeStyle = "rgba(110,130,165,0.7)"; ctx.lineWidth = 1.4; ctx.setLineDash([9, 6]);
+          ctx.beginPath(); ctx.moveTo(x0 + 3, y0 + 8 + sh); ctx.lineTo(x0 + rw - 3, y0 + 8 + sh); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = ink3; ctx.font = "600 " + (F1 - 1) + "px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText("연기층 (개념 표시)", x0 + 14, y0 + 30 + Math.min(sh, 40));
+
+          var oy = y0 + 12;
+          var oxs = nOut === 1 ? [x0 + rw / 2] : [x0 + rw * 0.25, x0 + rw * 0.75];
+          oxs.forEach(function (ox, i) {
+            ctx.fillStyle = blue;
+            ctx.fillRect(ox - 32, oy - 2, 64, 20);
+            ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, y0 - 38); ctx.strokeStyle = blue; ctx.lineWidth = 3; ctx.stroke();
+            ctx.fillStyle = ink; ctx.font = "700 " + (F1 - 1) + "px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText("배출구" + (nOut === 1 ? "" : (nOut === 2 ? (i + 1) : (i === 0 ? "1·2" : "3·4"))), ox, y0 - 46);
+          });
+
+          var iy = y0 + rh - (hIn / 3) * rh;
+          ctx.fillStyle = green;
+          ctx.fillRect(x0 - 3, iy - 10, 18, 20);
+          ctx.fillStyle = ink; ctx.font = "700 " + (F1 - 1) + "px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText("유입구 " + fmt1(hIn) + " m", x0 + 24, iy + 6);
+
+          ctx.strokeStyle = green; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(x0 - 30, iy); ctx.lineTo(x0 - 30, y0 + rh); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x0 - 36, iy); ctx.lineTo(x0 - 24, iy); ctx.moveTo(x0 - 36, y0 + rh); ctx.lineTo(x0 - 24, y0 + rh); ctx.stroke();
+
+          var target = oxs[0];
+          ctx.strokeStyle = green; ctx.lineWidth = 2.6;
+          if (shortCircuit) {
+            ctx.beginPath();
+            ctx.moveTo(x0 + 10, iy);
+            ctx.lineTo(target - 70, iy);
+            ctx.lineTo(target - 70, oy + 24);
+            ctx.lineTo(target - 8, oy + 24);
+            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(target - 22, oy + 32); ctx.lineTo(target - 6, oy + 24); ctx.lineTo(target - 22, oy + 16); ctx.stroke();
+            ctx.fillStyle = red; ctx.font = "700 " + (F2 - 1) + "px sans-serif"; ctx.textAlign = "left";
+            ctx.fillText("단락 — 연기층을 지나지 않고 빠져나간다", x0 + 30, iy + 34);
+          } else if (floorJet) {
+            ctx.beginPath();
+            ctx.moveTo(x0 + 46, y0 + rh - 4);
+            ctx.lineTo(x0 + 46, y0 + 8 + sh + 22);
+            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x0 + 37, y0 + 8 + sh + 40); ctx.lineTo(x0 + 46, y0 + 8 + sh + 18); ctx.lineTo(x0 + 55, y0 + 8 + sh + 40); ctx.stroke();
+            ctx.fillStyle = green; ctx.font = "700 " + (F1 - 1) + "px sans-serif"; ctx.textAlign = "left";
+            ctx.fillText("바닥 상향 분출 — 상한 1 ㎧", x0 + 66, y0 + rh - 16);
+          } else {
+            ctx.beginPath();
+            ctx.moveTo(x0 + 10, iy);
+            ctx.lineTo(x0 + 200, iy);
+            ctx.lineTo(x0 + 200, y0 + 8 + sh + 26);
+            ctx.lineTo(target - 12, y0 + 8 + sh + 26);
+            ctx.lineTo(target - 12, oy + 26);
+            ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(target - 22, oy + 36); ctx.lineTo(target - 10, oy + 26); ctx.lineTo(target - 22, oy + 14); ctx.stroke();
+          }
+
+          ctx.fillStyle = okFar ? green : red;
+          ctx.font = "800 " + F1 + "px sans-serif"; ctx.textAlign = "left";
+          ctx.fillText("배출구 " + nOut + "개 · 최원단 " + fmt1(far) + " m", x0, y0 + rh + (L.narrow ? 46 : 44));
+          if (!L.narrow) {
+            ctx.fillStyle = ink3; ctx.font = "600 " + (F2 - 1) + "px sans-serif";
+            ctx.fillText(okFar ? "10 m 이내 — 수평거리 기준 충족" : "10 m 초과 — 배출구를 더 달거나 구역 분할", x0, y0 + rh + 66);
+          }
+
+          var mx, my, ms;
+          if (L.narrow) { ms = 176; mx = (W - ms) / 2; my = 468; }
+          else { ms = 130; mx = 828; my = 120; }
+          ctx.strokeStyle = line; ctx.lineWidth = 1.4;
+          ctx.strokeRect(mx, my, ms, ms);
+          ctx.fillStyle = ink3; ctx.font = "600 " + (F2 - 1) + "px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("평면 20 m × 20 m", mx + ms / 2, my - 10);
+          var pts = nOut === 1 ? [[0.5, 0.5]]
+            : nOut === 2 ? [[0.25, 0.5], [0.75, 0.5]]
+            : [[0.25, 0.25], [0.25, 0.75], [0.75, 0.25], [0.75, 0.75]];
+          pts.forEach(function (pt) {
+            ctx.strokeStyle = blue; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.arc(mx + ms * pt[0], my + ms * pt[1], ms / 2 * 0.99, 0, Math.PI * 2); ctx.stroke();
+          });
+          ctx.setLineDash([]);
+          pts.forEach(function (pt) {
+            ctx.fillStyle = blue;
+            ctx.beginPath(); ctx.arc(mx + ms * pt[0], my + ms * pt[1], 7, 0, Math.PI * 2); ctx.fill();
+          });
+          if (nOut > 1) {
+            ctx.strokeStyle = blue; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]);
+            ctx.beginPath(); ctx.moveTo(mx + ms * 0.5, my); ctx.lineTo(mx + ms * 0.5, my + ms); ctx.stroke();
+            if (nOut === 4) { ctx.beginPath(); ctx.moveTo(mx, my + ms * 0.5); ctx.lineTo(mx + ms, my + ms * 0.5); ctx.stroke(); }
+            ctx.setLineDash([]);
+          }
+          var worst = nOut === 1 ? [0, 0] : [0.5, 0.5];
+          var near = nOut === 1 ? [0.5, 0.5] : nOut === 2 ? [0.25, 0.5] : [0.25, 0.25];
+          ctx.strokeStyle = okFar ? green : red; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(mx + ms * worst[0], my + ms * worst[1]); ctx.lineTo(mx + ms * near[0], my + ms * near[1]); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = okFar ? green : red;
+          ctx.beginPath(); ctx.arc(mx + ms * worst[0], my + ms * worst[1], 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = ink3; ctx.font = "600 " + (F2 - 2) + "px sans-serif";
+          ctx.fillText("점선 원 = 배출구 10 m 도달 범위", mx + ms / 2, my + ms + 24);
+          ctx.fillText("유입구↔배출구 " + fmt1(dIn) + " m — 판정 기준 아님", mx + ms / 2, my + ms + 48);
+          ctx.fillStyle = okFar ? green : red; ctx.font = "700 " + (F2 - 1) + "px sans-serif";
+          ctx.fillText("최원단 √" + (nOut === 1 ? "200" : nOut === 2 ? "125" : "50") + " ≈ " + fmt1(far) + " m", mx + ms / 2, my + ms + 70);
+        }
+
+        function update(speak) {
+          var far = farDist(), okFar = far <= 10, okH = hIn <= 1.5;
+          var vLimit = floorJet ? 1 : 5, okV = vIn <= vLimit;
+          document.getElementById("rs2Far").textContent = fmt1(far);
+          document.getElementById("rs2H").textContent = fmt1(hIn);
+          document.getElementById("rs2V").textContent = fmt1(vIn);
+          document.getElementById("rs2D").textContent = fmt1(dIn);
+          document.getElementById("rs2Hv").textContent = fmt1(hIn);
+          document.getElementById("rs2Dv").textContent = fmt1(dIn);
+          document.getElementById("rs2Vv").textContent = fmt1(vIn);
+          document.getElementById("rs2Tag").textContent = "20 m × 20 m = 400 ㎡ · 배출구 " + nOut + "개";
+
+          var a = document.getElementById("rs2ChipA"), b = document.getElementById("rs2ChipB"), c = document.getElementById("rs2ChipC");
+          a.className = "pw-chip " + (okFar ? "ok" : "bad");
+          a.textContent = (okFar ? "✅ " : "❌ ") + "최원단 " + fmt1(far) + " m (10 m)";
+          b.className = "pw-chip " + (okH ? "ok" : "bad");
+          b.textContent = (okH ? "✅ " : "❌ ") + "유입구 " + fmt1(hIn) + " m (1.5 m 이하)";
+          c.className = "pw-chip " + (okV ? "ok" : "bad");
+          c.textContent = (okV ? "✅ " : "❌ ") + "풍속 " + fmt1(vIn) + " ㎧ (" + vLimit + " ㎧ 이하)";
+
+          document.getElementById("rs2Stg").textContent = okFar
+            ? (okH ? "배출구 최원단과 유입구 높이가 모두 기준 안입니다" : "유입구가 1.5 m를 넘어 단락이 생깁니다")
+            : "배출구가 구역 모서리까지 10 m 안에 닿지 않습니다";
+
+          document.getElementById("rs2E1").textContent = nOut + "개(" + (nOut === 1 ? "중앙 (10, 10)" : nOut === 2 ? "(5, 10)·(15, 10)" : "(5, 5)·(5, 15)·(15, 5)·(15, 15)") + ")";
+          document.getElementById("rs2E2").textContent = fmt1(hIn) + " m";
+          document.getElementById("rs2E3").textContent = nOut === 1
+            ? "d = √(10² + 10²) = √200 ≈ 14.1 m (가장 먼 모서리)"
+            : nOut === 2
+            ? "d = √(5² + 10²) = √125 ≈ 11.2 m (모서리) → 아직 10 m 초과"
+            : "d = √(5² + 5²) = √50 ≈ 7.1 m (중앙·모서리) → 10 m 이내";
+          document.getElementById("rs2E4").textContent = okFar
+            ? fmt1(far) + " m ≤ 10 m → 수평거리 기준 충족"
+            : fmt1(far) + " m > 10 m → 배출구를 더 달거나 구역을 나눈다";
+
+          var narr = "배출구 " + nOut + "개, 최원단 " + fmt1(far) + " 미터로 " + (okFar ? "10 미터 이내입니다. " : "10 미터를 넘습니다. ")
+            + "유입구는 " + fmt1(hIn) + " 미터로 " + (okH ? "1.5 미터 이하 기준을 만족합니다." : "1.5 미터를 넘어 단락이 생깁니다.")
+            + " 유입 풍속은 " + fmt1(vIn) + " 미터 매초로 " + (okV ? "상한 이내입니다." : "상한을 넘습니다.");
+          document.getElementById("rs2Narr").textContent = narr;
+
+          paint();
+          var now = (okFar ? "f" : "x") + (okH ? "h" : "x") + (okV ? "v" : "x");
+          if (sfx && prevVerdict !== null && prevVerdict !== now) {
+            if (okFar && okH && okV) okTone(); else warnTone();
+          }
+          prevVerdict = now;
+          if (speak) say(narr, voice);
+        }
+
+        rH.addEventListener("input", function () { hIn = +rH.value; update(true); });
+        rD.addEventListener("input", function () { dIn = +rD.value; update(false); });
+        rV.addEventListener("input", function () { vIn = +rV.value; update(true); });
+        Array.prototype.forEach.call(el.querySelectorAll("[data-r2n]"), function (btn) {
+          btn.addEventListener("click", function () {
+            nOut = +btn.getAttribute("data-r2n");
+            Array.prototype.forEach.call(el.querySelectorAll("[data-r2n]"), function (b) { b.classList.toggle("on", b === btn); });
+            update(true);
+          });
+        });
+        document.getElementById("rs2Floor").addEventListener("click", function () {
+          floorJet = !floorJet;
+          this.classList.toggle("on", floorJet);
+          this.textContent = floorJet ? "🟫 바닥 상향 분출 켜짐" : "🟫 바닥 상향 분출";
+          update(true);
+        });
+        document.getElementById("rs2Bad").addEventListener("click", function () {
+          nOut = 1; hIn = 2.6; dIn = 6; vIn = 7; floorJet = false; rH.value = 2.6; rD.value = 6; rV.value = 7;
+          Array.prototype.forEach.call(el.querySelectorAll("[data-r2n]"), function (b) { b.classList.toggle("on", b.getAttribute("data-r2n") === "1"); });
+          document.getElementById("rs2Floor").classList.remove("on");
+          document.getElementById("rs2Floor").textContent = "🟫 바닥 상향 분출";
+          update(true);
+        });
+        document.getElementById("rs2Good").addEventListener("click", function () {
+          nOut = 4; hIn = 1.2; dIn = 6; vIn = 3; floorJet = false; rH.value = 1.2; rD.value = 6; rV.value = 3;
+          Array.prototype.forEach.call(el.querySelectorAll("[data-r2n]"), function (b) { b.classList.toggle("on", b.getAttribute("data-r2n") === "4"); });
+          document.getElementById("rs2Floor").classList.remove("on");
+          document.getElementById("rs2Floor").textContent = "🟫 바닥 상향 분출";
+          update(true);
+        });
+        document.getElementById("rs2Reset").addEventListener("click", function () {
+          nOut = 1; hIn = 1.2; dIn = 6; vIn = 3; floorJet = false; rH.value = 1.2; rD.value = 6; rV.value = 3;
+          Array.prototype.forEach.call(el.querySelectorAll("[data-r2n]"), function (b) { b.classList.toggle("on", b.getAttribute("data-r2n") === "1"); });
+          document.getElementById("rs2Floor").classList.remove("on");
+          document.getElementById("rs2Floor").textContent = "🟫 바닥 상향 분출";
+          update(false);
+        });
+        var vBtn = document.getElementById("rs2Voice"), sBtn = document.getElementById("rs2Sfx");
+        vBtn.addEventListener("click", function () {
+          voice = !voice; vBtn.classList.toggle("on", voice); vBtn.setAttribute("aria-pressed", voice ? "true" : "false");
+          if (!voice && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        });
+        sBtn.addEventListener("click", function () {
+          sfx = !sfx; sBtn.classList.toggle("on", sfx); sBtn.setAttribute("aria-pressed", sfx ? "true" : "false");
+        });
+
+        function loop() {
+          if (!playing) return;
+          phase += 0.1;
+          paint();
+          document.getElementById("rs2Clk").textContent = "재생 중";
+          raf = requestAnimationFrame(loop);
+        }
+        var playBtn = document.getElementById("rs2Play");
+        playBtn.addEventListener("click", function () {
+          playing = !playing;
+          playBtn.classList.toggle("on", playing);
+          playBtn.textContent = playing ? "⏸ 일시정지" : "▶ 재생";
+          document.getElementById("rs2Clk").textContent = playing ? "재생 중" : "—";
+          if (playing) loop(); else if (raf) cancelAnimationFrame(raf);
+        });
+
+        new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+        var rid = null;
+        window.addEventListener("resize", function () { if (rid) clearTimeout(rid); rid = setTimeout(paint, 150); });
+        update(false);
+      })();
+
+      /* ══ 학습 완료 체크 (저장만; 서버 동기화는 사이트 스크립트가 맡는다) ══ */
+      window.onDone = function (elx) {
+        try {
+          var KEY = "fire_study_marks_v1";
+          var all = JSON.parse(localStorage.getItem(KEY) || "{}");
+          var k = elx.getAttribute("data-done") || "2026-12-13::1";
+          all[k] = { key: k, done: !!elx.checked, ts: Date.now() };
+          localStorage.setItem(KEY, JSON.stringify(all));
+          var st = elx.parentNode && elx.parentNode.parentNode ? elx.parentNode.parentNode.querySelector(".save-state") : null;
+          if (st) st.textContent = elx.checked ? "저장됨" : "";
+        } catch (e) {}
+      };
+
+      /* ══ 회차 칩 (한 회차짜리 화면) ══ */
+      (function () {
+        var el = document.getElementById("roundChips");
+        if (!el) return;
+        el.innerHTML = '<button type="button" class="round-chip active" data-round="2026-12-13">2026-12-13<span class="cnt">교재</span></button>';
+      })();
+    })();
+    </script>
+
+    </section>
+
+<!-- ══════════════════════════════════════════════════════════
          2026-12-12 · 제16장 · 특별피난계단의 계단실 및 부속실 제연설비(NFTC 501A)
          ══════════════════════════════════════════════════════════ -->
 <section class="round-panel" data-round-id="2026-12-12" data-round="2026-12-12" data-chip-title="제연설비(501A)">
@@ -6098,6 +7917,13 @@ html:not([data-theme="dark"]) #smk3 .exhtag{background:linear-gradient(180deg,#d
   <script>
     // 회차 목록 — 새 날짜를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
     const ROUNDS = [
+      {
+        id: "2026-12-13",
+        label: "2026-12-13",
+        created: "2026-12-13",
+        order: 1,
+        lectures: 17
+      },
       {
         id: "2026-12-12",
         label: "2026-12-12",
