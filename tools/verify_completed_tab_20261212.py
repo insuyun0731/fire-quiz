@@ -44,6 +44,7 @@ DONE_IDS = {
 DONE_TITLES = ["지하 3층 탈출기", "비상사태", "특수팀 대리님", "코드네임 제로"]
 
 fails, oks = [], []
+REQS = []          # 이 화면에서 브라우저가 요청한 URL (카드 그림 경로 확인용)
 
 
 def ok(msg):
@@ -110,6 +111,7 @@ def new_page(browser, width=390, height=844):
     page = ctx.new_page()
     errs = []
     page.on("pageerror", lambda e: errs.append(str(e)))
+    page.on("request", lambda r: REQS.append(r.url))
     route_api(page)
     return ctx, page, errs
 
@@ -174,18 +176,26 @@ def main():
             check(labels[:7] == ["월", "화", "수", "목", "금", "토", "일"], "요일 7개 순서 그대로", labels)
             check(len(labels) == 8 and labels[-1] == "완결", "옴에 🏁 완결 탭이 붙는다", labels)
 
-            print("\n[3] 완결로 빠진 요일 칸")
-            for day, title in [("fri", "지하 3층 탈출기"),
-                               ("tue", "비상사태"), ("thu", "특수팀 대리님")]:
+            print("\n[3] 완결로 빠진 요일 칸 (12-12 신작이 들어온 자리)")
+            # 12-12: 화 A·목 B·금 A 자리에 신작이 서서 완결 점프 카드 대신
+            #        새 작품 카드 + 아래 한 줄 완결 안내가 선다 (토 B와 같은 모양).
+            for day, old_title, new_title, new_key in [
+                    ("fri", "지하 3층 탈출기", "스카이라인 119", "fri-a"),
+                    ("tue", "비상사태", "하버 나이트", "tue-a"),
+                    ("thu", "특수팀 대리님", "화이트 코드", "thu-b")]:
                 goto(page, f"http://127.0.0.1:{PORT}/preview-private.html?list=1&day={day}")
                 cards = page.eval_on_selector_all("#pvListUl .wt-work-btn",
                                                   "ns => ns.map(n => ({t: n.textContent.replace(/\\s+/g,' ').trim(),"
                                                   " series: n.getAttribute('data-series'), day: n.getAttribute('data-day'),"
                                                   " soon: n.classList.contains('is-soon')}))")
                 jump = [c for c in cards if c["day"] == "done"]
-                check(len(jump) == 1, f"{day}: 완결 점프 카드 1장", cards)
-                check(bool(jump) and title in jump[0]["t"], f"{day}: 카드에 『{title}』 표시", jump)
-                check(bool(jump) and "완결 탭" in jump[0]["t"], f"{day}: '완결 탭에서 다시 볼 수 있습니다' 안내", jump)
+                sep = page.eval_on_selector_all("#pvListUl .wt-list-sep", "ns => ns.map(n => n.textContent)")
+                check(not jump, f"{day}: 새 작품이 들어와 완결 점프 카드는 서지 않는다", cards)
+                check(any(c["series"] == new_key and new_title in c["t"] for c in cards),
+                      f"{day}: 카드에 새 작품 『{new_title}』", cards)
+                check(not any(old_title in c["t"] for c in cards), f"{day}: 옛 작품 카드 없음", cards)
+                check(any(old_title in s and "완결" in s and "완결 탭" in s for s in sep),
+                      f"{day}: 완결 『{old_title}』 안내줄", sep)
 
             print("\n[3-1] 토 — 새 토 B 『블랙 오딧』이 서고 완결 『코드네임 제로』는 빠진다")
             goto(page, f"http://127.0.0.1:{PORT}/preview-private.html?list=1&day=sat")
@@ -198,6 +208,38 @@ def main():
             check(not any(c["day"] == "done" for c in sat_cards), "토 칸에 완결 점프 카드 없음(새 작품이 있음)", sat_cards)
             sat_sep = page.eval_on_selector_all("#pvListUl .wt-list-sep", "ns => ns.map(n => n.textContent)")
             check(any("코드네임 제로" in s and "완결" in s for s in sat_sep), "토: 완결 『코드네임 제로』 안내줄", sat_sep)
+
+            print("\n[3-2] 신작 4편 — 작품명·장르·소개문·요일 카드 그림")
+            NEW = [("tue", "tue-a", "하버 나이트", "해상 위험물 재난", "강해린"),
+                   ("thu", "thu-b", "화이트 코드", "메디컬 방재 서스펜스", "윤서진"),
+                   ("fri", "fri-a", "스카이라인 119", "초고층 재난 드라마", "한세아"),
+                   ("sat", "sat-b", "블랙 오딧", "설비 감사 첩보 액션", "레이나")]
+            # 새 context — 앞 구간이 받아 둔 카드 썸네일 캐시가 없어야 실제 요청 경로가 보인다
+            ctx3, page3, errs3 = new_page(browser)
+            for day, key, title, genre, lead in NEW:
+                REQS.clear()
+                goto(page3, f"http://127.0.0.1:{PORT}/preview-private.html?list=1&day={day}")
+                page3.wait_for_timeout(700)
+                card = page3.eval_on_selector_all(
+                    "#pvListUl .wt-work-btn",
+                    "ns => ns.map(n => n.textContent.replace(/\\s+/g,' ').trim())")
+                check(any(title in c for c in card), f"{key}: 요일 카드 제목 『{title}』", card)
+                asked = [u for u in REQS if f"webtoons/cards/{key}.jpg" in u]
+                check(bool(asked), f"{key}: 요일 카드 그림은 webtoons/cards/{key}.jpg", [u.split('/contents/')[-1][:60] for u in REQS if 'api.github' in u][-4:])
+                painted = page3.eval_on_selector_all(
+                    "#pvListUl .wt-work-thumb",
+                    "ns => ns.map(n => n.classList.contains('is-loaded') && !!n.querySelector('img'))")
+                check(all(painted) and bool(painted), f"{key}: 요일 카드 그림이 실제로 그려진다", painted)
+                # 작품 홈 머리 — 제목·장르·소개문(cast.md 기준)
+                page3.click(f'#pvListUl [data-series="{key}"]')
+                page3.wait_for_timeout(1200)
+                home = page3.eval_on_selector("#pvSeriesHome", "n => n.textContent.replace(/\\s+/g,' ').trim()") \
+                    if page3.query_selector("#pvSeriesHome") else ""
+                check(title in home, f"{key}: 작품 홈 제목 『{title}』", home[:160])
+                check(genre in home, f"{key}: 작품 홈 장르 '{genre}'", home[:200])
+                check(lead in home, f"{key}: 소개문에 고정 팀({lead}) 반영", home[:240])
+            check(not errs3, "신작 4편 화면 예외 0", errs3[:2])
+            ctx3.close()
 
             print("\n[2] 월~일·본편 전체에 완결 회차가 서지 않는다")
             for day in ["mon", "tue", "wed", "thu", "fri", "sat", "sun", "all"]:
