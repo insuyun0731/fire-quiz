@@ -564,6 +564,10 @@
       var cimg = el("img");
       cimg.width = cover.width || 780;
       cimg.height = cover.height || 1040;
+      /* 폭 고정 (2026-12-12 윤인수 님) — 원본이 780px 이어도 화면 폭을 넘지 않게.
+         넘치면 모바일이 첫 페인트에서 배율을 다시 잡아 화면이 살짝 확대돼 보인다. */
+      cimg.style.maxWidth = "100%";
+      cimg.style.height = "auto";
       cimg.alt = cover.alt || "";
       if (opt.lazy) cimg.loading = "lazy";
       else cimg.setAttribute("fetchpriority", "high");
@@ -593,6 +597,8 @@
       var img = el("img");
       img.width = cut.width || 780;
       img.height = cut.height || 1040;
+      img.style.maxWidth = "100%";   /* 컷도 화면 폭 안에 (2026-12-12) */
+      img.style.height = "auto";
       img.alt = cut.alt || "";
       img.loading = (startAt + idx) < 3 ? "eager" : "lazy";
       img.decoding = "async";

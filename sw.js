@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-12e";   // 12-12e — 웹툰 🏁 완결 탭(토 B 코드네임 제로·금 A·화 A·목 B 이관) · 본문 스와이프 잠금 · 모바일 폭 고정
+const VERSION = "2026-12-12f";   // 12-12f — 웹툰 🏁 완결 탭 · 본문 스와이프 잠금 · 모바일 폭 고정(컷 그림 max-width)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
