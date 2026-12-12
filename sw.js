@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-12j";   // 12-12j — 12-12 교안 시뮬레이터 ①을 방재실 HMI(3층 단면·기류/연기 입자·4단계 재생·사운드/BGM·라이트/다크)로 교체
+const VERSION = "2026-12-13a";   // 12-13a — 웹툰 대표 표지 4장(화 A·목 B·금 A·토 B) 교체 캐시 무효화 · preview-private 표지/카드 캐시 키 2026-12-13a (12-12j 방재실 HMI 시뮬레이터 반영분 포함)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
