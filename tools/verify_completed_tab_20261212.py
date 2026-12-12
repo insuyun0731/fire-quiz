@@ -19,6 +19,7 @@
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -62,6 +63,10 @@ def check(cond, msg, extra=""):
         ok(msg)
     else:
         bad(msg + (("  → " + str(extra)) if extra != "" else ""))
+    return bool(cond)
+
+
+check_bool = check
 
 
 def serve():
@@ -240,6 +245,37 @@ def main():
                 check(lead in home, f"{key}: 소개문에 고정 팀({lead}) 반영", home[:240])
             check(not errs3, "신작 4편 화면 예외 0", errs3[:2])
             ctx3.close()
+
+            # ── 3-3) 전 작품 소개란 ↔ cast.md 전수 대조 ──────────────
+            print("\n[3-3] 14종 소개란 ↔ cast.md 전수 대조 (2026-12-12 지시)")
+            META_DIR = {
+                "mon-a": "2026-12-09-intro-mon-a", "mon-b": "2026-12-09-intro-mon-b",
+                "tue-a": "2026-12-12-intro-tue-a", "tue-b": "2026-12-09-intro-tue-b",
+                "wed-a": "2026-12-09-intro-wed-a", "wed-b": "2026-12-09-intro-wed-b",
+                "thu-a": "2026-12-09-intro-thu-a", "thu-b": "2026-12-12-intro-thu-b",
+                "fri-a": "2026-12-12-intro-fri-a", "fri-b": "2026-12-09-intro-fri-b",
+                "sat-a": "2026-12-09-intro-sat-a", "sat-b": "2026-12-12-intro-sat-b",
+                "sun-a": "2026-12-09-intro-sun-a", "sun-b": "2026-12-09-intro-sun-b",
+            }
+            STALE = ["붕부", "흉터", "화상 자국", "피어싱", "눈 밑 점", "눈밀 점"]
+            html = (ROOT / "preview-private.html").read_text(encoding="utf-8")
+            for key, folder in META_DIR.items():
+                m = re.search(r'"%s": \{ genre: "([^"]*)", desc: "(.*?)" \}' % re.escape(key), html, re.S)
+                if not check_bool(m, f"{key}: SERIES_META 존재"):
+                    continue
+                desc = m.group(2)
+                cast = (PRIVATE / "webtoons" / folder / "cast.md")
+                rows = [l for l in cast.read_text(encoding="utf-8").splitlines()
+                        if l.startswith("| ") and l.count("|") >= 5]
+                names = []
+                for r in rows:
+                    n = r.split("|")[1].strip()
+                    if n and n != "인물" and not set(n) <= set("-: "):
+                        names.append(n)
+                missing = [n for n in names if n not in desc]
+                check(not missing, f"{key}: 소개문에 소속 인물 {len(names)}인 전원 반영", missing)
+                stale = [w for w in STALE if w in desc]
+                check(not stale, f"{key}: 옛 설정(붕부·흉터·피어싱·눈 주위 점) 없음", stale)
 
             print("\n[2] 월~일·본편 전체에 완결 회차가 서지 않는다")
             for day in ["mon", "tue", "wed", "thu", "fri", "sat", "sun", "all"]:
