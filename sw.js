@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-12h";   // 12-12h — 5단계 루틴 잘림 고정 · 폰/태블릿 탭 두 줄 · 숫자 줄바꿈 방지 · 알림바 ±15초 · BGM 16곡+노이즈 6종
+const VERSION = "2026-12-12i";   // 12-12i — 5단계 루틴 잘림 고정 · 폰/태블릿 탭 두 줄 · 숫자 줄바꿈 방지 · 알림바 ±15초 · BGM 16곡+노이즈 6종 · 오프라인 목록에 비공개 웹툰 페이지 추가
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -40,6 +40,7 @@ const CORE_URLS = [
   "./study.html",
   "./radio.html",
   "./preview.html",
+  "./preview-private.html",   // 🎨 예습 웹툰(비공개 미리보기) — 2026-12-12 오프라인 목록에 추가
   "./preview-1205.html",
   "./review.html",
   "./offline.html",
