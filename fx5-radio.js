@@ -140,6 +140,7 @@
         '<option value="end">😴 이번 편 끝에 정지</option>' +
       "</select>" +
       '<button type="button" class="fx5-rp-btn" data-rp-bm title="지금 듣는 지점을 북마크">⭐ 구간 저장</button>' +
+      '<button type="button" class="fx5-rp-btn" data-rp-ms title="알림바·이어폰의 이전/다음 버튼이 할 일">📱 알림바: ↺15초</button>' +
       '<span class="fx5-rp-time" data-rp-time>0:00</span>';
     wrap.parentNode.insertBefore(bar, wrap.nextSibling);
 
@@ -182,6 +183,13 @@
         if (p && p.catch) p.catch(function () {});
       } else audio.pause();
     });
+
+    /* 알림바 버튼 모드 (15초 ↔ 마당) */
+    var msBtn = $("[data-rp-ms]", bar);
+    if (msBtn) msBtn.addEventListener("click", function () {
+      setMsMode(msMode() === "part" ? "seek" : "part");
+    });
+    paintMsBtn();
 
     /* ±15초 */
     $$("[data-rp-skip]", bar).forEach(function (b) {
@@ -434,13 +442,57 @@
     var m = api();
     if (m && m.sync) m.sync(el);
   }
-  function bindSession() {
+  /* ── 알림바(미디어 세션) 버튼 — 2026-12-12
+     윤인수 님: "안드로이드 알림창·차량 블루투스에 15초 앞/뒤 버튼이 없고 |< |> >| 만 있다".
+     원인: 여기서 previoustrack·nexttrack(마당 이동)을 등록해 두었더니, 크롬 안드로이드는
+     알림바를 접었을 때 '트랙 버튼(⏮ ⏭)'을 골라 보여 주고 seek(15초) 버튼은 접어 버린다.
+     고침: 기본값은 '15초' — 트랙 버튼을 비워 seekbackward/seekforward(±15초)가
+     알림바·블루투스에 그대로 뜨게 한다.  마당 이동이 필요한 기기에서는 알림바 버튼을
+     '마당' 모드로 바꿀 수 있다(라디오 화면의 [📱 알림바] 버튼, 설정은 localStorage). */
+  var MS_KEY = "fx5_radio_ms_mode";          /* "seek"(기본) | "part" */
+  function msMode() { var v = load(MS_KEY, "seek"); return v === "part" ? "part" : "seek"; }
+  function applySession(mode) {
     if (!("mediaSession" in navigator)) return;
     var ms = navigator.mediaSession;
     function act(name, fn) { try { ms.setActionHandler(name, fn); } catch (e) {} }
-    /* 재생·정지·±이동은 fx.js 가 등록한다. 여기서는 마당 이동만. */
-    act("previoustrack", function () { movePart(-1); });
-    act("nexttrack", function () { movePart(1); });
+    var m = api();
+    if (mode === "part" && players.length) {
+      act("previoustrack", function () { movePart(-1); });
+      act("nexttrack", function () { movePart(1); });
+      return;
+    }
+    /* seek 모드: 트랙 버튼을 **비워야** 안드로이드가 ±15초 버튼을 보여 준다 */
+    act("previoustrack", null);
+    act("nexttrack", null);
+    act("seekbackward", function (d) {
+      var o = (d && d.seekOffset) || 15;
+      if (m && m.seekBy) m.seekBy(-o); else moveBy(-o);
+    });
+    act("seekforward", function (d) {
+      var o = (d && d.seekOffset) || 15;
+      if (m && m.seekBy) m.seekBy(o); else moveBy(o);
+    });
+  }
+  function bindSession() { applySession(msMode()); }
+  function moveBy(d) {
+    var a = activeAudio();
+    if (!a) return;
+    var end = a.duration || 1e9;
+    a.currentTime = Math.max(0, Math.min(end - 0.2, (a.currentTime || 0) + d));
+  }
+  function setMsMode(mode) {
+    store(MS_KEY, mode === "part" ? "part" : "seek");
+    applySession(msMode());
+    paintMsBtn();
+  }
+  function paintMsBtn() {
+    var b = document.querySelector("[data-rp-ms]");
+    if (!b) return;
+    var part = msMode() === "part";
+    b.textContent = part ? "📱 알림바: 마당 ›" : "📱 알림바: ↺15초";
+    b.title = part
+      ? "알림바·이어폰의 이전/다음 버튼이 마당을 옮깁니다. 눌러서 15초 이동으로 바꿉니다."
+      : "알림바·이어폰·차량의 이전/다음 버튼이 15초씩 옮깁니다. 눌러서 마당 이동으로 바꿉니다.";
   }
   function activeAudio() {
     var m = api();

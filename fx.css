@@ -457,6 +457,16 @@ html[data-theme="dark"] .btn-dark { background: linear-gradient(180deg, #334155,
   border: 1px solid var(--line) !important; border-radius: 999px !important;
   font-weight: 800 !important;
 }
+/* 2026-12-12 · 주제 칩(Q2. 옆 회색 알약)이 카드 오른쪽에서 뚝 잘리던 문제
+   윤인수 님 스크린샷: "제연구역·급기 · 부속실 단독 제연에서 계단실의 지위…" 가
+   한 줄로 뻗어 카드 밖에서 잘렸다. 칩은 남는 폭만큼만 차지하고, 그 안에서 접힌다. */
+.q-head { flex-wrap: wrap; row-gap: 6px; }
+.q-head .q-num { flex: 0 0 auto; }
+.q-head .q-ref {
+  flex: 1 1 150px; min-width: 0; max-width: 100%;
+  white-space: normal !important; word-break: keep-all; overflow-wrap: anywhere;
+  line-height: 1.45;
+}
 .q-text { color: var(--text); }
 .opt-label input, .check-label input, input[type="checkbox"], input[type="radio"] { accent-color: var(--blue); }
 .opt-label {
@@ -1273,6 +1283,67 @@ html[data-theme="dark"] .pagenav:not(.fx-navbar) .fx-st-toggle {
   .pagenav .nav-badge--study { padding: 5px 7px !important; font-size: 10.5px !important; }
 }
 
+/* ── 2026-12-12 · 좁은 화면(≤1023px)의 상단 탭은 줄바꿈으로 모두 보이게 ────
+   폰(400px)뿐 아니라 태블릿 세로(600~900px)에서도 8개 탭(≈638px)이 한 줄에
+   들어가지 못해 오른쪽 탭이 잘렸다(900px 실측: 마지막 탭 right 955px).
+   가로 스크롤·페이드를 걷고, 폭에 맞춰 다음 줄로 접는다. */
+@media (max-width: 1023px) {
+  .pagenav.fx-navbar { flex-wrap: wrap !important; row-gap: 5px !important; }
+  .pagenav.fx-navbar .fx-nav-lead,
+  .pagenav.fx-navbar .fx-nav-scroll { display: contents; }
+  .pagenav.fx-navbar .fx-nav-scroll > * { flex: 0 0 auto; }
+  .pagenav.fx-navbar .fx-nav-scroll.can-left,
+  .pagenav.fx-navbar .fx-nav-scroll.can-right,
+  .pagenav.fx-navbar .fx-nav-scroll.can-left.can-right { -webkit-mask-image: none; mask-image: none; }
+  .pagenav:not(.fx-navbar) {
+    flex-wrap: wrap !important; overflow-x: visible !important;
+    margin-left: 0 !important; margin-right: 0 !important;
+    padding-left: 0 !important; padding-right: 0 !important;
+    -webkit-mask-image: none !important; mask-image: none !important;
+  }
+}
+
+/* ── 2026-12-12 · 폰(≤430px) 상단 탭이 오른쪽에서 똑 잘리던 문제 ─────────
+   윤인수 님: "우측 라디오 버튼이 화면 밖으로 잘린다 — 한눈에 보이게".
+   원인: 8개 탭(≈618px)을 400px 한 줄에 넣으려고 가로 스크롤을 썼고,
+   그 탭띠에 보이는 폭은 115px 뿐이라 두 번째 탭부터 반쯤 잘렸다.
+   고침: 좁은 폰에서는 가로 스크롤을 걷고 탭을 다음 줄로 자연스럽게 **줄바꿈**한다.
+   (붙박이 lead 와 탭띠의 상자를 display:contents 로 풀어 한 흐름에 넣는다 —
+    홈·공부시간·타이머가 탭과 같은 줄에서 시작해 폭에 맞춰 접힌다.) */
+@media (max-width: 430px) {
+  .pagenav.fx-navbar { flex-wrap: wrap !important; row-gap: 4px !important; column-gap: 3px !important; }
+  .pagenav.fx-navbar .fx-nav-lead,
+  .pagenav.fx-navbar .fx-nav-scroll { display: contents; }
+  .pagenav.fx-navbar .fx-nav-scroll > * { flex: 0 0 auto; }
+  /* 한 줄: 홈·공부시간·타이머 + 도구(계산기·해설) / 둘째 줄: 학습 탭 6개 — 400px 에서 두 줄로 끝난다 */
+  .pagenav.fx-navbar .fx-nav-lead > .nav-badge { order: 1; }
+  .pagenav.fx-navbar .nav-badge--tool { order: 2; }
+  .pagenav.fx-navbar .fx-nav-scroll > a.nav-badge { order: 3; }
+  .pagenav.fx-navbar .fx-nav-scroll.can-left,
+  .pagenav.fx-navbar .fx-nav-scroll.can-right,
+  .pagenav.fx-navbar .fx-nav-scroll.can-left.can-right { -webkit-mask-image: none; mask-image: none; }
+  .pagenav.fx-navbar .nav-badge { padding: 4px 5px !important; font-size: 9.6px !important; letter-spacing: -.35px !important; }
+  /* 머리말 안의 원래 탭 줄(고정 탭바가 뜨기 전)도 같은 두 줄 배치 — 가로 스크롤·페이드 없음 */
+  .pagenav:not(.fx-navbar) {
+    flex-wrap: wrap !important; overflow-x: visible !important;
+    margin-left: 0 !important; margin-right: 0 !important;
+    padding-left: 0 !important; padding-right: 0 !important;
+    row-gap: 4px !important; column-gap: 3px !important;
+    -webkit-mask-image: none !important; mask-image: none !important;
+  }
+  .pagenav:not(.fx-navbar) .nav-badge { padding: 4px 5px !important; font-size: 9.6px !important; letter-spacing: -.35px !important; }
+  .pagenav:not(.fx-navbar) .nav-sep { display: none; }
+  .pagenav.fx-navbar .nav-sep { display: none; }
+  /* 탭 6개가 두 번째 줄에 딱 들어가도록 좌우 여백을 조금 줄인다(400px 실측 380→388) */
+  .pagenav.fx-navbar { padding-left: 6px !important; padding-right: 6px !important; }
+}
+
+/* 아주 좁은 폰(≤380px)에서도 두 줄 유지 — 탭 글자만 한 단계 더 줄인다 */
+@media (max-width: 380px) {
+  .pagenav.fx-navbar .nav-badge { padding: 4px 4px !important; font-size: 9.2px !important; letter-spacing: -.4px !important; }
+  .pagenav.fx-navbar { column-gap: 2px !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
   .pagenav.fx-navbar { transition: none; }
@@ -1285,6 +1356,12 @@ html[data-theme="dark"] .pagenav:not(.fx-navbar) .fx-st-toggle {
      · 지수  <span class="fx-frac is-exp"><span class="fx-num">2</span><span class="fx-den">5</span></span>
      · 루트  <span class="fx-rad">√<span class="fx-rad-v">g</span></span>
    선·글자색은 모두 currentColor 라 라이트/다크에서 그대로 읽힌다. */
+/* ── 숫자·단위가 중간에 끊기지 않게 (2026-12-12) ───────────────────────
+   윤인수 님: "1.00 × 10⁻⁴" 가 "1." / "00 × 10⁻⁴" 처럼 소수점 뒤에서 끊겨 보인다.
+   · .fx-nw  — 숫자(+단위)를 한 덩어리로 묶어 줄바꿈을 막는다(콘텐츠에 이 span 을 감아 둔다)
+   · .fx-u   — 숫자와 단위를 함께 묶은 덩어리(0.058 ㎥/s 처럼) */
+.fx-nw { white-space: nowrap; }
+.fx-u { white-space: nowrap; }        /* 숫자 + 단위 한 덩어리 */
 .fx-frac {
   display: inline-flex; flex-direction: column; align-items: stretch; justify-content: center;
   vertical-align: middle;
@@ -3323,11 +3400,18 @@ html[data-theme="dark"] {
 }
 .fx5-routine-meta { margin-left: auto; font-size: 11px; font-weight: 800; color: #AFC4E4; }
 .fx5-routine-meta b { color: var(--fx5-beacon-2); font-size: 13px; }
-.fx5-steps { display: flex; align-items: stretch; gap: 0; margin: 0; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
-.fx5-steps::-webkit-scrollbar { display: none; }
-.fx5-step { flex: 1 1 0; min-width: 92px; position: relative; }
+/* 2026-12-12 · 5단계 칸이 위아래로 잘리던 문제
+   원인: 이 <ol> 이 가로 스크롤 컨테이너(overflow-x:auto → overflow-y:auto 로 계산)인데
+   각 칸의 <a> 가 height:100% 로 높이를 고정당해, 글자가 커지면 내용(56px)이 칸(40px)보다
+   커져 세로로도 스크롤됐다. 그 상태로 손가락이 스치면 16px 만큼 위로 밀려 올라가
+   이름 줄이 헤더에 가려 반쯤 잘려 보였다(사용자 스크린샷 12-12 22:45).
+   고침: 가로 스크롤을 없애고 5칸을 grid 로 나눠 어떤 폭·글자 크기에서도 넘침이 없게 한다.
+   높이는 내용이 정한다(height:auto) — 잘림도, 위아래 흔들림도 생기지 않는다. */
+.fx5-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; gap: 0; margin: 0; padding: 0; list-style: none; overflow: visible; }
+.fx5-step { min-width: 0; position: relative; }
 .fx5-step-a {
-  display: flex; flex-direction: column; gap: 3px; align-items: flex-start; height: 100%;
+  display: flex; flex-direction: column; gap: 3px; align-items: flex-start; justify-content: flex-start;
+  height: 100%; box-sizing: border-box; overflow: visible;
   text-decoration: none; color: #D7E4FB; padding: 8px 9px; border-radius: 11px;
   border: 1px solid rgba(148, 190, 255, .18); background: rgba(11, 26, 48, .55);
   transition: background .14s ease, border-color .14s ease;
@@ -3338,7 +3422,7 @@ html[data-theme="dark"] {
   font-size: 9.5px; font-weight: 900; color: var(--fx5-navy); background: #9FB8DE;
 }
 .fx5-step-ic { font-size: 13px; line-height: 1; }
-.fx5-step-name { font-size: 11.5px; font-weight: 900; letter-spacing: -.25px; white-space: nowrap; }
+.fx5-step-name { font-size: 11.5px; font-weight: 900; letter-spacing: -.25px; white-space: normal; word-break: keep-all; line-height: 1.25; }
 .fx5-ns { display: none; }
 @media (max-width: 430px) { .fx5-nl { display: none; } .fx5-ns { display: inline; } }
 .fx5-step-state { font-size: 9.5px; font-weight: 800; color: #93A9C9; letter-spacing: -.1px; }
@@ -3761,16 +3845,18 @@ html[data-theme="dark"] .wt-choices button.no { color: #FCA5A5; background: #2B1
 @media (max-width: 430px) {
   .fx5-steps { gap: 3px; }
   .fx5-step-n { display: none; }
-  .fx5-step-a { overflow: hidden; }
-  .fx5-step-name { overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-size: 10.2px; }
+  .fx5-step-a { overflow: visible; }
+  .fx5-step-name { font-size: 10.2px; }
   .fx5-step-ic { font-size: 12px; }
-  .fx5-step { min-width: 0; flex: 1 1 0; }
+  .fx5-step { min-width: 0; }
   .fx5-step-a { padding: 7px 5px; gap: 2px; }
-  .fx5-step-b { gap: 3px; align-items: flex-start; }
+  .fx5-step-b { gap: 3px; align-items: flex-start; min-width: 0; }
   .fx5-step-n { flex: 0 0 14px; width: 14px; height: 14px; font-size: 8.5px; }
   .fx5-step-ic { font-size: 11px; }
   .fx5-step-name {
-    font-size: 9.8px; letter-spacing: -.4px; line-height: 1.2; word-break: keep-all;
+    /* 글자를 크게 키운 폰에서도 '라디오'가 옆 칸으로 삐져나가지 않게 — 좁으면 음절 단위로 접는다 */
+    font-size: 9.8px; letter-spacing: -.4px; line-height: 1.2; word-break: normal; overflow-wrap: anywhere;
+    min-width: 0;
     white-space: normal !important; overflow: visible; text-overflow: clip; max-width: none;
   }
   .fx5-step-state { font-size: 8.5px; }

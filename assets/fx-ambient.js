@@ -5,7 +5,8 @@
    혼합 가능하도록 켜고 끄기")
 
    · 채널은 둘이고, 서로 끊지 않고 **동시에** 켜서 섞어 들을 수 있다.
-       채널 1 — 연주 BGM : 실제 연주 MP3 8곡 — ☕ 로파이·카페 / 🎹 클래식·어쿠스틱 / 🌙 딥 포커스·앰비언트
+       채널 1 — 연주 BGM : MP3 16곡 — ☕ 로파이·카페 / 🎹 클래식·어쿠스틱 / 🌙 딥 포커스·앰비언트
+       채널 2 — 환경음 : 빗소리·모닥불·백색·핑크·브라운·도서관 (Web Audio 합성, 파일 없음)
                            두 대의 덱을 4초 크로스페이드로 이어 DJ 처럼 넘긴다(이어듣기) / 한 곡 반복
                            받아 둔 파일을 <audio> 로 틀고, Web Audio 게인으로 볼륨을 잡는다.
        채널 2 — 환경음   : 빗소리 · 모닥불 · 백색소음 (Web Audio 실시간 합성, 파일 없음)
@@ -50,24 +51,43 @@
     { id: "classic", emoji: "🎹", label: "클래식 · 어쿠스틱",    note: "손이 가벼워지는 연주곡" },
     { id: "focus",   emoji: "🌙", label: "딥 포커스 · 앰비언트", note: "깊이 파고들 때, 가사·멜로디 없이" }
   ];
+  /* 2026-12-12 (윤인수 님 "공부음악 많이좀 추가해") — 8곡 → 16곡.
+     새 8곡은 모두 이 프로젝트를 위해 AI 로 만든 오리지널(무음 제거 완료).
+     이어듣기(mix)는 이 배열 순서대로 16곡을 돌고, 같은 분위기 안에서 자연스럽게
+     섞이도록 세 묶음(cafe → classic → focus) 순서로 배치했다. */
   var TRACKS = [
-    { id: "lofi",      group: "cafe",    label: "로파이",      emoji: "🎧", file: BGM_DIR + "lofi-study.mp3",     note: "Lofi Study · 2:27" },
-    { id: "nightlofi", group: "cafe",    label: "심야 로파이", emoji: "🌃", file: BGM_DIR + "night-lofi.mp3",     note: "Night Lofi · 2:27" },
-    { id: "cafe",      group: "cafe",    label: "카페 재즈",   emoji: "☕", file: BGM_DIR + "cafe-jazz.mp3",      note: "Jazz Coffee · 5:57" },
-    { id: "piano",     group: "classic", label: "피아노",      emoji: "🎹", file: BGM_DIR + "calm-piano.mp3",     note: "Piano Beauty · 1:48" },
-    { id: "guitar",    group: "classic", label: "도서관 기타", emoji: "🎸", file: BGM_DIR + "library-guitar.mp3", note: "Library Guitar · 2:26" },
-    { id: "cello",     group: "classic", label: "새벽 첼로",   emoji: "🎻", file: BGM_DIR + "dawn-cello.mp3",     note: "Dawn Cello · 2:24" },
-    { id: "ambient",   group: "focus",   label: "앰비언트",    emoji: "🌙", file: BGM_DIR + "ambient-piano.mp3",  note: "Meditative · 2:55" },
-    { id: "deepfocus", group: "focus",   label: "딥 포커스",   emoji: "🧠", file: BGM_DIR + "deep-focus.mp3",     note: "Deep Focus · 2:27" }
+    /* ☕ 로파이 · 카페 감성 (5) */
+    { id: "lofi",      group: "cafe",    label: "로파이",       emoji: "🎧", file: BGM_DIR + "lofi-study.mp3",     note: "Lofi Study · 2:27" },
+    { id: "nightlofi", group: "cafe",    label: "심야 로파이",  emoji: "🌃", file: BGM_DIR + "night-lofi.mp3",     note: "Night Lofi · 2:27" },
+    { id: "cafe",      group: "cafe",    label: "카페 재즈",    emoji: "☕", file: BGM_DIR + "cafe-jazz.mp3",      note: "Jazz Coffee · 5:57" },
+    { id: "warmjazz",  group: "cafe",    label: "밤 재즈",      emoji: "🎷", file: BGM_DIR + "warm-jazz.mp3",      note: "Warm Jazz · 2:27" },
+    { id: "rhodes",    group: "cafe",    label: "미드나잇 로즈", emoji: "🌜", file: BGM_DIR + "midnight-rhodes.mp3", note: "Midnight Rhodes · 2:27" },
+    /* 🎹 클래식 · 어쿠스틱 (6) */
+    { id: "piano",     group: "classic", label: "피아노",       emoji: "🎹", file: BGM_DIR + "calm-piano.mp3",     note: "Piano Beauty · 1:48" },
+    { id: "guitar",    group: "classic", label: "도서관 기타",  emoji: "🎸", file: BGM_DIR + "library-guitar.mp3", note: "Library Guitar · 2:26" },
+    { id: "cello",     group: "classic", label: "새벽 첼로",    emoji: "🎻", file: BGM_DIR + "dawn-cello.mp3",     note: "Dawn Cello · 2:24" },
+    { id: "strings",   group: "classic", label: "실내악 현악",  emoji: "🎼", file: BGM_DIR + "soft-strings.mp3",   note: "Soft Strings · 2:25" },
+    { id: "libpiano",  group: "classic", label: "도서관 피아노", emoji: "📖", file: BGM_DIR + "library-piano.mp3",  note: "Library Piano · 2:29" },
+    { id: "flute",     group: "classic", label: "숲 플루트",    emoji: "🌿", file: BGM_DIR + "forest-flute.mp3",   note: "Forest Flute · 2:27" },
+    /* 🌙 딥 포커스 · 앰비언트 (5) */
+    { id: "ambient",   group: "focus",   label: "앰비언트",     emoji: "🌙", file: BGM_DIR + "ambient-piano.mp3",  note: "Meditative · 2:55" },
+    { id: "deepfocus", group: "focus",   label: "딥 포커스",    emoji: "🧠", file: BGM_DIR + "deep-focus.mp3",     note: "Deep Focus · 2:27" },
+    { id: "ocean",     group: "focus",   label: "딥 오션",      emoji: "🌊", file: BGM_DIR + "ocean-synth.mp3",    note: "Ocean Synth · 2:22" },
+    { id: "gamma",     group: "focus",   label: "감마 파동",    emoji: "🧘", file: BGM_DIR + "gamma-waves.mp3",    note: "Gamma Waves · 2:25" },
+    { id: "rainpiano", group: "focus",   label: "빗소리 피아노", emoji: "🌧️", file: BGM_DIR + "rain-piano.mp3",     note: "Rain Piano · 2:27" }
   ];
 
-  /* ── 채널 2: 환경음 ─────────────────────────────────────────
-     기존 빗소리·모닥불은 그대로 두고, 합성 로파이는 뺐다(진짜 로파이 음원이
-     채널 1 에 생겨서 같은 소리를 두 곳에 둘 이유가 없다). 백색소음을 더했다. */
+  /* ── 채널 2: 환경음·백색소음 ────────────────────────────────────
+     2026-12-12 (윤인수 님 "백색소음도 하고") — 빗소리·모닥불·백색소음 3종에
+     핑크 노이즈 · 브라운 노이즈 · 도서관 소음 3종을 더해 6종으로 넓혔다.
+     모두 Web Audio 로 그 자리에서 합성하므로 내려받는 파일이 없다. */
   var ENVS = [
-    { id: "rain",  label: "빗소리",   emoji: "🌧️" },
-    { id: "fire",  label: "모닥불",   emoji: "🔥" },
-    { id: "white", label: "백색소음", emoji: "⚪" }
+    { id: "rain",   label: "빗소리",    emoji: "🌧️" },
+    { id: "fire",   label: "모닥불",    emoji: "🔥" },
+    { id: "white",  label: "백색소음",  emoji: "⚪" },
+    { id: "pink",   label: "핑크 노이즈", emoji: "🌸" },
+    { id: "brown",  label: "브라운 노이즈", emoji: "🟤" },
+    { id: "library", label: "도서관",   emoji: "📚" }
   ];
 
   var state = {
@@ -359,6 +379,58 @@
     return engine.buffers.white;
   }
 
+  /* 핑크 노이즈 — 옥타브마다 에너지가 절반(1/f). 백색보다 귀가 편하고,
+     빗소리·바람 같은 '자연스러운' 바탕이 된다. (Paul Kellet 방식) */
+  function pinkBuffer(ctx, seconds) {
+    var sr = ctx.sampleRate;
+    var n = Math.max(1024, Math.floor(sr * (seconds || 8)));
+    var fade = Math.min(Math.floor(sr * 0.1), Math.floor(n / 4));
+    var buf = ctx.createBuffer(2, n, sr);
+    for (var ch = 0; ch < 2; ch++) {
+      var d = buf.getChannelData(ch);
+      var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (var i = 0; i < n; i++) {
+        var w = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + w * 0.0555179;
+        b1 = 0.99332 * b1 + w * 0.0750759;
+        b2 = 0.96900 * b2 + w * 0.1538520;
+        b3 = 0.86650 * b3 + w * 0.3104856;
+        b4 = 0.55000 * b4 + w * 0.5329522;
+        b5 = -0.7616 * b6 - w * 0.0168980;
+        d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+        b6 = w * 0.115926;
+      }
+      for (var j = 0; j < fade; j++) {
+        var t = j / fade;
+        d[j] = d[j] * t + d[n - fade + j] * (1 - t);
+      }
+    }
+    return buf;
+  }
+
+  function pink(ctx) {
+    if (!engine.buffers.pink) engine.buffers.pink = pinkBuffer(ctx, 8);
+    return engine.buffers.pink;
+  }
+
+  /* 노이즈 한 겹을 만들어 out 에 붙이는 공통 틀
+     kind, buffer, 필터 설정만 다르고 정지 처리는 같다. */
+  function noiseScene(kind, ctx, build) {
+    var out = ctx.createGain();
+    out.gain.value = 0;
+    var nodes = [];
+    var timers = [];
+    build(out, nodes, timers);
+    return {
+      kind: kind, out: out,
+      stop: function () {
+        for (var i = 0; i < timers.length; i++) clearInterval(timers[i]);
+        for (var j = 0; j < nodes.length; j++) { try { nodes[j].stop(); } catch (e) {} }
+        try { out.disconnect(); } catch (e) {}
+      }
+    };
+  }
+
   function panner(ctx, pan) {
     if (!ctx.createStereoPanner) return null;
     var p = ctx.createStereoPanner();
@@ -519,9 +591,97 @@
     };
   }
 
+  /* ── 🌸 핑크 노이즈 — 백색보다 부드러운 바탕 ───────────────── */
+  function buildPink(ctx) {
+    return noiseScene("pink", ctx, function (out, nodes, timers) {
+      var src = ctx.createBufferSource();
+      src.buffer = pink(ctx); src.loop = true;
+      var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 7200; lp.Q.value = 0.4;
+      var body = ctx.createGain(); body.gain.value = 0.5;
+      src.connect(lp); lp.connect(body); body.connect(out);
+
+      /* 아주 느린 숨결 — 0.05Hz 로 필터가 열렸다 닫힌다 */
+      var lfo = ctx.createOscillator(); lfo.frequency.value = 0.05;
+      var amt = ctx.createGain(); amt.gain.value = 900;
+      lfo.connect(amt); amt.connect(lp.frequency);
+
+      src.start(0); lfo.start();
+      nodes.push(src, lfo);
+    });
+  }
+
+  /* ── 🟤 브라운 노이즈 — 낮게 깔리는 진동(집중·수면) ─────────── */
+  function buildBrown(ctx) {
+    return noiseScene("brown", ctx, function (out, nodes, timers) {
+      var src = ctx.createBufferSource();
+      src.buffer = brown(ctx); src.loop = true;
+      var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 620; lp.Q.value = 0.5;
+      var g = ctx.createGain(); g.gain.value = 0.85;
+      src.connect(lp); lp.connect(g); g.connect(out);
+
+      /* 아주 옅은 고역 결 — 저역만 있으면 '먹먹'해서 */
+      var air = ctx.createBufferSource();
+      air.buffer = white(ctx); air.loop = true; air.playbackRate.value = 0.5;
+      var hp = ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 3200;
+      var ag = ctx.createGain(); ag.gain.value = 0.035;
+      air.connect(hp); hp.connect(ag); ag.connect(out);
+
+      src.start(0); air.start(0);
+      nodes.push(src, air);
+    });
+  }
+
+  /* ── 📚 도서관 — 낮은 방 안 울림 + 드문드문 책장 넘기는 소리 ── */
+  function buildLibrary(ctx) {
+    return noiseScene("library", ctx, function (out, nodes, timers) {
+      var src = ctx.createBufferSource();
+      src.buffer = brown(ctx); src.loop = true;
+      var lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 380; lp.Q.value = 0.6;
+      var g = ctx.createGain(); g.gain.value = 0.55;
+      src.connect(lp); lp.connect(g); g.connect(out);
+
+      var air = ctx.createBufferSource();
+      air.buffer = pink(ctx); air.loop = true; air.playbackRate.value = 0.82;
+      var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1500; bp.Q.value = 0.5;
+      var ag = ctx.createGain(); ag.gain.value = 0.05;
+      air.connect(bp); bp.connect(ag); ag.connect(out);
+
+      src.start(0); air.start(0);
+      nodes.push(src, air);
+
+      /* 책장 넘기는 '사락' — 아주 드물게, 아주 작게 */
+      function turn() {
+        var t = ctx.currentTime + 0.01;
+        var s = ctx.createBufferSource();
+        s.buffer = white(ctx);
+        var band = ctx.createBiquadFilter();
+        band.type = "bandpass";
+        band.frequency.value = 2400 + Math.random() * 1800;
+        band.Q.value = 0.8;
+        var e = ctx.createGain();
+        var peak = 0.012 + Math.random() * 0.02;
+        var dur = 0.06 + Math.random() * 0.09;
+        e.gain.setValueAtTime(0.0001, t);
+        e.gain.exponentialRampToValueAtTime(peak, t + 0.012);
+        e.gain.exponentialRampToValueAtTime(0.00004, t + dur);
+        var p = panner(ctx, Math.random() * 1.2 - 0.6);
+        s.connect(band); band.connect(e);
+        if (p) { e.connect(p); p.connect(out); } else e.connect(out);
+        s.start(t, Math.random() * 0.5, dur + 0.05);
+        try { s.stop(t + dur + 0.06); } catch (err) {}
+      }
+      timers.push(setInterval(function () {
+        if (Math.random() < 0.22) turn();
+      }, 2400));
+    });
+  }
+
   function buildEnvScene(ctx, kind) {
     if (kind === "fire") return buildFire(ctx);
     if (kind === "white") return buildWhite(ctx);
+    if (kind === "pink") return buildPink(ctx);
+    if (kind === "brown") return buildBrown(ctx);
+    if (kind === "library") return buildLibrary(ctx);
     return buildRain(ctx);
   }
 
@@ -633,13 +793,43 @@
     return TRACKS[(trackIndex(id) + 1) % TRACKS.length].id;
   }
 
+  /* 다음 곡을 놀고 있는 덱에 미리 받아 둔다 (2026-12-12)
+     — 4초 크로스페이드가 '받는 시간'에 먹히지 않게. src 만 걸고 load() 하고 재생은 안 한다. */
+  function preloadDeck(i, trackId) {
+    var tr = trackMeta(trackId);
+    var d = ensureDeck(i);
+    var el = d.el;
+    if (d.preloaded === tr.id) return;
+    if (!el.paused) return;            /* 아직 소리 나는 덱(페이드아웃 중)은 건드리지 않는다 */
+    d.preloaded = tr.id;
+    d.track = tr.id;
+    try { el.preload = "auto"; } catch (e) {}
+    try { el.src = tr.file; el.load(); } catch (e) {}
+  }
+
+  /* 지금 곡이 끝나면 이어질 곡을 미리 준비해 둔다 */
+  function primeNext() {
+    if (!state.bgm.on || state.bgm.mode === "loop") return;
+    var cur = activeDeck();
+    if (!cur) return;
+    var nid = nextTrackId(cur.track || state.bgm.track);
+    var otherI = engine.active === 0 ? 1 : 0;
+    if (engine.decks[otherI] && engine.decks[otherI].el === cur.el) return;
+    preloadDeck(otherI, nid);
+  }
+
   /* 덱에 곡을 올려 재생한다. at: 저장된 자리(초) */
   function deckStart(d, trackId, at) {
     var tr = trackMeta(trackId);
-    d.track = tr.id;
     var el = d.el;
+    /* 이미 같은 곡이 이 덱에 올라와 있으면(미리 받아 둔 경우) src 를 다시 걸지 않는다
+       — 다시 걸면 처음부터 새로 받느라 크로스페이드에 구멍이 생긴다. */
+    var same = d.track === tr.id && d.preloaded === tr.id && el.src;
+    d.track = tr.id;
+    d.preloaded = "";
     el.loop = false;
-    try { el.src = tr.file; } catch (e) {}
+    if (!same) { try { el.src = tr.file; } catch (e) {} }
+    else { try { if (el.currentTime > 0.05) el.currentTime = 0; } catch (e) {} }
     if (at > 0) {
       var put = function () {
         try {
@@ -680,6 +870,9 @@
     engine.active = toI;
     engine.el = to.el;
     engine.elTrack = trackId;
+    /* 방금 넘긴 덱(옛 곡)이 페이드를 마치고 멈춘 뒤에 다음 곡을 미리 받는다 —
+       일찍 받으면 페이드아웃 도중에 소스가 바뀌어 4초 겹침이 뚝 끊긴다. */
+    setTimeout(primeNext, Math.round(fade * 1000) + 400);
     return p;
   }
 
@@ -701,6 +894,7 @@
   /* 곡 끝 감시 — 남은 시간이 XFADE 초 이하가 되면 다음 곡을 겹쳐 튼다 */
   function watchStart() {
     if (engine.watch) return;
+    setTimeout(primeNext, 500);        /* 시작하자마자 다음 곡을 받아 두기 */
     engine.watch = setInterval(function () {
       if (!state.bgm.on) return;
       var d = activeDeck();
@@ -1039,7 +1233,7 @@
 
     noteEl = el("p", "fxAmb-note", NOTE_IDLE);
 
-    var cr = el("p", "fxAmb-cr", "음원 1~4: Pixabay Content License (FASSounds · Twisterium · Denis-Pavlov-Music · fugu_vibes) / 5~8: AI 생성 오리지널");
+    var cr = el("p", "fxAmb-cr", "음원 1~4: Pixabay Content License (FASSounds · Twisterium · Denis-Pavlov-Music · fugu_vibes) / 5~16: AI 생성 오리지널 · 환경음 6종은 기기에서 합성");
 
     pop.appendChild(hd);
     pop.appendChild(s1);

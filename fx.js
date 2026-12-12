@@ -1124,8 +1124,11 @@
       set("play", function () { mediaPlay(); });
       set("pause", function () { mediaPause(); });
       set("stop", function () { mediaPause(); });
+      /* 2026-12-12 · 윤인수 님 "알림바에 15초 앞/뒤 버튼이 없다"
+         → 양쪽 모두 15초(브라우저가 seekOffset 을 주면 그 값을 존중).
+         예전엔 앞으로가 30초여서 알림바·차량 버튼이 15초씩 움직이지 않았다. */
       set("seekbackward", function (d) { mediaSeekBy(-((d && d.seekOffset) || 15)); });
-      set("seekforward", function (d) { mediaSeekBy((d && d.seekOffset) || 30); });
+      set("seekforward", function (d) { mediaSeekBy((d && d.seekOffset) || 15); });
       set("seekto", function (d) { if (d && typeof d.seekTime === "number") mediaSeek(d.seekTime); });
       /* 이전·다음 버튼은 fx5-radio.js 가 ‘마당(구간)’ 단위로 맡는다 */
     }
