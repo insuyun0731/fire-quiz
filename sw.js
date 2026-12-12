@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-12f";   // 12-12f — 웹툰 🏁 완결 탭 · 본문 스와이프 잠금 · 모바일 폭 고정(컷 그림 max-width)
+const VERSION = "2026-12-12g";   // 12-12g — 신작 4편(화 A 하버 나이트·목 B 화이트 코드·금 A 스카이라인 119·토 B 블랙 오딧) 작품명·소개·요일 카드 교체
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
