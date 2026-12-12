@@ -2,7 +2,7 @@
 <html lang="ko" data-fxt="1">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <!-- PWA: 홈 화면 앱 설치 · 오프라인 캐시 -->
   <link rel="manifest" href="manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -19,6 +19,24 @@
   <style>
     /* ── 웹툰 뷰어 · 1컷 1장 세로형 · 검은 테두리 둥근 타원 말풍선 ── */
     body { background-image: none; }
+    /* ── 모바일 폭 고정 (2026-12-12 윤인수 님) ────────────────────────
+       "모바일에서 웹툰 들어가면 처음에 화면이 살짝 확대돼 보이는 현상"
+       · 원인 후보를 CSS 단계에서 모두 막는다 — 컨테이너 폭 초과(가로 넘침),
+         그림의 고유 폭(1200px 원본), box-sizing, 글자 자동 확대.
+       · 가로 넘침이 하나라도 있으면 안드로이드 웹뷰·크롬이 첫 페인트에서
+         화면 폭에 맞춰 배율을 다시 잡아 '살짝 확대/축소'되어 보인다.
+       · overflow-x: clip 은 스크롤 컨테이너를 만들지 않아 고정 탭바·sticky 가
+         그대로 동작한다(hidden 과 다르다). */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    html, body { max-width: 100%; overflow-x: clip; }
+    .wt-viewer, .wt-list-wrap, .ep-nav, .pv-foot, .wt-tabs, .pv-toolbar, .wt-series-home, .wt-work-btn, .fx5-search-box,
+    .wt-page, .wt-cut, .wt-cut > img, #pvStory img { box-sizing: border-box; max-width: 100%; }
+    #pvStory, .wt-viewer, .wt-list-wrap, .ep-nav, .pv-foot, .wt-tabs { overflow-x: clip; }
+    /* 터치 기기에서 입력칸 글자를 16px 로 — iOS·일부 안드로이드 웹뷰가
+       초점을 받을 때 화면을 저절로 확대(자동 줌)하는 기준이 16px 다. */
+    @media (pointer: coarse) {
+      #pvListQ, .pv-tokrow input { font-size: 16px; }
+    }
     .wt-viewer { max-width: 720px; margin: 0 auto; padding: 0 0 40px; }
 
     .wt-page { margin: 0; background: #fff; padding-bottom: 2.4%; }
@@ -104,12 +122,12 @@
     .ep-nav a.ep-nav-link:active { transform: scale(.995); }
     .ep-nav-ghost { flex: 1; }
     html[data-theme="dark"] .ep-nav a.ep-nav-link { background: rgba(148, 163, 184, .12); color: #E2E8F0; border-color: rgba(148, 163, 184, .22); }
-    /* 회차 보기 좌우 스와이프 안내 (2026-12-10) — 앞뒤 회차 줄이 떠 있을 때만, 터치 기기에서만 */
-    .ep-swipe-hint { display: none; margin: 2px auto 0; max-width: 720px; padding: 0 12px;
-      font-size: 11px; line-height: 1.5; color: #94A3B8; text-align: center; letter-spacing: -.01em; }
-    .ep-nav--top:not([hidden]) + .ep-swipe-hint { display: block; }
-    @media (hover: hover) and (pointer: fine) { .ep-swipe-hint { display: none !important; } }
-    /* 스와이프로 화가 넘어갈 때 잠깐 뜨는 알약 */
+    /* ── 회차 본문 좌우 스와이프 잠금 (2026-12-12 윤인수 님) ────────────
+       "웹툰 보는 화면에서는 좌우 스와이프 안 되게 고정"
+       · 목록의 요일 스와이프는 그대로 두고, 회차 본문을 읽는 동안에는
+         가로 터치 제스처를 브라우저에 넘기지 않는다(touch-action: pan-y).
+       · 세로 스크롤·핀치 확대는 그대로 쓸 수 있다. */
+    #pvStory, #pvStory .wt-page, #pvStory .wt-cut { touch-action: pan-y; overscroll-behavior-x: none; }
     .pv-swipe-flash { position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(6px);
       z-index: 90; padding: 7px 14px; border-radius: 999px; background: rgba(15, 23, 42, .88); color: #fff;
       font-size: 12px; font-weight: 800; letter-spacing: -.02em; opacity: 0; pointer-events: none;
@@ -544,6 +562,14 @@
     }
     /* 시안 목록의 묶음 머리 (시행착오 / 그 밖의 시안) */
     .wt-list-sep { list-style: none; margin: 13px 2px 2px; font-size: 11px; font-weight: 900; letter-spacing: -.25px; color: #92400E; }
+    /* 🏁 완결 표시 (2026-12-12 윤인수 님) — 완결 탭·회차 줄·작품 카드 */
+    .wt-li-badge.done { color: #92400E; background: #FFFBEB; border-color: #FCD34D; }
+    .wt-work-btn--done { border-style: dashed; }
+    .wt-work-btn--done .wt-work-meta { color: #92400E; }
+    .wt-day--done.on { color: #fff; background: linear-gradient(180deg, #D97706, #B45309); border-color: #92400E; box-shadow: 0 2px 0 #78350F; }
+    html[data-theme="dark"] .wt-li-badge.done { color: #FCD34D; background: #2A1A0C; border-color: #92400E; }
+    html[data-theme="dark"] .wt-work-btn--done .wt-work-meta { color: #FCD34D; }
+    html[data-theme="dark"] .wt-day--done.on { background: linear-gradient(180deg, #B45309, #92400E); border-color: #7C2D12; }
     html[data-theme="dark"] .wt-list-sep { color: #FCD34D; }
     /* 회차 정렬 손잡이 (2026-12-11) — 0화부터 / 최신순 */
     .wt-sort {
@@ -839,7 +865,6 @@
     </section>
 
     <nav class="ep-nav ep-nav--top" id="pvNavTop" aria-label="회차 이동" hidden></nav>
-    <p class="ep-swipe-hint" aria-hidden="true">👈 👉 좌우로 밀면 이전 화 · 다음 화</p>
     <div class="wt-tools" id="pvTools" hidden></div>
     <div class="wt-panel" id="pvPanel" hidden></div>
     <div id="pvStory"></div>
@@ -942,6 +967,7 @@
       examOpen: false,       // 📚 날짜별 시험포인트 시트가 떠 있는가 (2026-12-09 9차)
       examPushed: false,     // 그 시트를 내가 히스토리에 쌓았는가 (✕ 로 닫을 때 뒤로 퇴는지)
       examCache: {},         // 회차 id → episode.json (날짜별 모음이 한 번만 받는다)
+      doneKeys: null,        // 완결 작품 키 모음 (2026-12-12) — S.eps 가 바뀔 때 비운다
       pendingCut: "",        // 날짜별 모음에서 눌러 연 컷 — 그 회차를 그리고 나서 그 자리로 간다
       nextId: ""             // 회차를 읽는 중에 또 골랐을 때 — 다 읽고 나서 연다 (2026-12-09 8차)
     };
@@ -1206,23 +1232,26 @@
       setStatus("");
     }
 
-    /* ── 상단 탭 — 월·화·수·목·금·토·일 7개만 (2026-12-09 9차) ────────
+    /* ── 상단 탭 — 월·화·수·목·금·토·일 + 🏁 완결 (2026-12-12 윤인수 님) ──
        · 요일을 고르면 그 요일의 작품 카드가 서고, 카드를 누르면 그 작품 회차가 이어진다.
-       · 🧪 시안(시행착오·옛 회차)은 상단에서 빼고 맨 아래 ⚙ 관리·보조 링크 안의
-         버튼으로 들어간다 — 상단은 요일만 보이게 두른다.
-       · 목록 화면에서만 보이고, 작품을 보는 화면에서는 자리를 비운다. */
+       · 완결은 옴에 붙는 여덟 번째 탭 — 완결된 작품만 카드로 서고,
+         월~일 탭에는 그 작품들이 나타나지 않는다(새 연재와 섞이지 않게).
+       · 작품을 보고 있을 때도 완결 작품이면 완결 탭에 불이 들어온다. */
     function renderTopTabs() {
       var bar = $("#pvTabs");
       if (!bar) return;
       var show = !!S.listOpen && S.eps.length > 0;
       bar.hidden = !show;
       if (!show) return;
+      var doneOn = S.tab === "serial" && (S.day === "done" || (!!S.series && isDoneGroup(S.series)));
       var html = "";
       DAYS.forEach(function (d) {
         var on = S.tab === "serial" && S.day === d.k;
         html += '<button type="button" class="wt-day' + (on ? " on" : "") + '" data-day="' + d.k +
           '" role="tab" aria-selected="' + on + '">' + d.n + "</button>";
       });
+      html += '<button type="button" class="wt-day wt-day--done' + (doneOn ? " on" : "") +
+        '" data-day="done" role="tab" aria-selected="' + doneOn + '" title="연재가 끝난 작품">' + DONE_TAB.n + "</button>";
       if (bar.innerHTML !== html) bar.innerHTML = html;
     }
 
@@ -1243,7 +1272,7 @@
          스크롤을 먼저 먹도록 그대로 둔다(그 줄에서 시작한 터치는 건너뜀). */
     function dayListOpen() {
       if (!S.listOpen || S.tab !== "serial") return false;
-      if (!S.day || S.day === "all") return false;
+      if (!S.day || S.day === "all" || S.day === DONE_TAB.k) return false;
       var q = $("#pvListQ");
       if (q && String(q.value || "").trim()) return false;
       return true;
@@ -1293,15 +1322,15 @@
       setTimeout(function () { window.__fxSwipeHandled = false; }, 700);
     }, { passive: true });
 
-    /* ── 회차 보기에서 좌우 스와이프로 이전 화 · 다음 화 (2026-12-10 갑 지시) ──
-       목록(요일 탭)에서 요일을 고르던 스와이프는 위에 있는데, 회차를 골라 들어간
-       뒤에는 좌우로 밀어도 아무 일이 없었다. 여기서 그 자리를 채운다.
-       · 왼쪽으로 밀면 다음 화, 오른쪽으로 밀면 이전 화(맨 앞·맨 뒤에서는 안내만).
-       · 세로 스크롤(|dx| ≤ |dy|×1.4)·짧은 이동(64px 미만)·1.2초 넘는 끌기는 건너뜀.
-       · 가로 스크롤 표(비교표·도표)·표·코드·입력칸·버튼·링크에서 시작한 터치는 건너뜀.
-       · 검수표 같은 모달이 떠 있으면 건너뜀.
-       · fx.js 의 탭 스와이프와 엉키지 않도록 window.__fxSwipeHandled 를 세우고
-         stopPropagation 으로 올려 보내지 않는다(요일 스와이프와 같은 방식). */
+    /* ── 회차 본문은 좌우 스와이프 잠금 (2026-12-12 윤인수 님) ────────────
+       "웹툰 보는 화면(회차 본문 뷰어) 안에서는 좌우 스와이프 안 되게 고정"
+       · 2026-12-10 에는 회차 화면에서 좌우로 밀면 이전 화·다음 화가 열렸고,
+         2026-12-11 에는 fx.js 탭 스와이프를 이 사이트 전역에서 잠갔다.
+         그런데도 본문을 세로로 읽다 손가락이 조금 비둘어지면 화면이 밀리거나
+         윗 탭으로 튀는 느낌이 남아, 이제 읽기 화면에서는 가로 제스처를
+         아예 소비하지 않고 아무 일도 일어나지 않게 고정한다.
+       · 목록 화면의 요일 스와이프(월→화)는 위에 있는 핸들러가 그대로 맡는다.
+       · CSS touch-action: pan-y · overscroll-behavior-x: none 와 함께 건다. */
     function epScreenOpen() {
       if (S.listOpen) return false;
       if (!S.curId) return false;
@@ -1309,28 +1338,28 @@
       if (!story || story.hidden) return false;
       return true;
     }
-    function epOverlayOpen() {
-      var els = document.querySelectorAll("[role='dialog'], dialog[open], .fx-ai-lb, .fx-ai-modal");
-      for (var i = 0; i < els.length; i++) {
-        var e = els[i];
-        if (e.hidden) continue;
-        var r = e.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) return true;
-      }
-      return false;
-    }
-    function epSwipeBlocked(el) {
-      if (!el || !el.closest) return true;
-      if (el.closest("input, textarea, select, [contenteditable='true'], a, button, .wt-cmp-scroll, .table-wrap, table, pre, code, [data-no-swipe]")) return true;
-      for (var n = el; n && n.nodeType === 1 && n !== document.body && n !== document.documentElement; n = n.parentNode) {
-        if (n.scrollWidth > n.clientWidth + 4) {
-          var ox = "";
-          try { ox = String(getComputedStyle(n).overflowX || "").toLowerCase(); } catch (e) { ox = ""; }
-          if (ox === "auto" || ox === "scroll" || ox === "overlay") return true;
-        }
-      }
-      return false;
-    }
+    var epLockFrom = null;
+    document.addEventListener("touchstart", function (ev) {
+      epLockFrom = null;
+      if (!epScreenOpen()) return;
+      if (!ev.touches || ev.touches.length !== 1) return;
+      var t = ev.touches[0];
+      epLockFrom = { x: t.clientX, y: t.clientY };
+    }, { passive: true });
+    document.addEventListener("touchend", function (ev) {
+      var st = epLockFrom;
+      epLockFrom = null;
+      if (!st || !epScreenOpen()) return;
+      if (!ev.changedTouches || !ev.changedTouches.length) return;
+      var t = ev.changedTouches[0];
+      var dx = t.clientX - st.x, dy = t.clientY - st.y;
+      if (Math.abs(dx) < 24 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      /* 가로 제스처는 여기서 끝난다 — 회차를 넘기지도, 윗 탭으로 보내지도 않는다 */
+      window.__fxSwipeHandled = true;
+      try { ev.stopPropagation(); } catch (e) {}
+      setTimeout(function () { window.__fxSwipeHandled = false; }, 400);
+    }, { passive: true });
+    document.addEventListener("touchcancel", function () { epLockFrom = null; }, { passive: true });
     var epFlashEl = null, epFlashT = 0;
     function epFlash(msg) {
       if (!epFlashEl) {
@@ -1344,36 +1373,6 @@
       clearTimeout(epFlashT);
       epFlashT = setTimeout(function () { epFlashEl.classList.remove("on"); }, 1100);
     }
-    var epSwipeFrom = null;
-    document.addEventListener("touchstart", function (ev) {
-      epSwipeFrom = null;
-      if (!epScreenOpen()) return;
-      if (!ev.touches || ev.touches.length !== 1) return;
-      if (epSwipeBlocked(ev.target)) return;
-      if (epOverlayOpen()) return;
-      var t = ev.touches[0];
-      epSwipeFrom = { x: t.clientX, y: t.clientY, at: Date.now() };
-    }, { passive: true });
-    document.addEventListener("touchend", function (ev) {
-      var st = epSwipeFrom;
-      epSwipeFrom = null;
-      if (!st || !epScreenOpen()) return;
-      if (!ev.changedTouches || !ev.changedTouches.length) return;
-      var t = ev.changedTouches[0];
-      var dx = t.clientX - st.x, dy = t.clientY - st.y;
-      var adx = Math.abs(dx), ady = Math.abs(dy);
-      if (Date.now() - st.at > 1200) return;
-      if (adx < 64 || adx < ady * 1.4) return;
-      var nb = neighborsOf(epById(S.curId) || { id: S.curId });
-      var tgt = dx < 0 ? nb.next : nb.prev;
-      window.__fxSwipeHandled = true;
-      try { ev.stopPropagation(); } catch (e) {}
-      setTimeout(function () { window.__fxSwipeHandled = false; }, 700);
-      if (!tgt) { epFlash(dx < 0 ? "마지막 화예요" : "첫 화예요"); return; }
-      epFlash(dx < 0 ? "다음 화 →" : "← 이전 화");
-      go(tgt.id);
-    }, { passive: true });
-    document.addEventListener("touchcancel", function () { epSwipeFrom = null; }, { passive: true });
 
     /* 🧪 시안 — 날짜 요일 탭 없이 12-01~12-08 옛 회차와 0화 1차(시행착오)만 모아 연다.
        맨 아래 ⚙ 안의 버튼이 부른다(2026-12-09 9차). 뒤로가기 한 칸을 쌓으므로
@@ -1658,6 +1657,11 @@
       { k: "thu", n: "목" }, { k: "fri", n: "금" }, { k: "sat", n: "토" },
       { k: "sun", n: "일" }
     ];
+    /* 🏁 완결 — 요일 탭 옴에 붙는 여덟 번째 탭 (2026-12-12 윤인수 님)
+       "기존 토 B 『코드네임 제로』를 웹툰 뷰어의 새 완결 탭으로 옮겨라"
+       · 완결 작품은 월~일 요일 탭에는 서지 않고(새 연재와 섞이지 않게),
+         완결 탭에서만 작품 카드 → 회차 목록으로 열린다. */
+    var DONE_TAB = { k: "done", n: "완결" };
     var DAY_BY_IDX = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
     /* 14종 공식 시리즈명 — 이 제목만 화면에 보여 준다 */
     var SERIES_TITLE = {
@@ -1666,7 +1670,8 @@
       "wed-a": "19층 밀실", "wed-b": "방과 후 실전반",
       "thu-a": "야근 누아르", "thu-b": "특수팀 대리님",
       "fri-a": "지하 3층 탈출기", "fri-b": "레드 스트라이크",
-      "sat-a": "옆집 연결음", "sat-b": "코드네임 제로",
+      "sat-a": "옆집 연결음", "sat-b": "블랙 오딧",       /* 12-12부터 새 토 B (구 『코드네임 제로』는 완결) */
+      "sat-b-codename-zero": "코드네임 제로",
       "sun-a": "선데이 하우스", "sun-b": "매화당 일지"
     };
     /* 14종 작품 홈 머리 — 요일·장르 + 작품 전체 소개 (0화 cast.md 의 세계관·분위기·주요 인물 성격/역할로 정리, 2026-12-10 2차)
@@ -1683,21 +1688,29 @@
       "fri-a": { genre: "하드코어 서바이벌", desc: "살아 있는 공기는 바닥 30센티미터에만 남아 있다. 연기가 층을 이루고 물이 계단을 채운 지하 3층, 배연이 돌기 전에 문을 열면 역풍이 연기를 다시 끌고 온다. 몸이 먼저 나가는 진입조 한채아와 무전을 놓지 않는 한희진, 유도등을 먼저 찾는 이예나, 그리고 문보다 공기를 먼저 보는 배연 담당 고은채 — 넷은 숨소리로 거리를 가늠한다." },
       "fri-b": { genre: "동양 다크 액션 · 현대 항만", desc: "밤, 현대 항만, 팔레트 하나가 탄다. 작업복 위에 방수 조끼를 걸친 사람들이 컨테이너 사이로 바람이 통로처럼 지나가는 것을 본다. 바람은 불을 옆동으로 넘기고, 소화기 바늘은 초록을 벗어난 채 서 있다. 압력계부터 보는 점검원 안지원, 먼저 몸을 내미는 하역반 배드로, 말없이 길을 비우는 안전 관리 마동혁 — 불을 끄는 시간보다 누가 앞에 서는지가 먼저다." },
       "sat-a": { genre: "수채 청춘 로맨스", desc: "햇살이 길게 드는 훈련장, 호스릴에서 물이 풀리는 소리가 반 바퀴씩 늘어난다. 커플링을 물리는 손과 밸브를 여는 손이 같은 호스에 걸려 있고, 압력은 천천히 올려야 한다. 거리를 먼저 지우는 신아영과 손끝이 먼저 굳는 박우진 — 교관 윤혜윤이 압력을 천천히 올리라 이르고, 동기 서지안이 옆에서 센다." },
-      "sat-b": { genre: "첩보 액션", desc: "차가운 기계실, 유수검지장치 유리관의 흐름이 먼저 이상을 알린다. 설비 점검으로 위장한 작전에서 유일하게 거짓말하지 않는 것은 압력계 바늘이다. 턱으로 먼저 묻는 기계실 점검 요원 권해리, 수치로만 답하는 설비 관리자 김세정, 숫자 앞에서만 진지한 계기 담당 오하늘 — 지령을 세 마디로 줄이는 관제 통신 류시온의 목소리가 바늘이 흔들리는 동안 이 방의 이름을 코드네임으로 붙든다." },
+      "sat-b-codename-zero": { genre: "첩보 액션", desc: "차가운 기계실, 유수검지장치 유리관의 흐름이 먼저 이상을 알린다. 설비 점검으로 위장한 작전에서 유일하게 거짓말하지 않는 것은 압력계 바늘이다. 턱으로 먼저 묻는 기계실 점검 요원 권해리, 수치로만 답하는 설비 관리자 김세정, 숫자 앞에서만 진지한 계기 담당 오하늘 — 지령을 세 마디로 줄이는 관제 통신 류시온의 목소리가 바늘이 흔들리는 동안 이 방의 이름을 코드네임으로 붙든다." },
+      "sat-b": {},   /* 12-12 새 토 B 『블랙 오딧』 — 소개문은 작품이 쌓이면 채운다 */
       "sun-a": { genre: "동화풍 고딕 판타지", desc: "촛불이 벽지를 비추는 오래된 저택, 계단을 타고 연기가 위층으로 올라간다. 벽지는 물을 먹은 지 오래고 유도등은 낮게 붙어 있다. 먼저 손목을 잡아 끄는 안주인 크리스티나, 숨을 삼키는 관리인 아멜리아, 이 계단이 막힌 걸 제일 먼저 아는 정원사 리리안 — 집사 페르디키온이 낮게 이끌고, 랜턴 안내인 제드가 앞을 밝힌다. 이 집에서 가장 오래된 것은 벽지와 거짓말이다." },
       "sun-b": { genre: "수묵 무협", desc: "눈 내리는 산사 마루, 매화 가지 아래 화로에 잔불이 남았다. 마루 밑으로 떨어진 불씨는 재로 덮인 채 아침까지 살아 있고, 재는 물을 만나면 다시 뜨거워진다. 재를 먼저 보는 산사의 주인 유이설과 굽어보며 그 재를 읽는 객 청명 — 심부름꾼 당소소가 물동이를 먼저 들고, 행자 연화가 그 뒤를 긷는다. 아침은 아직 오지 않았다." }
     };
     /* 작품 홈 머리 한 벌 — 대표 썸네일 + 제목·요일/장르·줄기 (회차 목록 위, 2026-12-10) */
     function seriesHomeHtml(key, eps) {
-      var m = SERIES_META[key] || {};
-      var title = SERIES_TITLE[key] || "작품";
-      var dn = dayName(String(key).split("-")[0]);
+      var base = baseSeriesOf(key);
+      var title = seriesTitleOf(key, eps) || "작품";
+      /* 소개·장르는 그 작품의 것만 쓴다 — 같은 자리에 새 작품이 들어오면(예: 토 B 블랙 오딧)
+         예전 작품 소개가 따라오지 않도록 제목이 맞을 때만 쓴다 (2026-12-12). */
+      var known = !!SERIES_TITLE[key] || !!SERIES_TITLE[base];
+      var m = SERIES_META[key] || (known && title === (SERIES_TITLE[key] || SERIES_TITLE[base]) ? (SERIES_META[base] || {}) : {});
+      m = m || {};
+      var dn = dayName(dayKeyOfSeries(key));
+      var done = isDoneGroup(key);
       var serialN = (eps || []).filter(function (e) { return !isIntroEp(e); }).length;
       var introN = (eps || []).filter(isIntroEp).length;
       var bits = [];
       if (dn) bits.push(dn + "요일");
       if (m.genre) bits.push(m.genre);
-      bits.push(serialN ? serialN + "화 연재 중" : "0화 소개");
+      bits.push(done ? "완결" : (serialN ? serialN + "화 연재 중" : "0화 소개"));
+      if (done && serialN) bits.push(serialN + "화");
       var metaHtml = bits.map(function (b) {
         return '<span class="wt-sh-mt">' + esc(b) + "</span>";
       }).join('<span class="wt-sh-sep" aria-hidden="true"> · </span>');
@@ -1726,12 +1739,53 @@
       if (ep.episode_no != null && Number(ep.episode_no) === 0) return true;
       return /intro[-_](mon|tue|wed|thu|fri|sat|sun)[-_](a|b)/i.test(String(ep.id || ""));
     }
-    /* 회차 → 작품 키("thu-a") */
+    /* 🏁 완결 작품 — index.json 의 completed: true 또는 status: "completed"
+       (2026-12-12 윤인수 님 · 토 B 『코드네임 제로』·금 A 『지하 3층 탈출기』·화 A 『비상사태』를 완결 탭으로)
+       · completed 가 붙은 회차는 요일 카드에 서지 않고 완결 탭에만 모인다.
+       · series 에 접미사를 준 키(sat-b-codename-zero)로 묶으면 새 토 B 와
+         작품 카드·회차가 엮이지 않는다(같은 요일 A/B 라도 별개 작품). */
+    function isDoneEp(e) {
+      return !!(e && (e.completed === true || /^completed$/i.test(String(e.status || ""))));
+    }
+    /* 완결 작품 키 모음 — S.eps 가 바뀌면 boot 에서 비운다 */
+    function doneKeyMap() {
+      if (S.doneKeys) return S.doneKeys;
+      var m = {};
+      (S.eps || []).forEach(function (e) {
+        if (!isDoneEp(e)) return;
+        var k = seriesOf(e);
+        if (k) m[k] = true;
+      });
+      S.doneKeys = m;
+      return m;
+    }
+    function isDoneGroup(key) { return !!key && !!doneKeyMap()[key]; }
+    /* "sat-b-codename-zero" → "sat-b" (요일·A/B 칸) */
+    function baseSeriesOf(key) {
+      var m = String(key || "").match(/^(mon|tue|wed|thu|fri|sat|sun)[-_]([ab])/);
+      return m ? m[1] + "-" + m[2] : "";
+    }
+    function doneGroupForBase(base) {
+      var keys = Object.keys(doneKeyMap());
+      for (var i = 0; i < keys.length; i++) if (baseSeriesOf(keys[i]) === base) return keys[i];
+      return "";
+    }
+    /* 작품 제목 — 회차의 seriesTitle → 고정 시리즈명 → 요일 작품 */
+    function seriesTitleOf(key, eps) {
+      var list = eps || [];
+      for (var i = 0; i < list.length; i++) {
+        var t = String(list[i].seriesTitle || "").replace(/[『』]/g, "").trim();
+        if (t) return t;
+      }
+      var base = baseSeriesOf(key);
+      return SERIES_TITLE[key] || SERIES_TITLE[base] || "";
+    }
+    /* 회차 → 작품 키("thu-a") — 완결 작품은 접미사를 붙인 키 그대로("sat-b-codename-zero") */
     function seriesOf(ep) {
       if (!ep) return "";
-      var s = String(ep.series || "").toLowerCase();
-      var m = s.match(/^(mon|tue|wed|thu|fri|sat|sun)[-_]([ab])$/);
-      if (m) return m[1] + "-" + m[2];
+      var s = String(ep.series || "").toLowerCase().replace(/_/g, "-").trim();
+      var m = s.match(/^(mon|tue|wed|thu|fri|sat|sun)[-_]([ab])(?:[-_].+)?$/);
+      if (m) return s;
       if (isIntroEp(ep)) {
         var mi = String(ep.id || "").match(/intro[-_](mon|tue|wed|thu|fri|sat|sun)[-_](a|b)/i);
         if (mi) return mi[1].toLowerCase() + "-" + mi[2].toLowerCase();
@@ -1743,11 +1797,19 @@
       if (o === 2) return d + "-b";
       return "";
     }
+    /* 요일 키("sat") — 완결 키에서도 첫 마디만 */
+    function dayKeyOfSeries(key) {
+      var b = baseSeriesOf(key);
+      return b ? b.split("-")[0] : "";
+    }
     /* 한 작품의 회차 — 0화 소개 먼저, 그 뒤 최신 화부터
        ⚠ 본편(kind=serial)만 모은다. 12-01~12-08 옛 회차와 0화 1차(시행착오)는
           kind 가 pilot 이라 여기에 섞이지 않고 🧪 시안 쪽에만 남는다 (2026-12-09). */
     function seriesEps(key) {
-      var list = S.eps.filter(function (e) { return kindOf(e) === "serial" && seriesOf(e) === key; });
+      var done = isDoneGroup(key);
+      var list = S.eps.filter(function (e) {
+        return kindOf(e) === "serial" && seriesOf(e) === key && (done ? isDoneEp(e) : !isDoneEp(e));
+      });
       list.sort(function (a, b) {
         var ia = isIntroEp(a) ? 0 : 1, ib = isIntroEp(b) ? 0 : 1;
         if (ia !== ib) return ia - ib;
@@ -1810,6 +1872,7 @@
       var on = ep.id === S.curId;
       var chip = o.chip != null ? o.chip : (ep.chip || String(ep.date || "").slice(5) || ep.id);
       var badge = ab ? '<span class="wt-li-badge ' + ab.toLowerCase() + '">' + ab + "편</span>" : "";
+      if (isDoneEp(ep)) badge += '<span class="wt-li-badge done">완결</span>';
       return '<li class="wt-li' + (on ? " is-on" : "") + '">' +
         '<a href="?ep=' + encodeURIComponent(ep.id) + '" data-ep="' + esc(ep.id) + '">' +
           thumbHTML(ep, ab) +
@@ -1822,18 +1885,30 @@
           '<span class="wt-li-meta">' + badge + (on ? '<span class="wt-li-badge">보는 중</span>' : "") + "</span>" +
         "</a></li>";
     }
-    /* 요일 카드 — 작품 두 편. 공식 제목 + 누적 화수(연재 전이면 연재 예정) + 최신 화 */
-    function workCardHtml(key, day) {
+    /* 작품 카드 — 요일 두 편(월~일)과 완결 탭의 작품 카드가 같은 모양을 쓴다.
+       o.done     — 완결 작품 카드 (완결 탭)
+       o.jumpDone — 요일 칸에서 "완결 · 완결 탭에서 보기" 카드를 누를 때 */
+    function workCardHtml(key, day, o) {
+      o = o || {};
+      var done = !!o.done || isDoneGroup(key);
       var eps = seriesEps(key);
       var serial = eps.filter(function (e) { return !isIntroEp(e); });
       var intro = eps.filter(isIntroEp);
       var rep = eps.length ? eps[0] : null;           /* 0화 소개가 있으면 그 표지 */
-      var title = SERIES_TITLE[key] || (dayName(day) + " 작품");
-      var meta = serial.length ? (serial.length + "화 연재 중") : "연재 예정";
-      if (intro.length) meta += " · 0화 소개";
+      var title = seriesTitleOf(key, eps) || (dayName(day) + " 작품");
+      var meta;
+      if (done) {
+        meta = "완결";
+        if (serial.length) meta += " · " + serial.length + "화";
+        if (intro.length) meta += (serial.length ? " + 0화" : " · 0화 소개");
+      } else {
+        meta = serial.length ? (serial.length + "화 연재 중") : "연재 예정";
+        if (intro.length) meta += " · 0화 소개";
+      }
       var latest = serial.length
-        ? ("최신 " + String(serial[0].date || "").slice(5).replace("-", ".") + " · " + (serial[0].title || ""))
-        : "첫 화를 준비하고 있습니다";
+        ? ((done ? "완결 " : "최신 ") + String(serial[0].date || "").slice(5).replace("-", ".") + " · " + (serial[0].title || ""))
+        : (done ? "완결 탭에서 다시 볼 수 있습니다" : "첫 화를 준비하고 있습니다");
+      if (o.jumpDone) latest = "완결 탭에서 다시 볼 수 있습니다";
       /* 요일 목록 카드 = webtoons/cards/<key>.jpg → thumbs/<key>.jpg → 0화 표지 */
       var thumb = thumbHTML(rep, "", "wt-work-thumb", key, "card");
       var body = '<span class="wt-work-body">' +
@@ -1841,16 +1916,42 @@
             '<span class="wt-work-meta">' + esc(meta) + "</span>" +
             '<span class="wt-work-latest">' + esc(latest) + "</span>" +
           "</span>";
+      var cls = "wt-work-btn" + (done ? " wt-work-btn--done" : "");
+      /* 완결 칸을 가리키는 카드는 완결 탭으로 보낸다 */
+      if (o.jumpDone) {
+        return '<li class="wt-work"><button type="button" class="' + cls + '" data-day="done" aria-label="' + esc(title + " — 완결 · 완결 탭에서 보기") + '">' +
+          thumb + body + '<span class="wt-work-go" aria-hidden="true">\u203a</span></button></li>';
+      }
       /* 아직 올린 회차가 없는 작품은 누를 수 없게 둔다(빈 목록을 열지 않는다) */
       if (!eps.length) {
         return '<li class="wt-work"><div class="wt-work-btn is-soon" aria-label="' + esc(title + " — " + meta) + '">' +
           thumb + body + '<span class="wt-work-go" aria-hidden="true">·</span></div></li>';
       }
       return '<li class="wt-work">' +
-        '<button type="button" class="wt-work-btn" data-series="' + esc(key) + '" aria-label="' + esc(title + " — " + meta) + '">' +
+        '<button type="button" class="' + cls + '" data-series="' + esc(key) + '" aria-label="' + esc(title + " — " + meta) + '">' +
           thumb + body +
           '<span class="wt-work-go" aria-hidden="true">\u203a</span>' +
         "</button></li>";
+    }
+    /* 완결 탭 — 완결 작품을 작품 키별로 묶어 최신 작품이 위로 */
+    function doneGroups() {
+      var map = {}, list = [];
+      (S.eps || []).forEach(function (e) {
+        if (kindOf(e) !== "serial" || !isDoneEp(e)) return;
+        var k = seriesOf(e);
+        if (!k) return;
+        (map[k] = map[k] || []).push(e);
+      });
+      Object.keys(map).forEach(function (k) {
+        var eps = map[k].slice().sort(function (a, b) {
+          var ka = String(a.date || ""), kb = String(b.date || "");
+          if (ka !== kb) return ka < kb ? -1 : 1;
+          return Number(a.order || 0) - Number(b.order || 0);
+        });
+        list.push({ key: k, eps: eps, latest: String(eps[eps.length - 1].date || "") });
+      });
+      list.sort(function (a, b) { return a.latest < b.latest ? 1 : a.latest > b.latest ? -1 : 0; });
+      return list;
     }
     function renderList() {
       var ul = $("#pvListUl");
@@ -1862,8 +1963,17 @@
       var head = $("#pvListHead"), sub = $("#pvListSub"), cnt = $("#pvListCount");
       var none = $("#pvListNone"), back = $("#pvListBackWrap");
       var all = visibleEps().slice();
+      /* 검색은 완결까지 뒤진다 — 완결 작품도 제목·주제어로 찾을 수 있게 (2026-12-12) */
+      var searchPool = S.eps.filter(function (e) {
+        return kindOf(e) === (S.tab === "pilot" ? "pilot" : "serial");
+      });
       /* 2026-12-11 — 정렬은 손잡이(pvSort)를 따른다. 기본은 0화부터(오래된 순). */
       all.sort(function (a, b) {
+        var ka = String(a.date || "") + "|" + pad2(a.order == null ? 9 : a.order);
+        var kb = String(b.date || "") + "|" + pad2(b.order == null ? 9 : b.order);
+        return ka < kb ? -1 : ka > kb ? 1 : 0;
+      });
+      searchPool = searchPool.slice().sort(function (a, b) {
         var ka = String(a.date || "") + "|" + pad2(a.order == null ? 9 : a.order);
         var kb = String(b.date || "") + "|" + pad2(b.order == null ? 9 : b.order);
         return ka < kb ? -1 : ka > kb ? 1 : 0;
@@ -1876,17 +1986,20 @@
       var showNone = false, noneText = "검색어에 맞는 회차가 없습니다. 주제어를 줄여 보세요.";
 
       function hay(ep) {
+        var gk = seriesOf(ep);
         return [ep.title, ep.subtitle, ep.roundBadge, ep.date, ep.chip, ep.label,
-                SERIES_TITLE[seriesOf(ep)] || ""].join(" ").toLowerCase().replace(/[\s·]/g, "");
+                ep.seriesTitle || "", seriesTitleOf(gk, seriesEps(gk)) || ""]
+          .join(" ").toLowerCase().replace(/[\s·]/g, "");
       }
 
       if (nq) {
-        /* 검색 — 요일·작품 상태와 상관없이 전 회차 최신순 */
-        var matched = allNewestFirst.filter(function (ep) { return hay(ep).indexOf(nq) > -1; });
+        /* 검색 — 요일·작품 상태와 상관없이 전 회차 최신순 (완결 회차는 🏁 배지로 함께) */
+        var pool = searchPool.slice().reverse();
+        var matched = pool.filter(function (ep) { return hay(ep).indexOf(nq) > -1; });
         html = matched.map(function (ep) { return rowHtml(ep, { newest: newestDate }); }).join("");
         headText = "검색 결과";
         subText = "전 회차 · 최신 회차부터";
-        countText = "<b>" + matched.length + "</b>/" + all.length + "건";
+        countText = "<b>" + matched.length + "</b>/" + pool.length + "건";
         showNone = !matched.length;
         if (back) back.hidden = true;
       } else if (S.tab === "serial" && S.series) {
@@ -1900,22 +2013,49 @@
           var no = seriesNo(S.series, ep);
           return rowHtml(ep, { chip: no === 0 ? "0화" : no + "화", intro: no === 0, noAb: true, newest: "" });
         }).join("");
-        headText = "회차 목록";
+        headText = isDoneGroup(S.series) ? "완결 회차" : "회차 목록";
         var serialN = eps.filter(function (e) { return !isIntroEp(e); }).length;
         var introN = eps.length - serialN;
-        subText = (serialN ? serialN + "화" : "회차 준비 중") + (introN ? " + 0화 소개" : "") +
+        subText = (isDoneGroup(S.series) ? "완결 · " : "") +
+                  (serialN ? serialN + "화" : "회차 준비 중") + (introN ? " + 0화 소개" : "") +
                   (eps.length ? (asc ? " · 0화부터" : " · 최신 화부터") : "");
         countText = eps.length + "건";
         showNone = !eps.length;
         noneText = "아직 올린 회차가 없습니다. 첫 화·0화가 올라오면 여기에 나옵니다.";
         if (back) back.hidden = false;
         homeHtml = seriesHomeHtml(S.series, eps);
+      } else if (S.tab === "serial" && S.day === "done") {
+        /* 🏁 완결 — 연재가 끝난 작품만 작품 카드로 (새 연재와 섞이지 않는다) */
+        var groups = doneGroups();
+        html = groups.map(function (g) { return workCardHtml(g.key, "", { done: true }); }).join("");
+        headText = "완결 작품";
+        subText = "연재가 끝난 작품 · 카드를 누르면 회차 목록";
+        countText = groups.length + "작품";
+        showNone = !groups.length;
+        noneText = "아직 완결된 작품이 없습니다.";
+        if (back) back.hidden = true;
       } else if (S.tab === "serial" && S.day !== "all") {
-        /* 요일 — 작품 2편 카드 */
-        html = ["a", "b"].map(function (ab) { return workCardHtml(S.day + "-" + ab, S.day); }).join("");
+        /* 요일 — 작품 두 편 카드. 완결로 빠진 자리는 완결 탭으로 가는 카드를 둔다 */
+        var cards = [], doneNote = [];
+        ["a", "b"].forEach(function (ab) {
+          var key = S.day + "-" + ab;
+          var dk = doneGroupForBase(key);
+          if (seriesEps(key).length) {
+            cards.push(workCardHtml(key, S.day));
+            /* 같은 자리에 새 작품이 서고 완결 작품이 따로 있으면 카드 아래에 한 줄로 알린다 */
+            if (dk) { var t0 = seriesTitleOf(dk, seriesEps(dk)); if (t0) doneNote.push(t0); }
+            return;
+          }
+          if (dk) { cards.push(workCardHtml(dk, S.day, { done: true, jumpDone: true })); return; }
+          cards.push(workCardHtml(key, S.day));
+        });
+        html = cards.join("");
+        if (doneNote.length) {
+          html += '<li class="wt-list-sep">완결 · ' + esc(doneNote.filter(Boolean).join(" · ")) + " — 완결 탭에서 다시 볼 수 있습니다</li>";
+        }
         headText = dayName(S.day) + "요일 작품";
         subText = "카드를 누르면 그 작품의 회차 목록";
-        countText = "2작품";
+        countText = cards.length + "작품";
         if (back) back.hidden = true;
       } else if (S.tab === "pilot") {
         /* 🧪 시안 — 12-01~12-08 옛 회차와 0화 1차(시행착오)만 모은다.
@@ -1944,6 +2084,11 @@
         subText = "본편 · " + (asc ? "0화부터" : "최신 회차부터");
         countText = all.length + "건";
         showNone = !all.length;
+        /* 완결 작품은 이 목록에서 빼고 완결 탭에서만 — 한 줄로 알려 준다 */
+        var dg = doneGroups();
+        if (dg.length) {
+          html += '<li class="wt-list-sep">완결 작품 ' + dg.length + "편 — [완결] 탭에서 볼 수 있습니다</li>";
+        }
         if (back) back.hidden = true;
       }
       /* 🔒 공개 시각(D-1 20:00) 전 회차 — 누를 수 없는 안내줄로만 남긴다 */
@@ -1991,7 +2136,7 @@
       S.tab = "serial";
       S.series = k || "";
       if (S.series) {
-        var d = S.series.split("-")[0];
+        var d = isDoneGroup(S.series) ? DONE_TAB.k : dayKeyOfSeries(S.series);
         if (d) S.day = d;
       }
       renderTopTabs();
@@ -2001,11 +2146,22 @@
     /* 지금 보고 있는 요일·작품의 첫 회차 — 첫 화면에서 '◀ 작품 보기'를 누를 때 연다 */
     function firstEpOfContext() {
       if (S.series) { var o = seriesOrder(S.series); if (o.length) return o[0]; }
-      if (S.day && S.day !== "all") {
-        var oa = seriesOrder(S.day + "-a");
-        if (oa.length) return oa[0];
-        var ob = seriesOrder(S.day + "-b");
-        if (ob.length) return ob[0];
+      if (S.day === "done") {
+        /* 완결 탭 — 가장 최근에 끝난 작품의 0화부터 */
+        var gs = doneGroups();
+        for (var gi = 0; gi < gs.length; gi++) {
+          var go0 = seriesOrder(gs[gi].key);
+          if (go0.length) return go0[0];
+        }
+      }
+      if (S.day && S.day !== "all" && S.day !== "done") {
+        var qa = seriesOrder(S.day + "-a");
+        if (qa.length) return qa[0];
+        var qb = seriesOrder(S.day + "-b");
+        if (qb.length) return qb[0];
+        /* 그 요일이 완결로 비었으면 완결 작품의 첫 화 */
+        var dk = doneGroupForBase(S.day + "-a") || doneGroupForBase(S.day + "-b");
+        if (dk) { var od = seriesOrder(dk); if (od.length) return od[0]; }
       }
       var vis = visibleEps();
       if (!vis.length) return null;
@@ -2082,6 +2238,11 @@
       return { tab: tab === "pilot" ? "pilot" : "serial", day: day || "all",
                series: series, listOpen: listOpen, ep: ep, exam: exam ? 1 : 0 };
     }
+    function knownDay(k) {
+      if (k === DONE_TAB.k) return true;
+      for (var i = 0; i < DAYS.length; i++) if (DAYS[i].k === k) return true;
+      return false;
+    }
 
     /* 뒤로/앞으로로 돌아온 상태를 화면에 그대로 되돌린다 */
     function applyState(st) {
@@ -2090,8 +2251,7 @@
       S.tab = tab;
       S.series = tab === "serial" ? String(st.series || "") : "";
       if (S.series) {
-        var d0 = S.series.split("-")[0];
-        S.day = d0 || String(st.day || "all");
+        S.day = isDoneGroup(S.series) ? DONE_TAB.k : (dayKeyOfSeries(S.series) || String(st.day || "all"));
       } else {
         S.day = String(st.day || "all");
       }
@@ -3443,10 +3603,12 @@
     var TAB_NAME = { serial: "본편", pilot: "시안" };
     function visibleEps() {
       var want = TAB_NAME[S.tab] ? S.tab : "serial";
-      var list = S.eps.filter(function (e) { return kindOf(e) === want; });
+      /* 완결 회차는 월~일·본편 전체에서 빼고 🏁 완결 탭에서만 보여 준다 (2026-12-12) */
+      var keep = function (e) { return want === "serial" ? !isDoneEp(e) : true; };
+      var list = S.eps.filter(function (e) { return kindOf(e) === want && keep(e); });
       if (list.length) return list;
       /* 그 탭에 회차가 하나도 없으면 시안(또는 본편) 전체를 보여 준다 */
-      return S.eps.filter(function (e) { return kindOf(e) !== "sample"; });
+      return S.eps.filter(function (e) { return kindOf(e) !== "sample" && keep(e); });
     }
     /* ── 공개 시각 게이트 (2026-12-10) ────────────────────────────
        규칙: 회차는 그 회차 날짜의 **전날 20:00(KST)** 에 공개한다(D-1 20:00).
@@ -3525,7 +3687,10 @@
       if (TAB_NAME[ek] && S.tab !== ek) S.tab = ek;
       if (ek === "serial") {
         var ekey = seriesOf(entry);
-        if (ekey) { S.day = ekey.split("-")[0]; S.series = ekey; }
+        if (ekey) {
+          S.day = isDoneGroup(ekey) ? DONE_TAB.k : (dayKeyOfSeries(ekey) || "all");
+          S.series = ekey;
+        }
       }
       renderTopTabs();
       var nb = neighborsOf(entry);
@@ -3579,6 +3744,7 @@
         S.eps = sortEps((idx.episodes || []).map(function (e) {
           return typeof e === "string" ? { id: e } : (e || {});
         }));
+        S.doneKeys = null;   /* 새 목록 기준으로 완결 키를 다시 모은다 */
         /* 규격 확인용 샘플(_sample)은 회차 칩에서 빼 둔다 */
         var real = S.eps.filter(function (e) {
           return String(e.status || "") !== "sample" && !/^_/.test(String(e.id || ""));
@@ -3609,8 +3775,11 @@
 
         var hasSerial = S.eps.some(function (e) { return kindOf(e) === "serial"; });
         S.tab = (wantTab === "pilot" || !hasSerial) ? "pilot" : "serial";
-        if (/^(mon|tue|wed|thu|fri|sat|sun)-[ab]$/.test(wantSeries)) { S.series = wantSeries; S.day = wantSeries.split("-")[0]; }
-        else if (DAYS.some(function (d) { return d.k === wantDay; })) S.day = wantDay;
+        if (/^(mon|tue|wed|thu|fri|sat|sun)[-_][ab](?:[-_].+)?$/.test(wantSeries)) {
+          S.series = wantSeries;
+          S.day = isDoneGroup(wantSeries) ? DONE_TAB.k : (dayKeyOfSeries(wantSeries) || "all");
+        }
+        else if (knownDay(wantDay)) S.day = wantDay;
 
         /* 홈의 '같은 날짜 콘텐츠' — ?date=2026-12-09 로 바로 그 회차 */
         if (!want && wantDate) {

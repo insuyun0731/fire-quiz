@@ -16,7 +16,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-12d";   // 12-12d — 저녁 서술형 회차(특별피난계단 제연설비) 반영
+const VERSION = "2026-12-12e";   // 12-12e — 웹툰 🏁 완결 탭(토 B 코드네임 제로·금 A·화 A·목 B 이관) · 본문 스와이프 잠금 · 모바일 폭 고정
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
