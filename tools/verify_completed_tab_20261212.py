@@ -243,6 +243,26 @@ def main():
                 check(title in home, f"{key}: 작품 홈 제목 『{title}』", home[:160])
                 check(genre in home, f"{key}: 작품 홈 장르 '{genre}'", home[:200])
                 check(lead in home, f"{key}: 소개문에 고정 팀({lead}) 반영", home[:240])
+            # 소개문이 clamp(390px에서 7줄)에 잘려 문장이 끊기지 않는지 — 14종 전수
+            print("\n[3-2b] 소개문 잘림 없음 (390px · 14종)")
+            OVER = {"mon-a": "mon", "mon-b": "mon", "tue-a": "tue", "tue-b": "tue",
+                    "wed-a": "wed", "wed-b": "wed", "thu-a": "thu", "thu-b": "thu",
+                    "fri-a": "fri", "fri-b": "fri", "sat-a": "sat", "sat-b": "sat",
+                    "sun-a": "sun", "sun-b": "sun"}
+            for key, day in OVER.items():
+                goto(page3, f"http://127.0.0.1:{PORT}/preview-private.html?list=1&day={day}")
+                try:
+                    page3.click(f'#pvListUl [data-series="{key}"]')
+                except Exception:  # noqa: BLE001 — 카드가 없으면 다음 검사에서 걸린다
+                    bad(f"{key}: 작품 카드를 찾지 못함")
+                    continue
+                page3.wait_for_timeout(800)
+                box = page3.evaluate("""() => { const n = document.querySelector('.wt-sh-desc');
+                  if (!n) return null;
+                  return {sh: n.scrollHeight, ch: n.clientHeight, len: n.textContent.length}; }""")
+                check(bool(box) and box["sh"] <= box["ch"] + 1,
+                      f"{key}: 소개문이 잘리지 않고 전부 보인다", box)
+
             check(not errs3, "신작 4편 화면 예외 0", errs3[:2])
             ctx3.close()
 
