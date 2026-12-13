@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-13h";   // 12-13h — 금 A·토 B 신작 0화 10컷×2 등록·요일 카드 2장 교체(SERIES_CARD_VER 13c) 캐시 무효화 (12-13g 화 B 0화·12-13f 핀치 줌 포함)
+const VERSION = "2026-12-13j";   // 12-13j — 화 A·목 B 0화 10컷 등록·스틸컷/카드 교체(SERIES_THUMB_VER 13e·SERIES_CARD_VER 13e)·목 B 주인공 재디자인 캐시 무효화
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
