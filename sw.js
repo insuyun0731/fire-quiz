@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-13b";   // 12-13b — 거실 제연설비 시뮬레이터 rs1·rs2 초고퀄 HMI(3D 설비·기류·연기 파티클·WebAudio·400 px 한 화면) 반영 캐시 무효화
+const VERSION = "2026-12-13c";   // 12-13c — 폰 상단 탭 1줄 + ⋯ 더보기(fx.css·fx.js) 캐시 무효화 (12-13b 거실 제연설비 rs1·rs2 HMI 반영분 포함)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
