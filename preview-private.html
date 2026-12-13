@@ -690,9 +690,11 @@
 </style>
   <script src="auth-gate.js?v=35"></script>
   <style>
-    /* ── 0화 「등장인물」 카드 (2026-12-10) ─────────────────────────
-       episode.json 의 cast 배열(name·role·persona·relation·look)만 읽어
-       그린다. cast 가 없거나 빈 회차(본편)에서는 아예 그리지 않는다. */
+    /* ── 0화 「등장인물」 카드 (2026-12-13 개편) ────────────────────
+       episode.json 의 cast 배열(name·img·role·persona)만 읽어 그린다.
+       cast 에 img(그 캐릭터가 실제로 나온 0화 컷)가 있으면 그 사진을 카드
+       위쪽에 3:4 로 크게 깔고, 아래에 이름 + 역할 뱃지 + 간략 성격 한 줄만
+       둔다. 관계·외형 줄글은 그리지 않는다. cast 가 없는 본편은 그리지 않음. */
     .wt-cast { margin: 14px auto 18px; max-width: 760px; padding: 0 2px; }
     .wt-cast-h {
       display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
@@ -710,55 +712,48 @@
       font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--ink-3);
       letter-spacing: -.1px; margin-left: auto;
     }
-    .wt-cast-grid { display: grid; gap: 8px; grid-template-columns: 1fr; }
+    /* 모바일·PC 모두 2열 — 사진 카드가 세로로 길어 한 열이면 화면을 다 먹는다 */
+    .wt-cast-grid { display: grid; gap: 9px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .wt-cast-card {
-      display: flex; gap: 10px; align-items: flex-start; min-width: 0;
+      display: flex; flex-direction: column; min-width: 0; overflow: hidden;
       background: var(--card); border: 1px solid var(--line); border-radius: 15px;
-      padding: 11px 12px; box-shadow: var(--sh-1);
+      box-shadow: var(--sh-1);
     }
+    .wt-cast-photo {
+      position: relative; width: 100%; aspect-ratio: 3 / 4; overflow: hidden;
+      background: linear-gradient(160deg, #FDE9B8, #F2C368);
+    }
+    .wt-cast-photo img {
+      position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+      object-fit: cover; object-position: top center;
+    }
+    .wt-cast-photo.has-img { background: var(--card-soft); }
     .wt-cast-ava {
-      flex: 0 0 38px; width: 38px; height: 38px; border-radius: 12px;
-      display: grid; place-items: center; font-size: 14px; font-weight: 900;
-      color: #0F1E36; background: linear-gradient(160deg, #FCD34D, #F59E0B);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5);
-      letter-spacing: -.5px;
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-size: 30px; font-weight: 900; color: #0F1E36; letter-spacing: -.5px;
     }
-    .wt-cast-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-    .wt-cast-name { margin: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; min-width: 0; }
-    .wt-cast-name b { font-size: 13.5px; font-weight: 900; letter-spacing: -.4px; color: var(--ink); }
+    .wt-cast-photo.has-img .wt-cast-ava { display: none; }
+    .wt-cast-body {
+      flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px;
+      padding: 8px 10px 10px;
+    }
+    .wt-cast-name { margin: 0; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; word-break: keep-all; }
+    .wt-cast-name b { font-size: 13px; font-weight: 900; letter-spacing: -.4px; color: var(--ink); }
     .wt-cast-name .role {
-      font-size: 10px; font-weight: 800; color: var(--ink-2); letter-spacing: -.1px;
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+      font-size: 9.5px; font-weight: 800; color: var(--ink-2); letter-spacing: -.1px;
       background: var(--card-soft); border: 1px solid var(--line); border-radius: 999px; padding: 2px 7px;
       white-space: nowrap;
     }
-    .wt-cast-name .age {
-      margin-left: auto; font-size: 10.5px; font-weight: 900; color: var(--ink-3);
-      font-variant-numeric: tabular-nums; white-space: nowrap;
-    }
     .wt-cast-line {
-      margin: 0; font-size: 11.5px; font-weight: 700; line-height: 1.55; color: var(--ink-2);
-      letter-spacing: -.2px;
-    }
-    .wt-cast-line.persona::before { content: "성격 "; font-size: 9px; font-weight: 900; color: #B45309; letter-spacing: 0; }
-    .wt-cast-line.rel { color: var(--ink-3); }
-    .wt-cast-look { margin-top: 1px; }
-    .wt-cast-look > summary {
-      list-style: none; cursor: pointer; font-size: 10px; font-weight: 800; color: var(--blue-d);
-      letter-spacing: -.1px; display: inline-flex; align-items: center; gap: 3px;
-    }
-    .wt-cast-look > summary::-webkit-details-marker { display: none; }
-    .wt-cast-look > summary::after { content: "▾"; font-size: 8px; }
-    .wt-cast-look[open] > summary::after { content: "▴"; }
-    .wt-cast-look p {
-      margin: 4px 0 0; font-size: 10.5px; font-weight: 600; line-height: 1.6; color: var(--ink-3);
-      letter-spacing: -.15px;
+      margin: 0; font-size: 11px; font-weight: 700; line-height: 1.45; color: var(--ink-2);
+      letter-spacing: -.2px; word-break: keep-all; display: -webkit-box;
+      -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
     }
     html[data-theme="dark"] .wt-cast-h .n { color: #FCD34D; background: #2A2113; border-color: #5A4419; }
-    html[data-theme="dark"] .wt-cast-line.persona::before { color: #FCD34D; }
+    html[data-theme="dark"] .wt-cast-photo { background: linear-gradient(160deg, #3A2E14, #241B0C); }
+    html[data-theme="dark"] .wt-cast-photo.has-img { background: #0F1728; }
     html[data-theme="dark"] .wt-cast-ava { color: #0B1220; }
-    @media (min-width: 620px) {
-      .wt-cast-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
   </style>
   <!-- 집중 배경음 — 듣던 소리가 페이지·탭을 옮겨도 이어진다 (2026-12-11) -->
   <script src="assets/fx-ambient.js?v=4" defer></script>
@@ -2603,15 +2598,10 @@
     /* ── 한 화 그리기 ─────────────────────────────────── */
     /* ── 0화 「등장인물」 카드 ──────────────────────────────────────
        episode.json 의 cast 배열만 읽어 그린다. cast 가 비어 있으면 null 을
-       돌려주고 아무것도 그리지 않는다(본편 회차는 cast 자체가 없다). */
-    function castAgeOf(m) {
-      var look = String((m && m.look) || "");
-      var mm = look.match(/(\d{2})\s*세/);
-      var hh = look.match(/(\d{3})\s*cm/);
-      if (!mm && !hh) return "";
-      return [mm ? mm[1] + "세" : "", hh ? hh[1] + "cm" : ""].filter(Boolean).join(" · ");
-    }
-    function castBlock(ep) {
+       돌려주고 아무것도 그리지 않는다(본편 회차는 cast 자체가 없다).
+       사진은 cast[].img — 그 캐릭터가 나온 0화 컷 경로 — 를 회차 폴더 기준으로
+       풀어 읽고, 다른 컷과 같이 토큰 fetch(items)로 받아 그린다. */
+    function castBlock(ep, items, base) {
       var list = Array.isArray(ep && ep.cast) ? ep.cast.filter(function (m) { return m && m.name; }) : [];
       if (!list.length) return null;
       var wrap = el("section", "wt-cast");
@@ -2628,26 +2618,29 @@
       var grid = el("div", "wt-cast-grid");
       list.forEach(function (m) {
         var card = el("article", "wt-cast-card");
+        var ph = el("div", "wt-cast-photo");
         var ava = el("span", "wt-cast-ava");
         ava.setAttribute("aria-hidden", "true");
         ava.textContent = String(m.name).slice(0, 1);
+        ph.appendChild(ava);
+        /* 그 캐릭터가 실제로 나온 0화 컷을 사진으로 쓴다(없는 회차는 첫 글자 카드) */
+        if (m.img) {
+          var cimg = el("img");
+          cimg.width = 780; cimg.height = 1040;
+          cimg.alt = m.name + (m.role ? " · " + m.role : "") + " 사진";
+          cimg.loading = "lazy";
+          cimg.decoding = "async";
+          ph.classList.add("has-img");
+          ph.appendChild(cimg);
+          if (items) items.push({ img: cimg, path: resolveSrc(base, m.img) });
+        }
         var body = el("div", "wt-cast-body");
         var line = el("p", "wt-cast-name");
         var nm = el("b"); nm.textContent = m.name; line.appendChild(nm);
         if (m.role) { var ro = el("span", "role"); ro.textContent = m.role; line.appendChild(ro); }
-        var age = castAgeOf(m);
-        if (age) { var ag = el("span", "age"); ag.textContent = age; line.appendChild(ag); }
         body.appendChild(line);
         if (m.persona) { var ps = el("p", "wt-cast-line persona"); ps.textContent = m.persona; body.appendChild(ps); }
-        if (m.relation) { var rl = el("p", "wt-cast-line rel"); rl.textContent = m.relation; body.appendChild(rl); }
-        if (m.look) {
-          var d = el("details", "wt-cast-look");
-          var sm = el("summary"); sm.textContent = "외형·복장";
-          var lp = el("p"); lp.textContent = m.look;
-          d.appendChild(sm); d.appendChild(lp);
-          body.appendChild(d);
-        }
-        card.appendChild(ava); card.appendChild(body);
+        card.appendChild(ph); card.appendChild(body);
         grid.appendChild(card);
       });
       wrap.appendChild(grid);
@@ -2692,7 +2685,7 @@
       }
 
       /* 0화 등장인물 카드 — cast 가 있는 회차만 (표지 바로 아래) */
-      var castNode = castBlock(ep);
+      var castNode = castBlock(ep, items, base);
       if (castNode) frag.appendChild(castNode);
 
       /* 컷 */

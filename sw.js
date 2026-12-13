@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-13j";   // 12-13j — 화 A·목 B 0화 10컷 등록·스틸컷/카드 교체(SERIES_THUMB_VER 13e·SERIES_CARD_VER 13e)·목 B 주인공 재디자인 캐시 무효화
+const VERSION = "2026-12-13k";   // 12-13k — 0화 등장인물 카드를 이름 첫글자 동그라미에서 캐릭터 0화 컷 사진(3:4) 카드로 교체(cast[].img·간략 성격 1줄·2열 그리드) 캐시 무효화
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
