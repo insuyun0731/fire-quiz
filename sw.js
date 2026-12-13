@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-13a";   // 12-13a — 웹툰 대표 표지 4장(화 A·목 B·금 A·토 B) 교체 캐시 무효화 · preview-private 표지/카드 캐시 키 2026-12-13a (12-12j 방재실 HMI 시뮬레이터 반영분 포함)
+const VERSION = "2026-12-13b";   // 12-13b — 거실 제연설비 시뮬레이터 rs1·rs2 초고퀄 HMI(3D 설비·기류·연기 파티클·WebAudio·400 px 한 화면) 반영 캐시 무효화
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
