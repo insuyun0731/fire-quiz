@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-13o";   // 12-13o — 작품 소개 문구 간결화(SERIES_META desc·0화 subtitle) + 상단 탭바·홈 라이트 카드 수정 반영 캐시 무효화
+const VERSION = "2026-12-14a";   // 12-14a — 제18장 화재조기진압용 스프링클러설비(NFTC 103B) 아침 교안 설치 + 재검수 P1(수원 385.533 ㎥) 반영 캐시 무효화
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

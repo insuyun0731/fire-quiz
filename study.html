@@ -679,7 +679,3009 @@
     <!-- 회차 목록 — 가로 칩 줄 대신 세로 접이식 목록 (2026-12-09) —
          sticky 머리말 안에 두면 목록을 펼 때 머리말이 화면을 덮으므로 본문 맨 위로 옮겼다. -->
     <div class="round-tabs" id="roundChips"></div>
-            <!-- ══════════════════════════════════════════════════════════
+                <!-- ══════════════════════════════════════════════════════════
+         2026-12-14 · 제18장 · 화재조기진압용 스프링클러설비(NFTC 103B)
+         ══════════════════════════════════════════════════════════ -->
+<section class="round-panel" data-round-id="2026-12-14" data-round="2026-12-14" data-std="NFTC 103B" data-chip-title="화재조기진압용(103B)">
+<style>
+      /* ── 시뮬레이터 공통 CSS (2026-12-10 계승 · 12-11 cs1~cs3) ── */
+      .pw-sim {
+        margin: 15px 0 4px; padding: 11px 11px 12px;
+        border: 1px solid var(--line); border-radius: 16px;
+        background: linear-gradient(180deg, var(--card-soft) 0%, var(--card) 100%);
+      }
+      .pw-hd { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .pw-hd > b { font-size: 13px; font-weight: 800; color: var(--ink); letter-spacing: -.2px; }
+      .pw-hd .pw-tag {
+        margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: .2px;
+        color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+        border-radius: 999px; padding: 2px 7px; white-space: nowrap; max-width: 60%;
+        overflow: hidden; text-overflow: ellipsis;
+      }
+      .pw-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
+      .pw-modes.two { grid-template-columns: repeat(2, 1fr); }
+      .pw-mode {
+        font-family: inherit; cursor: pointer; text-align: center;
+        border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+        border-radius: 10px; padding: 6px 3px; font-size: 11px; font-weight: 800;
+        letter-spacing: -.3px; line-height: 1.25; transition: border-color .15s, background .15s, color .15s;
+      }
+      .pw-mode small { display: block; font-size: 8.4px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; margin-top: 1px; }
+      .pw-mode.on { color: #fff; border-color: transparent; background: #2563eb; box-shadow: 0 4px 12px -6px rgba(37,99,235,.8); }
+      .pw-mode.on small { color: rgba(255,255,255,.82); }
+      .pw-mode[data-m="local"].on { background: #b45309; box-shadow: 0 4px 12px -6px rgba(180,83,9,.85); }
+      .pw-mode[data-m="hose"].on { background: #0e7490; box-shadow: 0 4px 12px -6px rgba(14,116,144,.85); }
+
+      .pw-stage { display: flex; align-items: center; gap: 6px; margin-top: 9px; min-width: 0; }
+      .pw-stage .n {
+        flex: 0 0 auto; width: 17px; height: 17px; border-radius: 5px; display: grid; place-items: center;
+        background: #1d4ed8; color: #fff; font-size: 9.5px; font-weight: 800;
+      }
+      .pw-stage .t { font-size: 11.6px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pw-stage .clk { margin-left: auto; flex: 0 0 auto; font-size: 9.4px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+      .pw-canvas { position: relative; margin-top: 7px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
+      .pw-canvas canvas { display: block; width: 100%; height: auto; }
+      .pw-ovl { position: absolute; left: 7px; top: 7px; display: flex; gap: 4px; flex-wrap: wrap; pointer-events: none; max-width: calc(100% - 14px); }
+      .pw-ovl span {
+        font-size: 9px; font-weight: 800; letter-spacing: -.2px; border-radius: 999px; padding: 2px 7px;
+        background: rgba(255,255,255,.9); color: #334155; border: 1px solid rgba(148,163,184,.55);
+      }
+      html[data-theme="dark"] .pw-ovl span { background: rgba(15,23,42,.82); color: #e2e8f0; border-color: #334155; }
+
+      .pw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; }
+      .pw-tile { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 5px 8px 6px; min-width: 0; }
+      .pw-tile i { display: block; font-style: normal; font-size: 8.5px; font-weight: 800; color: var(--ink-3); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pw-tile b { display: block; font-size: 15.5px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.5px; line-height: 1.25; }
+      .pw-tile b small { font-size: 9px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; }
+      .pw-tile.bad b { color: #dc2626; }
+      .pw-tile.ok b { color: #059669; }
+
+      .pw-ctl { display: flex; align-items: center; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+      .pw-btn {
+        font-family: inherit; cursor: pointer; border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+        border-radius: 9px; padding: 5px 9px; font-size: 10.6px; font-weight: 800; letter-spacing: -.2px;
+      }
+      .pw-btn.on { background: var(--blue); border-color: transparent; color: #fff; }
+      .pw-btn[data-act="play"] { background: #1d4ed8; border-color: transparent; color: #fff; }
+      .pw-btn[data-act="play"].on { background: #b45309; }
+      .pw-sp { flex: 1 1 auto; }
+
+      .pw-slider { margin-top: 7px; }
+      .pw-slider > label { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 9.8px; font-weight: 800; color: var(--ink-3); letter-spacing: -.1px; }
+      .pw-slider > label b { font-size: 10.4px; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .pw-slider input[type="range"] { width: 100%; margin: 2px 0 0; accent-color: #2563eb; height: 18px; }
+
+      .pw-verdict { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 7px; }
+      .pw-chip {
+        font-size: 9.6px; font-weight: 800; border-radius: 999px; padding: 3px 8px;
+        border: 1px solid var(--line); background: var(--card); color: var(--ink-3); letter-spacing: -.2px;
+      }
+      .pw-chip.ok { color: #04794a; background: #e7f8ef; border-color: #b7ebcd; }
+      .pw-chip.bad { color: #b42318; background: #fef0f0; border-color: #fbcfc9; }
+      .pw-chip.mid { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+      html[data-theme="dark"] .pw-chip { background: #111c2e; border-color: #2c3b52; color: #94a3b8; }
+      html[data-theme="dark"] .pw-chip.ok { background: #06281c; border-color: #14563a; color: #6ee7b7; }
+      html[data-theme="dark"] .pw-chip.bad { background: #2a0f10; border-color: #5f1d1d; color: #fca5a5; }
+      html[data-theme="dark"] .pw-chip.mid { background: #2a2110; border-color: #5c4413; color: #fcd34d; }
+
+      .pw-narr { margin-top: 7px; font-size: 11.2px; line-height: 1.6; color: var(--ink-2); letter-spacing: -.2px; min-height: 2.9em; }
+      .pw-narr b { color: var(--ink); font-weight: 800; }
+      .pw-note { margin: 6px 0 0; font-size: 9.6px; line-height: 1.55; color: var(--ink-3); }
+      .pw-hint { margin: 5px 1px 0; font-size: 9.6px; line-height: 1.55; color: var(--ink-3); letter-spacing: -.1px; }
+      .pw-hint b { color: var(--ink-2); font-weight: 800; }
+      .pw-table { width: 100%; border-collapse: collapse; font-size: 10.4px; margin-top: 6px; }
+      .pw-table th, .pw-table td { border: 1px solid var(--line); padding: 3px 5px; text-align: center; }
+      .pw-table th { background: var(--card-soft); font-weight: 800; color: var(--ink-2); font-size: 9.6px; }
+      #pw1 .pw-modes { grid-template-columns: repeat(4, 1fr); }
+      #pw1 .pw-mode, #pw2 .pw-mode { font-size: 10px; padding: 5px 2px; }
+      #pw1 .pw-mode small, #pw2 .pw-mode small { font-size: 8.2px; }
+      @media (max-width: 420px) {
+        .pw-tile b { font-size: 14px; }
+        .pw-mode { font-size: 10.4px; padding: 5px 2px; }
+        .pw-narr { font-size: 10.6px; min-height: 3.2em; }
+      }
+    </style>
+
+    <style>
+      /* ── 2026-12-10 추가분 · 12-11 계승 ─────────────── */
+      .ch-sec .ex-list { margin: 8px 0 10px; padding-left: 18px; }
+      .ch-sec .ex-list li { font-size: 12.8px; line-height: 1.72; color: var(--ink-2); margin: 0 0 6px; }
+      .ch-sec .ex-list li b { color: var(--ink); font-weight: 800; }
+      .pw-chip.dim { opacity: .48; }
+      .pw-table-wrap { overflow-x: auto; margin-top: 6px; }
+      .pw-table input[type="number"] {
+        width: 78px; font-family: inherit; font-size: 11px; font-weight: 800; color: var(--ink);
+        background: var(--card); border: 1.5px solid var(--line); border-radius: 8px;
+        padding: 4px 6px; text-align: right;
+      }
+      .pw-table input[type="number"]:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+      @media (max-width: 420px) {
+        .ch-sec .ex-list li { font-size: 12.2px; }
+        .pw-table { font-size: 9.8px; }
+        .pw-table input[type="number"] { width: 64px; font-size: 10.2px; }
+      }
+    </style>
+
+        <style>
+      /* ── 2026-12-12 추가분 · 계산 펼치기 · 판정 안내 ───────────── */
+      .sim-fold { margin-top: 7px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 6px 9px; }
+      .sim-fold > summary { cursor: pointer; font-size: 10.6px; font-weight: 800; color: var(--blue-d); letter-spacing: -.2px; }
+      .sim-fold .sf-row { margin: 4px 0 0; font-size: 10.4px; line-height: 1.62; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .sim-fold .sf-row b { color: var(--ink); font-weight: 800; }
+      .sim-fold .sf-row span { color: var(--ink-3); font-weight: 800; }
+      .ch-sec .pw-table td:first-child { white-space: normal; }
+      .note-line { margin: 6px 0 0; font-size: 10.4px; line-height: 1.6; color: var(--ink-3); }
+    </style>
+
+
+<style>
+      /* ── 2026-12-14 · 시뮬레이터 폰 컴팩트 조작 (사용자 피드백) ──
+         캔버스 아래에는 핵심 1줄 + 프리셋 칩만, 세부 입력은 ⚙️ 접이식. */
+      .pw-ctl.pw-core { gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+      .pw-core .pw-btn { padding: 6px 7px; font-size: 11.4px; border-radius: 9px; flex: 0 0 auto; letter-spacing: -.3px; }
+      .pw-core .pw-btn[data-narr] { font-size: 10.8px; padding: 6px 8px; white-space: nowrap; }
+      .pw-core .pw-btn[data-narr].on { background: #0e7490; border-color: transparent; color: #fff; }
+      .pw-ctl.pw-presets { gap: 4px; margin-top: 5px; flex-wrap: nowrap; }
+      .pw-presets .pw-btn { flex: 1 1 0; padding: 6px 5px; font-size: 10.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pw-btn.pw-pre.bad { color: #b42318; background: #fef0f0; border-color: #fbcfc9; }
+      .pw-btn.pw-pre.ok { color: #04794a; background: #e7f8ef; border-color: #b7ebcd; }
+      html[data-theme="dark"] .pw-btn.pw-pre.bad { background: #2a0f10; border-color: #5f1d1d; color: #fca5a5; }
+      html[data-theme="dark"] .pw-btn.pw-pre.ok { background: #06281c; border-color: #14563a; color: #6ee7b7; }
+      .pw-more { margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 5px 9px 8px; }
+      .pw-more > summary { cursor: pointer; font-size: 10.6px; font-weight: 800; color: var(--blue-d); letter-spacing: -.2px; list-style: none; }
+      .pw-more > summary::-webkit-details-marker { display: none; }
+      .pw-more > summary::before { content: "▸ "; }
+      .pw-more[open] > summary::before { content: "▾ "; }
+      .pw-more[open] > summary { margin-bottom: 3px; }
+      .pw-more .pw-modes { margin-top: 6px; }
+      .pw-more .pw-slider { margin-top: 7px; }
+      @media (max-width: 380px) {
+        .pw-core .pw-btn { font-size: 10px; padding: 5px 5px; }
+        .pw-core .pw-btn[data-narr] { font-size: 9.6px; padding: 5px 6px; }
+        .pw-presets .pw-btn { font-size: 9.2px; padding: 5px 4px; }
+      }
+      @media (max-width: 420px) {
+        .pw-core .pw-btn { font-size: 10.8px; padding: 5px 6px; }
+        .pw-core .pw-btn[data-narr] { font-size: 10px; padding: 5px 6px; }
+        .pw-presets .pw-btn { font-size: 9.6px; }
+        .pw-note { font-size: 9.2px; }
+        .pw-narr { min-height: 0; }
+      }
+      /* 좁은 폭에서는 단계 안내 문장을 말줄임으로 자르지 않고 두 줄까지 보여 준다 (2026-12-14)
+         다른 회차 패널의 같은 규칙이 문서 뒤에 있어 속성 선택자로 이 회차만 확실히 이긴다. */
+      @media (max-width: 430px) {
+        .round-panel[data-round-id="2026-12-14"] .pw-stage { align-items: flex-start; }
+        .round-panel[data-round-id="2026-12-14"] .pw-stage .n { margin-top: 1px; }
+        .round-panel[data-round-id="2026-12-14"] .pw-stage .t {
+          flex: 1 1 auto; min-width: 0; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3;
+        }
+      }
+    </style>
+
+<style>
+      /* ── 2026-12-12 추가분 · 사례 상자 · 말미 상자 ───────────── */
+      .fbox .eqline.eq-block { display: block; white-space: nowrap; }
+      .case-box {
+        margin: 12px 0 4px; padding: 9px 11px 10px;
+        border: 1px solid var(--line); border-left: 3px solid var(--amber, #d97706);
+        border-radius: 10px; background: var(--card-soft);
+      }
+      .case-box p { margin: 0; font-size: 12.2px; line-height: 1.7; color: var(--ink-2); }
+      .case-box p + p { margin-top: 3px; }
+      .case-box p b { color: var(--ink); font-weight: 800; }
+      html[data-theme="dark"] .case-box { border-left-color: #fbbf24; }
+      .exam-box {
+        margin: 14px 0 4px; padding: 11px 12px 12px;
+        border: 1px solid var(--line); border-radius: 12px; background: var(--card-soft);
+      }
+      .exam-box .exam-h {
+        margin: 0 0 7px; font-size: 11.4px; font-weight: 800; letter-spacing: -.2px;
+        color: var(--blue-d);
+      }
+      .exam-box .exam-p { margin: 0; font-size: 12.2px; line-height: 1.75; color: var(--ink-2); }
+      .exam-box .exam-p + .exam-p { margin-top: 4px; }
+      .exam-box .exam-p b { color: var(--ink); font-weight: 800; }
+      .exam-box .exam-n { margin: 7px 0 0; font-size: 10.6px; line-height: 1.6; color: var(--ink-3); }
+      .exam-box .ex-list { margin: 0; padding-left: 17px; }
+      @media (max-width: 420px) {
+        .case-box p, .exam-box .exam-p { font-size: 11.8px; }
+      }
+    </style>
+<style>
+      /* ── 2026-12-13 정본 추가분 · 절 도입 상자 ───────────── */
+      .sum-box {
+        margin: 10px 0 14px; padding: 9px 11px 10px;
+        border: 1px solid var(--line); border-radius: 11px;
+        background: linear-gradient(180deg, var(--blue-l, #eef4ff) 0%, var(--card) 100%);
+      }
+      .sum-box p { margin: 0; font-size: 12.4px; line-height: 1.7; color: var(--ink-2); }
+      .sum-box p + p { margin-top: 3px; }
+      .sum-box p b { font-weight: 800; }
+      .sum-box .sb-h { color: #b42318; }
+      .sum-box .sb-d { color: #1d4ed8; }
+      html[data-theme="dark"] .sum-box { background: linear-gradient(180deg, #14213a 0%, var(--card) 100%); }
+      @media (max-width: 420px) { .sum-box p { font-size: 11.9px; } }
+      .tbl-scroll { overflow-x: auto; }
+      .ch-sec table.cmp th, .ch-sec table.cmp td { white-space: nowrap; }
+      .ch-sec table.cmp td.long { white-space: normal; min-width: 168px; }
+</style>
+    <article class="card">
+      <div class="sheet-head ch-cover">
+        <span class="eyebrow">제18장 · 2026-12-14 (월)</span>
+        <h1>뚫고 내려가는 물 — <em>화염 플룸</em>을 지나 연료면에 닿는 살수 · 화재조기진압용 스프링클러설비</h1>
+        <p class="lede">
+          어제는 연기를 빼는 하루였다. 천장에서 빨아내고 바닥에서 밀어 올려, 연기층이 사람 키 아래로 내려오지 않게 버티는 설비였다.
+          오늘의 설비는 물을 쓴다. 그것도 <b>불 위로 떨어뜨리는 물</b>이다.
+        </p>
+        <p class="lede">
+          물을 뿌리는 것과 불을 끄는 것은 다르다. 천장에서 뿌린 물의 대부분은 뜨거운 연기와 플룸에 부딪혀 증발하거나 옆으로 밀려난다.
+          불을 끄는 것은 <b>연료 더미의 표면까지 내려가 젖은 물</b>이다.
+        </p>
+        <p class="lede">
+          이 장은 그 차이를 수치로 바꾼다. 왜 가장 먼 가지배관 세 갈래에 <b class="hl-num">각각 네 개</b>의 헤드가 열리는 것을 설계 화재로 보는지,
+          왜 <b class="hl-num">60분</b>을 버텨야 하는지, 왜 층 높이가 <b class="hl-num">13.7 m</b>를 넘으면 이 설비를 쓸 수 없는지다.
+        </p>
+        <p class="lede">
+          12-04 일반 스프링클러(NFTC 103)에서 “뿌려서 주변을 적시는 물”을 다뤘으니, 열흘 만에 같은 물을 “불을 끄는 물”로 다시 만난다.
+          두 장을 붙여 놓으면 <b class="hl-exc">제어(Control)와 진압(Suppression)의 차이</b>가 한 줄로 정리된다.
+        </p>
+        <p class="lede">
+          <b class="hl-trap">가장 자주 뒤집히는 자리는 “12개가 열릴 때까지 불이 자란다”로 읽는 것</b>이다.
+          열두 개는 <b>수리계산의 가정</b>이고, 조문은 그 수를 “가장 먼 가지배관 3개 × 각 4개”로 적는다.
+        </p>
+        <div class="meta-row">
+          <span class="meta-pill">화재조기진압용 스프링클러설비의 화재안전기술기준(NFTC 103B) · 시행 2024. 7. 1.</span>
+          <span class="meta-pill">18.1 ~ 18.6 · 표 10 · 도해 3</span>
+          <span class="meta-pill">시뮬레이터 2</span>
+          <span class="meta-pill">학습 30분</span>
+        </div>
+      </div>
+
+      <div class="ch-toc">
+        <b>이 장의 차례</b>
+        <ol>
+          <li><span>18.1</span>왜 진압(Suppression)인가 — 제어와 다른 목표, 표 2.2.1의 압력</li>
+          <li><span>18.2</span>랙크식창고라는 무대 — 13.7 m·1,000분의 168·보 2.3 m와 28 ㎡</li>
+          <li><span>18.3</span>열두 개와 60분 — 수원 산정식 Q = 12 × 60 × K√(10p)</li>
+          <li><span>18.4</span>압력과 유량 — K값, 펌프의 두 선, 세 가지 가압 방식</li>
+          <li><span>18.5</span>헤드의 자리 — 방호면적·반사판·장애물 이격</li>
+          <li><span>18.6</span>검지·경보·유지 — 습식·유송·송수구·전원</li>
+        </ol>
+      </div>
+
+      <!-- ══ 18.1 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s181">
+        <h2><span class="sn">18.1</span>왜 진압(Suppression)인가 — 제어(Control)와 다른 목표, 표 2.2.1의 압력</h2>
+
+        <div class="sum-box">
+          <p><b class="sb-h">핵심결론</b> — 화재조기진압용 스프링클러설비는 물방울을 화염 플룸에 뚫고 연료 표면까지 보내 연소 자체를 끊는 설비다.</p>
+          <p><b class="sb-d">설계의도</b> — 물은 천장에서 뿌려지지만 불은 바닥의 연료 더미에서 탄다. 그 사이를 지나는 물의 양과 운동량이 모자라면 물은 플룸에 쓸려 올라가고 연료면은 젖지 않는다.</p>
+        </div>
+
+        <h3>① 이 헤드의 정의는 “조기에”가 아니라 “진화”로 끝난다</h3>
+        <p>
+          용어 정의는 이 헤드를 <b>“특정한 높은 장소의 화재위험에 대하여 조기에 진화할 수 있도록 설계된 헤드”</b>로 정한다(1.7.1.1).
+          근거: 화재조기진압용 스프링클러헤드의 정의(1.7.1.1).
+        </p>
+        <p>
+          같은 조문 체계의 일반 스프링클러(NFTC 103)는 목표를 진화가 아니라 <b>연소 확대 방지</b>에 둔다. 뿌린 물로 주변 적재물을 적셔
+          불이 옆으로 번지지 않게 하는 것이다. 두 설비는 이름이 비슷하지만 <b>끄는 방식</b>이 아니라 <b>끝내는 방식</b>이 다르다.
+        </p>
+
+        <h3>② 두 설비의 목표가 다르면 값도 함께 갈린다</h3>
+        <div class="tbl-cap">표 18-1 · 스프링클러설비(NFTC 103) ↔ 화재조기진압용(NFTC 103B) 비교</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>무엇을 정하는가</th><th>스프링클러설비(NFTC 103)</th><th>화재조기진압용(NFTC 103B)</th></tr></thead>
+            <tbody>
+              <tr><td>적용 대상</td><td class="long">영 별표 4 제1호라목의 스프링클러설비 전반</td><td class="long">그중 랙크식창고에 설치하는 설비</td></tr>
+              <tr><td>설계 목표</td><td>연소 확대 <b>제어</b>(주변 적재물 보호)</td><td>화재 <b>진압</b>(연료면의 연소 중단)</td></tr>
+              <tr><td>동시 개방 가정</td><td>설치장소별 기준개수(표 2.1.1.1)</td><td>가장 먼 가지배관 3개 × 각 4개</td></tr>
+              <tr><td>수원의 지속 시간</td><td><b>20분</b>(수리계산 시 1분당 송수량 × 20)</td><td><b>60분</b>(표 2.2.1의 압력으로)</td></tr>
+              <tr><td>헤드가 맡는 범위</td><td>수평거리 <b>2.1 m</b> 이하(내화구조 2.3 m)</td><td>방호면적 <b>6.0 ~ 9.3 ㎡</b></td></tr>
+              <tr><td>배관 방식</td><td>습식·건식·부압식·준비작동식 등</td><td><b>습식만</b>(2.5.1)</td></tr>
+              <tr><td>방호구역 바닥면적</td><td>3,000 ㎡ 이하, 격자형은 <b>3,700 ㎡</b>까지 수리계산</td><td>3,000 ㎡ 이하(격자형 완화 없음)</td></tr>
+              <tr><td>유수검지장치 높이</td><td>바닥에서 0.8 ~ 1.5 m</td><td class="long">같은 값(2.4.1.4) — 설치 자리 조건이 같다</td></tr>
+              <tr><td>송수구 개수·높이</td><td>3,000 ㎡마다 1개, 최대 5개 · 0.5 ~ 1 m</td><td class="long">같은 값(2.10.1.5·2.10.1.6) — 산정 상한도 같다</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 화재조기진압용 스프링클러설비의 화재안전기술기준 1.1.1·2.2.1·2.4.1·2.5.1·2.7.1·2.10.1과 스프링클러설비의 화재안전기술기준 2.1.1·2.3.1·2.6.1·2.8.1.</p>
+
+        <p>
+          표에서 <b>“동일”로 적은 칸</b>은 방호구역 3,000 ㎡, 유수검지장치 0.8 ~ 1.5 m, 송수구 0.5 ~ 1 m다. 반대로 3,700 ㎡ 완화와
+          20분·1.6 ㎥·수평거리 2.1 m는 <b class="hl-exc">103 쪽 조건의 예</b>이고, 103B에는 격자형 완화도 20분도 없다.
+        </p>
+        <p>
+          <b class="hl-trap">두 설비를 같은 설비의 상하위로 외우면 답안이 어긋난다.</b> 103B는 103의 강화판이 아니라 <b>적용 대상이 다른 별도 기준</b>이다.
+          랙크식창고가 아닌 곳에 103B를 적용할 근거는 1.1.1에 없다.
+        </p>
+
+        <h3>③ 물이 연료면에 닿았는가 — ADD와 RDD</h3>
+        <p>
+          천장에서 뿌린 물의 전부가 불에 닿지는 않는다. 화염 플룸은 위로 빠르게 올라가고, 그 기류에 작은 물방울은 위로 쓸려 올라간다.
+          그래서 연구에서는 두 값을 나눠 잰다. 둘 다 <b>단위면적·단위시간의 밀도</b>다.
+        </p>
+        <p>
+          <b>ADD(실제 살수밀도)</b>는 플룸을 뚫고 연소 중인 적재물의 윗면에 실제로 도달한 물의 양이고,
+          <b>RDD(필요 살수밀도)</b>는 그 적재물의 연소를 끊는 데 필요한 물의 양이다. 진압은 <b>ADD가 RDD보다 클 때</b> 일어난다.
+        </p>
+        <p>
+          근거: ESFR 연구의 ADD·RDD 개념 — <b>기준 원문에 적힌 값이 아닌 배경 지식</b>이다. 원문은 이 장치를 정의(1.7.1.1)와 성능 조건으로만 규율한다.
+        </p>
+
+        <h3>④ 플룸을 뚫는 세 조건 — 빠름, 큼, 셈</h3>
+        <p>
+          첫째, <b>빨리 열려야 한다.</b> 불이 작을 때 열린 헤드 하나의 물이 연료면에 닿는 비율이 훨씬 높다. 작동온도 <b class="hl-num">74 ℃</b> 이하(2.7.1.7)가 그 조건을 온도로 잡아 둔 값이다.
+        </p>
+        <p>
+          둘째, <b>물방울이 커야 한다.</b> 같은 유량이라도 물방울이 크면 관성으로 플룸을 뚫는다. 큰 K값은 낮은 압력에서도 많은 물을 큰 구멍으로 토출해 이 관성을 만든다.
+        </p>
+        <p>
+          셋째, <b>압력이 받쳐 줘야 한다.</b> 유량은 압력의 제곱근에 비례하므로 압력을 두 배로 올려도 유량은 1.41배만 는다(18.4).
+          이 세 조건 가운데 <b>기준 원문이 숫자로 정한 것은 압력</b>이다.
+        </p>
+        <p>
+          반응 민감도(RTI)는 문헌에서 ESFR 헤드를 <b>28 (m·s)<sup>1/2</sup> 수준</b>의 빠른 반응형으로 설명할 때 쓰는 지표다.
+          <b class="hl-exc">이 값은 법정 기준값이 아니므로 대표값으로 고정하지 않는다.</b> 제품별 값은 형식승인 시험 자료에서 확인한다.
+        </p>
+
+        <h3>⑤ 최소방사압력은 표 2.2.1이 정한다 — 수원 산정식과 함께</h3>
+        <p>
+          수원은 <b>가장 먼 가지배관 3개에 각각 4개의 헤드가 동시에 열렸을 때, 헤드 선단 압력이 표 2.2.1에 따른 값 이상으로 60분간 방수할 수 있는 양</b>이다(2.2.1).
+        </p>
+        <div class="tbl-cap">표 18-2 · 표 2.2.1 화재조기진압용 스프링클러헤드의 최소방사압력(MPa)</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead>
+              <tr><th>최대층고<br>(m)</th><th>최대저장높이<br>(m)</th><th>K=360<br>하향식</th><th>K=320<br>하향식</th><th>K=240<br>하향식</th><th>K=240<br>상향식</th><th>K=200<br>하향식</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>13.7</td><td>12.2</td><td><b>0.28</b></td><td><b>0.28</b></td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>13.7</td><td>10.7</td><td>0.28</td><td>0.28</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>12.2</td><td>10.7</td><td>0.17</td><td>0.28</td><td>0.36</td><td>0.36</td><td>0.52</td></tr>
+              <tr><td>10.7</td><td>9.1</td><td>0.14</td><td>0.24</td><td>0.36</td><td>0.36</td><td>0.52</td></tr>
+              <tr><td>9.1</td><td>7.6</td><td>0.10</td><td>0.17</td><td>0.24</td><td>0.24</td><td>0.34</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 국가법령정보센터 공고 원문 표 2.2.1. <b>—</b>는 0이 아니라 그 조합에 값이 없다는 뜻이며, 임의로 외삽하지 않는다.</p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">Q = 12 × 60 × K√(10p) … 식 (2.2.1)</span>
+          <ul class="sym">
+            <li>Q : 수원의 양(L)</li>
+            <li>K : 상수([L/min]/(MPa)<sup>1/2</sup>) — 표 2.2.1의 열 이름</li>
+            <li>p : 헤드선단의 압력(MPa)</li>
+            <li>12 : 가장 먼 가지배관 3개 × 각 4개 · 60 : 방수 시간(분)</li>
+          </ul>
+          <p class="sym-eg">• 대입 : K = 320, p = 0.28 MPa (최대층고 13.7 m · 최대저장높이 12.2 m 행)</p>
+          <p class="sym-eg">• 전개 : √(10 × 0.28) = √2.8 ≈ 1.673320 → 320 × 1.673320 ≈ <b>535.46 L/min</b> (제곱근 원값으로 계산하면 535.4624 · 헤드 한 개) → × 12 = 6,425.55 L/min</p>
+          <p class="sym-eg">• 결론 : 6,425.55 × 60 = 385,532.94 L → <b>385.533 ㎥</b></p>
+          <p class="sym-eg">• 검산 : 535.46 × 60 = 32,127.7 L = 32.128 ㎥ (한 개) · 32.128 × 12 = 385.533 ㎥</p>
+        </div>
+        <p>
+          중간값을 미리 반올림해 최소 수원을 정하면 0.5 ㎥ 안팎이 어긋난다. <b>계산은 끝까지 소수로 두고, 표에 적을 때만 반올림</b>한다.
+          같은 식으로 표의 다른 행을 계산하면 이렇게 갈린다.
+        </p>
+        <div class="tbl-cap">표 18-3 · 표 2.2.1 값으로 계산한 선단 유량과 60분 수원</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead><tr><th>행(층고·저장높이)</th><th>K</th><th>p (MPa)</th><th>헤드 한 개 (L/min)</th><th>12개·60분 (㎥)</th></tr></thead>
+            <tbody>
+              <tr><td>13.7 · 12.2</td><td>360</td><td>0.28</td><td>602.40</td><td><b>433.724</b></td></tr>
+              <tr><td>13.7 · 12.2</td><td>320</td><td>0.28</td><td>535.46</td><td><b>385.533</b></td></tr>
+              <tr><td>9.1 · 7.6</td><td>320</td><td>0.17</td><td>417.23</td><td><b>300.405</b></td></tr>
+              <tr><td>9.1 · 7.6</td><td>240 상향</td><td>0.24</td><td>371.81</td><td><b>267.701</b></td></tr>
+              <tr><td>9.1 · 7.6</td><td>200</td><td>0.34</td><td>368.78</td><td><b>265.523</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 식 (2.2.1)과 표 2.2.1. 표의 0.34 · 0.52는 조문 값이고, 제품시험이나 설명에 쓰는 <b>0.35 ㎫</b>는 다른 자리의 값이다(18.4).</p>
+
+        <p>
+          <b>K = 202 L/min·bar<sup>−1/2</sup> · 0.35 ㎫</b>는 인정시험에서 흔히 인용되는 <b>기술 예시</b>다. 표 2.2.1에는 K = 202 열이 없으므로
+          조문 계산에 섞지 않고, 같은 식으로 환산해 보는 자리에만 둔다 — 202 × √3.5 = 202 × 1.87083 = <b>377.9 L/min</b>.
+        </p>
+
+        <h3>⑥ 표 2.2.1의 압력과 선단 유량을 직접 맞춰 본다</h3>
+        <p>
+          <b class="hl-num">12개</b>는 수리계산의 가정이다. 화재가 열두 개가 열릴 때까지 자란다는 뜻이 아니고, 한쪽 가지배관의 설치 개수 기준
+          (<b>8개 이하</b>, 2.5.10.3)과도 다른 자리의 수다.
+        </p>
+
+                <div class="pw-sim" id="esfr1">
+          <div class="pw-hd"><b>시뮬레이터 ① 표 2.2.1 압력 대조 — 선단 유량과 60분 수원</b><span class="pw-tag" id="es1Tag">13.7 · 12.2 · K 320</span></div>
+          <div class="pw-stage"><span class="n">1</span><span class="t" id="es1Stg">층고·저장높이 행과 K를 고르면 표의 최소방사압력이 정해집니다</span><span class="clk" id="es1Clk">—</span></div>
+          <div class="pw-canvas">
+            <canvas id="es1Cv" width="1000" height="620" role="img" aria-label="창고 랙 단면 HMI. 천장 가지배관의 조기진압용 헤드에서 굵은 물방울이 화염 플룸을 뚫고 내려가고, 오른쪽 계기판이 표 2.2.1 최소방사압력과 설정 압력을 막대로 대조하며, 아래에 가압펌프·저수조·유량계가 함께 움직인다"></canvas>
+          </div>
+          <p class="pw-note">개념도 — 그림은 진압 여부를 판정하지 않습니다. 판정은 표 2.2.1 압력 대조로만 합니다.<br /><b>▶ 재생</b>은 그림·동선·효과음만 움직이고, 낭독은 <b>🔊 해설 듣기</b>로 따로 듣습니다.</p>
+          <div class="pw-grid">
+            <div class="pw-tile"><i>표 2.2.1 최소방사압력</i><b><span id="es1Min">0.28</span> <small>MPa</small></b></div>
+            <div class="pw-tile"><i>헤드 한 개 선단 유량</i><b><span id="es1Q">535.46</span> <small>L/min</small></b></div>
+            <div class="pw-tile"><i>12개 동시 방수량</i><b><span id="es1Q12">6,425.55</span> <small>L/min</small></b></div>
+            <div class="pw-tile"><i>60분 수원(계산값)</i><b><span id="es1V">385.533</span> <small>㎥</small></b></div>
+          </div>
+          <div class="pw-verdict">
+            <span class="pw-chip" id="es1ChipA">—</span>
+            <span class="pw-chip" id="es1ChipB">—</span>
+            <span class="pw-chip dim" id="es1ChipC">표 값이 없는 칸은 외삽하지 않습니다</span>
+          </div>
+          <div class="pw-ctl pw-core">
+            <button type="button" class="pw-btn" data-act="play" id="es1Play" aria-pressed="false" title="그림·동선·효과음만 재생합니다. 해설은 나오지 않습니다">▶ 재생</button>
+            <button type="button" class="pw-btn" id="es1Reset" aria-label="처음 상태로 초기화" title="초기화">↺</button>
+            <button type="button" class="pw-btn" data-narr="1" id="es1NarrBtn" aria-pressed="false" aria-label="해설 듣기 — 지금 조건의 해설을 읽어 줍니다" title="해설 듣기 (다시 누르면 멈춤)">🔊 해설 듣기</button>
+            <button type="button" class="pw-btn on" id="es1Sfx" aria-pressed="true" aria-label="효과음 켜기 또는 끄기" title="효과음">🎵</button>
+            <button type="button" class="pw-btn" id="es1Bgm" aria-pressed="false" aria-label="앰비언트 BGM 켜기 또는 끄기" title="BGM">🎧</button>
+          </div>
+          <div class="pw-ctl pw-presets">
+            <button type="button" class="pw-btn pw-pre bad" id="es1Bad">⚠ 미달 0.10 ㎫</button>
+            <button type="button" class="pw-btn pw-pre ok" id="es1Good">✅ 충족 0.28 ㎫</button>
+          </div>
+          <details class="pw-more">
+            <summary id="es1Sum">⚙️ 세부 조건 조절</summary>
+            <div class="pw-modes" id="es1Row">
+              <button type="button" class="pw-mode on" data-row="0">13.7·12.2<small>층고·저장</small></button>
+              <button type="button" class="pw-mode" data-row="1">13.7·10.7<small>층고·저장</small></button>
+              <button type="button" class="pw-mode" data-row="2">12.2·10.7<small>층고·저장</small></button>
+              <button type="button" class="pw-mode" data-row="3">10.7·9.1<small>층고·저장</small></button>
+              <button type="button" class="pw-mode" data-row="4">9.1·7.6<small>층고·저장</small></button>
+            </div>
+            <div class="pw-modes" id="es1K">
+              <button type="button" class="pw-mode on" data-k="0">K 360<small>하향식</small></button>
+              <button type="button" class="pw-mode" data-k="1">K 320<small>하향식</small></button>
+              <button type="button" class="pw-mode" data-k="2">K 240<small>하향식</small></button>
+              <button type="button" class="pw-mode" data-k="3">K 240<small>상향식</small></button>
+              <button type="button" class="pw-mode" data-k="4">K 200<small>하향식</small></button>
+            </div>
+            <div class="pw-slider">
+              <label>설계 헤드선단 압력 <b><span id="es1Pv">0.28</span> MPa</b></label>
+              <input type="range" id="es1Pr" min="0.10" max="0.70" step="0.01" value="0.28" aria-label="설계 헤드선단 압력" />
+            </div>
+            <p class="pw-hint"><b>직접 해 보기</b> — 압력을 <b>0.10 ㎫</b>로 내리면 표 2.2.1의 최소방사압력에 미달합니다. 표에 값이 없는 칸(예: 9.1 m에 K 360)은 <b>미달</b>이 아니라 <b>판정하지 않음</b>으로 표시됩니다.</p>
+          </details>
+          <details class="sim-fold">
+            <summary>공식 → 대입 → 중간 전개 → 검산 펼치기</summary>
+            <p class="sf-row"><span>공식</span> Q = 12 × 60 × K√(10p) [L]</p>
+            <p class="sf-row"><span>대입</span> K = <b id="es1E1">320</b> · p = <b id="es1E2">0.28 MPa</b> · 표 최소 <b id="es1E3">0.28 MPa</b></p>
+            <p class="sf-row"><span>중간</span> <b id="es1E4">√(10 × 0.28) ≈ 1.67332 → 320 × 1.67332 ≈ 535.46 L/min</b></p>
+            <p class="sf-row"><span>검산</span> <b id="es1E5">535.46 × 12 × 60 = 385,532.9 L = 385.533 ㎥</b></p>
+          </details>
+          <p class="pw-narr" id="es1Narr">최대층고 13.7 m · 최대저장높이 12.2 m 행의 K 320 헤드는 최소 0.28 MPa가 필요합니다. 설정값도 0.28 MPa이므로 표 값을 채웁니다.</p>
+        </div>
+
+<div class="case-box">
+          <p><b>오시공 시나리오</b> — 창고에 일반 스프링클러헤드를 그대로 달았다. 작동온도와 방출계수가 이 설비의 인정 조건과 다르다.</p>
+          <p><b>즉시 증상</b> — 불이 커진 뒤에야 헤드가 열리고, 열린 물이 플룸에 쓸려 연료면에 닿지 못한다.</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 헤드의 정의(1.7.1.1)와 작동온도 74 ℃ 이하(2.7.1.7), 표 2.2.1의 선단 압력에 함께 걸린다.</p>
+        </div>
+
+        <figure class="fig">
+          <div class="fig-box">
+            <svg viewBox="0 0 560 260" role="img" aria-label="왼쪽 패널은 일반 스프링클러헤드에서 뿌린 물이 상부 연기층과 플룸에 밀려 연료면에 닿지 못하는 단면, 오른쪽 패널은 큰 물방울이 플룸을 뚫고 연료 더미 윗면에 닿아 증기가 올라오는 단면">
+              <text x="140" y="15" class="tk" font-size="10" text-anchor="middle">제어 — 적신다</text>
+              <rect x="26" y="30" width="228" height="150" fill="none" class="ln-ink2" />
+              <rect x="26" y="30" width="228" height="30" class="f-smoke2" />
+              <text x="140" y="49" class="tm" font-size="8" text-anchor="middle">상부 연기층</text>
+              <rect x="130" y="40" width="12" height="12" class="box" />
+              <path d="M136 52 L118 72 M136 52 L136 78 M136 52 L154 70" class="ln-b" />
+              <path d="M104 118 C112 100 118 96 124 118 C130 140 136 142 142 118 C148 96 154 100 162 118" class="ln-r dash" />
+              <text x="140" y="164" class="tm" font-size="7.6" text-anchor="middle">연료면은 마른 채</text>
+              <rect x="60" y="150" width="160" height="30" fill="none" class="ln-mid" />
+              <text x="140" y="170" class="tm" font-size="7.6" text-anchor="middle">적재물</text>
+              <text x="140" y="200" class="tr" font-size="8" text-anchor="middle">물이 연료면에 닿지 못한다</text>
+
+              <text x="424" y="15" class="tk" font-size="10" text-anchor="middle">진압 — 뚫는다</text>
+              <rect x="310" y="30" width="228" height="150" fill="none" class="ln-ink2" />
+              <rect x="404" y="40" width="12" height="12" class="box" />
+              <path d="M410 52 L410 138" class="ln-b" />
+              <path d="M406 132 L410 140 L414 132" class="ln-b" />
+              <path d="M360 118 C368 100 374 96 380 118 C386 140 392 142 398 118" class="ln-r dash" />
+              <text x="404" y="118" class="tb" font-size="7.6">큰 물방울이 관통</text>
+              <rect x="344" y="150" width="160" height="30" fill="none" class="ln-mid" />
+              <text x="424" y="170" class="tm" font-size="7.6" text-anchor="middle">연료면이 젖는다</text>
+              <path d="M470 148 C478 130 482 126 488 148" class="ln-g" />
+              <text x="424" y="200" class="tg" font-size="8" text-anchor="middle">증기가 올라오며 연소가 끊긴다</text>
+              <text x="280" y="238" class="tm" font-size="7.8" text-anchor="middle">개념도 · 물방울 크기와 궤적은 설명을 위한 표시이며 진압 여부를 판정하지 않는다</text>
+            </svg>
+          </div>
+          <p class="fig-cap"><b>도해 18-1</b> · 제어와 진압 — 같은 물, 다른 도달점</p>
+        </figure>
+      </section>
+
+      <!-- ══ 18.2 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s182">
+        <h2><span class="sn">18.2</span>랙크식창고라는 무대 — 13.7 m·1,000분의 168·보 2.3 m와 28 ㎡</h2>
+
+        <div class="sum-box">
+          <p><b class="sb-h">핵심결론</b> — 설치장소의 다섯 가지 구조 조건은 모두 “플룸이 헤드에 닿는 모양”을 일정하게 만들기 위한 기하 조건이다.</p>
+          <p><b class="sb-d">설계의도</b> — 천장이 높고 보와 트러스가 많은 창고에서는 플룸이 장애물에 부딪혀 퍼지고 헤드마다 열리는 시각이 달라진다. 그래서 높이·기울기·장애물 크기·보 간격을 미리 묶어 둔다.</p>
+        </div>
+
+        <h3>① 13.7 m는 물이 살아 내려오는 거리다</h3>
+        <p>
+          설치할 장소의 층 높이는 <b class="hl-num">13.7 m 이하</b>여야 한다(2.1.1.1). 2층 이상인 건물에서는 해당 층 바닥을 내화구조로 하고 다른 부분과 방화구획한다.
+          근거: 설치장소의 구조(2.1.1.1).
+        </p>
+        <p>
+          높이가 문제가 되는 이유는 두 가지다. 플룸이 높이 올라갈수록 천장에 닿는 연기 덩어리가 커져 헤드가 늦게 열리고, 물방울은 그 사이를 지나며 작은 것부터 날아간다.
+          높이는 곧 <b>늦은 감지와 약한 관통</b>을 함께 만든다.
+        </p>
+
+        <h3>② 천장 기울기 1,000분의 168 — 약 9.54°</h3>
+        <p>
+          천장의 기울기는 <b>1,000분의 168을 초과하지 않아야</b> 하고, 넘으면 <b>반자를 지면과 수평으로</b> 설치한다(2.1.1.2).
+          근거: 설치장소의 구조(2.1.1.2).
+        </p>
+        <p>
+          경사 천장에서는 천장을 타고 흐르는 뜨거운 기류가 높은 쪽으로 쏠린다. 그러면 낮은 쪽 헤드는 늦게, 높은 쪽 헤드는 먼저 열려
+          <b>동시 개방 가정이 깨진다.</b> 반자를 수평으로 두라는 것이 그 가정을 되돌리는 방법이다.
+        </p>
+
+        <h3>③ 보는 연기를 가두는 벽이다 — 2.3 m와 28 ㎡</h3>
+        <div class="tbl-cap">표 18-4 · 설치장소 구조의 다섯 조건</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>조건</th><th>값</th><th>왜 이 조건인가</th></tr></thead>
+            <tbody>
+              <tr><td>층 높이</td><td class="long"><b class="hl-num">13.7 m 이하</b> (2층 이상은 내화구조·방화구획)</td><td class="long">물이 연료면까지 살아 내려오는 높이의 한계</td></tr>
+              <tr><td>천장 기울기</td><td>1,000분의 168 이하(약 9.54°)</td><td class="long">넘으면 반자를 수평으로 설치해 기류의 쏠림을 없앤다</td></tr>
+              <tr><td>트러스 돌출</td><td><b>102 ㎜ 이하</b></td><td class="long">돌출부가 크면 그 뒤에 플룸이 갇혀 반응이 늦어진다</td></tr>
+              <tr><td>보 사이 간격</td><td><b>0.9 m 이상 2.3 m 이하</b></td><td class="long">보가 잦으면 플룸이 칸칸이 갇히고, 너무 벌어지면 한 칸이 넓어진다</td></tr>
+              <tr><td>보 간격이 2.3 m 이상일 때</td><td><b>28 ㎡ 이하</b>(보로 구획된 천장·반자 넓이)</td><td class="long">보 한 칸이 커지면 플룸이 한 헤드에만 몰려 옆 헤드가 늦게 열린다</td></tr>
+              <tr><td>선반 등의 형태</td><td>하부로 물이 침투되는 구조</td><td class="long">위에서 뿌린 물이 아래 단까지 흘러내려야 한다</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 설치장소의 구조(2.1.1.1~2.1.1.5).</p>
+
+        <p>
+          <b class="hl-exc">보 간격 2.3 m는 “초과”가 아니라 “이상”이다.</b> 조문은 2.3 m 이상인 경우에 28 ㎡ 조건을 붙이므로,
+          간격이 정확히 2.3 m면 두 조건이 겹쳐 걸린다. 경계값을 지우지 않고 그대로 적는다.
+        </p>
+        <p>
+          간격만으로 28 ㎡ 초과를 단정할 수도 없다. <b>3 m × 8 m = 24 ㎡</b>는 간격이 2.3 m를 넘어도 적합하고, <b>3 m × 10 m = 30 ㎡</b>는 넘는다.
+          판정에는 <b>다른 변</b>이 필요하다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">θ = tan<sup>−1</sup>(168 ÷ 1,000) · A = a × b</span>
+          <ul class="sym">
+            <li>θ : 천장의 기울기(도)</li>
+            <li>A : 보로 구획된 천장·반자의 넓이(㎡)</li>
+            <li>a : 보 사이 간격(m) · b : 보와 직교하는 방향의 길이(m)</li>
+          </ul>
+          <p class="sym-eg">• 대입 : 168 ÷ 1,000 = 0.168 · a = 3.0 m, b = 10 m</p>
+          <p class="sym-eg">• 전개 : tan<sup>−1</sup>(0.168) = <b>9.5387°</b> → 9.54° · 3.0 × 10 = 30.0 ㎡</p>
+          <p class="sym-eg">• 결론 : 기울기는 기준 이내, 보 구획은 <b>30 ㎡ &gt; 28 ㎡</b>이므로 부적합</p>
+          <p class="sym-eg">• 검산 : b = 8 m면 3.0 × 8 = 24.0 ㎡ → 적합 · tan(9.54°) = 0.1680</p>
+        </div>
+        <p>
+          기울기 9.54°는 원문의 분수 표기를 각도로 옮긴 값이다. 화면에서는 원문 표기인 <b>1,000분의 168</b>을 먼저 쓰고 괄호로 각도를 병기한다.
+          같은 간격 3.0 m라도 다른 변이 8 m인지 10 m인지에 따라 판정이 갈린다.
+        </p>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 보 간격 3.6 m인 창고에 보를 그대로 두고 헤드를 달았다. 보로 구획된 한 칸은 3.6 m × 3.2 m = 11.5 ㎡다.</p>
+          <p><b>즉시 증상</b> — 보 사이가 넓어 플룸이 옆 칸까지 퍼지고, 불 바로 위 헤드만 먼저 열려 옆 칸 적재물이 타기 시작한다.</p>
+          <p><b>판정</b> — <b class="hl-trap">2.3 m 이상</b>이므로 28 ㎡ 조건이 붙지만, 11.5 ㎡로 이 조항은 적합이다. 헤드 사이 거리(2.7.1.2)와 장애물 이격(2.7.1.8)을 함께 본다.</p>
+        </div>
+
+        <figure class="fig">
+          <div class="fig-box">
+            <svg viewBox="0 0 560 250" role="img" aria-label="창고 단면. 천장 높이 13점7미터, 천장 기울기와 보 간격, 트러스 돌출, 선반 하부로 스며드는 물의 방향을 치수선으로 표시">
+              <text x="280" y="15" class="tk" font-size="10" text-anchor="middle">랙크식창고 — 다섯 조건이 만나는 자리</text>
+              <path d="M60 60 L480 60" class="ln-ink2" />
+              <path d="M60 60 L60 210 M480 60 L480 210" class="ln-mid" />
+              <path d="M60 210 L480 210" class="ln-ink2" />
+              <path d="M84 60 L84 78 M132 60 L132 78 M180 60 L180 78" class="ln-thick" />
+              <text x="132" y="54" class="tm" font-size="7.6" text-anchor="middle">보 0.9 ~ 2.3 m 간격</text>
+              <path d="M60 34 L480 26" class="ln-mid dash" />
+              <text x="404" y="30" class="tm" font-size="7.4">천장 기울기 1,000분의 168 이하</text>
+              <path d="M500 60 L500 210" class="ln-mid" />
+              <path d="M496 66 L500 60 L504 66 M496 204 L500 210 L504 204" class="ln-mid" />
+              <text x="528" y="138" class="tk" font-size="8" text-anchor="middle">13.7 m</text>
+              <rect x="150" y="150" width="120" height="60" fill="none" class="ln-mid" />
+              <path d="M210 150 L210 210" class="ln-ink2" />
+              <path d="M282 128 L282 148" class="ln-b" />
+              <path d="M278 142 L282 150 L286 142" class="ln-b" />
+              <text x="318" y="140" class="tb" font-size="7.4">선반 하부로 침투</text>
+              <text x="210" y="186" class="tm" font-size="7.4" text-anchor="middle">선반</text>
+              <rect x="392" y="72" width="10" height="10" class="box" />
+              <path d="M397 82 L397 120" class="ln-b" />
+              <text x="356" y="70" class="tb" font-size="7.4" text-anchor="middle">헤드</text>
+              <text x="280" y="234" class="tm" font-size="7.8" text-anchor="middle">개념도 · 치수선은 조건값, 보와 선반의 위치는 설명을 위한 배치</text>
+            </svg>
+          </div>
+          <p class="fig-cap"><b>도해 18-2</b> · 설치장소의 다섯 조건 — 높이·기울기·돌출·보·선반</p>
+        </figure>
+      </section>
+
+      <!-- ══ 18.3 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s183">
+        <h2><span class="sn">18.3</span>열두 개와 60분 — 수원 산정식 Q = 12 × 60 × K√(10p)</h2>
+
+        <div class="sum-box">
+          <p><b class="sb-h">핵심결론</b> — 수원은 가장 먼 가지배관 3개에 각각 4개씩 모두 12개의 헤드가 열려 60분 동안 표 2.2.1의 압력으로 방수할 수 있는 양이다.</p>
+          <p><b class="sb-d">설계의도</b> — 열두 개는 수리계산의 가정이다. 헤드 한 개에 1.6 ㎥를 배정하는 일반 스프링클러의 방식으로는 이 규모를 담을 수 없다.</p>
+        </div>
+
+        <h3>① 조문은 숫자 12를 쓰지 않는다</h3>
+        <p>
+          조문은 <b>“수리학적으로 가장 먼 가지배관 3개에 각각 4개의 스프링클러헤드가 동시에 개방되었을 때”</b>라고 적는다(2.2.1).
+          12는 3 × 4의 결과이고, <b class="hl-exc">한쪽 가지배관에 설치하는 헤드 8개 이하(2.5.10.3)</b>와는 다른 자리의 수다.
+        </p>
+        <p>
+          두 값이 어긋나지 않는 이유는 하나가 <b>설치 개수</b>이고 다른 하나가 <b>동시 개방 가정</b>이기 때문이다. 가지배관에 8개가 달려 있어도
+          수리계산에서는 그중 4개가 열리는 것으로 본다.
+        </p>
+
+        <h3>② 60분은 103의 20분과 다른 값이다</h3>
+        <div class="tbl-cap">표 18-5 · 수원 산정 — 103 ↔ 103B</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>무엇을 정하는가</th><th>스프링클러설비(NFTC 103)</th><th>화재조기진압용(NFTC 103B)</th></tr></thead>
+            <tbody>
+              <tr><td>동시 개방 가정</td><td>설치장소별 기준개수(표 2.1.1.1)</td><td>가장 먼 가지배관 3개 × 각 4개</td></tr>
+              <tr><td>수원 산정</td><td class="long">기준개수 × 1.6 ㎥, 수리계산 시 1분당 송수량 × 20</td><td class="long">12개가 60분간 표 2.2.1의 압력으로 방수하는 양</td></tr>
+              <tr><td>헤드 한 개에 배정되는 물</td><td>1.6 ㎥</td><td><b class="hl-num">32.13 ㎥</b>(535.46 L/min × 60분)</td></tr>
+              <tr><td>옥상수조</td><td>유효수량의 3분의 1 이상(제외 6가지)</td><td>유효수량의 3분의 1 이상(제외 7가지)</td></tr>
+              <tr><td>수조</td><td>전용수조 원칙, 겸용 시 규정</td><td class="long">같은 구조(2.2.4·2.2.5)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 스프링클러설비의 화재안전기술기준 2.1.1·2.1.2와 화재조기진압용 2.2.1·2.2.2. 1.6 ㎥와 20분은 103 쪽 조건의 예이고 103B에는 없다.</p>
+
+        <p>
+          <b class="hl-exc">103B의 옥상수조 제외는 103보다 하나 많다.</b> 103B는 “옥상이 없는 건축물 또는 공작물”을 따로 두어 7가지이고 103은 6가지다.
+          개수를 외우기보다 <b>옥상이 없어 못 올리는 경우</b>가 목록에 있다는 점을 기억한다.
+        </p>
+        <p>
+          60분이 20분의 세 배라는 것도 우연이 아니다. 12개가 열린 상태를 20분 버티면 수원이 바닥나고, 그 뒤로는 먼 헤드의 압력이 먼저 무너진다.
+          60분은 진압과 냉각을 <b>한 수원 안에 담은 값</b>이다.
+        </p>
+
+        <h3>③ 옥상에 3분의 1을 더 둔다 — 일곱 가지 예외</h3>
+        <p>
+          유효수량 외에 그 3분의 1 이상을 주된 옥상에 설치한다(2.2.2). 예외는 일곱 가지다 —
+          옥상이 없는 건축물·공작물, 지하층만 있는 건축물, 고가수조를 가압송수장치로 쓴 경우, 수원이 최상층 헤드보다 높은 경우,
+        </p>
+        <p>
+          건축물 높이가 지표면에서 10 m 이하인 경우, 주펌프와 동등 이상 성능의 별도 펌프를 내연기관 연동이나 비상전원으로 둔 경우, 가압수조를 가압송수장치로 쓴 경우다(2.2.2).
+        </p>
+        <p>
+          옥상수조의 목적은 펌프가 멈춰도 중력으로 보내는 마지막 몫을 남기는 것이다. 그래서 <b>중력으로 보낼 수 없는 곳</b>이 예외가 된다.
+        </p>
+
+        <h3>④ 수조는 전용, 겸용하면 경계의 물만 유효수량이다</h3>
+        <p>
+          수원을 수조로 설치하면 소화설비의 전용수조로 해야 한다(2.2.4). 다만 이 설비 펌프의 풋밸브·흡수구를 다른 설비보다 낮게 두거나,
+          고가수조의 급수구를 다른 설비보다 낮게 두면 예외다(2.2.4.1·2.2.4.2).
+        </p>
+        <p>
+          다른 설비와 겸용하면 <b>이 설비의 흡수구와 다른 설비의 흡수구 사이에 있는 수량</b>을 유효수량으로 본다(2.2.5).
+          겸용 저수량은 각 설비에 필요한 저수량을 <b>합한 양</b> 이상이고, 방화벽·방화문으로 구획된 고정식 설비가 둘 이상이면 최대의 것 이상으로 할 수 있다(2.15.1).
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">V<sub>1</sub> = K√(10p) × 60 · V<sub>12</sub> = V<sub>1</sub> × 12</span>
+          <ul class="sym">
+            <li>V<sub>1</sub> : 헤드 한 개에 배정되는 수원(L)</li>
+            <li>V<sub>12</sub> : 열두 개에 배정되는 수원(L)</li>
+            <li>K : 상수([L/min]/(MPa)<sup>1/2</sup>) · p : 표 2.2.1의 최소방사압력(MPa)</li>
+          </ul>
+          <p class="sym-eg">• 대입 : K = 320, p = 0.28 MPa, 60분</p>
+          <p class="sym-eg">• 전개 : 320 × 1.67332 = 535.46 L/min → 535.46 × 60 = 32,127.7 L</p>
+          <p class="sym-eg">• 결론 : V<sub>1</sub> = <b>32.128 ㎥</b> → V<sub>12</sub> = 32.128 × 12 = <b>385.533 ㎥</b></p>
+          <p class="sym-eg">• 검산 : 32.128 ÷ 1.6 = 20.1배 · 385.533 ÷ 32.128 = 12.0개</p>
+        </div>
+        <p>
+          헤드 한 개에 배정되는 물이 103의 1.6 ㎥와 비교해 <b>20배</b>가 넘는다. 이 차이가 60분과 12개에서 함께 나온다는 점이 이 장의 중심이다.
+          표 2.2.1의 다른 행을 쓰면 이 값도 함께 달라진다(18.1 표 18-3).
+        </p>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 수원을 일반 스프링클러 기준(기준개수 × 1.6 ㎥)으로 산정해 32 ㎥ 수조를 설치했다.</p>
+          <p><b>즉시 증상</b> — 12개가 열려 6,425 L/min이 나가면 32 ㎥는 약 5분이면 바닥이 드러난다. 펌프가 공기를 빨아 압력이 무너지고 남은 헤드는 물을 뿌리지 못한다.</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 60분 방수(2.2.1)에 걸린다. 32 ㎥ ÷ 6.4255 ㎥/min = 4.98분이다.</p>
+        </div>
+      </section>
+      <!-- ══ 18.4 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s184">
+        <h2><span class="sn">18.4</span>압력과 유량 — K값, 펌프의 두 선, 세 가지 가압 방식</h2>
+
+        <div class="sum-box">
+          <p><b class="sb-h">핵심결론</b> — 유량은 압력의 제곱근에 비례하므로 부족한 유량은 압력으로 밀어붙이지 않고 K값과 펌프 성능으로 맞춘다.</p>
+          <p><b class="sb-d">설계의도</b> — 물방울의 관통력은 유량과 분사 속도에서 나온다. 압력을 올리면 배관과 헤드가 먼저 위험해지므로, 펌프는 체절에서 견디고 과유량에서 무너지지 않는 범위로 묶는다.</p>
+        </div>
+
+        <h3>① 압력은 제곱근으로만 값을 낸다 — 펌프의 두 선</h3>
+        <p>
+          펌프는 <b>체절운전 시 정격토출압력의 140 %를 초과하지 않고</b>, <b>정격토출량의 150 %에서 정격토출압력의 65 % 이상</b>이어야 하며,
+          성능을 시험할 성능시험배관을 설치한다(2.3.1.5).
+        </p>
+        <p>
+          위쪽 140 %는 배관·헤드의 내압을 지키는 선이고, 아래쪽 65 %는 많은 헤드가 열렸을 때도 먼 헤드의 압력을 지키는 선이다.
+          두 선 사이가 이 펌프가 일할 수 있는 구간이다.
+        </p>
+
+        <h3>② 성능시험은 정격의 175 %까지 잴 수 있어야 한다</h3>
+        <p>
+          성능시험배관의 유량측정장치는 펌프 정격토출량의 <b class="hl-num">175 % 이상</b>을 측정할 수 있어야 한다(2.5.7.2).
+          150 % 지점을 확인하려면 그보다 넉넉한 계측 범위가 필요하기 때문이다.
+        </p>
+        <p>
+          체절운전의 수온 상승은 순환배관(2.3.1.6)과 <b>체크밸브와 펌프 사이에서 분기한 구경 20 ㎜ 이상의 배관에 체절압력 미만에서 열리는 릴리프밸브</b>로 막는다(2.5.8).
+        </p>
+
+        <h3>③ 충압펌프는 자연압보다 0.2 ㎫ 위에 둔다</h3>
+        <p>
+          기동용수압개폐장치를 기동장치로 쓰면 충압펌프를 설치하고, 토출압력은 <b>최고위 살수장치의 자연압보다 적어도 0.2 ㎫ 더 크게</b> 하거나
+          가압송수장치의 정격토출압력과 같게 한다(2.3.1.11.1). 정격토출량은 정상 누설량보다 적어서는 안 된다(2.3.1.11.2).
+        </p>
+        <p>
+          압력챔버는 <b class="hl-num">100 L 이상</b>(2.3.1.8), 물올림장치의 전용 수조도 <b class="hl-num">100 L 이상</b>에 구경 15 ㎜ 이상의 급수배관으로 계속 보급한다(2.3.1.9).
+        </p>
+        <p>
+          <b class="hl-exc">충압펌프에는 성능시험배관·순환배관·자동정지 금지 규정이 적용되지 않는다.</b> 2.3.1.5·2.3.1.6·2.3.1.14가 모두 “충압펌프의 경우에는 그렇지 않다”로 끝난다.
+        </p>
+
+        <h3>④ 세 가지 가압 방식은 압력식이 다르다</h3>
+        <div class="tbl-cap">표 18-6 · 고가수조·압력수조·가압수조의 압력 산정</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>방식</th><th>압력 산정</th><th>무엇을 더하는가</th></tr></thead>
+            <tbody>
+              <tr><td>고가수조</td><td>H = h<sub>1</sub> + h<sub>2</sub></td><td class="long">배관 마찰손실수두(h<sub>1</sub>) + 표 2.2.1 최소방사압력의 환산수두(h<sub>2</sub>)</td></tr>
+              <tr><td>압력수조</td><td>P = p<sub>1</sub> + p<sub>2</sub> + p<sub>3</sub></td><td class="long">낙차 환산수두압 + 배관 마찰손실수두압 + 표 2.2.1 최소방사압력</td></tr>
+              <tr><td>가압수조</td><td>방수압·방수량을 <b>20분 이상</b> 유지</td><td class="long">방화구획된 장소에 설치, 성능인증 제품 — 2.3.4.1·2.3.4.2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 가압송수장치(2.3.2.1·2.3.3.1·2.3.4.1·2.3.4.2).</p>
+
+        <p>
+          표의 환산수두·최소압력 항은 <b>고가수조와 압력수조의 식</b>에 붙는 값이다. 가압수조는 식이 아니라 <b>성능 조건</b>으로 규율된다 —
+          가압원이 만드는 압력으로 2.3.1.10의 방수압과 방수량을 20분 이상 유지하고, 가압수조와 가압원을 방화구획된 장소에 둔다.
+        </p>
+        <p>
+          <b class="hl-trap">이 20분은 수원의 60분을 대신하지 않는다.</b> 가압수조를 가압송수장치로 쓰면 옥상수조 의무만 면제되고(2.2.2(7)),
+          수원은 여전히 2.2.1의 60분 양으로 산정한다. 20분은 가압원이 버티는 시간이고 60분은 수조가 담아 두는 물의 양이다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">P<sub>체절</sub> ≤ 1.40 × P<sub>정격</sub> · P<sub>150%</sub> ≥ 0.65 × P<sub>정격</sub></span>
+          <ul class="sym">
+            <li>P<sub>정격</sub> : 정격토출압력(㎫)</li>
+            <li>P<sub>체절</sub> : 체절운전 시 토출압력(㎫)</li>
+            <li>P<sub>150%</sub> : 정격토출량의 150 %에서의 토출압력(㎫)</li>
+          </ul>
+          <p class="sym-eg">• 대입 : P<sub>정격</sub> = 0.50 ㎫, Q<sub>정격</sub> = 1,000 L/min</p>
+          <p class="sym-eg">• 전개 : 1.40 × 0.50 = 0.70 ㎫ 이하 · 0.65 × 0.50 = 0.325 ㎫ 이상</p>
+          <p class="sym-eg">• 결론 : 체절 0.68 ㎫ · 150 %(1,500 L/min)에서 0.34 ㎫이면 <b>두 선을 모두 만족</b></p>
+          <p class="sym-eg">• 검산 : 1,500 ÷ 1,000 = 150 % · 0.34 ÷ 0.50 = 68 % ≥ 65 %</p>
+        </div>
+        <p>
+          두 값은 서로 당기는 관계다. 체절압력을 낮추려면 임펠러를 작게 해야 하고, 그러면 과유량에서 압력이 더 떨어진다.
+          그래서 펌프를 고를 때 두 선을 <b>동시에</b> 확인한다.
+        </p>
+
+        <div class="fbox">
+          <p><b>단위 환산 함정 체크</b></p>
+          <p>• 압력 : 0.35 ㎫ → × 10 → 3.5 bar (1 bar = 0.1 ㎫)</p>
+          <p>• 수두 : 10 m → × 0.0098 → 0.098 ㎫ ≈ 0.1 ㎫ · 표 2.2.1의 0.28 ㎫는 약 28.6 m</p>
+          <p>• 유량 : 6,425 L/min → × 0.06 → ≈ 385.5 ㎥/h (정확히는 385.533 ㎥/h)</p>
+          <p>• 체적 : 32,127.7 L → ÷ 1,000 → 32.128 ㎥</p>
+          <p>• 함정 — 0.35 ㎫를 35 bar로, 6,425 L/min을 6.4 ㎥/h로 바꾸는 계산이 가장 흔하다. L/min을 ㎥/h로 옮길 때는 60으로 나누는 것이 아니라 0.06을 곱한다.</p>
+        </div>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 충압펌프 토출압력을 최고위 살수장치의 자연압보다 0.1 ㎫만 높게 잡았다.</p>
+          <p><b>즉시 증상</b> — 배관의 정상 누설로 압력이 곧 떨어져 주펌프가 반복해서 기동·정지한다. 기동 횟수가 늘면 접점과 펌프가 먼저 상한다.</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 충압펌프 토출압력(2.3.1.11.1)에 걸린다.</p>
+        </div>
+      </section>
+
+      <!-- ══ 18.5 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s185">
+        <h2><span class="sn">18.5</span>헤드의 자리 — 방호면적·반사판·장애물 이격</h2>
+
+        <div class="sum-box">
+          <p><b class="sb-h">핵심결론</b> — 헤드 하나가 맡는 면적은 6.0 ~ 9.3 ㎡로 좁고, 반사판은 천장에서 125 ~ 355 ㎜ 떨어진 자리에 저장물 최상부와 914 ㎜를 띄워 설치한다.</p>
+          <p><b class="sb-d">설계의도</b> — 방호면적을 좁히면 같은 구역에 헤드가 많아져 동시에 뿌리는 물이 늘고, 반사판 높이는 물방울이 천장의 뜨거운 기류와 섞이지 않고 곧게 내려가게 한다.</p>
+        </div>
+
+        <h3>① 방호면적이 좁다 — 헤드가 많아야 동시에 뿌린다</h3>
+        <p>
+          헤드 하나의 방호면적은 <b class="hl-num">6.0 ㎡ 이상 9.3 ㎡ 이하</b>다(2.7.1.1). 가지배관의 헤드 사이 거리는 천장 높이
+          <b>9.1 m 미만이면 2.4 m 이상 3.7 m 이하</b>, <b>9.1 m 이상 13.7 m 이하이면 3.1 m 이하</b>다(2.7.1.2).
+        </p>
+        <p>
+          일반 스프링클러가 수평거리 2.1 m 이하로 방호 범위를 정하는 것과 달리, 이 설비는 <b>면적과 간격을 직접 숫자로 묶는다.</b>
+          헤드가 촘촘해야 열두 개가 열렸을 때 뿌리는 물의 총량이 화재 규모를 덮기 때문이다.
+        </p>
+
+        <h3>② 9.1 m 경계에는 조항이 둘이다 — 가지배관 사이와 헤드 사이</h3>
+        <div class="tbl-cap">표 18-7 · 9.1 ~ 13.7 m 구간의 두 거리</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>무엇 사이의 거리인가</th><th>9.1 m 미만</th><th>9.1 ~ 13.7 m</th><th>근거</th></tr></thead>
+            <tbody>
+              <tr><td><b>가지배관</b> 사이</td><td>2.4 ~ 3.7 m</td><td><b>2.4 ~ 3.1 m</b></td><td>2.5.10.2</td></tr>
+              <tr><td>같은 가지배관의 <b>헤드</b> 사이</td><td>2.4 ~ 3.7 m</td><td><b>3.1 m 이하</b></td><td>2.7.1.2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 가지배관의 배열(2.5.10.2)과 헤드(2.7.1.2). 두 조항은 재는 대상이 다르다.</p>
+
+        <p>
+          <b class="hl-exc">두 값을 “같은 3.1 m 조건”으로 합쳐 설명하면 안 된다.</b> 가지배관 사이는 <b>하한 2.4 m가 함께 붙는 범위</b>이고,
+          헤드 사이는 <b>상한만 있는 값</b>이다. 배관 간격을 2.0 m로 좁히면 첫 조항이 걸리고, 헤드 간격 2.0 m도 같은 방향으로 걸린다.
+        </p>
+
+        <h3>③ 반사판의 세 자리와 작동온도</h3>
+        <div class="tbl-cap">표 18-8 · 반사판의 자리·벽 이격·작동온도</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>구분</th><th>기준 자리</th><th>값</th></tr></thead>
+            <tbody>
+              <tr><td>공통</td><td class="long">천장·반자와 평행, 저장물 최상부와의 거리</td><td><b class="hl-num">914 ㎜ 이상</b></td></tr>
+              <tr><td>하향식</td><td>반사판 ~ 천장·반자 아래</td><td><b>125 ㎜ 이상 355 ㎜ 이하</b></td></tr>
+              <tr><td>상향식</td><td class="long">감지부 중앙 ~ 천장·반자 / 반사판 ~ 배관 윗부분</td><td>101 ~ 152 ㎜ / 178 ㎜ 상부</td></tr>
+              <tr><td>벽과의 거리</td><td class="long">헤드 상호간 거리의 2분의 1 이하이면서 최소</td><td>102 ㎜ 이상</td></tr>
+              <tr><td>작동온도</td><td class="long">주위 온도 38 ℃ 이상이면 그 온도에서의 화재시험을 거친 것</td><td><b>74 ℃ 이하</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 헤드(2.7.1.3~2.7.1.7).</p>
+
+        <p>
+          <b class="hl-trap">914 ㎜는 반사판과 저장물 최상부 사이이고, 152 ㎜는 저장물 사이 간격이다.</b> 두 값을 섞으면 반사판 아래 여유를
+          저장물 사이 간격으로 읽는 답안이 나온다. 152 ㎜는 모든 방향에서 유지하는 통로 조건이다(2.8.1).
+        </p>
+
+        <h3>④ 장애물 — 표 2.7.1.8(1)의 수직거리</h3>
+        <p>
+          천장 근처에 보·덕트·기둥·난방기구·조명기구·전선관·배관 등이 있으면, <b>장애물과 헤드 사이의 수평거리에 따른</b>
+          장애물 하단과 그보다 윗부분에 설치되는 헤드 반사판 사이의 수직거리를 표 2.7.1.8(1) 또는 그림 2.7.1.8(3)에 따르게 한다(2.7.1.8.1).
+        </p>
+        <div class="tbl-cap">표 18-9 · 표 2.7.1.8(1) 장애물 아래 헤드의 반사판 위치</div>
+        <div class="tbl-scroll">
+          <table class="cmp">
+            <thead><tr><th>장애물과 헤드 사이의 수평거리</th><th>장애물 하단과 반사판 사이의 수직거리</th></tr></thead>
+            <tbody>
+              <tr><td>0.3 m 미만</td><td><b>0 ㎜</b></td></tr>
+              <tr><td>0.3 m 이상 ~ 0.5 m 미만</td><td>40 ㎜</td></tr>
+              <tr><td>0.5 m 이상 ~ 0.7 m 미만</td><td>75 ㎜</td></tr>
+              <tr><td>0.7 m 이상 ~ 0.8 m 미만</td><td>140 ㎜</td></tr>
+              <tr><td>0.8 m 이상 ~ 0.9 m 미만</td><td>200 ㎜</td></tr>
+              <tr><td>0.9 m 이상 ~ 1.1 m 미만</td><td>250 ㎜</td></tr>
+              <tr><td>1.1 m 이상 ~ 1.2 m 미만</td><td>300 ㎜</td></tr>
+              <tr><td>1.2 m 이상 ~ 1.4 m 미만</td><td>380 ㎜</td></tr>
+              <tr><td>1.4 m 이상 ~ 1.5 m 미만</td><td>460 ㎜</td></tr>
+              <tr><td>1.5 m 이상 ~ 1.7 m 미만</td><td>560 ㎜</td></tr>
+              <tr><td>1.7 m 이상 ~ 1.8 m 미만</td><td>660 ㎜</td></tr>
+              <tr><td>1.8 m 이상</td><td><b>790 ㎜</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 국가법령정보센터 공고 원문 표 2.7.1.8(1). 기준면은 <b>장애물의 하단</b>과 그보다 위에 있는 <b>헤드의 반사판</b>이다.</p>
+
+        <p>
+          헤드 아래에 덕트·전선관·난방용배관이 있어 살수를 방해하면 같은 표·그림에 따르되, <b>2개 이상의 헤드 살수를 방해하면 표 2.7.1.8(2)를 참고</b>한다(2.7.1.8.2).
+          표 (2)는 장애물을 <b>돌출장애물과 연속장애물</b>로 나누고 폭과 끝부분 거리로 다시 갈라, 두 헤드 이상이 가려질 때의 조건을 따로 정한다.
+        </p>
+        <p>
+          현상은 이렇게 설명한다. 플룸이 보나 덕트에 부딪히면 위로 올라가지 못하고 <b>옆으로 퍼진다.</b> 그러면 불 바로 위 헤드는 뜨거운 기류를 받지 못해 늦게 열리고,
+          옆 헤드가 먼저 열려 엉뚱한 자리에 물을 뿌린다.
+        </p>
+        <p>
+          <b class="hl-exc">장애물이 있다고 모두 부적합은 아니다.</b> 이격을 지켜 반사판을 다시 잡으면 적합하다. 판정은 장애물의 유무가 아니라
+          <b>장애물과 반사판의 수평·수직거리</b>로 한다.
+        </p>
+
+        <h3>⑤ 방호면적과 간격이 맞는지 확인한다</h3>
+        <div class="fbox">
+          <span class="eqline eqline-math">S = √A</span>
+          <ul class="sym">
+            <li>S : 정사각 배치에서 헤드 사이의 거리(m)</li>
+            <li>A : 헤드 하나의 방호면적(㎡)</li>
+          </ul>
+          <p class="sym-eg">• 대입 : A = 9.3 ㎡ (상한)</p>
+          <p class="sym-eg">• 전개 : √9.3 = <b>3.04959</b> → 3.04 m</p>
+          <p class="sym-eg">• 결론 : 정사각 배치의 상한은 <b>3.04 m</b> (3.04 × 3.04 = 9.2416 ㎡ ≤ 9.3 ㎡)</p>
+          <p class="sym-eg">• 검산 : 3.05 × 3.05 = 9.3025 ㎡ &gt; 9.3 ㎡ → 3.05 m를 상한으로 쓰면 넘친다</p>
+        </div>
+        <p>
+          간격과 면적은 따로 정한 값이 아니라 같은 배치의 두 얼굴이다. 9.1 m 이상 구간에서 헤드 간격의 상한은 3.1 m이지만,
+          정사각 배치로 3.1 m를 채우면 9.61 ㎡가 되어 면적 상한을 넘는다. 이때는 간격을 <b>3.04 m 이하</b>로 다시 잡는다.
+        </p>
+
+        <h3>⑥ 보·천장 경사·장애물을 한 화면에서 판정한다</h3>
+                <div class="pw-sim" id="esfr2">
+          <div class="pw-hd"><b>시뮬레이터 ② 보·천장 경사·장애물 이격 판정</b><span class="pw-tag" id="es2Tag">보 1.8 m · 경사 5° · 이격 0.6 m</span></div>
+          <div class="pw-stage"><span class="n">1</span><span class="t" id="es2Stg">보 간격·다른 변·천장 경사·장애물 거리를 각각 따로 판정합니다</span><span class="clk" id="es2Clk">—</span></div>
+          <div class="pw-canvas">
+            <canvas id="es2Cv" width="1000" height="620" role="img" aria-label="고천장 창고 단면과 평면 HMI. 경사진 천장과 트러스, 보 두 개가 만드는 구획 면적, 가지배관의 조기진압용 헤드 반사판, 장애물 덕트와의 수평·수직거리를 입체로 그리고 살수 콘과 간섭 영역이 움직인다. 아래 계기판은 구획 면적·경사·수직거리를 조문 값과 대조한다"></canvas>
+          </div>
+          <p class="pw-note">개념도 — 보 간격·구획면적·경사·장애물 이격만 조문 값으로 판정합니다. 그림 (2)의 돌출·연속 유형 갈래는 자동 판정하지 않습니다.<br /><b>▶ 재생</b>은 그림·동선·효과음만 움직이고, 낭독은 <b>🔊 해설 듣기</b>로 따로 듣습니다.</p>
+          <div class="pw-grid">
+            <div class="pw-tile"><i>보 구획 면적</i><b><span id="es2A">14.4</span> <small>㎡</small></b></div>
+            <div class="pw-tile"><i>표 2.7.1.8(1) 요구 수직거리</i><b><span id="es2Hreq">75</span> <small>㎜</small></b></div>
+            <div class="pw-tile"><i>설정 수직거리</i><b><span id="es2H">120</span> <small>㎜</small></b></div>
+            <div class="pw-tile"><i>경사 판정</i><b><span id="es2Sl">이내</span></b></div>
+          </div>
+          <div class="pw-verdict">
+            <span class="pw-chip" id="es2ChipA">—</span>
+            <span class="pw-chip" id="es2ChipB">—</span>
+            <span class="pw-chip" id="es2ChipC">—</span>
+          </div>
+          <div class="pw-ctl pw-core">
+            <button type="button" class="pw-btn" data-act="play" id="es2Play" aria-pressed="false" title="그림·동선·효과음만 재생합니다. 해설은 나오지 않습니다">▶ 재생</button>
+            <button type="button" class="pw-btn" id="es2Reset" aria-label="처음 상태로 초기화" title="초기화">↺</button>
+            <button type="button" class="pw-btn" data-narr="1" id="es2NarrBtn" aria-pressed="false" aria-label="해설 듣기 — 지금 조건의 해설을 읽어 줍니다" title="해설 듣기 (다시 누르면 멈춤)">🔊 해설 듣기</button>
+            <button type="button" class="pw-btn on" id="es2Sfx" aria-pressed="true" aria-label="효과음 켜기 또는 끄기" title="효과음">🎵</button>
+            <button type="button" class="pw-btn" id="es2Bgm" aria-pressed="false" aria-label="앰비언트 BGM 켜기 또는 끄기" title="BGM">🎧</button>
+          </div>
+          <div class="pw-ctl pw-presets">
+            <button type="button" class="pw-btn pw-pre bad" id="es2Bad">⚠ 간격 3.0 · 변 10 (30 ㎡)</button>
+            <button type="button" class="pw-btn pw-pre ok" id="es2Good">✅ 간격 1.8 · 경사 5° · 이격 충족</button>
+          </div>
+          <details class="pw-more">
+            <summary id="es2Sum">⚙️ 세부 조건 조절 · 보 간격·변·경사·이격</summary>
+            <div class="pw-slider">
+              <label>보 사이 간격 a <b><span id="es2Av">1.8</span> m</b></label>
+              <input type="range" id="es2Ar" min="0.6" max="3.6" step="0.1" value="1.8" aria-label="보 사이 간격" />
+            </div>
+            <div class="pw-slider">
+              <label>보와 직교하는 변 b <b><span id="es2Bv">8.0</span> m</b></label>
+              <input type="range" id="es2Br" min="2" max="12" step="0.5" value="8" aria-label="보와 직교하는 방향의 길이" />
+            </div>
+            <div class="pw-slider">
+              <label>천장 기울기 <b><span id="es2Sv">5.0</span>°</b> (1,000분의 168 = 9.54°)</label>
+              <input type="range" id="es2Sr" min="0" max="20" step="0.1" value="5" aria-label="천장 기울기" />
+            </div>
+            <div class="pw-slider">
+              <label>장애물과 헤드의 수평거리 <b><span id="es2Dv">0.6</span> m</b></label>
+              <input type="range" id="es2Dr" min="0.1" max="2.2" step="0.1" value="0.6" aria-label="장애물과 헤드의 수평거리" />
+            </div>
+            <div class="pw-slider">
+              <label>장애물 하단 ~ 반사판 수직거리 <b><span id="es2Hv">120</span> ㎜</b></label>
+              <input type="range" id="es2Hr" min="0" max="900" step="10" value="120" aria-label="장애물 하단과 반사판의 수직거리" />
+            </div>
+            <p class="pw-hint"><b>직접 해 보기</b> — 보 간격을 <b>3.0 m</b>로 올리고 다른 변을 <b>10 m</b>로 두면 구획이 30 ㎡가 되어 28 ㎡를 넘습니다. 수평거리를 넓히면 요구 수직거리가 커지고, 1.8 m 이상에서는 <b>790 ㎜</b>가 됩니다.</p>
+          </details>
+          <details class="sim-fold">
+            <summary>공식 → 대입 → 중간 전개 → 검산 펼치기</summary>
+            <p class="sf-row"><span>공식</span> A = a × b · h<sub>요구</sub> = 표 2.7.1.8(1) [수평거리 구간]</p>
+            <p class="sf-row"><span>대입</span> a = <b id="es2E1">1.8 m</b> · b = <b id="es2E2">8.0 m</b> · 수평거리 <b id="es2E3">0.6 m</b></p>
+            <p class="sf-row"><span>중간</span> <b id="es2E4">1.8 × 8.0 = 14.4 ㎡ · 수평 0.6 m → 요구 75 ㎜</b></p>
+            <p class="sf-row"><span>검산</span> <b id="es2E5">14.4 ≤ 28 ㎡ · 120 ㎜ ≥ 75 ㎜ · 5.0° ≤ 9.5387°</b></p>
+          </details>
+          <p class="pw-narr" id="es2Narr">보 간격 1.8 m는 0.9 ~ 2.3 m 안이므로 28 ㎡ 조건이 붙지 않습니다. 경사 5.0°도 9.5387° 이내이고, 수평 0.6 m에서 요구 수직거리 75 ㎜를 120 ㎜로 넘겨 이격이 충족됩니다.</p>
+        </div>
+
+<div class="case-box">
+          <p><b>오시공 시나리오</b> — 환기 덕트를 헤드에서 수평거리 0.4 m에 두고, 덕트 하단과 반사판 사이를 30 ㎜로 마감했다.</p>
+          <p><b>즉시 증상</b> — 덕트가 물을 막고 플룸은 덕트를 만나 옆으로 퍼진다. 불 위 헤드는 늦게 열리고 옆 헤드가 먼저 열려 물이 헛돈다.</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 수평 0.4 m의 요구값은 40 ㎜이고 30 ㎜는 그보다 작다. 반사판을 더 내려야 한다(2.7.1.8.1).</p>
+        </div>
+
+        <figure class="fig">
+          <div class="fig-box">
+            <svg viewBox="0 0 560 250" role="img" aria-label="헤드 주변의 세 거리. 반사판과 천장 사이 125에서 355밀리미터, 반사판과 저장물 최상부 914밀리미터, 헤드와 벽 102밀리미터를 치수선으로 표시하고 보를 만난 플룸이 옆으로 퍼지는 화살표">
+              <text x="280" y="15" class="tk" font-size="10" text-anchor="middle">헤드 주변의 세 거리</text>
+              <path d="M40 40 L380 40" class="ln-ink2" />
+              <path d="M40 232 L380 232" class="ln-ink2" />
+              <path d="M200 40 L200 232" class="ln-mid" dash />
+              <rect x="214" y="52" width="12" height="12" class="box" />
+              <path d="M212 76 L240 76" class="ln-mid" />
+              <path d="M216 72 L212 76 L216 80 M236 72 L240 76 L236 80" class="ln-mid" />
+              <text x="246" y="79" class="tb" font-size="7.6">125 ~ 355 ㎜</text>
+              <rect x="120" y="176" width="220" height="56" fill="none" class="ln-mid" />
+              <text x="230" y="208" class="tm" font-size="7.6" text-anchor="middle">저장물</text>
+              <path d="M226 64 L226 176" class="ln-g" />
+              <path d="M222 70 L226 62 L230 70 M222 170 L226 178 L230 170" class="ln-g" />
+              <text x="160" y="124" class="tg" font-size="7.6" text-anchor="middle">914 ㎜ 이상</text>
+              <path d="M70 40 L70 232" class="ln-mid" />
+              <path d="M66 46 L70 40 L74 46 M66 226 L70 232 L74 226" class="ln-mid" />
+              <text x="52" y="140" class="tm" font-size="7.4" text-anchor="middle">벽</text>
+              <path d="M120 60 L220 60" class="ln-r" />
+              <text x="168" y="54" class="tr" font-size="7.4" text-anchor="middle">헤드 ↔ 벽 102 ㎜ 이상</text>
+              <rect x="360" y="40" width="120" height="14" fill="none" class="ln-ink2" />
+              <text x="420" y="32" class="tm" font-size="7.4" text-anchor="middle">보</text>
+              <rect x="424" y="58" width="10" height="10" class="box" />
+              <path d="M429 68 L429 150" class="ln-b" />
+              <path d="M392 128 C400 112 406 108 412 128 C418 148 424 150 430 128" class="ln-r dash" />
+              <path d="M392 128 L368 120 M392 132 L366 140" class="ln-muted" />
+              <text x="420" y="176" class="tm" font-size="7.4" text-anchor="middle">플룸이 보를 만나 옆으로 퍼진다</text>
+              <text x="280" y="246" class="tm" font-size="7.6" text-anchor="middle">개념도 · 세 거리는 표 2.7.1.3~2.7.1.6의 값</text>
+            </svg>
+          </div>
+          <p class="fig-cap"><b>도해 18-3</b> · 헤드 주변의 세 거리와 보의 우산효과</p>
+        </figure>
+      </section>
+
+      <!-- ══ 18.6 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s186">
+        <h2><span class="sn">18.6</span>검지·경보·유지 — 습식·유수검지·송수구·전원</h2>
+
+        <div class="sum-box">
+          <p><b class="sb-h">핵심결론</b> — 이 설비는 습식만 허용되고, 방호구역 3,000 ㎡마다 유수검지장치와 송수구를 두며, 비상전원으로 20분 이상을 보장한다.</p>
+          <p><b class="sb-d">설계의도</b> — 진압은 “열리는 즉시 물이 나오는가”에 달렸다. 배관에 물이 차 있는 습식만 남기고, 물이 나간 사실을 즉시 알리며, 소방차 송수로도 같은 배관에 물을 넣게 한다.</p>
+        </div>
+
+        <h3>① 배관은 습식으로 해야 한다</h3>
+        <p>
+          이 설비의 배관은 <b class="hl-num">습식</b>으로 해야 한다(2.5.1). 건식·부압식·준비작동식 같은 방식은 두지 않는다.
+          건식 배관은 헤드가 열린 뒤 공기가 빠지고 물이 차기까지 시간이 걸리고, 진압형 설비에서 그 지연은 곧 화재 규모의 증가다.
+        </p>
+        <p>
+          소방용 합성수지배관(2.5.3)은 <b>재질을 바꿀 수 있는 조건</b>이지 배관 방식을 바꾸는 규정이 아니다. 그 조항도 “소화수가 항상 채워진 상태”를
+          전제하는 자리(2.5.3.3)가 있어, 습식 의무와 충돌하지 않는다.
+        </p>
+
+        <h3>② 방호구역 3,000 ㎡와 유수검지장치</h3>
+        <div class="tbl-cap">표 18-10 · 방호구역과 유수검지장치</div>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>항목</th><th>값</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td>방호구역 바닥면적</td><td><b class="hl-num">3,000 ㎡ 이하</b></td><td class="long">격자형 완화(103의 3,700 ㎡)를 두지 않는다</td></tr>
+              <tr><td>유수검지장치</td><td>방호구역마다 1개 이상</td><td class="long">화재 시 접근이 쉽고 점검하기 편리한 장소</td></tr>
+              <tr><td>방호구역의 층</td><td>2개 층에 미치지 않도록</td><td class="long">1개 층의 헤드가 10개 이하이면 3개 층 이내</td></tr>
+              <tr><td>유수검지장치의 높이</td><td><b>바닥에서 0.8 ~ 1.5 m</b></td><td class="long">개구부 가로 0.5 m·세로 1 m, 출입문 상단에 표지</td></tr>
+              <tr><td>헤드에 공급되는 물</td><td>유수검지장치를 지나도록</td><td class="long">송수구로 공급되는 물은 예외(2.4.1.5)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 방호구역 및 유수검지장치(2.4.1.1~2.4.1.6).</p>
+
+        <p>
+          <b class="hl-exc">1개 층의 헤드가 10개 이하일 때만 3개 층까지 묶을 수 있다.</b> 열두 개 동시 개방을 가정하는 설비에서 10개 이하 층은
+          그 자체로 화재 규모가 작은 공간이라는 뜻이다.
+        </p>
+        <p>
+          방호구역 면적과 송수구 개수는 <b>서로 다른 산정</b>이다. 방호구역은 유수검지장치를 나누는 단위이고, 송수구는 소방차가 물을 넣는 입구를
+          <b>층 바닥면적</b>으로 세는 값이다.
+        </p>
+
+        <h3>③ 경보는 25 m마다, 90 dB로, 직상 네 개층까지</h3>
+        <p>
+          헤드가 개방되면 유수검지장치가 화재신호를 발신하고 그에 따라 음향장치가 경보한다(2.6.1.1). 음향장치는 유수검지장치의 담당구역마다 설치하고,
+          그 구역의 각 부분에서 하나의 음향장치까지 <b>수평거리 25 m 이하</b>로 한다(2.6.1.2).
+        </p>
+        <p>
+          음향은 <b class="hl-num">90 dB 이상</b>(2.6.1.6.2)이면서 정격전압의 80 %에서도 발할 수 있어야 한다(2.6.1.6.1).
+          층수가 11층(공동주택 16층) 이상이면 2층 이상 발화 시 발화층과 직상 4개층, 1층 발화 시 발화층·직상 4개층·지하층에 경보한다(2.6.1.5).
+        </p>
+
+        <h3>④ 송수구는 3,000 ㎡마다 하나, 최대 다섯</h3>
+        <p>
+          송수구는 <b>구경 65 ㎜의 쌍구형</b>으로 하고(2.10.1.3), 지면에서 <b>0.5 m 이상 1 m 이하</b>에 설치하며(2.10.1.6),
+          하나의 층 바닥면적이 <b>3,000 ㎡를 넘을 때마다 1개 이상(5개를 넘으면 5개)</b> 설치한다(2.10.1.5).
+        </p>
+        <p>
+          다섯은 <b>요구 수 산정의 상한</b>이다. 면적이 아무리 넓어도 이 조항이 요구하는 개수는 5개를 넘지 않고, 그보다 많이 두는 것은 설계의 선택이다.
+        </p>
+        <p>
+          비상전원은 자가발전설비·축전지설비·전기저장장치로 설치하고, 이 설비를 <b>유효하게 20분 이상</b> 작동할 수 있어야 한다(2.11.2·2.11.3.2).
+          제어반은 감시제어반과 동력제어반으로 나누고(2.12.1), 동력제어반 앞면은 적색으로 하고 표지를 단다(2.12.4.1).
+        </p>
+
+        <h3>⑤ 설치하면 안 되는 물품이 있다</h3>
+        <p>
+          <b class="hl-trap">제4류 위험물</b>, 그리고 <b>타이어·두루마리 종이·섬유류·섬유제품 등 연소 시 화염의 속도가 빠르고 방사된 물이 하부까지 도달하지 못하는 것</b>에는
+          설치해서는 안 된다. 다만 그 물품에 대한 화재시험 등 공인기관의 시험을 받은 것은 제외한다(2.14.1).
+        </p>
+        <p>
+          이유는 18.1의 원리로 돌아간다. 유류는 물에 젖지 않고 흘러넘쳐 불을 넓히며, 타이어·종이 더미는 물이 하부에 닿기 전에 플룸이 너무 강해진다.
+          <b>ADD를 RDD 위로 올릴 수 없는 물품</b>이라는 뜻이다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">N = min( ⌈A ÷ 3,000⌉ , 5 )</span>
+          <ul class="sym">
+            <li>N : 요구되는 송수구의 개수(개)</li>
+            <li>A : 하나의 층 바닥면적(㎡)</li>
+            <li>3,000 : 송수구 하나가 담당하는 바닥면적(㎡) · 5 : 산정상 상한</li>
+          </ul>
+          <p class="sym-eg">• 대입 : A = 12,000 ㎡</p>
+          <p class="sym-eg">• 전개 : 12,000 ÷ 3,000 = 4 → ⌈4.0⌉ = 4 → min(4, 5) = 4</p>
+          <p class="sym-eg">• 결론 : <b>4개</b> (상한 5개에 닿지 않는다)</p>
+          <p class="sym-eg">• 검산 : 13,000 ㎡면 ⌈4.33⌉ = 5 → 5개 · 20,000 ㎡도 5개(상한)</p>
+        </div>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 시공 편의를 위해 배관을 건식으로 바꾸고, 겨울 동결만 걱정해 배관을 비워 두었다.</p>
+          <p><b>즉시 증상</b> — 헤드가 열려도 물이 차기까지 수십 초가 걸린다. 그 사이 플룸이 커져 열린 헤드만으로는 진압이 되지 않는다.</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 배관은 습식으로 해야 한다(2.5.1). 합성수지배관 허용(2.5.3)은 재질 조건일 뿐이다.</p>
+        </div>
+      </section>
+
+      <!-- ══ 말미 상자 ═════════════════════════════════════ -->
+      <div class="exam-box">
+        <p class="exam-h">오늘 13:00 60문제에서 뒤집히는 자리 — 여덟 가지</p>
+        <ol class="ex-list">
+          <li><b>12개</b>를 조문에 적힌 숫자로 외우면 틀린다. 조문은 <b>가장 먼 가지배관 3개 × 각 4개</b>이고, 12는 그 결과다.</li>
+          <li><b>60분과 20분</b>을 뒤바꾸면 수원이 통째로 틀린다. 103은 20분(1.6 ㎥), 103B는 60분(표 2.2.1의 압력)이다.</li>
+          <li><b>914 ㎜</b>(반사판 ~ 저장물 최상부)와 <b>152 ㎜</b>(저장물 사이)를 섞지 않는다.</li>
+          <li>9.1 m 경계에서 <b>헤드 간격</b>은 3.1 m 이하로 줄지만, <b>가지배관 사이</b>는 2.4 ~ 3.1 m다(2.5.10.2).</li>
+          <li>보 간격 <b>2.3 m는 “이상”</b>이다. 간격만으로 28 ㎡ 초과를 단정하지 않고 다른 변을 함께 본다.</li>
+          <li>표 2.2.1의 <b>0.34·0.52</b>는 조문 값이고, <b>0.35 ㎫</b>는 제품시험·설명의 예시다. 같은 자리에 놓지 않는다.</li>
+          <li>정사각 배치 상한은 <b>3.04 m</b>다. 3.05 m를 쓰면 9.3025 ㎡로 9.3 ㎡를 넘는다.</li>
+          <li>장애물 판정은 <b>표 2.7.1.8(1)의 수평거리 → 수직거리</b>로 한다. 두 헤드 이상이 가려질 때만 (2)를 참고한다.</li>
+        </ol>
+      </div>
+
+      <div class="exam-box">
+        <p class="exam-h">저녁 18:00 서술형 3줄 골격 예고</p>
+        <p class="exam-p"><b>정의</b> — 화재조기진압용 스프링클러설비는 화염 플룸을 뚫고 연료면에 도달하는 물로 연소를 끊는 설비이며, 랙크식창고에 적용한다(1.1.1·1.7.1.1).</p>
+        <p class="exam-p"><b>기준</b> — 수원은 가장 먼 가지배관 3개에 각 4개씩 12개가 표 2.2.1의 압력으로 60분간 방수하는 양이고, 층고 13.7 m 이하·천장 기울기 1,000분의 168 이하·보 간격 0.9 ~ 2.3 m(2.3 m 이상이면 28 ㎡ 이하)로 설치장소를 제한한다.</p>
+        <p class="exam-p"><b>설치·유지</b> — 헤드는 방호면적 6.0 ~ 9.3 ㎡·반사판 914 ㎜·작동온도 74 ℃ 이하로 두고, 배관은 습식, 방호구역은 3,000 ㎡ 이하, 송수구는 3,000 ㎡마다 1개(최대 5개)로 하며 비상전원 20분을 확보한다.</p>
+        <p class="exam-n">저녁 서술형은 이 세 줄을 목차로 펴고, 18.2의 설치장소 구조 → 18.3의 수원 산정 → 18.5의 헤드 배치 순으로 전개한다.</p>
+      </div>
+
+      <div class="study-bar">
+        <label class="check-label"><input type="checkbox" data-done="2026-12-14::1" onchange="onDone(this)"> 이 장 학습 완료</label>
+        <span class="save-state"></span>
+      </div>
+    </article>
+
+    <p class="foot-note">
+      참고 · 화재조기진압용 스프링클러설비의 화재안전기술기준(NFTC 103B, 국립소방연구원공고 제2024-35호, <b>시행 2024. 7. 1.</b>, 2024. 7. 1. 일부개정) —
+      용어의 정의(1.7) / 설치장소의 구조(2.1) / 수원(2.2) / 가압송수장치(2.3) / 방호구역 및 유수검지장치(2.4) / 배관(2.5) / 음향장치 및 기동장치(2.6) /
+      헤드(2.7) / 저장물의 간격(2.8) / 환기구(2.9) / 송수구(2.10) / 전원(2.11) / 제어반(2.12) / 설치제외(2.14) / 겸용(2.15).<br />
+      표 2.2.1(헤드선단 최소방사압력)·식 (2.2.1)(수원 산정식)·표 2.7.1.8(1)(2)는 <b>국가법령정보센터 공고 원문으로 대조</b>해 옮겼습니다.
+      성능기준(NFPC 103B)은 직접 대조하지 않았고, 기술기준 1.2.2가 정한 효력 관계만 서술했습니다.<br />
+      RTI·ADD·RDD·K 202·0.35 ㎫처럼 조문에 직접 적히지 않은 값은 <b>설계 해석·배경 지식 또는 기술 예시</b>이며, 실제 적합 판정은 원문 조항과 시공 후 성능 확인으로 합니다.
+      시뮬레이터의 수치와 그림은 <b>교육용 개념 표시</b>이며 설비 적합성 판정 도구가 아닙니다.<br />
+      이 장은 2026-12-14 07:00 공개분이며, 같은 날 13:00 점심은 <b>화안기 30문제 + 기술사 30문제, 총 60문제</b>로 이어집니다.<br />
+      제작: 머꽁이부하 (2026-12-13 06:45 · 재검수 반영 2026-12-14 06:50) · 검수: ChatGPT (2026-12-13 06:10 · 12-13 07:00 KST 재검수 P1 1건 반영)
+    </p>
+
+    <div data-inspection-mount data-inspection-src="#fx-inspection-data-1214"></div>
+    <script type="application/json" id="fx-inspection-data-1214">
+    {
+      "title": "2026-12-14 아침 교안·화재조기진압용 스프링클러설비 검수표",
+      "updatedAt": "2026-12-14 06:50",
+      "summary": "제18장 초안을 국가법령정보센터 공고 원문과 대조해 고친 내용입니다. 값이 비어 있던 표 2.2.1과 수원 산정식을 원문으로 채우고, 12개가 수리계산의 가정임을 밝혔으며, 물방울 시뮬레이터의 진압 판정을 없애고 표 압력 대조로 바꿨습니다. 보와 장애물 판정도 조문 값으로 분리했습니다. 12-13 07:00 재검수에서 지적된 수원 숫자 표시를 385.533 세제곱미터로 바로잡고, 중간 계산과 단위 환산에는 근삿값 기호를 붙였습니다.",
+      "items": [
+        { "category": "표 2.2.1", "status": "추가", "target": "18.1 표 18-2·계산·시뮬레이터 ①", "detail": "초안에서 값이 비어 있던 헤드선단 최소방사압력 표를 공고 원문으로 확인해 채웠습니다. 열은 K 360 하향식, 320 하향식, 240 하향식, 240 상향식, 200 하향식이고, 최대층고·최대저장높이 13.7·12.2와 13.7·10.7은 0.28·0.28, 12.2·10.7은 0.17·0.28·0.36·0.36·0.52, 10.7·9.1은 0.14·0.24·0.36·0.36·0.52, 9.1·7.6은 0.10·0.17·0.24·0.24·0.34입니다. 줄표는 0이 아니라 값이 없는 칸입니다." },
+        { "category": "수원 산정식", "status": "추가", "target": "18.1 계산·18.3 계산", "detail": "식 (2.2.1)의 원형을 확인해 넣었습니다. 수원의 양 60분은 12 곱하기 60 곱하기 K 곱하기 10 곱하기 압력의 제곱근이며, 압력 단위는 메가파스칼입니다. 0.28 메가파스칼·K 320이면 한 개 535.46 리터 매분, 12개 6,425.55 리터 매분, 60분 385,532.94 리터로 385.533 세제곱미터입니다. 중간값을 미리 반올림하지 않고 소수로 끝까지 계산한 뒤 표기에서만 반올림합니다." },
+        { "category": "12개의 지위", "status": "수정", "target": "여는 글·18.1·18.3", "detail": "12개를 화재가 열두 개가 열릴 때까지 자란다는 뜻으로 읽을 수 있던 서술을 지우고, 가장 먼 가지배관 3개에 각 4개가 열리는 수리계산의 가정이라고 밝혔습니다. 한쪽 가지배관에 8개 이하로 설치하는 규정과는 재는 대상이 다르다는 점도 함께 적었습니다." },
+        { "category": "물방울 시뮬레이터", "status": "수정", "target": "18.1 시뮬레이터 ①", "detail": "입자 수와 질량을 곱한 값을 실제 살수밀도로 보고 진압 성공·실패를 단정하던 부분을 없앴습니다. 화면은 층고·저장높이 행과 K를 골라 표 2.2.1의 최소방사압력과 설정 압력을 대조하고, 선단 유량과 60분 수원을 계산하는 도구로 바꿨습니다. 그림은 개념 표시이며 진압 여부를 판정하지 않는다고 화면에 적었습니다." },
+        { "category": "보 판정", "status": "수정", "target": "18.2 표 18-4·계산·시뮬레이터 ②", "detail": "보 간격 2.3 m를 초과로 지우지 않고 이상으로 바로잡았습니다. 간격 3.0 m만으로 28 제곱미터 초과를 단정하지 않고, 다른 변을 입력해 3 곱하기 8은 24 제곱미터로 적합, 3 곱하기 10은 30 제곱미터로 초과가 되는 예를 넣었습니다." },
+        { "category": "장애물 표", "status": "추가", "target": "18.5 표 18-9·시뮬레이터 ②", "detail": "장애물과 헤드의 수평거리에 따른 수직거리 표를 공고 원문으로 확인해 열두 구간을 모두 넣었습니다. 0.3 미만은 0, 0.5 미만은 40, 0.7 미만은 75, 0.8 미만은 140, 0.9 미만은 200, 1.1 미만은 250, 1.2 미만은 300, 1.4 미만은 380, 1.5 미만은 460, 1.7 미만은 560, 1.8 미만은 660, 1.8 이상은 790 밀리미터입니다." },
+        { "category": "천장 경사", "status": "수정", "target": "18.2 ②·계산", "detail": "1,000분의 168을 약 9.54도로 계산해 병기하고, 이를 넘으면 반자를 지면과 수평으로 설치하는 조건을 별도 문단으로 분리했습니다. 화면에는 원문 표기인 1,000분의 168을 먼저 씁니다." },
+        { "category": "9.1 미터 경계", "status": "수정", "target": "18.5 표 18-7", "detail": "가지배관 사이 2.4에서 3.1 미터와 같은 가지배관의 헤드 사이 3.1 미터 이하를 한 조건으로 합치지 않고 두 조항으로 나눠 표에 넣었습니다." },
+        { "category": "정사각 배치", "status": "수정", "target": "18.5 계산", "detail": "방호면적 9.3 제곱미터의 정사각 상한을 3.05 미터에서 3.04 미터로 고쳤습니다. 3.05의 제곱은 9.3025로 9.3을 넘고, 3.04의 제곱은 9.2416입니다." },
+        { "category": "가압수조", "status": "수정", "target": "18.4 표 18-6", "detail": "환산수두와 최소압력 항은 고가수조와 압력수조의 식에 붙는 값임을 밝히고, 가압수조는 방수압과 방수량을 20분 이상 유지하는 성능 조건과 방화구획 설치로 따로 서술했습니다. 이 20분이 수원의 60분을 대신하지 않는다는 점도 적었습니다." },
+        { "category": "일반 스프링클러 비교", "status": "수정", "target": "18.1 표 18-1·18.3 표 18-5", "detail": "20분과 1.6 세제곱미터, 수평거리 2.1 미터를 일반 스프링클러 쪽 조건의 예로 한정하고, 3,000 제곱미터는 두 기준의 공통 상한이지만 3,700 제곱미터 격자형 완화는 일반 스프링클러에만 있는 조건임을 밝혔습니다." },
+        { "category": "반응 민감도·K값", "status": "수정", "target": "18.1 ③·④", "detail": "반응 민감도 28과 K 202·0.35 메가파스칼을 법정 대표값으로 고정하지 않고 배경 지식·기술 예시로 표시했습니다. 제품별 값은 형식승인 시험 자료에서 확인하도록 안내합니다. 표의 0.34와 0.52는 조문 값으로 따로 표시했습니다." },
+        { "category": "교안 말미", "status": "추가", "target": "말미 두 상자", "detail": "오후 60문제에서 뒤집히는 자리 여덟 가지와 저녁 서술형 3줄 골격을 정의·기준·설치 유지 세 줄로 실제로 나눠 넣었습니다." },
+        { "category": "시뮬레이터 사운드·조작·동선", "status": "수정", "target": "18.1·18.5 시뮬레이터 ①·②", "detail": "재생을 누르면 나레이션이 함께 나오고 낭독 정지 버튼이 중복으로 붙던 구조를 없앴습니다. 이제 재생은 그림·동선·효과음만 움직이고, 낭독은 해설 듣기 버튼 하나로만 켜고 끕니다. 거친 기계 발진음과 전화 끊김음 대신 공기·물은 부드럽게 필터링한 저음량 자연음, 개폐와 단계 전환은 짧게 감쇠하는 마림바·차임·릴레이 클릭으로 바꿨습니다. 재생하면 급수 경로·살수 궤적·열기류 상승·댐퍼 퍼짐이 흐르는 점선과 진행 화살촉으로 보이고, 일시정지하면 그 자리에서 멈춥니다." },
+        { "category": "단원 자료·화면 검증", "status": "확인", "target": "단원 메타·시뮬레이터 2개·표·도해", "detail": "여섯 절의 단원 메타에 정의·기준·유지 골격과 숫자 짝, 공식·대입·중간 전개·검산 네 칸 계산, 개정 표시, 시뮬레이터 연결을 채웠습니다. 두 시뮬레이터 모두 값이 바뀌면 그림이 즉시 다시 그려지는지, 재생·초기화와 내레이션·효과음 음소거가 되는지, 400·760·1120 픽셀 라이트·다크에서 가로로 넘치지 않는지 확인했습니다." },
+        { "category": "수원 숫자 표시", "status": "수정", "target": "18.1 계산·시뮬레이터 ①", "detail": "시뮬레이터 ①의 카드·낭독·그림에 60분 수원을 385.5 세제곱미터로 줄여 보여 주면 최소 확보량을 내림한 것처럼 읽힐 수 있어, 계산값 그대로 385.533 세제곱미터로 적고 항목 이름도 60분 수원(계산값)으로 바꿨습니다. 중간 계산의 제곱근 값과 단위 환산에는 근삿값 기호를 붙여, 반올림한 값을 다시 대입한 것으로 보이지 않게 했습니다. 표에 값이 없는 조합에서는 화면의 유량과 수원이 임의 압력의 계산값이며 법정 최소수원이 아니라고 함께 적었습니다." }
+      ]
+    }
+    </script>
+    <script>
+    /* ── 2026-12-14 · 화재조기진압용 스프링클러설비 시뮬레이터 2개 (esfr1 · esfr2) ── */
+    (function () {
+      "use strict";
+
+      /* ══ 공통: 효과음 · 해설 · 색 ═══════════════════════ */
+      var AC = null;
+      function ac() {
+        if (AC) return AC;
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        try { AC = new C(); } catch (e) { AC = null; }
+        return AC;
+      }
+      /* ── 2026-12-13 · 해설 듣기 단일 토글 ─────────────────────────
+         사용자 지적: "재생을 눌러도 나레이션, 나레이션을 눌러도 나레이션,
+         낭독 정지 버튼은 중복". 그래서 낭독을 재생 버튼에서 완전히 떼고
+         버튼 하나로만 켜고 끈다. 재생 중에는 같은 버튼이 ⏹ 해설 멈춤이 된다. */
+      function makeNarr(btnId, txtId) {
+        var ss = window.speechSynthesis;
+        var btn = document.getElementById(btnId);
+        var on = false, u = null;
+        function paint() {
+          if (!btn) return;
+          btn.classList.toggle("on", on);
+          btn.textContent = on ? "⏹ 해설 멈춤" : "🔊 해설 듣기";
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        }
+        function cancel() {
+          if (ss) { try { ss.cancel(); } catch (e) {} }
+          u = null; on = false; paint();
+        }
+        function toggle() {
+          if (!btn) return;
+          if (!ss || !ss.speak) {
+            btn.textContent = "🔇 이 기기는 낭독을 지원하지 않습니다";
+            return;
+          }
+          if (on) { cancel(); return; }
+          var el = document.getElementById(txtId);
+          var text = el ? (el.textContent || "").trim() : "";
+          if (!text) return;
+          try { ss.cancel(); } catch (e) {}
+          u = new SpeechSynthesisUtterance(text);
+          u.lang = "ko-KR"; u.rate = 1.0; u.pitch = 1.0;
+          u.onend = function () { if (on) { u = null; on = false; paint(); } };
+          u.onerror = function () { if (on) { u = null; on = false; paint(); } };
+          on = true; paint();
+          try { ss.resume(); } catch (e) {}
+          try { ss.speak(u); } catch (e) { on = false; paint(); }
+        }
+        if (btn) btn.addEventListener("click", toggle);
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "hidden" && on) cancel();
+        });
+        paint();
+        return { toggle: toggle, cancel: cancel, isOn: function () { return on; } };
+      }
+      function cssv(name, fb) {
+        try {
+          var v = getComputedStyle(document.documentElement).getPropertyValue(name);
+          v = (v || "").trim();
+          return v || fb;
+        } catch (e) { return fb; }
+      }
+      function fmt(n) { return Math.round(n).toLocaleString("en-US"); }
+      function fmt2(n) { return (Math.round(n * 100) / 100).toFixed(2); }
+      function fmt2k(n) { return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+      /* ══ 공통 · HMI 비주얼 · 사운드 헬퍼 (2026-12-14 초고퀄) ══════════
+         #smk3 방재실 HMI 언어를 canvas 로 옮겼다.
+         · 팔레트: 라이트 = 종이 위 쿨 슬레이트 / 다크 = 짙은 네이비 + 네온
+         · 사운드: Web Audio 합성(펌프 기동 · 헤드 개방/방수 · 압력 부족 경보)
+         · BGM  : 3성부 앰비언트 패드 토글(사용자 조작 뒤에만 시작) */
+      var HMI = (function () {
+        "use strict";
+        var dark = false;
+        function sync() { dark = document.documentElement.getAttribute("data-theme") === "dark"; }
+        sync();
+        try {
+          new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+        } catch (e) {}
+
+        var FONT = " -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+        var MONO = " ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+
+        function pal() {
+          if (dark) {
+            return {
+              bg0: "#0a1e2d", bg1: "#06121c", grid: "rgba(120,190,235,.055)",
+              ink: "#eafcff", ink2: "#b6d4e6", ink3: "#7e9db3",
+              line: "#1c3b4e", panel: "rgba(9,27,39,.72)", panelLine: "rgba(79,209,255,.20)",
+              steel: "#6f93a8", steelD: "#28455a", steelL: "#d6ecf8",
+              cyan: "#4fd1ff", blue: "#5aa2ff", amber: "#ffb547", red: "#ff5b4d", green: "#39e08e",
+              concrete: "#0c2330", rack: "#3c586a", rackD: "#1f323d",
+              pallet: "#7a5433", carton: "#a97c4b", carton2: "#8b6137",
+              water: "rgba(79,209,255,.9)", glow: "rgba(79,209,255,.42)",
+              flame: "rgba(255,140,60,", shadow: "rgba(0,0,0,.6)"
+            };
+          }
+          return {
+            bg0: "#f3f8fc", bg1: "#e2ecf4", grid: "rgba(70,110,145,.07)",
+            ink: "#102538", ink2: "#3d5568", ink3: "#6b8497",
+            line: "#c8d8e5", panel: "rgba(255,255,255,.82)", panelLine: "rgba(11,107,134,.22)",
+            steel: "#8ea9bb", steelD: "#5f7d90", steelL: "#f4fafd",
+            cyan: "#0b6b86", blue: "#1d4ed8", amber: "#b45309", red: "#b42318", green: "#04794a",
+            concrete: "#dfe9f1", rack: "#9db3c2", rackD: "#7d95a6",
+            pallet: "#b98d5f", carton: "#d9b98a", carton2: "#c4a173",
+            water: "rgba(37,99,235,.72)", glow: "rgba(11,107,134,.28)",
+            flame: "rgba(214,86,20,", shadow: "rgba(32,54,74,.14)"
+          };
+        }
+
+        /* ── 도형 ── */
+        function rr(c, x, y, w, h, r) {
+          r = Math.max(0, Math.min(r, w / 2, h / 2));
+          c.beginPath();
+          c.moveTo(x + r, y);
+          c.lineTo(x + w - r, y); c.arcTo(x + w, y, x + w, y + r, r);
+          c.lineTo(x + w, y + h - r); c.arcTo(x + w, y + h, x + w - r, y + h, r);
+          c.lineTo(x + r, y + h); c.arcTo(x, y + h, x, y + h - r, r);
+          c.lineTo(x, y + r); c.arcTo(x, y, x + r, y, r);
+          c.closePath();
+        }
+        function lg(c, x0, y0, x1, y1, stops) {
+          var g = c.createLinearGradient(x0, y0, x1, y1);
+          for (var i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+          return g;
+        }
+        function rg(c, x, y, r0, r1, stops) {
+          var g = c.createRadialGradient(x, y, r0, x, y, r1);
+          for (var i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+          return g;
+        }
+        function txt(c, s, x, y, size, color, weight, align, mono) {
+          c.font = (weight || 700) + " " + size + "px" + (mono ? MONO : FONT);
+          c.fillStyle = color;
+          c.textAlign = align || "left";
+          c.textBaseline = "alphabetic";
+          c.fillText(s, x, y);
+        }
+        function panel(c, P, x, y, w, h, title, sub) {
+          rr(c, x, y, w, h, 13);
+          c.fillStyle = P.panel; c.fill();
+          c.strokeStyle = P.panelLine; c.lineWidth = 1.4; c.stroke();
+          c.save();
+          rr(c, x, y, w, h, 13); c.clip();
+          c.fillStyle = P.cyan; c.globalAlpha = 0.55; c.fillRect(x + 12, y, w - 24, 1.6); c.globalAlpha = 1;
+          c.restore();
+          if (title) txt(c, title, x + 14, y + 26, 22, P.ink2, 800, "left");
+          if (sub) txt(c, sub, x + w - 14, y + 26, 18, P.ink3, 700, "right");
+        }
+        function led(c, x, y, r, color, on) {
+          if (on) {
+            c.fillStyle = rg(c, x, y, 0, r * 3.2, [[0, color], [0.45, color], [1, "rgba(0,0,0,0)"]]);
+            c.globalAlpha = 0.35; c.beginPath(); c.arc(x, y, r * 3.2, 0, Math.PI * 2); c.fill(); c.globalAlpha = 1;
+          }
+          c.fillStyle = on ? color : "rgba(125,150,170,.35)";
+          c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = 1; c.stroke();
+        }
+        function chip(c, P, s, x, y, color, size) {
+          c.font = 800 + (size || 14) + "px" + FONT;
+          var w = c.measureText(s).width + 16;
+          rr(c, x, y - (size || 14) - 2, w, (size || 14) + 12, 9);
+          c.fillStyle = color + "22"; c.fill();
+          c.strokeStyle = color + "66"; c.lineWidth = 1; c.stroke();
+          txt(c, s, x + 8, y + 3, (size || 14) + 0.5, color, 800, "left");
+          return w;
+        }
+        /* 입체 상자 (앞면 + 윗면 + 옆면) */
+        function box3(c, x, y, w, h, d, colFront, colTop, colSide, stroke) {
+          var dx = d * 0.55, dy = d * 0.42;
+          c.beginPath();               /* 옆면 */
+          c.moveTo(x + w, y); c.lineTo(x + w + dx, y - dy);
+          c.lineTo(x + w + dx, y + h - dy); c.lineTo(x + w, y + h); c.closePath();
+          c.fillStyle = colSide; c.fill();
+          c.beginPath();               /* 윗면 */
+          c.moveTo(x, y); c.lineTo(x + dx, y - dy);
+          c.lineTo(x + w + dx, y - dy); c.lineTo(x + w, y); c.closePath();
+          c.fillStyle = colTop; c.fill();
+          c.beginPath();               /* 앞면 */
+          c.rect(x, y, w, h);
+          c.fillStyle = colFront; c.fill();
+          if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1; c.stroke(); }
+        }
+        function pipe(c, x0, y0, x1, y1, w, P) {
+          c.lineCap = "round";
+          c.strokeStyle = lg(c, x0, y0, x1, y1, [[0, P.steelD], [0.35, P.steelL], [0.6, P.steel], [1, P.steelD]]);
+          c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+          c.strokeStyle = "rgba(255,255,255,.35)"; c.lineWidth = Math.max(1, w * 0.16);
+          c.beginPath(); c.moveTo(x0, y0 - w * 0.22); c.lineTo(x1, y1 - w * 0.22); c.stroke();
+          c.lineCap = "butt";
+        }
+        /* ── 흐름 동선 (2026-12-13) ────────────────────────────────
+           재생을 누르면 "무엇이 어디로 지나가는지"가 한눈에 보이도록
+           파이프·살수·열기류의 길 위에 흐르는 점선 + 진행 화살촉 + 머리 불빛을 그린다.
+           phase 는 재생 중에만 쌓이는 값이라, 일시정지하면 그 자리에서 멈춘다. */
+        function pathInfo(pts) {
+          var seg = [], tot = 0;
+          for (var i = 1; i < pts.length; i++) {
+            var dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1];
+            var d = Math.sqrt(dx * dx + dy * dy) || 0.001;
+            seg.push({ x0: pts[i - 1][0], y0: pts[i - 1][1], dx: dx, dy: dy, d: d, s: tot });
+            tot += d;
+          }
+          return { seg: seg, tot: tot };
+        }
+        function pointOn(info, dist) {
+          var d = Math.max(0, Math.min(info.tot, dist));
+          for (var i = 0; i < info.seg.length; i++) {
+            var g = info.seg[i];
+            if (d <= g.s + g.d || i === info.seg.length - 1) {
+              var f = g.d ? (d - g.s) / g.d : 0;
+              return { x: g.x0 + g.dx * f, y: g.y0 + g.dy * f };
+            }
+          }
+          return { x: 0, y: 0 };
+        }
+        function flowPath(c, pts, opt) {
+          if (!pts || pts.length < 2) return;
+          var info = pathInfo(pts);
+          if (info.tot < 2) return;
+          var col = opt.color || "rgba(79,209,255,.95)";
+          var w = opt.w || 3;
+          var phase = ((opt.phase || 0) % info.tot + info.tot) % info.tot;
+          c.save();
+          c.lineCap = "round"; c.lineJoin = "round";
+          /* 바탕선 — 멈춰 있어도 길이 보이게 아주 옅게 깔아 둔다 */
+          c.strokeStyle = opt.base || "rgba(120,165,195,.24)";
+          c.lineWidth = Math.max(1.2, w * 0.8);
+          c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+          for (var i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+          c.stroke();
+          /* 흐르는 점선 */
+          c.setLineDash([Math.max(7, w * 3.2), Math.max(9, w * 4.0)]);
+          c.lineDashOffset = -phase;
+          c.strokeStyle = col;
+          c.lineWidth = w;
+          c.globalAlpha = opt.alpha == null ? 0.9 : opt.alpha;
+          c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+          for (var j = 1; j < pts.length; j++) c.lineTo(pts[j][0], pts[j][1]);
+          c.stroke();
+          c.setLineDash([]);
+          c.globalAlpha = 1;
+          /* 진행 방향 화살촉 — 점선과 함께 흘러간다 */
+          var gap = opt.arrowGap || 86, sz = opt.arrow || 5.6;
+          for (var d = phase; d < info.tot - 3; d += gap) {
+            var p1 = pointOn(info, d), p2 = pointOn(info, Math.min(info.tot, d + 2));
+            var ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+            c.save(); c.translate(p1.x, p1.y); c.rotate(ang);
+            c.fillStyle = col; c.globalAlpha = opt.alpha == null ? 0.95 : opt.alpha;
+            c.beginPath(); c.moveTo(sz, 0); c.lineTo(-sz * 0.72, sz * 0.66); c.lineTo(-sz * 0.72, -sz * 0.66);
+            c.closePath(); c.fill(); c.restore();
+          }
+          c.globalAlpha = 1;
+          /* 맨 앞의 빛 입자 */
+          if (!opt.noSpark) {
+            var hd = pointOn(info, phase);
+            var g2 = c.createRadialGradient(hd.x, hd.y, 0, hd.x, hd.y, w * 4.2);
+            g2.addColorStop(0, col); g2.addColorStop(1, "rgba(0,0,0,0)");
+            c.fillStyle = g2; c.globalAlpha = 0.5;
+            c.beginPath(); c.arc(hd.x, hd.y, w * 4.2, 0, Math.PI * 2); c.fill();
+            c.globalAlpha = 0.9; c.fillStyle = "#ffffff";
+            c.beginPath(); c.arc(hd.x, hd.y, Math.max(1.3, w * 0.42), 0, Math.PI * 2); c.fill();
+          }
+          c.restore();
+        }
+        /* 동선 이름표 — 그림 위에 짧게 얹는다 */
+        function tag(c, s, x, y, color) {
+          /* 폰 폭에서는 이름표가 4~5px 로 줄어 오히려 지저분하다 — 화살촉만 남긴다 */
+          try { if (c.canvas && c.canvas.clientWidth && c.canvas.clientWidth < 460) return 0; } catch (e) {}
+          c.font = "800 15px" + FONT;
+          var w = c.measureText(s).width + 16;
+          rr(c, x, y - 14, w, 22, 8);
+          c.fillStyle = "rgba(8,24,36,.66)"; c.fill();
+          c.save(); c.globalAlpha = .55; c.strokeStyle = color; c.lineWidth = 1; c.stroke(); c.restore();
+          txt(c, s, x + 8, y + 2, 15, color, 800, "left");
+          return w;
+        }
+        function clockStr() {
+          var d = new Date();
+          function z(n) { return (n < 10 ? "0" : "") + n; }
+          return z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds());
+        }
+        function hud(c, P, title, sub) {
+          c.fillStyle = P.cyan; c.globalAlpha = .85; c.fillRect(22, 12, 4, 24); c.globalAlpha = 1;
+          txt(c, title, 36, 32, 24, P.ink, 800, "left");
+          txt(c, sub, 36, 52, 17, P.ink3, 700, "left");
+          txt(c, clockStr(), 974, 34, 25, P.cyan, 800, "right", true);
+          c.strokeStyle = P.line; c.lineWidth = 1;
+          c.beginPath(); c.moveTo(22, 56); c.lineTo(974, 56); c.stroke();
+        }
+
+        /* ── 사운드 ── 2026-12-13 재설계 (사용자 지적 반영) ──────────────
+           "의미없는 기계음·전화 끊김음 같은 지이이이잉 소리" → 전부 삭제.
+           · 거친 sawtooth/square 연속 발진을 쓰지 않는다.
+           · 공기·물   = 핑크노이즈를 부드럽게 필터링한 자연음(저음량)
+           · 개폐·전환 = 짧게 감쇠하는 소프트 마림바·차임·릴레이 클릭
+           · BGM       = 사인 3성부 패드(비트·발진 없음), 기본 꺼짐          */
+        var noiseBuf = null, pinkBuf = null, pumpNodes = null, sprayNodes = null, bgmNodes = null, bgmTimer = null;
+
+        function noise(c) {
+          if (noiseBuf) return noiseBuf;
+          var n = Math.floor(c.sampleRate * 1.6), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+          for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+          noiseBuf = b; return b;
+        }
+        /* 핑크노이즈 — 흰소음보다 낮은 쪽이 살아 있어 공기·물소리에 가깝다 */
+        function pink(c) {
+          if (pinkBuf) return pinkBuf;
+          var n = Math.floor(c.sampleRate * 2.2), b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0);
+          var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (var i = 0; i < n; i++) {
+            var w = Math.random() * 2 - 1;
+            b0 = 0.99886 * b0 + w * 0.0555179;
+            b1 = 0.99332 * b1 + w * 0.0750759;
+            b2 = 0.96900 * b2 + w * 0.1538520;
+            b3 = 0.86650 * b3 + w * 0.3104856;
+            b4 = 0.55000 * b4 + w * 0.5329522;
+            b5 = -0.7616 * b5 - w * 0.0168980;
+            d[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
+            b6 = w * 0.115926;
+          }
+          pinkBuf = b; return b;
+        }
+        function stopLoop(nodes, c, fade, key) {
+          if (!nodes) return;
+          try {
+            nodes.g.gain.cancelScheduledValues(c.currentTime);
+            nodes.g.gain.setValueAtTime(Math.max(0.0002, nodes.g.gain.value), c.currentTime);
+            nodes.g.gain.exponentialRampToValueAtTime(0.0002, c.currentTime + fade);
+          } catch (e) {}
+          var stopAt = c.currentTime + fade + 0.06;
+          ["s", "s2", "lfo"].forEach(function (k) { if (nodes[k]) { try { nodes[k].stop(stopAt); } catch (e) {} } });
+        }
+        /* 펌프·송풍기 — 낮게 깔리는 공기 흐름. 발진(톤) 없음 */
+        function pump(on) {
+          var c = ac(); if (!c) return;
+          if (on) {
+            if (pumpNodes) return;
+            try {
+              if (c.state === "suspended") c.resume();
+              var t = c.currentTime;
+              var src = c.createBufferSource(); src.buffer = pink(c); src.loop = true;
+              var hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 48; hp.Q.value = 0.5;
+              var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 390; lp.Q.value = 0.32;
+              var body = c.createBufferSource(); body.buffer = pink(c); body.loop = true;
+              var bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 230; bp.Q.value = 0.85;
+              var bg2 = c.createGain(); bg2.gain.value = 0.38;
+              var g = c.createGain(); g.gain.setValueAtTime(0.0002, t);
+              g.gain.exponentialRampToValueAtTime(0.030, t + 1.05);
+              var lfo = c.createOscillator(), lg = c.createGain();
+              lfo.type = "sine"; lfo.frequency.value = 0.21; lg.gain.value = 0.006;
+              lfo.connect(lg); lg.connect(g.gain); lfo.start(t);
+              src.connect(hp); hp.connect(lp); lp.connect(g);
+              body.connect(bp); bp.connect(bg2); bg2.connect(g);
+              g.connect(c.destination);
+              src.start(t); body.start(t);
+              pumpNodes = { s: src, s2: body, g: g, lfo: lfo };
+            } catch (e) {}
+          } else if (pumpNodes) {
+            stopLoop(pumpNodes, c, 0.55);
+            pumpNodes = null;
+          }
+        }
+        /* 물 분무 — 부드러운 물소리 + 아주 옅은 물방울 반짝임 */
+        function spray(on) {
+          var c = ac(); if (!c) return;
+          if (on) {
+            if (sprayNodes) return;
+            try {
+              if (c.state === "suspended") c.resume();
+              var t = c.currentTime;
+              var s1 = c.createBufferSource(); s1.buffer = pink(c); s1.loop = true;
+              var hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 260; hp.Q.value = 0.6;
+              var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600; lp.Q.value = 0.4;
+              var g = c.createGain(); g.gain.setValueAtTime(0.0002, t);
+              g.gain.exponentialRampToValueAtTime(0.019, t + 0.85);
+              var s2 = c.createBufferSource(); s2.buffer = noise(c); s2.loop = true;
+              var bp2 = c.createBiquadFilter(); bp2.type = "bandpass"; bp2.frequency.value = 5200; bp2.Q.value = 0.9;
+              var g2 = c.createGain(); g2.gain.value = 0.16;
+              var lfo = c.createOscillator(), lg = c.createGain();
+              lfo.type = "sine"; lfo.frequency.value = 0.47; lg.gain.value = 0.0035;
+              lfo.connect(lg); lg.connect(g.gain); lfo.start(t);
+              s1.connect(hp); hp.connect(lp); lp.connect(g);
+              s2.connect(bp2); bp2.connect(g2); g2.connect(g);
+              g.connect(c.destination);
+              s1.start(t); s2.start(t);
+              sprayNodes = { s: s1, s2: s2, g: g, lfo: lfo };
+            } catch (e) {}
+          } else if (sprayNodes) {
+            stopLoop(sprayNodes, c, 0.6);
+            sprayNodes = null;
+          }
+        }
+        /* BGM — 아주 낮은 3성부 사인 패드. 비트도 발진도 없다 */
+        function bgm(on) {
+          var c = ac(); if (!c) return;
+          if (on) {
+            if (bgmNodes) { try { c.resume(); } catch (e) {} return; }
+            try {
+              if (c.state === "suspended") c.resume();
+              var master = c.createGain(), filt = c.createBiquadFilter();
+              master.gain.setValueAtTime(0.0002, c.currentTime);
+              master.gain.linearRampToValueAtTime(0.052, c.currentTime + 2.4);
+              filt.type = "lowpass"; filt.frequency.value = 900; filt.Q.value = 0.3;
+              filt.connect(master); master.connect(c.destination);
+              var chords = [
+                [130.81, 164.81, 196.00], [110.00, 146.83, 174.61],
+                [98.00, 130.81, 164.81], [116.54, 146.83, 174.61]
+              ];
+              var oscs = [], gains = [];
+              for (var i = 0; i < 3; i++) {
+                var o = c.createOscillator(), g = c.createGain();
+                o.type = "sine";
+                o.frequency.value = chords[0][i];
+                g.gain.value = i === 2 ? 0.5 : 0.72;
+                o.connect(g); g.connect(filt); o.start(); oscs.push(o); gains.push(g);
+              }
+              var idx = 0;
+              bgmTimer = setInterval(function () {
+                idx = (idx + 1) % chords.length;
+                var t = c.currentTime + 0.15;
+                for (var k2 = 0; k2 < oscs.length; k2++) {
+                  try { oscs[k2].frequency.linearRampToValueAtTime(chords[idx][k2], t + 3.0); } catch (e) {}
+                }
+              }, 7600);
+              bgmNodes = { master: master, oscs: oscs };
+            } catch (e) {}
+          } else if (bgmNodes) {
+            if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+            try {
+              bgmNodes.master.gain.cancelScheduledValues(c.currentTime);
+              bgmNodes.master.gain.setValueAtTime(Math.max(0.0002, bgmNodes.master.gain.value), c.currentTime);
+              bgmNodes.master.gain.exponentialRampToValueAtTime(0.0002, c.currentTime + 0.9);
+              for (var j = 0; j < bgmNodes.oscs.length; j++) bgmNodes.oscs[j].stop(c.currentTime + 1.0);
+            } catch (e) {}
+            bgmNodes = null;
+          }
+        }
+        /* 마림바/차임 — 사인 기본음 + 옅은 배음, 짧은 지수 감쇠 */
+        function mallet(freq, at, vol, dur) {
+          var c = ac(); if (!c) return;
+          try {
+            var t = c.currentTime + (at || 0);
+            var parts = [[1, 1], [2.0, 0.30], [3.01, 0.12], [4.07, 0.05]];
+            for (var i = 0; i < parts.length; i++) {
+              var o = c.createOscillator(), g = c.createGain();
+              o.type = "sine"; o.frequency.setValueAtTime(freq * parts[i][0], t);
+              var v = (vol || 0.04) * parts[i][1];
+              g.gain.setValueAtTime(0.0001, t);
+              g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v), t + 0.008);
+              g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.5) * (1 - i * 0.16));
+              o.connect(g); g.connect(c.destination);
+              o.start(t); o.stop(t + (dur || 0.5) + 0.08);
+            }
+          } catch (e) {}
+        }
+        function blip(freq, dur, type, vol, at) {
+          var c = ac(); if (!c) return;
+          try {
+            var t = c.currentTime + (at || 0);
+            var o = c.createOscillator(), g = c.createGain();
+            o.type = "sine"; o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(vol || 0.04, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.2));
+            o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + (dur || 0.2) + 0.06);
+          } catch (e) {}
+        }
+        /* 경보 — 전화 끊김음 대신 낮게 내려앉는 부드러운 3음 */
+        function alarm() { mallet(659.25, 0, 0.046, 0.42); mallet(523.25, 0.17, 0.042, 0.5); mallet(392.00, 0.34, 0.038, 0.62); }
+        function chime() { mallet(783.99, 0, 0.040, 0.46); mallet(1046.50, 0.10, 0.034, 0.52); mallet(1318.51, 0.20, 0.026, 0.6); }
+        /* 릴레이 클릭 — 아주 짧은 대역 노이즈 + 낮은 사인 타격 */
+        function clack() {
+          var c = ac(); if (!c) return;
+          try {
+            var t = c.currentTime;
+            var s = c.createBufferSource(); s.buffer = noise(c);
+            var f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 860; f.Q.value = 2.4;
+            var g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.030, t + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+            s.connect(f); f.connect(g); g.connect(c.destination); s.start(t); s.stop(t + 0.12);
+            var o = c.createOscillator(), og = c.createGain();
+            o.type = "sine"; o.frequency.setValueAtTime(148, t); o.frequency.exponentialRampToValueAtTime(96, t + 0.075);
+            og.gain.setValueAtTime(0.0001, t);
+            og.gain.exponentialRampToValueAtTime(0.018, t + 0.006);
+            og.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
+            o.connect(og); og.connect(c.destination); o.start(t); o.stop(t + 0.12);
+          } catch (e) {}
+        }
+        /* 짧은 공기/물 스치는 소리 — 재생 시작 같은 한 번짜리 */
+        function hiss(dur, vol, freq, at) {
+          var c = ac(); if (!c) return;
+          try {
+            var t = c.currentTime + (at || 0);
+            var s = c.createBufferSource(); s.buffer = pink(c);
+            var f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq || 900; f.Q.value = 0.7;
+            var g = c.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(vol || 0.03, t + 0.05);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.4));
+            s.connect(f); f.connect(g); g.connect(c.destination);
+            s.start(t); s.stop(t + (dur || 0.4) + 0.06);
+          } catch (e) {}
+        }
+
+        return {
+          pal: pal, rr: rr, lg: lg, rg: rg, txt: txt, panel: panel, led: led, chip: chip,
+          box3: box3, pipe: pipe, clock: clockStr, hud: hud, isDark: function () { return dark; },
+          flowPath: flowPath, pathInfo: pathInfo, pointOn: pointOn, tag: tag, mallet: mallet,
+          sync: sync, pump: pump, spray: spray, bgm: bgm, alarm: alarm, chime: chime, clack: clack,
+          hiss: hiss, blip: blip, FONT: FONT, MONO: MONO
+        };
+      })();
+
+      /* ══ 시뮬레이터 ① 표 2.2.1 압력 대조 — 초고퀄 HMI ══════════════ */
+      (function () {
+        "use strict";
+        var el = document.getElementById("esfr1");
+        if (!el) return;
+        var cv = document.getElementById("es1Cv");
+        var ctx = cv.getContext("2d");
+        var CW = 1000, CH = 620;
+        (function hidpi() {
+          var s = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+          cv.width = Math.round(CW * s); cv.height = Math.round(CH * s);
+          try { ctx.setTransform(s, 0, 0, s, 0, 0); } catch (e) {}
+        })();
+
+        var ROWS = [[13.7, 12.2], [13.7, 10.7], [12.2, 10.7], [10.7, 9.1], [9.1, 7.6]];
+        var KC = [360, 320, 240, 240, 200];
+        var KL = ["360", "320", "240", "240", "200"];
+        var KS = ["하향식", "하향식", "하향식", "상향식", "하향식"];
+        var TBL = [
+          [0.28, 0.28, null, null, null],
+          [0.28, 0.28, null, null, null],
+          [0.17, 0.28, 0.36, 0.36, 0.52],
+          [0.14, 0.24, 0.36, 0.36, 0.52],
+          [0.10, 0.17, 0.24, 0.24, 0.34]
+        ];
+
+        var r = 0, k = 1, p = 0.28;
+        var sfx = true, bgmOn = false, playing = false;
+        var pmS = 0.28, active = 0, spin = 0, flowT = 0;
+        var NARR = null;   /* 해설 듣기 단일 토글 — 재생 버튼과 분리 */
+
+        function pmin() { return TBL[r][k]; }
+        function rnd(a, b) { return a + Math.random() * (b - a); }
+
+        /* ── 파티클 ── */
+        var DROP = [], FLAME = [], SMOKE = [], SPL = [], STEAM = [];
+        var spawnAcc = 0, flameAcc = 0, smokeAcc = 0;
+
+        function plumeHalf(y) {
+          var t = Math.max(0, Math.min(1, (252 - y) / 106));
+          return 24 + t * 42;
+        }
+
+        function spawnDrop() {
+          if (DROP.length > 135) return;
+          var big = Math.random() < 0.74;
+          var ang = rnd(-1, 1), sp = (0.9 + p * 1.1);
+          DROP.push({
+            x: 400 + ang * 26, y: rnd(173, 183),
+            vx: ang * 1.15 * sp, vy: rnd(2.4, 3.4),
+            rr: big ? rnd(3.4, 5.0) : rnd(1.5, 2.4),
+            big: big, life: 0
+          });
+        }
+        function spawnFlame() {
+          if (FLAME.length > 110) return;
+          FLAME.push({
+            x: rnd(368, 432), y: rnd(244, 256),
+            vx: rnd(-0.5, 0.5), vy: rnd(-3.6, -1.8),
+            life: 0, ttl: rnd(24, 46), rad: rnd(6, 12)
+          });
+        }
+        function spawnSmoke() {
+          if (SMOKE.length > 46) return;
+          SMOKE.push({
+            x: rnd(350, 450), y: rnd(150, 180),
+            vx: rnd(-0.7, 0.7), vy: rnd(-1.1, -0.35),
+            life: 0, ttl: rnd(55, 95), rad: rnd(9, 18)
+          });
+        }
+        function spawnSplash(x, y, steam) {
+          for (var i = 0; i < 2; i++) {
+            if (SPL.length < 80) SPL.push({ x: x, y: y, vx: rnd(-2.4, 2.4), vy: rnd(-2.6, -0.6), life: 0, ttl: rnd(10, 22), rad: rnd(1.6, 3) });
+          }
+          if (steam && STEAM.length < 34) STEAM.push({ x: x, y: y, vx: rnd(-0.5, 0.5), vy: rnd(-1.6, -0.6), life: 0, ttl: rnd(30, 60), rad: rnd(5, 11) });
+        }
+
+        function step(dt) {
+          var q = Math.min(3, dt / 16.7);
+          if (playing) flowT += dt;
+          spin += (playing ? 0.19 : 0) * q;   /* 일시정지하면 임펠러도 멈춘다 */
+          active += ((playing ? 1 : 0) - active) * Math.min(1, 0.12 * q);
+          pmS += (p - pmS) * Math.min(1, 0.16 * q);
+
+          flameAcc += (playing ? 2.1 : 1.1) * q;
+          while (flameAcc >= 1) { flameAcc -= 1; spawnFlame(); }
+          smokeAcc += (playing ? 0.5 : 0.28) * q;
+          while (smokeAcc >= 1) { smokeAcc -= 1; spawnSmoke(); }
+          if (playing) {
+            spawnAcc += (2.4 + p * 8) * q;
+            while (spawnAcc >= 1) { spawnAcc -= 1; spawnDrop(); }
+          }
+
+          var i, d;
+          for (i = FLAME.length - 1; i >= 0; i--) {
+            d = FLAME[i]; d.life += q;
+            d.y += d.vy * q; d.x += (d.vx + Math.sin((d.life + d.y) * 0.16) * 0.55) * q;
+            d.vy += 0.012 * q; d.rad *= (1 - 0.006 * q);
+            if (d.life > d.ttl || d.y < 146) FLAME.splice(i, 1);
+          }
+          for (i = SMOKE.length - 1; i >= 0; i--) {
+            d = SMOKE[i]; d.life += q;
+            d.x += d.vx * q; d.y += d.vy * q; d.rad *= (1 + 0.004 * q);
+            if (d.life > d.ttl) SMOKE.splice(i, 1);
+          }
+          for (i = DROP.length - 1; i >= 0; i--) {
+            d = DROP[i]; d.life += q;
+            if (!d.big && d.y > 178 && d.y < 254 && Math.abs(d.x - 400) < plumeHalf(d.y)) {
+              d.sweep = (d.sweep || 0) + q;
+              d.vy = Math.max(-1.6, d.vy - 0.55 * q);
+              d.vx += (d.x > 400 ? 1 : -1) * 0.45 * q;
+              if (d.sweep > 42) { DROP.splice(i, 1); continue; }
+            }
+            d.x += d.vx * q; d.y += d.vy * q;
+            if (d.y >= 436) { spawnSplash(d.x, 434, false); DROP.splice(i, 1); continue; }
+            if (d.y >= 252 && d.x > 352 && d.x < 448) { if (Math.random() < 0.35) spawnSplash(d.x, 252, true); DROP.splice(i, 1); continue; }
+            if (d.life > 220) DROP.splice(i, 1);
+          }
+          for (i = SPL.length - 1; i >= 0; i--) {
+            d = SPL[i]; d.life += q; d.x += d.vx * q; d.y += d.vy * q; d.vy += 0.22 * q;
+            if (d.life > d.ttl) SPL.splice(i, 1);
+          }
+          for (i = STEAM.length - 1; i >= 0; i--) {
+            d = STEAM[i]; d.life += q; d.x += d.vx * q; d.y += d.vy * q; d.rad *= (1 + 0.008 * q);
+            if (d.life > d.ttl) STEAM.splice(i, 1);
+          }
+        }
+
+        /* ── 창고 단면 ── */
+        function drawScene(P, now) {
+          var x0 = 24, y0 = 58, x1 = 600, y1 = 458;
+          var floor = 436, ceil = 96, store = 250, hx = 400, hd = 172;
+          var dark = HMI.isDark();
+
+          ctx.save();
+          HMI.rr(ctx, x0, y0, x1 - x0, y1 - y0, 13); ctx.clip();
+          ctx.fillStyle = P.bg1; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+          ctx.strokeStyle = P.grid; ctx.lineWidth = 1;
+          for (var gx = x0 + 44; gx < x1; gx += 52) { ctx.beginPath(); ctx.moveTo(gx, y0); ctx.lineTo(gx, floor); ctx.stroke(); }
+          for (var gy = y0 + 44; gy < floor; gy += 52) { ctx.beginPath(); ctx.moveTo(x0, gy); ctx.lineTo(x1, gy); ctx.stroke(); }
+
+          /* 바닥 */
+          ctx.fillStyle = P.concrete; ctx.fillRect(x0, floor, x1 - x0, y1 - floor);
+          ctx.strokeStyle = P.steelD; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(x0, floor); ctx.lineTo(x1, floor); ctx.stroke();
+
+          /* 천장 슬래브 + 트러스 */
+          ctx.fillStyle = HMI.lg(ctx, x0, ceil, x0, ceil + 12, [[0, P.steelL], [0.4, P.steel], [1, P.steelD]]);
+          ctx.fillRect(x0 + 6, ceil, x1 - x0 - 12, 12);
+          ctx.strokeStyle = P.steelD; ctx.lineWidth = 3.4;
+          ctx.beginPath(); ctx.moveTo(x0 + 6, ceil + 30); ctx.lineTo(x1 - 6, ceil + 30); ctx.stroke();
+          ctx.lineWidth = 1.8;
+          for (var tx = x0 + 8; tx < x1 - 16; tx += 48) {
+            ctx.beginPath(); ctx.moveTo(tx, ceil + 12); ctx.lineTo(tx + 24, ceil + 30); ctx.lineTo(tx + 48, ceil + 12); ctx.stroke();
+          }
+
+          /* 가지배관 + 행거 + 라이저 */
+          for (var hz = 108; hz < 580; hz += 160) {
+            ctx.strokeStyle = P.steelD; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(hz, ceil + 30); ctx.lineTo(hz, 144); ctx.stroke();
+          }
+          HMI.pipe(ctx, 38, 144, 592, 144, 13, P);
+          HMI.pipe(ctx, 50, 144, 50, floor + 10, 10, P);
+
+          /* ── 급수 동선 ── 저수조에서 올라와 가지배관을 타고 헤드로 내려가는 길.
+             재생 중에만 흐르고, 멈추면 그 자리에서 얼어붙는다. */
+          var flowC = dark ? "rgba(96,226,255,.95)" : "rgba(12,110,140,.92)";
+          var tagC = "#8fe9ff";
+          var fSpd = flowT * 0.075;
+          HMI.flowPath(ctx, [[50, floor + 4], [50, 147], [398, 145], [400, 170]], {
+            color: flowC, w: 3.2, phase: fSpd, arrowGap: 90,
+            alpha: playing ? 0.95 : 0.40
+          });
+          HMI.tag(ctx, "급수", 62, 300, tagC);
+
+          /* 랙 + 적재물 3단 */
+          function rack(rx, rw) {
+            var top = store;
+            ctx.fillStyle = P.rackD;
+            ctx.fillRect(rx, top, 9, floor - top);
+            ctx.fillRect(rx + rw - 9, top, 9, floor - top);
+            ctx.fillStyle = "rgba(255,255,255,.28)";
+            ctx.fillRect(rx + 2, top, 2, floor - top);
+            ctx.fillRect(rx + rw - 7, top, 2, floor - top);
+            var tiers = [top, 312, 374];
+            for (var t = 0; t < tiers.length; t++) {
+              var ty = tiers[t];
+              ctx.fillStyle = HMI.lg(ctx, rx, ty, rx, ty + 9, [[0, P.steelL], [1, P.steelD]]);
+              ctx.fillRect(rx, ty, rw, 9);
+              var px = rx + 10, pw = rw - 20;
+              HMI.box3(ctx, px, ty - 10, pw, 10, 8, P.pallet, P.pallet, P.rackD, "rgba(0,0,0,.22)");
+              var n = 3, gap = 5, cw = (pw - gap * (n + 1)) / n;
+              for (var ci = 0; ci < n; ci++) {
+                var cx = px + gap + ci * (cw + gap);
+                var ch = 40 - (ci % 2) * 6;
+                HMI.box3(ctx, cx, ty - 10 - ch, cw, ch, 9, P.carton, P.carton2, P.pallet, "rgba(0,0,0,.22)");
+                ctx.strokeStyle = "rgba(90,60,30,.35)"; ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.moveTo(cx + cw / 2, ty - 10 - ch); ctx.lineTo(cx + cw / 2, ty - 10); ctx.stroke();
+              }
+            }
+          }
+          rack(104, 192);
+          rack(336, 192);
+
+          /* 수치 주석 */
+          HMI.txt(ctx, "층고 " + ROWS[r][0] + " · 저장 " + ROWS[r][1] + " m", 34, 88, 20, P.cyan, 800, "left");
+
+          /* 플룸 발광 */
+          var glowA = dark ? 0.5 : 0.17;
+          ctx.save();
+          if (dark) ctx.globalCompositeOperation = "lighter";
+          ctx.fillStyle = HMI.rg(ctx, hx, store, 6, 150, [[0, "rgba(255,124,32," + (dark ? 0.5 : 0.3) + ")"], [0.45, "rgba(255,96,24," + (dark ? 0.16 : 0.13) + ")"], [1, "rgba(255,80,20,0)"]]);
+          ctx.beginPath();
+          ctx.moveTo(hx - 34, store + 2);
+          ctx.quadraticCurveTo(hx - 56, 190, hx - 64, 158);
+          ctx.lineTo(hx + 64, 158);
+          ctx.quadraticCurveTo(hx + 56, 190, hx + 34, store + 2);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = HMI.rg(ctx, hx, 128, 4, 110, [[0, "rgba(255,190,90," + (dark ? 0.34 : 0.16) + ")"], [1, "rgba(255,140,40,0)"]]);
+          ctx.beginPath(); ctx.ellipse(hx, 126, 90, 22, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+
+          /* 열기류 물결 */
+          ctx.strokeStyle = dark ? "rgba(255,180,100,.30)" : "rgba(214,86,20,.28)"; ctx.lineWidth = 2.2;
+          for (var w = 0; w < 3; w++) {
+            ctx.beginPath();
+            for (var yy = 250; yy > 152; yy -= 5) {
+              var xx = hx + (w - 1) * 26 + Math.sin((yy + now / 90 + w * 40) * 0.06) * (10 + w * 2);
+              if (yy === 250) ctx.moveTo(xx, yy); else ctx.lineTo(xx, yy);
+            }
+            ctx.stroke();
+          }
+
+          /* 불꽃 */
+          ctx.save();
+          if (dark) ctx.globalCompositeOperation = "lighter";
+          for (var i = 0; i < FLAME.length; i++) {
+            var f = FLAME[i], t = f.life / f.ttl;
+            ctx.globalAlpha = Math.max(0, 1 - t) * (dark ? 0.85 : 0.8);
+            ctx.fillStyle = t < 0.26 ? (dark ? "#fff3b0" : "#ffc93c") : t < 0.6 ? "#f97316" : (dark ? "#dc3a12" : "#c2410c");
+            ctx.beginPath(); ctx.arc(f.x, f.y, f.rad * (1 - t * 0.5) * (dark ? 1 : 1.3), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          for (var s = 0; s < SMOKE.length; s++) {
+            var sm = SMOKE[s], st = sm.life / sm.ttl;
+            ctx.globalAlpha = (1 - st) * (dark ? 0.12 : 0.06);
+            ctx.fillStyle = P.ink3;
+            ctx.beginPath(); ctx.arc(sm.x, sm.y, sm.rad, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          /* ── 열기류 동선 ── 불에서 천장으로 솟는 화살표 */
+          var plumeC = dark ? "#ffc46b" : "#b45309";
+          for (var pf = 0; pf < 5; pf++) {
+            var pft = ((flowT * 0.00042) + pf / 5) % 1;
+            var pfy = 248 - pft * 96;
+            var pfx = 400 + Math.sin((pfy + flowT * 0.12) * 0.055 + pf * 1.7) * (9 + pft * 15);
+            ctx.globalAlpha = Math.sin(pft * Math.PI) * 0.9;
+            ctx.fillStyle = dark ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.8)";
+            ctx.beginPath();
+            ctx.moveTo(pfx, pfy - 9.5); ctx.lineTo(pfx + 7, pfy + 3); ctx.lineTo(pfx - 7, pfy + 3);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = plumeC;
+            ctx.beginPath();
+            ctx.moveTo(pfx, pfy - 7); ctx.lineTo(pfx + 5, pfy + 2); ctx.lineTo(pfx - 5, pfy + 2);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          HMI.tag(ctx, "열기류", 312, 230, "#ffd79a");
+
+          /* 살수 우산 */
+          if (active > 0.02) {
+            ctx.strokeStyle = dark ? "rgba(120,215,255,.35)" : "rgba(37,99,235,.22)";
+            ctx.lineWidth = 1.6;
+            for (var jt = -3; jt <= 3; jt++) {
+              ctx.beginPath();
+              ctx.moveTo(hx + jt * 2, hd + 6);
+              ctx.quadraticCurveTo(hx + jt * 26, hd + 44, hx + jt * 30, hd + 70);
+              ctx.stroke();
+            }
+          }
+          /* 살수 콘 */
+          if (active > 0.02) {
+            ctx.fillStyle = dark ? "rgba(79,209,255," + (0.16 * active) + ")" : "rgba(37,99,235," + (0.11 * active) + ")";
+            ctx.beginPath();
+            ctx.moveTo(hx - 8, hd + 4); ctx.lineTo(hx - 118, floor); ctx.lineTo(hx + 118, floor); ctx.lineTo(hx + 8, hd + 4);
+            ctx.closePath(); ctx.fill();
+          }
+
+          /* ── 살수 동선 ── 헤드에서 연료면까지 내려가는 세 갈래 (점선 + 화살촉) */
+          var sprayC = dark ? "rgba(120,225,255,.9)" : "rgba(37,99,235,.72)";
+          var sSpd = flowT * 0.11;
+          HMI.flowPath(ctx, [[400, 178], [400, 300], [400, 424]], { color: sprayC, w: 2.6, phase: sSpd, arrowGap: 72, alpha: playing ? 0.72 : 0.26 });
+          HMI.flowPath(ctx, [[400, 178], [452, 300], [496, 424]], { color: sprayC, w: 2.2, phase: sSpd * 1.07, arrowGap: 72, alpha: playing ? 0.62 : 0.22 });
+          HMI.flowPath(ctx, [[400, 178], [348, 300], [304, 424]], { color: sprayC, w: 2.2, phase: sSpd * 0.94, arrowGap: 72, alpha: playing ? 0.62 : 0.22 });
+          HMI.tag(ctx, "살수", 296, 420, "#9fe9ff");
+
+          /* 물방울 */
+          for (var j = 0; j < DROP.length; j++) {
+            var d = DROP[j];
+            ctx.globalAlpha = (d.big ? 0.92 : 0.42) * (d.sweep ? Math.max(0.08, 1 - d.sweep / 42) : 1);
+            ctx.strokeStyle = d.big ? (dark ? "rgba(185,240,255,.55)" : "rgba(29,78,216,.35)") : (dark ? "rgba(92,200,240,.35)" : "rgba(59,130,246,.25)");
+            ctx.lineWidth = Math.max(1, d.rr * 0.9);
+            ctx.beginPath(); ctx.moveTo(d.x - d.vx * 3, d.y - d.vy * 3); ctx.lineTo(d.x, d.y); ctx.stroke();
+            ctx.fillStyle = d.big ? (dark ? "#7fd6f5" : "#1d4ed8") : (dark ? "#4aa8d8" : "#3b82f6");
+            ctx.beginPath(); ctx.arc(d.x, d.y, d.rr, 0, Math.PI * 2); ctx.fill();
+            if (d.big) {
+              ctx.globalAlpha = 0.3; ctx.fillStyle = "#ffffff";
+              ctx.beginPath(); ctx.arc(d.x - d.rr * 0.32, d.y - d.rr * 0.36, d.rr * 0.22, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+          ctx.globalAlpha = 1;
+          for (var k2 = 0; k2 < SPL.length; k2++) {
+            var sp = SPL[k2];
+            ctx.globalAlpha = 0.5 * (1 - sp.life / sp.ttl);
+            ctx.fillStyle = dark ? "#7fdcff" : "#2563eb";
+            ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.rad, 0, Math.PI * 2); ctx.fill();
+          }
+          for (var m = 0; m < STEAM.length; m++) {
+            var tm = STEAM[m];
+            ctx.globalAlpha = 0.10 * (1 - tm.life / tm.ttl);
+            ctx.fillStyle = dark ? "#cfeeff" : "#94a3b8";
+            ctx.beginPath(); ctx.arc(tm.x, tm.y, tm.rad, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          /* 헤드 */
+          ctx.strokeStyle = P.steelD; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.moveTo(hx, 144); ctx.lineTo(hx, 160); ctx.stroke();
+          ctx.fillStyle = HMI.lg(ctx, hx - 13, 160, hx + 13, 160, [[0, "#8a6a2f"], [0.4, "#edd28a"], [1, "#7a5a27"]]);
+          ctx.beginPath(); ctx.moveTo(hx - 11, 160); ctx.lineTo(hx + 11, 160); ctx.lineTo(hx + 7, 172); ctx.lineTo(hx - 7, 172); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = HMI.lg(ctx, hx - 20, 172, hx + 20, 180, [[0, "#f6e7bb"], [0.5, "#bb9440"], [1, "#6c5120"]]);
+          ctx.beginPath(); ctx.ellipse(hx, 173, 20, 5.4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = active > .35 ? "#ff4d3d" : "#e0a03a";
+          ctx.beginPath(); ctx.arc(hx, 167, 4.2, 0, Math.PI * 2); ctx.fill();
+          if (active > .05) {
+            ctx.globalAlpha = active * (0.5 + Math.sin(now / 160) * 0.18);
+            ctx.fillStyle = HMI.rg(ctx, hx, 172, 2, 40, [[0, "rgba(255,80,60,.9)"], [1, "rgba(255,80,60,0)"]]);
+            ctx.beginPath(); ctx.arc(hx, 172, 40, 0, Math.PI * 2); ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+          /* 가동 하이라이트 — 헤드 주위로 번지는 물빛 링 */
+          if (active > .05 && playing) {
+            ctx.globalAlpha = active * 0.8;
+            ctx.strokeStyle = dark ? "rgba(96,226,255,.8)" : "rgba(13,110,150,.6)";
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(hx, 172, 26 + 7 * Math.sin(now / 240), 0, Math.PI * 2); ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+
+          /* 선단 압력 게이지 */
+          var gcx = 78, gcy = 196, gr = 24;
+          ctx.strokeStyle = P.steelD; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(64, 144); ctx.lineTo(64, 174); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(64, 196); ctx.lineTo(gcx - gr, 196); ctx.stroke();
+          ctx.fillStyle = HMI.rg(ctx, gcx - 6, gcy - 8, 2, gr + 8, [[0, P.steelL], [1, P.steelD]]);
+          ctx.beginPath(); ctx.arc(gcx, gcy, gr + 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = dark ? "#0b1f2b" : "#fbffff";
+          ctx.beginPath(); ctx.arc(gcx, gcy, gr, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = P.ink3; ctx.lineWidth = 1.8;
+          for (var tg = 0; tg <= 4; tg++) {
+            var ang = (-135 + tg * 67.5) * Math.PI / 180;
+            ctx.beginPath();
+            ctx.moveTo(gcx + Math.cos(ang) * (gr - 8), gcy + Math.sin(ang) * (gr - 8));
+            ctx.lineTo(gcx + Math.cos(ang) * (gr - 2), gcy + Math.sin(ang) * (gr - 2));
+            ctx.stroke();
+          }
+          var pa = (-135 + Math.max(0, Math.min(1, pmS / 0.8)) * 270) * Math.PI / 180;
+          ctx.strokeStyle = P.red; ctx.lineWidth = 3; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(gcx, gcy);
+          ctx.lineTo(gcx + Math.cos(pa) * (gr - 9), gcy + Math.sin(pa) * (gr - 9)); ctx.stroke();
+          ctx.lineCap = "butt";
+          ctx.fillStyle = P.ink; ctx.beginPath(); ctx.arc(gcx, gcy, 2.8, 0, Math.PI * 2); ctx.fill();
+          HMI.txt(ctx, pmS.toFixed(2), gcx, gcy + gr + 22, 18, P.ink, 800, "center", true);
+          
+
+          /* 헤드 상세 콜아웃 */
+          var ccx = 514, ccy = 196, ccr = 54;
+          ctx.setLineDash([6, 6]); ctx.strokeStyle = P.ink3; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(ccx - ccr + 6, ccy - 26); ctx.lineTo(hx + 24, 162); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = dark ? "rgba(8,26,38,.95)" : "rgba(255,255,255,.96)";
+          ctx.beginPath(); ctx.arc(ccx, ccy, ccr, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = P.cyan; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.save();
+          ctx.beginPath(); ctx.arc(ccx, ccy, ccr - 2, 0, Math.PI * 2); ctx.clip();
+          var dy0 = ccy - 36;
+          ctx.strokeStyle = P.steelD; ctx.lineWidth = 8;
+          ctx.beginPath(); ctx.moveTo(ccx, dy0); ctx.lineTo(ccx, dy0 + 16); ctx.stroke();
+          ctx.fillStyle = HMI.lg(ctx, ccx - 17, dy0 + 16, ccx + 17, dy0 + 16, [[0, "#8a6a2f"], [0.4, "#e8cd85"], [1, "#7a5a27"]]);
+          ctx.beginPath(); ctx.moveTo(ccx - 14, dy0 + 16); ctx.lineTo(ccx + 14, dy0 + 16); ctx.lineTo(ccx + 9, dy0 + 32); ctx.lineTo(ccx - 9, dy0 + 32); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = HMI.lg(ctx, ccx - 26, dy0 + 32, ccx + 26, dy0 + 40, [[0, "#f6e7bb"], [0.5, "#bb9440"], [1, "#6c5120"]]);
+          ctx.beginPath(); ctx.ellipse(ccx, dy0 + 34, 26, 7, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255,80,60," + (0.4 + active * 0.5) + ")";
+          ctx.beginPath(); ctx.arc(ccx, dy0 + 28, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          HMI.txt(ctx, "ESFR", ccx, ccy - ccr + 20, 15, P.cyan, 800, "center");
+
+          ctx.restore();
+          HMI.rr(ctx, x0, y0, x1 - x0, y1 - y0, 13);
+          ctx.strokeStyle = P.panelLine; ctx.lineWidth = 1.6; ctx.stroke();
+        }
+
+        function drawPressure(P) {
+          var x = 612, y = 58, w = 362, h = 190;
+          HMI.panel(ctx, P, x, y, w, h, "헤드선단 압력", "표 2.2.1");
+          var mn = pmin();
+          var ok = mn !== null && p >= mn - 1e-9;
+          var st = mn === null ? "표 값 없음" : ok ? "충족" : "미달";
+          var col = mn === null ? P.amber : ok ? P.green : P.red;
+          HMI.led(ctx, x + w - 98, y + 38, 6, col, true);
+          HMI.txt(ctx, st, x + w - 86, y + 44, 20, col, 800, "left");
+
+          var base = y + 156, top = y + 74, k2 = 0.8;
+          function py(v) { return base - Math.min(v, k2) / k2 * (base - top); }
+          ctx.strokeStyle = P.ink3; ctx.lineWidth = 1.2;
+          [0, 0.2, 0.4, 0.6, 0.8].forEach(function (v) {
+            ctx.beginPath(); ctx.moveTo(x + 56, py(v)); ctx.lineTo(x + w - 16, py(v)); ctx.stroke();
+            HMI.txt(ctx, v.toFixed(1), x + 48, py(v) + 7, 18, P.ink3, 700, "right", true);
+          });
+          var bw = 56;
+          if (mn !== null) {
+            var by = py(mn);
+            ctx.fillStyle = P.amber; ctx.globalAlpha = .45;
+            ctx.fillRect(x + 96, by, bw, base - by); ctx.globalAlpha = 1;
+            ctx.strokeStyle = P.amber; ctx.lineWidth = 2;
+            ctx.strokeRect(x + 96, by, bw, base - by);
+            HMI.txt(ctx, mn.toFixed(2), x + 96 + bw / 2, by - 10, 24, P.amber, 800, "center", true);
+          } else {
+            HMI.txt(ctx, "—", x + 96 + bw / 2, base - 10, 26, P.amber, 800, "center");
+          }
+          var yP = py(p);
+          ctx.fillStyle = ok ? "rgba(4,121,74,.40)" : "rgba(180,35,24,.40)";
+          ctx.fillRect(x + 232, yP, bw, base - yP);
+          ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.strokeRect(x + 232, yP, bw, base - yP);
+          HMI.txt(ctx, p.toFixed(2), x + 232 + bw / 2, yP - 10, 24, col, 800, "center", true);
+          HMI.txt(ctx, "표 2.2.1", x + 96 + bw / 2, base + 24, 18, P.ink3, 800, "center");
+          HMI.txt(ctx, "설정", x + 232 + bw / 2, base + 24, 18, P.ink3, 800, "center");
+
+        }
+
+        function drawFlow(P, now) {
+          var x = 612, y = 256, w = 362, h = 202;
+          HMI.panel(ctx, P, x, y, w, h, "방수량 · 수원", "12개");
+          var q = KC[k] * Math.sqrt(10 * p);
+          var q12 = q * 12;
+          var vol = q12 * 60 / 1000;
+          var maxQ = Math.max(6000, Math.ceil(q12 / 1000) * 1000);
+          var dark = HMI.isDark();
+
+          var cx = x + 94, cy = y + 124, rad = 58;
+          ctx.fillStyle = dark ? "rgba(5,18,26,.75)" : "rgba(248,252,255,.95)";
+          ctx.beginPath(); ctx.arc(cx, cy, rad + 9, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = P.panelLine; ctx.lineWidth = 1.6; ctx.stroke();
+          var a0 = 135 * Math.PI / 180, a1 = 405 * Math.PI / 180;
+          ctx.strokeStyle = P.line; ctx.lineWidth = 9;
+          ctx.beginPath(); ctx.arc(cx, cy, rad, a0, a1); ctx.stroke();
+          ctx.strokeStyle = P.cyan; ctx.lineWidth = 9;
+          ctx.beginPath(); ctx.arc(cx, cy, rad, a0, a0 + (a1 - a0) * Math.min(1, q12 / maxQ)); ctx.stroke();
+          var na = a0 + (a1 - a0) * Math.min(1, q12 / maxQ);
+          ctx.strokeStyle = P.ink; ctx.lineWidth = 3; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(na) * (rad - 22), cy + Math.sin(na) * (rad - 22)); ctx.stroke();
+          ctx.lineCap = "butt";
+          ctx.fillStyle = P.ink; ctx.beginPath(); ctx.arc(cx, cy, 3.4, 0, Math.PI * 2); ctx.fill();
+          HMI.txt(ctx, fmt2k(q12), cx, cy + 31, 18, P.ink, 800, "center", true);
+          HMI.txt(ctx, "L/min · 12개", cx, cy + 44, 15, P.ink3, 800, "center");
+
+          var tx = x + 212, ty = y + 56, tw = 136, th = 126;
+          HMI.txt(ctx, "60분 수원", tx + tw / 2, ty - 8, 18, P.ink3, 800, "center");
+          HMI.rr(ctx, tx, ty, tw, th, 9);
+          ctx.fillStyle = dark ? "rgba(6,22,32,.85)" : "rgba(240,248,252,.95)";
+          ctx.fill();
+          ctx.strokeStyle = P.steel; ctx.lineWidth = 2.4; ctx.stroke();
+          var lvl = Math.max(0.05, Math.min(1, vol / 500));
+          var wy = ty + th - th * lvl;
+          ctx.save();
+          HMI.rr(ctx, tx + 2, ty + 2, tw - 4, th - 4, 8); ctx.clip();
+          ctx.fillStyle = HMI.lg(ctx, tx, wy, tx, ty + th, [[0, "rgba(79,209,255,.8)"], [1, "rgba(37,99,235,.55)"]]);
+          ctx.beginPath(); ctx.moveTo(tx, wy);
+          for (var wx = 0; wx <= tw; wx += 7) ctx.lineTo(tx + wx, wy + Math.sin((wx + now / 130) * 0.06) * 3.2);
+          ctx.lineTo(tx + tw, ty + th); ctx.lineTo(tx, ty + th); ctx.closePath(); ctx.fill();
+          ctx.restore();
+          HMI.txt(ctx, vol.toFixed(3) + " ㎥", tx + tw / 2, ty + 46, 21, dark ? "#eafcff" : "#0b4f6c", 800, "center", true);
+        }
+
+        function drawPump(P, now) {
+          var x = 24, y = 468, w = 950, h = 140;
+          HMI.panel(ctx, P, x, y, w, h, "가압송수 계통", "저수조 → 펌프 → 유량계");
+          var cy = y + 92;
+          var q = KC[k] * Math.sqrt(10 * p), q12 = q * 12, vol = q12 * 60 / 1000;
+
+          var tx = x + 26, tw = 190, th = 56, ty = y + 62;
+          HMI.rr(ctx, tx, ty, tw, th, 8);
+          ctx.fillStyle = HMI.isDark() ? "rgba(6,22,32,.9)" : "rgba(240,248,252,.95)"; ctx.fill();
+          ctx.strokeStyle = P.steel; ctx.lineWidth = 2.2; ctx.stroke();
+          var lvl = Math.max(0.06, Math.min(1, vol / 500));
+          ctx.save();
+          HMI.rr(ctx, tx + 2, ty + 2, tw - 4, th - 4, 7); ctx.clip();
+          var wy = ty + th - (th - 4) * lvl;
+          ctx.fillStyle = HMI.lg(ctx, tx, wy, tx, ty + th, [[0, "rgba(79,209,255,.75)"], [1, "rgba(37,99,235,.5)"]]);
+          ctx.beginPath(); ctx.moveTo(tx, wy);
+          for (var wx = 0; wx <= tw; wx += 7) ctx.lineTo(tx + wx, wy + Math.sin((wx + now / 150) * 0.07) * 2.8);
+          ctx.lineTo(tx + tw, ty + th); ctx.lineTo(tx, ty + th); ctx.closePath(); ctx.fill();
+          ctx.restore();
+          HMI.txt(ctx, "저수조", tx + tw / 2, ty - 8, 16, P.ink3, 800, "center");
+
+          HMI.pipe(ctx, tx + tw, cy + 4, 320, cy + 4, 11, P);
+
+          ctx.fillStyle = HMI.lg(ctx, 320, cy - 28, 400, cy + 28, [[0, P.steelL], [0.5, P.steel], [1, P.steelD]]);
+          HMI.rr(ctx, 388, cy - 18, 56, 36, 5); ctx.fill();
+          ctx.strokeStyle = P.steelD; ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.fillStyle = P.steelD;
+          for (var vv = 0; vv < 4; vv++) ctx.fillRect(396 + vv * 12, cy - 14, 5, 28);
+          ctx.fillStyle = HMI.rg(ctx, 322, cy, 4, 32, [[0, P.steelL], [0.6, P.steel], [1, P.steelD]]);
+          ctx.beginPath(); ctx.arc(322, cy, 29, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = P.steelD; ctx.lineWidth = 2.2; ctx.stroke();
+          ctx.fillStyle = HMI.isDark() ? "#0b1f2b" : "#f7fbfe";
+          ctx.beginPath(); ctx.arc(322, cy, 20, 0, Math.PI * 2); ctx.fill();
+          ctx.save();
+          ctx.translate(322, cy); ctx.rotate(spin);
+          ctx.fillStyle = P.cyan;
+          for (var bl = 0; bl < 6; bl++) {
+            ctx.rotate(Math.PI / 3);
+            ctx.beginPath(); ctx.ellipse(10, 0, 9.5, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          ctx.fillStyle = P.ink; ctx.beginPath(); ctx.arc(322, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+          HMI.led(ctx, 322, cy - 44, 5, playing ? P.green : P.ink3, playing);
+          HMI.txt(ctx, playing ? "펌프 기동" : "펌프 정지", 322, cy - 54, 17, playing ? P.green : P.ink3, 800, "center");
+
+          HMI.pipe(ctx, 322, cy - 29, 322, y + 44, 11, P);
+          HMI.pipe(ctx, 322, y + 44, 514, y + 44, 11, P);
+          HMI.pipe(ctx, 514, y + 44, 514, cy + 2, 11, P);
+
+          /* ── 급수 계통 동선 ── 저수조 → 펌프 → 유량계로 지나가는 물 */
+          var pFlowC = HMI.isDark() ? "rgba(96,226,255,.9)" : "rgba(12,110,140,.85)";
+          HMI.flowPath(ctx, [[tx + tw, cy + 4], [322, cy + 4], [322, y + 48], [514, y + 48], [514, cy + 2]], {
+            color: pFlowC, w: 3, phase: flowT * 0.08, arrowGap: 96,
+            alpha: playing ? 0.9 : 0.32
+          });
+          if (playing) {
+            ctx.globalAlpha = 0.35 + 0.2 * Math.sin(now / 300);
+            ctx.strokeStyle = pFlowC; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.arc(322, cy, 36 + 4 * Math.sin(now / 260), 0, Math.PI * 2); ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+
+          var mx = 514, my = cy + 2;
+          ctx.fillStyle = HMI.isDark() ? "#0b1f2b" : "#fbffff";
+          ctx.beginPath(); ctx.arc(mx, my, 27, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = P.steel; ctx.lineWidth = 2.8; ctx.stroke();
+          var mf = Math.min(1, q12 / 8000);
+          ctx.strokeStyle = P.cyan; ctx.lineWidth = 2.8; ctx.lineCap = "round";
+          ctx.beginPath(); ctx.moveTo(mx, my);
+          ctx.lineTo(mx + Math.cos((-135 + mf * 270) * Math.PI / 180) * 18, my + Math.sin((-135 + mf * 270) * Math.PI / 180) * 18);
+          ctx.stroke(); ctx.lineCap = "butt";
+          HMI.txt(ctx, "유량계", mx, my + 44, 15, P.ink3, 800, "center");
+
+          function tile(tx2, label, val, unit, col) {
+            HMI.rr(ctx, tx2, y + 52, 190, 76, 10);
+            ctx.fillStyle = HMI.isDark() ? "rgba(6,22,32,.8)" : "rgba(246,251,254,.95)"; ctx.fill();
+            ctx.strokeStyle = P.panelLine; ctx.lineWidth = 1.4; ctx.stroke();
+            HMI.txt(ctx, label, tx2 + 12, y + 74, 16, P.ink3, 800, "left");
+            HMI.txt(ctx, val, tx2 + 12, y + 112, 29, col || P.ink, 800, "left", true);
+            HMI.txt(ctx, unit, tx2 + 12 + ctx.measureText(val).width + 8, y + 112, 15, P.ink3, 800, "left");
+          }
+          tile(x + 560, "12개 동시 방수", fmt2k(q12), "L/min", P.cyan);
+          tile(x + 584 + 172, "헤드 1개", fmt2(q), "L/min", P.ink);
+        }
+
+        function paint(now) {
+          var P = HMI.pal();
+          ctx.clearRect(0, 0, CW, CH);
+          ctx.fillStyle = HMI.lg(ctx, 0, 0, CW, CH, [[0, P.bg0], [0.5, P.bg1], [1, P.bg0]]);
+          ctx.fillRect(0, 0, CW, CH);
+          ctx.strokeStyle = P.grid; ctx.lineWidth = 1;
+          for (var gx = 0; gx < CW; gx += 50) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, CH); ctx.stroke(); }
+          for (var gy = 0; gy < CH; gy += 50) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(CW, gy); ctx.stroke(); }
+          HMI.hud(ctx, P, "ESFR RACK WAREHOUSE · LINE A", "표 2.2.1 · 식 (2.2.1) — 진압이 아니라 압력 대조");
+          var stCol = playing ? P.green : P.ink3;
+          HMI.led(ctx, 470, 28, 5, stCol, playing);
+          HMI.txt(ctx, playing ? "동선 재생 중" : "일시정지", 482, 34, 17, stCol, 800, "left");
+          drawScene(P, now);
+          drawPressure(P);
+          drawFlow(P, now);
+          drawPump(P, now);
+        }
+
+        function update(speak) {
+          var mn = pmin();
+          var q = KC[k] * Math.sqrt(10 * p);
+          var q12 = q * 12;
+          var vol = q12 * 60 / 1000;
+          document.getElementById("es1Min").textContent = (mn === null) ? "—" : mn.toFixed(2);
+          document.getElementById("es1Q").textContent = fmt2(q);
+          document.getElementById("es1Q12").textContent = fmt2k(q12);
+          document.getElementById("es1V").textContent = vol.toFixed(3);
+          document.getElementById("es1Pv").textContent = p.toFixed(2);
+          document.getElementById("es1Tag").textContent = ROWS[r][0] + " · " + ROWS[r][1] + " · K " + KL[k] + (k === 3 ? " 상향" : "");
+          document.getElementById("es1E1").textContent = String(KC[k]);
+          document.getElementById("es1E2").textContent = p.toFixed(2) + " MPa";
+          document.getElementById("es1E3").textContent = (mn === null) ? "표에 값 없음" : mn.toFixed(2) + " MPa";
+          document.getElementById("es1E4").textContent = "√(10 × " + p.toFixed(2) + ") ≈ " + Math.sqrt(10 * p).toFixed(5) + " → " + KC[k] + " × " + Math.sqrt(10 * p).toFixed(5) + " ≈ " + q.toFixed(2) + " L/min";
+          document.getElementById("es1E5").textContent = q.toFixed(2) + " × 12 × 60 = " + fmt(q12 * 60) + " L = " + vol.toFixed(3) + " ㎥";
+          var sum = document.getElementById("es1Sum");
+          if (sum) sum.textContent = "⚙️ 세부 조건 조절 · " + ROWS[r][0] + "·" + ROWS[r][1] + " m · K " + KL[k] + " · " + p.toFixed(2) + " ㎫";
+
+          var cA = document.getElementById("es1ChipA");
+          var cB = document.getElementById("es1ChipB");
+          var cC = document.getElementById("es1ChipC");
+          cA.className = "pw-chip"; cB.className = "pw-chip"; cC.className = "pw-chip dim";
+          if (mn === null) {
+            cA.textContent = "표에 값 없음 — 판정하지 않음";
+            cA.className = "pw-chip mid";
+            cB.textContent = "임의 압력의 계산값";
+            cC.textContent = "60분 " + vol.toFixed(3) + " ㎥ · 법정 최소수원 아님";
+          } else if (p >= mn - 1e-9) {
+            cA.textContent = "표 2.2.1 충족";
+            cA.className = "pw-chip ok";
+            cB.textContent = "최소 " + mn.toFixed(2) + " ≤ 설정 " + p.toFixed(2) + " MPa";
+            cC.textContent = "60분 " + vol.toFixed(3) + " ㎥";
+          } else {
+            cA.textContent = "표 2.2.1 미달";
+            cA.className = "pw-chip bad";
+            cB.textContent = (mn - p).toFixed(2) + " MPa 부족";
+            cC.textContent = "60분 " + vol.toFixed(3) + " ㎥";
+          }
+
+          var narr = document.getElementById("es1Narr");
+          var txt;
+          if (mn === null) {
+            txt = "최대층고 " + ROWS[r][0] + " m · 최대저장높이 " + ROWS[r][1] + " m 행의 K " + KL[k] + " " + KS[k] + " 칸에는 표 값이 없습니다. 이때는 미달이 아니라 판정하지 않음으로 둡니다. 화면의 유량과 60분 수원 " + vol.toFixed(3) + " 세제곱미터는 입력한 압력으로 계산한 임의 압력의 계산값이며, 표의 법정 최소수원이 아닙니다.";
+          } else if (p >= mn - 1e-9) {
+            txt = "최대층고 " + ROWS[r][0] + " m · 최대저장높이 " + ROWS[r][1] + " m 행의 K " + KL[k] + " " + KS[k] + " 헤드는 최소 " + mn.toFixed(2) + " MPa가 필요합니다. 설정 " + p.toFixed(2) + " MPa는 표 값을 채우고, 선단 유량은 " + q.toFixed(2) + " 리터 매분, 60분 수원은 " + vol.toFixed(3) + " 세제곱미터입니다.";
+          } else {
+            txt = "최소 " + mn.toFixed(2) + " MPa가 필요한데 설정이 " + p.toFixed(2) + " MPa입니다. " + (mn - p).toFixed(2) + " MPa 모자라 선단 유량이 " + q.toFixed(2) + " 리터 매분으로 떨어집니다.";
+          }
+          narr.textContent = txt;
+          paint(performance.now());
+          /* 낭독은 ▶ 재생·값 변경에서 자동으로 나오지 않는다. 🔊 해설 듣기로만 읽는다. */
+          if (NARR && NARR.isOn()) NARR.cancel();
+        }
+
+        /* ── 조작 ── */
+        var rP = document.getElementById("es1Pr");
+        rP.addEventListener("input", function () { p = +rP.value; update(true); });
+
+        Array.prototype.forEach.call(document.querySelectorAll("#es1Row .pw-mode"), function (btn) {
+          btn.addEventListener("click", function () {
+            r = +btn.getAttribute("data-row");
+            Array.prototype.forEach.call(document.querySelectorAll("#es1Row .pw-mode"), function (b) { b.classList.toggle("on", b === btn); });
+            update(true);
+          });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("#es1K .pw-mode"), function (btn) {
+          btn.addEventListener("click", function () {
+            k = +btn.getAttribute("data-k");
+            Array.prototype.forEach.call(document.querySelectorAll("#es1K .pw-mode"), function (b) { b.classList.toggle("on", b === btn); });
+            update(true); if (sfx) HMI.clack();
+          });
+        });
+
+        function setRow(i) { r = i; Array.prototype.forEach.call(document.querySelectorAll("#es1Row .pw-mode"), function (b) { b.classList.toggle("on", +b.getAttribute("data-row") === i); }); }
+        function setK(i) { k = i; Array.prototype.forEach.call(document.querySelectorAll("#es1K .pw-mode"), function (b) { b.classList.toggle("on", +b.getAttribute("data-k") === i); }); }
+
+        document.getElementById("es1Bad").addEventListener("click", function () {
+          setRow(0); setK(1); p = 0.10; rP.value = "0.10"; update(true); if (sfx) HMI.alarm();
+        });
+        document.getElementById("es1Good").addEventListener("click", function () {
+          setRow(0); setK(1); p = 0.28; rP.value = "0.28"; update(true); if (sfx) HMI.chime();
+        });
+        document.getElementById("es1Reset").addEventListener("click", function () {
+          setRow(0); setK(1); p = 0.28; rP.value = "0.28"; pmS = 0.28; update(false); if (sfx) HMI.clack();
+        });
+
+        var sBtn = document.getElementById("es1Sfx"), bBtn = document.getElementById("es1Bgm");
+        NARR = makeNarr("es1NarrBtn", "es1Narr");
+        sBtn.addEventListener("click", function () {
+          sfx = !sfx; sBtn.classList.toggle("on", sfx); sBtn.setAttribute("aria-pressed", sfx ? "true" : "false");
+          if (!sfx) { HMI.pump(false); HMI.spray(false); }
+          else if (playing) { HMI.pump(true); HMI.spray(true); }
+        });
+        bBtn.addEventListener("click", function () {
+          bgmOn = !bgmOn; bBtn.classList.toggle("on", bgmOn); bBtn.setAttribute("aria-pressed", bgmOn ? "true" : "false");
+          HMI.bgm(bgmOn);
+        });
+
+        var playBtn = document.getElementById("es1Play");
+        function setPlay(on) {
+          playing = on;
+          playBtn.classList.toggle("on", on);
+          playBtn.textContent = on ? "⏸ 일시정지" : "▶ 재생";
+          playBtn.setAttribute("aria-pressed", on ? "true" : "false");
+          if (on) {
+            if (sfx) { HMI.pump(true); HMI.hiss(0.55, 0.022, 760, 0); }
+            setTimeout(function () { if (playing && sfx) HMI.spray(true); }, 300);
+          } else {
+            HMI.pump(false); HMI.spray(false);
+          }
+        }
+        playBtn.addEventListener("click", function () { setPlay(!playing); });
+
+        /* ── 루프 ── */
+        var lastT = 0, lastPaint = 0, visible = true, lastClk = "";
+        if ("IntersectionObserver" in window) {
+          try { new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { rootMargin: "160px" }).observe(el); } catch (e) {}
+        }
+        function frame(now) {
+          var dt = lastT ? Math.min(90, now - lastT) : 16; lastT = now;
+          if (visible) {
+            step(dt);
+            if (playing || now - lastPaint > 110) { paint(now); lastPaint = now; }
+            var c = HMI.clock();
+            if (c !== lastClk) { lastClk = c; var ce = document.getElementById("es1Clk"); if (ce) ce.textContent = c; }
+          }
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+
+        update(false);
+      })();
+
+      /* ══ 시뮬레이터 ② 보·경사·장애물 이격 판정 — 초고퀄 HMI ════════ */
+      (function () {
+        "use strict";
+        var el = document.getElementById("esfr2");
+        if (!el) return;
+        var cv = document.getElementById("es2Cv");
+        var ctx = cv.getContext("2d");
+        var CW = 1000, CH = 620;
+        (function hidpi() {
+          var s = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+          cv.width = Math.round(CW * s); cv.height = Math.round(CH * s);
+          try { ctx.setTransform(s, 0, 0, s, 0, 0); } catch (e) {}
+        })();
+
+        var a = 1.8, b = 8.0, sl = 5.0, d = 0.6, h = 120;
+        var sfx = true, bgmOn = false, playing = false;
+        var active = 0, flowT = 0;
+        var NARR = null;   /* 해설 듣기 단일 토글 — 재생 버튼과 분리 */
+
+        /* 표 2.7.1.8(1) — 수평거리(m) → 요구 수직거리(mm) */
+        function reqH(x) {
+          if (x < 0.3) return 0;
+          if (x < 0.5) return 40;
+          if (x < 0.7) return 75;
+          if (x < 0.8) return 140;
+          if (x < 0.9) return 200;
+          if (x < 1.1) return 250;
+          if (x < 1.2) return 300;
+          if (x < 1.4) return 380;
+          if (x < 1.5) return 460;
+          if (x < 1.7) return 560;
+          if (x < 1.8) return 660;
+          return 790;
+        }
+        function beamOk() {
+          var A = a * b;
+          if (a < 0.9) return false;
+          if (a < 2.3) return true;
+          return A <= 28 + 1e-9;
+        }
+
+        function rnd(x, y) { return x + Math.random() * (y - x); }
+
+        var DROP = [], FLAME = [], SMOKE = [], SPL = [];
+        var dAcc = 0, fAcc = 0;
+
+        function step(dt) {
+          var q = Math.min(3, dt / 16.7);
+          if (playing) flowT += dt;
+          active += ((playing ? 1 : 0) - active) * Math.min(1, 0.12 * q);
+          if (playing) {
+            dAcc += 6.5 * q;
+            while (dAcc >= 1) {
+              dAcc -= 1;
+              if (DROP.length < 140) DROP.push({ x: rnd(468, 490), y: rnd(186, 192), vx: rnd(-1.3, 1.3), vy: rnd(2.8, 4), r: rnd(2, 4.8), life: 0 });
+            }
+          }
+          fAcc += (playing ? 1.6 : 0.9) * q;
+          while (fAcc >= 1) {
+            fAcc -= 1;
+            if (FLAME.length < 70) FLAME.push({ x: rnd(408, 452), y: rnd(298, 308), vx: rnd(-0.5, 0.5), vy: rnd(-3, -1.6), life: 0, ttl: rnd(24, 46), rad: rnd(7, 15) });
+            if (SMOKE.length < 30) SMOKE.push({ x: rnd(400, 462), y: rnd(190, 250), vx: rnd(-0.6, 0.6), vy: rnd(-0.9, -0.3), life: 0, ttl: rnd(60, 110), rad: rnd(12, 24) });
+          }
+          var i, o;
+          for (i = DROP.length - 1; i >= 0; i--) {
+            o = DROP[i]; o.life += q; o.x += o.vx * q; o.y += o.vy * q;
+            if (o.y > 334 && o.y < 378) { if (SPL.length < 60) SPL.push({ x: o.x, y: 378, vx: rnd(-1.6, 1.6), vy: rnd(-1.8, -0.4), life: 0, ttl: rnd(8, 18) }); DROP.splice(i, 1); continue; }
+            if (o.life > 160) DROP.splice(i, 1);
+          }
+          for (i = FLAME.length - 1; i >= 0; i--) {
+            o = FLAME[i]; o.life += q; o.y += o.vy * q; o.x += (o.vx + Math.sin((o.life + o.y) * 0.2) * 0.5) * q;
+            if (o.life > o.ttl || o.y < 152) FLAME.splice(i, 1);
+          }
+          for (i = SMOKE.length - 1; i >= 0; i--) {
+            o = SMOKE[i]; o.life += q; o.x += o.vx * q; o.y += o.vy * q; o.rad *= (1 + 0.005 * q);
+            if (o.life > o.ttl) SMOKE.splice(i, 1);
+          }
+          for (i = SPL.length - 1; i >= 0; i--) {
+            o = SPL[i]; o.life += q; o.x += o.vx * q; o.y += o.vy * q; o.vy += 0.2 * q;
+            if (o.life > o.ttl) SPL.splice(i, 1);
+          }
+        }
+
+        function drawSection(P, now) {
+          var x0 = 24, y0 = 58, x1 = 600, y1 = 398;
+          var floor = 380, dark = HMI.isDark();
+          ctx.save();
+          HMI.rr(ctx, x0, y0, x1 - x0, y1 - y0, 13); ctx.clip();
+          ctx.fillStyle = P.bg1; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+          ctx.strokeStyle = P.grid; ctx.lineWidth = 1;
+          for (var gx = x0 + 40; gx < x1; gx += 52) { ctx.beginPath(); ctx.moveTo(gx, y0); ctx.lineTo(gx, floor); ctx.stroke(); }
+          for (var gy = y0 + 40; gy < floor; gy += 52) { ctx.beginPath(); ctx.moveTo(x0, gy); ctx.lineTo(x1, gy); ctx.stroke(); }
+
+          var cxl = 36, cxr = 588;
+          var slopePx = Math.min(56, Math.tan(sl * Math.PI / 180) * (cxr - cxl) * 0.55);
+          function ceilY(x) { return 124 - (x - cxl) / (cxr - cxl) * slopePx; }
+
+          ctx.fillStyle = P.concrete; ctx.fillRect(x0, floor, x1 - x0, y1 - floor);
+          ctx.strokeStyle = P.steelD; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(x0, floor); ctx.lineTo(x1, floor); ctx.stroke();
+
+          /* 천장 + 트러스 */
+          ctx.beginPath();
+          ctx.moveTo(cxl, ceilY(cxl)); ctx.lineTo(cxr, ceilY(cxr));
+          ctx.lineTo(cxr, ceilY(cxr) + 12); ctx.lineTo(cxl, ceilY(cxl) + 12); ctx.closePath();
+          ctx.fillStyle = HMI.lg(ctx, cxl, ceilY(cxl), cxr, ceilY(cxr) + 12, [[0, P.steelL], [0.4, P.steel], [1, P.steelD]]);
+          ctx.fill();
+          ctx.strokeStyle = P.steelD; ctx.lineWidth = 3.6;
+          ctx.beginPath(); ctx.moveTo(cxl, ceilY(cxl) + 30); ctx.lineTo(cxr, ceilY(cxr) + 30); ctx.stroke();
+          ctx.lineWidth = 1.8;
+          for (var tx = cxl + 8; tx < cxr - 20; tx += 46) {
+            ctx.beginPath();
+            ctx.moveTo(tx, ceilY(tx) + 12); ctx.lineTo(tx + 23, ceilY(tx + 23) + 30); ctx.lineTo(tx + 46, ceilY(tx + 46) + 12);
+            ctx.stroke();
+          }
+          HMI.txt(ctx, sl.toFixed(1) + "°", cxl + 6, ceilY(cxl) - 10, 20, P.amber, 800, "left");
+          HMI.txt(ctx, "168/1,000", cxr - 4, ceilY(cxr) - 10, 18, P.ink3, 700, "right");
+
+          /* 보 두 개 + 구획 */
+          var pxPerM = 34, mid = 250;
+          var half = Math.max(22, a * pxPerM / 2);
+          var ax = mid - half, bx = mid + half;
+          var bd = 34 + Math.min(1, (a - 0.6) / 3.0) * 28;
+          var okA = beamOk();
+          var bayTop = Math.min(ceilY(ax), ceilY(bx)) + 12;
+          ctx.fillStyle = okA ? "rgba(4,121,74,.18)" : "rgba(180,35,24,.20)";
+          ctx.fillRect(ax, bayTop, bx - ax, bd);
+          ctx.strokeStyle = okA ? P.green : P.red; ctx.lineWidth = 1.6;
+          ctx.strokeRect(ax, bayTop, bx - ax, bd);
+          [ax, bx].forEach(function (bmx) {
+            var top = ceilY(bmx) + 12;
+            HMI.box3(ctx, bmx - 8, top, 16, bd, 10, P.steel, P.steelL, P.steelD, "rgba(0,0,0,.24)");
+            ctx.fillStyle = P.steelD;
+            for (var hol = 0; hol < 3; hol++) ctx.fillRect(bmx - 3, top + 10 + hol * 12, 6, 5);
+          });
+          HMI.txt(ctx, "A " + (a * b).toFixed(1) + " ㎡", (ax + bx) / 2, ceilY(ax) + bd + 34, 18, okA ? P.green : P.red, 800, "center");
+
+          /* 가지배관 + 헤드 */
+          for (var hz = 80; hz < 580; hz += 150) {
+            ctx.strokeStyle = P.steelD; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(hz, ceilY(hz) + 30); ctx.lineTo(hz, 168); ctx.stroke();
+          }
+          HMI.pipe(ctx, 40, 168, 580, 168, 12, P);
+          var hx = 486, hy = 190;
+          ctx.strokeStyle = P.steelD; ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(hx, 168); ctx.lineTo(hx, hy - 6); ctx.stroke();
+          ctx.fillStyle = HMI.lg(ctx, hx - 11, 184, hx + 11, 184, [[0, "#8a6a2f"], [0.4, "#e8cd85"], [1, "#7a5a27"]]);
+          ctx.beginPath(); ctx.moveTo(hx - 10, 184); ctx.lineTo(hx + 10, 184); ctx.lineTo(hx + 6, 192); ctx.lineTo(hx - 6, 192); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = HMI.lg(ctx, hx - 18, 192, hx + 18, 199, [[0, "#f6e7bb"], [0.5, "#bb9440"], [1, "#6c5120"]]);
+          ctx.beginPath(); ctx.ellipse(hx, 193, 18, 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255,90,60," + (0.4 + active * 0.55) + ")";
+          ctx.beginPath(); ctx.arc(hx, 187, 3.6, 0, Math.PI * 2); ctx.fill();
+
+          /* ── 급수 동선 ── 가지배관에서 헤드로 내려오는 길 */
+          var flowC2 = dark ? "rgba(96,226,255,.95)" : "rgba(12,110,140,.9)";
+          HMI.flowPath(ctx, [[46, 166], [hx - 2, 166], [hx, 186]], {
+            color: flowC2, w: 3, phase: flowT * 0.08, arrowGap: 84,
+            alpha: playing ? 0.92 : 0.38
+          });
+          HMI.tag(ctx, "급수", 88, 196, "#9fe9ff");
+
+          /* 살수 콘 */
+          ctx.fillStyle = dark ? "rgba(79,209,255,.12)" : "rgba(37,99,235,.09)";
+          ctx.beginPath();
+          ctx.moveTo(hx - 8, hy + 4); ctx.lineTo(hx - 104, floor); ctx.lineTo(hx + 104, floor); ctx.lineTo(hx + 8, hy + 4);
+          ctx.closePath(); ctx.fill();
+
+          /* ── 살수 동선 ── 헤드에서 저장물 윗면까지 */
+          var sprayC2 = dark ? "rgba(120,225,255,.9)" : "rgba(37,99,235,.7)";
+          var sSpd2 = flowT * 0.105;
+          HMI.flowPath(ctx, [[hx, hy + 8], [hx, 300], [hx, floor - 6]], { color: sprayC2, w: 2.6, phase: sSpd2, arrowGap: 70, alpha: playing ? 0.72 : 0.26 });
+          HMI.flowPath(ctx, [[hx, hy + 8], [hx - 52, 300], [hx - 96, floor - 6]], { color: sprayC2, w: 2.2, phase: sSpd2 * 0.93, arrowGap: 70, alpha: playing ? 0.6 : 0.22 });
+          HMI.flowPath(ctx, [[hx, hy + 8], [hx + 52, 300], [hx + 96, floor - 6]], { color: sprayC2, w: 2.2, phase: sSpd2 * 1.07, arrowGap: 70, alpha: playing ? 0.6 : 0.22 });
+          HMI.tag(ctx, "살수", hx - 122, 366, "#9fe9ff");
+
+          /* 창고 랙 — 2단 적재물 */
+          var ry = 306;
+          ctx.fillStyle = P.rackD;
+          ctx.fillRect(150, ry, 8, floor - ry);
+          ctx.fillRect(462, ry, 8, floor - ry);
+          for (var tt = 0; tt < 2; tt++) {
+            var ty2 = ry + tt * 38;
+            ctx.fillStyle = HMI.lg(ctx, 150, ty2, 150, ty2 + 8, [[0, P.steelL], [1, P.steelD]]);
+            ctx.fillRect(150, ty2, 320, 8);
+            var n2 = 4, cw2 = 72;
+            for (var c3 = 0; c3 < n2; c3++) {
+              var cx3 = 158 + c3 * (cw2 + 4);
+              HMI.box3(ctx, cx3, ty2 - 26, cw2, 26, 9, P.carton, P.carton2, P.pallet, "rgba(0,0,0,.22)");
+              ctx.strokeStyle = "rgba(90,60,30,.35)"; ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.moveTo(cx3 + cw2 / 2, ty2 - 26); ctx.lineTo(cx3 + cw2 / 2, ty2 - 2); ctx.stroke();
+            }
+          }
+
+          /* 플룸 */
+          var px = 430;
+          ctx.save();
+          if (dark) ctx.globalCompositeOperation = "lighter";
+          ctx.fillStyle = HMI.rg(ctx, px, ry, 5, 130, [[0, "rgba(255,166,60," + (dark ? .5 : .26) + ")"], [0.5, "rgba(255,110,30," + (dark ? .2 : .12) + ")"], [1, "rgba(255,80,20,0)"]]);
+          ctx.beginPath();
+          ctx.moveTo(px - 28, ry);
+          ctx.quadraticCurveTo(px - 46, 210, px - 52, 156);
+          ctx.lineTo(px + 52, 156);
+          ctx.quadraticCurveTo(px + 46, 210, px + 28, ry);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+          ctx.save();
+          if (dark) ctx.globalCompositeOperation = "lighter";
+          for (var fi = 0; fi < FLAME.length; fi++) {
+            var f = FLAME[fi], ft = f.life / f.ttl;
+            ctx.globalAlpha = Math.max(0, 1 - ft) * (dark ? .85 : .72);
+            ctx.fillStyle = ft < 0.28 ? (dark ? "#fff3b0" : "#ffd166") : ft < 0.62 ? "#f97316" : "#dc3a12";
+            ctx.beginPath(); ctx.arc(f.x, f.y, f.rad * (1 - ft * 0.5), 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+          for (var si = 0; si < SMOKE.length; si++) {
+            var sm = SMOKE[si], st2 = sm.life / sm.ttl;
+            ctx.globalAlpha = (1 - st2) * (dark ? .16 : .10); ctx.fillStyle = P.ink3;
+            ctx.beginPath(); ctx.arc(sm.x, sm.y, sm.rad, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          /* ── 열기류 동선 ── 불에서 천장으로 솟는 화살표 */
+          var plumeC2 = dark ? "#ffc46b" : "#b45309";
+          for (var pf2 = 0; pf2 < 5; pf2++) {
+            var t2 = ((flowT * 0.00042) + pf2 / 5) % 1;
+            var yy2 = 302 - t2 * 120;
+            var xx2 = px + Math.sin((yy2 + flowT * 0.12) * 0.06 + pf2 * 1.6) * (8 + t2 * 12);
+            ctx.globalAlpha = Math.sin(t2 * Math.PI) * 0.9;
+            ctx.fillStyle = dark ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.8)";
+            ctx.beginPath(); ctx.moveTo(xx2, yy2 - 8.5); ctx.lineTo(xx2 + 6.4, yy2 + 3); ctx.lineTo(xx2 - 6.4, yy2 + 3);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle = plumeC2;
+            ctx.beginPath(); ctx.moveTo(xx2, yy2 - 6); ctx.lineTo(xx2 + 4.6, yy2 + 2); ctx.lineTo(xx2 - 4.6, yy2 + 2);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          /* 보에 부딪힌 플룸 — 퍼져 나가는 동선 */
+          if (a >= 2.3) {
+            var defC = dark ? "#ffc46b" : "#b45309";
+            [1, -1].forEach(function (dir, di) {
+              var sx = px + dir * 26, sy = 182;
+              ctx.save();
+              ctx.strokeStyle = defC; ctx.lineWidth = 2.8; ctx.lineCap = "round";
+              ctx.setLineDash([8, 10]);
+              ctx.lineDashOffset = -flowT * (0.06 + di * 0.012);
+              ctx.beginPath(); ctx.moveTo(sx, sy);
+              ctx.quadraticCurveTo(sx + dir * 34, sy - 18, sx + dir * 62, sy - 4);
+              ctx.stroke();
+              ctx.setLineDash([]); ctx.restore();
+              var ex = sx + dir * 62, ey = sy - 4;
+              ctx.fillStyle = defC;
+              ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex - dir * 9, ey - 5); ctx.lineTo(ex - dir * 8, ey + 5);
+              ctx.closePath(); ctx.fill();
+            });
+            HMI.tag(ctx, "옆 칸으로 퍼짐", px + 66, 150, "#ffd79a");
+          }
+
+          /* 장애물 + 치수 */
+          var hpx = Math.min(112, h / 900 * 112);
+          var ox = hx - d * 50 - 48;
+          var oy = hy + 6 + hpx;
+          HMI.box3(ctx, ox, oy, 96, 20, 13, P.steel, P.steelL, P.steelD, "rgba(0,0,0,.28)");
+          ctx.strokeStyle = P.steelD; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(ox + 9, oy); ctx.lineTo(ox + 9, oy + 20); ctx.moveTo(ox + 87, oy); ctx.lineTo(ox + 87, oy + 20); ctx.stroke();
+          HMI.txt(ctx, "장애물", ox - 8, oy + 15, 16, P.ink3, 800, "right");
+
+          var okH = h >= reqH(d) - 1e-9;
+          var dimCol = okH ? P.green : P.red;
+          ctx.strokeStyle = dimCol; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(hx, hy + 6); ctx.lineTo(hx, oy); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(hx - 7, hy + 8); ctx.lineTo(hx + 7, hy + 8); ctx.moveTo(hx - 7, oy - 2); ctx.lineTo(hx + 7, oy - 2); ctx.stroke();
+          HMI.txt(ctx, "h " + h + " ㎜", hx + 12, hy + 22 + hpx * 0.5, 17, dimCol, 800, "left");
+          ctx.setLineDash([5, 5]); ctx.strokeStyle = P.ink3; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(hx, oy + 30); ctx.lineTo(ox + 96, oy + 30); ctx.stroke();
+          ctx.setLineDash([]);
+          HMI.txt(ctx, "d " + d.toFixed(1) + " m", (ox + 96 + hx) / 2, oy + 48, 17, P.ink2, 800, "center");
+
+          /* 물방울 */
+          for (var di = 0; di < DROP.length; di++) {
+            var dp = DROP[di];
+            ctx.globalAlpha = 0.85;
+            ctx.fillStyle = dark ? "#b9f0ff" : "#1d4ed8";
+            ctx.beginPath(); ctx.arc(dp.x, dp.y, dp.r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          /* 간섭 영역 */
+          if (active > 0.05) {
+            ctx.globalAlpha = 0.16 + 0.08 * Math.sin(now / 260);
+            ctx.fillStyle = P.amber;
+            ctx.beginPath();
+            ctx.moveTo(hx - 8, hy + 6); ctx.lineTo(ox + 96, oy - 2); ctx.lineTo(ox + 96, oy + 20); ctx.lineTo(hx - 46, floor);
+            ctx.lineTo(hx - 104, floor); ctx.closePath(); ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+
+          ctx.restore();
+          HMI.rr(ctx, x0, y0, x1 - x0, y1 - y0, 13);
+          ctx.strokeStyle = P.panelLine; ctx.lineWidth = 1.6; ctx.stroke();
+        }
+
+        function drawPlan(P, now) {
+          var x = 612, y = 58, w = 362, hh = 188;
+          HMI.panel(ctx, P, x, y, w, hh, "평면 · 살수 반경", "a " + a.toFixed(1) + " × b " + b.toFixed(1) + " m");
+          var okA = beamOk();
+          var ix = x + 20, iy = y + 42, maxW = 322, maxH = 104;
+          var sc = Math.min(maxW / Math.max(2, b), maxH / (2 * Math.max(0.6, a)));
+          var bw2 = Math.max(60, b * sc), ah = Math.max(16, a * sc);
+          var totH = ah * 2;
+          var px0 = ix + Math.max(0, (maxW - bw2) / 2), py0 = iy + Math.max(0, (maxH - totH) / 2);
+
+          /* 두 구획 (보가 수평으로 달린 평면) */
+          for (var i = 0; i < 2; i++) {
+            var by = py0 + i * ah;
+            ctx.fillStyle = i === 0 ? (okA ? "rgba(4,121,74,.15)" : "rgba(180,35,24,.15)") : "rgba(120,150,175,.07)";
+            ctx.fillRect(px0, by, bw2, ah);
+            ctx.fillStyle = P.steelD;
+            ctx.fillRect(px0 - 6, by - 3, bw2 + 12, 5);
+          }
+          ctx.fillStyle = P.steelD;
+          ctx.fillRect(px0 - 6, py0 + totH - 2, bw2 + 12, 5);
+
+          /* 헤드 + 살수 반경 */
+          for (var r2 = 0; r2 < 2; r2++) {
+            var cy2 = py0 + r2 * ah + ah / 2;
+            for (var c2 = 0; c2 < 3; c2++) {
+              var frac = c2 === 0 ? 0.18 : c2 === 1 ? 0.5 : 0.82;
+              var cx2 = px0 + bw2 * frac;
+              var rad = Math.min(bw2 * 0.2, ah * 0.46) + 6;
+              ctx.strokeStyle = P.cyan; ctx.globalAlpha = (r2 === 0 && c2 === 1) ? .6 : .3; ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.arc(cx2, cy2, rad, 0, Math.PI * 2); ctx.stroke();
+              if (r2 === 0 && c2 === 1) {
+                ctx.globalAlpha = (active > .05 ? .17 : .08) + 0.02 * Math.sin(now / 300);
+                ctx.fillStyle = P.cyan;
+                ctx.beginPath(); ctx.arc(cx2, cy2, rad, 0, Math.PI * 2); ctx.fill();
+              }
+              ctx.globalAlpha = 1;
+              ctx.fillStyle = P.ink;
+              ctx.beginPath(); ctx.arc(cx2, cy2, 4.4, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+
+          /* 살수 반경 위를 도는 물방울 점 — 재생 중에만 */
+          if (active > 0.05) {
+            var cxP = px0 + bw2 * 0.5, cyP = py0 + ah / 2;
+            var radP = Math.min(bw2 * 0.2, ah * 0.46) + 6;
+            for (var dp2 = 0; dp2 < 3; dp2++) {
+              var an2 = flowT * 0.0013 + dp2 * Math.PI * 2 / 3;
+              ctx.globalAlpha = 0.7 * active;
+              ctx.fillStyle = P.cyan;
+              ctx.beginPath(); ctx.arc(cxP + Math.cos(an2) * radP, cyP + Math.sin(an2) * radP, 3.2, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          }
+
+          /* 헤드 간 표시 */
+          ctx.strokeStyle = P.ink3; ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(px0 + bw2 * 0.18, py0 + ah / 2); ctx.lineTo(px0 + bw2 * 0.5, py0 + ah / 2); ctx.stroke();
+          ctx.setLineDash([]);
+          
+          /* 치수 — b(가로), a(세로) */
+          ctx.strokeStyle = P.ink3; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(px0, py0 + totH + 12); ctx.lineTo(px0 + bw2, py0 + totH + 12); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(px0 + 3, py0 + totH + 8); ctx.lineTo(px0, py0 + totH + 12); ctx.lineTo(px0 + 3, py0 + totH + 16);
+          ctx.moveTo(px0 + bw2 - 3, py0 + totH + 8); ctx.lineTo(px0 + bw2, py0 + totH + 12); ctx.lineTo(px0 + bw2 - 3, py0 + totH + 16);
+          ctx.stroke();
+          HMI.txt(ctx, "b " + b.toFixed(1) + " m", px0 + bw2 / 2, py0 + totH + 30, 14, P.ink2, 800, "center");
+
+          HMI.txt(ctx, "A = " + (a * b).toFixed(1) + " ㎡ " + ((a * b) <= 28 ? "≤ 28" : "> 28"), x + w - 14, y + hh - 10, 15, okA ? P.green : P.red, 800, "right");
+        }
+
+        function drawVerdict(P) {
+          var x = 612, y = 254, w = 362, hh = 144;
+          HMI.panel(ctx, P, x, y, w, hh, "판정", "LED");
+          var A = a * b, req = reqH(d);
+          var okA = beamOk(), okS = sl <= 9.5387 + 1e-9, okH = h >= req - 1e-9;
+          var rows = [
+            ["보 구획", A.toFixed(1) + " ㎡", okA],
+            ["경사", sl.toFixed(2) + "°", okS],
+            ["이격", h + " / " + req + " ㎜", okH]
+          ];
+          rows.forEach(function (row, i) {
+            var ry = y + 62 + i * 30;
+            var col = row[2] ? P.green : P.red;
+            HMI.led(ctx, x + 24, ry - 6, 5, col, true);
+            HMI.txt(ctx, row[0], x + 40, ry, 17, P.ink2, 800, "left");
+            HMI.txt(ctx, row[1], x + w - 74, ry, 17, P.ink, 800, "right", true);
+            HMI.txt(ctx, row[2] ? "적합" : "부적합", x + w - 16, ry, 16, col, 800, "right");
+          });
+        }
+
+        function drawMeters(P, now) {
+          var x = 24, y = 408, w = 950, hh = 200;
+          HMI.panel(ctx, P, x, y, w, hh, "계기판 — 조문 값과 대조", "표 2.7.1.8(1)");
+          var A = a * b, req = reqH(d);
+          var okA = beamOk(), okS = sl <= 9.5387 + 1e-9, okH = h >= req - 1e-9;
+
+          function meter(i, label, sub, frac, markFrac, col, txtVal) {
+            var my = y + 68 + i * 44;
+            HMI.txt(ctx, label, x + 18, my + 6, 17, P.ink, 800, "left");
+            HMI.txt(ctx, sub, x + 18, my + 24, 13, P.ink3, 700, "left");
+            var gx0 = x + 200, gw = 540;
+            HMI.rr(ctx, gx0, my - 9, gw, 16, 8);
+            ctx.fillStyle = HMI.isDark() ? "rgba(6,22,32,.85)" : "rgba(230,240,247,.9)";
+            ctx.fill(); ctx.strokeStyle = P.line; ctx.lineWidth = 1; ctx.stroke();
+            ctx.save();
+            HMI.rr(ctx, gx0, my - 9, gw, 16, 8); ctx.clip();
+            ctx.fillStyle = col;
+            ctx.fillRect(gx0, my - 9, gw * Math.max(0.012, Math.min(1, frac)), 16);
+            ctx.globalAlpha = .45;
+            ctx.fillRect(gx0 + gw * Math.min(1, frac) - 7, my - 9, 7, 16);
+            ctx.restore();
+            var mx = gx0 + gw * Math.min(1, markFrac);
+            ctx.strokeStyle = P.ink; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.moveTo(mx, my - 15); ctx.lineTo(mx, my + 13); ctx.stroke();
+            HMI.txt(ctx, txtVal, x + w - 16, my + 8, 20, col, 800, "right", true);
+          }
+          meter(0, "보 구획 면적 A", "한계 28 ㎡", A / 60, 28 / 60, okA ? P.green : P.red, A.toFixed(1) + " ㎡");
+          meter(1, "천장 경사", "168/1,000 = 9.5387°", sl / 20, 9.5387 / 20, okS ? P.green : P.red, sl.toFixed(2) + "°");
+          meter(2, "장애물 수직거리", "요구 " + req + " ㎜ (수평 " + d.toFixed(1) + " m)", h / 900, req / 900, okH ? P.green : P.red, h + " ㎜");
+        }
+
+        function paint(now) {
+          var P = HMI.pal();
+          ctx.clearRect(0, 0, CW, CH);
+          ctx.fillStyle = HMI.lg(ctx, 0, 0, CW, CH, [[0, P.bg0], [0.5, P.bg1], [1, P.bg0]]);
+          ctx.fillRect(0, 0, CW, CH);
+          ctx.strokeStyle = P.grid; ctx.lineWidth = 1;
+          for (var gx = 0; gx < CW; gx += 50) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, CH); ctx.stroke(); }
+          for (var gy = 0; gy < CH; gy += 50) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(CW, gy); ctx.stroke(); }
+          HMI.hud(ctx, P, "ESFR CEILING · SECTION B", "2.1 · 2.7.1.8 — 보·경사·이격만 판정");
+          var stCol2 = playing ? P.green : P.ink3;
+          HMI.led(ctx, 436, 28, 5, stCol2, playing);
+          HMI.txt(ctx, playing ? "동선 재생 중" : "일시정지", 448, 34, 17, stCol2, 800, "left");
+          drawSection(P, now);
+          drawPlan(P, now);
+          drawVerdict(P);
+          drawMeters(P, now);
+        }
+
+        function update(speak) {
+          var A = a * b;
+          var req = reqH(d);
+          var okBeam, beamTxt;
+          if (a < 0.9) { okBeam = false; beamTxt = "보 간격 미달(0.9 m 미만)"; }
+          else if (a < 2.3) { okBeam = true; beamTxt = "보 간격 적합(28 ㎡ 조건 없음)"; }
+          else if (A <= 28 + 1e-9) { okBeam = true; beamTxt = "2.3 m 이상 · 구획 " + A.toFixed(1) + " ㎡ ≤ 28 ㎡"; }
+          else { okBeam = false; beamTxt = "2.3 m 이상 · 구획 " + A.toFixed(1) + " ㎡ > 28 ㎡"; }
+          var okSlope = sl <= 9.5387 + 1e-9;
+          var okH = h >= req - 1e-9;
+
+          document.getElementById("es2A").textContent = A.toFixed(1);
+          document.getElementById("es2Hreq").textContent = String(req);
+          document.getElementById("es2H").textContent = String(h);
+          document.getElementById("es2Sl").textContent = okSlope ? "이내" : "초과";
+          document.getElementById("es2Av").textContent = a.toFixed(1);
+          document.getElementById("es2Bv").textContent = b.toFixed(1);
+          document.getElementById("es2Sv").textContent = sl.toFixed(1);
+          document.getElementById("es2Dv").textContent = d.toFixed(1);
+          document.getElementById("es2Hv").textContent = String(h);
+          document.getElementById("es2Tag").textContent = "보 " + a.toFixed(1) + " m · 경사 " + sl.toFixed(1) + "° · 이격 " + d.toFixed(1) + " m";
+          var sum = document.getElementById("es2Sum");
+          if (sum) sum.textContent = "⚙️ 세부 조건 조절 · 보 " + a.toFixed(1) + " m · 변 " + b.toFixed(1) + " m · " + sl.toFixed(1) + "° · 이격 " + d.toFixed(1) + " m";
+          document.getElementById("es2E1").textContent = a.toFixed(1) + " m";
+          document.getElementById("es2E2").textContent = b.toFixed(1) + " m";
+          document.getElementById("es2E3").textContent = d.toFixed(1) + " m";
+          document.getElementById("es2E4").textContent = a.toFixed(1) + " × " + b.toFixed(1) + " = " + A.toFixed(1) + " ㎡ · 수평 " + d.toFixed(1) + " m → 요구 " + req + " ㎜";
+          document.getElementById("es2E5").textContent = A.toFixed(1) + (A <= 28 ? " ≤ 28 ㎡" : " > 28 ㎡") + " · " + h + (okH ? " ≥ " : " < ") + req + " ㎜ · " + sl.toFixed(1) + (okSlope ? "° ≤ 9.5387°" : "° > 9.5387°");
+
+          var cA = document.getElementById("es2ChipA"), cB = document.getElementById("es2ChipB"), cC = document.getElementById("es2ChipC");
+          cA.className = "pw-chip " + (okBeam ? "ok" : "bad");
+          cA.textContent = beamTxt;
+          cB.className = "pw-chip " + (okSlope ? "ok" : "mid");
+          cB.textContent = okSlope ? "천장 경사 이내(1,000분의 168)" : "경사 초과 — 반자를 수평 설치";
+          cC.className = "pw-chip " + (okH ? "ok" : "bad");
+          cC.textContent = okH ? "장애물 이격 충족" : "장애물 이격 미달(" + (req - h) + " ㎜ 부족)";
+
+          var txt = beamTxt + "입니다. 천장 경사 " + sl.toFixed(1) + "도는 " + (okSlope ? "기준 이내" : "1,000분의 168을 넘어 반자를 수평으로 설치해야 합니다") +
+            ". 수평거리 " + d.toFixed(1) + " 미터에서 요구 수직거리는 " + req + " 밀리미터이고 실제는 " + h + " 밀리미터로 이격이 " + (okH ? "충족됩니다" : "모자랍니다") + ".";
+          document.getElementById("es2Narr").textContent = txt;
+          paint(performance.now());
+          /* 낭독은 ▶ 재생·값 변경에서 자동으로 나오지 않는다. 🔊 해설 듣기로만 읽는다. */
+          if (NARR && NARR.isOn()) NARR.cancel();
+        }
+
+        var rA = document.getElementById("es2Ar"), rB = document.getElementById("es2Br"),
+            rS = document.getElementById("es2Sr"), rD = document.getElementById("es2Dr"), rH = document.getElementById("es2Hr");
+        rA.addEventListener("input", function () { a = +rA.value; update(true); });
+        rB.addEventListener("input", function () { b = +rB.value; update(true); });
+        rS.addEventListener("input", function () { sl = +rS.value; update(true); });
+        rD.addEventListener("input", function () { d = +rD.value; update(true); });
+        rH.addEventListener("input", function () { h = +rH.value; update(true); });
+
+        function setAll(va, vb, vs, vd, vh) {
+          a = va; b = vb; sl = vs; d = vd; h = vh;
+          rA.value = String(va); rB.value = String(vb); rS.value = String(vs); rD.value = String(vd); rH.value = String(vh);
+          update(false);
+        }
+        document.getElementById("es2Bad").addEventListener("click", function () {
+          setAll(3.0, 10, 12, 1.0, 200); update(true); if (sfx) HMI.alarm();
+        });
+        document.getElementById("es2Good").addEventListener("click", function () {
+          setAll(1.8, 8, 5, 0.6, 120); update(true); if (sfx) HMI.chime();
+        });
+        document.getElementById("es2Reset").addEventListener("click", function () {
+          setAll(1.8, 8, 5, 0.6, 120); if (sfx) HMI.clack();
+        });
+
+        var sBtn = document.getElementById("es2Sfx"), bBtn = document.getElementById("es2Bgm");
+        NARR = makeNarr("es2NarrBtn", "es2Narr");
+        sBtn.addEventListener("click", function () {
+          sfx = !sfx; sBtn.classList.toggle("on", sfx); sBtn.setAttribute("aria-pressed", sfx ? "true" : "false");
+          if (!sfx) HMI.spray(false); else if (playing) HMI.spray(true);
+        });
+        bBtn.addEventListener("click", function () {
+          bgmOn = !bgmOn; bBtn.classList.toggle("on", bgmOn); bBtn.setAttribute("aria-pressed", bgmOn ? "true" : "false");
+          HMI.bgm(bgmOn);
+        });
+
+        var playBtn = document.getElementById("es2Play");
+        playBtn.addEventListener("click", function () {
+          playing = !playing;
+          playBtn.classList.toggle("on", playing);
+          playBtn.textContent = playing ? "⏸ 일시정지" : "▶ 재생";
+          playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+          if (playing) { if (sfx) { HMI.spray(true); HMI.hiss(0.5, 0.02, 720, 0); } }
+          else HMI.spray(false);
+        });
+
+        /* ── 루프 ── */
+        var lastT = 0, lastPaint = 0, visible = true, lastClk = "";
+        if ("IntersectionObserver" in window) {
+          try { new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { rootMargin: "160px" }).observe(el); } catch (e) {}
+        }
+        function frame(now) {
+          var dt = lastT ? Math.min(90, now - lastT) : 16; lastT = now;
+          if (visible) {
+            step(dt);
+            if (playing || now - lastPaint > 120) { paint(now); lastPaint = now; }
+            var c = HMI.clock();
+            if (c !== lastClk) { lastClk = c; var ce = document.getElementById("es2Clk"); if (ce) ce.textContent = c; }
+          }
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+
+        update(false);
+      })();
+
+/* ══ 학습 완료 체크 (저장만; 서버 동기화는 사이트 스크립트가 맡는다) ══ */
+      window.onDone = function (elx) {
+        try {
+          var key = "fx_done_" + elx.getAttribute("data-done");
+          if (elx.checked) localStorage.setItem(key, "1"); else localStorage.removeItem(key);
+          var st = document.querySelector(".save-state");
+          if (st) { st.textContent = elx.checked ? "저장됨 ✓" : ""; }
+        } catch (e) {}
+      };
+
+      /* ══ 회차 칩 (한 회차짜리 화면) ══ */
+      (function () {
+        var box = document.getElementById("roundChips");
+        if (!box) return;
+        box.innerHTML = '<a class="round-chip on" href="study.html" aria-current="page">2026-12-14 · 월</a>';
+      })();
+    })();
+    </script>
+    </section>
+
+<!-- ══════════════════════════════════════════════════════════
          2026-12-13 · 제17장 · 거실 제연설비(NFTC 501)
          ══════════════════════════════════════════════════════════ -->
 <section class="round-panel" data-round-id="2026-12-13" data-round="2026-12-13" data-chip-title="거실 제연설비(501)">
@@ -8923,6 +11925,13 @@ html:not([data-theme="dark"]) #smk3 .exhtag{background:linear-gradient(180deg,#d
   <script>
     // 회차 목록 — 새 날짜를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
     const ROUNDS = [
+      {
+        id: "2026-12-14",
+        label: "2026-12-14",
+        created: "2026-12-14",
+        order: 1,
+        lectures: 18
+      },
       {
         id: "2026-12-13",
         label: "2026-12-13",
