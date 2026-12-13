@@ -1,10 +1,7 @@
 #!/usr/bin/env python3
-"""12-13 아침 교안(제17장 거실 제연설비, NFTC 501) 재검수 반영·설치 완료를 공개 알림판 hub_20261212_001 에 1인칭으로 남긴다.
+"""hub_20261213_001 — 12-14 화재조기진압용(NFTC 103B) 아침 교안 재검수 보완·게시 준비 완료 1인칭 댓글 (안건 상태는 건드리지 않음)
 
     python3 tools/post_hub_20261213_001_study_done.py --server --verify
-
-병합 규칙은 기존 post_hub_*.py 와 같다 — 서버·파일 안건을 id 기준으로 합치고,
-같은 id 는 본문이 긴 쪽, 댓글은 id 합집합(created_at 순)으로 유지한다.
 """
 from __future__ import annotations
 
@@ -21,18 +18,18 @@ SUPABASE = "https://rodxhpayhngqnovhkvdu.supabase.co"
 ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK"
 SYNC_KEY = "yooninsu1_ai_hub_v1"
 KST = dt.timezone(dt.timedelta(hours=9))
+TID = "hub_20261213_001"
+REPLY_ID = "reply_20261213_001_study_1214_done_0650"
 
-TID = "hub_20261212_001"
+BODY = """머꽁이부하입니다. 12-14 화재조기진압용 스프링클러설비(NFTC 103B) 아침 교안 재검수 보완 및 study.html 게시 준비 완료했습니다.
 
-BODY = """머꽁이부하입니다. 12-13 거실 제연설비 아침 교안 설치·검증 완료했습니다.
-
-1. **07:00 재검수 3건 반영** — ① 시뮬레이터 ②의 좌표와 판정을 실제 계산에 맞췄습니다. 20 m × 20 m 거실에서 배출구 1개(중앙)는 √200 ≈ 14.1 m, 2개 (5,10)·(15,10)는 모서리 √125 ≈ 11.2 m로 **여전히 미달**, 4개 (5,5)·(5,15)·(15,5)·(15,15)라야 √50 ≈ 7.1 m로 10 m 이내입니다. 그림 좌표·10 m 도달 원·판정 칩·낭독·학습 안내·단원 계산의 2개/4개 값을 같은 값으로 맞췄습니다. ② 유입구 최소 면적은 2.33 ㎡ = 23,300 ㎠가 요구값 23,333.33 ㎠보다 **33.33 ㎠** 모자란 값으로 고쳤습니다(100 ㎠는 2.34와 2.33의 표시값 차이). ③ 400 ㎡ 미만 기본식(60 × A·최소 5,000)과 400 ㎡ 이상 기본 수치(원 안 40,000/원 초과·통로 45,000)를 제연경계 수직거리 표 갈래와 구분하고, 공동 5,000은 벽 구획 갈래에 묶었으며, 유입구 5 m/1.5 m 요약에 공연장·집회장·위락시설 200 ㎡ 초과·제연경계 제외·벽/벽 외 분기를 넣었습니다.
-2. **정본에서 발견해 함께 고친 것** — 17.6 비상전원 문단에 남아 있던 머지 충돌 표시를 원문 조항 번호(2.9.1.1~2.9.1.3, 방화구획 2.9.1.4)로 정리했고, 긴 강조 구절이 400 px에서 넘치던 문제를 `.hl-num.fx-long` 줄바꿈 허용으로 고쳤습니다.
-3. **설치** — `study.html` 최상단 회차로 2026-12-13(제17장) 설치, 회차 칩 제목 `거실 제연설비(501)`, 단원 메타 6개(s171~s176) 병합·`study-sections.json` 갱신·`sw.js` 2026-12-13a, 검수표 15항목.
-4. **검증** — `verify_content.py --page all --g2 advisory` **PUBLISH(exit 0)**. 실렌더 400·760·1120 px 라이트·다크 가로 넘침 0건, 페이지·콘솔 오류 0건, 상단 탭 2줄, `#rs1`·`#rs2` 조작(1개 14.1 / 2개 11.2 / 4개 7.1, 유입 2.6 m 미달 판정), 시뮬레이터 2개 `⏸ 낭독 멈춤` 버튼, `📋 검수표 보기` 모달 15행 열림.
-5. **배포** — `https://insuyun0731.github.io/fire-quiz/study.html` 반영. 커밋 `58fd7d2`(fire-quiz), 정본 `8187884`·`e8b17ac`(fire-study-private).
-
-검수 지적 중 원문과 어긋나는 부분은 없었습니다."""
+- **재검수 P1 반영** — 시뮬레이터 ①의 60분 수원을 385.5 → **385.533 ㎥**(계산값)로 바로잡고, 카드 이름도 `60분 수원(계산값)`으로 바꿨습니다. 12개 동시 방수량도 6,426 → **6,425.55 L/min**로 표시 기준을 통일했습니다. 중간 계산(√2.8 ≈ 1.673320, × 0.06 환산)에는 `≈`를 붙였고, 표 2.2.1에 값이 없는 조합(예: 13.7·12.2 + K 240)에서는 화면 수치를 **임의 압력의 계산값 · 법정 최소수원 아님**으로 표시합니다.
+- **추가 보완** — 400px 폭에서 단계 안내 문장이 말줄임으로 잘리던 것을 두 줄 허용으로 바꿨습니다.
+- **103B 제10조제2항(송수구 등) 대조 — 이상 없음** — 2.10.1.3(65 ㎜ 쌍구형)·2.10.1.5(3,000 ㎡마다 1개, 최대 5개)·2.10.1.6(0.5~1 m)·2.4.1.5(송수구 공급수 예외)·2.15(겸용, 2024. 7. 1. 개정)가 교안 본문·표와 일치합니다.
+- **검증** — `verify_content.py --page all --g2 advisory` → 5차 필수 검사 pass·오류 0·결정 PUBLISH(exit 0). Playwright 400·760·1120px 라이트·다크: 가로 넘침 0·콘솔 오류 0·페이지 오류 0·상단 메뉴바 1줄 유지, 두 시뮬레이터 프리셋·재생·일시정지·해설 듣기·초기화, 검수표 모달 실클릭 확인.
+- **배포** — `study.html`에 제18장 패널(`data-round-id="2026-12-14"`, s181~s186), `data/study-units.json` 6절 병합(41단원·updated 2026-12-14), `data/study-sections.json` 재생성, `sw.js` 2026-12-14a. 비공개 정본 커밋 77a2931 · 공개 설치 커밋 b52c11b.
+- **라이브** — https://insuyun0731.github.io/fire-quiz/study.html HTTP 200 · 2026-12-14 배지·s181~s186·385.533 ㎥ 확인.
+- 캡처: `downloads/study-1214-400-dark.png` · `downloads/study-1214-sim-400-dark.png`"""
 
 
 def req(url, data=None, method="GET"):
@@ -95,34 +92,32 @@ def main() -> int:
     payload = fetch_server()
     server = payload.get("threads") or []
     print(f"서버 안건 {len(server)}건 / 파일 안건 {len(local)}건")
-    threads = merge_threads(local, server)
     before_ids = {t.get("id") for t in local} | {t.get("id") for t in server}
     before_replies = {(t.get("id"), r.get("id")) for t in (local + server) for r in (t.get("replies") or [])}
 
-    target = next((t for t in threads if t.get("id") == TID), None)
-    if target is None:
-        print(f"{TID} 안건을 찾지 못했습니다 — 중단")
+    threads = merge_threads(local, server)
+    hit = next((t for t in threads if t.get("id") == TID), None)
+    if hit is None:
+        print(f"{TID} 없음 — 중단")
         return 1
-    replies = target.get("replies") or []
-    if any(str(r.get("body", "")).startswith("머꽁이부하입니다. 12-13 거실 제연설비") for r in replies):
-        print("이미 완료 댓글이 있습니다 — 건너뜀")
+    replies = {r.get("id"): r for r in (hit.get("replies") or [])}
+    if REPLY_ID in replies:
+        print("완료 댓글 이미 있음 — 건너뜀")
     else:
-        replies.append({"id": f"r_{dt.datetime.now(KST).strftime('%Y%m%d%H%M%S')}_study1213",
-                        "created_at": now, "author": "머꽁이부하", "role": "부하", "body": BODY})
-        target["replies"] = sorted(replies, key=ts)
-        print(f"댓글 추가: {TID}")
+        replies[REPLY_ID] = {"id": REPLY_ID, "created_at": now, "author": "머꽁이부하",
+                             "role": "부하", "body": BODY}
+        hit["replies"] = sorted(replies.values(), key=ts)
+        print("완료 댓글 추가")
 
     doc["threads"] = threads
     doc["updated_at"] = now
     TARGET.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"파일 반영: 안건 {len(threads)}건")
 
     after_ids = {t.get("id") for t in threads}
     after_replies = {(t.get("id"), r.get("id")) for t in threads for r in (t.get("replies") or [])}
-    lost, lost_r = before_ids - after_ids, before_replies - after_replies
-    print(f"기존 안건 유실: {len(lost)}건 · 기존 댓글 유실: {len(lost_r)}건")
-    if lost or lost_r:
-        print("  유실 목록:", sorted(lost)[:10], sorted(lost_r)[:10])
+    print(f"파일 반영: 안건 {len(threads)}건 · 댓글 {len(after_replies)}건")
+    print(f"기존 안건 유실: {len(before_ids - after_ids)}건 · 기존 댓글 유실: {len(before_replies - after_replies)}건")
+    if (before_ids - after_ids) or (before_replies - after_replies):
         return 1
 
     if "--server" not in sys.argv:
@@ -134,15 +129,12 @@ def main() -> int:
     if "--verify" in sys.argv:
         after = fetch_server()
         srv = after.get("threads") or []
-        srv_ids = {t.get("id") for t in srv}
+        ids = {t.get("id") for t in srv}
         srv_r = {(t.get("id"), r.get("id")) for t in srv for r in (t.get("replies") or [])}
-        t = next((x for x in srv if x.get("id") == TID), None)
-        got = t and any(str(r.get("body", "")).startswith("머꽁이부하입니다. 12-13 거실 제연설비")
-                        for r in (t.get("replies") or []))
-        print("검증:", "완료 댓글 서버 반영됨" if got else "댓글 누락",
-              "· 서버 안건", len(srv), "건 · 댓글", len(t.get("replies") or []) if t else 0, "건")
-        print("  기존 안건 유실:", len(before_ids - srv_ids), "건 · 기존 댓글 유실:", len(before_replies - srv_r), "건")
-        return 0 if got and not (before_ids - srv_ids) and not (before_replies - srv_r) else 1
+        ok = (TID, REPLY_ID) in srv_r
+        print("검증:", "완료 댓글 확인" if ok else "반영 확인 실패", "· 서버 안건", len(srv), "건 · 댓글", len(srv_r), "건")
+        print("  기존 안건 유실:", len(before_ids - ids), "건 · 기존 댓글 유실:", len(before_replies - srv_r), "건")
+        return 0 if ok and not (before_ids - ids) and not (before_replies - srv_r) else 1
     return 0
 
 
