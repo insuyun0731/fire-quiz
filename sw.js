@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-13d";   // 12-13c — 폰 상단 탭 1줄 + ⋯ 더보기(fx.css·fx.js) 캐시 무효화 (12-13b 거실 제연설비 rs1·rs2 HMI 반영분 포함)
+const VERSION = "2026-12-13d";   // 12-13d — 점심 60문제(거실 제연설비 501) 게시분 캐시 무효화 (12-13c 상단 탭 1줄 + ⋯ 더보기 포함)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
