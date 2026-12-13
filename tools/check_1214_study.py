@@ -122,7 +122,7 @@ def modal(pg, tag):
     body = pg.inner_text("body")
     check("검수표" in body and "화재조기진압용" in body, f"[{tag}] 검수표 모달 열림", "ok")
     check("수원 숫자 표시" in body, f"[{tag}] 검수표에 수원 숫자 표시 항목", "ok")
-    check("2026-12-14 06:50" in body, f"[{tag}] 검수표 갱신 시각", "ok")
+    check("2026-12-14 06:40" in body, f"[{tag}] 검수표 갱신 시각", "ok")
     pg.keyboard.press("Escape")
     pg.wait_for_timeout(400)
 
