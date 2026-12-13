@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <title>🏠 홈 — 소방패스</title>
   <meta name="description" content="오늘 공부한 시간, 제142회 필기 D-Day, 오늘의 학습 5종, 정답률 추이와 취약 분야를 한 화면에서." />
-  <link rel="stylesheet" href="fx.css?v=51" />
+  <link rel="stylesheet" href="fx.css?v=52" />
   <style>
     /* ── 🧭 AI 팀 운영 가이드 배너 (홈 하단 · 공지 게시판 옆) ─────
        공부 카드를 밀어내지 않도록 그리드의 마지막 줄에만 둔다. */
@@ -250,6 +250,33 @@
       box-shadow: 0 3px 0 #C2820B;
     }
     .hm-body .hm-focus-cta:hover, .hm-body .hm-focus-cta:active { color: #0F1E36; }
+
+    /* ── 2026-12-13 · 🎯 AI 추천 집중 학습 — 라이트 모드 ─────────────
+       윤인수 님: "홈화면 오늘의 루틴과 ai루틴 다크모드 꺼도 튐".
+       라이트에서는 홈 카드와 같은 종이 톤 + 앙버 포인트로 바꾸고,
+       다크 모드에서는 위의 남색 카드를 그대로 쓴다. */
+    html:not([data-theme="dark"]) .hm-body .hm-focus {
+      background:
+        radial-gradient(240px 190px at 108% -30%, rgba(245, 158, 11, .20), transparent 72%),
+        linear-gradient(135deg, #FFFDF8 0%, #FFFAF2 56%, #FBF0DD 100%);
+      border: 1px solid var(--line-2) !important;
+      box-shadow: var(--sh-1), 0 14px 26px -26px rgba(146, 64, 14, .6);
+      color: var(--ink);
+    }
+    html:not([data-theme="dark"]) .hm-body .hm-focus::before { background: rgba(245, 158, 11, .16); }
+    html:not([data-theme="dark"]) .hm-body .hm-focus .hm-card-head h2 { color: var(--ink); }
+    html:not([data-theme="dark"]) .hm-body .hm-focus .hm-card-meta { color: var(--ink-3); }
+    html:not([data-theme="dark"]) .hm-body .hm-focus-title { color: var(--ink); }
+    html:not([data-theme="dark"]) .hm-body .hm-focus-title i { color: #B45309; }
+    html:not([data-theme="dark"]) .hm-body .hm-focus-txt { color: var(--ink-2); }
+    html:not([data-theme="dark"]) .hm-body .hm-focus-chips span {
+      color: #6B4A0F; background: #FFF4D8; border-color: #E8CE94;
+    }
+    html:not([data-theme="dark"]) .hm-body .hm-focus-cta {
+      color: #1B1300; border-color: #C2820B;
+      background: linear-gradient(180deg, #FCD34D, #F59E0B);
+      box-shadow: 0 3px 0 #C2820B;
+    }
     .hm-body .hm-week-bar > i { background: linear-gradient(180deg, #93A4BE, #33496B); }
     .hm-body .hm-week-col.is-today .hm-week-bar { border-color: var(--hm-gold); box-shadow: 0 0 0 2px rgba(245, 158, 11, .18); }
     .hm-body .hm-week-col.is-today .hm-week-bar > i { background: linear-gradient(180deg, #FCD34D, #F59E0B); }
@@ -625,7 +652,7 @@
     <p style="max-width:720px;margin:16px auto;padding:0 16px;font-size:13px;">홈 대시보드는 기록을 불러와 그리므로 JavaScript가 필요합니다. <a href="./">화안기 30문제</a>로 이동해 주세요.</p>
   </noscript>
 
-  <script src="fx.js?v=50"></script>
+  <script src="fx.js?v=51"></script>
   <script src="fx-offline.js?v=40"></script>
   <script>
   /* ============================================================

@@ -1261,6 +1261,19 @@ html[data-theme="dark"] .pagenav:not(.fx-navbar) .fx-st-toggle {
 .fx-nav-scroll > .nav-badge { -webkit-user-drag: none; }
 .fx-nav-scroll::-webkit-scrollbar { display: none; height: 0; }
 
+/* ── 2026-12-13 · 태블릿(가로·데스크톱)에서 고정 탭바가 오른쪽으로 몰리던 문제
+   증상(갤탭 울트라 가로): 탭바 왼쪽이 비고 홈부터 해설까지 오른쪽 끝에 붙어 보였다.
+   원인: ⋯ 더보기(fx.js nmLayout)가 폭이 넓은 화면에서 탭을 lead·strip 밖(nav 바로 아래)으로
+        꺼내 놓는데, 빈 .fx-nav-scroll 이 flex:1 로 남은 폭을 혼자 다 먹어
+        탭 전부를 오른쪽 끝으로 밀어냈다.
+   고침: 내용이 없는 덩어리는 폭을 갖지 않는다 → 탭은 다시 왼쪽부터 차례로 선다.
+        (≤1023px 에서는 두 상자가 display:contents 라 이 규칙의 영향을 받지 않는다) */
+.fx-navbar .fx-nav-lead:empty { display: none; }
+.fx-navbar .fx-nav-scroll:empty {
+  flex: 0 0 auto; width: 0; min-width: 0; padding: 0; margin: 0;
+  overflow: hidden;
+}
+
 /* 폰(≤420px): 한 줄 유지 — 글자·여백을 더 줄인다 */
 @media (max-width: 420px) {
   .fx-st-toggle { min-width: 54px; padding: 4px 6px; font-size: 10.5px; }
@@ -3463,6 +3476,48 @@ html[data-theme="dark"] {
 .fx5-sync.is-warn i { background: var(--fx5-beacon); box-shadow: 0 0 8px rgba(245, 158, 11, .8); }
 .fx5-sync.is-off i { background: #94A3B8; }
 
+/* ── 2026-12-13 · 홈 '오늘의 5단계 루틴' 라이트 모드 ──────────────────────
+   윤인수 님: "홈화면 오늘의 루틴과 ai루틴 다크모드 꺼도 튐" — 사이트 전체를
+   은은한 웜 아이보리(12-11)로 통일한 뒤에도 이 띠만 관제실 남색이라 혼자 떴다.
+   라이트에서는 카드와 같은 종이 톤 + 앙버 포인트로, 다크에서는 기존 남색 그대로.
+   (이 띠는 홈 전용 — study.html 시뮬레이터 머리와는 별개다.) */
+html:not([data-theme="dark"]) .fx5-routine {
+  background: linear-gradient(135deg, #FFFDF8 0%, #FFFAF1 58%, #FBF0DC 100%);
+  color: var(--ink);
+  border: 1px solid var(--line-2);
+  box-shadow: var(--sh-1), 0 12px 24px -24px rgba(146, 64, 14, .55);
+}
+html:not([data-theme="dark"]) .fx5-routine::after {
+  background-image:
+    linear-gradient(rgba(176, 132, 62, .10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(176, 132, 62, .10) 1px, transparent 1px);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, .55), rgba(0, 0, 0, .10));
+}
+html:not([data-theme="dark"]) .fx5-routine .fx5-routine-head h2 { color: var(--ink); }
+html:not([data-theme="dark"]) .fx5-routine .fx5-routine-meta { color: var(--ink-3); }
+html:not([data-theme="dark"]) .fx5-routine .fx5-routine-meta b { color: #B45309; }
+html:not([data-theme="dark"]) .fx5-routine .fx5-step-a {
+  color: var(--ink-2); background: #FFFDF9; border-color: var(--line);
+}
+html:not([data-theme="dark"]) .fx5-routine .fx5-step-a:hover,
+html:not([data-theme="dark"]) .fx5-routine .fx5-step-a:active,
+html:not([data-theme="dark"]) .fx5-routine .fx5-step-a:focus-visible {
+  color: var(--ink); background: #FFF6E4; border-color: var(--border-strong);
+}
+html:not([data-theme="dark"]) .fx5-routine .fx5-step-n { color: #6B4A0F; background: #EDDFC2; }
+html:not([data-theme="dark"]) .fx5-routine .fx5-step-state { color: var(--ink-3); }
+html:not([data-theme="dark"]) .fx5-routine .fx5-step.is-done .fx5-step-n { color: #052E1B; background: #34D399; }
+html:not([data-theme="dark"]) .fx5-routine .fx5-step.is-done .fx5-step-state { color: #0B7A46; }
+html:not([data-theme="dark"]) .fx5-routine .fx5-step.is-now .fx5-step-a {
+  background: #FFF4DC; border-color: #E0A83A;
+  box-shadow: 0 0 0 1px rgba(224, 168, 58, .35), 0 8px 16px -16px rgba(180, 120, 0, .9);
+}
+html:not([data-theme="dark"]) .fx5-routine .fx5-step.is-now .fx5-step-state { color: #A4560A; }
+html:not([data-theme="dark"]) .fx5-routine .fx5-step + .fx5-step::before { color: #C3AE84; }
+html:not([data-theme="dark"]) .fx5-routine .fx5-continue { border-top-color: var(--line-2); }
+html:not([data-theme="dark"]) .fx5-routine .fx5-continue-lead { color: var(--ink-2); }
+html:not([data-theme="dark"]) .fx5-routine .fx5-continue-lead b { color: var(--ink); }
+
 /* ── ② 같은 날짜 콘텐츠 1탭 교차 이동 ─────────────────────── */
 .fx5-cross { margin: 12px 0 0; position: relative; }
 .fx5-cross-head { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; margin-bottom: 7px; }
@@ -4416,4 +4471,75 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
   .fx-nav-more,
   .fx-nav-more-btn,
   .pagenav.fx-navbar { display: none !important; }
+}
+
+/* ══ 2026-12-13 · 폰 상단 버튼 — 손가락에 맞는 크기로 ════════════════════════
+   윤인수 님(12-13 21:59): "폰에서 상단 버튼 불편함 최적화 하기".
+   원인: 한 줄에 홈·공부시간·타이머(▶·저장·↺)·지금 탭·⋯ 를 모두 넣으려고
+        높이 28px·글자 9.6px 까지 줄여, 누를 때 손끝이 옆 단추에 걸렸다.
+   고침: ① 단추 높이 40px · 글자 11.5px (엄지 터치 기준) + 좌우 여백 10px.
+        ② 지금 탭은 줄에서 빼 ⋯ 가 맡는다 — 보고 있는 탭이라 옮겨 갈 곳이 없고,
+           ⋯ 단추에 파란 점으로 '지금 탭이 안에 있다'를 알린다(fx.js nmLayout).
+        ③ ↺ 초기화는 저장 옆 좁은 단추(높이는 같은 40px)로 남긴다.
+        ④ 폭이 모자라면 fx.js 가 남는 탭을 ⋯ 로 넘겨 한 줄을 지킨다.
+           (타이머는 탭이 아니라 '지금 하는 일'이라 절대 접지 않는다 — fx.js nmDecide)
+   이 파일 뒤쪽의 12-13 한 줄 규칙보다 뒤에 두어, 같은 선택자·같은 !important 에서 이긴다. */
+@media (max-width: 480px) {
+  .pagenav.fx-navbar {
+    flex-wrap: nowrap !important; row-gap: 0 !important; column-gap: 6px !important;
+    padding: calc(7px + env(safe-area-inset-top, 0px)) 10px 8px !important;
+  }
+  .pagenav.fx-navbar .fx-nav-lead,
+  .pagenav.fx-navbar .fx-nav-scroll { display: contents !important; }
+  .pagenav.fx-navbar .nav-sep { display: none !important; }
+
+  .pagenav.fx-navbar .nav-badge,
+  .pagenav:not(.fx-navbar) .nav-badge,
+  .pagenav .fx-st .fx-st-toggle,
+  .pagenav .fx-st .fx-st-save,
+  .pagenav .fx-st .fx-st-reset {
+    box-sizing: border-box !important;
+    min-height: 40px !important; height: 40px !important;
+    padding: 0 11px !important; font-size: 11.5px !important; letter-spacing: -.4px !important;
+    border-radius: 12px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    line-height: 1 !important;
+  }
+  .pagenav.fx-navbar .nav-badge--home,
+  .pagenav:not(.fx-navbar) .nav-badge--home { padding: 0 10px !important; }
+  .pagenav.fx-navbar .nav-badge--study,
+  .pagenav:not(.fx-navbar) .nav-badge--study { padding: 0 11px !important; }
+
+  /* 타이머 — 시계 · 저장 · 초기화를 같은 높이로 나란히 */
+  .pagenav .fx-st { gap: 5px !important; align-items: center !important; }
+  .pagenav .fx-st .fx-st-toggle { min-width: 78px !important; padding: 0 8px !important; font-size: 12px !important; }
+  .pagenav .fx-st .fx-st-clock { font-size: 12px !important; font-weight: 900 !important; }
+  .pagenav .fx-st .fx-st-save { padding: 0 11px !important; font-size: 11px !important; }
+  .pagenav .fx-st .fx-st-reset { min-width: 32px !important; width: 32px !important; padding: 0 !important; font-size: 14px !important; }
+  .pagenav .fx-st .fx-st-undo {
+    box-sizing: border-box !important; min-height: 40px !important; height: 40px !important;
+    padding: 0 9px !important; font-size: 10.5px !important; border-radius: 12px !important;
+    display: inline-flex !important; align-items: center !important;
+  }
+  /* 숨김 상태는 그대로 숨긴다(저장은 1초 이상 흐른 뒤, ↺·되돌리기는 조건이 맞을 때만) */
+  .pagenav .fx-st .fx-st-save[hidden],
+  .pagenav .fx-st .fx-st-reset[hidden],
+  .pagenav .fx-st .fx-st-undo[hidden] { display: none !important; }
+
+  /* ⋯ 더보기 — 오른쪽 끝 고정, 같은 높이 */
+  .pagenav .fx-nav-more-btn,.pagenav.fx-navbar .fx-nav-more-btn {
+    min-width: 40px !important; height: 40px !important; padding: 0 9px !important;
+    font-size: 17px !important; border-radius: 12px !important;
+  }
+
+  /* ⋯ 패널 — 폰에서는 여기가 탭 목록이므로 행 높이도 엄지 크기로 */
+  .fx-nav-more { padding: 9px !important; gap: 5px !important; min-width: 212px !important; }
+  .fx-nav-more .nav-badge {
+    box-sizing: border-box !important; width: 100% !important;
+    min-height: 44px !important; height: auto !important; padding: 9px 13px !important;
+    font-size: 13px !important; border-radius: 12px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: flex-start !important;
+    text-align: left;
+  }
+  .fx-nav-more-h { font-size: 11px !important; padding: 2px 4px 4px !important; }
 }

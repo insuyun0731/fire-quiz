@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-13m";   // 12-13m — 서술형 12-13 저녁 회차 추가(거실 제연설비) 캐시 무효화
+const VERSION = "2026-12-13n";   // 12-13n — 상단 탭바(태블릿 몰림·폰 버튼 크기)·홈 라이트 카드 수정
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
