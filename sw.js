@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-13e";   // 12-13e — 웹툰 대표 표지 4장 재교체(신작 4편 · 목 B 머리 푼 컷) 캐시 무효화 · preview-private 표지 키 2026-12-13b (12-13d 점심 60문제·상단 탭 포함)
+const VERSION = "2026-12-13f";   // 12-13f — 웹툰 본문 핀치 줌(확대) 복원 (maximum-scale=1.0 제거 및 touch-action: pan-y pinch-zoom)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
