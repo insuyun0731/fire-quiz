@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-13k";   // 12-13k — 0화 등장인물 카드를 이름 첫글자 동그라미에서 캐릭터 0화 컷 사진(3:4) 카드로 교체(cast[].img·간략 성격 1줄·2열 그리드) 캐시 무효화
+const VERSION = "2026-12-13m";   // 12-13m — 서술형 12-13 저녁 회차 추가(거실 제연설비) 캐시 무효화
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
