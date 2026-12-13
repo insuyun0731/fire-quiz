@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-13f";   // 12-13f — 웹툰 본문 핀치 줌(확대) 복원 (maximum-scale=1.0 제거 및 touch-action: pan-y pinch-zoom)
+const VERSION = "2026-12-13g";   // 12-13g — 화 B 0화 5컷(라비니아 편입)·SERIES_META tue-b 소개 갱신 캐시 무효화 (12-13f 핀치 줌·12-13e 표지 4장 포함)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
