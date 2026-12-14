@@ -4510,7 +4510,8 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
   .pagenav:not(.fx-navbar) .nav-badge,
   .pagenav .fx-st .fx-st-toggle,
   .pagenav .fx-st .fx-st-save,
-  .pagenav .fx-st .fx-st-reset {
+  .pagenav .fx-st .fx-st-reset,
+  .pagenav .fx-st .fx-st-undo {
     box-sizing: border-box !important;
     min-height: 40px !important; height: 40px !important;
     padding: 0 7px !important; font-size: 11px !important; letter-spacing: -.45px !important;
@@ -4525,29 +4526,27 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
   /* 아이콘과 글자 사이를 조금 조여 패딩에 자리를 준다 */
   .pagenav .nav-badge { gap: 2px !important; }
 
-  /* 타이머 — 시계는 줄에, 저장·되돌리기·초기화는 **타이머 위로 띄운다**.
-     (여섯 개 상단바가 한 줄을 지키게 — 저장이 나타나도 폭이 늘지 않는다) */
-  .pagenav .fx-st { gap: 4px !important; align-items: center !important; position: relative !important; }
+  /* 타이머 — 시계와 [저장]·[되돌리기]·[↺] 를 **줄 안에 나란히** (2026-12-15).
+     윤인수 님: "폰에서 타이머 저장·되돌리기·초기화 버튼이 안 보인다".
+     원인(12-14 에 넣은 띄우기): 이 묶음을 position:absolute · bottom:calc(100% + 7px) 로
+     타이머 **위로** 올렸는데, ① .fx-nav-row 가 overflow-y:hidden 이고 고정 상단바
+     (.pagenav.fx-navbar)도 overflow:hidden 이라 위로 뜬 단추가 통째로 잘렸고
+     ② 그 상단바는 top:0 에 붙어 있어 애초에 뷰포트 위로 나갔다.
+     (360·390·412 실측: [저장]·[↺] y=-33~-35 · [되돌리기] y=-41~-43 — 화면 밖)
+     → 띄우지 않고 시계 오른쪽에 그대로 세운다. 폭이 모자라면 줄(.fx-nav-row)이 가로로
+       밀려 옆 탭이 밀릴 뿐, 세 단추는 늘 제자리에서 눌린다(줄을 옆으로 밀어도 그대로). */
+  .pagenav .fx-st { gap: 4px !important; align-items: center !important; }
   .pagenav .fx-st .fx-st-extra {
-    position: absolute !important; right: 0 !important; bottom: calc(100% + 7px) !important;
+    position: static !important; right: auto !important; bottom: auto !important;
     display: inline-flex !important; align-items: center !important; gap: 4px !important;
-    padding: 3px !important; border-radius: 12px !important;
-    background: rgba(255, 253, 248, .97) !important;
-    box-shadow: 0 6px 18px -12px rgba(15, 23, 42, .75) !important;
-    z-index: 6 !important;
+    padding: 0 !important; border-radius: 0 !important;
+    background: transparent !important; box-shadow: none !important; z-index: auto !important;
   }
-  html[data-theme="dark"] .pagenav .fx-st .fx-st-extra { background: rgba(22, 35, 58, .97) !important; }
   .pagenav .fx-st .fx-st-extra:empty { display: none !important; }
   .pagenav .fx-st .fx-st-toggle { min-width: 58px !important; padding: 0 5px !important; font-size: 11.5px !important; }
   .pagenav .fx-st .fx-st-clock { font-size: 11.5px !important; font-weight: 900 !important; }
-  .pagenav .fx-st .fx-st-save { height: 32px !important; min-height: 32px !important; padding: 0 9px !important; font-size: 10.5px !important; }
-  .pagenav .fx-st .fx-st-reset { min-width: 32px !important; width: 32px !important; height: 32px !important; min-height: 32px !important; padding: 0 !important; font-size: 13px !important; }
-  .pagenav .fx-st .fx-st-undo { height: 32px !important; min-height: 32px !important; padding: 0 8px !important; font-size: 10px !important; }
-  .pagenav .fx-st .fx-st-undo {
-    box-sizing: border-box !important; min-height: 40px !important; height: 40px !important;
-    padding: 0 9px !important; font-size: 10.5px !important; border-radius: 12px !important;
-    display: inline-flex !important; align-items: center !important;
-  }
+  .pagenav .fx-st .fx-st-save { padding: 0 9px !important; font-size: 10.5px !important; }
+  .pagenav .fx-st .fx-st-reset { min-width: 32px !important; width: 32px !important; padding: 0 !important; font-size: 13px !important; }
   /* 숨김 상태는 그대로 숨긴다(저장은 1초 이상 흐른 뒤, ↺·되돌리기는 조건이 맞을 때만) */
   .pagenav .fx-st .fx-st-save[hidden],
   .pagenav .fx-st .fx-st-reset[hidden],
@@ -4592,7 +4591,6 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
   .pagenav .fx-nav-more-btn, .pagenav.fx-navbar .fx-nav-more-btn {
     min-width: 30px !important; padding: 0 4px !important; font-size: 15px !important;
   }
-  .pagenav .fx-st .fx-st-extra { bottom: calc(100% + 5px) !important; }
 }
 
 /* ══ 2026-12-14(2차) · 상단 탭 줄 — 우측 잘림 없애고, 태블릿은 ⋯ 없이 전부 펼침 ══

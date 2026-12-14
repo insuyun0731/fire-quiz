@@ -915,6 +915,32 @@
         var showReset = !canUndo && (ms >= 1000 || s.running);
         if (reset.hidden !== !showReset) reset.hidden = !showReset;
       }
+      stFitExtra(w);
+    }
+  }
+
+  /* 2026-12-15 — 폰에서 [저장]·[되돌리기]·[↺] 가 줄 밖으로 잘리지 않게.
+     (12-14 에는 이 묶음을 타이머 위로 띄워 상단바 overflow 에 통째로 가려졌다.
+      이제는 시계 오른쪽 줄 안에 서는데, 안내문("초기화됨 · 저장분은 그대로")이
+      시계를 넓히면 줄 끝을 넘겨 [되돌리기] 오른쪽이 잘릴 수 있다.)
+     단추 구성이 바뀐 순간에만, 줄(.fx-nav-row)을 필요한 만큼만 옆으로 밀어
+     단추 오른쪽 끝까지 보이게 한다 — 0.5초 렌더마다 하면 사용자가 줄을 밀어
+     보는 것을 방해하므로, 바뀐 순간 한 번만 손댄다. */
+  function stFitExtra(w) {
+    var extra = w.querySelector(".fx-st-extra");
+    if (!extra) return;
+    var sig = "", i;
+    for (i = 0; i < extra.children.length; i++) sig += extra.children[i].hidden ? "0" : "1";
+    if (w.__fxStSig === sig) return;
+    w.__fxStSig = sig;
+    if (sig.indexOf("1") < 0) return;          // 보이는 단추가 없으면 그대로
+    var row = w.parentNode;
+    while (row && !(row.classList && row.classList.contains("fx-nav-row"))) row = row.parentNode;
+    if (!row || row.scrollWidth <= row.clientWidth + 1) return;
+    var rb = row.getBoundingClientRect(), eb = extra.getBoundingClientRect();
+    var over = eb.right - rb.right;
+    if (over > 0.5) {
+      row.scrollLeft = Math.min(row.scrollWidth - row.clientWidth, row.scrollLeft + over + 6);
     }
   }
 

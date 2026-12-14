@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-15a";   // 12-15a — 12-15 아침 교안(제19장 포소화설비 105) 게시 · 12-14 22:30 재검수 반영(흡인 예산 그래프·개구부 예외·소리 공용 설정·모형 재생 경과)·접결구 상한 정정 → study.html·data/study-units.json·data/study-sections.json 캐시 무효화 · 이전 12-14p — 12-14 저녁 서술형 회차 게시
+const VERSION = "2026-12-15b";   // 12-15b — 폰 상단 타이머 [저장]·[되돌리기]·[↺] 복구: 타이머 위로 띄우던 배치를 줄 안(static)으로 되돌림(fx.css?v=53·fx.js?v=53) · 이전 12-15a — 12-15 아침 교안(제19장 포소화설비 105) 게시 · 12-14 22:30 재검수 반영(흡인 예산 그래프·개구부 예외·소리 공용 설정·모형 재생 경과)·접결구 상한 정정 → study.html·data/study-units.json·data/study-sections.json 캐시 무효화
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
