@@ -901,6 +901,50 @@
       html[data-theme="dark"] .pw-scen-btn.bad b { color: #fca5a5; }
       html[data-theme="dark"] .pw-scen-btn.on { border-color: #5aa2ff; box-shadow: 0 0 0 2px rgba(90,162,255,.28); }
 
+      /* ── 2026-12-15 추가 · 5대 혼합장치 전환 탭 · 방식 비교 지표 ──
+         지시: "벤츄리관이 있으면 나머지 혼합 시스템 4종도 추가".
+         폰(400px)에서도 다섯 탭이 한 줄에 들어가고, 손가락으로 눌리는 높이(≥44px).
+         갤탭 울트라(≥760px)에서는 라벨이 커지고 비교 지표가 2열로 넓게 펼쳐진다. */
+      .pw-sys { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 8px; align-items: stretch; }
+      .pw-sysb {
+        font-family: inherit; cursor: pointer; text-align: center; min-height: 46px; height: 100%;
+        display: flex; flex-direction: column; justify-content: center; box-sizing: border-box;
+        border: 1.5px solid var(--line); border-radius: 11px; padding: 5px 2px 6px;
+        background: linear-gradient(180deg, var(--card) 0%, var(--card-soft) 100%);
+        color: var(--ink-2); transition: border-color .15s, background .15s, color .15s, transform .12s;
+      }
+      .pw-sysb b { display: block; font-size: 10.6px; font-weight: 800; letter-spacing: -.4px; line-height: 1.2; white-space: nowrap; }
+      .pw-sysb small { display: block; margin-top: 1px; font-size: 8.2px; font-weight: 700; color: var(--ink-3); letter-spacing: -.2px; line-height: 1.2; }
+      .pw-sysb.on { background: #1d4ed8; border-color: transparent; color: #fff; box-shadow: 0 4px 12px -6px rgba(37,99,235,.85); transform: translateY(-1px); }
+      .pw-sysb.on small { color: rgba(255,255,255,.88); }
+      html[data-theme="dark"] .pw-sysb { background: linear-gradient(180deg, #12243a 0%, #0d1b2c 100%); border-color: #2c3b52; }
+      html[data-theme="dark"] .pw-sysb.on { background: #2563eb; border-color: transparent; }
+
+      .pw-cmp { margin-top: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+      .pw-cmp > div { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 4px 8px 5px; min-width: 0; }
+      .pw-cmp > div.wide { grid-column: 1 / -1; }
+      .pw-cmp i { display: block; font-style: normal; font-size: 8.4px; font-weight: 800; color: var(--ink-3); letter-spacing: .02em; }
+      .pw-cmp b { display: block; margin-top: 1px; font-size: 10.4px; font-weight: 800; color: var(--ink); letter-spacing: -.2px; line-height: 1.45; }
+      /* 넓은 화면(갤탭 울트라 1480)에서는 6타일을 3열로 — 한 줄에 더 많이 보인다 */
+      @media (min-width: 900px) {
+        #foam1 .pw-grid { grid-template-columns: repeat(3, 1fr); }
+      }
+      @media (min-width: 760px) {
+        .pw-sys { gap: 6px; }
+        .pw-sysb { min-height: 52px; }
+        .pw-sysb b { font-size: 12.4px; }
+        .pw-sysb small { font-size: 9.4px; }
+        .pw-cmp b { font-size: 11.4px; }
+      }
+      @media (max-width: 460px) {
+        .pw-sysb b { font-size: 9.2px; letter-spacing: -.7px; }
+        .pw-sysb small { font-size: 7.2px; letter-spacing: -.3px; }
+      }
+      @media (max-width: 380px) {
+        .pw-sysb b { font-size: 8.6px; letter-spacing: -.8px; }
+        .pw-sysb small { font-size: 6.8px; }
+        .pw-cmp b { font-size: 9.8px; }
+      }
       .pw-more { padding: 0; border: 0; background: transparent; margin-top: 8px; }
       .pw-more > summary {
         display: flex; align-items: center; gap: 6px; width: 100%; box-sizing: border-box;
@@ -1492,20 +1536,35 @@
           <p class="fig-cap"><b>도해 19-3</b> · 벤추리 목의 압력 — 내려간 압력이 원액을 끌어올린다</p>
         </figure>
 
-        <div class="pw-sim" id="foam1">
-          <div class="pw-hd"><b>시뮬레이터 ① 밀봉 벤추리 혼합 — 목·유량·배압의 상대 변화</b><span class="pw-tag" id="f1Tag">300 L/min · 20 ㎜ · 3 %</span></div>
-          <div class="pw-stage"><span class="n">1</span><span class="t" id="f1Stg">물 유량·목 지름·배압을 바꾸면 흡인에 쓸 차압과 모형 농도가 함께 움직입니다</span><span class="clk" id="f1Clk">—</span></div>
+<div class="pw-sim" id="foam1">
+          <div class="pw-hd"><b id="f1Title">시뮬레이터 ① 5대 혼합장치 — ① 라인 프로포셔너(벤추리관)</b><span class="pw-tag" id="f1Tag">300 L/min · 20 ㎜ · 3 %</span></div>
+          <div class="pw-sys" role="tablist" aria-label="포혼합장치 방식 — 다섯 가지를 전환해 비교합니다">
+            <button type="button" class="pw-sysb on" data-sys="0" role="tab" aria-selected="true"><b>① 라인</b><small>벤추리관</small></button>
+            <button type="button" class="pw-sysb" data-sys="1" role="tab" aria-selected="false"><b>② 펌프</b><small>바이패스</small></button>
+            <button type="button" class="pw-sysb" data-sys="2" role="tab" aria-selected="false"><b>③ 프레셔</b><small>가압탱크</small></button>
+            <button type="button" class="pw-sysb" data-sys="3" role="tab" aria-selected="false"><b>④ 프레셔사이드</b><small>압입펌프</small></button>
+            <button type="button" class="pw-sysb" data-sys="4" role="tab" aria-selected="false"><b>⑤ 압축공기포</b><small>CAFS</small></button>
+          </div>
+          <div class="pw-stage"><span class="n" id="f1StgN">1</span><span class="t" id="f1Stg">물 유량·목 지름·배압을 바꾸면 흡인에 쓸 차압과 모형 농도가 함께 움직입니다</span><span class="clk" id="f1Clk">—</span></div>
           <div class="pw-canvas">
             <canvas id="f1Cv" width="1000" height="620" role="img" aria-label="입체 방재실 혼합 계통 HMI. 급수 펌프에서 나온 물이 벤추리 목으로 지나고, 목 아래 인출관으로 원액 탱크의 약제가 빨려 올라와 포수용액이 되며, 오른쪽 계기판이 목 유속·이상 압력차·배압·모형 농도를 보여 준다"></canvas>
           </div>
-          <p class="pw-note">개념 모형 — 그림은 <b>임의 배압을 더한 상대 변화</b>만 보여 주며 실제 적합 판정을 하지 않습니다.<br /><b>▶ 재생</b>은 그림·동선·효과음만 움직이고, 낭독은 <b>해설 듣기</b> 버튼으로 따로 듣습니다.<br />🎵를 끄면 <b>효과음·배경음이 함께 음소거</b>되고(두 시뮬레이터 공통, <b>낭독은 별도 버튼</b>), 낭독은 조건을 바꿔도 <b>마지막 문장까지</b> 끊기지 않습니다.<br />화면 위 시간은 <b>모형 재생 경과</b>이며, 수원 10분·비상전원 20분 같은 <b>산정 시간과 다릅니다</b>.</p>
+          <p class="pw-note">개념 모형 — ①~⑤의 그림·수치는 <b>방식별 상대 변화</b>만 보여 주며 실제 적합 판정을 하지 않습니다. 위 <b>탭</b>으로 방식이 바뀌면 계통·계기·해설이 그 방식의 것으로 함께 바뀝니다.<br /><b>▶ 재생</b>은 그림·동선·효과음만 움직이고, 낭독은 <b>해설 듣기</b> 버튼으로 따로 듣습니다.<br />🎵를 끄면 <b>효과음·배경음이 함께 음소거</b>되고(두 시뮬레이터 공통, <b>낭독은 별도 버튼</b>), 낭독은 조건을 바꿔도 <b>마지막 문장까지</b> 끊기지 않습니다.<br />화면 위 시간은 <b>모형 재생 경과</b>이며, 수원 10분·비상전원 20분 같은 <b>산정 시간과 다릅니다</b>.</p>
+          <div class="pw-cmp" id="f1Cmp" role="group" aria-label="방식 비교 지표">
+            <div><i>혼합 방식</i><b id="f1C1">벤추리 목의 부압만으로 원액을 흡입한다</b></div>
+            <div><i>압입 / 흡입</i><b id="f1C2">흡입식 · 별도 동력 없음</b></div>
+            <div><i>배압 민감도</i><b id="f1C3">가장 큼</b></div>
+            <div><i>주펌프 압력손실</i><b id="f1C4">큼</b></div>
+            <div class="wide"><i>대표 장단점</i><b id="f1C5">—</b></div>
+            <div class="wide"><i>근거</i><b id="f1C6">NFTC 105 1.7.1.23 · 2.6.1(3)</b></div>
+          </div>
           <div class="pw-grid">
-            <div class="pw-tile"><i>배압(임의)</i><b><span id="f1Pb">0.00</span> <small>MPa</small></b></div>
-            <div class="pw-tile"><i>목 유속 v₂</i><b><span id="f1V2">15.9</span> <small>㎧</small></b></div>
-            <div class="pw-tile"><i>이상 압력차 Δp</i><b><span id="f1Dp">0.123</span> <small>MPa</small></b></div>
-            <div class="pw-tile"><i id="f1L4">모형 흡인량(최대 대비)</i><b><span id="f1Eff">100</span> <small>%</small></b></div>
-            <div class="pw-tile"><i>원액 흡입량(모형)</i><b><span id="f1Qc">9.28</span> <small>L/min</small></b></div>
-            <div class="pw-tile"><i>모형 농도</i><b><span id="f1Conc">3.00</span> <small>%</small></b></div>
+            <div class="pw-tile"><i id="f1T1L">배압(임의)</i><b><span id="f1T1">0.00</span> <small id="f1T1U">MPa</small></b></div>
+            <div class="pw-tile"><i id="f1T2L">목 유속 v₂</i><b><span id="f1T2">15.9</span> <small id="f1T2U">㎧</small></b></div>
+            <div class="pw-tile"><i id="f1T3L">이상 압력차 Δp</i><b><span id="f1T3">0.123</span> <small id="f1T3U">MPa</small></b></div>
+            <div class="pw-tile"><i id="f1T4L">모형 흡인량(최대 대비)</i><b><span id="f1T4">100</span> <small id="f1T4U">%</small></b></div>
+            <div class="pw-tile"><i id="f1T5L">원액 흡입량(모형)</i><b><span id="f1T5">9.28</span> <small id="f1T5U">L/min</small></b></div>
+            <div class="pw-tile"><i id="f1T6L">모형 농도</i><b><span id="f1T6">3.00</span> <small id="f1T6U">%</small></b></div>
           </div>
           <div class="pw-verdict">
             <span class="pw-chip" id="f1ChipA">—</span>
@@ -1519,40 +1578,28 @@
             <button type="button" class="pw-btn on" id="f1Sfx" aria-pressed="true" aria-label="효과음·배경음 음소거 — 두 화면 공통, 낭독은 별도" title="효과음·배경음 음소거 (두 시뮬레이터 공통 · 낭독은 별도 버튼)">🎵</button>
             <button type="button" class="pw-btn" id="f1Bgm" aria-pressed="false" aria-label="앰비언트 BGM 켜기 또는 끄기" title="BGM">🎧</button>
           </div>
-          <div class="pw-scen" role="group" aria-label="상황 시나리오">
-            <button type="button" class="pw-scen-btn ok on" id="f1Base" aria-pressed="true"><b>정상</b><small>배압 0 · 물 300 L/min</small></button>
-            <button type="button" class="pw-scen-btn bad" id="f1High" aria-pressed="false"><b>배압 상승</b><small>임의 배압 0.25 ㎫</small></button>
-            <button type="button" class="pw-scen-btn" id="f1Flow" aria-pressed="false"><b>물 유량 2배</b><small>600 L/min → 목 유속↑</small></button>
-            <button type="button" class="pw-scen-btn" id="f1Throat" aria-pressed="false"><b>목 지름 축소</b><small>14 ㎜ → 목 유속↑</small></button>
-          </div>
+          <div class="pw-scen" id="f1Scen" role="group" aria-label="상황 시나리오"></div>
           <details class="pw-more">
             <summary id="f1Sum" aria-expanded="false">세부 조건 열기</summary>
-            <div class="pw-modes two" id="f1S">
-              <button type="button" class="pw-mode on" data-s="0">3 %<small>수성막포 예</small></button>
-              <button type="button" class="pw-mode" data-s="1">6 %<small>단백포 예</small></button>
-            </div>
-            <div class="pw-slider">
-              <label>물 유량 <b><span id="f1Qv">300</span> L/min</b></label>
-              <input type="range" id="f1Q" min="100" max="600" step="10" value="300" aria-label="물 유량" />
-            </div>
-            <div class="pw-slider">
-              <label>목 지름 <b><span id="f1Dv">20</span> mm</b></label>
-              <input type="range" id="f1D" min="14" max="30" step="1" value="20" aria-label="벤추리 목 지름" />
-            </div>
-            <div class="pw-slider">
-              <label>임의 배압 <b><span id="f1Pv">0.00</span> MPa</b></label>
-              <input type="range" id="f1P" min="0" max="0.30" step="0.01" value="0" aria-label="임의 배압" />
-            </div>
-            <p class="pw-hint"><b>실패 조건 체험</b> — 배압을 <b>0.25 ㎫</b>까지 올리면 흡인에 쓸 차압이 0에 가까워지고 모형 농도가 떨어지는 것을 볼 수 있습니다. 이것은 상대 변화이고, 실제 농도는 제품의 허용 입·출구 압력·유량에서 측정해 확인합니다.</p>
+            <div id="f1Sliders"></div>
+            <p class="pw-hint" id="f1Hint">—</p>
           </details>
           <details class="sim-fold">
             <summary>공식 → 대입 → 중간 전개 → 검산 펼치기</summary>
-            <p class="sf-row"><span>공식</span> v₂ = Q ÷ A₂ · Δp = ½ρ(v₂² − v₁²)</p>
-            <p class="sf-row"><span>대입</span> Q = <b id="f1E1">300 L/min (0.005 ㎥/s)</b> · d = <b id="f1E2">20 ㎜</b> · ρ = 1,000 ㎏/㎥</p>
-            <p class="sf-row"><span>중간</span> <b id="f1E3">A₂ = 3.142×10⁻⁴ ㎡ → v₂ = 15.9 ㎧ · Δp ≈ 0.123 ㎫</b></p>
-            <p class="sf-row"><span>검산</span> <b id="f1E4">Q원액 = 300 × 0.03 ÷ 0.97 = 9.278… L/min → 9.278 ÷ 309.278 = 3.0 %</b></p>
+            <p class="sf-row"><span>공식</span> <b id="f1E1">—</b></p>
+            <p class="sf-row"><span>대입</span> <b id="f1E2">—</b></p>
+            <p class="sf-row"><span>중간</span> <b id="f1E3">—</b></p>
+            <p class="sf-row"><span>검산</span> <b id="f1E4">—</b></p>
           </details>
-          <p class="pw-narr" id="f1Narr">물 300 리터 매분, 목 지름 20 밀리미터, 사용농도 3 퍼센트입니다. 목 유속은 15.9 미터 매초, 이상 압력차는 0.123 메가파스칼입니다. 배압이 0이면 흡인에 쓸 차압이 가장 크고, 모형 농도는 3 퍼센트에 가깝습니다.</p>
+          <div class="pw-why3">
+            <p class="w3-sum"><span>지금 상황</span><b id="f1WhySum">—</b></p>
+            <ol class="w3-steps">
+              <li><b>원인</b><span id="f1W1">—</span></li>
+              <li><b>물리 현상</b><span id="f1W2">—</span></li>
+              <li><b>결과</b><span id="f1W3">—</span></li>
+            </ol>
+          </div>
+          <p class="pw-narr" id="f1Narr">물 300 리터 매분, 목 지름 20 밀리미터, 사용농도 3 퍼센트입니다.</p>
         </div>
       </section>
 
@@ -2990,12 +3037,57 @@
           try { ctx.setTransform(s, 0, 0, s, 0, 0); } catch (e) {}
         })();
 
-        var q = 300, d = 20, S = 0.03, pb = 0;
+        /* ── 2026-12-15 추가 · 5대 혼합장치 전환 ───────────────────────
+           지시: "시뮬레이터가 벤츄리관이 있으면 나머지 혼합 시스템 4종도 추가 할 것".
+           라인 프로포셔너(원래 #foam1)의 그림·계산·12-14 22:30 검수 4건은 그대로 두고,
+           같은 무대에서 방식만 바꿔 끼운다. 방식마다 배관·탱크·펌프·오리피스·공기라인이
+           실제로 달라지고, 비교 지표·3단계 해설·낭독도 그 방식의 것으로 바뀐다. */
+        var SY = 0;                                  /* 0 라인 · 1 펌프 · 2 프레셔 · 3 프레셔사이드 · 4 압축공기포 */
+        var q = 300, d = 20, S = 0.03, pb = 0;       /* 0번(라인) 전용 — 기존 계산 사슬 그대로 */
+        var st = {
+          0: { q: 300, d: 20, S: 0.03, pb: 0 },
+          1: { q: 300, bp: 10, pd: 0.60, pb: 0, S: 0.03 },
+          2: { q: 300, tk: 1.00, pb: 0, lv: 1.00, S: 0.03 },
+          3: { q: 300, set: 0.05, pb: 0, on: 1, S: 0.03 },
+          4: { q: 300, air: 8, on: 1, S: 0.03 }
+        };
         var playing = false, phase = 0, tsec = 0;
         var NARR = null, DROP = [], SUCT = [], BUB = [], SPARK = [];
-
+        var PART = [];                               /* 방식별 원액 이동 입자 */
+        function sync0() { var s = st[0]; q = s.q; d = s.d; S = s.S; pb = s.pb; }
         function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
-        function calc() {
+        function qTof(Sv, Q) { return Q * Sv / (1 - Sv); }
+        function feedPath(pts, n) {
+          if (!pts || pts.length < 2) return;
+          for (var i = 0; i < n; i++) {
+            if (PART.length > 64) return;
+            var info = HMI.pathInfo(pts);
+            if (!info || info.tot < 2) return;
+            PART.push({ info: info, t: Math.random() * 0.12, sp: 0.42 + Math.random() * 0.42 });
+          }
+        }
+        function stepPart(dt) {
+          var f = dt / 16.7;
+          for (var i = PART.length - 1; i >= 0; i--) {
+            var p = PART[i]; p.t += p.sp * f * 0.010;
+            if (p.t >= 1) PART.splice(i, 1);
+          }
+        }
+        function drawPart(c, col) {
+          for (var i = 0; i < PART.length; i++) {
+            var p = PART[i], q2 = HMI.pointOn(p.info, p.t * p.info.tot);
+            c.save(); c.globalAlpha = 0.40 + 0.55 * Math.sin(Math.PI * Math.min(1, p.t + 0.08));
+            c.fillStyle = col || "rgba(242,160,60,.95)";
+            c.beginPath(); c.arc(q2.x, q2.y, 3.4, 0, Math.PI * 2); c.fill();
+            c.fillStyle = "rgba(255,255,255,.85)";
+            c.beginPath(); c.arc(q2.x - 1, q2.y - 1, 1.3, 0, Math.PI * 2); c.fill();
+            c.restore();
+          }
+        }
+
+        /* ── ① 라인 프로포셔너 계산 — 12-14 22:30 검수 반영분 그대로 ── */
+        function calc0() {
+          sync0();
           var A1 = Math.PI * 0.05 * 0.05 / 4, A2 = Math.PI * (d / 1000) * (d / 1000) / 4;
           var qm = q / 60000;
           var v1 = qm / A1, v2 = qm / A2;
@@ -3006,7 +3098,7 @@
           ratio = clamp(ratio, 0, 1);
           var qT = q * S / (1 - S), qc = qT * ratio;
           var conc = (q + qc) > 0 ? qc / (q + qc) * 100 : 0;
-          return { v1: v1, v2: v2, dp: dp, eff: eff, ratio: ratio, qc: qc, conc: conc, qT: qT, LIFT: LIFT, LOSS: LOSS };
+          return { v1: v1, v2: v2, dp: dp, eff: eff, ratio: ratio, qc: qc, conc: conc, qT: qT, LIFT: LIFT, LOSS: LOSS, S: S };
         }
 
         /* ── 팔레트: 라이트 = 웜 아이보리 + 캔디색 / 다크 = 네이비 + 네온 ── */
@@ -3040,7 +3132,7 @@
         function spawnDrop(m) {
           if (DROP.length > 110) return;
           DROP.push({
-            x: 646 + (Math.random() - 0.5) * 26, y: 186 + Math.random() * 14,
+            x: 658 + (Math.random() - 0.5) * 26, y: 186 + Math.random() * 14,
             vx: (Math.random() - 0.5) * 1.2, vy: 2.0 + Math.random() * 1.8,
             r: 3.2 + Math.random() * 4.4, life: 0, tint: m.conc > 0.5
           });
@@ -3055,9 +3147,9 @@
           var m = calc();
           if (playing) {
             if (Math.random() < 0.9) spawnDrop(m);
-            if (m.ratio > 0.02 && Math.random() < 0.45 + m.ratio * 0.5) spawnSuct();
-            if (Math.random() < 0.16) BUB.push({ x: 374 + Math.random() * 114, y: 544, r: 1.6 + Math.random() * 2.6, sp: 0.7 + Math.random() * 0.9 });
-            if (Math.random() < 0.10) SPARK.push({ x: 200 + Math.random() * 380, y: 120 + Math.random() * 120, r: 1.2 + Math.random() * 1.6, life: 0 });
+            if (SY === 0 && m.ratio > 0.02 && Math.random() < 0.45 + m.ratio * 0.5) spawnSuct();
+            if (SY === 0 && Math.random() < 0.16) BUB.push({ x: 374 + Math.random() * 114, y: 544, r: 1.6 + Math.random() * 2.6, sp: 0.7 + Math.random() * 0.9 });
+            if (SY === 0 && Math.random() < 0.10) SPARK.push({ x: 200 + Math.random() * 380, y: 120 + Math.random() * 120, r: 1.2 + Math.random() * 1.6, life: 0 });
           }
           for (var i = DROP.length - 1; i >= 0; i--) {
             var p = DROP[i]; p.x += p.vx * f; p.y += p.vy * f; p.vy += 0.05 * f; p.life += f;
@@ -3397,102 +3489,969 @@
           drawPanel(ctx, P, m);
         }
 
-        function refreshSum() {
-          var sum = document.getElementById("f1Sum");
-          if (!sum) return;
-          var more = sum.parentNode;
-          sum.textContent = (more && more.open ? "접기" : "세부 조건 열기");
-          sum.setAttribute("aria-expanded", more && more.open ? "true" : "false");
+        /* ══ 방식별 계산 — 모두 같은 계열(차압 → 원액량 → 농도)의 교육용 모형 ══ */
+        function calc1() {
+          var a = st[1], Sv = a.S;
+          var qA = a.q * clamp(1 - 0.9 * a.pb / Math.max(0.2, a.pd), 0.35, 1);  /* 배압이 오르면 주펌프 운전점이 이동해 토출 유량이 줄어든다 */
+          var qb = qA * clamp(a.bp, 0, 40) / 100 * Math.sqrt(clamp(a.pd, 0.2, 1) / 0.6);
+          var A1 = Math.PI * 0.025 * 0.025 / 4, A2 = Math.PI * 0.006 * 0.006 / 4;
+          var qm = qb / 60000, v1 = qm / A1, v2 = qm / A2;
+          var dp = Math.max(0, 0.5 * 1000 * (v2 * v2 - v1 * v1) / 1e6);
+          var LIFT = 0.0147, LOSS = 0.020;
+          var eff = Math.max(0, dp - LIFT - LOSS);
+          var ratio = dp > 1e-6 ? clamp(eff / (dp * 0.72), 0, 1) : 0;
+          var qT = qTof(Sv, qA), qc = qT * ratio;
+          var conc = (qA + qc) > 0 ? qc / (qA + qc) * 100 : 0;
+          return { q: qA, qb: qb, qT: qT, qc: qc, conc: conc, dp: dp, v1: v1, v2: v2, eff: eff, ratio: ratio, LIFT: LIFT, LOSS: LOSS, S: Sv };
         }
-        function update() {
-          var m = calc();
-          var pct = Math.round(m.ratio * 100);
-          document.getElementById("f1Pb").textContent = pb.toFixed(2);
-          document.getElementById("f1V2").textContent = m.v2.toFixed(1);
-          document.getElementById("f1Dp").textContent = m.dp.toFixed(3);
-          document.getElementById("f1Eff").textContent = pct;
-          document.getElementById("f1Qc").textContent = m.qc.toFixed(2);
-          document.getElementById("f1Conc").textContent = m.conc.toFixed(2);
-          document.getElementById("f1Tag").textContent = q + " L/min · " + d + " ㎜ · " + (S * 100) + " %";
-          document.getElementById("f1Qv").textContent = q;
-          document.getElementById("f1Dv").textContent = d;
-          document.getElementById("f1Pv").textContent = pb.toFixed(2);
-          document.getElementById("f1E1").textContent = q + " L/min (" + (q / 60000).toFixed(4) + " ㎥/s)";
-          document.getElementById("f1E2").textContent = d + " ㎜";
-          document.getElementById("f1E3").textContent = "A₂ = " + (Math.PI * (d / 1000) * (d / 1000) / 4).toExponential(3) + " ㎡ → v₂ = " + m.v2.toFixed(1) + " ㎧ · Δp ≈ " + m.dp.toFixed(3) + " ㎫";
-          document.getElementById("f1E4").textContent = "Q원액 = " + q + " × " + S + " ÷ " + (1 - S).toFixed(2) + " = " + m.qT.toFixed(3) + " L/min → " + m.qT.toFixed(3) + " ÷ " + (q + m.qT).toFixed(3) + " = " + (S * 100).toFixed(1) + " %";
+        function calc2() {
+          var a = st[2], Sv = a.S, qq = a.q;
+          var A1 = Math.PI * 0.05 * 0.05 / 4, A2 = Math.PI * 0.020 * 0.020 / 4;
+          var qm = qq / 60000, v1 = qm / A1, v2 = qm / A2;
+          var dp = Math.max(0, 0.5 * 1000 * (v2 * v2 - v1 * v1) / 1e6);      /* 벤추리 목 부압(이상값) */
+          var tkp = 0.60 * clamp(a.tk, 0, 1);                                /* 저장탱크 가압수 압력 */
+          var LIFT = 0.0147, LOSS = 0.020, pbs = 0.06 * a.pb;                /* 압입식 — 배압이 차압을 거의 깎지 않는다 */
+          var H = Math.max(0, dp + tkp * 0.35 - LIFT - LOSS - pbs);
+          var Ao = Math.PI * 0.0036 * 0.0036 / 4;                            /* 원액 오리피스 3.6 ㎜ (교육용 가정) */
+          var qc = 0.62 * Ao * Math.sqrt(2 * H * 1e6 / 1000) * 60000;         /* L/min */
+          qc *= clamp(a.lv / 0.12, 0, 1);                                    /* 잔량이 바닥나면 압입이 멈춘다 */
+          var qT = qTof(Sv, qq);
+          var conc = (qq + qc) > 0 ? qc / (qq + qc) * 100 : 0;
+          return { q: qq, qT: qT, qc: qc, conc: conc, dp: dp, tkp: tkp, H: H, lv: a.lv, pbs: pbs, v2: v2, S: Sv, LIFT: LIFT, LOSS: LOSS };
+        }
+        function calc3() {
+          var a = st[3], Sv = a.S, qq = a.q;
+          var pd = 0.60;                                   /* 주펌프 토출압(모형) */
+          var pinj = pd + a.pb + a.set;                    /* 차압조절밸브가 주배관 압력 + 설정 차압을 유지 */
+          var over = pinj > 1.20;                          /* 압입펌프 성능 한계 */
+          var trim = clamp(1 + (a.set - 0.05) * 6, 0.35, 1.6);
+          var qT = qTof(Sv, qq);
+          var qc = (a.on && !over) ? qT * trim : 0;
+          var conc = (qq + qc) > 0 ? qc / (qq + qc) * 100 : 0;
+          return { q: qq, qT: qT, qc: qc, conc: conc, pd: pd, pinj: pinj, set: a.set, over: over, on: a.on, trim: trim, S: Sv };
+        }
+        function calc4() {
+          var a = st[4], Sv = a.S, qq = a.q;
+          var qT = qTof(Sv, qq), qc = qT;                  /* 정량 혼합(모형) */
+          var conc = (qq + qc) > 0 ? qc / (qq + qc) * 100 : 0;
+          var air = a.on ? clamp(a.air, 0, 30) : 0;
+          var qAir = qq * air;                             /* 표준 상태 가정 */
+          var kind = air <= 0 ? "공기 0 — 포 아님" : (air < 4 ? "매우 습포" : (air < 12 ? "습포" : (air < 20 ? "중간포" : "건포")));
+          return { q: qq, qT: qT, qc: qc, conc: conc, air: air, qAir: qAir, exp: 1 + air, kind: kind, on: a.on, S: Sv };
+        }
+        var CALCS = [calc0, calc1, calc2, calc3, calc4];
+        function calc() { return CALCS[SY](); }
 
+        /* ══ 방식별 글 — 제목·비교 지표·탭 라벨 ═════════════════════ */
+        var CFG = [
+          {
+            hud: "FOAM MIX ROOM", hsub: "벤추리 목 · 원액 흡인 — 상대 변화만",
+            title: "시뮬레이터 ① 5대 혼합장치 — ① 라인 프로포셔너(벤추리관)",
+            aria: "입체 방재실 혼합 계통 HMI. 급수 펌프에서 나온 물이 벤추리 목으로 지나고, 목 아래 인출관으로 원액 탱크의 약제가 빨려 올라와 포수용액이 되며, 오른쪽 계기판이 목 유속·이상 압력차·배압·모형 농도를 보여 준다",
+            cmp: ["벤추리 목의 부압만으로 원액을 흡입한다", "흡입식 · 별도 동력 없음", "가장 큼 — 배압이 흡인 차압을 직접 깎는다",
+              "큼 — 목에서 생긴 압력손실이 전 구간에 남는다", "구조가 단순하고 값이 싸며 전원이 필요 없다. 대신 배압·유량 변동에 가장 약하다.",
+              "NFTC 105 1.7.1.23(라인 프로포셔너방식) · 2.6.1(3)"]
+          },
+          {
+            hud: "FOAM MIX ROOM", hsub: "토출수 바이패스 · 흡입기 — 주펌프 운전점이 흔든다",
+            title: "시뮬레이터 ① 5대 혼합장치 — ② 펌프 프로포셔너",
+            aria: "입체 방재실 혼합 계통 HMI. 주펌프 토출관에서 물 일부가 바이패스로 빠져 흡입기 이젝터를 지나고, 이젝터 목의 부압이 농도 조정밸브를 거쳐 원액 탱크의 약제를 빨아들여 주펌프 흡입측으로 되돌아가며, 오른쪽 계기판이 바이패스 유량·이젝터 구동 차압·흡인 여력·모형 농도를 보여 준다",
+            cmp: ["주펌프 토출수의 일부를 흡입기에 보내 원액을 흡입측으로 넣는다", "흡입식 · 별도 약제펌프 없음", "작음 — 원액이 흡입측에 들어가 배압이 직접 걸리지 않는다",
+              "바이패스로 뺀 유량만큼 손실(주배관 유량 감소)", "별도 동력이 없어 간단하다. 주펌프 토출압·유량이 변하면 바이패스가 함께 흔들려 농도가 움직인다.",
+              "NFTC 105 1.7.1.21(펌프 프로포셔너방식) · 2.6.1(1)"]
+          },
+          {
+            hud: "FOAM MIX ROOM", hsub: "가압 탱크 + 벤추리 — 막이 원액을 민다",
+            title: "시뮬레이터 ① 5대 혼합장치 — ③ 프레셔 프로포셔너(다이어프램 탱크)",
+            aria: "입체 방재실 혼합 계통 HMI. 주배관 가압수가 다이어프램 탱크의 한쪽을 채우고 막이 다른 쪽 포원액을 눌러, 벤추리관 목의 부압과 탱크 압력이 함께 원액을 주배관으로 밀어 넣으며, 오른쪽 계기판이 목 부압·탱크 내압·합성 여력·잔량·모형 농도를 보여 준다",
+            cmp: ["벤추리 목의 부압과 저장탱크 가압력이 함께 원액을 민다", "흡입 + 압입(탱크 가압)", "중간 — 탱크 압력이 배압을 일부 상쇄한다",
+              "중간 — 탱크 가압·벤추리 손실", "별도 동력 없이 배압에 강하다. 탱크 내압·잔량·재충전 관리와 다이어프램 파손 확인이 필요하다.",
+              "NFTC 105 1.7.1.22(프레셔 프로포셔너방식) · 2.6.1(2)"]
+          },
+          {
+            hud: "FOAM MIX ROOM", hsub: "약제 압입펌프 + 차압조절밸브 — 정량을 민다",
+            title: "시뮬레이터 ① 5대 혼합장치 — ④ 프레셔사이드 프로포셔너",
+            aria: "입체 방재실 혼합 계통 HMI. 별도 포원액 압입펌프가 차압조절밸브로 주배관 압력보다 조금 높은 압력으로 원액을 토출관에 직접 밀어 넣고, 오른쪽 계기판이 주배관 압력·압입펌프 토출압·설정 차압·모형 농도를 보여 준다",
+            cmp: ["약제 압입펌프가 주배관 압력보다 높은 압력으로 원액을 압입한다", "압입식 · 별도 약제펌프 필요", "거의 없음 — 차압조절밸브가 배압만큼 토출압을 올린다",
+              "거의 없음(압입펌프가 이김)", "대유량·다계통·원거리에 유리하고 배압에 강하다. 압입펌프의 전원·기동이 끊기면 물만 나가 미혼합이 된다.",
+              "NFTC 105 1.7.1.24(프레셔사이드 프로포셔너방식) · 2.6.1(4)"]
+          },
+          {
+            hud: "FOAM MIX CHAMBER", hsub: "물 + 약제 + 압축공기 — 믹싱챔버",
+            title: "시뮬레이터 ① 5대 혼합장치 — ⑤ 압축공기포 믹싱챔버(CAFS)",
+            aria: "입체 방재실 혼합 계통 HMI. 물과 포원액이 정량으로 섞여 믹싱챔버로 들어가고, 컴프레서와 공기용기에서 압축공기가 함께 주입되어 미세하고 균일한 포가 만들어져 방출구로 나가며, 오른쪽 계기판이 포수용액 유량·공기 유량·공기비·팽창비·모형 농도를 보여 준다",
+            cmp: ["물·약제를 정량 혼합한 뒤 압축공기를 강제로 주입한다", "흡입식 혼합 + 공기 강제 주입", "작음 — 공기 주입이 배관 마찰을 줄인다",
+              "중간 — 믹싱챔버·공기 주입 손실", "미세·균일한 포로 소화효율과 부착성이 뛰어나다. 컴프레서·공기용기와 그 전원이 없으면 포가 되지 않는다.",
+              "NFTC 105 1.7.1.26 · 1.7.1.29(압축공기포 믹싱챔버방식) · 2.2.1.4 · 2.2.1.5"]
+          }
+        ];
+
+        /* ══ 방식별 6타일 ═══════════════════════════════════════════ */
+        function tiles(m) {
+          if (SY === 0) {
+            return [
+              ["배압(임의)", pb.toFixed(2), "MPa", ""],
+              ["목 유속 v₂", m.v2.toFixed(1), "㎧", ""],
+              ["이상 압력차 Δp", m.dp.toFixed(3), "MPa", ""],
+              ["모형 흡인량(최대 대비)", String(Math.round(m.ratio * 100)), "%", ""],
+              ["원액 흡입량(모형)", m.qc.toFixed(2), "L/min", ""],
+              ["모형 농도", m.conc.toFixed(2), "%", m.conc >= 2.7 ? "ok" : "bad"]
+            ];
+          }
+          if (SY === 1) {
+            return [
+              ["토출 유량(배압 반영)", m.q.toFixed(0), "L/min", ""],
+              ["바이패스 유량", m.qb.toFixed(1), "L/min", ""],
+              ["이젝터 구동 차압", m.dp.toFixed(3), "MPa", ""],
+              ["흡인 여력", m.eff.toFixed(3), "MPa", m.eff > 1e-6 ? "" : "bad"],
+              ["원액 흡입량(모형)", m.qc.toFixed(2), "L/min", ""],
+              ["모형 농도", m.conc.toFixed(2), "%", m.conc >= m.S * 90 ? "ok" : "bad"]
+            ];
+          }
+          if (SY === 2) {
+            return [
+              ["벤추리 목 부압 Δp", m.dp.toFixed(3), "MPa", ""],
+              ["탱크 내압(가압수)", m.tkp.toFixed(2), "MPa", ""],
+              ["합성 차압 H", m.H.toFixed(3), "MPa", ""],
+              ["원액 압입량(모형)", m.qc.toFixed(2), "L/min", ""],
+              ["탱크 잔량(모형)", String(Math.round(m.lv * 100)), "%", m.lv < 0.2 ? "bad" : ""],
+              ["모형 농도", m.conc.toFixed(2), "%", m.conc >= m.S * 90 ? "ok" : "bad"]
+            ];
+          }
+          if (SY === 3) {
+            return [
+              ["주배관 압력(배압 포함)", (m.pd + st[3].pb).toFixed(2), "MPa", ""],
+              ["압입펌프 토출압", m.pinj.toFixed(2), "MPa", m.over ? "bad" : ""],
+              ["설정 차압", m.set.toFixed(3), "MPa", ""],
+              ["원액 압입량(모형)", m.qc.toFixed(2), "L/min", ""],
+              ["사용농도(제품)", (m.S * 100).toFixed(0), "%", ""],
+              ["모형 농도", m.conc.toFixed(2), "%", m.conc >= m.S * 90 ? "ok" : "bad"]
+            ];
+          }
+          return [
+            ["포수용액 유량", m.q.toFixed(0), "L/min", ""],
+            ["공기 유량(모형)", Math.round(m.qAir).toLocaleString("en-US"), "L/min", m.air > 0 ? "" : "bad"],
+            ["공기비", m.air > 0 ? m.air + " : 1" : "0 : 1", "", m.air > 0 ? "" : "bad"],
+            ["팽창비(개념)", m.air > 0 ? Math.round(m.exp) + " : 1" : "1 : 1", "", ""],
+            ["포 종류(모형)", m.kind, "", ""],
+            ["모형 농도", m.conc.toFixed(2), "%", m.conc >= m.S * 90 ? "ok" : "bad"]
+          ];
+        }
+
+        /* ══ 방식별 3단계 해설(원인 → 물리 현상 → 결과) ═══════════ */
+        function whyOf(m) {
+          var S100 = (m.S * 100);
+          if (SY === 0) {
+            var base = (m.conc >= S100 * 0.9);
+            return {
+              sum: "라인 프로포셔너 · 물 " + st[0].q + " L/min · 목 " + st[0].d + " ㎜ · 임의 배압 " + pb.toFixed(2) + " ㎫",
+              w1: base ? "목 지름 " + st[0].d + " ㎜에 물 " + st[0].q + " L/min가 지나 목 유속이 " + m.v2.toFixed(1) + " ㎧까지 올라갔습니다."
+                : (pb > 0 ? "출구 배압 " + pb.toFixed(2) + " ㎫이 목 뒤쪽 압력을 밀어 올렸습니다." : "목 단면이 좁아 같은 유량이 더 빠르게 지나갑니다."),
+              w2: base ? "빠른 흐름의 압력이 주변보다 낮아져(Δp " + m.dp.toFixed(3) + " ㎫) 인출관의 원액이 빨려 올라옵니다."
+                : "흡인에 쓸 차압이 " + m.dp.toFixed(3) + " − " + (st[0].pb).toFixed(2) + " − 흡상·손실 = " + m.eff.toFixed(3) + " ㎫로 줄었습니다.",
+              w3: base ? "원액 " + m.qc.toFixed(2) + " L/min가 섞여 모형 농도 " + m.conc.toFixed(2) + " % — 목표 " + S100.toFixed(2) + " %에 닿습니다."
+                : "모형 농도가 " + m.conc.toFixed(2) + " %로 내려갔습니다. 실제 판정은 제품의 허용 입·출구 압력·유량에서 농도를 재서 합니다."
+            };
+          }
+          if (SY === 1) {
+            var full = m.conc >= S100 * 0.9;
+            return {
+              sum: "펌프 프로포셔너 · 토출 " + m.q.toFixed(0) + " L/min · 바이패스 " + st[1].bp + " % · 배압 " + st[1].pb.toFixed(2) + " ㎫",
+              w1: st[1].pb > 0 ? "토출 배압 " + st[1].pb.toFixed(2) + " ㎫이 걸려 주펌프 운전점이 이동하고 토출 유량이 " + m.q.toFixed(0) + " L/min로 줄었습니다."
+                : "주펌프 토출수의 " + st[1].bp + " %(" + m.qb.toFixed(1) + " L/min)를 바이패스로 흡입기에 보냈습니다.",
+              w2: "이젝터 노즐 유속 " + m.v2.toFixed(1) + " ㎧가 목 부압 " + m.dp.toFixed(3) + " ㎫를 만들고, 흡상·손실을 뺀 " + m.eff.toFixed(3) + " ㎫로 원액을 끌어올립니다.",
+              w3: full ? "원액 " + m.qc.toFixed(2) + " L/min가 흡입측에서 물과 섞여 모형 농도 " + m.conc.toFixed(2) + " %가 됩니다."
+                : "바이패스 유량이 줄어 흡인이 약해졌고, 모형 농도가 " + m.conc.toFixed(2) + " %로 떨어졌습니다. 토출압·유량이 흔들리면 농도가 같이 흔들리는 방식입니다."
+            };
+          }
+          if (SY === 2) {
+            var ok2 = m.conc >= S100 * 0.9;
+            return {
+              sum: "프레셔 프로포셔너 · 탱크 가압 " + Math.round(st[2].tk * 100) + " % · 잔량 " + Math.round(m.lv * 100) + " % · 배압 " + st[2].pb.toFixed(2) + " ㎫",
+              w1: st[2].tk < 0.05 ? "저장탱크 가압수가 빠져 탱크 내압이 0이 되었습니다."
+                : (m.lv < 0.2 ? "탱크 잔량이 " + Math.round(m.lv * 100) + " %까지 줄었습니다." : "주배관 가압수가 다이어프램을 눌러 탱크 내압 " + m.tkp.toFixed(2) + " ㎫을 만들었습니다."),
+              w2: "벤추리 목 부압 " + m.dp.toFixed(3) + " ㎫에 탱크 가압력을 더한 " + m.H.toFixed(3) + " ㎫이 원액 오리피스를 지나는 힘이 됩니다.",
+              w3: ok2 ? "원액 " + m.qc.toFixed(2) + " L/min가 압입되어 모형 농도 " + m.conc.toFixed(2) + " % — 탱크 압력이 배압을 일부 상쇄합니다."
+                : "압입량이 " + m.qc.toFixed(2) + " L/min로 줄어 모형 농도가 " + m.conc.toFixed(2) + " %가 되었습니다. 탱크 가압·잔량을 확인하고 재충전해야 합니다."
+            };
+          }
+          if (SY === 3) {
+            var ok3 = m.conc >= S100 * 0.9;
+            return {
+              sum: "프레셔사이드 · 압입펌프 " + (m.on ? "가동" : "정지") + " · 설정 차압 " + m.set.toFixed(3) + " ㎫ · 배압 " + st[3].pb.toFixed(2) + " ㎫",
+              w1: !m.on ? "약제 압입펌프가 멈춰 원액을 밀어 넣을 힘이 사라졌습니다."
+                : (m.over ? "배압까지 더한 토출압 " + m.pinj.toFixed(2) + " ㎫이 압입펌프의 성능 한계를 넘었습니다." : "차압조절밸브가 주배관 압력 + " + m.set.toFixed(3) + " ㎫을 유지하도록 압입펌프 토출압을 " + m.pinj.toFixed(2) + " ㎫로 잡았습니다."),
+              w2: "원액은 주배관 압력보다 조금 높은 압력으로 밀려 들어가므로, 배압이 올라도 차압이 그대로 유지됩니다.",
+              w3: ok3 ? "원액 " + m.qc.toFixed(2) + " L/min가 정량으로 압입되어 모형 농도 " + m.conc.toFixed(2) + " %가 유지됩니다."
+                : "원액이 들어가지 않아 물만 나갑니다(모형 농도 " + m.conc.toFixed(2) + " %). 전원·펌프 기동을 확인해야 합니다."
+            };
+          }
+          var ok4 = m.conc >= S100 * 0.9 && m.air > 0;
+          return {
+            sum: "압축공기포(CAFS) · 포수용액 " + m.q.toFixed(0) + " L/min · 공기비 " + m.air + " : 1 · " + m.kind,
+            w1: m.air <= 0 ? "컴프레서가 멈춰 압축공기 주입이 0이 되었습니다."
+              : "물 " + m.q.toFixed(0) + " L/min에 원액 " + m.qc.toFixed(2) + " L/min를 정량 혼합하고, 공기를 " + Math.round(m.qAir).toLocaleString("en-US") + " L/min로 주입했습니다.",
+            w2: "믹싱챔버에서 포수용액이 공기와 강제로 섞여 공기비 " + (m.air > 0 ? m.air + " : 1" : "0 : 1") + "의 미세한 포가 됩니다.",
+            w3: ok4 ? "팽창비 약 " + Math.round(m.exp) + " : 1의 " + m.kind + "가 방출됩니다. 공기는 농도를 바꾸지 않고 포의 성질만 바꿉니다."
+              : (m.air <= 0 ? "포가 만들어지지 않아 물만 방출됩니다(모형 농도 " + m.conc.toFixed(2) + " %)." : "모형 농도 " + m.conc.toFixed(2) + " % — 혼합 쪽을 먼저 확인해야 합니다.")
+          };
+        }
+
+        /* ══ 방식별 공식 → 대입 → 검산 ═══════════════════════════ */
+        function formulaRows(m) {
+          if (SY === 0) {
+            return [
+              "v₂ = Q ÷ A₂ · Δp = ½ρ(v₂² − v₁²)",
+              "Q = " + st[0].q + " L/min (" + (st[0].q / 60000).toFixed(4) + " ㎥/s) · d = " + st[0].d + " ㎜ · ρ = 1,000 ㎏/㎥",
+              "A₂ = " + (Math.PI * (st[0].d / 1000) * (st[0].d / 1000) / 4).toExponential(3) + " ㎡ → v₂ = " + m.v2.toFixed(1) + " ㎧ · Δp ≈ " + m.dp.toFixed(3) + " ㎫",
+              "Q원액 = " + st[0].q + " × " + st[0].S + " ÷ " + (1 - st[0].S).toFixed(2) + " = " + m.qT.toFixed(3) + " L/min → " + m.qT.toFixed(3) + " ÷ " + (st[0].q + m.qT).toFixed(3) + " = " + (st[0].S * 100).toFixed(1) + " %"
+            ];
+          }
+          if (SY === 1) {
+            return [
+              "Q_b = Q × 바이패스 % × √(P/0.6) · Δp = ½ρ(v₂² − v₁²) · 여력 = Δp − 흡상 − 손실",
+              "Q = " + m.q.toFixed(0) + " L/min · 바이패스 " + st[1].bp + " % · 노즐 6 ㎜ · 관 25 ㎜",
+              "Q_b = " + m.qb.toFixed(1) + " L/min → v₂ = " + m.v2.toFixed(1) + " ㎧ · v₁ = " + m.v1.toFixed(2) + " ㎧ → Δp = " + m.dp.toFixed(3) + " ㎫ → 여력 " + m.eff.toFixed(3) + " ㎫",
+              "Q원액 = " + m.qT.toFixed(3) + " × " + Math.round(m.ratio * 100) + " % = " + m.qc.toFixed(2) + " L/min → " + m.qc.toFixed(2) + " ÷ " + (m.q + m.qc).toFixed(2) + " = " + m.conc.toFixed(2) + " %"
+            ];
+          }
+          if (SY === 2) {
+            return [
+              "H = Δp(목) + 탱크 내압 × 0.35 − 흡상 − 손실 − 배압 영향 · Q원액 = Cd·A·√(2H/ρ)",
+              "Q = " + m.q.toFixed(0) + " L/min · d 20 ㎜ · 탱크 " + m.tkp.toFixed(2) + " ㎫ · 원액 오리피스 3.6 ㎜(Cd 0.62)",
+              "Δp " + m.dp.toFixed(3) + " + " + (m.tkp * 0.35).toFixed(3) + " − 0.035 − " + m.pbs.toFixed(3) + " = H " + m.H.toFixed(3) + " ㎫ → √(2H/ρ) = " + Math.sqrt(2 * m.H * 1e6 / 1000).toFixed(1) + " ㎧",
+              "Q원액 = 0.62 × " + (Math.PI * 0.0036 * 0.0036 / 4).toExponential(3) + " × " + Math.sqrt(2 * m.H * 1e6 / 1000).toFixed(1) + " = " + m.qc.toFixed(2) + " L/min → 모형 농도 " + m.conc.toFixed(2) + " %"
+            ];
+          }
+          if (SY === 3) {
+            return [
+              "P_압입 = P_주배관 + 배압 + 설정 차압 · Q원액 = Q × S ÷ (1 − S) × 밸브 개도",
+              "Q = " + m.q.toFixed(0) + " L/min · 주배관 0.60 ㎫ · 배압 " + st[3].pb.toFixed(2) + " ㎫ · 설정 차압 " + m.set.toFixed(3) + " ㎫",
+              "P_압입 = 0.60 + " + st[3].pb.toFixed(2) + " + " + m.set.toFixed(3) + " = " + m.pinj.toFixed(3) + " ㎫ → 밸브 개도 " + Math.round(m.trim * 100) + " % (교육용 가정)",
+              "Q원액 = " + m.qT.toFixed(3) + " × " + m.trim.toFixed(2) + " = " + m.qc.toFixed(2) + " L/min → " + m.qc.toFixed(2) + " ÷ " + (m.q + m.qc).toFixed(2) + " = " + m.conc.toFixed(2) + " %"
+            ];
+          }
+          return [
+            "Q_공기 = Q_포수용액 × 공기비 · 팽창비 ≈ 1 + 공기비(부피비, 개념) · Q원액 = Q × S ÷ (1 − S)",
+            "포수용액 " + m.q.toFixed(0) + " L/min · 공기비 " + m.air + " : 1 · 사용농도 " + (m.S * 100).toFixed(0) + " %",
+            "Q_공기 = " + m.q.toFixed(0) + " × " + m.air + " = " + Math.round(m.qAir).toLocaleString("en-US") + " L/min → 팽창비 ≈ " + Math.round(m.exp) + " : 1 (" + m.kind + ")",
+            "Q원액 = " + m.qT.toFixed(3) + " L/min → " + m.qT.toFixed(3) + " ÷ " + (m.q + m.qT).toFixed(3) + " = " + (m.S * 100).toFixed(1) + " % — 공기를 넣어도 농도는 그대로"
+          ];
+        }
+
+        /* ══ 새 무대(②~⑤ 공통) — 수원·주펌프·주배관·방출구 ═══════════ */
+        function waterTank(c, P, now) {
+          HMI.tank3(c, 28, 378, 104, 136, { l: P.waterL, m: P.waterM, d: P.waterD, top: P.waterL },
+            0.70 + 0.03 * Math.sin(now / 900), { liqD: "rgba(30,140,190,.85)", liqL: "rgba(170,240,255,.95)" });
+          HMI.txt(c, "수원", 80, 448, 18, P.inkOn, 800, "center");
+          HMI.txt(c, "방사 10분", 80, 468, 12.4, P.inkOn, 700, "center");
+        }
+        function mainPump(c, P, now, on) {
+          var x = 156, y = 440, w = 94, h = 70, cx = x + 44, cy = y + 35;
+          HMI.sh(c, cx, y + h + 14, 30, 9, .22);
+          var gb = c.createLinearGradient(0, y, 0, y + h);
+          gb.addColorStop(0, "#f6fbff"); gb.addColorStop(.35, P.waterM); gb.addColorStop(1, P.waterD);
+          c.fillStyle = gb; HMI.rr(c, x, y, w, h, 15); c.fill();
+          c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 1.6; c.stroke();
+          c.save();
+          c.beginPath(); c.arc(cx, cy, 23, 0, Math.PI * 2);
+          c.fillStyle = HMI.isDark() ? "#07222f" : "#e8fbff"; c.fill(); c.clip();
+          var spin = playing ? now / 5 : 0;
+          c.translate(cx, cy); c.rotate(spin * Math.PI / 180);
+          for (var k = 0; k < 5; k++) {
+            c.save(); c.rotate(k * Math.PI * 2 / 5);
+            c.fillStyle = P.foamM; c.globalAlpha = .9;
+            c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(9, -7, 17, -3); c.quadraticCurveTo(9, 4, 0, 0); c.fill();
+            c.restore();
+          }
+          c.restore();
+          c.strokeStyle = "rgba(255,255,255,.75)"; c.lineWidth = 2;
+          c.beginPath(); c.arc(cx, cy, 23, 0, Math.PI * 2); c.stroke();
+          HMI.led(c, x + 12, y + 12, 3.4, on ? P.green : P.P.ink3, on);
+          HMI.txt(c, "주펌프", x + w / 2, y + h + 32, 17, P.P.ink, 800, "center");
+        }
+        function baseFlow(c, P, m, gx0, gx1, labX) {
+          HMI.pipe3(c, [[80, 514], [80, 530], [140, 530], [140, 475], [156, 475]], 14, { l: P.pipeL, m: P.pipeM, d: P.pipeD });
+          HMI.flowPath(c, [[80, 514], [80, 530], [140, 530], [140, 475], [156, 475]], { phase: phase, color: "rgba(64,190,245,.95)", w: 3.2, arrowGap: 56 });
+          if (gx0 != null) {
+            HMI.pipe3(c, [[250, 475], [gx0, 475]], 24, { l: P.pipeL, m: P.pipeM, d: P.pipeD });
+            HMI.flowPath(c, [[250, 475], [gx0, 475]], { phase: phase, color: "rgba(64,190,245,.95)", w: 4.2, arrowGap: 78 });
+            HMI.pipe3(c, [[gx1, 475], [618, 475]], 24, { l: P.pipeL, m: P.pipeM, d: P.pipeD });
+            HMI.flowPath(c, [[gx1, 475], [618, 475]], { phase: phase, color: "rgba(64,190,245,.95)", w: 4.2, arrowGap: 78 });
+          } else {
+            HMI.pipe3(c, [[250, 475], [618, 475]], 24, { l: P.pipeL, m: P.pipeM, d: P.pipeD });
+            HMI.flowPath(c, [[250, 475], [618, 475]], { phase: phase, color: "rgba(64,190,245,.95)", w: 4.2, arrowGap: 78 });
+          }
+          HMI.txt(c, "주배관", labX || 268, 456, 14.5, P.P.ink2, 800, "left");
+        }
+        function concTank(c, P, m, now) {
+          HMI.tank3(c, 32, 84, 120, 142, { l: P.concL, m: P.concM, d: P.concD, top: P.concL },
+            0.64, { liqD: "rgba(200,110,20,.9)", liqL: "rgba(255,214,140,.96)" });
+          HMI.txt(c, "포원액 탱크", 92, 146, 16.5, P.inkOn, 800, "center");
+          HMI.txt(c, (m.S * 100).toFixed(0) + " % 제품", 92, 166, 13, P.inkOn, 700, "center");
+        }
+        function coneSeg(c, xa, xb, y, ra, rb, cl, cm, cd) {
+          var g = c.createLinearGradient(0, y - Math.max(ra, rb), 0, y + Math.max(ra, rb));
+          g.addColorStop(0, cd); g.addColorStop(.22, cl); g.addColorStop(.55, cm); g.addColorStop(1, cd);
+          c.fillStyle = g;
+          c.beginPath(); c.moveTo(xa, y - ra); c.lineTo(xb, y - rb); c.lineTo(xb, y + rb); c.lineTo(xa, y + ra); c.closePath(); c.fill();
+          c.strokeStyle = "rgba(255,255,255,.45)"; c.lineWidth = 1.4; c.stroke();
+        }
+        function valveW(c, P, x, y, lab, col, below) {
+          c.save();
+          c.fillStyle = col || P.red; HMI.rr(c, x - 15, y - 5, 30, 10, 5); c.fill();
+          c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = 1.3; c.stroke();
+          c.fillStyle = P.steelL; c.beginPath(); c.arc(x, y, 5.2, 0, Math.PI * 2); c.fill();
+          c.restore();
+          if (lab) HMI.txt(c, lab, x, below ? y + 20 : y - 12, 12.4, P.P.ink2, 800, "center");
+        }
+        function checkW(c, P, x, y) {
+          c.save();
+          c.fillStyle = P.steelL; HMI.rr(c, x - 9, y - 9, 18, 18, 4); c.fill();
+          c.strokeStyle = P.steelD; c.lineWidth = 1.3; c.stroke();
+          c.fillStyle = P.steelD;
+          c.beginPath(); c.moveTo(x, y + 5); c.lineTo(x - 5, y - 4); c.lineTo(x + 5, y - 4); c.closePath(); c.fill();
+          c.restore();
+        }
+        function outlet(c, P, m, now, foamy, big) {
+          var cols = foamy ? { l: P.foamL, m: P.foamM, d: P.foamD } : { l: P.pipeL, m: P.pipeM, d: P.pipeD };
+          HMI.pipe3(c, [[618, 475], [618, 196], [648, 196]], 24, cols);
+          HMI.flowPath(c, [[560, 475], [618, 475], [618, 196], [650, 196]], {
+            phase: phase * 1.05, color: foamy ? "rgba(45,205,170,.95)" : "rgba(64,190,245,.95)", w: 4.4, arrowGap: 72
+          });
+          HMI.txt(c, foamy ? "포수용액" : "물만", 628, 330, 14, foamy ? P.foamD : P.pipeD, 800, "left");
+          HMI.sh(c, 658, 218, 24, 6, .2);
+          var g = c.createLinearGradient(638, 186, 678, 186);
+          g.addColorStop(0, P.red); g.addColorStop(.5, "#ffb199"); g.addColorStop(1, c2(P.red, .85));
+          c.fillStyle = g;
+          c.beginPath(); c.moveTo(638, 182); c.lineTo(678, 182); c.lineTo(670, 218); c.lineTo(646, 218); c.closePath(); c.fill();
+          c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 1.5; c.stroke();
+          /* 낙하 포말 */
+          for (var i = 0; i < DROP.length; i++) {
+            var p = DROP[i];
+            HMI.blob(c, p.x, p.y, p.r * (big ? 1.5 : 1), p.tint ? "rgba(60,210,180,.85)" : "rgba(110,205,240,.8)", .9);
+          }
+          /* 받침 트레이 + 쌓인 거품 */
+          c.fillStyle = P.steelD; HMI.rr(c, 602, 516, 96, 16, 5); c.fill();
+          var mound = (10 + m.conc / (m.S * 100 || 1) * 30) * (big ? 1.5 : 1);
+          for (var k = 0; k < 9; k++) {
+            var bx = 610 + k * 10.2, by = 516 - mound * (0.45 + 0.55 * Math.sin((k / 8) * Math.PI));
+            HMI.blob(c, bx, by, 11 + (k % 3) + (big ? 3 : 0), "rgba(60,210,180,.8)", .9);
+          }
+          HMI.txt(c, big ? "팽창포 방출" : "방출", 650, 566, 14.5, P.P.ink3, 800, "center");
+        }
+
+        /* ══ ② 펌프 프로포셔너 ═══════════════════════════════════ */
+        function eductor(c, P, m, now, x0, x1, y) {
+          var th = (x0 + x1) / 2;
+          coneSeg(c, x1, th + 22, y, 17, 8, P.steelL, P.steelM, P.steelD);
+          coneSeg(c, th - 22, x0, y, 8, 17, P.steelL, P.steelM, P.steelD);
+          c.save();
+          c.fillStyle = P.glass; HMI.rr(c, th - 24, y - 7, 48, 14, 5); c.fill();
+          c.strokeStyle = HMI.isDark() ? "rgba(150,240,255,.75)" : "rgba(30,140,180,.55)"; c.lineWidth = 1.8; c.stroke();
+          c.clip();
+          HMI.streaks(c, th - 24, th + 24, y, Math.round(5 + m.v2 / 3), phase * 2.0, "rgba(255,255,255,.92)", 4.0);
+          c.restore();
+          HMI.flange(c, x1 - 2, y, 15, 12, { l: P.steelL, m: P.steelM, d: P.steelD });
+          /* 목 위 흡입구 — 원액이 내려와 들어간다 */
+          c.fillStyle = P.steelM; HMI.rr(c, th - 6, y - 16, 12, 10, 3); c.fill();
+          c.strokeStyle = P.steelD; c.lineWidth = 1.2; c.stroke();
+          if (playing) HMI.glow(c, th, y, 26, "rgba(242,160,60,.30)", .55);
+          HMI.txt(c, "흡입기(이젝터)", 148, 396, 13, P.P.ink2, 800, "left");
+          HMI.txt(c, "노즐 유속 " + m.v2.toFixed(1) + " ㎧", th, y + 54, 12.6, P.red, 800, "center");
+        }
+        function scene1(c, P, m, now) {
+          baseFlow(c, P, m);
+          waterTank(c, P, now);
+          mainPump(c, P, now, playing);
+          concTank(c, P, m, now);
+          /* 바이패스: 주배관 → 이젝터 → 주펌프 흡입측 */
+          HMI.pipe3(c, [[520, 475], [520, 330], [372, 330]], 18, { l: P.pipeL, m: P.pipeM, d: P.pipeD });
+          HMI.flowPath(c, [[520, 475], [520, 330], [372, 330]], { phase: phase, color: "rgba(64,190,245,.95)", w: 3.4, arrowGap: 54 });
+          HMI.txt(c, "바이패스 " + m.qb.toFixed(0) + " L/min", 506, 396, 13.4, P.P.ink2, 800, "right");
+          eductor(c, P, m, now, 254, 372, 330);
+          HMI.pipe3(c, [[254, 330], [140, 330], [140, 475]], 18, { l: P.concL, m: P.concM, d: P.concD });
+          HMI.flowPath(c, [[254, 330], [140, 330], [140, 475]], { phase: phase * 1.25, color: "rgba(242,160,60,.95)", w: 3.4, arrowGap: 50 });
+          /* 원액: 탱크 → 농도 조정밸브 → 이젝터 목 */
+          HMI.pipe3(c, [[92, 226], [92, 282], [313, 282], [313, 306]], 12, { l: P.concL, m: P.concM, d: P.concD });
+          HMI.flowPath(c, [[92, 226], [92, 282], [313, 282], [313, 306]], { phase: phase * 1.4, color: "rgba(242,160,60,.95)", w: 2.8, arrowGap: 44 });
+          valveW(c, P, 196, 282, "농도 조정밸브", P.red, true);
+          if (playing && m.ratio > 0.05) feedPath([[92, 226], [92, 282], [313, 282], [313, 306]], Math.random() < 0.5 ? 1 : 0);
+          drawPart(c, "rgba(255,196,90,.95)");
+          outlet(c, P, m, now, m.conc > 0.5, false);
+        }
+
+        /* ══ ③ 프레셔 프로포셔너 — 다이어프램 탱크 ════════════════ */
+        function diaTank(c, P, m, now) {
+          var x = 326, y = 280, w = 210, h = 114;
+          HMI.sh(c, x + w / 2, y + h + 8, w * 0.42, 10, .22);
+          var g = c.createLinearGradient(x, y, x, y + h);
+          g.addColorStop(0, P.steelL); g.addColorStop(.45, P.steelM); g.addColorStop(1, P.steelD);
+          c.fillStyle = g; HMI.rr(c, x, y, w, h, 18); c.fill();
+          /* 원액(왼쪽) — 잔량만큼 줄어든다 */
+          var mem = x + w * (0.10 + 0.44 * clamp(m.lv, 0, 1));
+          c.save();
+          HMI.rr(c, x + 3, y + 3, w - 6, h - 6, 15); c.clip();
+          var cg = c.createLinearGradient(x, y, x + w, y);
+          cg.addColorStop(0, "rgba(200,110,20,.92)"); cg.addColorStop(.6, "rgba(255,196,110,.96)"); cg.addColorStop(1, "rgba(200,110,20,.92)");
+          c.fillStyle = cg; c.fillRect(x, y, mem - x, h);
+          var wg = c.createLinearGradient(mem, y, x + w, y);
+          wg.addColorStop(0, "rgba(30,140,190,.85)"); wg.addColorStop(.55, "rgba(150,235,255,.9)"); wg.addColorStop(1, "rgba(30,140,190,.85)");
+          c.fillStyle = wg; c.fillRect(mem, y, x + w - mem, h);
+          /* 막 — 물 쪽으로 볼록 */
+          c.save();
+          c.strokeStyle = "rgba(255,255,255,.85)"; c.lineWidth = 4.6; c.lineCap = "round";
+          c.beginPath();
+          c.moveTo(mem, y + 6);
+          c.bezierCurveTo(mem + 16, y + h * 0.3, mem + 16, y + h * 0.7, mem, y + h - 6);
+          c.stroke();
+          c.restore();
+          c.restore();
+          c.strokeStyle = "rgba(255,255,255,.5)"; c.lineWidth = 1.6; HMI.rr(c, x, y, w, h, 18); c.stroke();
+          HMI.txt(c, "포원액", x + (mem - x) / 2 + 4, y + 46, 15, P.inkOn, 800, "center");
+          HMI.txt(c, "가압수", (mem + x + w) / 2 + 4, y + 46, 15, P.inkOn, 800, "center");
+          HMI.txt(c, "다이어프램", mem + 26, y + h - 18, 12.6, P.P.ink2, 800, "left");
+          HMI.txt(c, "탱크 내압 " + m.tkp.toFixed(2) + " ㎫ · 잔량 " + Math.round(m.lv * 100) + " %", x + w / 2, y + 20, 13.2, P.inkOn, 800, "center");
+        }
+        function smallVenturi(c, P, m, now, x0, x1, y) {
+          var th = (x0 + x1) / 2;
+          coneSeg(c, x0, th - 24, y, 20, 7, P.concL, P.concM, P.concD);
+          coneSeg(c, th + 24, x1, y, 7, 20, P.concL, P.concM, P.concD);
+          c.save();
+          c.fillStyle = P.glass; HMI.rr(c, th - 24, y - 7, 48, 14, 5); c.fill();
+          c.strokeStyle = HMI.isDark() ? "rgba(150,240,255,.75)" : "rgba(30,140,180,.55)"; c.lineWidth = 1.8; c.stroke();
+          c.clip();
+          HMI.streaks(c, th - 24, th + 24, y, Math.round(5 + m.v2 / 3), phase * 2.0, "rgba(255,255,255,.92)", 4.0);
+          c.restore();
+          HMI.flange(c, x0 + 2, y, 15, 12, { l: P.steelL, m: P.steelM, d: P.steelD });
+          HMI.flange(c, x1 - 2, y, 15, 12, { l: P.steelL, m: P.steelM, d: P.steelD });
+          c.fillStyle = P.steelM; HMI.rr(c, th - 6, y - 16, 12, 10, 3); c.fill();
+          c.strokeStyle = P.steelD; c.lineWidth = 1.2; c.stroke();
+          HMI.txt(c, "벤추리관 · d 20 ㎜", th, y + 36, 13, P.P.ink2, 800, "center");
+          return th;
+        }
+        function scene2(c, P, m, now) {
+          baseFlow(c, P, m);
+          waterTank(c, P, now);
+          mainPump(c, P, now, playing);
+          diaTank(c, P, m, now);
+          var th = smallVenturi(c, P, m, now, 327, 417, 475);
+          /* 가압수: 주배관 → 탱크(다이어프램 오른쪽) */
+          HMI.pipe3(c, [[592, 475], [592, 330], [536, 330]], 12, { l: P.pipeL, m: P.pipeM, d: P.pipeD });
+          HMI.flowPath(c, [[592, 475], [592, 330], [536, 330]], { phase: phase, color: "rgba(64,190,245,.95)", w: 2.8, arrowGap: 46 });
+          /* 원액: 탱크 왼쪽 → 오리피스 → 벤추리 목 */
+          HMI.pipe3(c, [[356, 394], [356, 457], [th, 457], [th, 459]], 12, { l: P.concL, m: P.concM, d: P.concD });
+          HMI.flowPath(c, [[356, 394], [356, 457], [th, 457], [th, 459]], { phase: phase * 1.35, color: "rgba(242,160,60,.95)", w: 2.8, arrowGap: 44 });
+          valveW(c, P, 356, 420, "원액 오리피스", P.concM, true);
+          if (playing && m.qc > 0.05) feedPath([[356, 394], [356, 457], [th, 457], [th, 459]], Math.random() < 0.5 ? 1 : 0);
+          drawPart(c, "rgba(255,196,90,.95)");
+          outlet(c, P, m, now, m.conc > 0.5, false);
+        }
+
+        /* ══ ④ 프레셔사이드 프로포셔너 ═══════════════════════════ */
+        function injPump(c, P, on, now, on2) {
+          var x = 300, y = 330, w = 96, h = 60;
+          HMI.sh(c, x + w / 2, y + h + 10, 30, 8, .22);
+          var g = c.createLinearGradient(0, y, 0, y + h);
+          g.addColorStop(0, "#fff6ea"); g.addColorStop(.4, P.concM); g.addColorStop(1, P.concD);
+          c.fillStyle = g; HMI.rr(c, x, y, w, h, 14); c.fill();
+          c.strokeStyle = "rgba(255,255,255,.6)"; c.lineWidth = 1.5; c.stroke();
+          c.save();
+          c.beginPath(); c.arc(x + 30, y + 30, 17, 0, Math.PI * 2);
+          c.fillStyle = HMI.isDark() ? "#2a1a08" : "#fff7ea"; c.fill(); c.clip();
+          c.translate(x + 30, y + 30); c.rotate((playing ? now / 4 : 0) * Math.PI / 180);
+          for (var k = 0; k < 4; k++) {
+            c.save(); c.rotate(k * Math.PI / 2);
+            c.fillStyle = P.concD; c.globalAlpha = .85;
+            c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(7, -6, 13, -2); c.quadraticCurveTo(7, 3, 0, 0); c.fill();
+            c.restore();
+          }
+          c.restore();
+          HMI.led(c, x + 74, y + 14, 3.4, on ? P.green : P.red, on);
+          HMI.txt(c, "약제 압입펌프", x + w / 2, y + h + 30, 14.4, P.P.ink, 800, "center");
+          HMI.txt(c, "전원 " + (on ? "ON" : "OFF"), x + w - 4, y + h + 30, 11.4, on ? P.green : P.red, 800, "right");
+        }
+        function scene3(c, P, m, now) {
+          baseFlow(c, P, m);
+          waterTank(c, P, now);
+          mainPump(c, P, now, playing);
+          concTank(c, P, m, now);
+          /* 원액: 탱크 → 압입펌프 흡입 */
+          HMI.pipe3(c, [[92, 226], [92, 268], [240, 268], [240, 362], [300, 362]], 12, { l: P.concL, m: P.concM, d: P.concD });
+          HMI.flowPath(c, [[92, 226], [92, 268], [240, 268], [240, 362], [300, 362]], { phase: phase * 1.3, color: "rgba(242,160,60,.95)", w: 2.8, arrowGap: 46 });
+          injPump(c, P, !!st[3].on, now);
+          /* 토출: 압입펌프 → 차압조절밸브 → 주배관 */
+          HMI.pipe3(c, [[396, 362], [452, 362], [452, 475]], 14, { l: P.concL, m: P.concM, d: P.concD });
+          HMI.flowPath(c, [[396, 362], [452, 362], [452, 475]], { phase: phase * 1.45, color: "rgba(242,160,60,.95)", w: 3.2, arrowGap: 40 });
+          valveW(c, P, 452, 404, "차압조절밸브", P.red, false);
+          checkW(c, P, 452, 442);
+          HMI.txt(c, "체크밸브", 470, 448, 11.6, P.P.ink3, 700, "left");
+          if (playing && st[3].on && m.qc > 0.05) feedPath([[92, 226], [92, 268], [240, 268], [240, 362], [396, 362], [452, 362], [452, 475]], Math.random() < 0.45 ? 1 : 0);
+          drawPart(c, "rgba(255,196,90,.95)");
+          HMI.txt(c, "압입 " + m.qc.toFixed(1) + " L/min", 470, 372, 12.8, m.qc > 0.05 ? P.concD : P.red, 800, "left");
+          outlet(c, P, m, now, m.conc > 0.5, false);
+        }
+
+        /* ══ ⑤ 압축공기포 믹싱챔버(CAFS) ════════════════════════ */
+        function cafs(c, P, m, now) {
+          var bx = 336, by = 286, bw = 104, bh = 66;
+          /* 컴프레서 */
+          HMI.sh(c, bx + bw / 2, by + bh + 10, 30, 8, .22);
+          HMI.box3(c, bx, by, bw, bh, 12, HMI.isDark() ? "#1b3a4e" : "#dfeaf2", HMI.isDark() ? "#27506a" : "#f2f9fd", HMI.isDark() ? "#122736" : "#c4d6e2", P.P.line);
+          HMI.txt(c, "컴프레서", bx + bw / 2, by + bh - 10, 13.6, P.P.ink, 800, "center");
+          HMI.led(c, bx + 12, by + 14, 3.4, m.air > 0 ? P.green : P.red, m.air > 0);
+          HMI.txt(c, m.air > 0 ? "ON" : "OFF", bx + 21, by + 18, 11.2, m.air > 0 ? P.green : P.red, 800, "left");
+          /* 공기용기(세워진 원통) */
+          HMI.tank3(c, 456, 282, 46, 104, { l: P.steelL, m: P.steelM, d: P.steelD, top: P.steelL }, 0.82,
+            { liqD: "rgba(120,180,215,.85)", liqL: "rgba(225,245,255,.95)" });
+          HMI.txt(c, "공기용기", 479, 276, 11.6, P.P.ink3, 800, "center");
+          HMI.pipe3(c, [[440, 318], [456, 318]], 10, { l: P.pipeL, m: P.pipeM, d: P.pipeD });
+          HMI.flowPath(c, [[440, 318], [456, 318]], { phase: phase, color: "rgba(120,200,255,.95)", w: 2.6, arrowGap: 22 });
+          /* 공기라인 → 믹싱챔버 */
+          HMI.pipe3(c, [[470, 386], [470, 428]], 11, { l: P.pipeL, m: P.pipeM, d: P.pipeD });
+          HMI.flowPath(c, [[470, 386], [470, 428]], { phase: phase * 1.2, color: "rgba(120,200,255,.95)", w: 2.8, arrowGap: 26 });
+          HMI.txt(c, "압축공기", 508, 400, 11.8, P.P.ink2, 800, "left");
+          HMI.txt(c, Math.round(m.qAir).toLocaleString("en-US") + " L/min", 508, 414, 11.2, P.P.ink3, 700, "left");
+          /* 믹싱챔버 — 물·원액·공기가 한 방에서 섞인다 */
+          var cx = 420, cy = 428, cw = 124, ch = 84;
+          HMI.sh(c, cx + cw / 2, cy + ch + 10, 40, 9, .22);
+          HMI.box3(c, cx, cy, cw, ch, 14, HMI.isDark() ? "#123045" : "#eaf6fb", HMI.isDark() ? "#1d4761" : "#f7fcff", HMI.isDark() ? "#0d2232" : "#d3e4ee", P.P.panelLine);
+          c.save();
+          HMI.rr(c, cx + 9, cy + 9, cw - 18, ch - 26, 11);
+          var fg = c.createLinearGradient(cx, cy + 9, cx, cy + ch - 17);
+          fg.addColorStop(0, "rgba(206,246,238,.75)"); fg.addColorStop(1, "rgba(64,186,164,.70)");
+          c.fillStyle = fg; c.fill(); c.clip();
+          for (var i = 0; i < 24; i++) {
+            var px = cx + 14 + ((i * 37 + (playing ? phase * 2 : 17)) % (cw - 28));
+            var py = cy + 14 + ((i * 53 + (playing ? phase * 3 : 9)) % (ch - 30));
+            HMI.blob(c, px, py, 4 + (i % 3) * 2, "rgba(248,255,252,.92)", .8);
+          }
+          c.restore();
+          c.strokeStyle = P.P.panelLine; c.lineWidth = 1.2;
+          HMI.rr(c, cx + 9, cy + 9, cw - 18, ch - 26, 11); c.stroke();
+          HMI.txt(c, "믹싱챔버", cx + cw / 2, cy + ch - 5, 13.4, P.P.ink, 800, "center");
+          outlet(c, P, m, now, m.air > 0 && m.conc > 0.5, m.air > 0);
+        }
+        function scene4(c, P, m, now) {
+          baseFlow(c, P, m, 420, 544, 330);
+          waterTank(c, P, now);
+          mainPump(c, P, now, playing);
+          concTank(c, P, m, now);
+          HMI.pipe3(c, [[92, 226], [92, 268], [300, 268], [300, 475]], 12, { l: P.concL, m: P.concM, d: P.concD });
+          HMI.flowPath(c, [[92, 226], [92, 268], [300, 268], [300, 475]], { phase: phase * 1.3, color: "rgba(242,160,60,.95)", w: 2.8, arrowGap: 46 });
+          valveW(c, P, 300, 330, "원액 미터링", P.red, false);
+          if (playing && m.conc > 0.5) feedPath([[92, 226], [92, 268], [300, 268], [300, 475]], Math.random() < 0.5 ? 1 : 0);
+          drawPart(c, "rgba(255,196,90,.95)");
+          HMI.txt(c, "물 + 원액", 262, 500, 12.2, P.P.ink3, 800, "left");
+          cafs(c, P, m, now);
+        }
+
+        /* ══ ②~⑤ 압력·부피 예산 그래프 (①의 흡인 예산과 같은 형식) ══ */
+        function drawBudget(c, P, m, small) {
+          var x0 = small ? 112 : 240, x1 = small ? 540 : 556, top = 76, bot = 258;
+          var w = x1 - x0;
+          c.save();
+          HMI.rr(c, x0 - 12, top, w + 24, bot - top, 13);
+          c.fillStyle = HMI.isDark() ? "rgba(9,27,40,.66)" : "rgba(255,255,255,.62)"; c.fill();
+          c.strokeStyle = P.P.panelLine; c.lineWidth = 1.3; c.stroke();
+          c.restore();
+          var title = "압력 예산 · 모형", unit = "MPa", rows, scale, foot;
+          if (SY === 1) {
+            scale = 0.20;
+            rows = [
+              { t: "이젝터 차압", v: m.dp, col: HMI.isDark() ? "#5fc8ff" : "#1f7fb8", d: 3, main: true },
+              { t: "− 흡상·손실", v: m.LIFT + m.LOSS, col: P.P.ink3, d: 3 },
+              { t: "− 배압(흡입)", v: 0, col: P.amber, d: 3 },
+              { t: "= 흡인 여력", v: m.eff, col: m.eff > 1e-6 ? P.green : P.red, d: 3 }
+            ];
+            foot = "원액이 흡입측에 들어가 배압 영향 0 · 여력 " + Math.round(m.ratio * 100) + " %";
+          } else if (SY === 2) {
+            scale = 0.40;
+            rows = [
+              { t: "목 부압", v: m.dp, col: HMI.isDark() ? "#5fc8ff" : "#1f7fb8", d: 3, main: true },
+              { t: "+ 탱크 가압", v: m.tkp * 0.35, col: P.pipeM, d: 3 },
+              { t: "− 손실·배압", v: m.LIFT + m.LOSS + m.pbs, col: P.P.ink3, d: 3 },
+              { t: "= 합성 차압", v: m.H, col: m.H > 0.02 ? P.green : P.red, d: 3 }
+            ];
+            foot = "탱크 가압 기여 35 %(교육용) · 잔량 " + Math.round(m.lv * 100) + " %";
+          } else if (SY === 3) {
+            scale = 1.20;
+            rows = [
+              { t: "주배관 압력", v: m.pd + st[3].pb, col: P.P.ink3, d: 3, main: true },
+              { t: "+ 설정 차압", v: m.set, col: P.amber, d: 3 },
+              { t: "= 압입압", v: m.pinj, col: HMI.isDark() ? "#5fc8ff" : "#1f7fb8", d: 3 },
+              { t: "압입 여유", v: Math.max(0, m.pinj - m.pd - st[3].pb), col: m.on && !m.over ? P.green : P.red, d: 3 }
+            ];
+            foot = "배압이 올라도 차압 유지 · 압입펌프 상한 1.20 ㎫";
+          } else {
+            scale = Math.max(600, (m.q + m.qAir) * 1.1);
+            unit = "L/min";
+            title = "부피 예산 · 모형";
+            rows = [
+              { t: "포수용액", v: m.q, col: HMI.isDark() ? "#5fc8ff" : "#1f7fb8", d: 0, main: true },
+              { t: "+ 압축공기", v: m.qAir, col: P.pipeM, d: 0 },
+              { t: "= 포(부피)", v: m.q + m.qAir, col: P.foamM, d: 0 }
+            ];
+            foot = "공기비 " + m.air + " : 1 · " + m.kind + " — 공기는 농도를 바꾸지 않음";
+          }
+          HMI.txt(c, title, x0, top + 22, 18, P.P.ink, 800, "left");
+          HMI.txt(c, unit, x1, top + 22, 12, P.P.ink3, 800, "right");
+          var labW = 86, barX = x0 + labW, barMax = w - labW - 62, barH = 16;
+          var y0 = top + 50, gap = 34;
+          for (var i = 0; i < rows.length; i++) {
+            var r = rows[i], yy = y0 + i * gap;
+            HMI.txt(c, r.t, x0, yy + 4, 11.2, r.main ? P.P.ink : P.P.ink2, 800, "left");
+            c.save(); c.globalAlpha = 0.14; c.fillStyle = r.col;
+            HMI.rr(c, barX, yy - 8, barMax, barH, 7); c.fill(); c.restore();
+            var bw = barMax * Math.min(1, Math.max(0, r.v) / scale);
+            if (bw > 0.9) { c.fillStyle = r.col; HMI.rr(c, barX, yy - 8, bw, barH, 7); c.fill(); }
+            HMI.txt(c, r.d === 0 ? Math.round(r.v).toLocaleString("en-US") : r.v.toFixed(r.d), x1, yy + 4, 12.2,
+              r.v > 1e-6 ? P.P.ink : P.P.ink3, 800, "right");
+          }
+          HMI.txt(c, foot, x0, bot - 8, 11.2, P.P.ink3, 700, "left");
+        }
+        /* ③ 프레셔 프로포셔너 — 좌상단 원리 카드 */
+        function drawPrinciple(c, P, m) {
+          var x = 30, y = 92, w = 196, h = 156;
+          HMI.rr(c, x, y, w, h, 14);
+          c.fillStyle = HMI.isDark() ? "rgba(9,27,40,.62)" : "rgba(255,255,255,.70)"; c.fill();
+          c.strokeStyle = P.P.panelLine; c.lineWidth = 1.3; c.stroke();
+          HMI.txt(c, "무엇이 원액을 미는가", x + 14, y + 26, 18, P.P.ink, 800, "left");
+          var my = y + 72;
+          c.fillStyle = "rgba(30,140,190,.78)"; HMI.rr(c, x + 14, my - 17, 54, 34, 8); c.fill();
+          HMI.txt(c, "가압수", x + 41, my + 4, 12.4, "#fff", 800, "center");
+          c.strokeStyle = "rgba(255,255,255,.92)"; c.lineWidth = 4;
+          c.beginPath(); c.moveTo(x + 74, my - 17); c.bezierCurveTo(x + 82, my - 6, x + 82, my + 6, x + 74, my + 17); c.stroke();
+          c.fillStyle = "rgba(242,160,60,.88)"; HMI.rr(c, x + 80, my - 17, 50, 34, 8); c.fill();
+          HMI.txt(c, "원액", x + 105, my + 4, 12.4, "#fff", 800, "center");
+          c.strokeStyle = P.amber; c.lineWidth = 2;
+          c.beginPath(); c.moveTo(x + 132, my + 30); c.lineTo(x + 176, my + 30); c.stroke();
+          c.beginPath(); c.moveTo(x + 172, my + 26); c.lineTo(x + 178, my + 30); c.lineTo(x + 172, my + 34); c.closePath();
+          c.fillStyle = P.amber; c.fill();
+          HMI.txt(c, "주배관으로", x + 136, my + 46, 11.2, P.P.ink3, 700, "left");
+          HMI.txt(c, "탱크 가압력 + 목 부압", x + 14, y + 124, 12.2, P.P.ink2, 700, "left");
+          HMI.txt(c, "배압이 양쪽을 함께 올려", x + 14, y + 140, 12.2, P.P.ink2, 700, "left");
+          HMI.txt(c, "차압이 지켜진다(압입식)", x + 14, y + 156, 12.2, P.P.ink2, 700, "left");
+        }
+
+        /* ══ 오른쪽 계기판 (②~⑤) ═════════════════════════════════ */
+        function panelN(c, P, m) {
+          var t = CFG[SY].hud === "FOAM MIX CHAMBER" ? "압축공기포(CAFS)" : (SY === 1 ? "펌프 프로포셔너" : (SY === 2 ? "프레셔 프로포셔너" : "프레셔사이드"));
+          var sub = SY === 1 ? "바이패스 흡입기" : (SY === 2 ? "가압 탱크" : (SY === 3 ? "압입펌프" : "믹싱챔버"));
+          HMI.panel(c, P.P, 692, 76, 288, 512, null, null);
+          HMI.txt(c, t, 706, 101, 17.5, P.P.ink2, 800, "left");
+          if (sub) HMI.txt(c, sub, 966, 101, 12.5, P.P.ink3, 700, "right");
+          var x0 = 710, w = 252;
+          function bar(y2, label, frac, val, col) {
+            HMI.txt(c, label, x0, y2, 15, P.P.ink3, 800, "left");
+            HMI.txt(c, val, x0 + w, y2, 15, P.P.ink, 800, "right", true);
+            HMI.rr(c, x0, y2 + 8, w, 13, 6.5); c.fillStyle = P.P.grid; c.fill();
+            var bw = Math.max(4, w * clamp(frac, 0, 1));
+            var g = c.createLinearGradient(x0, y2 + 8, x0, y2 + 21);
+            g.addColorStop(0, col); g.addColorStop(1, c2(col, .62));
+            HMI.rr(c, x0, y2 + 8, bw, 13, 6.5); c.fillStyle = g; c.fill();
+          }
+          var bars, gv, gl, gc, gf, lines;
+          if (SY === 1) {
+            bars = [["주펌프 토출압", st[1].pd / 0.8, st[1].pd.toFixed(2) + " ㎫", P.steelM],
+              ["바이패스 유량", m.qb / 60, m.qb.toFixed(1) + " L/min", P.waterM],
+              ["흡인 여력", m.eff / 0.2, m.eff.toFixed(3) + " ㎫", P.foamM]];
+            gv = m.conc.toFixed(2) + " %"; gl = "모형 농도"; gc = m.conc >= m.S * 90 ? P.green : (m.conc > 0.2 ? P.amber : P.red);
+            gf = m.conc / (m.S * 100 * 1.4);
+            lines = ["이젝터 노즐 6 ㎜ · 관 25 ㎜ (교육용 가정)", "흡상 1.5 m · 흡입관 손실 0.02 ㎫", "개념 모형 · 실제 농도는 제품 허용 범위에서 측정"];
+          } else if (SY === 2) {
+            bars = [["벤추리 목 부압", m.dp / 0.25, m.dp.toFixed(3) + " ㎫", P.steelM],
+              ["탱크 내압", m.tkp / 0.6, m.tkp.toFixed(2) + " ㎫", P.pipeM],
+              ["합성 차압 H", m.H / 0.4, m.H.toFixed(3) + " ㎫", P.foamM]];
+            gv = m.conc.toFixed(2) + " %"; gl = "모형 농도"; gc = m.conc >= m.S * 90 ? P.green : (m.conc > 0.2 ? P.amber : P.red);
+            gf = m.conc / (m.S * 100 * 1.4);
+            lines = ["다이어프램이 가압수와 원액을 나눈다", "잔량이 바닥나면 압입이 멈춘다 — 재충전 필요", "개념 모형 · 오리피스 압입형 제품도 있다"];
+          } else if (SY === 3) {
+            bars = [["주배관 압력(배압 포함)", (m.pd + st[3].pb) / 1.0, (m.pd + st[3].pb).toFixed(2) + " ㎫", P.steelM],
+              ["압입펌프 토출압", m.pinj / 1.2, m.pinj.toFixed(2) + " ㎫", P.pipeM],
+              ["설정 차압", m.set / 0.15, m.set.toFixed(3) + " ㎫", P.foamM]];
+            gv = m.conc.toFixed(2) + " %"; gl = "모형 농도"; gc = m.conc >= m.S * 90 ? P.green : (m.conc > 0.2 ? P.amber : P.red);
+            gf = m.conc / (m.S * 100 * 1.4);
+            lines = ["차압조절밸브가 주배관 압력 + 설정 차압 유지", "전원·펌프가 멈추면 원액이 들어가지 않는다", "농도는 압입펌프 특성·유량계 연동으로 확인"];
+          } else {
+            bars = [["포수용액 유량", m.q / 600, m.q.toFixed(0) + " L/min", P.waterM],
+              ["공기 유량", m.qAir / 6000, Math.round(m.qAir).toLocaleString("en-US") + " L/min", P.pipeM],
+              ["공기비", m.air / 30, m.air + " : 1", P.foamM]];
+            gv = (m.air > 0 ? Math.round(m.exp) : 1) + " : 1"; gl = "팽창비(개념)"; gc = m.air > 0 ? P.green : P.red;
+            gf = m.air / 30;
+            lines = ["방호구역 최소 10분 방사(NFTC 105 2.2.1.4)", "설계방출밀도 1.63 / 2.3 L/min·㎡(2.2.1.5)", "습포·건포는 공기비로 조절 — 개념 모형"];
+          }
+          bar(150, bars[0][0], bars[0][1], bars[0][2], bars[0][3]);
+          bar(196, bars[1][0], bars[1][1], bars[1][2], bars[1][3]);
+          bar(242, bars[2][0], bars[2][1], bars[2][2], bars[2][3]);
+          HMI.gauge3(c, 836, 356, 76, gf, P.P, gc, "", "");
+          HMI.txt(c, gv, 836, 462, 30, P.P.ink, 800, "center", true);
+          HMI.txt(c, gl, 836, 484, 14, P.P.ink3, 800, "center");
+          for (var i = 0; i < lines.length; i++) HMI.txt(c, lines[i], x0, 518 + i * 22, 12, P.P.ink3, 700, "left");
+        }
+
+        /* ══ 문자열 ════════════════════════════════════════════════ */
+        function tagOf(m) {
+          if (SY === 0) return st[0].q + " L/min · " + st[0].d + " ㎜ · " + (st[0].S * 100) + " %";
+          if (SY === 1) return m.q.toFixed(0) + " L/min · 바이패스 " + st[1].bp + " %";
+          if (SY === 2) return m.q.toFixed(0) + " L/min · 탱크 " + Math.round(st[2].tk * 100) + " %";
+          if (SY === 3) return m.q.toFixed(0) + " L/min · 차압 " + m.set.toFixed(3) + " ㎫";
+          return m.q.toFixed(0) + " L/min · 공기비 " + m.air + " : 1";
+        }
+        var STAGE = [
+          function (m) { return "물 유량·목 지름·배압을 바꾸면 흡인에 쓸 차압과 모형 농도가 함께 움직입니다"; },
+          function (m) { return "토출수의 일부를 흡입기로 돌려 원액을 빨아들이고, 그 원액을 주펌프 흡입측에 넣습니다"; },
+          function (m) { return "가압수가 다이어프램을 눌러 원액을 밀고, 벤추리 목의 부압이 함께 당깁니다"; },
+          function (m) { return "약제 압입펌프가 주배관 압력보다 조금 높게 원액을 밀어 넣습니다"; },
+          function (m) { return "물과 원액을 정량 혼합한 포수용액에 압축공기를 강제로 섞어 미세한 포를 만듭니다"; }
+        ];
+        function narrOf(m) {
+          var S100 = m.S * 100;
+          if (SY === 0) {
+            return "물 " + st[0].q + " 리터 매분, 목 지름 " + st[0].d + " 밀리미터, 사용농도 " + S100 + " 퍼센트입니다. 목 유속은 " + m.v2.toFixed(1)
+              + " 미터 매초, 이상 압력차는 " + m.dp.toFixed(3) + " 메가파스칼입니다. 여기서 흡상 수두 " + m.LIFT.toFixed(3) + " 과 흡입 손실 " + m.LOSS.toFixed(3)
+              + ", 임의 배압 " + st[0].pb.toFixed(2) + " 메가파스칼을 빼면 흡인 여력은 " + m.eff.toFixed(3) + " 메가파스칼이고, 모형 흡인량은 최대의 "
+              + Math.round(m.ratio * 100) + " 퍼센트, 모형 농도는 " + m.conc.toFixed(2) + " 퍼센트가 됩니다. 그래프도 이 계산 사슬을 한 축에 그린 상대 크기이며, 대기압과 견준 값이 아닙니다. 실제 농도는 제품의 허용 입·출구 압력과 유량에서 측정해 확인합니다.";
+          }
+          if (SY === 1) {
+            return "펌프 프로포셔너입니다. 주펌프 토출 유량 " + m.q.toFixed(0) + " 리터 매분 가운데 " + st[1].bp + " 퍼센트인 " + m.qb.toFixed(1)
+              + " 리터를 바이패스로 흘려 흡입기를 돌립니다. 노즐 유속 " + m.v2.toFixed(1) + " 미터 매초로 구동 차압 " + m.dp.toFixed(3)
+              + " 메가파스칼이 생기고, 흡상과 손실을 빼면 흡인 여력은 " + m.eff.toFixed(3) + " 메가파스칼입니다. 원액 " + m.qc.toFixed(2)
+              + " 리터가 주펌프 흡입측에서 물과 섞여 모형 농도 " + m.conc.toFixed(2) + " 퍼센트가 됩니다. 토출 배압이 오르면 주펌프 운전점이 이동해 바이패스가 줄고 농도도 함께 떨어집니다.";
+          }
+          if (SY === 2) {
+            return "프레셔 프로포셔너입니다. 주배관 가압수가 다이어프램 탱크의 한쪽을 눌러 탱크 내압 " + m.tkp.toFixed(2) + " 메가파스칼을 만들고, 벤추리 목 부압 "
+              + m.dp.toFixed(3) + " 메가파스칼이 함께 작용합니다. 흡상과 손실, 배압 영향을 빼면 합성 차압은 " + m.H.toFixed(3)
+              + " 메가파스칼이고, 원액 오리피스를 지나 " + m.qc.toFixed(2) + " 리터 매분이 압입되어 모형 농도 " + m.conc.toFixed(2) + " 퍼센트가 됩니다. 탱크 잔량은 "
+              + Math.round(m.lv * 100) + " 퍼센트이며, 잔량이 줄면 압입량도 함께 줄어듭니다.";
+          }
+          if (SY === 3) {
+            return "프레셔사이드 프로포셔너입니다. 약제 압입펌프가 " + (m.on ? "가동 중이고" : "멈춰 있고") + ", 차압조절밸브는 주배관 압력에 설정 차압 "
+              + m.set.toFixed(3) + " 메가파스칼을 더한 " + m.pinj.toFixed(2) + " 메가파스칼로 원액을 밀어 넣습니다. 배압이 " + st[3].pb.toFixed(2)
+              + " 메가파스칼 걸려도 토출압이 함께 올라 차압이 유지됩니다. 원액 " + m.qc.toFixed(2) + " 리터 매분이 압입되어 모형 농도 " + m.conc.toFixed(2)
+              + " 퍼센트입니다. 압입펌프의 전원이나 기동이 끊기면 물만 나가 미혼합이 됩니다.";
+          }
+          return "압축공기포 믹싱챔버 방식입니다. 포수용액 " + m.q.toFixed(0) + " 리터 매분에 원액 " + m.qc.toFixed(2) + " 리터를 정량 혼합하고, 컴프레서가 공기를 "
+            + Math.round(m.qAir).toLocaleString("en-US") + " 리터 매분으로 주입해 공기비 " + m.air + " 대 1, 팽창비 약 " + Math.round(m.exp) + " 대 1의 "
+            + m.kind + "를 만듭니다. 공기는 농도를 바꾸지 않고 포의 성질만 바꿉니다. 컴프레서가 멈추면 포가 만들어지지 않아 물만 방출됩니다.";
+        }
+        function chips(m) {
           var A = document.getElementById("f1ChipA"), B = document.getElementById("f1ChipB"), Cc = document.getElementById("f1ChipC");
           A.className = "pw-chip"; B.className = "pw-chip"; Cc.className = "pw-chip dim";
-          if (m.conc >= S * 100 * 0.9) {
-            A.textContent = "이 모형에서 목표 농도 근처"; A.className = "pw-chip ok";
-          } else if (m.qc > 0.001) {
-            A.textContent = "이 모형에서 저농도 혼합(불량)"; A.className = "pw-chip bad";
+          var S100 = m.S * 100;
+          if (SY === 0) {
+            if (m.conc >= S100 * 0.9) { A.textContent = "이 모형에서 목표 농도 근처"; A.className = "pw-chip ok"; }
+            else if (m.qc > 0.001) { A.textContent = "이 모형에서 저농도 혼합(불량)"; A.className = "pw-chip bad"; }
+            else { A.textContent = "이 모형에서 원액 유입 0"; A.className = "pw-chip bad"; }
+            Cc.textContent = "실제 적합 여부는 제품 허용 압력·유량에서 확인합니다";
+          } else if (SY === 1) {
+            if (m.conc >= S100 * 0.9) { A.textContent = "이 모형에서 목표 농도 근처"; A.className = "pw-chip ok"; }
+            else if (m.qc > 0.001) { A.textContent = "바이패스가 약해 저농도"; A.className = "pw-chip bad"; }
+            else { A.textContent = "흡인 여력 0 — 원액 유입 없음"; A.className = "pw-chip bad"; }
+            Cc.textContent = "실제 적합 여부는 제품 허용 압력·유량에서 확인합니다";
+          } else if (SY === 2) {
+            if (m.conc >= S100 * 0.9) { A.textContent = "이 모형에서 목표 농도 근처"; A.className = "pw-chip ok"; }
+            else if (m.lv < 0.2) { A.textContent = "탱크 잔량 부족 — 재충전 필요"; A.className = "pw-chip bad"; }
+            else { A.textContent = "가압이 빠져 저농도"; A.className = "pw-chip bad"; }
+            Cc.textContent = "실제 제품은 탱크 내압·잔량·재충전 조건에서 확인합니다";
+          } else if (SY === 3) {
+            if (m.conc >= S100 * 0.9) { A.textContent = "압입량 유지 — 배압에도 농도 그대로"; A.className = "pw-chip ok"; }
+            else if (!m.on) { A.textContent = "압입펌프 정지 — 물만 방출"; A.className = "pw-chip bad"; }
+            else { A.textContent = "압입펌프 성능 한계 초과"; A.className = "pw-chip bad"; }
+            Cc.textContent = "농도는 압입펌프 토출 특성·유량계 연동으로 확인합니다";
           } else {
-            A.textContent = "이 모형에서 원액 유입 0"; A.className = "pw-chip bad";
+            if (m.air <= 0) { A.textContent = "공기 0 — 포가 아니라 물"; A.className = "pw-chip bad"; }
+            else if (m.air > 20) { A.textContent = "건포 — 유동성 낮음"; A.className = "pw-chip mid"; }
+            else { A.textContent = "습포~중간포 — 부착성 좋음"; A.className = "pw-chip ok"; }
+            Cc.textContent = "10분 방사·설계방출밀도는 NFTC 105 2.2.1.4·2.2.1.5로 확인합니다";
           }
-          B.textContent = "목표 " + (S * 100).toFixed(2) + " % · 모형 " + m.conc.toFixed(2) + " %";
-          Cc.textContent = "실제 적합 여부는 제품 허용 압력·유량에서 확인합니다";
+          B.textContent = "목표 " + S100.toFixed(2) + " % · 모형 " + m.conc.toFixed(2) + " %";
+        }
 
-          /* 시나리오 버튼 활성 표시 */
-          var on = { f1Base: q === 300 && d === 20 && pb === 0, f1High: q === 300 && d === 20 && pb === 0.25,
-            f1Flow: q === 600 && d === 20 && pb === 0, f1Throat: q === 300 && d === 14 && pb === 0 };
-          Object.keys(on).forEach(function (id) {
-            var b = document.getElementById(id); if (b) b.classList.toggle("on", !!on[id]);
+        /* ══ 시나리오 · 세부 조건 ═════════════════════════════════ */
+        var SCEN = [
+          [
+            { k: "ok", b: "정상", s: "배압 0 · 물 300 L/min", set: { q: 300, d: 20, pb: 0 } },
+            { k: "bad", b: "배압 상승", s: "임의 배압 0.25 ㎫", set: { q: 300, d: 20, pb: 0.25 } },
+            { k: "", b: "물 유량 2배", s: "600 L/min → 목 유속↑", set: { q: 600, d: 20, pb: 0 } },
+            { k: "", b: "목 지름 축소", s: "14 ㎜ → 목 유속↑", set: { q: 300, d: 14, pb: 0 } }
+          ],
+          [
+            { k: "ok", b: "정상", s: "바이패스 10 % · 배압 0", set: { bp: 10, pd: 0.60, pb: 0 } },
+            { k: "bad", b: "배압 0.25 ㎫", s: "운전점 이동 → 바이패스↓", set: { bp: 10, pd: 0.60, pb: 0.25 } },
+            { k: "bad", b: "바이패스 4 %", s: "이젝터 구동 차압 부족", set: { bp: 4, pd: 0.60, pb: 0 } },
+            { k: "", b: "토출압 0.40 ㎫", s: "주펌프 압력 저하", set: { bp: 10, pd: 0.40, pb: 0 } }
+          ],
+          [
+            { k: "ok", b: "정상", s: "탱크 가압 100 % · 잔량 100 %", set: { q: 300, tk: 1.00, pb: 0, lv: 1.00 } },
+            { k: "bad", b: "탱크 가압 상실", s: "가압수 차단 → 내압 0", set: { q: 300, tk: 0, pb: 0, lv: 1.00 } },
+            { k: "bad", b: "잔량 15 %", s: "재충전 필요", set: { q: 300, tk: 1.00, pb: 0, lv: 0.15 } },
+            { k: "", b: "배압 0.25 ㎫", s: "압입식 — 농도 거의 유지", set: { q: 300, tk: 1.00, pb: 0.25, lv: 1.00 } }
+          ],
+          [
+            { k: "ok", b: "정상", s: "차압 0.05 ㎫ · 배압 0", set: { q: 300, set: 0.05, pb: 0, on: 1 } },
+            { k: "bad", b: "압입펌프 정지", s: "전원 OFF → 물만", set: { q: 300, set: 0.05, pb: 0, on: 0 } },
+            { k: "", b: "과잉 주입", s: "설정 차압 0.15 ㎫", set: { q: 300, set: 0.15, pb: 0, on: 1 } },
+            { k: "ok", b: "배압 0.25 ㎫", s: "차압 유지 → 농도 그대로", set: { q: 300, set: 0.05, pb: 0.25, on: 1 } }
+          ],
+          [
+            { k: "ok", b: "정상 · 습포", s: "공기비 8 : 1", set: { q: 300, air: 8, on: 1 } },
+            { k: "", b: "건포", s: "공기비 24 : 1", set: { q: 300, air: 24, on: 1 } },
+            { k: "bad", b: "컴프레서 정지", s: "공기 0 → 포 아님", set: { q: 300, air: 8, on: 0 } },
+            { k: "", b: "유량 2배", s: "600 L/min", set: { q: 600, air: 8, on: 1 } }
+          ]
+        ];
+        var SLD = [
+          [{ k: "q", lab: "물 유량", min: 100, max: 600, step: 10, unit: "L/min", fix: 0 },
+           { k: "d", lab: "목 지름", min: 14, max: 30, step: 1, unit: "mm", fix: 0 },
+           { k: "pb", lab: "임의 배압", min: 0, max: 0.30, step: 0.01, unit: "MPa", fix: 2 }],
+          [{ k: "bp", lab: "바이패스 개도", min: 2, max: 24, step: 1, unit: "%", fix: 0 },
+           { k: "pd", lab: "주펌프 토출압", min: 0.35, max: 0.80, step: 0.01, unit: "MPa", fix: 2 },
+           { k: "pb", lab: "임의 배압", min: 0, max: 0.30, step: 0.01, unit: "MPa", fix: 2 }],
+          [{ k: "q", lab: "물 유량", min: 100, max: 600, step: 10, unit: "L/min", fix: 0 },
+           { k: "tk", lab: "저장탱크 가압", min: 0, max: 1, step: 0.05, unit: "×0.60 ㎫", fix: 2 },
+           { k: "pb", lab: "임의 배압", min: 0, max: 0.30, step: 0.01, unit: "MPa", fix: 2 },
+           { k: "lv", lab: "탱크 잔량", min: 0, max: 1, step: 0.01, unit: "%", fix: 0, pct: true }],
+          [{ k: "q", lab: "물 유량", min: 100, max: 600, step: 10, unit: "L/min", fix: 0 },
+           { k: "set", lab: "설정 차압", min: 0, max: 0.15, step: 0.005, unit: "MPa", fix: 3 },
+           { k: "pb", lab: "임의 배압", min: 0, max: 0.30, step: 0.01, unit: "MPa", fix: 2 },
+           { k: "on", lab: "압입펌프 전원", min: 0, max: 1, step: 1, unit: "OFF/ON", fix: 0 }],
+          [{ k: "q", lab: "포수용액 유량", min: 100, max: 600, step: 10, unit: "L/min", fix: 0 },
+           { k: "air", lab: "공기비", min: 0, max: 30, step: 1, unit: ": 1", fix: 0 },
+           { k: "on", lab: "컴프레서 전원", min: 0, max: 1, step: 1, unit: "OFF/ON", fix: 0 }]
+        ];
+        var HINT = [
+          "<b>실패 조건 체험</b> — 배압을 <b>0.25 ㎫</b>까지 올리면 흡인에 쓸 차압이 0에 가까워지고 모형 농도가 떨어집니다.<br />이것은 상대 변화이고, 실제 농도는 제품의 허용 입·출구 압력·유량에서 측정합니다.",
+          "<b>실패 조건 체험</b> — 배압 <b>0.25 ㎫</b>로 주펌프 운전점이 이동하면 바이패스가 줄어 이젝터가 약해집니다. 바이패스를 <b>4 %</b>로 낮춰도 흡인이 끊깁니다.<br />주펌프 압력·유량이 농도를 직접 흔드는 방식입니다.",
+          "<b>실패 조건 체험</b> — 저장탱크 가압을 <b>0</b>으로 두면 벤추리 부압만 남아 모형 농도가 내려갑니다. 잔량을 <b>15 %</b>로 낮추면 압입량이 줄어듭니다.<br />배압은 양쪽 압력을 함께 올려 농도가 거의 유지됩니다.",
+          "<b>실패 조건 체험</b> — 압입펌프 전원을 끄면 원액이 들어가지 않아 물만 나갑니다(미혼합). 설정 차압을 <b>0.15 ㎫</b>로 올리면 과잉 주입 쪽으로 갑니다.<br />배압 0.25 ㎫에서는 차압조절밸브가 토출압을 올려 농도를 지킵니다.",
+          "<b>실패 조건 체험</b> — 공기비를 <b>0</b>으로 두거나 컴프레서를 끄면 포가 아니라 물만 방출됩니다. 공기비를 <b>24 : 1</b> 이상으로 올리면 건포가 됩니다.<br />공기는 농도를 바꾸지 않고 포의 성질만 바꿉니다."
+        ];
+
+        /* ── 조작부 · 방식 전환 ── */
+        var scenOn = [0, 0, 0, 0, 0];
+        var sls = [];
+        var DEF = JSON.parse(JSON.stringify(st));
+        function markScen() {
+          var btns = document.querySelectorAll("#f1Scen .pw-scen-btn");
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].classList.toggle("on", scenOn[SY] === i);
+            btns[i].setAttribute("aria-pressed", scenOn[SY] === i ? "true" : "false");
+          }
+        }
+        function buildUI() {
+          var scen = document.getElementById("f1Scen");
+          var slb = document.getElementById("f1Sliders");
+          if (!scen || !slb) return;
+          scen.innerHTML = ""; slb.innerHTML = ""; sls = [];
+          SCEN[SY].forEach(function (s2, i) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "pw-scen-btn " + (s2.k || "") + (scenOn[SY] === i ? " on" : "");
+            b.setAttribute("aria-pressed", scenOn[SY] === i ? "true" : "false");
+            b.innerHTML = "<b>" + s2.b + "</b><small>" + s2.s + "</small>";
+            b.addEventListener("click", function () {
+              var o = s2.set;
+              Object.keys(o).forEach(function (k2) { st[SY][k2] = o[k2]; });
+              scenOn[SY] = i;
+              markScen(); syncSliders(); update();
+              if (SND.sfx) HMI.clack();
+            });
+            scen.appendChild(b);
           });
+          SLD[SY].forEach(function (d2) {
+            var wrap = document.createElement("div"); wrap.className = "pw-slider";
+            var lab = document.createElement("label");
+            lab.appendChild(document.createTextNode(d2.lab + " "));
+            var bEl = document.createElement("b");
+            var input = document.createElement("input");
+            input.type = "range"; input.min = d2.min; input.max = d2.max; input.step = d2.step;
+            input.value = st[SY][d2.k];
+            input.setAttribute("aria-label", d2.lab);
+            lab.appendChild(bEl); wrap.appendChild(lab); wrap.appendChild(input);
+            input.addEventListener("input", function () {
+              st[SY][d2.k] = +input.value;
+              scenOn[SY] = -1; markScen(); update();
+            });
+            slb.appendChild(wrap);
+            sls.push({ k: d2.k, el: input, lab: bEl, d2: d2 });
+          });
+          var hint = document.getElementById("f1Hint");
+          if (hint) hint.innerHTML = HINT[SY];
+          syncSliders();
+        }
+        function syncSliders() {
+          for (var i = 0; i < sls.length; i++) {
+            var s2 = sls[i], v = st[SY][s2.k], d2 = s2.d2;
+            if (d2.k === "on") { s2.lab.textContent = (+v ? "ON" : "OFF"); s2.el.value = v; continue; }
+            s2.el.value = v;
+            if (d2.pct) s2.lab.textContent = Math.round(v * 100) + " %";
+            else s2.lab.textContent = (+v).toFixed(d2.fix) + " " + d2.unit;
+          }
+        }
+        var tabs = document.querySelectorAll("#foam1 .pw-sysb");
+        function setSys(n) {
+          SY = n;
+          Array.prototype.forEach.call(tabs, function (b) {
+            var on = +b.getAttribute("data-sys") === n;
+            b.classList.toggle("on", on);
+            b.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          PART = []; DROP = []; SUCT = []; BUB = []; SPARK = [];
+          var sn = document.getElementById("f1StgN"); if (sn) sn.textContent = String(n + 1);
+          buildUI(); update();
+        }
+        Array.prototype.forEach.call(tabs, function (b) {
+          b.addEventListener("click", function () {
+            var n = +b.getAttribute("data-sys");
+            if (n === SY) return;
+            setSys(n);
+            if (SND.sfx) HMI.clack();
+          });
+        });
 
-          var txt = "물 " + q + " 리터 매분, 목 지름 " + d + " 밀리미터, 사용농도 " + (S * 100) + " 퍼센트입니다. 목 유속은 " + m.v2.toFixed(1) + " 미터 매초, 이상 압력차는 " + m.dp.toFixed(3) + " 메가파스칼입니다. 여기서 흡상 수두 " + m.LIFT.toFixed(3) + " 과 흡입 손실 " + m.LOSS.toFixed(3) + ", 임의 배압 " + pb.toFixed(2) + " 메가파스칼을 빼면 흡인 여력은 " + m.eff.toFixed(3) + " 메가파스칼이고, 모형 흡인량은 최대의 " + pct + " 퍼센트, 모형 농도는 " + m.conc.toFixed(2) + " 퍼센트가 됩니다. 그래프도 이 계산 사슬을 한 축에 그린 상대 크기이며, 대기압과 견준 값이 아닙니다. 실제 농도는 제품의 허용 입·출구 압력과 유량에서 측정해 확인합니다.";
-          document.getElementById("f1Narr").textContent = txt;
+        function update() {
+          var m = calc();
+          var f = CFG[SY];
+          document.getElementById("f1Title").textContent = f.title;
+          document.getElementById("f1Tag").textContent = tagOf(m);
+          document.getElementById("f1Stg").textContent = STAGE[SY](m);
+          try { cv.setAttribute("aria-label", f.aria); } catch (e) {}
+          var cmpIds = ["f1C1", "f1C2", "f1C3", "f1C4", "f1C5", "f1C6"];
+          for (var i = 0; i < 6; i++) {
+            var ce = document.getElementById(cmpIds[i]);
+            if (ce) ce.textContent = f.cmp[i];
+          }
+          var ts = tiles(m);
+          for (var t = 0; t < 6; t++) {
+            var L = document.getElementById("f1T" + (t + 1) + "L");
+            document.getElementById("f1T" + (t + 1)).textContent = ts[t][1];
+            document.getElementById("f1T" + (t + 1) + "U").textContent = ts[t][2];
+            if (L) { L.textContent = ts[t][0]; L.parentNode.className = "pw-tile " + ts[t][3]; }
+          }
+          chips(m);
+          var fe = formulaRows(m);
+          for (var k = 1; k <= 4; k++) document.getElementById("f1E" + k).textContent = fe[k - 1];
+          var wy = whyOf(m);
+          document.getElementById("f1WhySum").textContent = wy.sum;
+          document.getElementById("f1W1").textContent = wy.w1;
+          document.getElementById("f1W2").textContent = wy.w2;
+          document.getElementById("f1W3").textContent = wy.w3;
+          document.getElementById("f1Narr").textContent = narrOf(m);
+          syncSliders();
           paint(performance.now());
           if (NARR && NARR.isOn()) NARR.refresh();   /* 끊지 않는다 — 다 읽은 뒤 새 조건으로 이어 읽는다 */
         }
 
-        /* ── 조작 ── */
-        var rQ = document.getElementById("f1Q"), rD = document.getElementById("f1D"), rP = document.getElementById("f1P");
-        rQ.addEventListener("input", function () { q = +rQ.value; update(); });
-        rD.addEventListener("input", function () { d = +rD.value; update(); });
-        rP.addEventListener("input", function () { pb = +rP.value; update(); });
-        Array.prototype.forEach.call(document.querySelectorAll("#f1S .pw-mode"), function (btn) {
-          btn.addEventListener("click", function () {
-            S = +btn.getAttribute("data-s") ? 0.06 : 0.03;
-            Array.prototype.forEach.call(document.querySelectorAll("#f1S .pw-mode"), function (b) { b.classList.toggle("on", b === btn); });
-            update(); if (SND.sfx) HMI.clack();
-          });
-        });
-        function setAll(vq, vd, vp, vs) {
-          q = vq; d = vd; pb = vp; if (vs != null) S = vs;
-          rQ.value = String(vq); rD.value = String(vd); rP.value = String(vp);
-          Array.prototype.forEach.call(document.querySelectorAll("#f1S .pw-mode"), function (b) {
-            b.classList.toggle("on", (+b.getAttribute("data-s") ? 0.06 : 0.03) === S);
-          });
-        }
-        document.getElementById("f1Base").addEventListener("click", function () {
-          setAll(300, 20, 0, 0.03); update(); if (SND.sfx) HMI.chime();
-        });
-        document.getElementById("f1High").addEventListener("click", function () {
-          setAll(300, 20, 0.25, 0.03); update(); if (SND.sfx) HMI.alarm();
-        });
-        var flowBtn = document.getElementById("f1Flow"), throatBtn = document.getElementById("f1Throat");
-        if (flowBtn) flowBtn.addEventListener("click", function () {
-          setAll(600, 20, 0, 0.03); update(); if (SND.sfx) HMI.clack();
-        });
-        if (throatBtn) throatBtn.addEventListener("click", function () {
-          setAll(300, 14, 0, 0.03); update(); if (SND.sfx) HMI.clack();
-        });
-        document.getElementById("f1Reset").addEventListener("click", function () {
-          setAll(300, 20, 0, 0.03); phase = 0; tsec = 0; DROP = []; SUCT = []; BUB = []; SPARK = []; update(); if (SND.sfx) HMI.clack();
-        });
-
+        /* ── 소리 · 낭독 · 재생 ── */
         var sBtn = document.getElementById("f1Sfx"), bBtn = document.getElementById("f1Bgm");
         NARR = makeNarr("f1NarrBtn", "f1Narr");
-        /* 소리 설정은 두 화면 공용 — 한쪽에서 끄면 다른 쪽 버튼·BGM 표시도 같이 꺼진다 */
         function paintSnd(ev) {
           sBtn.classList.toggle("on", SND.sfx);
           sBtn.setAttribute("aria-pressed", SND.sfx ? "true" : "false");
           sBtn.title = SND.sfx ? "효과음·배경음 음소거 (두 시뮬레이터 공통 · 낭독은 별도 버튼)" : "효과음·배경음 켜기 (낭독은 별도 버튼)";
           bBtn.classList.toggle("on", SND.bgm);
           bBtn.setAttribute("aria-pressed", SND.bgm ? "true" : "false");
-          /* 다시 켤 때만 재생 중인 그림의 소리를 되살린다 — 끌 때는 setMuted 가 감쇠·정지한다 */
           if (ev && ev.type === "sfx" && !ev.prev && SND.sfx && playing) { HMI.pump(true); HMI.spray(true); }
         }
         sndSub(paintSnd); paintSnd(null);
@@ -3506,33 +4465,88 @@
           playBtn.textContent = on ? "⏸ 일시정지" : "▶ 재생";
           playBtn.setAttribute("aria-pressed", on ? "true" : "false");
           if (on) {
-            if (SND.sfx) { HMI.pump(true); HMI.hiss(0.5, 0.02, 720, 0); }
+            if (SND.sfx) { HMI.pump(true); HMI.hiss(SY === 4 ? 0.7 : 0.5, 0.02, SY === 4 ? 900 : 720, 0); }
             setTimeout(function () { if (playing && SND.sfx) HMI.spray(true); }, 300);
           } else { HMI.pump(false); HMI.spray(false); }
         }
         playBtn.addEventListener("click", function () { setPlay(!playing); });
+        document.getElementById("f1Reset").addEventListener("click", function () {
+          st[SY] = JSON.parse(JSON.stringify(DEF[SY]));
+          scenOn[SY] = 0; phase = 0; tsec = 0;
+          PART = []; DROP = []; SUCT = []; BUB = []; SPARK = [];
+          buildUI(); update(); if (SND.sfx) HMI.clack();
+        });
 
+        function refreshSum() {
+          var sum = document.getElementById("f1Sum");
+          if (!sum) return;
+          var more = sum.parentNode;
+          sum.textContent = (more && more.open ? "접기" : "세부 조건 열기");
+          sum.setAttribute("aria-expanded", more && more.open ? "true" : "false");
+        }
         var sumEl = document.getElementById("f1Sum");
         if (sumEl) {
           sumEl.parentNode.addEventListener("toggle", refreshSum);
           refreshSum();
         }
 
-        var lastT = 0, lastPaint = 0, visible = true, lastClk = "";
+        /* ── 그리기 ── */
+        function paint(now) {
+          var P = C();
+          ctx.clearRect(0, 0, CW, CH);
+          drawBg(ctx, P, now);
+          var f = CFG[SY], m = calc();
+          HMI.hud(ctx, P.P, f.hud, f.hsub, HMI.elapsed(tsec));
+          HMI.led(ctx, 470, 28, 5, playing ? P.green : P.P.ink3, playing);
+          HMI.txt(ctx, playing ? "재생 중" : "정지", 482, 34, 17, playing ? P.green : P.P.ink3, 800, "left");
+          var smallCv = false;
+          try { smallCv = cv.clientWidth > 0 && cv.clientWidth < 560; } catch (e) {}
+          if (SY === 0) {
+            if (!smallCv) drawWhy(ctx, P, m);
+            drawGraph(ctx, P, m, smallCv);
+            drawSource(ctx, P, m, now);
+            drawVenturi(ctx, P, m, now);
+            drawConc(ctx, P, m, now);
+            drawDischarge(ctx, P, m, now);
+            drawPanel(ctx, P, m);
+          } else {
+            if (!smallCv && SY === 2) drawPrinciple(ctx, P, m);
+            drawBudget(ctx, P, m, smallCv);
+            if (SY === 1) scene1(ctx, P, m, now);
+            else if (SY === 2) scene2(ctx, P, m, now);
+            else if (SY === 3) scene3(ctx, P, m, now);
+            else scene4(ctx, P, m, now);
+            panelN(ctx, P, m);
+          }
+        }
+
+        /* ── 프레임 ── */
+        var lastT = 0, lastPaint = 0, visible = true, lastClk = "", lastLv = 0;
         if ("IntersectionObserver" in window) {
           try { new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { rootMargin: "160px" }).observe(el); } catch (e) {}
         }
         function frame(now) {
           var dt = lastT ? Math.min(90, now - lastT) : 16; lastT = now;
           if (visible) {
-            step(dt);
+            step(dt); stepPart(dt);
             if (playing || now - lastPaint > 110) { paint(now); lastPaint = now; }
+            /* ③ 탱크 잔량 — 재생 중에는 모형에서 서서히 줄어든다(재충전 필요를 보여 주기 위해) */
+            if (playing && SY === 2 && now - lastLv > 700) {
+              lastLv = now;
+              if (st[2].lv > 0) {
+                st[2].lv = Math.max(0, st[2].lv - 0.006);
+                var t5 = document.getElementById("f1T5");
+                if (t5) t5.textContent = String(Math.round(st[2].lv * 100));
+                syncSliders();
+              }
+            }
             var c = HMI.clock(tsec);
             if (c !== lastClk) { lastClk = c; var ce = document.getElementById("f1Clk"); if (ce) ce.textContent = c; }
           }
           requestAnimationFrame(frame);
         }
         requestAnimationFrame(frame);
+        buildUI();
         update();
       })();
 
