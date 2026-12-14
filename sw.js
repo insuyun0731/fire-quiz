@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-14n";   // 12-14n — 상단바: 600px 이상은 ⋯ 없이 모든 탭을 한 줄에(갤탭), 폰은 ⋯ 를 오른쪽 끝에 붙박이로 · 요일 탭 오른쪽 잘림 제거 · 웹툰 작품 제목 검색(fx.js·fx.css·preview-private.html 캐시 무효화)
+const VERSION = "2026-12-14o";   // 12-14o — 상단바 두 칸(스크롤 칸 + ⋯)·태블릿 가로 100% 꽉 채움, 오늘의 공부 54Hz 무음, 갤탭 S펜 첫 획·손가락 스크롤(fx.js·fx.css·study.html 캐시 무효화)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

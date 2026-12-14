@@ -4660,3 +4660,88 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
   .pagenav .fx-st .fx-st-toggle { min-width: 50px !important; padding: 0 6px !important; font-size: 10.5px !important; }
   .pagenav .fx-st .fx-st-clock { font-size: 10.5px !important; }
 }
+
+/* ══ 2026-12-14(4차) · 탭 줄 두 칸 — [가로 스크롤 칸][⋯] ═══════════════════
+   윤인수 님(폰): "⋯ 가 [라디오] 오른쪽을 덮어 눌리지 않는다(씹힘)",
+   윤인수 님(갤탭): "오른쪽 25% 가 비어 있다 — 열한 개가 폭을 꽉 채워야 한다".
+   · 구조(fx.js nmRowInit): .pagenav > .fx-nav-row(칩) + .fx-nav-more-btn(⋯)
+     ⋯ 는 스크롤 칸 **밖**에 서므로 어떤 칩도 덮지 않는다.
+   · 600px 이상: 열한 개가 한 줄에 늘어서고, 남는 폭은 칩이 나눠 가져 꽉 채운다.
+   · 600px 미만: 다섯 칩 + ⋯ — 넘치면 칸 안에서만 옆으로 민다.
+   이 파일 맨 끝에 두어 앞쪽의 sticky·overflow 규칙을 덮는다. */
+.pagenav, .pagenav:not(.fx-navbar) {
+  overflow: visible !important;
+  padding-right: 0 !important;
+  scroll-padding-right: 0 !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+.pagenav.fx-navbar { overflow: hidden !important; }
+
+/* 가로 스크롤 칸 — 폭을 남김없이 먹고(min-width:0), 넘치면 여기서만 민다 */
+.pagenav > .fx-nav-row {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  gap: inherit;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-padding-right: 8px;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+.pagenav > .fx-nav-row::-webkit-scrollbar { display: none; height: 0; }
+.pagenav > .fx-nav-row > .nav-badge,
+.pagenav > .fx-nav-row > .fx-st,
+.pagenav > .fx-nav-row > .nav-sep { flex: 0 0 auto; }
+
+/* ⋯ 는 줄 밖 — 붙박이(sticky) 해제. 스크롤 칸을 덮지 않는다 */
+.pagenav > .fx-nav-more-btn,
+.pagenav.fx-navbar > .fx-nav-more-btn {
+  position: static !important;
+  right: auto !important;
+  z-index: auto !important;
+  box-shadow: 0 2px 0 var(--line) !important;
+}
+
+/* 600px 이상 — 열한 개가 폭을 꽉 채운다(남는 폭을 칩이 똑같이 나눠 갖는다).
+   폭이 모자라면(600~830px) 늘어날 여지가 없어 자연히 옆으로 밀린다. */
+@media (min-width: 600px) {
+  .pagenav > .fx-nav-row > .nav-badge,
+  .pagenav > .fx-nav-row > .fx-st {
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+    min-width: max-content;
+  }
+  .pagenav > .fx-nav-row > .nav-badge--home,
+  .pagenav > .fx-nav-row > .nav-badge--study { justify-content: center !important; }
+  /* 한 줄이 모자랄 때만 칸 끝에 부드러운 페이드 */
+  .pagenav.fx-ovf { -webkit-mask-image: none !important; mask-image: none !important; }
+  .pagenav.fx-ovf > .fx-nav-row {
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), rgba(0, 0, 0, .2));
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 18px), rgba(0, 0, 0, .2));
+  }
+}
+
+/* 폰(≤599px) — 칩은 제 크기 그대로, ⋯ 는 오른쪽 끝에 나란히 */
+@media (max-width: 599.98px) {
+  .pagenav > .fx-nav-row { scroll-padding-right: 4px; }
+  .pagenav > .fx-nav-more-btn,
+  .pagenav.fx-navbar > .fx-nav-more-btn { margin-left: 2px !important; }
+}
+
+/* 380~430px 폰 — 다섯 칩 + ⋯ 가 한 줄에 여유 있게 들어가게 조금만 조인다.
+   (390px 실측: 콘텐츠 338 + ⋯ 32 = 370 이 가용 362 보다 8px 넘쳐 [라디오] 끝이
+    잘렸다. 좌우 패딩 1px·간격 1px 씩 줄여 14px 를 번다 — 높이 40px 는 그대로.) */
+@media (min-width: 380.02px) and (max-width: 430px) {
+  .pagenav .nav-badge,
+  .pagenav:not(.fx-navbar) .nav-badge,
+  .pagenav.fx-navbar .nav-badge { padding-left: 5px !important; padding-right: 5px !important; }
+  .pagenav.fx-navbar, .pagenav:not(.fx-navbar) { column-gap: 2px !important; }
+  .pagenav > .fx-nav-more-btn,
+  .pagenav.fx-navbar > .fx-nav-more-btn { margin-left: 0 !important; }
+}

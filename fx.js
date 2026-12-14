@@ -380,15 +380,54 @@
     return "other";
   }
 
-  /** nav 안 한 줄에 서는 항목(lead·strip 상자 안쪽까지) — 지금 줄에 있는 것만 */
-  function nmRow(nav) {
-    var out = [], i, j, c;
-    for (i = 0; i < nav.children.length; i++) {
-      c = nav.children[i];
-      if (c.classList && (c.classList.contains("fx-nav-lead") || c.classList.contains("fx-nav-scroll"))) {
-        for (j = 0; j < c.children.length; j++) if (!nmSkip(c.children[j])) out.push(c.children[j]);
-      } else if (!nmSkip(c)) out.push(c);
+  /* ── 2026-12-14(4차) · 탭 줄을 두 칸으로 — 스크롤 칸 + ⋯ 칸 ──────────────
+     윤인수 님(폰 캡처): "⋯ 가 [라디오] 오른쪽을 덮어 눌리지 않는다(씹힘)".
+     원인: ⋯ 단추가 탭 줄 **안**에서 sticky right:0 으로 떠 있어, 줄이 넘칠 때
+     바로 왼쪽 칩을 덮었다. → 탭 칩은 .fx-nav-row(가로 스크롤 칸)에 넣고
+     ⋯ 는 그 칸 **밖**(부모 .pagenav 의 오른쪽 끝)에 세운다. 둘은 나란히 서고
+     서로 겹치지 않는다. 구조는 fx.js 가 만들고 페이지 HTML 은 건드리지 않는다. */
+  function nmRowBox(nav) {
+    if (!nav) return null;
+    var c = nav.firstElementChild;
+    while (c) {
+      if (c.classList && c.classList.contains("fx-nav-row")) return c;
+      c = c.nextElementSibling;
     }
+    return null;
+  }
+  /** 스크롤 칸을 만들고 지금 있는 칩을 전부 그 안으로 옮긴다 */
+  function nmRowInit(nav) {
+    var row = nmRowBox(nav);
+    if (row) return row;
+    row = document.createElement("div");
+    row.className = "fx-nav-row";
+    while (nav.firstChild) row.appendChild(nav.firstChild);
+    nav.appendChild(row);
+    return row;
+  }
+  /** 이 항목이 이 탭 줄에 있는가(스크롤 칸 안쪽 포함) */
+  function nmInNav(nav, el) {
+    if (!el || !el.parentNode) return false;
+    var p = el.parentNode;
+    if (p === nav) return true;
+    return !!(p.classList && p.classList.contains("fx-nav-row") && p.parentNode === nav);
+  }
+
+  /** nav 한 줄에 서는 항목 — 스크롤 칸 안쪽 + (늦게 들어온) 줄 밖 항목까지 */
+  function nmRow(nav) {
+    var out = [], i, c, row = nmRowBox(nav);
+    function take(box) {
+      if (!box) return;
+      for (var j = 0; j < box.children.length; j++) {
+        c = box.children[j];
+        if (c === row) continue;
+        if (nmSkip(c)) continue;
+        if (c.classList && c.classList.contains("fx-nav-more-btn")) continue;
+        out.push(c);
+      }
+    }
+    take(row);
+    take(nav);
     return out;
   }
 
@@ -398,8 +437,7 @@
     for (i = 0; i < st.order.length; i++) {
       el = st.order[i];
       if (!el || !el.parentNode) continue;
-      if (el.parentNode === st.panel || el.parentNode === nav ||
-          (el.parentNode.parentNode === nav)) out.push(el);
+      if (el.parentNode === st.panel || nmInNav(nav, el)) out.push(el);
     }
     for (i = 0; i < row.length; i++) if (out.indexOf(row[i]) < 0) out.push(row[i]);
     st.order = out;
@@ -452,9 +490,9 @@
     var first = null;
     for (i = 0; i < items.length; i++) {
       var el = items[i];
-      if (el.classList && el.classList.contains("nav-badge--tool") && el.parentNode === nav) { first = el; break; }
+      if (el.classList && el.classList.contains("nav-badge--tool") && nmInNav(nav, el)) { first = el; break; }
     }
-    if (first) { sep.hidden = false; nav.insertBefore(sep, first); }
+    if (first) { sep.hidden = false; first.parentNode.insertBefore(sep, first); }
     else { sep.hidden = true; }
   }
 
@@ -473,8 +511,17 @@
          2026-12-14(2차) — 갤탭은 넓으니 ⋯ 로 숨기지 말고 전부 펼치라는 지시.
          · 600px 이상(태블릿·큰 화면): 모든 탭을 한 줄에 그대로 세우고 ⋯ 는 감춘다.
            넘치면 그 줄을 옆으로 밀어서 본다(오른쪽 끝 여백은 CSS 가 준다).
-         · 600px 미만(폰): 지금처럼 다섯 탭 + ⋯. ⋯ 는 화면 오른쪽 끝에 붙박이라
-           (CSS sticky) 줄을 밀어도 잘리지 않는다. */
+         · 600px 미만(폰): 지금처럼 다섯 탭 + ⋯. ⋯ 는 스크롤 칸 **밖**에 서서
+           (2026-12-14 4차) 칩을 덮지 않는다 — 폰에서 [라디오]를 가리던 씹힘 제거. */
+      var row = nmRowInit(nav);
+      /* 늦게 주입된 칩(예: ☁️ 온라인 칩)이 스크롤 칸 밖에 떨어졌으면 안으로 옮긴다 */
+      var strays = [], sc = nav.firstElementChild, si;
+      while (sc) {
+        if (sc !== row && sc !== st.btn && !(sc.classList && sc.classList.contains("fx-nav-more"))) strays.push(sc);
+        sc = sc.nextElementSibling;
+      }
+      for (si = 0; si < strays.length; si++) row.appendChild(strays[si]);
+
       var items = nmCanon(nav), i, el, kind, keep = [], k;
       var wide = (window.innerWidth || 0) >= NM_WIDE;
       st.dirty = false;
@@ -498,12 +545,12 @@
 
       if (wide) {
         /* ① 태블릿·넓은 화면 — 모든 탭을 캐논 순서대로 한 줄에 편다 */
-        var anchorW = st.btn;
+        var anchorW = row.firstChild;
         for (i = items.length - 1; i >= 0; i--) {
           el = items[i];
           if (el === st.btn) continue;
           if (el.classList.contains("nav-sep")) continue;
-          nav.insertBefore(el, anchorW);
+          row.insertBefore(el, anchorW);
           anchorW = el;
         }
         nmPlaceSep(nav, items);
@@ -518,16 +565,16 @@
         if (nmUi.open === nav) nmClose(nav);
         /* 한 줄이 모자라면(600~750px 대) 그 줄을 민다 — 끝에만 부드러운 페이드로 알린다.
            다 들어가면 페이드 없음(예전에는 늘 페이드라 마지막 칩이 잘려 보였다) */
-        nav.classList.toggle("fx-ovf", nav.scrollWidth > nav.clientWidth + 2);
+        nav.classList.toggle("fx-ovf", row.scrollWidth > row.clientWidth + 2);
         return;
       }
 
-      /* ① 다섯 탭을 캐논 순서대로 줄에 세운다(⋯ 단추 바로 앞) */
+      /* ① 다섯 탭을 캐논 순서대로 줄 맨 앞에 세운다(⋯ 단추는 줄 밖 오른쪽) */
       st.btn.hidden = false;
       nav.classList.remove("fx-ovf");
-      var anchor = st.btn;
+      var anchor = row.firstChild;
       for (i = keep.length - 1; i >= 0; i--) {
-        nav.insertBefore(keep[i], anchor);
+        row.insertBefore(keep[i], anchor);
         anchor = keep[i];
       }
 
@@ -557,6 +604,8 @@
 
   function nmInit(nav) {
     if (!nav || !nav.children || nav.__fxMore) return;
+    /* 탭 칩은 스크롤 칸(.fx-nav-row)으로, ⋯ 는 그 밖에 (2026-12-14 4차) */
+    nmRowInit(nav);
     var st = { panel: null, btn: null, order: nmRow(nav), busy: false, sig: "" };
     for (var q = 0; q < st.order.length; q++) {
       var o = st.order[q];
@@ -6753,6 +6802,7 @@
   };
 
   var canvas = null, ctx = null, bar = null, noteEl = null, btn = null, hintEl = null;
+  var floatBtn = null;   /* 오른쪽 아래 플로팅 ✏️ 필기 — 스크롤과 무관하게 1탭 */
   var dpr = 1, W = 0, H = 0, frame = 0, saveT = 0, syncT = 0;
   var penSeenAt = 0, lastPointerType = "";
   /* 배럴(사이드 버튼)은 호버에서 감지해 두고, 터치 순간 buttons 비트가 빠지는
@@ -7152,44 +7202,30 @@
     if (isPenPtr(e)) penSeenAt = nowMs();
   }
 
-  /* ── 펜/손가락 분리 — 레이어는 펜이 있을 때만 손을 받는다 ─────────────────
-     갤탭 S10 울트라 실사용(2026-12-14 3차): 필기모드에서 손가락 한 개 스크롤이
-     막히고 두 손가락 핀치가 엉뚱하게 확대·축소되던 문제.
-     · 손가락(touch)은 레이어를 100% 통과 → 브라우저 기본 스크롤·핀치 줌.
-     · S펜(pointerType pen·eraser)이 호버하거나 닿아 있는 동안에만
-       canvas.style.pointerEvents = "auto".
-     · 펜이 실제로 닿아 있는 동안에만 touch-action:none (손바닥이 화면을 끌지 않게).
-     · 펜이 떼지거나(pointerup·pointercancel·pointerleave) 손가락이 닿으면 즉시
-       pointerEvents=none · touch-action=pan-x pan-y pinch-zoom 으로 원복. */
+  /* ── 펜/손가락 — 필기 모드가 켜져 있는 동안 레이어가 **늘** 손을 받는다 ─────
+     2026-12-14(4차) 갤탭 실사용(윤인수 님): "필기 모드에서 S펜으로 글씨를 쓰려
+     하면 화면이 스크롤로 내려간다".
+     원인: 3차에서 레이어 기본을 pointer-events:none · touch-action:pan-x pan-y
+     pinch-zoom 으로 두고 펜이 **호버한 뒤에만** JS 로 잠깐 펜을 받게 했다. 그런데
+     크롬 PWA 에서 S펜은 호버 없이 닿고, 브라우저 컴포지터는 손가락이 닿는 순간
+     touch-action:pan-y 를 보고 스크롤을 먼저 가져간다 — JS 가 pointerdown 에서
+     아무리 "이제 펜 받는다"로 바꿔도 이미 시작된 터치에는 효력이 없다.
+     고침: 필기 모드(st.on && !st.hide)일 때는 .live 가 **pointer-events:auto ·
+     touch-action:none**(CSS). 그래서 S펜은 첫 획부터 100% 캔버스에 그려지고
+     브라우저가 그 터치를 스크롤로 가로채지 않는다.
+     대신 손가락 스크롤을 우리가 직접 한다 — 한 손가락 드래그면 onMove 가
+     window.scrollBy(0, prevY - clientY), 두 손가락 이상이면 아무것도 하지 않는다.
+     · 펜이 닿아 있는 동안(2500ms)의 손바닥 터치는 긋지도, 스크롤하지도 않는다. */
   var PAGE_TOUCH = "pan-x pan-y pinch-zoom";
-  var penArmed = false, penArmT = 0, penArmAt = 0, PEN_ARM_MS = 1500;
-  function armPen(on, penDown) {
+  var penArmed = false;
+  /* armPen() 은 이제 "필기 모드 상태를 CSS 클래스로 맞춘다"만 한다.
+     (호버 타이머로 펜을 잡았다 놓는 구조는 없앴다 — 호버 없이 닿는 S펜이 기준) */
+  function armPen() {
     if (!canvas) return;
-    on = !!on;
-    var ta = (on && penDown) ? "none" : PAGE_TOUCH;
-    if (canvas.style.touchAction !== ta) canvas.style.touchAction = ta;
-    if (penArmed !== on) {
-      penArmed = on;
-      canvas.style.pointerEvents = on ? "auto" : "none";
-      canvas.classList.toggle("pen-arm", on);
-    }
-    if (!on) {
-      if (penArmT) { clearTimeout(penArmT); penArmT = 0; }
-      penArmAt = 0;
-      return;
-    }
-    var t = nowMs();
-    /* 호버마다 타이머를 되감지 않는다 — 400ms 에 한 번만 연장 */
-    if (penArmT && (t - penArmAt) < 400) return;
-    penArmAt = t;
-    if (penArmT) clearTimeout(penArmT);
-    /* 펜 호버 이벤트가 뚝 끊겨도(펜을 화면 밖으로) 다음 손가락 스크롤이
-       막히지 않게 두는 안전장치. 긋는 중이면 계속 펜을 받는다. */
-    penArmT = setTimeout(function () {
-      penArmT = 0; penArmAt = 0;
-      if (st.drawing || st.eraseMode) { armPen(true, true); return; }
-      armPen(false);
-    }, PEN_ARM_MS);
+    var live = penArmAllowed();
+    if (live === penArmed) return;
+    penArmed = live;
+    canvas.classList.toggle("pen-arm", live);
   }
   function penArmAllowed() { return !!(st.on && !st.hide); }
   /* 지우개 반지름 — 펜 굵기와 무관한 별도 3단 */
@@ -7252,10 +7288,55 @@
     eraseAt(x, y, erRad());
   }
 
+  /* ── 손가락 스크롤 — 레이어가 touch-action:none 이므로 우리가 직접 스크롤한다 ──
+     2026-12-14(4차): 필기 모드에서는 레이어가 늘 손을 받아야 S펜 첫 획이 살아난다.
+     그 대신 손가락 한 개 드래그는 window.scrollBy 로 자연스럽게 세로 스크롤,
+     두 개 이상은 아무것도 하지 않는다(핑크 확대는 삼성노트식으로 두지 않는다).
+     펜이 닿아 있는 동안(그리고 떼고 300ms)의 손바닥은 스크롤하지 않는다. */
+  var PALM_MS = 300;
+  var touchOn = {}, touchN = 0, touchId = 0, touchY = 0, touchPalm = false;
+  function palmNow() {
+    return !!(st.drawing || st.eraseMode) || (penSeenAt && (nowMs() - penSeenAt) < PALM_MS);
+  }
+  function touchCount() {
+    var n = 0, k;
+    for (k in touchOn) if (touchOn.hasOwnProperty(k) && touchOn[k]) n++;
+    return n;
+  }
+  function touchDown(e) {
+    touchOn[e.pointerId] = true;
+    touchN = touchCount();
+    if (touchN > 1) { touchId = 0; return; }        /* 두 손가락 이상 — 아무것도 안 함 */
+    if (palmNow()) { touchPalm = true; touchId = 0; return; }
+    touchPalm = false;
+    touchId = e.pointerId;
+    touchY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  function touchMove(e) {
+    if (!touchOn[e.pointerId]) return;
+    if (touchCount() > 1) return;                    /* 두 손가락 이상 — 아무것도 안 함 */
+    if (touchPalm || touchId !== e.pointerId) return;
+    if (palmNow()) { touchPalm = true; touchId = 0; return; }
+    var prevY = touchY;
+    touchY = e.clientY;
+    var dy = prevY - e.clientY;
+    if (!dy) return;
+    try { window.scrollBy(0, dy); } catch (err) {}
+  }
+  function touchUp(e) {
+    if (e && e.pointerId != null) {
+      delete touchOn[e.pointerId];
+      if (touchId === e.pointerId) touchId = 0;
+    } else { touchOn = {}; touchId = 0; }
+    touchN = touchCount();
+    if (!touchN) touchPalm = false;
+  }
+
   function onDown(e) {
     lastPointerType = e.pointerType || "mouse";
     penNow(e);
-    if (e.pointerType === "touch") return;            /* 손가락은 긋지 않는다 */
+    if (e.pointerType === "touch") { touchDown(e); return; }   /* 손가락은 긋지 않는다 — 대신 스크롤 */
     if (!st.hide && st.on) {
       if (hasRendered && Math.abs((window.scrollY || window.pageYOffset || 0) - renderScrollY) > 0.5) drawAll();
       /* 사이드 버튼(배럴) 또는 eraser 포인터면 도구와 무관하게 지우개 */
@@ -7294,7 +7375,7 @@
     lastPointerType = e.pointerType || "mouse";
     penNow(e);
     markBarrel(e);
-    if (e.pointerType === "touch") return;
+    if (e.pointerType === "touch") { touchMove(e); return; }
     /* 배럴을 누른 채 문지르면 계속 지운다 */
     if (isPenPtr(e) && hasBarrel(e) && !st.eraseMode) {
       if (!st.on || st.hide) return;
@@ -7349,6 +7430,7 @@
   }
 
   function onUp(e) {
+    if (e && e.pointerType === "touch") { touchUp(e); return; }
     st.barrel = false;
     barrelSeenAt = 0;
     ringHide();
@@ -7523,14 +7605,14 @@
     "border-color:#FCD34D;box-shadow:0 2px 0 #B45309}",
     "@media (max-width:480px){.fx-pen-btn .fx-pen-tx{display:none}.fx-pen-btn{padding:0 7px}}",
 
-    /* 필기 레이어 — 필기 모드가 꺼져 있어도 보인다(vis). 그때는 손이 통과한다.
-       2026-12-14(3차) 갤탭: 손가락 스크롤·핀치 줌은 100% 브라우저 기본에 맡긴다.
-       레이어는 늘 pointer-events:none · touch-action:pan-x pan-y pinch-zoom 이고,
-       S펜(pen·eraser)이 호버하거나 닿는 동안에만 JS 가 .pen-arm 과 인라인 스타일로
-       잠깐 펜을 받는다(armPen). 손가락이 닿으면 즉시 원복된다. */
+    /* 필기 레이어 — 필기 모드가 꺼져 있으면 보이기만 하고(획은 남는다) 손은 100% 통과.
+       2026-12-14(4차) 갤탭: 필기 모드 동안은 .live 가 **pointer-events:auto ·
+       touch-action:none**. 그래야 호버 없이 닿는 S펜이 첫 획부터 그려지고,
+       브라우저가 그 터치를 스크롤로 가로지 않는다.
+       손가락 스크롤은 fx.js 가 scrollBy 로 직접한다(touchDown/touchMove). */
     ".fx-pen-layer{position:fixed;left:0;top:0;z-index:15;touch-action:pan-x pan-y pinch-zoom;display:none;pointer-events:none;will-change:transform}",
     ".fx-pen-layer.on{display:block}",
-    ".fx-pen-layer.live{cursor:crosshair}",
+    ".fx-pen-layer.live{pointer-events:auto;touch-action:none;cursor:crosshair}",
     ".fx-pen-layer.live.pen-arm{pointer-events:auto}",
 
     /* 도구 바 — body 직속 · 화면 하단 고정 (스크롤·확대와 무관) */
@@ -7665,13 +7747,25 @@
     ".fx-notes{display:contents}",
     "@media (max-width:480px){.fx-sticky{width:216px}.fx-sticky-ta{min-height:88px;font-size:13px}}",
 
+    /* 오른쪽 아래 플로팅 필기 단추 — 필기 모드가 꺼져 있을 때만 보인다(켜면 도구 바가 맡는다).
+       ↑/↓ 단추(.fx-jump, 높이 88px) 위에 서서 서로 가리지 않는다. */
+    ".fx-pen-float{position:fixed;right:12px;bottom:calc(116px + env(safe-area-inset-bottom,0px));z-index:60;",
+    "display:none;align-items:center;gap:5px;height:40px;padding:0 14px 0 12px;border-radius:999px;cursor:pointer;",
+    "font:inherit;font-size:12.5px;font-weight:900;letter-spacing:-.3px;line-height:1;color:#4A2B00;",
+    "background:linear-gradient(180deg,#FFE49B,#FBBF24);border:1.5px solid #F59E0B;",
+    "box-shadow:0 3px 0 #D97706,0 10px 22px -12px rgba(180,83,9,.9);-webkit-tap-highlight-color:transparent}",
+    ".fx-pen-float.on{display:inline-flex}",
+    ".fx-pen-float:active{transform:translateY(1px)}",
+    "html[data-theme=dark] .fx-pen-float{color:#1C1917;background:linear-gradient(180deg,#FDE68A,#FBBF24);border-color:#FCD34D;",
+    "box-shadow:0 3px 0 #B45309,0 10px 22px -12px rgba(0,0,0,.9)}",
+    "@media (max-width:400px){.fx-pen-float{right:10px;bottom:calc(108px + env(safe-area-inset-bottom,0px));height:38px;padding:0 12px 0 10px;font-size:12px}}",
     ".fx-pen-hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));",
     "z-index:64;padding:8px 12px;border-radius:12px;background:rgba(17,24,39,.92);color:#fff;",
     "font-family:inherit;font-size:12px;font-weight:700;line-height:1.4;text-align:center;",
     "max-width:calc(100vw - 28px);box-shadow:0 10px 22px -12px rgba(0,0,0,.7);display:none}",
     ".fx-pen-hint.on{display:block}",
     "html.fx-pen-on .fx-jump{display:none!important}",
-    "@media print{.fx-pen-bar,.fx-pen-layer,.fx-pen-hint,.fx-pen-btn,.fx-er-float,.fx-er-ring,.fx-sticky{display:none!important}}"
+    "@media print{.fx-pen-bar,.fx-pen-layer,.fx-pen-hint,.fx-pen-btn,.fx-pen-float,.fx-er-float,.fx-er-ring,.fx-sticky{display:none!important}}"
   ].join("");
 
   function injectCss() {
@@ -7696,6 +7790,23 @@
       var top = document.querySelector(".topbar .hub-top") || document.querySelector(".hub-top");
       if (top) top.appendChild(btn);
     }
+  }
+
+  /* 오른쪽 아래 플로팅 ✏️ 필기 — 상단 도구 줄을 찾지 못해도, 스크롤을 내려도 1탭으로 켠다.
+     2026-12-14(4차) 윤인수 님: "필기 단추가 위쪽에만 있어 스크롤 내리면 안 보인다". */
+  function buildFloatBtn() {
+    if (floatBtn) return;
+    floatBtn = el("button", "fx-pen-float");
+    floatBtn.type = "button";
+    floatBtn.setAttribute("aria-label", "필기 모드 켜기");
+    floatBtn.title = "필기 모드 켜기 (S펜)";
+    floatBtn.innerHTML = '<span aria-hidden="true">✏️</span><span class="fx-pen-float-tx">필기</span>';
+    floatBtn.addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      setOn(!st.on);
+    });
+    document.body.appendChild(floatBtn);
   }
 
   function buildLayer() {
@@ -7859,7 +7970,7 @@
     bar.appendChild(noteEl);
     document.body.appendChild(bar);
 
-    hintEl = el("div", "fx-pen-hint", "S펜으로 쓰세요 · 손가락으로 넘기기·확대 · 사이드 버튼은 지우개");
+    hintEl = el("div", "fx-pen-hint", "S펜으로 쓰세요 · 손가락 한 개로 스크롤 · 사이드 버튼은 지우개");
     document.body.appendChild(hintEl);
   }
 
@@ -8220,6 +8331,13 @@
       canvas.classList.toggle("live", vis && st.on);
       canvas.style.display = vis ? "block" : "none";
     }
+    armPen();
+    if (floatBtn) {
+      var showFloat = !st.on;
+      floatBtn.classList.toggle("on", showFloat);
+      floatBtn.setAttribute("aria-hidden", showFloat ? "false" : "true");
+      floatBtn.tabIndex = showFloat ? 0 : -1;
+    }
     if (bar) {
       bar.classList.toggle("on", st.on);
       var ts = bar.querySelectorAll("[data-tool]");
@@ -8371,8 +8489,9 @@
           이어받아 onDown 으로 넘긴다(레이어가 아직 펜을 받기 전이어도 끊기지 않게). */
     document.addEventListener("pointerdown", function (e) {
       lastPointerType = e.pointerType || "mouse";
-      /* 손가락 — 레이어가 펜을 받고 있었어도 즉시 놓아 브라우저 기본 스크롤·핀치 줌으로 */
-      if (e.pointerType === "touch") { armPen(false); return; }
+      /* 손가락 — 레이어가 직접 받아 touchDown/touchMove 가 스크롤한다(2026-12-14 4차).
+         여기서는 펜 판정만 건너뛴다. */
+      if (e.pointerType === "touch") return;
       if (!isPenPtr(e)) return;
       penSeenAt = nowMs();
 
@@ -8410,7 +8529,7 @@
        (바로 뒤따르는 contextmenu 차단을 위해 penSeenAt 은 남겨 둔다.) */
     document.addEventListener("pointerup", function (e) {
       lastPointerType = e.pointerType || "mouse";
-      if (!isPenPtr(e)) { if (e.pointerType === "touch") armPen(false); return; }
+      if (!isPenPtr(e)) return;
       penSeenAt = nowMs();
       /* 레이어가 아닌 곳에서 펜이 떼진 경우(배럴 원터치 등)도 획·지우개를 확실히 닫는다 */
       if (e.target !== canvas && (st.drawing || st.eraseMode)) { try { onUp(e); } catch (err) {} }
@@ -8438,6 +8557,7 @@
     buildButton();
     buildLayer();
     buildBar();
+    buildFloatBtn();
     buildRing();
     buildErFloat();
     notes = readSticky();

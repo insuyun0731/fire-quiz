@@ -6290,7 +6290,17 @@ html:not([data-theme="dark"]) :is(#rs1,#rs2) .pw-mode.on{background:#0e7490;box-
           unlocked = true;
           var c = ensure(); if (!c) return;
           if (c.state === "suspended") { try { c.resume(); } catch (e) {} }
-          if (on) startBgm();
+          /* 2026-12-14(4차) — 예전에는 페이지 안에서 아무 단추나 한 번 누르면
+             앰비언트 BGM 이 저절로 깔렸다(재생을 누른 적 없는데도). 이제 BGM 은
+             사용자가 ▶ 재생을 누르거나 사운드 단추를 켤 때만 시작한다(setBgm). */
+        }
+        /* BGM 켜고 끄기 — 재생 상태를 따라간다(▶ 켜면 깔리고 ⏸ 멈추면 사라진다) */
+        function setBgm(v) {
+          if (!v) { stopBgm(); return; }
+          if (!unlocked || !on) return;
+          var c = ensure(); if (!c) return;
+          if (c.state === "suspended") { try { c.resume(); } catch (e) {} }
+          startBgm();
         }
         function setOn(v) {
           on = !!v;
@@ -6329,10 +6339,20 @@ html:not([data-theme="dark"]) :is(#rs1,#rs2) .pw-mode.on{background:#0e7490;box-
             s.start(t0); s.stop(t0 + dur + 0.05);
           } catch (e) {}
         }
-        /* 연속 배기팬 소리 — level 0~1 */
+        /* 연속 배기팬 소리 — level 0~1
+           2026-12-14(4차) 윤인수 님: "아무것도 재생 안 했는데 54Hz 윙~ 소리가
+           페이지 내내 계속 난다" 의 원인을 없앤다.
+           · 예전에는 이 함수가 처음 불릴 때 54Hz 톱니파 오실레이터를 만들어
+             **master 에 곧장** 물려 두었다(게인 0.010 고정). 그래서 humGain 이
+             0 이어도 그 소리만은 꺼지지 않고 계속 났다.
+           · 또 humGain 의 바닥값이 0.008 이라 level 0 에서도 팬 소음이 남았다.
+           지금은 ① 톱니파를 없애고 ② level 0 = 완전 무음 ③ 사용자가 재생·사운드를
+           누르기 전(unlock 전)에는 아예 소리를 만들지 않는다(자동 재생 무음). */
         function humLevel(level) {
+          if (!unlocked) return;                    /* 사용자가 아직 아무것도 켜지 않았다 */
           var c = ensure(); if (!c || !master || !noiseBuf) return;
-          if (!hum) {
+          var L = clamp(level, 0, 1);
+          if (L > 0.001 && !hum) {
             try {
               hum = c.createBufferSource(); hum.buffer = noiseBuf; hum.loop = true;
               humFilt = c.createBiquadFilter(); humFilt.type = "bandpass";
@@ -6340,18 +6360,18 @@ html:not([data-theme="dark"]) :is(#rs1,#rs2) .pw-mode.on{background:#0e7490;box-
               humGain = c.createGain(); humGain.gain.value = 0;
               hum.connect(humFilt); humFilt.connect(humGain); humGain.connect(master);
               hum.start();
-              var o = c.createOscillator(), og = c.createGain();
-              o.type = "sawtooth"; o.frequency.value = 54; og.gain.value = 0.010;
-              o.connect(og); og.connect(master); o.start();
-              hum._og = og; hum._o = o;
-            } catch (e) { return; }
+            } catch (e) { hum = null; humGain = null; humFilt = null; return; }
           }
+          if (!hum || !humGain) return;
           var t0 = c.currentTime;
-          humGain.gain.setTargetAtTime(0.008 + 0.070 * clamp(level, 0, 1), t0, 0.25);
-          humFilt.frequency.setTargetAtTime(190 + 520 * clamp(level, 0, 1), t0, 0.3);
-          if (hum._o) hum._o.frequency.setTargetAtTime(50 + 22 * clamp(level, 0, 1), t0, 0.3);
+          /* level 0 → 0 (완전 무음) · level 1 → 0.078 */
+          humGain.gain.setTargetAtTime(L <= 0.001 ? 0 : 0.010 + 0.068 * L, t0, 0.25);
+          humFilt.frequency.setTargetAtTime(190 + 520 * L, t0, 0.3);
         }
-        function damper(open) { noiseHit(0.22, 0.05, 900, 420, 2.2); tone(open ? 220 : 180, 0.14, "triangle", 0.03); }
+        function damper(open) {
+          if (!unlocked) return;   /* 자동 재생(스크롤 진입)만으로는 소리를 내지 않는다 */
+          noiseHit(0.22, 0.05, 900, 420, 2.2); tone(open ? 220 : 180, 0.14, "triangle", 0.03);
+        }
         function alarm() {
           tone(920, 0.13, "square", 0.04); tone(720, 0.15, "square", 0.04, null, 0.14);
           tone(920, 0.13, "square", 0.04, null, 0.30); tone(720, 0.16, "square", 0.04, null, 0.44);
@@ -6410,7 +6430,7 @@ html:not([data-theme="dark"]) :is(#rs1,#rs2) .pw-mode.on{background:#0e7490;box-
         }
         return {
           unlock: unlock, setOn: setOn, isOn: function () { return on; },
-          hum: humLevel, damper: damper, alarm: alarm, ok: ok, warn: warn,
+          hum: humLevel, bgm: setBgm, damper: damper, alarm: alarm, ok: ok, warn: warn,
           click: click, tone: tone, whoosh: whoosh
         };
       })();
@@ -7150,6 +7170,7 @@ html:not([data-theme="dark"]) :is(#rs1,#rs2) .pw-mode.on{background:#0e7490;box-
           playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
           playBtn.innerHTML = playing ? '⏸<span class="lb">일시정지</span>' : '▶<span class="lb">재생</span>';
           SFX.damper(playing);
+          SFX.bgm(playing);          /* 재생을 켤 때만 앰비언트, 멈추면 함께 멈춘다 */
           if (!playing) SFX.hum(0);
         }
         playBtn.addEventListener("click", function () {
@@ -7178,7 +7199,9 @@ html:not([data-theme="dark"]) :is(#rs1,#rs2) .pw-mode.on{background:#0e7490;box-
               SFX.hum(0.55 + 0.35 * Math.sin(phase * 0.6));
             } else {
               stepParts(parts, dt * 0.5);
-              SFX.hum(0.05);
+              /* 2026-12-14(4차) — 멈춰 있을 때는 무음. 예전엔 0.05 로 팬 소리를
+                 계속 깔아, 아무것도 재생하지 않아도 소리가 나는 것처럼 들렸다. */
+              SFX.hum(0);
             }
             paint();
           }
@@ -7192,6 +7215,9 @@ html:not([data-theme="dark"]) :is(#rs1,#rs2) .pw-mode.on{background:#0e7490;box-
         if ("IntersectionObserver" in window) {
           new IntersectionObserver(function (es) {
             visible = es[0].isIntersecting;
+            /* 2026-12-14(4차) — 화면에서 벗어나면 팬 소리도 즉시 멈춘다(아래로 스크롤했는데
+               위에서 계속 윙~ 하던 것). 다시 들어오면 재생 중일 때만 새로 켜진다. */
+            if (!visible) SFX.hum(0);
             if (visible && !autoStarted) { autoStarted = true; setTimeout(function () { if (!playing) setPlay(true); }, 800); }
           }, { threshold: 0.15 }).observe(el);
         } else { visible = true; }
@@ -7683,6 +7709,7 @@ html:not([data-theme="dark"]) :is(#rs1,#rs2) .pw-mode.on{background:#0e7490;box-
           playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
           playBtn.innerHTML = playing ? '⏸<span class="lb">일시정지</span>' : '▶<span class="lb">재생</span>';
           SFX.damper(playing);
+          SFX.bgm(playing);          /* 재생을 켤 때만 앰비언트, 멈추면 함께 멈춘다 */
           if (!playing) SFX.hum(0);
         }
         playBtn.addEventListener("click", function () {
@@ -7710,7 +7737,9 @@ html:not([data-theme="dark"]) :is(#rs1,#rs2) .pw-mode.on{background:#0e7490;box-
               SFX.hum(0.45 + 0.3 * Math.sin(phase * 0.55));
             } else {
               stepParts(parts, dt * 0.5);
-              SFX.hum(0.05);
+              /* 2026-12-14(4차) — 멈춰 있을 때는 무음. 예전엔 0.05 로 팬 소리를
+                 계속 깔아, 아무것도 재생하지 않아도 소리가 나는 것처럼 들렸다. */
+              SFX.hum(0);
             }
             paint();
           }
@@ -7724,6 +7753,9 @@ html:not([data-theme="dark"]) :is(#rs1,#rs2) .pw-mode.on{background:#0e7490;box-
         if ("IntersectionObserver" in window) {
           new IntersectionObserver(function (es) {
             visible = es[0].isIntersecting;
+            /* 2026-12-14(4차) — 화면에서 벗어나면 팬 소리도 즉시 멈춘다(아래로 스크롤했는데
+               위에서 계속 윙~ 하던 것). 다시 들어오면 재생 중일 때만 새로 켜진다. */
+            if (!visible) SFX.hum(0);
             if (visible && !autoStarted) { autoStarted = true; setTimeout(function () { if (!playing) setPlay(true); }, 900); }
           }, { threshold: 0.15 }).observe(el);
         } else { visible = true; }

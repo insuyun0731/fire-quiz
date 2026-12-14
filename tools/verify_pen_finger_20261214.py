@@ -98,7 +98,7 @@ function __runTimers(advance) {
     try { t.fn(); } catch (e) { __errors.push(String(e && e.message || e)); }
   }
 }
-var __errors = [];
+var __errors = [], __scrollBy = [];
 Date.now = function () { return __now; };
 
 function Style() {}
@@ -306,7 +306,7 @@ var window = {
       transform: "none", zoom: "1", opacity: "1", height: "48px", width: "800px"
     };
   },
-  scrollBy: function () { __errors.push("window.scrollBy 가 불렸다(커스텀 스크롤 가로채기)"); },
+  scrollBy: function (x, y) { __scrollBy.push([x, y]); window.scrollY += (y || 0); window.pageYOffset = window.scrollY; },
   scrollTo: function () {},
   setTimeout: setTimeout, clearTimeout: clearTimeout,
   requestAnimationFrame: requestAnimationFrame, cancelAnimationFrame: cancelAnimationFrame,
@@ -385,15 +385,19 @@ T("부팅 — 필기 모듈이 붙고 캔버스·도구 바가 생겼다", funct
 });
 
 /* 실제 브라우저처럼 — 레이어가 펜을 받고 있으면 캔버스가 그 이벤트를 받는다(hit test) */
-function tgt(pref) { return (canvasEl.style.pointerEvents === "auto") ? canvasEl : pref; }
+/* 2026-12-14(4차): 레이어가 펜을 받는 조건은 이제 "필기 모드 ON"(.live) 이다. */
+function tgt(pref) { return canvasEl.classList.contains("live") ? canvasEl : pref; }
 function penDown(x, y, opt) { opt = opt || {}; return dispatch("pointerdown", { pointerType: opt.type || "pen", x: x, y: y, buttons: opt.buttons == null ? 1 : opt.buttons, target: opt.target || tgt(para) }); }
 function penMove(x, y, opt) { opt = opt || {}; return dispatch("pointermove", { pointerType: opt.type || "pen", x: x, y: y, buttons: 1, target: opt.target || tgt(para) }); }
 function penUp(x, y, opt) { opt = opt || {}; return dispatch("pointerup", { pointerType: opt.type || "pen", x: x, y: y, buttons: 0, target: opt.target || tgt(para) }); }
 
-T("기본 상태 — 레이어는 손을 받지 않는다(pointer-events:none)", function () {
-  if (canvasEl.style.pointerEvents === "auto") fail("처음부터 auto");
-  var s = window.FXPen.state();
-  return "pointer=" + (canvasEl.style.pointerEvents || "css(none)") + " · state=" + (s.canvas && s.canvas.pointer);
+T("기본 상태 — 필기 모드 OFF 면 레이어는 손을 받지 않는다", function () {
+  if (canvasEl.classList.contains("live")) fail("처음부터 .live 가 붙어 있다");
+  var css = document.getElementById("fxPenCss");
+  if (!css) fail("필기 CSS 가 주입되지 않았다");
+  if (css.textContent.indexOf(".fx-pen-layer.live{pointer-events:auto;touch-action:none") < 0)
+    fail("(4차) 규칙 .live = pointer-events:auto/touch-action:none 이 CSS 에 없다");
+  return ".live 없음 · CSS 에 .fx-pen-layer.live{pointer-events:auto;touch-action:none}";
 });
 
 T("필기 모드 OFF — 펜 더블탭은 아무 일도 하지 않는다(삼성노트 단축키 충돌 제거)", function () {
@@ -419,52 +423,91 @@ T("필기 모드 OFF — 배럴(사이드) 버튼 누른 채 톡 은 보조로 �
   return "배럴 톡 → 필기 모드 ON + 지우개 · 우클릭 차단";
 });
 
-T("필기 모드 ON — 펜 호버만으로 레이어가 펜을 받는다(손가락 스크롤은 그대로)", function () {
+T("필기 모드 ON — 레이어가 늘 손을 받는다(호버 없이 닿는 S펜 기준)", function () {
   window.FXPen.on();
   __runTimers(30);
-  dispatch("pointerover", { pointerType: "pen", x: 400, y: 400, buttons: 0, target: para });
-  var pe = canvasEl.style.pointerEvents, ta = canvasEl.style.touchAction;
-  if (pe !== "auto") fail("호버에 pointer-events:auto 가 아니다: " + pe);
-  if (ta !== "pan-x pan-y pinch-zoom") fail("호버 중 touch-action 이 페이지 스크롤을 막는다: " + ta);
-  if (!canvasEl.classList.contains("pen-arm")) fail(".pen-arm 클래스가 없다");
-  return "호버 → pointer-events:auto · touch-action:" + ta;
+  if (!canvasEl.classList.contains("live")) fail(".live 가 없다 — 레이어가 손을 안 받는다");
+  if (!canvasEl.classList.contains("pen-arm")) fail(".pen-arm 동기화 실패");
+  return ".live + .pen-arm → CSS 로 pointer-events:auto · touch-action:none";
 });
 
-T("손가락이 닿으면 즉시 원복 — 브라우저 기본 스크롤·핀치 줌", function () {
-  var e = dispatch("pointerdown", { pointerType: "touch", x: 410, y: 420, buttons: 1, target: canvasEl });
-  var pe = canvasEl.style.pointerEvents, ta = canvasEl.style.touchAction;
-  if (e.defaultPrevented) fail("손가락 pointerdown 을 preventDefault 했다(스크롤 막힘)");
-  if (pe !== "none") fail("pointer-events 가 none 으로 돌아오지 않았다: " + pe);
-  if (ta !== "pan-x pan-y pinch-zoom") fail("touch-action 이 페이지로 안 돌아왔다: " + ta);
-  if (window.FXPen.count("r1") !== 0) fail("손가락으로 획이 그려졌다");
-  dispatch("pointerup", { pointerType: "touch", x: 410, y: 420, buttons: 0, target: canvasEl });
-  return "touch down → pointer-events:none · touch-action:" + ta + " · preventDefault 없음 · 획 0";
-});
-
-T("펜이 호버 없이 바로 닿아도 첫 획부터 그려진다", function () {
+T("S펜 — 호버 없이 닿아도 첫 획부터 그려지고 화면은 스크롤되지 않는다", function () {
   var before = window.FXPen.count("r1");
+  var sb = __scrollBy.length;
   var down = penDown(500, 600, { target: para });
   if (!down.defaultPrevented) fail("펜 pointerdown 을 이어받지 않았다(preventDefault 없음)");
-  if (canvasEl.style.pointerEvents !== "auto") fail("닿는 순간 pointer-events:auto 가 아니다: " + canvasEl.style.pointerEvents);
-  if (canvasEl.style.touchAction !== "none") fail("긋는 동안 touch-action:none 이 아니다: " + canvasEl.style.touchAction);
   for (var i = 1; i <= 4; i++) penMove(500 + i * 12, 600 + i * 6);
   penUp(548, 624);
   __runTimers(40);
   var after = window.FXPen.count("r1");
   if (after !== before + 1) fail("획이 저장되지 않았다: " + before + " → " + after);
-  if (canvasEl.style.pointerEvents !== "none") fail("펜을 뗀 뒤에도 레이어가 펜을 붙잡고 있다");
-  if (canvasEl.style.touchAction !== "pan-x pan-y pinch-zoom") fail("뗀 뒤 touch-action 원복 실패: " + canvasEl.style.touchAction);
-  return "호버 없이 down → auto/none → 획 1개 저장 → up 뒤 none/pan";
+  if (__scrollBy.length !== sb) fail("펜으로 긋는 동안 화면이 스크롤됐다");
+  return "down → 획 1개 저장 · scrollBy 0회";
+});
+
+T("손가락 한 개 — 긋지 않고 세로로 스크롤한다(우리가 scrollBy 로 직접)", function () {
+  __runTimers(400);            /* 펜을 떼고 0.3초 지난 뒤 — 손바닥 보호 구간 밖 */
+  var strokes = window.FXPen.count("r1");
+  var y0 = window.scrollY;
+  dispatch("pointerdown", { pointerType: "touch", x: 410, y: 700, buttons: 1, id: 11, target: canvasEl });
+  for (var i = 1; i <= 4; i++) dispatch("pointermove", { pointerType: "touch", x: 410, y: 700 - i * 25, buttons: 1, id: 11, target: canvasEl });
+  dispatch("pointerup", { pointerType: "touch", x: 410, y: 600, buttons: 0, id: 11, target: canvasEl });
+  if (window.FXPen.count("r1") !== strokes) fail("손가락으로 획이 그려졌다");
+  if (window.scrollY <= y0) fail("손가락 스크롤이 움직이지 않았다: " + y0 + " → " + window.scrollY);
+  return "scrollY " + y0 + " → " + window.scrollY + " · 획 그대로";
+});
+
+T("두 손가락 이상 — 아무것도 하지 않는다(스크롤·확대 없음)", function () {
+  var y0 = window.scrollY, z0 = window.FXPen.zoom();
+  dispatch("pointerdown", { pointerType: "touch", x: 400, y: 600, buttons: 1, id: 21, target: canvasEl });
+  dispatch("pointerdown", { pointerType: "touch", x: 600, y: 600, buttons: 1, id: 22, target: canvasEl });
+  for (var i = 1; i <= 3; i++) {
+    dispatch("pointermove", { pointerType: "touch", x: 400, y: 600 - i * 20, buttons: 1, id: 21, target: canvasEl });
+    dispatch("pointermove", { pointerType: "touch", x: 600, y: 600 - i * 20, buttons: 1, id: 22, target: canvasEl });
+  }
+  dispatch("pointerup", { pointerType: "touch", x: 400, y: 540, buttons: 0, id: 21, target: canvasEl });
+  dispatch("pointerup", { pointerType: "touch", x: 600, y: 540, buttons: 0, id: 22, target: canvasEl });
+  if (window.scrollY !== y0) fail("두 손가락에 스크롤이 움직였다: " + y0 + " → " + window.scrollY);
+  if (window.FXPen.zoom() !== z0) fail("두 손가락에 배율이 바뀌었다");
+  return "scrollY " + y0 + " 유지 · 배율 " + z0 + " 유지";
+});
+
+T("긋는 중에는 손바닥이 와도 획이 끊기지 않는다", function () {
+  var before = window.FXPen.count("r1");
+  penDown(300, 700, { target: para });
+  penMove(330, 710);
+  dispatch("pointerdown", { pointerType: "touch", x: 320, y: 760, buttons: 1, id: 31, target: canvasEl });
+  dispatch("pointermove", { pointerType: "touch", x: 320, y: 640, buttons: 1, id: 31, target: canvasEl });
+  dispatch("pointerup", { pointerType: "touch", x: 320, y: 640, buttons: 0, id: 31, target: canvasEl });
+  penMove(360, 720);
+  penUp(360, 720);
+  __runTimers(40);
+  if (window.FXPen.count("r1") !== before + 1) fail("펜 획이 저장되지 않았다(손바닥에 끊김)");
+  return "펜 획 +1 · 손바닥 터치는 스크롤·획 없음";
+});
+
+T("손을 뗀 뒤에도 레이어는 계속 펜을 받는다(다음 획이 바로 그려진다)", function () {
+  __runTimers(3000);
+  if (!canvasEl.classList.contains("live")) fail("3초 뒤 .live 가 사라졌다");
+  var before = window.FXPen.count("r1");
+  penDown(420, 520, { target: para });
+  penMove(450, 530);
+  penUp(450, 530);
+  __runTimers(40);
+  if (window.FXPen.count("r1") !== before + 1) fail("두 번째 획이 안 그려졌다");
+  return "3초 뒤에도 .live · 획 +1";
+});
+
+T("캔버스에 touch 리스너가 없다(브라우저 기본 제스처와 싸우지 않는다)", function () {
+  var ev = canvasEl._ev || {};
+  var bad = ["touchstart", "touchmove", "touchend"].filter(function (t) { return ev[t] && ev[t].length; });
+  if (bad.length) fail("캔버스에 touch 리스너가 남아 있다: " + bad.join(","));
+  return "캔버스 touch 리스너 0";
 });
 
 T("툴바 ✏️ 펜·🧽 지우개·📌 포스트잇 버튼은 펜으로 눌러도 페이지로 간다", function () {
   var btns = document.querySelectorAll(".fx-pen-t");
   if (!btns.length) fail("도구 바 버튼을 찾지 못했다");
-  var labels = { pen: 0, er: 0, sticky: 0 };
-  for (var i = 0; i < btns.length; i++) {
-    if (btns[i].getAttribute("data-tool") === "pen") labels.pen++;
-    if (btns[i].getAttribute("data-tool") === "er") labels.er++;
-  }
   var target = btns[0];
   var before = window.FXPen.count("r1");
   var e = dispatch("pointerdown", { pointerType: "pen", x: 600, y: 1500, buttons: 1, target: target });
@@ -473,55 +516,32 @@ T("툴바 ✏️ 펜·🧽 지우개·📌 포스트잇 버튼은 펜으로 눌�
   if (e.defaultPrevented) fail("툴바 버튼 pointerdown 을 가로챘다");
   if (after !== before) fail("툴바 버튼을 누르다 획이 생겼다");
   if (!target.closest(".fx-pen-bar")) fail("버튼이 .fx-pen-bar 안에 없다");
-  return "버튼 " + btns.length + "개(도구 pen " + labels.pen + "·er " + labels.er + ") · 펜 탭이 버튼으로 전달";
-});
-
-T("긋는 중에는 손바닥이 와도 펜을 놓지 않는다(안전장치)", function () {
-  penDown(300, 700, { target: para });
-  penMove(330, 710);
-  __runTimers(2000);
-  if (canvasEl.style.pointerEvents !== "auto") fail("긋는 중에 레이어가 펜을 놓았다: " + canvasEl.style.pointerEvents);
-  if (canvasEl.style.touchAction !== "none") fail("긋는 중에 touch-action 이 풀렸다: " + canvasEl.style.touchAction);
-  penUp(330, 710);
-  if (canvasEl.style.pointerEvents !== "none") fail("뗀 뒤에도 붙잡고 있다");
-  return "2초 경과에도 펜 유지 → up 뒤 none";
-});
-
-T("펜이 화면 밖으로 — 호버가 끊기면 1.5초 뒤 스스로 놓는다", function () {
-  dispatch("pointerover", { pointerType: "pen", x: 300, y: 800, buttons: 0, target: para });
-  if (canvasEl.style.pointerEvents !== "auto") fail("호버에 안 붙었다");
-  __runTimers(1700);
-  if (canvasEl.style.pointerEvents !== "none") fail("안전장치가 안 풀렸다: " + canvasEl.style.pointerEvents);
-  if (canvasEl.style.touchAction !== "pan-x pan-y pinch-zoom") fail("touch-action 원복 실패: " + canvasEl.style.touchAction);
-  return "호버 끊김 1.5초 → none / pan";
-});
-
-T("두 손가락 가로채기(touchstart/touchmove) 코드가 없다", function () {
-  var ev = canvasEl._ev || {};
-  var bad = ["touchstart", "touchmove", "touchend"].filter(function (t) { return ev[t] && ev[t].length; });
-  if (bad.length) fail("캔버스에 touch 리스너가 남아 있다: " + bad.join(","));
-  return "캔버스 touch 리스너 0";
-});
-
-T("두 손가락 핀치를 흉내내도 확대·스크롤을 가로채지 않는다", function () {
-  var z0 = window.FXPen.zoom();
-  var s0 = window.scrollY;
-  dispatch("pointerdown", { pointerType: "touch", x: 400, y: 600, buttons: 1, target: canvasEl });
-  dispatch("pointerdown", { pointerType: "touch", x: 600, y: 600, buttons: 1, target: canvasEl });
-  dispatch("pointermove", { pointerType: "touch", x: 300, y: 600, buttons: 1, target: canvasEl });
-  dispatch("pointermove", { pointerType: "touch", x: 700, y: 600, buttons: 1, target: canvasEl });
-  dispatch("pointerup", { pointerType: "touch", x: 700, y: 600, buttons: 0, target: canvasEl });
-  if (window.FXPen.zoom() !== z0) fail("핀치에 배율이 바뀌었다: " + z0 + " → " + window.FXPen.zoom());
-  if (window.scrollY !== s0) fail("핀치에 스크롤이 움직였다");
-  return "배율 " + z0 + " 유지 · scrollY " + s0 + " 유지 (브라우저 기본 핀치 줌에 맡김)";
+  return "버튼 " + btns.length + "개 · 펜 탭이 버튼으로 전달";
 });
 
 T("필기 모드를 끄면 레이어가 손을 놓는다", function () {
   window.FXPen.on();
-  dispatch("pointerover", { pointerType: "pen", x: 400, y: 900, buttons: 0, target: para });
+  __runTimers(20);
+  if (!canvasEl.classList.contains("live")) fail("on 인데 .live 가 없다");
   window.FXPen.off();
-  if (canvasEl.style.pointerEvents === "auto") fail("off 뒤에도 auto");
-  return "off → none";
+  __runTimers(20);
+  if (canvasEl.classList.contains("live")) fail("off 뒤에도 .live 가 남아 있다");
+  return "on → .live · off → .live 없음(손 통과)";
+});
+
+T("플로팅 ✏️ 필기 단추 — 필기 모드가 꺼져 있을 때만 보인다", function () {
+  var f = document.querySelector(".fx-pen-float");
+  if (!f) fail("플로팅 단추가 없다");
+  window.FXPen.off(); __runTimers(20);
+  var shown = f.classList.contains("on");
+  window.FXPen.on(); __runTimers(20);
+  var onShown = f.classList.contains("on");
+  window.FXPen.off(); __runTimers(20);
+  var back = f.classList.contains("on");
+  if (!shown) fail("필기 모드 OFF 인데 단추가 안 보인다");
+  if (onShown) fail("필기 모드 ON 인데 단추가 남아 있다(도구 바와 겹침)");
+  if (!back) fail("필기 모드를 끄면 단추가 돌아와야 한다");
+  return "OFF → 보임 · ON → 숨김 · OFF → 다시 보임";
 });
 
 JSON.stringify({ errors: __errors, results: R });
