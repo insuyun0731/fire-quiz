@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-14o";   // 12-14o — 상단바 두 칸(스크롤 칸 + ⋯)·태블릿 가로 100% 꽉 채움, 오늘의 공부 54Hz 무음, 갤탭 S펜 첫 획·손가락 스크롤(fx.js·fx.css·study.html 캐시 무효화)
+const VERSION = "2026-12-14p";   // 12-14p — 12-14 저녁 서술형 회차 게시(essay.html 캐시 무효화) · 이전 12-14o — 상단바 두 칸(스크롤 칸 + ⋯)·태블릿 가로 100% 꽉 채움, 오늘의 공부 54Hz 무음, 갤탭 S펜 첫 획·손가락 스크롤(fx.js·fx.css·study.html 캐시 무효화)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
