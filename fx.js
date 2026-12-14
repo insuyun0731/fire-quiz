@@ -7880,7 +7880,7 @@
      필기 툴바의 📌 버튼으로 카드를 띄우고, 헤더를 잡아 옮기고,
      textarea 에 S펜 손글씨(키보드 핸드라이팅)나 키보드로 적는다.
      페이지 경로별로 내용·위치·색·접힘을 localStorage 에 저장한다.  */
-  var notes = [], notesRoot = null, noteSaveT = 0;
+  var notes = [], notesRoot = null, noteSaveT = 0, clampVW = 0;
   function stickyKey() { return LS_STICKY + ":" + (location.pathname || "/"); }
   function normNote(n) {
     return {
@@ -8089,8 +8089,13 @@
     st.noteUntil = nowMs() + 1200;
     paintNote();
   }
-  function clampNotes() {
+  function clampNotes(force) {
     if (!notesRoot || !notes.length) return;
+    /* 키보드가 올라오면 높이만 줄어드는데, 그때 카드를 위로 밀어 버리면
+       입력 중에 메모가 튄다. 폭이 바뀌었을 때(회전)만 다시 잡는다. */
+    var vw = window.innerWidth || 0;
+    if (!force && clampVW && Math.abs(vw - clampVW) < 8) return;
+    clampVW = vw;
     for (var i = 0; i < notes.length; i++) {
       var card = notesRoot.children[i];
       if (card) placeNote(notes[i], card);
