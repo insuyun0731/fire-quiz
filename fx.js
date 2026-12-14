@@ -6677,7 +6677,7 @@
     { id: "p4", label: "형광 파랑", ico: "🔵", tool: "hi",  color: "#8CD3FF", size: 7 }
   ];
   var SIZE_MIN = 0.5, SIZE_MAX = 30;
-  var ZOOM_MIN = 0.6, ZOOM_MAX = 3;
+  var ZOOM_MIN = 1.0, ZOOM_MAX = 3;
   var SNAP_MS = 500;          /* 끝에서 이만큼 머무르면 직선 보정 */
   var PEN_GRACE_MS = 2500;    /* 펜이 닿은 뒤 이 시간 동안은 손바닥을 무시 */
 
@@ -7743,7 +7743,8 @@
     readTool();
     try {
       var z = Number(localStorage.getItem(LS_ZOOM));
-      if (isFinite(z) && z > 0) st.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+      if (isFinite(z) && z >= 1.0) st.zoom = Math.max(1.0, Math.min(ZOOM_MAX, z));
+      else { st.zoom = 1.0; localStorage.removeItem(LS_ZOOM); }
     } catch (e) {}
 
     injectCss();
