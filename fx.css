@@ -4594,3 +4594,69 @@ html[data-theme="dark"] .fx-nav-more .nav-badge.active {
   }
   .pagenav .fx-st .fx-st-extra { bottom: calc(100% + 5px) !important; }
 }
+
+/* ══ 2026-12-14(2차) · 상단 탭 줄 — 우측 잘림 없애고, 태블릿은 ⋯ 없이 전부 펼침 ══
+   윤인수 님(갤탭 캡처): 상단 칩 바 오른쪽 끝 [⋯]와 요일 탭 [완결] 테두리가
+   화면 밖으로 살짝 잘려 나갔다. 또 "갤탭은 화면이 넓으니 ⋯ 으로 숨기지 말고
+   배경음·필기 등 모든 버튼이 상단에 시원하게 꽉 차게 다 나오면 안 되냐".
+   · 원인 ①: .pagenav 오른쪽에 26px 페이드(mask)가 늘 걸려 마지막 칩을 흐리게
+     잘라 버렸다 → 페이드를 없애고 오른쪽 안전 여백 16px 을 준다.
+   · 원인 ②: 폰 폭에서 여섯 칩이 한 줄을 넘쳐 [⋯]가 화면 밖으로 밀려났다
+     → [⋯]를 줄 오른쪽 끝에 붙박이(sticky)로 두어 스크롤해도 늘 보이게 한다.
+   · 600px 이상: 모든 탭을 한 줄에 그대로 펼친다(fx.js nmLayout 이 ⋯ 를 감춘다).
+     한 줄이 모자라면 그 줄을 옆으로 밀어 본다 — 끝에 여백이 있어 잘리지 않는다. */
+.pagenav, .pagenav:not(.fx-navbar) {
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  padding-right: 16px !important;
+  scroll-padding-right: 16px !important;
+}
+.pagenav.fx-navbar { padding-right: 16px !important; overflow-x: auto; overflow-y: hidden; }
+/* 넓은 화면에서 ⋯ 가 숨겨졌을 때는 자리도 차지하지 않는다 (fx.js 가 hidden 을 준다) */
+.pagenav .fx-nav-more-btn[hidden],
+.pagenav.fx-navbar .fx-nav-more-btn[hidden] { display: none !important; }
+
+@media (max-width: 599.98px) {
+  /* 폰 — ⋯ 는 줄의 오른쪽 끝에 붙박이. 칩이 그 밑으로 지나가도 단추는 그대로 */
+  .pagenav > .fx-nav-more-btn {
+    position: sticky !important; right: 0 !important; z-index: 4 !important;
+    box-shadow: -9px 0 12px -8px rgba(15, 23, 42, .5), 0 2px 0 var(--line) !important;
+  }
+  html[data-theme="dark"] .pagenav > .fx-nav-more-btn {
+    box-shadow: -9px 0 12px -8px rgba(0, 0, 0, .85), 0 2px 0 #16233A !important;
+  }
+}
+
+/* 태블릿(600~1023px) — 열한 개 탭이 한 줄에 들어가도록 조금씩만 조인다 */
+@media (min-width: 600px) and (max-width: 1023.98px) {
+  .pagenav, .pagenav.fx-navbar { column-gap: 3px !important; }
+  .pagenav .nav-badge, .pagenav.fx-navbar .nav-badge {
+    font-size: 10px !important; padding: 6px 6px !important; letter-spacing: -.5px !important; gap: 3px !important;
+  }
+  .pagenav .nav-badge--home, .pagenav .nav-badge--study,
+  .pagenav.fx-navbar .nav-badge--home, .pagenav.fx-navbar .nav-badge--study { padding: 6px 6px !important; }
+  .pagenav .fx-st .fx-st-toggle { min-width: 48px !important; padding: 0 5px !important; font-size: 10px !important; }
+  .pagenav .fx-st .fx-st-clock { font-size: 10px !important; }
+  .pagenav .fx-nav-more-btn, .pagenav.fx-navbar .fx-nav-more-btn { min-width: 26px !important; padding: 0 4px !important; }
+}
+
+/* 600px 이상인데 한 줄이 모자랄 때만(600~750px 대) 오른쪽 끝에 부드러운 페이드.
+   다 들어가는 폭에서는 페이드가 없다 — 마지막 칩이 잘려 보이던 원인을 없앤다. */
+@media (min-width: 600px) {
+  .pagenav.fx-ovf {
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), rgba(0, 0, 0, .15));
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), rgba(0, 0, 0, .15));
+  }
+}
+
+/* 갤탭 세로(760~1023px) — 열한 개가 다 들어가는 폭이므로 글자를 조금 키워 시원하게 */
+@media (min-width: 760px) and (max-width: 1023.98px) {
+  .pagenav, .pagenav.fx-navbar { column-gap: 4px !important; }
+  .pagenav .nav-badge, .pagenav.fx-navbar .nav-badge {
+    font-size: 10.5px !important; padding: 6px 6px !important; letter-spacing: -.45px !important; gap: 3px !important;
+  }
+  .pagenav .nav-badge--home, .pagenav .nav-badge--study,
+  .pagenav.fx-navbar .nav-badge--home, .pagenav.fx-navbar .nav-badge--study { padding: 6px 6px !important; }
+  .pagenav .fx-st .fx-st-toggle { min-width: 50px !important; padding: 0 6px !important; font-size: 10.5px !important; }
+  .pagenav .fx-st .fx-st-clock { font-size: 10.5px !important; }
+}

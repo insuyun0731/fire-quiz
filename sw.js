@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-14m";   // 12-14m — 갤탭 S펜: 필기모드에서 손가락 스크롤·핀치 줌을 브라우저 기본으로 되돌림 + S펜 더블탭(삼성노트 단축키 충돌) 제거 · 레이어는 펜이 호버·접촉할 때만 펜을 받음 · fx.js 포함 캐시 무효화
+const VERSION = "2026-12-14n";   // 12-14n — 상단바: 600px 이상은 ⋯ 없이 모든 탭을 한 줄에(갤탭), 폰은 ⋯ 를 오른쪽 끝에 붙박이로 · 요일 탭 오른쪽 잘림 제거 · 웹툰 작품 제목 검색(fx.js·fx.css·preview-private.html 캐시 무효화)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

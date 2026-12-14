@@ -342,8 +342,13 @@
      · 지금 보고 있는 탭은 언제나 한 줄에 남는다. (폭이 아주 좁아 세우지
        못하면 ⋯ 단추에 파란 점을 찍어 '지금 탭이 안에 있다'를 보인다.)
      · 항목 폭은 실제 측정값을 쓴다 — 타이머(저장·되돌리기)나 글꼴이
-       커져도 다시 재서 한 줄을 유지한다. */
+       커져도 다시 재서 한 줄을 유지한다.
+     2026-12-14(2차) 윤인수 님(갤탭): "화면이 넓으니 ⋯ 으로 숨기지 말고 배경음·
+     필기 등 모든 버튼이 상단에 시원하게 꽉 차게 다 나오면 안 되냐"
+     → 600px 이상(NM_WIDE)은 ⋯ 를 쓰지 않고 전 탭을 한 줄에 펼친다. */
   var NM_MAX = 1023;
+  /* 이 폭 이상이면 ⋯ 로 숨기지 않고 모든 탭을 한 줄에 펼친다 (2026-12-14 2차) */
+  var NM_WIDE = 600;
   var nmUi = { bound: false, open: null, queued: false };
 
   /** 탭 줄에 서는 항목인가 — 구분선·⋯ 단추는 항목이 아니다 */
@@ -438,6 +443,21 @@
     nmUi.open = nav;
   }
 
+  /** 구분선을 페이지 탭과 도구 단추 사이로 다시 놓는다 */
+  function nmPlaceSep(nav, items) {
+    var st = nav.__fxMore, sep = null, i;
+    if (!st) return;
+    sep = nav.querySelector(".nav-sep") || (st.panel && st.panel.querySelector(".nav-sep"));
+    if (!sep) return;
+    var first = null;
+    for (i = 0; i < items.length; i++) {
+      var el = items[i];
+      if (el.classList && el.classList.contains("nav-badge--tool") && el.parentNode === nav) { first = el; break; }
+    }
+    if (first) { sep.hidden = false; nav.insertBefore(sep, first); }
+    else { sep.hidden = true; }
+  }
+
   function nmLayout(nav) {
     var st = nav && nav.__fxMore;
     if (!st || st.busy) return;
@@ -448,8 +468,15 @@
          ▶00:00 · 오늘의 공부 · 라디오 · ⋯". 예전에는 화면 폭을 재서 '지금 탭'을
          먼저 남기고 폭이 되는 만큼만 세웠기 때문에, 화안기·기술사·서술형 페이지에서는
          [오늘의 공부]가 빠지고 그 자리에 [화안기]가 서는 식으로 페이지마다 달랐다.
-         이제 재지 않는다 — 늘 같은 다섯 탭이 서고, 나머지는 전부 ⋯ 로 간다. */
+         이제 재지 않는다 — 늘 같은 다섯 탭이 서고, 나머지는 전부 ⋯ 로 간다.
+
+         2026-12-14(2차) — 갤탭은 넓으니 ⋯ 로 숨기지 말고 전부 펼치라는 지시.
+         · 600px 이상(태블릿·큰 화면): 모든 탭을 한 줄에 그대로 세우고 ⋯ 는 감춘다.
+           넘치면 그 줄을 옆으로 밀어서 본다(오른쪽 끝 여백은 CSS 가 준다).
+         · 600px 미만(폰): 지금처럼 다섯 탭 + ⋯. ⋯ 는 화면 오른쪽 끝에 붙박이라
+           (CSS sticky) 줄을 밀어도 잘리지 않는다. */
       var items = nmCanon(nav), i, el, kind, keep = [], k;
+      var wide = (window.innerWidth || 0) >= NM_WIDE;
       st.dirty = false;
 
       for (k = 0; k < NM_ORDER.length; k++) {
@@ -459,7 +486,7 @@
         }
       }
 
-      var sig = keep.map(navKind).join(",") + "|" + items.length;
+      var sig = (wide ? "wide" : "narrow") + "|" + keep.map(navKind).join(",") + "|" + items.length;
       if (sig === st.sig) {
         /* 자리는 그대로 — 점(지금 탭이 ⋯ 안에 있는지)만 다시 칠한다 */
         var hit = st.panel.querySelector('.nav-badge.on, .nav-badge.active, .nav-badge[aria-current="page"]');
@@ -469,7 +496,35 @@
       }
       st.sig = sig;
 
+      if (wide) {
+        /* ① 태블릿·넓은 화면 — 모든 탭을 캐논 순서대로 한 줄에 편다 */
+        var anchorW = st.btn;
+        for (i = items.length - 1; i >= 0; i--) {
+          el = items[i];
+          if (el === st.btn) continue;
+          if (el.classList.contains("nav-sep")) continue;
+          nav.insertBefore(el, anchorW);
+          anchorW = el;
+        }
+        nmPlaceSep(nav, items);
+        /* ② ⋯ 단추는 감춘다 — 안에 남길 탭이 없다 */
+        st.btn.hidden = true;
+        st.btn.classList.remove("is-act");
+        st.btn.setAttribute("aria-expanded", "false");
+        st.btn.title = "더보기 — 나머지 탭";
+        nav.classList.remove("has-more");
+        st.panel.hidden = true;
+        st.panel.classList.remove("is-open");
+        if (nmUi.open === nav) nmClose(nav);
+        /* 한 줄이 모자라면(600~750px 대) 그 줄을 민다 — 끝에만 부드러운 페이드로 알린다.
+           다 들어가면 페이드 없음(예전에는 늘 페이드라 마지막 칩이 잘려 보였다) */
+        nav.classList.toggle("fx-ovf", nav.scrollWidth > nav.clientWidth + 2);
+        return;
+      }
+
       /* ① 다섯 탭을 캐논 순서대로 줄에 세운다(⋯ 단추 바로 앞) */
+      st.btn.hidden = false;
+      nav.classList.remove("fx-ovf");
       var anchor = st.btn;
       for (i = keep.length - 1; i >= 0; i--) {
         nav.insertBefore(keep[i], anchor);
@@ -481,7 +536,7 @@
         el = items[i];
         if (keep.indexOf(el) >= 0) continue;
         if (el === st.btn) continue;
-        if (el.classList.contains("nav-sep")) { st.panel.appendChild(el); continue; }
+        if (el.classList.contains("nav-sep")) { el.hidden = false; st.panel.appendChild(el); continue; }
         nmRemember(el);
         st.panel.appendChild(el);
       }
