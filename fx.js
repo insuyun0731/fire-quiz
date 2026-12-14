@@ -6637,10 +6637,15 @@
      ④ 펜·형광펜으로 긋고 끝에서 0.5초 머무르면 반듯한 직선으로 보정.
      ⑤ S펜 사이드 버튼(배럴)을 누른 채 그으면 **지우개**. 누르고 한 번 톡 치면
         (필기 모드가 꺼져 있을 때) 필기 모드가 바로 켜지고, 브라우저 우클릭 메뉴는 뜨지 않는다.
+        ※ 2026-12-14(3차) 갤탭 — S펜 더블탭으로 필기 모드를 케던 길은 없앴다.
+          삼성 노트가 열리는 시스템 단축키와 부딪혔기 때문. 필기 모드는 ✏️ 버튼으로만.
      ⑥ 펜 4종(볼펜 · 캘리그래피 · 형광펜 · 직선) + 굵기 슬라이더(0.5~30px) + 즐겨찾기 4종.
         도구·색·굵기는 ✕ 로 닫아도 기억한다(localStorage).
+     ⑦ 손가락은 레이어를 100% 통과한다 — 필기 모드에서도 한 손가락 스크롤과 두 손가락
+        핀치 줌이 브라우저 기본 그대로 돈다(커스텀 두 손가락 가로채기 없음).
+        레이어는 S펜(pen·eraser)이 호버하거나 닿는 동안에만 펜을 받는다(armPen).
 
-   · 그리는 것 — pointerType 'pen' 과 마우스만. 손가락 한 개는 긋지 않는다.
+   · 그리는 것 — pointerType 'pen' 과 마우스만. 손가락 한 개는 긋지 않는다(레이어를 통과).
    · 기억하는 자리 — 좌표를 블록 안의 비율(0~1)로 적어, 화면 폭·확대 배율이 바뀌어도
      획이 그 블록에 붙어 함께 움직인다.
    · 저장 — localStorage(fx_pen_v1) + Supabase quiz_sync(yooninsu1_study_pen_v1).
@@ -6698,8 +6703,9 @@
   /* 배럴(사이드 버튼)은 호버에서 감지해 두고, 터치 순간 buttons 비트가 빠지는
      브라우저를 보완한다 — 450ms 안이면 '버튼 누른 채 터치'로 본다. */
   var barrelSeenAt = 0, BARREL_GRACE_MS = 450;
-  /* 필기 모드 OFF 에서 S펜 빠른 더블탭 → 필기 모드 */
-  var DOUBLE_TAP_MS = 320, DOUBLE_TAP_PX = 40;
+  /* 2026-12-14(3차) 갤탭 — 더블탭으로 필기 모드를 케던 길은 없앴다.
+     삼성 노트의 시스템 단축키(S펜 더블탭)와 부딪혀 노트 앱이 먼저 열렸다.
+     필기 모드는 ✏️ 버튼 또는 배럴(사이드 버튼) 누른 채 톡 으로만 켜진다. */
   /* 지우개 크기 3단(반지름 px) — 펜 굵기와 따로 기억한다 */
   var ER_SIZES = [
     { r: 9,  label: "작게", dot: 6 },
@@ -7066,7 +7072,8 @@
   }
 
   /* ── 펜 이벤트 ─────────────────────────────────────────── */
-  var touch = { on: false, y: 0, d: 0, mid: null, scale: 1, pinch: false, ids: 0 };
+  /* 2026-12-14(3차) — 두 손가락 스크롤·핀치를 가로채던 touch 상태는 없앴다.
+     손가락은 레이어를 그냥 통과해 브라우저 기본 스크롤·핀치 줌이 그대로 돈다. */
 
   function isPenPtr(e) {
     return !!e && (e.pointerType === "pen" || e.pointerType === "eraser");
@@ -7089,6 +7096,47 @@
   function penNow(e) {
     if (isPenPtr(e)) penSeenAt = nowMs();
   }
+
+  /* ── 펜/손가락 분리 — 레이어는 펜이 있을 때만 손을 받는다 ─────────────────
+     갤탭 S10 울트라 실사용(2026-12-14 3차): 필기모드에서 손가락 한 개 스크롤이
+     막히고 두 손가락 핀치가 엉뚱하게 확대·축소되던 문제.
+     · 손가락(touch)은 레이어를 100% 통과 → 브라우저 기본 스크롤·핀치 줌.
+     · S펜(pointerType pen·eraser)이 호버하거나 닿아 있는 동안에만
+       canvas.style.pointerEvents = "auto".
+     · 펜이 실제로 닿아 있는 동안에만 touch-action:none (손바닥이 화면을 끌지 않게).
+     · 펜이 떼지거나(pointerup·pointercancel·pointerleave) 손가락이 닿으면 즉시
+       pointerEvents=none · touch-action=pan-x pan-y pinch-zoom 으로 원복. */
+  var PAGE_TOUCH = "pan-x pan-y pinch-zoom";
+  var penArmed = false, penArmT = 0, penArmAt = 0, PEN_ARM_MS = 1500;
+  function armPen(on, penDown) {
+    if (!canvas) return;
+    on = !!on;
+    var ta = (on && penDown) ? "none" : PAGE_TOUCH;
+    if (canvas.style.touchAction !== ta) canvas.style.touchAction = ta;
+    if (penArmed !== on) {
+      penArmed = on;
+      canvas.style.pointerEvents = on ? "auto" : "none";
+      canvas.classList.toggle("pen-arm", on);
+    }
+    if (!on) {
+      if (penArmT) { clearTimeout(penArmT); penArmT = 0; }
+      penArmAt = 0;
+      return;
+    }
+    var t = nowMs();
+    /* 호버마다 타이머를 되감지 않는다 — 400ms 에 한 번만 연장 */
+    if (penArmT && (t - penArmAt) < 400) return;
+    penArmAt = t;
+    if (penArmT) clearTimeout(penArmT);
+    /* 펜 호버 이벤트가 뚝 끊겨도(펜을 화면 밖으로) 다음 손가락 스크롤이
+       막히지 않게 두는 안전장치. 긋는 중이면 계속 펜을 받는다. */
+    penArmT = setTimeout(function () {
+      penArmT = 0; penArmAt = 0;
+      if (st.drawing || st.eraseMode) { armPen(true, true); return; }
+      armPen(false);
+    }, PEN_ARM_MS);
+  }
+  function penArmAllowed() { return !!(st.on && !st.hide); }
   /* 지우개 반지름 — 펜 굵기와 무관한 별도 3단 */
   function erRad() {
     var v = Number(st.er);
@@ -7397,58 +7445,12 @@
     return n;
   }
 
-  /* ── 두 손가락: 넘기기 + 핀치 확대. 손바닥은 무시 ─────────── */
-
-  function twoPts(e) {
-    var a = e.touches[0], b = e.touches[1];
-    if (!a || !b) return null;
-    var dx = a.clientX - b.clientX, dy = a.clientY - b.clientY;
-    return { d: Math.sqrt(dx * dx + dy * dy), mid: { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 } };
-  }
-
-  function bindTouch() {
-    canvas.addEventListener("touchstart", function (e) {
-      if (e.touches.length >= 2) {
-        /* 펜이 방금 닿았거나 손바닥이 섞여 있으면 화면을 건드리지 않는다 */
-        if (nowMs() - penSeenAt < PEN_GRACE_MS) { touch.on = false; touch.pinch = false; return; }
-        var p = twoPts(e);
-        if (!p) return;
-        touch.on = true; touch.pinch = false;
-        touch.y = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-        touch.d = p.d; touch.mid = p.mid; touch.scale = st.zoom;
-      }
-    }, { passive: true });
-
-    canvas.addEventListener("touchmove", function (e) {
-      if (e.touches.length >= 2 && touch.on) {
-        if (nowMs() - penSeenAt < PEN_GRACE_MS) return;
-        var p = twoPts(e);
-        if (!p) return;
-        var ratio = p.d / (touch.d || p.d);
-        if (Math.abs(ratio - 1) > 0.03) {
-          touch.pinch = true;
-          e.preventDefault();
-          applyZoom(touch.scale * ratio, true, p.mid);
-          return;
-        }
-        if (touch.pinch) { e.preventDefault(); return; }
-        e.preventDefault();
-        var y = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-        var dy = y - touch.y;
-        touch.y = y;
-        window.scrollBy(0, -dy);
-      } else if (e.touches.length < 2) {
-        touch.on = false; touch.pinch = false;
-      }
-    }, { passive: false });
-
-    canvas.addEventListener("touchend", function (e) {
-      if (e.touches.length < 2) {
-        if (touch.pinch) { st.note = "확대 " + Math.round(st.zoom * 100) + "%"; st.noteUntil = nowMs() + 1200; paintNote(); }
-        touch.on = false; touch.pinch = false;
-      }
-    }, { passive: true });
-  }
+  /* ── 두 손가락: 넘기기 + 핀치 확대 ──────────────────────────
+     2026-12-14(3차) 갤탭 — 여기서 넣던 커스텀 두 손가락 스크롤/핀치(st.zoom)를
+     완전히 들어냈다. 직접 scrollBy·applyZoom 하던 탓에 브라우저 기본 스크롤·
+     핀치 줌과 서로 싸워 화면이 이상하게 확대·축소되던 원인.
+     이제 레이어는 손가락을 아예 받지 않고(pointer-events:none,
+     touch-action:pan-x pan-y pinch-zoom), 손가락 스크롤·핀치 줌은 브라우저가 한다. */
 
   /* ── 화면 부품 ─────────────────────────────────────────── */
   var CSS = [
@@ -7466,10 +7468,15 @@
     "border-color:#FCD34D;box-shadow:0 2px 0 #B45309}",
     "@media (max-width:480px){.fx-pen-btn .fx-pen-tx{display:none}.fx-pen-btn{padding:0 7px}}",
 
-    /* 필기 레이어 — 필기 모드가 꺼져 있어도 보인다(vis). 그때는 손이 통과한다. */
-    ".fx-pen-layer{position:fixed;left:0;top:0;z-index:15;touch-action:none;display:none;pointer-events:none;will-change:transform}",
+    /* 필기 레이어 — 필기 모드가 꺼져 있어도 보인다(vis). 그때는 손이 통과한다.
+       2026-12-14(3차) 갤탭: 손가락 스크롤·핀치 줌은 100% 브라우저 기본에 맡긴다.
+       레이어는 늘 pointer-events:none · touch-action:pan-x pan-y pinch-zoom 이고,
+       S펜(pen·eraser)이 호버하거나 닿는 동안에만 JS 가 .pen-arm 과 인라인 스타일로
+       잠깐 펜을 받는다(armPen). 손가락이 닿으면 즉시 원복된다. */
+    ".fx-pen-layer{position:fixed;left:0;top:0;z-index:15;touch-action:pan-x pan-y pinch-zoom;display:none;pointer-events:none;will-change:transform}",
     ".fx-pen-layer.on{display:block}",
-    ".fx-pen-layer.live{pointer-events:auto;cursor:crosshair}",
+    ".fx-pen-layer.live{cursor:crosshair}",
+    ".fx-pen-layer.live.pen-arm{pointer-events:auto}",
 
     /* 도구 바 — body 직속 · 화면 하단 고정 (스크롤·확대와 무관) */
     ".fx-pen-bar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;",
@@ -7646,8 +7653,14 @@
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onUp);
     canvas.addEventListener("pointercancel", onUp);
-    canvas.addEventListener("pointerleave", function (e) { if (st.drawing || st.eraseMode) onUp(e); });
-    bindTouch();
+    canvas.addEventListener("pointerleave", function (e) {
+      if (st.drawing || st.eraseMode) onUp(e);
+      if (isPenPtr(e)) armPen(false);      /* 펜이 화면을 떠났다 — 손가락은 늘 통과 */
+    });
+    canvas.addEventListener("pointerout", function (e) {
+      if (isPenPtr(e) && !e.relatedTarget) armPen(false);
+    });
+    /* 두 손가락 스크롤·핀치 가로채기(bindTouch)는 2026-12-14(3차)에 없앴다. */
   }
 
   function setTool(t, quiet) {
@@ -7791,7 +7804,7 @@
     bar.appendChild(noteEl);
     document.body.appendChild(bar);
 
-    hintEl = el("div", "fx-pen-hint", "S펜으로 쓰세요 · 두 손가락으로 넘기기·확대 · 사이드 버튼은 지우개");
+    hintEl = el("div", "fx-pen-hint", "S펜으로 쓰세요 · 손가락으로 넘기기·확대 · 사이드 버튼은 지우개");
     document.body.appendChild(hintEl);
   }
 
@@ -8236,6 +8249,7 @@
       if (snapT) { clearTimeout(snapT); snapT = 0; }
       if (hintEl) hintEl.classList.remove("on");
       hideErFloat();
+      armPen(false);          /* 필기 모드 OFF — 레이어는 손을 놓아 페이지 그대로 */
     }
     paint();       /* 필기 모드를 꺼도 획은 그대로 그려진다 */
   }
@@ -8251,7 +8265,7 @@
     saveTool();
     paint();
   }
-  function setHide(h) { st.hide = !!h; paint(); }
+  function setHide(h) { st.hide = !!h; if (st.hide) armPen(false); paint(); }
 
   /* ── S펜 배럴: 우클릭 메뉴 차단 · 꺼진 상태에서 원터치로 필기 모드 ── */
   function inContent(t) {
@@ -8272,16 +8286,17 @@
       e.stopPropagation();
     }, true);
 
-    /* ② 호버(pointermove/pointerover) 중 S펜 배럴 상태 캐싱 (pointerdown 순간 buttons 비트가 빠지는 브라우저 보완) */
-    var penDownAt = 0, penDownX = 0, penDownY = 0, penDownMoved = false;
-    var tapT = 0, tapX = 0, tapY = 0;
+    /* ② 호버(pointermove/pointerover) 중 S펜 배럴 상태 캐싱 + 펜이 감지되는 동안만 레이어가 펜을 받는다 */
 
     document.addEventListener("pointermove", function (e) {
       lastPointerType = e.pointerType || "mouse";
       if (!isPenPtr(e)) return;
       penSeenAt = nowMs();
       markBarrel(e);
-      if (penDownAt && Math.hypot(e.clientX - penDownX, e.clientY - penDownY) > 12) penDownMoved = true;
+      /* S펜이 호버하는 동안에만 레이어가 펜을 받는다(지우개 링·배럴 감지).
+         touch-action 은 펜이 실제로 닿기 전에는 건드리지 않는다 — 손가락 스크롤·
+         핀치 줌은 늘 브라우저 기본 그대로. */
+      if (penArmAllowed()) armPen(true, !!(st.drawing || st.eraseMode));
       /* 지우개 도구로 호버만 해도 링이 펜을 따라온다 */
       if (st.on && !st.hide && !st.eraseMode && st.tool === "er") ringAt(e.clientX, e.clientY);
     }, true);
@@ -8290,71 +8305,63 @@
       lastPointerType = e.pointerType;
       penSeenAt = nowMs();
       markBarrel(e);
+      if (penArmAllowed()) armPen(true, !!(st.drawing || st.eraseMode));
     }, true);
 
-    /* ③ 필기 모드 OFF 에서 S펜으로 켜는 방법은 두 가지 —
-       ⓐ 사이드(배럴) 버튼을 누른 채 톡 → 필기 모드 + 바로 지우개
-       ⓑ 빠른 더블탭(320ms·40px 이내) → 필기 모드
-       그냥 한 번 짚는 것은 아무 일도 하지 않는다(페이지를 읽던 동작 그대로). */
+    /* ③ 필기 모드에서 S펜이 닿는 순간 —
+       ⓐ 더블탭 호출은 없앴다: 갤탭에서는 S펜 더블탭이 삼성 노트를 여는 시스템
+          단축키라, 우리 필기 모드가 켜지기 전에 노트 앱이 먼저 열렸다.
+          필기 모드는 ✏️ 버튼으로만 켜고, 배럴(사이드) 버튼을 누른 채 톡 만 보조로 허용한다.
+       ⓑ 필기 모드 ON 인데 호버 없이 바로 닿은 펜 — document 캡처에서 첫 점부터
+          이어받아 onDown 으로 넘긴다(레이어가 아직 펜을 받기 전이어도 끊기지 않게). */
     document.addEventListener("pointerdown", function (e) {
       lastPointerType = e.pointerType || "mouse";
-      if (!isPenPtr(e)) {
-        if (e.pointerType === "touch") tapT = 0;   /* 손가락이 끼어들면 대기 취소 */
-        return;
-      }
+      /* 손가락 — 레이어가 펜을 받고 있었어도 즉시 놓아 브라우저 기본 스크롤·핀치 줌으로 */
+      if (e.pointerType === "touch") { armPen(false); return; }
+      if (!isPenPtr(e)) return;
       penSeenAt = nowMs();
-      if (st.on) return;
-      penDownAt = nowMs(); penDownX = e.clientX; penDownY = e.clientY; penDownMoved = false;
-      if (!inContent(e.target) || isInteractive(e.target)) { tapT = 0; return; }
 
-      /* 주의 — 여기서 markBarrel() 을 먼저 부르면 buttons=1 로 떨어지는 순간
-         호버에서 잡아 둔 배럴이 지워진다. 판정(hasBarrel)을 먼저 한다. */
-      if (hasBarrel(e)) {
-        tapT = 0;
+      /* 필기 모드 OFF — 배럴(사이드) 버튼을 누른 채 톡 → 필기 모드 + 바로 지우개 */
+      if (!st.on) {
+        if (!inContent(e.target) || isInteractive(e.target)) return;
+        /* 주의 — 여기서 markBarrel() 을 먼저 부르면 buttons=1 로 떨어지는 순간
+           호버에서 잡아 둔 배럴이 지워진다. 판정(hasBarrel)을 먼저 한다. */
+        if (!hasBarrel(e)) return;
         e.preventDefault();
         e.stopPropagation();
         st.hide = false;
         setOn(true);
         st.barrel = true;
         barrelSeenAt = 0;
+        armPen(true, true);
         __rid = (anchorAt(e.clientX, e.clientY) || {}).rid || "";
         beginErase(e.clientX, e.clientY);
         st.note = "🧽 지우개"; st.noteUntil = nowMs() + 1400;
         paintNote();
         return;
       }
+      if (st.hide) { armPen(false); return; }
 
-      if (tapT && (nowMs() - tapT) <= DOUBLE_TAP_MS && Math.hypot(e.clientX - tapX, e.clientY - tapY) <= DOUBLE_TAP_PX) {
-        tapT = 0;
-        e.preventDefault();
-        e.stopPropagation();
-        st.hide = false;
-        setOn(true);
-        st.note = "✏️ 필기 모드"; st.noteUntil = nowMs() + 1400;
-        paintNote();
-        onDown(e);
-        return;
-      }
-      tapT = 0;
+      /* 필기 모드 ON — 펜이 닿는 순간부터 레이어가 펜을 받는다 */
+      armPen(true, true);
+      if (e.target === canvas) return;                 /* 레이어가 직접 받았다 — onDown 이 처리 */
+      if (isInteractive(e.target) || !inContent(e.target)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onDown(e);                                       /* 첫 획부터 끊김 없이 */
     }, true);
 
-    /* 펜이 떼지고 나서도 잠깐은 펜으로 본다(바로 뒤따르는 contextmenu 차단) ·
-       짧고 거의 움직이지 않은 탭만 더블탭 후보로 남긴다. */
+    /* 펜을 떼면 레이어는 곧바로 손을 놓는다 — 곧이어 오는 손가락 스크롤·핀치가 바로 된다.
+       (바로 뒤따르는 contextmenu 차단을 위해 penSeenAt 은 남겨 둔다.) */
     document.addEventListener("pointerup", function (e) {
       lastPointerType = e.pointerType || "mouse";
-      if (!isPenPtr(e)) return;
+      if (!isPenPtr(e)) { if (e.pointerType === "touch") armPen(false); return; }
       penSeenAt = nowMs();
-      if (!st.on && penDownAt) {
-        var quick = (nowMs() - penDownAt) <= 300 && !penDownMoved;
-        tapT = quick ? nowMs() : 0;
-        if (quick) { tapX = e.clientX; tapY = e.clientY; }
-      }
-      penDownAt = 0;
-      penDownMoved = false;
+      /* 레이어가 아닌 곳에서 펜이 떼진 경우(배럴 원터치 등)도 획·지우개를 확실히 닫는다 */
+      if (e.target !== canvas && (st.drawing || st.eraseMode)) { try { onUp(e); } catch (err) {} }
+      armPen(false);
     }, true);
-    document.addEventListener("pointercancel", function () {
-      penDownAt = 0; penDownMoved = false; tapT = 0;
-    }, true);
+    document.addEventListener("pointercancel", function () { armPen(false); }, true);
   }
 
   /* ── 시작 ─────────────────────────────────────────────── */
@@ -8366,11 +8373,11 @@
     }
     readTool();
     readEr();
-    try {
-      var z = Number(localStorage.getItem(LS_ZOOM));
-      if (isFinite(z) && z >= 1.0) st.zoom = Math.max(1.0, Math.min(ZOOM_MAX, z));
-      else { st.zoom = 1.0; localStorage.removeItem(LS_ZOOM); }
-    } catch (e) {}
+    /* 2026-12-14(3차) — 확대·축소는 이제 브라우저 기본 핀치 줌이 맡는다.
+       예전 커스텀 핀치가 남긴 배율(localStorage)을 그대로 되살리면 페이지가
+       저절로 커진 채 열려 '또 이상하게 확대됐다'로 보인다 — 한 번 지운다. */
+    st.zoom = 1.0;
+    try { localStorage.removeItem(LS_ZOOM); } catch (e) {}
 
     injectCss();
     buildButton();
