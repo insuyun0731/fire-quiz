@@ -571,6 +571,37 @@
     html[data-theme="dark"] .wt-work-btn--done .wt-work-meta { color: #FCD34D; }
     html[data-theme="dark"] .wt-day--done.on { background: linear-gradient(180deg, #B45309, #92400E); border-color: #7C2D12; }
     html[data-theme="dark"] .wt-list-sep { color: #FCD34D; }
+
+    /* 🆕 안 읽은 새 회차·새 작품 표시 (2026-12-14 윤인수 님) ─────────────
+       · 요일 탭 — 글자를 가리지 않게 우상단에 작은 점 하나
+       · 작품 카드 — 카드 우상단에 작은 NEW 알약
+       · 회차 줄 — 날짜 옆 기존 NEW 알약(.wt-li-new) 그대로 재사용 */
+    .wt-day { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 3px; }
+    .wt-day-new {
+      flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%;
+      background: linear-gradient(180deg, #FB7185, #EF4444);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .85);
+      pointer-events: none;
+    }
+    .wt-day.on .wt-day-new { box-shadow: 0 0 0 1px rgba(37, 99, 235, .55); }
+    .wt-work-btn { position: relative; }
+    .wt-work-new {
+      position: absolute; top: 6px; right: 7px; pointer-events: none;
+      font-size: 8.6px; font-weight: 900; letter-spacing: .24px; line-height: 1;
+      color: #fff; padding: 3px 5px 3.2px; border-radius: 999px;
+      background: linear-gradient(180deg, #FB7185, #EF4444);
+      box-shadow: 0 1px 3px rgba(220, 38, 38, .35), 0 0 0 1.5px var(--card);
+    }
+    html[data-theme="dark"] .wt-day-new, html[data-theme="dark"] .wt-work-new {
+      background: linear-gradient(180deg, #F87171, #DC2626);
+    }
+    html[data-theme="dark"] .wt-day.on .wt-day-new { box-shadow: 0 0 0 1px rgba(29, 78, 216, .6); }
+    html[data-theme="dark"] .wt-work-new { box-shadow: 0 1px 3px rgba(0, 0, 0, .45), 0 0 0 1.5px #16233B; }
+    @media (max-width: 430px) {
+      .wt-day { gap: 2px; }
+      .wt-day-new { width: 4.6px; height: 4.6px; }
+      .wt-work-new { font-size: 8.2px; padding: 2.6px 4.4px 2.8px; }
+    }
     /* 회차 정렬 손잡이 (2026-12-11) — 0화부터 / 최신순 */
     .wt-sort {
       margin-left: auto; display: inline-flex; align-items: stretch; overflow: hidden;
@@ -963,6 +994,8 @@
       examPushed: false,     // 그 시트를 내가 히스토리에 쌓았는가 (✕ 로 닫을 때 뒤로 퇴는지)
       examCache: {},         // 회차 id → episode.json (날짜별 모음이 한 번만 받는다)
       doneKeys: null,        // 완결 작품 키 모음 (2026-12-12) — S.eps 가 바뀔 때 비운다
+      readEps: null,         // 읽은 회차 id → 마지막으로 연 시각 (2026-12-14 NEW 뱃지)
+      readSeries: null,      // 읽은 작품 키 → 마지막으로 연 시각 (2026-12-14)
       pendingCut: "",        // 날짜별 모음에서 눌러 연 컷 — 그 회차를 그리고 나서 그 자리로 간다
       nextId: ""             // 회차를 읽는 중에 또 골랐을 때 — 다 읽고 나서 연다 (2026-12-09 8차)
     };
@@ -1004,6 +1037,91 @@
     function setSort(v) {
       S.sort = v === "desc" ? "desc" : "asc";
       try { localStorage.setItem(SORT_KEY, S.sort); } catch (e) {}
+      if (S.listOpen) renderList();
+    }
+
+    /* ── 🆕 안 읽은 새 회차 표시 (2026-12-14 윤인수 님) ─────────────────
+       "신규 웹툰이나 뭐 올라오면 내가 아직 안봤으면 new 표시 해줘"
+       · read_episodes : 회차 id → 마지막으로 연 시각(ms). 뷰어를 열면 남는다.
+       · read_webtoons : 작품 키 → 마지막으로 연 시각(ms).
+       · new_since     : 이 기기에서 NEW 표시를 쓰기 시작한 날. 그 전에 이미
+                         올라와 있던 회차는 '새 회차'가 아니므로 뱃지를 달지 않는다
+                         (처음 켤 때 지난 회차가 전부 NEW 로 뒤덮이지 않게).
+       · 요일 탭 점·작품 카드 NEW·회차 줄 NEW 는 모두 이 두 값으로만 판단한다. */
+    var READ_EP_KEY = "read_episodes";
+    var READ_SERIES_KEY = "read_webtoons";
+    var NEW_SINCE_KEY = "fx_wt_new_since";
+    var READ_MAX = 600;              /* 회차 기록은 최근 600개만 남긴다 */
+
+    function readMapOf(key) {
+      try { var o = JSON.parse(localStorage.getItem(key) || "{}"); return o && typeof o === "object" ? o : {}; } catch (e) { return {}; }
+    }
+    function readEps() { if (!S.readEps) S.readEps = readMapOf(READ_EP_KEY); return S.readEps; }
+    function readSeries() { if (!S.readSeries) S.readSeries = readMapOf(READ_SERIES_KEY); return S.readSeries; }
+    function writeReadMap(key, m) { try { localStorage.setItem(key, JSON.stringify(m)); } catch (e) {} }
+    function todayKey9() {
+      var d = new Date(Date.now() + 9 * 3600 * 1000);
+      return d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate());
+    }
+    var NEW_SINCE = null;
+    function newSince() {
+      if (NEW_SINCE) return NEW_SINCE;
+      var v = "";
+      try {
+        v = String(localStorage.getItem(NEW_SINCE_KEY) || "").slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+          v = todayKey9();
+          localStorage.setItem(NEW_SINCE_KEY, v);
+        }
+      } catch (e) { v = todayKey9(); }
+      NEW_SINCE = v;
+      return v;
+    }
+    /* 그 회차가 '아직 안 읽은 새 회차'인가 — 본편(0화 포함)만 따진다 */
+    function isFreshEp(ep) {
+      if (!ep || kindOf(ep) !== "serial" || isDoneEp(ep)) return false;
+      if (readEps()[ep.id]) return false;
+      var d = String(ep.date || "").slice(0, 10);
+      return !!d && d >= newSince();
+    }
+    /* 한 작품(작품 키)에 남은 안 읽은 회차 수 */
+    function unreadEpsOf(list) {
+      return (list || []).filter(isFreshEp).length;
+    }
+    /* 새로 문을 연 작품인가 — 이 기기에서 한 번도 안 열어 봤고,
+       올라온 회차가 전부 NEW 기준일 이후인 작품 */
+    function isNewSeries(eps, key) {
+      var list = eps || [];
+      if (!list.length || readSeries()[key || ""]) return false;
+      for (var i = 0; i < list.length; i++) if (!isFreshEp(list[i])) return false;
+      return true;
+    }
+    /* 한 요일에 남은 안 읽은 회차 수 — 요일 탭 점 */
+    function unreadOfDay(day) {
+      if (!day) return 0;
+      var n = 0;
+      (S.eps || []).forEach(function (e) {
+        if (!isFreshEp(e)) return;
+        if (dayKeyOfSeries(seriesOf(e)) === day) n++;
+      });
+      return n;
+    }
+    /* 회차를 열었다 — 읽은 기록을 남기고 뱃지를 그 자리에서 지운다 */
+    function markRead(ep) {
+      if (!ep || !ep.id || kindOf(ep) !== "serial") return;
+      var t = Date.now();
+      var m = readEps(), changed = false;
+      if (!m[ep.id]) { m[ep.id] = t; changed = true; }
+      var keys = Object.keys(m);
+      if (keys.length > READ_MAX) {
+        keys.sort(function (a, b) { return m[a] - m[b]; });
+        keys.slice(0, keys.length - READ_MAX).forEach(function (k) { delete m[k]; });
+        changed = true;
+      }
+      if (changed) writeReadMap(READ_EP_KEY, m);
+      var sk = seriesOf(ep);
+      if (sk) { var w = readSeries(); w[sk] = t; writeReadMap(READ_SERIES_KEY, w); }
+      renderTopTabs();
       if (S.listOpen) renderList();
     }
 
@@ -1242,8 +1360,11 @@
       var html = "";
       DAYS.forEach(function (d) {
         var on = S.tab === "serial" && S.day === d.k;
+        var fresh = unreadOfDay(d.k);
         html += '<button type="button" class="wt-day' + (on ? " on" : "") + '" data-day="' + d.k +
-          '" role="tab" aria-selected="' + on + '">' + d.n + "</button>";
+          '" role="tab" aria-selected="' + on + '"' +
+          (fresh ? ' title="안 읽은 새 회차 ' + fresh + '개" aria-label="' + d.n + "요일 · 안 읽은 새 회차 " + fresh + '개"' : "") + ">" +
+          d.n + (fresh ? '<i class="wt-day-new" aria-hidden="true"></i>' : "") + "</button>";
       });
       html += '<button type="button" class="wt-day wt-day--done' + (doneOn ? " on" : "") +
         '" data-day="done" role="tab" aria-selected="' + doneOn + '" title="연재가 끝난 작품">' + DONE_TAB.n + "</button>";
@@ -1664,7 +1785,8 @@
     var SERIES_TITLE = {
       "mon-a": "심야 라이브!", "mon-b": "블루 섀도우",
       /* 2026-12-13 신작 리부트 — 화 A·목 B·금 A·토 B 네 편을 새 작품으로 교체.
-         구 작품(『하버 나이트』『화이트 코드』『스카이라인 119』『블랙 오딧』)의 0화·메타는 아래 새 값으로 대체한다. */
+         구 작품(『하버 나이트』『화이트 코드』『스카이라인 119』『블랙 오딧』)의 자리는 아래 새 값이 쓰고,
+         구 작품은 완결 아카이브로 남긴다(『하버 나이트』는 12-14에 tue-a-harbor-night 키로 완결 탭 등록). */
       "tue-a": "선배님, 방재실 문 잠겼어요", "tue-b": "드레스 코드",
       "wed-a": "19층 밀실", "wed-b": "방과 후 실전반",
       "thu-a": "야근 누아르", "thu-b": "화학구조센터 24시",
@@ -1672,6 +1794,7 @@
       "fri-b-completed": "레드 스트라이크",
       "sat-a": "옆집 연결음", "sat-b": "옥상 위 비밀 점검",       /* 12-13부터 새 토 B (구 『코드네임 제로』는 완결) */
       "sat-b-codename-zero": "코드네임 제로",
+      "tue-a-harbor-night": "하버 나이트",   /* 12-14 — 12-13 리부트로 밀려난 구 화 A, 완결 탭 정식 등록 */
       "sun-a": "선데이 하우스", "sun-b": "매화당 일지"
     };
     /* 14종 작품 홈 머리 — 요일·장르 + 작품 전체 소개 (0화 cast.md 의 세계관·분위기·주요 인물 성격/역할로 정리, 2026-12-10 2차)
@@ -1690,6 +1813,7 @@
       "fri-b-completed": { genre: "동양 다크 액션 · 현대 항만", desc: "밤의 현대 항만, 팔레트 하나가 탄다. 컨테이너 사이로 바람이 통로처럼 지나가고, 방수 조끼 위로 붉은 불빛이 번진다." },
       "sat-a": { genre: "수채 청춘 로맨스", desc: "햇살이 길게 드는 오후의 훈련장. 호스릴에서 물이 풀리는 소리와 밝은 수채 공기가 함께 번진다." },
       "sat-b-codename-zero": { genre: "첩보 액션", desc: "차가운 기계실, 유리관을 타고 흐르는 물소리. 설비 점검으로 위장한 작전의 밤이 길게 이어진다." },
+      "tue-a-harbor-night": { genre: "해상 위험물 재난", desc: "비 내리는 위험물 부두, 노랗게 젖은 나트륨등과 하역등 아래로 흑색 컨테이너가 길게 늘어선다. 적하 목록이 둘인 배가 밤바다에서 들어오고, 문을 열기 전에 이미 증기가 새어 나온다." },
       "sat-b": { genre: "어반 노을 드라마", desc: "해 질 무렵 도심 상가 옥상. 붉은 노을 역광과 물탱크 배관, 하루가 가장 정직해지는 시간." },
       "sun-a": { genre: "동화풍 고딕 판타지", desc: "촛불이 벽지를 비추는 오래된 저택. 계단을 타고 연기가 오르고, 고풍 판타지의 밤이 깊어진다." },
       "sun-b": { genre: "수묵 무협", desc: "눈 내리는 산사 마루와 매화 가지. 화로에 잔불이 남은 채로 먹빛 새벽이 내려앉는다." }
@@ -1770,6 +1894,14 @@
       var keys = Object.keys(doneKeyMap());
       for (var i = 0; i < keys.length; i++) if (baseSeriesOf(keys[i]) === base) return keys[i];
       return "";
+    }
+    /* 한 요일 자리의 완결 작품 전부 (예: 화 A — 비상사태·하버 나이트)
+       · 12-14 윤인수 님 지시로 요일 칸의 완결 안내줄은 없앴다. 지금 부르는 곳은 없고,
+         한 자리에 완결이 둘 이상일 때(안내·카드 선택) 쓰러고 남겨 둔다. (2026-12-14) */
+    function doneGroupsForBase(base) {
+      var keys = Object.keys(doneKeyMap()), out = [];
+      for (var i = 0; i < keys.length; i++) if (baseSeriesOf(keys[i]) === base) out.push(keys[i]);
+      return out;
     }
     /* 작품 제목 — 회차의 seriesTitle → 고정 시리즈명 → 요일 작품 */
     function seriesTitleOf(key, eps) {
@@ -1869,7 +2001,9 @@
     function rowHtml(ep, o) {
       o = o || {};
       var ab = o.noAb ? "" : epAb(ep);
-      var isNew = o.newest && ep.date === o.newest;
+      /* 🆕 안 읽은 회차에만 NEW — 예전에는 그 날 올라온 회차(최신)에 달았는데,
+         이제 열어 본 회차면 바로 사라진다 (2026-12-14) */
+      var isNew = isFreshEp(ep);
       var on = ep.id === S.curId;
       var chip = o.chip != null ? o.chip : (ep.chip || String(ep.date || "").slice(5) || ep.id);
       var badge = ab ? '<span class="wt-li-badge ' + ab.toLowerCase() + '">' + ab + "편</span>" : "";
@@ -1908,8 +2042,7 @@
       }
       var latest = serial.length
         ? ((done ? "완결 " : "최신 ") + String(serial[0].date || "").slice(5).replace("-", ".") + " · " + (serial[0].title || ""))
-        : (done ? "완결 탭에서 다시 볼 수 있습니다" : "첫 화를 준비하고 있습니다");
-      if (o.jumpDone) latest = "완결 탭에서 다시 볼 수 있습니다";
+        : (done ? "0화 소개만 있습니다" : "첫 화를 준비하고 있습니다");
       /* 요일 목록 카드 = webtoons/cards/<key>.jpg → thumbs/<key>.jpg → 0화 표지 */
       var thumb = thumbHTML(rep, "", "wt-work-thumb", key, "card");
       var body = '<span class="wt-work-body">' +
@@ -1918,19 +2051,23 @@
             '<span class="wt-work-latest">' + esc(latest) + "</span>" +
           "</span>";
       var cls = "wt-work-btn" + (done ? " wt-work-btn--done" : "");
+      /* 🆕 안 읽은 새 회차·새 작품 — 카드 우상단에 작은 NEW (2026-12-14) */
+      var fresh = done ? 0 : unreadEpsOf(eps);
+      var newTag = fresh ? '<span class="wt-work-new" aria-hidden="true">NEW</span>' : "";
+      var newSay = fresh ? (isNewSeries(eps, key) ? " · 새 작품" : " · 안 읽은 새 회차 " + fresh + "개") : "";
       /* 완결 칸을 가리키는 카드는 완결 탭으로 보낸다 */
       if (o.jumpDone) {
-        return '<li class="wt-work"><button type="button" class="' + cls + '" data-day="done" aria-label="' + esc(title + " — 완결 · 완결 탭에서 보기") + '">' +
+        return '<li class="wt-work"><button type="button" class="' + cls + '" data-day="done" aria-label="' + esc(title + " — 완결 탭에서 보기") + '">' +
           thumb + body + '<span class="wt-work-go" aria-hidden="true">\u203a</span></button></li>';
       }
       /* 아직 올린 회차가 없는 작품은 누를 수 없게 둔다(빈 목록을 열지 않는다) */
       if (!eps.length) {
-        return '<li class="wt-work"><div class="wt-work-btn is-soon" aria-label="' + esc(title + " — " + meta) + '">' +
-          thumb + body + '<span class="wt-work-go" aria-hidden="true">·</span></div></li>';
+        return '<li class="wt-work"><div class="wt-work-btn is-soon" aria-label="' + esc(title + " — " + meta + newSay) + '">' +
+          thumb + body + newTag + '<span class="wt-work-go" aria-hidden="true">·</span></div></li>';
       }
       return '<li class="wt-work">' +
-        '<button type="button" class="' + cls + '" data-series="' + esc(key) + '" aria-label="' + esc(title + " — " + meta) + '">' +
-          thumb + body +
+        '<button type="button" class="' + cls + '" data-series="' + esc(key) + '" aria-label="' + esc(title + " — " + meta + newSay) + '">' +
+          thumb + body + newTag +
           '<span class="wt-work-go" aria-hidden="true">\u203a</span>' +
         "</button></li>";
     }
@@ -2036,24 +2173,18 @@
         noneText = "아직 완결된 작품이 없습니다.";
         if (back) back.hidden = true;
       } else if (S.tab === "serial" && S.day !== "all") {
-        /* 요일 — 작품 두 편 카드. 완결로 빠진 자리는 완결 탭으로 가는 카드를 둔다 */
-        var cards = [], doneNote = [];
+        /* 요일 — 작품 두 편 카드. 완결로 빠진 자리는 완결 탭으로 가는 카드를 둔다
+           (2026-12-14 윤인수 님: "각 웹툰탭 아래 완결 문구 빼고" — 카드 아래에 붙던
+            "완결 · 00툰 — 완결 탭에서 다시 볼 수 있습니다" 안내줄은 없앴다. */
+        var cards = [];
         ["a", "b"].forEach(function (ab) {
           var key = S.day + "-" + ab;
           var dk = doneGroupForBase(key);
-          if (seriesEps(key).length) {
-            cards.push(workCardHtml(key, S.day));
-            /* 같은 자리에 새 작품이 서고 완결 작품이 따로 있으면 카드 아래에 한 줄로 알린다 */
-            if (dk) { var t0 = seriesTitleOf(dk, seriesEps(dk)); if (t0) doneNote.push(t0); }
-            return;
-          }
+          if (seriesEps(key).length) { cards.push(workCardHtml(key, S.day)); return; }
           if (dk) { cards.push(workCardHtml(dk, S.day, { done: true, jumpDone: true })); return; }
           cards.push(workCardHtml(key, S.day));
         });
         html = cards.join("");
-        if (doneNote.length) {
-          html += '<li class="wt-list-sep">완결 · ' + esc(doneNote.filter(Boolean).join(" · ")) + " — 완결 탭에서 다시 볼 수 있습니다</li>";
-        }
         headText = dayName(S.day) + "요일 작품";
         subText = "카드를 누르면 그 작품의 회차 목록";
         countText = cards.length + "작품";
@@ -2085,11 +2216,6 @@
         subText = "본편 · " + (asc ? "0화부터" : "최신 회차부터");
         countText = all.length + "건";
         showNone = !all.length;
-        /* 완결 작품은 이 목록에서 빼고 완결 탭에서만 — 한 줄로 알려 준다 */
-        var dg = doneGroups();
-        if (dg.length) {
-          html += '<li class="wt-list-sep">완결 작품 ' + dg.length + "편 — [완결] 탭에서 볼 수 있습니다</li>";
-        }
         if (back) back.hidden = true;
       }
       /* 🔒 공개 시각(D-1 20:00) 전 회차 — 누를 수 없는 안내줄로만 남긴다 */
@@ -3708,6 +3834,9 @@
         var ep = both[0];
         S.curId = ep.id || entry.id;
         render(ep, epPath, nb.prev, nb.next);
+        /* 🆕 이 회차를 열었으니 읽은 기록 — 요일 탭 점·카드 NEW·회차 줄 NEW 가 사라진다
+           (작품 키·날짜는 index.json 의 entry 것을 쓴다 — episode.json 에는 빠져 있을 수 있다) */
+        markRead({ id: ep.id || entry.id, series: entry.series, date: entry.date, order: entry.order, kind: entry.kind });
         S.busy = false;
         drainNextId();
       }).catch(function (err) {

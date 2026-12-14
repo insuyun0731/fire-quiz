@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-14i";   // 12-14i — S펜 지우개(eraser·호버 배럴 유예)·원터치 필기모드·스크롤 GPU 오버스캔 최적화
+const VERSION = "2026-12-14j";   // 12-14j — 웹툰 요일 탭 아래 완결 안내문구 제거 · 안 읽은 새 회차 NEW 뱃지(요일 탭 점·작품 카드·회차 줄, 열람 시 소멸) · 하버 나이트 완결 탭 등록 · S펜 수정(12-14i) 포함 캐시 무효화
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
