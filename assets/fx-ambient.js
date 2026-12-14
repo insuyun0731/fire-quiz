@@ -975,7 +975,10 @@
   }
 
   /* ── 화면(칩 + 패널) ─────────────────────────────────────── */
-  var wrap = null, pop = null, mainBtn = null, moreBtn = null, miniBtn = null, noteEl = null;
+  var wrap = null, pop = null, mainBtn = null, moreBtn = null, noteEl = null;
+  /* 2026-12-14 · 스크롤을 따라내려오는 배경음 미니 바 */
+  var dock = null, dockPw = null, dockNext = null, dockVol = null, dockName = null, dockSub = null;
+  var dockSeen = false;                 /* 이 화면에서 배경음을 한 번이라도 틀었는가 */
   var bgmSwitch = null, envSwitch = null;
   var bgmVolInput = null, bgmVolOut = null;
   var envVolInput = null, envVolOut = null;
@@ -1076,19 +1079,32 @@
     "html[data-theme=dark] .fxAmb-note.err{color:#FBBF24}",
     "html[data-theme=dark] .fxAmb-cr{color:#64748B}",
 
-    /* 스크롤로 머리말이 화면 밖으로 나가면 왼쪽 아래에 작은 정지 단추 —
-       교안을 읽는 중에 위로 올라가지 않고도 배경음을 끌 수 있다 */
-    ".fxAmb-mini{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;",
-    "width:42px;height:42px;border-radius:50%;display:none;place-items:center;cursor:pointer;",
-    "border:1.5px solid #60A5FA;background:#FFFFFF;color:#1D4ED8;",
-    "font-size:18px;line-height:1;box-shadow:0 8px 20px -8px rgba(37,99,235,.6),0 1px 3px rgba(16,24,40,.2)}",
-    ".fxAmb-mini.on{display:grid}",
-    ".fxAmb-mini i{position:absolute;right:4px;bottom:4px;font-style:normal;font-size:8px;font-weight:800;",
-    "background:#2563EB;color:#fff;border-radius:999px;padding:1px 3px;line-height:1}",
-    ".fxAmb-mini:hover{background:#EFF6FF}",
-    "html[data-theme=dark] .fxAmb-mini{background:#1E293B;border-color:#3B82F6;color:#DBEAFE}",
-    "html[data-theme=dark] .fxAmb-mini:hover{background:#243B5A}",
-    "@media (prefers-reduced-motion:reduce){.fxAmb-mini{transition:none}}",
+    /* 스크롤로 머리말이 화면 밖으로 나가면 왼쪽 아래에 **배경음 미니 바**(fx-audio-dock) —
+       2026-12-14 · 윤인수 님 "스크롤 할때 배경음도 같이 따라내려오면 좋을텐데"
+       교안을 읽는 중에 위로 올라가지 않고도 재생/일시정지 · 다음 곡 · 볼륨을 만진다. */
+    ".fx-audio-dock{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;",
+    "display:none;align-items:center;gap:6px;box-sizing:border-box;max-width:calc(100vw - 24px);",
+    "padding:6px 8px;border-radius:14px;border:1.5px solid #93C5FD;background:#FFFFFF;color:#1D4ED8;",
+    "font-family:inherit;box-shadow:0 8px 20px -10px rgba(37,99,235,.55),0 1px 3px rgba(16,24,40,.18)}",
+    ".fx-audio-dock.on{display:flex}",
+    ".fx-ad-btn{appearance:none;-webkit-appearance:none;border:0;background:transparent;cursor:pointer;",
+    "width:34px;height:34px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;",
+    "font:inherit;font-size:15px;line-height:1;color:#1D4ED8;flex:0 0 auto;-webkit-tap-highlight-color:transparent}",
+    ".fx-ad-btn:hover,.fx-ad-btn:active{background:#EFF6FF}",
+    ".fx-ad-btn:focus-visible{outline:2px solid #2563EB;outline-offset:1px}",
+    ".fx-ad-info{display:flex;flex-direction:column;min-width:0;flex:0 1 auto;line-height:1.15;padding:0 1px}",
+    ".fx-ad-info b{font-size:11.5px;font-weight:900;letter-spacing:-.3px;color:#1E3A8A;white-space:nowrap;",
+    "overflow:hidden;text-overflow:ellipsis;max-width:104px}",
+    ".fx-ad-info i{font-style:normal;font-size:9.5px;font-weight:700;color:#64748B;white-space:nowrap;",
+    "overflow:hidden;text-overflow:ellipsis;max-width:104px}",
+    ".fx-ad-vol{flex:1 1 54px;min-width:44px;max-width:96px;height:26px;accent-color:#2563EB;cursor:pointer;margin:0}",
+    "html[data-theme=dark] .fx-audio-dock{background:#16233A;border-color:#3B82F6;color:#DBEAFE;",
+    "box-shadow:0 8px 22px -12px rgba(0,0,0,.9),0 1px 3px rgba(0,0,0,.5)}",
+    "html[data-theme=dark] .fx-ad-btn{color:#DBEAFE}",
+    "html[data-theme=dark] .fx-ad-btn:hover,html[data-theme=dark] .fx-ad-btn:active{background:#1E3A8A}",
+    "html[data-theme=dark] .fx-ad-info b{color:#DBEAFE}",
+    "html[data-theme=dark] .fx-ad-info i{color:#94A3B8}",
+    "@media print{.fx-audio-dock{display:none!important}}",
     "@media (max-width:380px){.fxAmb-main{gap:2px;padding:0 5px 0 6px}.fxAmb-st{display:none}}",
     "@media (prefers-reduced-motion:reduce){.fxAmb.on .fxAmb-ico{animation:none}.fxAmb-item.on em{animation:none}}",
     "@media print{.fxAmb,.fxAmb-pop{display:none!important}}"
@@ -1249,10 +1265,26 @@
     var vw = window.innerWidth || document.documentElement.clientWidth;
     var w = Math.min(322, Math.max(252, vw - 16));
     pop.style.width = w + "px";
+    /* 2026-12-14 — 머리말 칩이 화면 밖으로 스크롤됐으면 미니 바 옅에 붙인다
+       (예전에는 화면 밖 좌표에 패널이 떠 보이지 않았다) */
+    var onDock = dock && dock.classList.contains("on");
+    if (onDock) {
+      var d = dock.getBoundingClientRect();
+      var left = Math.min(Math.max(8, d.left), vw - w - 8);
+      var bottom = (window.innerHeight || 640) - d.top + 8;
+      pop.style.left = Math.round(left) + "px";
+      pop.style.top = "auto";
+      pop.style.bottom = Math.round(Math.max(8, bottom)) + "px";
+      pop.style.maxHeight = Math.round(Math.max(220, (window.innerHeight || 640) - bottom - 12)) + "px";
+      pop.style.overflowY = "auto";
+      pop.style.overscrollBehavior = "contain";
+      return;
+    }
     var left = Math.min(Math.max(8, r.right - w), vw - w - 8);
     var top = r.bottom + 8;
     pop.style.left = Math.round(left) + "px";
     pop.style.top = Math.round(top) + "px";
+    pop.style.bottom = "auto";
     var maxH = Math.max(220, (window.innerHeight || 640) - top - 12);
     pop.style.maxHeight = Math.round(maxH) + "px";
     pop.style.overflowY = "auto";
@@ -1330,23 +1362,53 @@
         noteEl.classList.remove("err");
       }
     }
-    if (miniBtn) {
-      miniBtn.setAttribute("aria-label", "집중 배경음 끄기 (" + names.join(" + ") + ")");
-      miniBtn.setAttribute("title", "집중 배경음 끄기");
-    }
+    if (any) dockSeen = true;
+    paintDock();
     updateMini();
   }
 
-  /* 머리말 칩이 화면에서 사라졌고 소리가 나고 있을 때만 왼쪽 아래 단추를 띄운다 */
+  /* 머리말 칩이 화면에서 사라졌으면 왼쪽 아래에 미니 바를 띄운다.
+     (한 번이라도 틀었거나 지금 나오는 소리가 있으면 — 일시정지해도 다시 켜러 갈 수 있게) */
   function updateMini() {
-    if (!miniBtn) return;
+    if (!dock) return;
     var show = false;
-    if ((state.bgm.on || state.env.on) && wrap && wrap.getBoundingClientRect) {
+    if ((state.bgm.on || state.env.on || dockSeen) && wrap && wrap.getBoundingClientRect) {
       show = wrap.getBoundingClientRect().bottom <= 2;
     }
-    miniBtn.classList.toggle("on", show);
-    miniBtn.setAttribute("aria-hidden", show ? "false" : "true");
-    miniBtn.tabIndex = show ? 0 : -1;
+    if (pop && !pop.hidden) show = false;          /* 설정 패널을 열었을 땐 겹치지 않게 */
+    dock.classList.toggle("on", show);    dock.setAttribute("aria-hidden", show ? "false" : "true");
+    var btns = dock.querySelectorAll("button");
+    for (var i = 0; i < btns.length; i++) btns[i].tabIndex = show ? 0 : -1;
+    if (dockVol) dockVol.tabIndex = show ? 0 : -1;
+  }
+
+  /* 미니 바의 내용 — 지금 소리·곡·볼륨을 그대로 그린다 */
+  function paintDock() {
+    if (!dock) return;
+    var any = state.bgm.on || state.env.on;
+    var b = trackMeta(state.bgm.track).label;
+    var sub = state.bgm.on ? (state.env.on ? "＋" + envMeta(state.env.kind).label : "연주 BGM")
+                           : (state.env.on ? envMeta(state.env.kind).label + "만" : "멈춤");
+    if (dockName) dockName.textContent = b;
+    if (dockSub) dockSub.textContent = sub;
+    if (dockPw) {
+      dockPw.textContent = any ? "⏸" : "▶";
+      dockPw.setAttribute("aria-label", any ? "배경음 일시정지" : "배경음 다시 재생");
+      dockPw.title = any ? "배경음 일시정지" : "배경음 다시 재생";
+    }
+    if (dockVol) {
+      var v = Math.round((state.bgm.on ? state.bgm.vol : (state.env.on ? state.env.vol : state.bgm.vol)) * 100);
+      if (Number(dockVol.value) !== v) dockVol.value = String(v);
+      dockVol.setAttribute("aria-label", state.bgm.on ? "연주 BGM 볼륨" : "배경음 볼륨");
+    }
+  }
+
+  /* 다음 곡 — 일시정지 상태에서 누르면 그 곡부터 바로 나온다 */
+  function skipTrack(dir) {
+    var i = trackIndex(state.bgm.track);
+    var n = TRACKS[(i + (dir || 1) + TRACKS.length) % TRACKS.length].id;
+    if (!state.bgm.on) { state.bgm.track = n; setBgm(true); }
+    else setTrack(n);
   }
 
   /* ── 조작 ───────────────────────────────────────────────── */
@@ -1542,15 +1604,58 @@
     if (theme && theme.parentNode && theme.parentNode === host) theme.parentNode.insertBefore(wrap, theme);
     else host.appendChild(wrap);
 
-    miniBtn = el("button", "fxAmb-mini");
-    miniBtn.type = "button";
-    miniBtn.id = "fxAmbMini";
-    miniBtn.setAttribute("aria-hidden", "true");
-    miniBtn.setAttribute("aria-label", "집중 배경음 끄기");
-    miniBtn.tabIndex = -1;
-    miniBtn.innerHTML = '<span aria-hidden="true">🎧</span><i aria-hidden="true">⏸</i>';
-    miniBtn.addEventListener("click", function (ev) { ev.preventDefault(); stopAll(); });
-    document.body.appendChild(miniBtn);
+    /* ── 스크롤을 따라내려오는 배경음 미니 바 (fx-audio-dock) ─────────────── */
+    dock = el("div", "fx-audio-dock");
+    dock.id = "fxAudioDock";
+    dock.setAttribute("role", "group");
+    dock.setAttribute("aria-label", "배경음 미니 바");
+    dock.setAttribute("aria-hidden", "true");
+
+    dockPw = el("button", "fx-ad-btn", "⏸");
+    dockPw.type = "button";
+    dockPw.setAttribute("aria-label", "배경음 일시정지");
+    dockPw.addEventListener("click", function (ev) { ev.preventDefault(); togglePower(); });
+
+    var info = el("div", "fx-ad-info");
+    dockName = el("b", null, "로파이");
+    dockSub = el("i", null, "연주 BGM");
+    info.appendChild(dockName); info.appendChild(dockSub);
+    info.setAttribute("data-fx-ad-info", "");
+    info.addEventListener("click", function (ev) { ev.preventDefault(); togglePanel(); });
+    info.style.cursor = "pointer";
+    info.title = "곡·환경음·볼륨 바꾸기";
+
+    dockNext = el("button", "fx-ad-btn", "⏭");
+    dockNext.type = "button";
+    dockNext.setAttribute("aria-label", "다음 곡");
+    dockNext.title = "다음 곡";
+    dockNext.addEventListener("click", function (ev) { ev.preventDefault(); skipTrack(1); });
+
+    dockVol = document.createElement("input");
+    dockVol.type = "range";
+    dockVol.className = "fx-ad-vol";
+    dockVol.min = "0"; dockVol.max = "100"; dockVol.step = "1";
+    dockVol.setAttribute("aria-label", "배경음 볼륨");
+    dockVol.addEventListener("input", function () {
+      var v = Number(dockVol.value) / 100;
+      if (state.bgm.on || !state.env.on) setBgmVol(v, false);
+      else setEnvVol(v, false);
+    });
+    dockVol.addEventListener("change", function () { save(); });
+
+    var dockMore = el("button", "fx-ad-btn", "▾");
+    dockMore.type = "button";
+    dockMore.setAttribute("aria-label", "곡·환경음·볼륨 설정");
+    dockMore.setAttribute("aria-haspopup", "dialog");
+    dockMore.title = "곡·환경음·볼륨";
+    dockMore.addEventListener("click", function (ev) { ev.preventDefault(); togglePanel(); });
+
+    dock.appendChild(dockPw);
+    dock.appendChild(info);
+    dock.appendChild(dockNext);
+    dock.appendChild(dockVol);
+    dock.appendChild(dockMore);
+    document.body.appendChild(dock);
 
     buildPanel();
     paint();

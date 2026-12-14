@@ -262,26 +262,50 @@
       .traps { grid-template-columns: 1fr; gap: 5px; }
       .traps li { font-size: 12.4px; }
       .tbl-hint { display: none; }
-      /* 표를 카드 목록으로 — 좌우 스크롤 없이 이유까지 다 보이게 */
-      table.cmp { display: block; min-width: 0; }
-      table.cmp thead { display: none; }
-      table.cmp tbody, table.cmp tr, table.cmp td { display: block; width: auto; }
-      table.cmp tr {
-        border: 1px solid #e4e8f0; border-radius: 9px;
-        padding: 8px 10px; margin: 0 0 6px; background: #fff;
+      /* ── 2026-12-14 · 윤인수 님 "이런 표는 줄줄이 나올게 아니라 하나의 표로,
+             비교가 쉽게 한눈에" — 폰에서 표를 카드로 풀던 규칙을 걷어냈다.
+         수치·비교표는 좁은 화면에서도 **격자 그대로** 두고, 여백·글자만 줄여
+         한 화면 폭에 들어오게 한다. 열이 많아 그래도 넘치면 표만 .tbl-scroll
+         안에서 가로로 넘어간다(바깥 본문은 넘치지 않는다). */
+      .tbl-scroll {
+        overflow-x: auto; -webkit-overflow-scrolling: touch;
+        border: 1px solid #e4e8f0; border-radius: 10px; background: #fff;
       }
-      table.cmp tr:nth-child(even) { background: #fbfcff; }
-      table.cmp tbody tr:nth-child(even) td { background: transparent; }
-      table.cmp td { border: none; padding: 0; }
+      table.cmp { display: table; width: 100%; min-width: 0; font-size: 10.6px; }
+      table.cmp thead { display: table-header-group; }
+      table.cmp tbody { display: table-row-group; }
+      table.cmp tr { display: table-row; border: 0; padding: 0; margin: 0; background: transparent; }
+      table.cmp tr:nth-child(even) { background: transparent; }
+      table.cmp th, table.cmp td {
+        display: table-cell; border: 1px solid #e4e8f0; padding: 4px 5px;
+        line-height: 1.4; vertical-align: middle;
+        white-space: normal; word-break: keep-all; overflow-wrap: break-word;
+      }
+      table.cmp thead th { font-size: 9.8px; padding: 4px 4px; line-height: 1.35; }
       table.cmp td:first-child {
-        font-size: 11.5px; font-weight: 800; color: #b42318;
-        letter-spacing: -0.01em; margin-bottom: 2px; white-space: normal;
+        font-size: 10.2px; font-weight: 800; color: #334155;
+        letter-spacing: -0.01em; margin: 0; white-space: normal;
       }
-      table.cmp td:nth-child(2) { font-size: 12px; line-height: 1.55; color: #2b3648; }
-      table.cmp td.why {
-        margin-top: 3px; font-size: 11px; line-height: 1.5; color: #5b6472;
-      }
-      table.cmp td.why::before { content: "→ "; color: #98a2b3; font-weight: 800; }
+      table.cmp tbody tr:nth-child(even) td { background: #fcfdff; }
+      table.cmp td.why { margin: 0; font-size: 10.2px; line-height: 1.45; color: #5b6472; }
+      table.cmp td.why::before { content: none; }
+      /* 짧은 숫자 칸은 줄바꿈 없이 한 줄 — 13.7 / 0.28 / —
+         (문장이 든 강조 b 는 줄바꿈을 막지 않는다 — 표가 화면을 넘치게 된다) */
+      table.cmp td.num, table.cmp td.num b { white-space: nowrap; }
+      /* 긴 문장 칸에 걸려 있던 min-width(168/88px)는 넓은 화면용 — 폰에서는 풀어 준다 */
+      table.cmp td.long,
+      .ch-sec table.cmp td.long,
+      .ch-sec table.cmp.wrap td:first-child { min-width: 0 !important; }
+      /* 글자 크기 손잡이(fx-readability)가 표 글자를 15~16px 로 키우던 것을
+         폰의 격자 표에서는 작은 기본값 × 배율로 다시 잡는다 — 그래야 한 화면에 들어온다. */
+      html[data-fxt] table.cmp,
+      html[data-fxt] table.cmp td { font-size: calc(10.2px * var(--fxz)) !important; line-height: 1.4 !important; }
+      html[data-fxt] table.cmp th { font-size: calc(9.6px * var(--fxz)) !important; line-height: 1.35 !important; }
+      html[data-fxt] table.cmp td:first-child,
+      html[data-fxt] table.cmp td.why { font-size: calc(10px * var(--fxz)) !important; }
+      html[data-theme="dark"] .tbl-scroll { border-color: #2C3B52; background: transparent; }
+      html[data-theme="dark"] table.cmp th, html[data-theme="dark"] table.cmp td { border-color: #2C3B52; }
+      html[data-theme="dark"] table.cmp tbody tr:nth-child(even) td { background: transparent; }
     }
 
     @media (max-width: 420px) {
@@ -300,9 +324,14 @@
       .part-h { font-size: 14px; }
       .part p { font-size: 12.8px; line-height: 1.76; }
       .tbl-hint { display: block; }
-      table.cmp { font-size: 11.2px; }
-      table.cmp th, table.cmp td { padding: 5px 7px; }
+      /* 2026-12-14 — 표는 격자 유지(카드로 풀지 않는다). 여백만 더 줄인다. */
+      table.cmp { font-size: 9.8px; }
+      table.cmp th, table.cmp td { padding: 3px 4px; }
+      table.cmp thead th { font-size: 9.2px; }
       table.cmp td:first-child { white-space: normal; }
+      html[data-fxt] table.cmp,
+      html[data-fxt] table.cmp td { font-size: calc(9.8px * var(--fxz)) !important; }
+      html[data-fxt] table.cmp th { font-size: calc(9.2px * var(--fxz)) !important; }
       .closing { font-size: 12px; }
     }
 
@@ -967,7 +996,12 @@
       html[data-theme="dark"] .sum-box { background: linear-gradient(180deg, #14213a 0%, var(--card) 100%); }
       @media (max-width: 420px) { .sum-box p { font-size: 11.9px; } }
       .tbl-scroll { overflow-x: auto; }
-      .ch-sec table.cmp th, .ch-sec table.cmp td { white-space: nowrap; }
+      /* 2026-12-14 — 좁은 화면(≤1023px)에서는 표 칸이 줄바꿈되어 한 화면 폭에 들어오게 한다.
+         칸을 한 줄로 못 박으면 760px 갤탭에서도 표가 옆으로 넘쳤다.
+         넓은 화면(갤탭 울트라 가로·데스크톱)에서만 지금처럼 한 줄 유지. */
+      @media (min-width: 1024px) {
+        .ch-sec table.cmp th, .ch-sec table.cmp td { white-space: nowrap; }
+      }
       .ch-sec table.cmp td.long { white-space: normal; min-width: 168px; }
 </style>
     <article class="card">
@@ -12984,9 +13018,9 @@ html:not([data-theme="dark"]) #smk3 .exhtag{background:linear-gradient(180deg,#d
       try { syncStudyBar(); updateProgress(); } catch (e) {}
     });
   </script>
-  <script src="fx.js?v=51"></script>
+  <script src="fx.js?v=52"></script>
   <script src="fx-offline.js?v=40"></script>
   <script src="fx5-study.js?v=4" defer></script>
-  <script src="assets/fx-ambient.js?v=4" defer></script>
+  <script src="assets/fx-ambient.js?v=5" defer></script>
 </body>
 </html>

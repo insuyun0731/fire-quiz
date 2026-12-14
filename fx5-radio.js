@@ -446,9 +446,12 @@
      윤인수 님: "안드로이드 알림창·차량 블루투스에 15초 앞/뒤 버튼이 없고 |< |> >| 만 있다".
      원인: 여기서 previoustrack·nexttrack(마당 이동)을 등록해 두었더니, 크롬 안드로이드는
      알림바를 접었을 때 '트랙 버튼(⏮ ⏭)'을 골라 보여 주고 seek(15초) 버튼은 접어 버린다.
-     고침: 기본값은 '15초' — 트랙 버튼을 비워 seekbackward/seekforward(±15초)가
+     고침(12-12): 기본값은 '15초' — 트랙 버튼을 비워 seekbackward/seekforward(±15초)가
      알림바·블루투스에 그대로 뜨게 한다.  마당 이동이 필요한 기기에서는 알림바 버튼을
-     '마당' 모드로 바꿀 수 있다(라디오 화면의 [📱 알림바] 버튼, 설정은 localStorage). */
+     '마당' 모드로 바꿀 수 있다(라디오 화면의 [📱 알림바] 버튼, 설정은 localStorage).
+     보충(12-14): 비워 두면 삼성 One UI 알림바에는 버튼이 하나(재생/정지)만 남았다.
+     그래서 15초 모드에서도 ⏮ ⏭ 에 -15초/+15초를 연결한다 — 알림바에 화살표가 서고,
+     누르면 15초씩 옮긴다. */
   var MS_KEY = "fx5_radio_ms_mode";          /* "seek"(기본) | "part" */
   function msMode() { var v = load(MS_KEY, "seek"); return v === "part" ? "part" : "seek"; }
   function applySession(mode) {
@@ -461,9 +464,19 @@
       act("nexttrack", function () { movePart(1); });
       return;
     }
-    /* seek 모드: 트랙 버튼을 **비워야** 안드로이드가 ±15초 버튼을 보여 준다 */
-    act("previoustrack", null);
-    act("nexttrack", null);
+    /* seek 모드: 알림바의 ⏮ ⏭ 버튼에도 15초 이동을 잡아 둔다.
+       2026-12-14 — 윤인수 님 "팝업인지 저 화면에는 15초 전 이런 버튼 만들수 없는지"
+       (삼성 One UI 알림바에 재생/일시정지 하나만 떠 있었다).
+       이전에는 트랙 버튼을 **비워** 두었는데, 비우면 브라우저가 ⏮ ⏭ 자체를
+       그리지 않아 15초 버튼이 사라졌다. 이제 두 버튼에 -15초/+15초를 그대로 연결한다
+       — 알림바·이어폰·차량의 ⏮ ⏭ 이 곡을 바꾸지 않고 15초씩 옮긴다.
+       (아이콘 모양은 안드로이드 시스템 것이라 15 숫자 대신 화살표로 보인다) */
+    var seekBy15 = function (dir) {
+      var o = 15;
+      if (m && m.seekBy) m.seekBy(dir * o); else moveBy(dir * o);
+    };
+    act("previoustrack", function () { seekBy15(-1); });
+    act("nexttrack", function () { seekBy15(1); });
     act("seekbackward", function (d) {
       var o = (d && d.seekOffset) || 15;
       if (m && m.seekBy) m.seekBy(-o); else moveBy(-o);

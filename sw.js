@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-14c";   // 12-14c — 시뮬레이터 ①·② 픽사 3D·구조 원리(플룸 관통·열기류 쏠림·스키핑) 전면 개편 캐시 무효화
+const VERSION = "2026-12-14d";   // 12-14d — 교안 표 격자·S펜 필기 모드·배경음 미니 바·라디오 알림바 15초·공부시간 상단바 통일 캐시 무효화
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
