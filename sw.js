@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-14f";   // 12-14e — 점심 60문제(화안기·기술사) 검수 반영 캐시 무효화
+const VERSION = "2026-12-14g";   // 12-14f — ESFR 입체 3D 시뮬레이터·문체 교정 캐시 무효화
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

@@ -849,6 +849,58 @@
          · 폰에서도 캔버스 아래 핵심 1줄 + 상황 시나리오 3칩
          · 세부 조건은 '버튼처럼 보이는' 접이식 — 폰에서 한눈에 보이고 손가락으로 눌린다
          · 760px 이상(갤탭 울트라 10)은 처음부터 펼친 상태로 열어 둔다 */
+      /* ISO-SIM CSS BEGIN */
+      /* ── 2026-12-14 입체 3D 시뮬레이터 부속 ─────────────────────────
+         · 경과 시간 타임라인 (실제 시계 대신 화재 경과 00:00 → 00:30)
+         · 원인 → 물리 현상 → 결과 3단계 설명 박스
+         · 해설 낭독용 숨김 문단 */
+      .pw-tl { margin-top: 9px; }
+      .tl-track {
+        position: relative; height: 8px; border-radius: 999px; overflow: hidden;
+        background: #e3edf6; border: 1px solid rgba(148,163,184,.35);
+      }
+      html[data-theme="dark"] .tl-track { background: #16283a; border-color: #2b4459; }
+      .tl-fill {
+        height: 100%; width: 0; border-radius: 999px;
+        background: linear-gradient(90deg, #38bdf8, #1d4ed8);
+        transition: width .12s linear;
+      }
+      html[data-theme="dark"] .tl-fill { background: linear-gradient(90deg, #4fd1ff, #2563eb); }
+      .tl-marks { display: flex; justify-content: space-between; gap: 2px; margin-top: 4px; }
+      .tl-marks span { font-size: 8.6px; font-weight: 800; color: var(--ink-3); letter-spacing: -.2px; white-space: nowrap; }
+      .tl-marks span.on { color: #1d4ed8; }
+      html[data-theme="dark"] .tl-marks span.on { color: #7fd6f5; }
+
+      .pw-why3 {
+        margin-top: 8px; padding: 8px 10px 9px;
+        border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+      }
+      .pw-why3 .w3-sum { margin: 0; font-size: 11.4px; line-height: 1.6; color: var(--ink); letter-spacing: -.2px; }
+      .pw-why3 .w3-sum span {
+        display: inline-block; margin-right: 6px; padding: 1px 7px; border-radius: 999px;
+        background: #0b6b86; color: #fff; font-size: 9.2px; font-weight: 800; vertical-align: 1px;
+      }
+      .pw-why3 .w3-steps { list-style: none; margin: 7px 0 0; padding: 0; display: grid; gap: 4px; }
+      .pw-why3 .w3-steps li {
+        display: grid; grid-template-columns: 62px 1fr; gap: 7px; align-items: start;
+        font-size: 10.8px; line-height: 1.55; color: var(--ink-2); letter-spacing: -.2px;
+      }
+      .pw-why3 .w3-steps li b { font-size: 9.4px; font-weight: 800; text-align: center; border-radius: 6px; padding: 2px 0; color: #fff; }
+      .pw-why3 .w3-steps li:nth-child(1) b { background: #b45309; }
+      .pw-why3 .w3-steps li:nth-child(2) b { background: #0e7490; }
+      .pw-why3 .w3-steps li:nth-child(3) b { background: #1d4ed8; }
+      .pw-sr {
+        position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+      @media (max-width: 460px) {
+        .tl-marks span { font-size: 7.3px; }
+        .tl-marks span:nth-child(even) { display: none; }
+        .pw-why3 { padding: 7px 8px 8px; }
+        .pw-why3 .w3-steps li { grid-template-columns: 54px 1fr; font-size: 10.2px; }
+        .pw-why3 .w3-sum { font-size: 10.8px; }
+      }
+      /* ISO-SIM CSS END */
       .pw-ctl.pw-core { gap: 4px; margin-top: 7px; flex-wrap: wrap; align-items: stretch; }
       .pw-core .pw-btn { padding: 8px 8px; font-size: 11.6px; border-radius: 10px; flex: 0 0 auto; letter-spacing: -.3px; min-height: 34px; }
       .pw-core .pw-btn[data-narr] { font-size: 10.9px; padding: 8px 9px; white-space: nowrap; }
@@ -1187,18 +1239,27 @@
           (<b>8개 이하</b>, 2.5.10.3)과도 다른 자리의 수다.
         </p>
 
-                        <div class="pw-sim" id="esfr1">
-          <div class="pw-hd"><b>시뮬레이터 ① 왜 13.7 m · K · 최소압력인가 — 플룸을 뚫는 물방울</b><span class="pw-tag" id="es1Tag">12.2 · 10.7 · K 320</span></div>
-          <div class="pw-stage"><span class="n">1</span><span class="t" id="es1Stg">층고·저장높이 행과 K를 고르면 표의 최소방사압력이 정해집니다</span><span class="clk" id="es1Clk">—</span></div>
+                        <!-- ISO-SIM1-BEGIN -->
+<div class="pw-sim" id="esfr1">
+          <div class="pw-hd"><b>시뮬레이터 ① 입체 3D — 왜 13.7 m · K · 최소압력인가</b><span class="pw-tag" id="es1Tag">12.2 · 10.7 · K 320</span></div>
+          <div class="pw-stage"><span class="n">1</span><span class="t" id="es1Stg">층고·저장높이 행과 K를 고르면 표의 최소방사압력이 정해집니다</span><span class="clk" id="es1Clk">00:00</span></div>
           <div class="pw-canvas">
-            <canvas id="es1Cv" width="1000" height="620" role="img" aria-label="픽사 톤 3D 창고 단면. 천장 가지배관의 조기진압용 헤드에서 굵은 물방울이 화염 플룸을 뚫고 연료면까지 내려가고, 플룸 위에는 상승 기류 화살표가 솟는다. 아래 계기판은 표 2.2.1 최소방사압력과 설정 압력, 관통 여력, 저수조·펌프·유량계를 함께 보여 준다"></canvas>
+            <canvas id="es1Cv" width="1000" height="700" role="img" aria-label="아이소메트릭 입체 3D 랙크식 창고. 천장 보와 지관, 조기진압용 헤드 12개, 3단 파렛트 랙, 화원에서 올라오는 플룸과 헤드에서 내려오는 물방울을 그리고, 오른쪽 계기판은 감열체 온도·법규 표 2.2.1 판정·계산값·관통 속도비를 구분해 보여 준다"></canvas>
           </div>
-          <p class="pw-note">개념도 — 그림은 진압 여부를 판정하지 않습니다. 판정은 표 2.2.1 압력 대조로만 하고, 관통 여력은 <b>왜 이 조건인지</b>를 보여 주는 교육용 지표입니다.<br /><b>▶ 재생</b>은 그림·동선·효과음만 움직이고, 낭독은 <b>🔊 해설 듣기</b>로 따로 듣습니다.</p>
+          <div class="pw-tl">
+            <div class="tl-track"><div class="tl-fill" id="es1Tl"></div></div>
+            <div class="tl-marks" id="es1Marks">
+              <span data-t="0">00:00 발화</span><span data-t="3">00:03 플룸</span><span data-t="6">00:06 감열</span><span data-t="8">00:08 개방</span><span data-t="12">00:12 방수</span><span data-t="30">00:30 결과</span>
+            </div>
+          </div>
+          <p class="pw-note">입체 개념도 — <b>【표】</b> 법규 표(2.2.1) 판정, <b>【계산】</b> 식에 대입한 값, <b>【개념】</b> 경향을 보여 주는 연출을 구분해 표시합니다. 그림은 적합 여부를 판정하지 않습니다.<br /><b>▶ 재생</b>은 화재 경과 시간을 30분까지 돌리며 그림·동선·효과음만 움직이고, 낭독은 <b>🔊 해설 듣기</b>로 따로 듣습니다.</p>
           <div class="pw-grid">
             <div class="pw-tile"><i>표 2.2.1 최소방사압력</i><b><span id="es1Min">0.28</span> <small>MPa</small></b></div>
             <div class="pw-tile"><i>헤드 한 개 선단 유량</i><b><span id="es1Q">535.46</span> <small>L/min</small></b></div>
             <div class="pw-tile"><i>12개 동시 방수량</i><b><span id="es1Q12">6,425.55</span> <small>L/min</small></b></div>
             <div class="pw-tile"><i>60분 수원(계산값)</i><b><span id="es1V">385.533</span> <small>㎥</small></b></div>
+            <div class="pw-tile"><i>감열체 표시온도</i><b><span id="es1Bulb">24</span> <small>℃ / 74</small></b></div>
+            <div class="pw-tile"><i>천장 높이 → 천장만 연동</i><b><span id="es1HC">12.2</span> <small>m</small></b></div>
           </div>
           <div class="pw-verdict">
             <span class="pw-chip" id="es1ChipA">—</span>
@@ -1206,7 +1267,7 @@
             <span class="pw-chip dim" id="es1ChipC">표 값이 없는 칸은 외삽하지 않습니다</span>
           </div>
           <div class="pw-ctl pw-core">
-            <button type="button" class="pw-btn" data-act="play" id="es1Play" aria-pressed="false" title="그림·동선·효과음만 재생합니다. 해설은 나오지 않습니다">▶ 재생</button>
+            <button type="button" class="pw-btn" data-act="play" id="es1Play" aria-pressed="false" title="화재 경과 시간을 돌리며 그림·동선·효과음만 재생합니다. 해설은 나오지 않습니다">▶ 재생</button>
             <button type="button" class="pw-btn" id="es1Reset" aria-label="처음 상태로 초기화" title="초기화">↺</button>
             <button type="button" class="pw-btn" data-narr="1" id="es1NarrBtn" aria-pressed="false" aria-label="해설 듣기 — 지금 조건의 해설을 읽어 줍니다" title="해설 듣기 (다시 누르면 멈춤)">🔊 해설 듣기</button>
             <button type="button" class="pw-btn on" id="es1Sfx" aria-pressed="true" aria-label="효과음 켜기 또는 끄기" title="효과음">🎵</button>
@@ -1240,10 +1301,14 @@
               <button type="button" class="pw-mode" data-k="4">K 200<small>하향식</small></button>
             </div>
             <div class="pw-slider">
+              <label>천장 높이 <b><span id="es1Hv">12.2</span> m</b> <small style="font-weight:700;color:var(--ink-3)">천장만 올라갑니다 · 저장높이 고정</small></label>
+              <input type="range" id="es1Hr" min="9.1" max="16.5" step="0.1" value="12.2" aria-label="천장 높이(개념 조절)" />
+            </div>
+            <div class="pw-slider">
               <label>설계 헤드선단 압력 <b><span id="es1Pv">0.28</span> MPa</b></label>
               <input type="range" id="es1Pr" min="0.10" max="0.70" step="0.01" value="0.28" aria-label="설계 헤드선단 압력" />
             </div>
-            <p class="pw-hint"><b>직접 해 보기</b> — 압력을 <b>0.10 ㎫</b>로 내리면 표 2.2.1의 최소방사압력에 미달하고, 화면의 물방울이 플룸에 밀려 위로 올라갑니다. 층고 <b>16.5 m</b>를 고르면 표에 값이 없어 <b>판정하지 않음</b>으로 표시되고, 왜 13.7 m가 상한인지 그림에서 보입니다.</p>
+            <p class="pw-hint"><b>층고·K를 고르면 법정 최소방사압력이 자동으로 세팅됩니다.</b> <b>천장 높이 슬라이더는 천장만</b> 실제 축척대로 올리고, 저장높이(랙)는 그대로 둡니다. 압력을 <b>0.10 ㎫</b>로 내리면 표 2.2.1의 최소방사압력에 미달하고, 화면의 물방울이 플룸에 밀려 위로 올라갑니다.</p>
           </details>
           <details class="sim-fold">
             <summary>공식 → 대입 → 중간 전개 → 검산 펼치기</summary>
@@ -1253,16 +1318,25 @@
             <p class="sf-row"><span>검산</span> <b id="es1E5">535.46 × 12 × 60 = 385,532.9 L = 385.533 ㎥</b></p>
           </details>
           <details class="sim-fold sim-why">
-            <summary>왜 이 층고·이 압력인가 — 관통 여력 계산 펼치기</summary>
+            <summary>왜 이 층고·이 압력인가 — 관통 속도비(교육용) 계산 펼치기</summary>
             <p class="sf-row"><span>출구 속도</span> v<sub>0</sub> = √(2p/ρ) = <b id="es1F1">23.66 m/s</b> (p 0.28 ㎫, ρ 1,000 ㎏/㎥)</p>
-            <p class="sf-row"><span>감쇠 길이</span> λ = 12·√(K/320) = <b id="es1F2">12.0 m</b> — K가 작으면 액적이 작아 더 빨리 잦아든다</p>
-            <p class="sf-row"><span>도달 속도</span> v = v<sub>0</sub>·e<sup>−H/λ</sup> = <b id="es1F3">8.55 m/s</b> · 플룸 상승 V<sub>p</sub> = 1.6 + 0.10H = <b id="es1F4">2.82 m/s</b></p>
-            <p class="sf-row"><span>지수</span> (v − V<sub>p</sub>) ÷ 4.0 = <b id="es1F5">1.43 ≥ 1.0</b> — 1.0이 필요(RDD)이고, 넘으면 굵은 액적이 뚫는다</p>
-            <p class="sf-row"><span>주의</span> λ와 V<sub>p</sub>는 <b>교육용 근사</b>이며, 진압 여부나 합격 판정이 아닙니다. 판정은 표 2.2.1로만 합니다.</p>
+            <p class="sf-row"><span>감쇠 길이</span> λ = 10.5·√(K/320) = <b id="es1F2">10.5 m</b> — K가 작으면 액적이 작아 더 빨리 잦아든다</p>
+            <p class="sf-row"><span>도달 속도</span> v = v<sub>0</sub>·e<sup>−H/λ</sup> = <b id="es1F3">8.55 m/s</b> · 플룸 중심 유속 V<sub>p</sub> = 4.2·(2.2/H)<sup>1/3</sup> = <b id="es1F4">2.82 m/s</b></p>
+            <p class="sf-row"><span>속도비</span> κ = (v − V<sub>p</sub>) ÷ 3.2 = <b id="es1F5">1.43 ≥ 1.0</b> — 1.0이 교육용 필요선이고, 넘으면 굵은 액적이 뚫는다</p>
+            <p class="sf-row"><span>높이</span> 같은 화재 출력이면 H가 커질수록 V<sub>p</sub> 는 <b>줄어듭니다</b>(중심 유속 감쇠). 대신 물이 지나야 할 거리가 길어 e<sup>−H/λ</sup> 쪽이 더 크게 줄어 κ 가 내려갑니다.</p>
+            <p class="sf-row"><span>주의</span> λ·V<sub>p</sub>·κ 는 <b>교육용 개념 지표</b>이며, 살수밀도(㎜/min) 같은 실제 단위나 합격 판정이 아닙니다. 판정은 표 2.2.1로만 합니다.</p>
           </details>
-          <p class="pw-narr" id="es1Narr">최대층고 12.2 m · 최대저장높이 10.7 m 행의 K 320 헤드는 최소 0.28 MPa가 필요합니다. 설정값도 0.28 MPa이므로 표 값을 채웁니다.</p>
+          <div class="pw-why3" id="es1Why3">
+            <p class="w3-sum"><span>지금 상황</span><b id="es1WhySum">—</b></p>
+            <ol class="w3-steps">
+              <li><b>원인</b><span id="es1W1">—</span></li>
+              <li><b>물리 현상</b><span id="es1W2">—</span></li>
+              <li><b>결과</b><span id="es1W3">—</span></li>
+            </ol>
+          </div>
+          <p class="pw-narr pw-sr" id="es1Narr">최대층고 12.2 m · 최대저장높이 10.7 m 행의 K 320 헤드는 최소 0.28 MPa가 필요합니다. 설정값도 0.28 MPa이므로 표 값을 채웁니다.</p>
         </div>
-
+<!-- ISO-SIM1-END -->
 <div class="case-box">
           <p><b>오시공 시나리오</b> — 창고에 일반 스프링클러헤드를 그대로 달았다. 작동온도와 방출계수가 이 설비의 인정 조건과 다르다.</p>
           <p><b>즉시 증상</b> — 불이 커진 뒤에야 헤드가 열리고, 열린 물이 플룸에 쓸려 연료면에 닿지 못한다.</p>
@@ -1711,18 +1785,27 @@
         </p>
 
         <h3>⑥ 보·천장 경사·장애물을 한 화면에서 판정한다</h3>
-                        <div class="pw-sim" id="esfr2">
-          <div class="pw-hd"><b>시뮬레이터 ② 왜 168/1,000 · 28 ㎡ · 이격인가</b><span class="pw-tag" id="es2Tag">보 1.8 m · 경사 0° · 이격 0.6 m</span></div>
-          <div class="pw-stage"><span class="n">1</span><span class="t" id="es2Stg">보 간격·다른 변·천장 경사·장애물 거리를 각각 따로 판정합니다</span><span class="clk" id="es2Clk">—</span></div>
+                        <!-- ISO-SIM2-BEGIN -->
+<div class="pw-sim" id="esfr2">
+          <div class="pw-hd"><b>시뮬레이터 ② 입체 3D — 왜 168/1,000 · 28 ㎡ · 이격인가</b><span class="pw-tag" id="es2Tag">보 1.8 m · 경사 0.0° · 이격 0.6 m</span></div>
+          <div class="pw-stage"><span class="n">2</span><span class="t" id="es2Stg">보 간격·다른 변·천장 경사·장애물 거리를 각각 따로 판정합니다</span><span class="clk" id="es2Clk">00:00</span></div>
           <div class="pw-canvas">
-            <canvas id="es2Cv" width="1000" height="620" role="img" aria-label="픽사 톤 3D 고천장 창고 단면과 평면. 경사진 천장과 트러스, 보 두 개가 만드는 구획, 조기진압용 헤드 세 개의 감열부, 장애물 덕트와의 수평·수직거리를 입체로 그린다. 경사가 크면 열기류가 높은 쪽으로 쏠려 화원 위 헤드가 늦게 열리고, 이격이 모자라면 옆 헤드 감열부가 젖어 냉각되며 건너뛰는 모습이 보인다. 아래 계기판은 구획 면적·경사·수직거리·감열부 온도를 조문 값과 대조한다"></canvas>
+            <canvas id="es2Cv" width="1000" height="700" role="img" aria-label="아이소메트릭 입체 3D 천장 구조. 보 두 칸과 경사진 천장, 헤드 6개, 바닥의 살수 원과 사각지대, 장애물 덕트와 이격 치수, 화원에서 올라오는 플룸과 천장을 타고 높은 쪽으로 쏠리는 열기류를 그린다. 오른쪽 계기판은 살수 중첩·사각지대, 조문 판정, 감열체 온도, 천장 열기류와 배연팬 상태를 보여 준다"></canvas>
           </div>
-          <p class="pw-note">개념도 — 보 간격·구획면적·경사·장애물 이격만 조문 값으로 판정합니다. 그림 (2)의 돌출·연속 유형 갈래는 자동 판정하지 않습니다.<br /><b>▶ 재생</b>은 그림·동선·효과음만 움직이고, 낭독은 <b>🔊 해설 듣기</b>로 따로 듣습니다.</p>
+          <div class="pw-tl">
+            <div class="tl-track"><div class="tl-fill" id="es2Tl"></div></div>
+            <div class="tl-marks" id="es2Marks">
+              <span data-t="0">00:00 발화</span><span data-t="2">00:02 천장 제트</span><span data-t="5">00:05 감열</span><span data-t="8">00:08 개방</span><span data-t="14">00:14 방수</span><span data-t="30">00:30 결과</span>
+            </div>
+          </div>
+          <p class="pw-note">입체 개념도 — 보 간격·구획면적·경사·장애물 이격만 조문 값으로 판정합니다. 그림 (2)의 돌출·연속 유형 갈래는 자동 판정하지 않습니다.<br /><b>▶ 재생</b>은 화재 경과 시간으로 그림·동선·효과음만 움직이고, 낭독은 <b>🔊 해설 듣기</b>로 따로 듣습니다.</p>
           <div class="pw-grid">
             <div class="pw-tile"><i>보 구획 면적</i><b><span id="es2A">14.4</span> <small>㎡</small></b></div>
             <div class="pw-tile"><i>표 2.7.1.8(1) 요구 수직거리</i><b><span id="es2Hreq">75</span> <small>㎜</small></b></div>
             <div class="pw-tile"><i>설정 수직거리</i><b><span id="es2H">120</span> <small>㎜</small></b></div>
             <div class="pw-tile"><i>경사 판정</i><b><span id="es2Sl">이내</span></b></div>
+            <div class="pw-tile"><i>살수 중첩(2개 이상)</i><b><span id="es2Ovlp">55</span> <small>%</small></b></div>
+            <div class="pw-tile"><i>사각지대</i><b><span id="es2Dead">0</span> <small>%</small></b></div>
           </div>
           <div class="pw-verdict">
             <span class="pw-chip" id="es2ChipA">—</span>
@@ -1730,9 +1813,10 @@
             <span class="pw-chip" id="es2ChipC">—</span>
           </div>
           <div class="pw-ctl pw-core">
-            <button type="button" class="pw-btn" data-act="play" id="es2Play" aria-pressed="false" title="그림·동선·효과음만 재생합니다. 해설은 나오지 않습니다">▶ 재생</button>
+            <button type="button" class="pw-btn" data-act="play" id="es2Play" aria-pressed="false" title="화재 경과 시간을 돌리며 그림·동선·효과음만 재생합니다">▶ 재생</button>
             <button type="button" class="pw-btn" id="es2Reset" aria-label="처음 상태로 초기화" title="초기화">↺</button>
             <button type="button" class="pw-btn" data-narr="1" id="es2NarrBtn" aria-pressed="false" aria-label="해설 듣기 — 지금 조건의 해설을 읽어 줍니다" title="해설 듣기 (다시 누르면 멈춤)">🔊 해설 듣기</button>
+            <button type="button" class="pw-btn" id="es2Fan" aria-pressed="false" title="배연팬을 켜면 천장 열기가 흩어져 감열체가 74 ℃ 에 닿지 못합니다">🌀 배연팬 OFF</button>
             <button type="button" class="pw-btn on" id="es2Sfx" aria-pressed="true" aria-label="효과음 켜기 또는 끄기" title="효과음">🎵</button>
             <button type="button" class="pw-btn" id="es2Bgm" aria-pressed="false" aria-label="앰비언트 BGM 켜기 또는 끄기" title="BGM">🎧</button>
           </div>
@@ -1746,7 +1830,7 @@
               <span class="pm-tri" aria-hidden="true">▾</span>
               <span class="pm-open">세부 조건 열기</span>
               <span class="pm-close">세부 조건 접기</span>
-              <span class="pm-val" id="es2SumVal">보 1.8 m · 변 8.0 m · 0° · 이격 0.6 m</span>
+              <span class="pm-val" id="es2SumVal">보 1.8 m · 변 8.0 m · 0.0° · 이격 0.6 m</span>
             </summary>
             <div class="pw-slider">
               <label>보 사이 간격 a <b><span id="es2Av">1.8</span> m</b></label>
@@ -1768,7 +1852,9 @@
               <label>장애물 하단 ~ 반사판 수직거리 <b><span id="es2Hv">120</span> ㎜</b></label>
               <input type="range" id="es2Hr" min="0" max="900" step="10" value="120" aria-label="장애물 하단과 반사판의 수직거리" />
             </div>
-            <p class="pw-hint"><b>직접 해 보기</b> — 보 간격을 <b>3.0 m</b>로 올리고 다른 변을 <b>10 m</b>로 두면 구획이 30 ㎡가 되어 28 ㎡를 넘습니다. 천장 기울기를 <b>12°</b>로 올리면 열기류가 높은 쪽으로 쏠려 화원 위 헤드가 늦게 열립니다. 수평거리를 넓히면 요구 수직거리가 커지고, 1.8 m 이상에서는 <b>790 ㎜</b>가 됩니다.</p>
+            <p class="pw-hint"><b>보 간격을 1.8 → 3.0 m 로 넓혀 보세요.</b> 헤드 사이가 멀어져 바닥의 <b>중첩은 줄고 사각지대는 늘어납니다</b>. 간격이 살수 지름 2R 을 넘으면 가운데가 빕니다.</p>
+            <p class="pw-hint">보 간격 3.0 m 에 다른 변 10 m 면 구획이 <b>30 ㎡</b> 로 28 ㎡ 를 넘고, 기울기 <b>12°</b> 면 열기류가 높은 쪽으로 쏠려 화원 위 헤드가 늦게 열립니다.</p>
+            <p class="pw-hint">배연팬을 켜면 천장 열기가 흩어져 감열체가 <b>74 ℃ 에 닿지 못합니다</b>. 이격을 0.3 m·20 ㎜ 로 줄이면 옆 헤드가 젖어 <b>스키핑</b>이 일어납니다.</p>
           </details>
           <details class="sim-fold">
             <summary>공식 → 대입 → 중간 전개 → 검산 펼치기</summary>
@@ -1777,9 +1863,17 @@
             <p class="sf-row"><span>중간</span> <b id="es2E4">1.8 × 8.0 = 14.4 ㎡ · 수평 0.6 m → 요구 75 ㎜</b></p>
             <p class="sf-row"><span>검산</span> <b id="es2E5">14.4 ≤ 28 ㎡ · 120 ㎜ ≥ 75 ㎜ · 0.0° ≤ 9.5387°</b></p>
           </details>
-          <p class="pw-narr" id="es2Narr">보 간격 1.8 m는 0.9 ~ 2.3 m 안이므로 28 ㎡ 조건이 붙지 않습니다. 천장 경사 0.0°도 9.5387° 이내이고, 수평 0.6 m에서 요구 수직거리 75 ㎜를 120 ㎜로 넘겨 이격이 충족됩니다.</p>
+          <div class="pw-why3" id="es2Why3">
+            <p class="w3-sum"><span>지금 상황</span><b id="es2WhySum">—</b></p>
+            <ol class="w3-steps">
+              <li><b>원인</b><span id="es2W1">—</span></li>
+              <li><b>물리 현상</b><span id="es2W2">—</span></li>
+              <li><b>결과</b><span id="es2W3">—</span></li>
+            </ol>
+          </div>
+          <p class="pw-narr pw-sr" id="es2Narr">보 간격 1.8 m는 0.9 ~ 2.3 m 안이므로 28 ㎡ 조건이 붙지 않습니다.</p>
         </div>
-
+<!-- ISO-SIM2-END -->
 <div class="case-box">
           <p><b>오시공 시나리오</b> — 환기 덕트를 헤드에서 수평거리 0.4 m에 두고, 덕트 하단과 반사판 사이를 30 ㎜로 마감했다.</p>
           <p><b>즉시 증상</b> — 덕트가 물을 막고 플룸은 덕트를 만나 옆으로 퍼진다. 불 위 헤드는 늦게 열리고 옆 헤드가 먼저 열려 물이 헛돈다.</p>
@@ -1956,16 +2050,21 @@
       RTI·ADD·RDD·K 202·0.35 ㎫처럼 조문에 직접 적히지 않은 값은 <b>설계 해석·배경 지식 또는 기술 예시</b>이며, 실제 적합 판정은 원문 조항과 시공 후 성능 확인으로 합니다.
       시뮬레이터의 수치와 그림은 <b>교육용 개념 표시</b>이며 설비 적합성 판정 도구가 아닙니다.<br />
       이 장은 2026-12-14 07:00 공개분이며, 같은 날 13:00 점심은 <b>화안기 30문제 + 기술사 30문제, 총 60문제</b>로 이어집니다.<br />
-      제작: 머꽁이부하 (2026-12-13 06:45 · 재검수 반영 2026-12-14 06:40 · 시뮬레이터 픽사 3D·원리 개편 2026-12-14 11:05) · 검수: ChatGPT (2026-12-13 06:10 · 12-13 07:00 KST 재검수 P1 1건 반영)
+      제작: 머꽁이부하 (2026-12-13 06:45 · 재검수 반영 2026-12-14 06:40 · 시뮬레이터 픽사 3D·원리 개편 2026-12-14 11:05 · 입체 3D·경과 시간·관통 속도비 2026-12-14 12:37) · 검수: ChatGPT (2026-12-13 06:10 · 12-13 07:00 KST 재검수 P1 1건 반영)
     </p>
 
     <div data-inspection-mount data-inspection-src="#fx-inspection-data-1214"></div>
     <script type="application/json" id="fx-inspection-data-1214">
     {
   "title": "2026-12-14 아침 교안·화재조기진압용 스프링클러설비 검수표",
-  "updatedAt": "2026-12-14 11:05",
-  "summary": "제18장 초안을 국가법령정보센터 공고 원문과 대조해 고친 내용입니다. 값이 비어 있던 표 2.2.1과 수원 산정식을 원문으로 채우고, 12개가 수리계산의 가정임을 밝혔으며, 물방울 시뮬레이터의 진압 판정을 없애고 표 압력 대조로 바꿨습니다. 보와 장애물 판정도 조문 값으로 분리했습니다. 12-13 07:00 재검수에서 지적된 수원 숫자 표시를 385.533 세제곱미터로 바로잡고, 중간 계산과 단위 환산에는 근삿값 기호를 붙였습니다. 2026-12-14 11:05 시뮬레이터 ①·②를 픽사 톤 3D로 다시 그리고 플룸 관통·열기류 쏠림·스키핑 원리를 애니메이션으로 넣었습니다.",
+  "updatedAt": "2026-12-14 12:37",
+  "summary": "제18장 초안을 국가법령정보센터 공고 원문과 대조해 고친 내용입니다. 값이 비어 있던 표 2.2.1과 수원 산정식을 원문으로 채우고, 12개가 수리계산의 가정임을 밝혔으며, 물방울 시뮬레이터의 진압 판정을 없애고 표 압력 대조로 바꿨습니다. 보와 장애물 판정도 조문 값으로 분리했습니다. 12-13 07:00 재검수에서 지적된 수원 숫자 표시를 385.533 세제곱미터로 바로잡고, 중간 계산과 단위 환산에는 근삿값 기호를 붙였습니다. 2026-12-14 11:05 시뮬레이터 ①·②를 픽사 톤 3D로 다시 그리고 플룸 관통·열기류 쏠림·스키핑 원리를 애니메이션으로 넣었습니다. 2026-12-14 12:37 입체 3D(아이소메트릭)로 한 번 더 개편해 보 간격 중첩 방향 오류를 바로잡고, 화재 경과 시간 타임라인·감열체 74 ℃·배연팬·스키핑을 넣었습니다.",
   "items": [
+    {"category": "입체 3D 공간", "status": "개편", "target": "18.1·18.5 시뮬레이터 ①·② 그림 전체", "detail": "평면 단면도를 비스듬히 내려다보는 아이소메트릭 입체 3D로 다시 그렸습니다. 창고는 가로 7.2 미터·깊이 5.6 미터의 한 칸으로 세우고, 3단 파렛트 랙과 보 구획, 천장 배관과 헤드 12개, 화원의 플룸과 살수 원뿔을 실제 축척으로 투영했습니다. 천장 높이를 바꾸면 캔버스 속 천장만 같은 비율로 오르내립니다."},
+    {"category": "보 간격 중첩 방향", "status": "수정", "target": "18.5 시뮬레이터 ② 바닥 살수면", "detail": "보 사이 간격을 넓히면 헤드 사이가 멀어지는데도 화면의 중첩이 오히려 늘던 역방향 오류를 고쳤습니다. 살수 반경을 간격과 무관한 고정값으로 두고 바닥을 0.1 미터 격자로 훑어 중첩률과 사각지대를 계산합니다. 간격 1.2 → 1.8 → 2.4 → 3.0 → 3.4 미터에서 중첩 79.7 → 55.0 → 39.2 → 24.4 → 21.6 퍼센트, 사각지대 0 → 0 → 0.8 → 6.0 → 17.1 퍼센트로 실측했습니다."},
+    {"category": "경과 시간·감열·배연·스키핑", "status": "추가", "target": "시뮬레이터 ①·② 우측 상단·하단", "detail": "실제 시계를 없애고 화재 경과 시간 00:00 → 00:30과 단계 타임라인 바로 바꿨습니다. 감열체 표시온도를 74 ℃ 눈금과 함께 게이지로 보여 주고, 74 ℃ 에 닿는 순간 벌브 파손과 방수를 시작합니다. 배연팬을 켜면 천장 열기가 흩어져 감열체가 58 ℃ 아래에 머물러 미작동하고, 경사가 168/1,000 을 넘으면 높은 쪽 헤드가 먼저 열려 엉뚱한 곳에 물이 쏟아지며, 이격이 모자라면 물이 튄 옆 감열부가 48 ℃ 로 식어 작동을 건너뜁니다. 정상 조건에서는 불꽃이 잦아들고 실패 조건에서는 옆 랙으로 번지는 연출을 넣었습니다."},
+    {"category": "층고·플룸·지표 표기", "status": "수정", "target": "시뮬레이터 ① 조작부·원리 펼치기", "detail": "천장 높이 슬라이더는 천장만 실제 축척대로 올리고 저장높이 랙은 고정했습니다. 같은 화재 출력에서 층고가 높아지면 플룸 중심 유속은 오히려 줄어드는 것으로 계산을 바로잡았고(4.2 곱하기 2.2 나누기 높이의 세제곱근), 속도 기반 무차원 지표를 살수밀도와 혼동하지 않도록 관통 속도비(교육용 개념 지표)로 표기했습니다. 법규 표 판정(표 2.2.1), 계산값(유량·수원), 개념 연출(진압·연소 확대 경향)을 화면에서 【표】【계산】【개념】으로 나눠 표시합니다."},
+    {"category": "문체 교정", "status": "수정", "target": "전 회차 본문", "detail": "차압이 선다·차압은 잘 서는데·물이 방수구까지 서 있다·나란히 서는 자리·감지기가 서고 같은 구어체를 차압이 형성된다·설계 차압이 유지된다·소화용수가 충수되어 있다·나란히 설치되는·감지기가 동작하고로 바꿨습니다."},
     {
       "category": "표 2.2.1",
       "status": "추가",
@@ -2981,19 +3080,95 @@
         };
       })();
 
-      /* ══ 시뮬레이터 ① — 왜 13.7 m·K·최소압력인가 : 플룸을 뚫는 물방울 ════
-         2026-12-14 전면 개편
-           · 그림은 픽사 톤 3D 창고 단면(광택 배관·컬러 카톤·불꽃·물방울)
-           · 원리: 헤드 출구 속도 v0 → 낙하·증발 감쇠 → 플룸 상승 Vp 대항
-                   잉여 속도가 RDD(필요)보다 작으면 작은 물방울이 위로 밀려 증발한다.
-           · 판정은 여전히 표 2.2.1 압력 대조로만. 관통 지수는 개념 지표다. */
+      /* ══ ISO SIM BEGIN ══ */
+      /* ══ ISO 3D 엔진 (2026-12-14) ═══════════════════════════════════
+         단면(2D)에서 비스듬히 내려다보는 입체 공간으로 바꾼다.
+           world  x = 오른쪽, y = 안쪽(깊이), z = 위
+           화면   sx = OX + (x − y)·cos30·S        sy = OY + (x + y)·sin30·S − z·VZ·S
+         · pt()      월드 점 → 화면 점
+         · box()     8개 꼭짓점으로 윗면·두 옆면을 만드는 진짜 입체 상자
+         · plane()   바닥·천장 같은 평면을 월드 좌표 비트맵으로 투영해 그린다
+                     (아핀 변환이라 이미지 한 장을 transform 으로 눕힐 수 있다)
+         · ellipse3() 바닥의 살수 원 = 투영된 타원 */
+      var ISO = (function () {
+        "use strict";
+        var C = Math.cos(Math.PI / 6), SN = Math.sin(Math.PI / 6), VZ = 0.35;
+        var S = 43, OX = 210, OY = 336, g = null;
+        function set(c, s, ox, oy, vz) {
+          g = c; S = s; OX = ox; OY = oy; if (vz != null) VZ = vz;
+        }
+        function px(x, y) { return OX + (x - y) * C * S; }
+        function py(x, y, z) { return OY + (x + y) * SN * S - z * VZ * S; }
+        function pt(x, y, z) { return [px(x, y), py(x, y, z)]; }
+        function sc(v) { return v * S; }
+        function poly(p, fill, stroke, lw, alpha) {
+          if (!p || p.length < 3) return;
+          g.save();
+          if (alpha != null) g.globalAlpha = alpha;
+          g.beginPath(); g.moveTo(p[0][0], p[0][1]);
+          for (var i = 1; i < p.length; i++) g.lineTo(p[i][0], p[i][1]);
+          g.closePath();
+          if (fill) { g.fillStyle = fill; g.fill(); }
+          if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1; g.stroke(); }
+          g.restore();
+        }
+        function box(x, y, z, w, d, h, col, o) {
+          o = o || {};
+          poly([pt(x, y, z + h), pt(x + w, y, z + h), pt(x + w, y + d, z + h), pt(x, y + d, z + h)], ART.shade(col, .30), o.stroke, 1);
+          poly([pt(x, y + d, z), pt(x + w, y + d, z), pt(x + w, y + d, z + h), pt(x, y + d, z + h)], ART.shade(col, -.16), o.stroke, 1);
+          poly([pt(x + w, y, z), pt(x + w, y + d, z), pt(x + w, y + d, z + h), pt(x + w, y, z + h)], ART.shade(col, -.38), o.stroke, 1);
+        }
+        function ellipse3(cx, cy, z, r, fill, stroke, lw, dash, n) {
+          n = n || 44;
+          var pts = [], i, a2;
+          for (i = 0; i < n; i++) { a2 = i / n * Math.PI * 2; pts.push(pt(cx + Math.cos(a2) * r, cy + Math.sin(a2) * r, z)); }
+          if (fill) poly(pts, fill);
+          if (stroke) {
+            g.save(); if (dash) g.setLineDash(dash);
+            g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+            for (i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+            g.closePath(); g.strokeStyle = stroke; g.lineWidth = lw || 1.2; g.stroke(); g.restore();
+          }
+        }
+        function line3(x0, y0, z0, x1, y1, z1, col, lw, dash) {
+          var a = pt(x0, y0, z0), b = pt(x1, y1, z1);
+          g.save(); if (dash) g.setLineDash(dash);
+          g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]);
+          g.strokeStyle = col; g.lineWidth = lw || 1.2; g.stroke(); g.restore();
+        }
+        function plane(bmp, x0, y0, z, ppm) {
+          g.save();
+          g.transform(C * S / ppm, SN * S / ppm, -C * S / ppm, SN * S / ppm,
+            OX + (x0 - y0) * C * S, OY + (x0 + y0) * SN * S - z * VZ * S);
+          g.drawImage(bmp, 0, 0);
+          g.restore();
+        }
+        function label(s, x, y, z, size, color, weight, align) {
+          ART.txt(g, s, px(x, y), py(x, y, z), size, color, weight || 800, align || "left");
+        }
+        return {
+          set: set, px: px, py: py, pt: pt, sc: sc, poly: poly, box: box,
+          ellipse3: ellipse3, line3: line3, plane: plane, label: label,
+          scale: function () { return S; }
+        };
+      })();
+
+      /* ══ 시뮬레이터 ① — 입체 3D 창고 : 왜 13.7 m·K·최소압력인가 ══════════
+         2026-12-14 입체 3D 전면 개편
+           · 랙크식 창고 한 칸(가로 7.2 m × 깊이 5.6 m)을 아이소 3D 로 세운다.
+             층고(천장)와 저장높이를 고르면 천장·랙 높이가 같은 비율로 오르내린다.
+           · 화원 위 감열체가 74 ℃ 에 닿는 순간 벌브가 터지고 방수가 시작된다.
+           · 물방울은 출구 속도 → 낙하 감쇠 → 플룸 상승과 경쟁한다(ADD ≥ RDD).
+           · 결과: 뚫으면 불꽃이 잦아들며 수증기로 진압, 못 뚫으면 옆 파렛트와
+             상단 랙으로 번지며 연기가 짙어진다.
+           · 판정은 표 2.2.1 압력 대조로만 한다. 관통 지수는 개념 지표다. */
       (function () {
         "use strict";
         var el = document.getElementById("esfr1");
         if (!el) return;
         var cv = document.getElementById("es1Cv");
         var ctx = cv.getContext("2d");
-        var CW = 1000, CH = 620;
+        var CW = 1000, CH = 700;
         (function hidpi() {
           var s = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
           cv.width = Math.round(CW * s); cv.height = Math.round(CH * s);
@@ -3002,7 +3177,7 @@
 
         /* 표 2.2.1 — 최대층고·최대저장높이 행 × K (null = 표에 값 없음) */
         var ROWS = [[13.7, 12.2], [13.7, 10.7], [12.2, 10.7], [10.7, 9.1], [9.1, 7.6], [16.5, 15.0]];
-        var OVER = [false, false, false, false, false, true];   /* 13.7 m 초과 — 조문 밖 */
+        var OVER = [false, false, false, false, false, true];
         var KC = [360, 320, 240, 240, 200];
         var KL = ["360", "320", "240", "240", "200"];
         var KS = ["하향식", "하향식", "하향식", "상향식", "하향식"];
@@ -3016,608 +3191,562 @@
         ];
 
         var r = 2, k = 1, p = 0.28;
-        var sfx = true, bgmOn = false, playing = false;
-        var pmS = 0.28, active = 0, spin = 0, flowT = 0;
+        var sfx = true, bgmOn = false, playing = false, preName = "normal";
+        var tMin = 0, bulbT = 24, openAt = 0, sprayed = 0, outcome = 0, brk = false;
+        var hC = 12.2;                    /* 천장 높이 — 슬라이더로 자유 조절(랙 높이는 따로) */
         var NARR = null;
-        var preName = "normal";
 
+        /* ── 창고 기하 ── */
+        var BW = 7.2, BD = 5.6;
+        var FIRE = { x: 3.6, y: 2.2 };
+        var HEAD_X = [1.1, 3.6, 6.1], HEAD_Y = [0.8, 2.2, 3.6, 5.0];
+        var RACKS = [{ x: 0.55, w: 2.1, y: 1.15, d: 2.5 }, { x: 4.55, w: 2.1, y: 1.15, d: 2.5 }];
+        var BEAMX = [0.0, 2.4, 4.8, 7.2];   /* 보 간격 2.4 m → 보 한 칸 2.4 × 5.6 = 13.4 ㎡ */
+        var PPM = 44;
+        var CAM = { s: 41, ox: 212, oy: 330, vz: 0.34 };
+
+        function H() { return Math.max(hC, SH() + 1.0); }     /* 천장 — 슬라이더가 천장만 올린다 */
+        function SH() { return Math.min(ROWS[r][1], ROWS[r][0] - 1.3); }  /* 저장높이 — 층고 슬라이더와 무관 */
         function pmin() { return TBL[r][k]; }
         function rnd(a, b) { return a + Math.random() * (b - a); }
+        function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
-        /* ── 원리 계산 (교육용 근사 — 화면의 '원리' 접이식에 식을 밝힌다) ──
-           v0   = √(2p/ρ)                 오리피스 출구 속도 [m/s] (정확식)
-           λ    = 12·√(K/320)             액적 감쇠 길이 [m] — K가 작으면 작은 액적이라 더 빨리 잦아든다
-           vEff = v0·e^(−H/λ)             연료면 근처의 남은 하강 속도
-           Vp   = 1.6 + 0.10·H            플룸 상승 속도(설계 화재)
-           지수 = (vEff − Vp)/4.0         1.0 = 필요(RDD) 수준 */
+        /* ── 원리 계산 (교육용 근사) ────────────────────────────────
+           v0    = √(2p/ρ)                    출구 속도(오리피스, 정확식)
+           λ     = 10.5·√(K/320)              액적 감쇠 길이 — K가 작으면 작은 액적
+           vEff  = v0·e^(−H/λ)                연료면 근처 잔여 하강 속도
+           Vp    = 4.2·(2.2/H)^(1/3)          같은 화재 출력의 플롬 중심 유속
+                  → 높이가 오르면 주변 공기 유입으로 **줄어든다**(커지지 않는다)
+           κ     = (vEff − Vp)/3.2            관통 속도비(교육용 개념 지표) */
         function phys() {
-          var H = ROWS[r][0], S = ROWS[r][1];
-          var lam = 12 * Math.sqrt(KC[k] / 320);
+          var h = H(), lam = 10.5 * Math.sqrt(KC[k] / 320);
           var v0 = Math.sqrt(2 * p * 1e6 / 1000);
-          var vEff = v0 * Math.exp(-H / lam);
-          var Vp = 1.6 + 0.10 * H;
-          var add = Math.max(0, vEff - Vp) / 4.0;
-          return { H: H, S: S, lam: lam, v0: v0, vEff: vEff, Vp: Vp, add: add, rdd: 1.0, pierce: add >= 1 - 1e-9 };
+          var vEff = v0 * Math.exp(-h / lam);
+          var Vp = 4.2 * Math.pow(2.2 / Math.max(1, h), 1 / 3);
+          var add = Math.max(0, vEff - Vp) / 3.2;
+          return { H: h, lam: lam, v0: v0, vEff: vEff, Vp: Vp, add: add, need: 1.0, pierce: add >= 1 - 1e-9 };
         }
+        function tOpen() { return 3.0 + (H() - 9.1) * 0.5; }
+        function sprayR() { return (1.24 + 0.05 * (H() - 8)) * (0.78 + 0.22 * Math.sqrt(p / 0.28)); }
 
-        /* ── 파티클 ── */
-        var DROP = [], FLAME = [], SMOKE = [], SPL = [], STEAM = [], EMBER = [], DUST = [];
-        var spawnAcc = 0, flameAcc = 0, smokeAcc = 0, emberAcc = 0;
-        var FX = { hx: 330, headY: 156, top: 300, floor: 374 };
+        var DROP = [], FLAME = [], SMOKE = [], SPL = [], STEAM = [], EMBER = [];
+        var dAcc = 0, fAcc = 0, sAcc = 0;
 
-        function plumeHalf(y) {
-          var t = Math.max(0, Math.min(1, (FX.top - y) / (FX.top - 118)));
-          return 15 + t * 34;
-        }
-        function spawnDust() {
-          if (DUST.length > 26) return;
-          DUST.push({ x: rnd(40, 600), y: rnd(80, 360), r: rnd(.8, 2.2), vy: rnd(-.18, -.05), vx: rnd(-.1, .1), life: 0, ttl: rnd(160, 320) });
-        }
         function spawnDrop() {
-          if (DROP.length > 46) return;
+          if (DROP.length > 90) return;
           var ph = phys();
-          var big = Math.random() < Math.min(1, Math.max(0, (ph.add - .12) / 1.1));
-          var ang = rnd(-1, 1), side = ang < 0 ? -1 : 1;
+          var big = Math.random() < clamp((ph.add - 0.1) / 1.0, 0, 1);
+          var ang = Math.random() * Math.PI * 2, rr = Math.random() * 0.12;
           DROP.push({
-            x: FX.hx + ang * 8, y: rnd(FX.headY + 26, FX.headY + 40),
-            vx: ang * (.6 + ph.v0 * .028) + side * rnd(.15, .55),
-            vy: 1.2 + ph.v0 * .095,
-            r: big ? rnd(4.0, 6.0) : rnd(2.0, 3.0),
+            x: FIRE.x + Math.cos(ang) * rr, y: FIRE.y + Math.sin(ang) * rr, z: H() - 0.65,
+            vx: Math.cos(ang) * (0.25 + ph.v0 * 0.012), vy: Math.sin(ang) * (0.25 + ph.v0 * 0.012),
+            vz: -(3.4 + ph.v0 * 0.11),
+            r: big ? rnd(0.09, 0.13) : rnd(0.045, 0.07),
             big: big, swept: 0, life: 0, dead: 0
           });
         }
         function spawnFlame() {
-          if (FLAME.length > 14) return;
-          FLAME.push({ x: rnd(FX.hx - 26, FX.hx + 26), y: rnd(FX.top - 10, FX.top + 2), w: rnd(22, 40), h: rnd(48, 92), life: 0, ttl: rnd(40, 80), seed: Math.random() * 6 });
+          if (FLAME.length > 24) return;
+          FLAME.push({ x: FIRE.x + rnd(-0.3, 0.3), y: FIRE.y + rnd(-0.3, 0.3), z: rnd(0.9, 1.5), s: rnd(0.6, 1.15), life: 0, ttl: rnd(34, 70), seed: Math.random() * 6 });
         }
         function spawnEmber() {
-          if (EMBER.length > 34) return;
-          EMBER.push({ x: rnd(FX.hx - 22, FX.hx + 22), y: FX.top - 6, vx: rnd(-.5, .5), vy: rnd(-1.9, -.8), life: 0, ttl: rnd(40, 90), r: rnd(.7, 1.8) });
+          if (EMBER.length > 24) return;
+          EMBER.push({ x: FIRE.x + rnd(-0.25, 0.25), y: FIRE.y + rnd(-0.25, 0.25), z: rnd(0.8, 1.8), vz: rnd(0.7, 1.9), life: 0, ttl: rnd(30, 70), r: rnd(0.02, 0.05) });
         }
         function spawnSmoke() {
-          if (SMOKE.length > 30) return;
-          SMOKE.push({ x: rnd(FX.hx - 30, FX.hx + 30), y: rnd(120, 200), vx: rnd(-.35, .35), vy: rnd(-.55, -.16), life: 0, ttl: rnd(70, 140), r: rnd(14, 30) });
+          if (SMOKE.length > 24) return;
+          SMOKE.push({ x: FIRE.x + rnd(-0.3, 0.3), y: FIRE.y + rnd(-0.3, 0.3), z: rnd(1.4, H() * 0.8), vz: rnd(0.25, 0.6), life: 0, ttl: rnd(60, 130), r: rnd(0.3, 0.6) });
         }
-        function spawnSplash(x, y, steam) {
-          var n = steam ? 3 : 2;
-          for (var i = 0; i < n; i++) {
-            if (SPL.length < 70) SPL.push({ x: x, y: y, vx: rnd(-2.2, 2.2), vy: rnd(-2.4, -.5), life: 0, ttl: rnd(9, 20), r: rnd(1.3, 2.8) });
+        function spawnSplash(x, y, z, steam) {
+          for (var i = 0; i < 3; i++) {
+            if (SPL.length < 90) SPL.push({ x: x, y: y, z: z, vx: rnd(-0.7, 0.7), vy: rnd(-0.7, 0.7), vz: rnd(0.8, 2.0), life: 0, ttl: rnd(10, 22), r: rnd(0.02, 0.05) });
           }
-          if (steam && STEAM.length < 26) STEAM.push({ x: x, y: y - 2, vx: rnd(-.4, .4), vy: rnd(-1.3, -.5), life: 0, ttl: rnd(30, 60), r: rnd(6, 12) });
+          if (steam && STEAM.length < 40) STEAM.push({ x: x, y: y, z: z + 0.1, vz: rnd(0.5, 1.1), life: 0, ttl: rnd(40, 80), r: rnd(0.25, 0.5) });
         }
+        function plumeR(z) { return 0.16 + 0.06 * z + 0.26 * Math.pow(clamp(z / Math.max(1, H()), 0, 1), 1.4); }
 
         function step(dt) {
-          var q = Math.min(3, dt / 16.7);
-          if (playing) flowT += dt;
-          spin += (playing ? 0.17 : 0) * q;
-          active += ((playing ? 1 : 0) - active) * Math.min(1, 0.12 * q);
-          pmS += (p - pmS) * Math.min(1, 0.16 * q);
-          var ph = phys();
-
-          flameAcc += (playing ? .9 : .5) * q;
-          while (flameAcc >= 1) { flameAcc -= 1; spawnFlame(); }
-          emberAcc += (playing ? 1.1 : .5) * q;
-          while (emberAcc >= 1) { emberAcc -= 1; spawnEmber(); }
-          smokeAcc += (playing ? .34 : .16) * q;
-          while (smokeAcc >= 1) { smokeAcc -= 1; spawnSmoke(); }
+          var sec = dt / 1000, ph = phys();
           if (playing) {
-            spawnAcc += (0.9 + p * 2.6) * q;
-            while (spawnAcc >= 1) { spawnAcc -= 1; spawnDrop(); }
-            if (DUST.length < 26 && Math.random() < .08) spawnDust();
+            tMin = Math.min(30, tMin + sec * 2.5);
+            if (tMin >= 30) setPlay(false);
           }
+          var tOp = tOpen();
+          if (!brk && tMin >= tOp) { brk = true; openAt = tMin; if (sfx) HMI.chime(); }
+          if (brk) {
+            if (outcome === 0 && tMin >= openAt + 10) {
+              outcome = ph.add >= 1 ? 1 : 2;
+              if (sfx) { if (outcome === 1) HMI.chime(); else HMI.alarm(); }
+            }
+            sprayed = Math.min(1, sprayed + sec * 1.6);
+            if (playing) {
+              dAcc += (22 + (KC[k] / 320) * 14) * Math.min(1, sprayed * 3) * sec;
+              while (dAcc >= 1) { dAcc -= 1; spawnDrop(); }
+            }
+          }
+          var fireI = fireLevel();
+          fAcc += (2 + fireI * 7) * sec;
+          while (fAcc >= 1) { fAcc -= 1; spawnFlame(); if (fireI > .55) spawnEmber(); }
+          sAcc += (0.6 + fireI * 1.5) * sec;
+          while (sAcc >= 1) { sAcc -= 1; spawnSmoke(); }
 
-          var i, d;
-          for (i = FLAME.length - 1; i >= 0; i--) {
-            d = FLAME[i]; d.life += q; if (d.life > d.ttl) FLAME.splice(i, 1);
-          }
+          var i, o;
+          for (i = FLAME.length - 1; i >= 0; i--) { o = FLAME[i]; o.life += dt / 16.7; if (o.life > o.ttl) FLAME.splice(i, 1); }
           for (i = EMBER.length - 1; i >= 0; i--) {
-            d = EMBER[i]; d.life += q; d.x += (d.vx + Math.sin((d.life + d.y) * .18) * .32) * q;
-            d.y += d.vy * q; d.vy += .022 * q;
-            if (d.life > d.ttl || d.y < 96) EMBER.splice(i, 1);
+            o = EMBER[i]; o.life += dt / 16.7; o.z += o.vz * sec * .4; o.x += Math.sin((o.life + o.z * 9) * .1) * .004;
+            if (o.life > o.ttl || o.z > H() - .5) EMBER.splice(i, 1);
           }
           for (i = SMOKE.length - 1; i >= 0; i--) {
-            d = SMOKE[i]; d.life += q; d.x += d.vx * q; d.y += d.vy * q; d.r *= (1 + .004 * q);
-            if (d.life > d.ttl) SMOKE.splice(i, 1);
+            o = SMOKE[i]; o.life += dt / 16.7; o.z += o.vz * sec; o.x += Math.sin(o.life * .04) * .003; o.r += .0025;
+            if (o.life > o.ttl || o.z > H() - .2) SMOKE.splice(i, 1);
           }
-          for (i = DUST.length - 1; i >= 0; i--) {
-            d = DUST[i]; d.life += q; d.x += d.vx * q; d.y += d.vy * q;
-            if (d.life > d.ttl) DUST.splice(i, 1);
-          }
-          var plumeTop = 118, plumeBot = FX.top;
           for (i = DROP.length - 1; i >= 0; i--) {
-            d = DROP[i]; d.life += q;
-            /* 플룸 안 : 상승 기류와의 경쟁 */
-            if (d.y > plumeTop && d.y < plumeBot && Math.abs(d.x - FX.hx) < plumeHalf(d.y)) {
-              /* 플룸 안 — 상승 기류가 액적을 위로 민다. 남은 여력(deficit)이 클수록 세게. */
-              var deficit = Math.max(0, 1 - ph.add);
-              d.vy -= (0.030 + 0.085 * deficit) * q;
-              var thr = 1.0 + 1.3 * deficit;
-              if (d.vy < thr) {
-                /* 뚫지 못한다 — 위로 밀려 올라가며 증발한다 */
-                d.swept += q;
-                d.vy = Math.max(-2.4, d.vy - (0.085 + 0.19 * deficit) * q);
-                d.vx *= (1 - 0.02 * q);
-                d.dead = Math.min(1, d.swept / 46);
-                d.r *= (1 - .004 * q);
-                if (d.swept > 70 || d.y < plumeTop + 6) {
-                  if (STEAM.length < 30) STEAM.push({ x: d.x, y: d.y, vx: rnd(-.3, .3), vy: rnd(-.9, -.3), life: 0, ttl: rnd(24, 46), r: rnd(5, 10) });
-                  DROP.splice(i, 1); continue;
+            o = DROP[i]; o.life += sec;
+            var dx = o.x - FIRE.x, dy = o.y - FIRE.y, dist = Math.sqrt(dx * dx + dy * dy);
+            if (o.z < H() - .7 && dist < plumeR(o.z)) {
+              var deficit = clamp(1 - ph.add, 0, 1.6);
+              o.vz += (2.0 + 7.0 * deficit) * sec * (1 - o.z / Math.max(1, H()));
+              if (o.vz > -0.4) { o.swept += sec; o.dead = Math.min(1, o.swept / .7); }
+            } else {
+              o.vz -= 3.2 * sec;
+            }
+            o.x += o.vx * sec; o.y += o.vy * sec; o.z += o.vz * sec;
+            if (o.swept > .9 && STEAM.length < 40) { STEAM.push({ x: o.x, y: o.y, z: o.z, vz: rnd(.3, .7), life: 0, ttl: rnd(30, 60), r: rnd(.18, .34) }); DROP.splice(i, 1); continue; }
+            if (o.z <= 0.04) { spawnSplash(o.x, o.y, 0.05, dist < 0.9); DROP.splice(i, 1); continue; }
+            if (o.life > 6) DROP.splice(i, 1);
+          }
+          for (i = SPL.length - 1; i >= 0; i--) { o = SPL[i]; o.life += dt / 16.7; o.x += o.vx * sec; o.y += o.vy * sec; o.vz -= 5 * sec; o.z += o.vz * sec; if (o.z < 0.02 || o.life > o.ttl) SPL.splice(i, 1); }
+          for (i = STEAM.length - 1; i >= 0; i--) { o = STEAM[i]; o.life += dt / 16.7; o.z += o.vz * sec; o.r += .004; if (o.life > o.ttl) STEAM.splice(i, 1); }
+        }
+
+        function fireLevel() {
+          if (tMin < 0.2) return 0.3;
+          var grow = clamp(tMin / Math.max(1, openAt || tOpen()), 0, 1);
+          var base = 0.42 + 0.58 * grow;
+          if (outcome === 1) return Math.max(0.05, base * (1 - clamp(tMin - openAt - 2, 0, 30) / 12));
+          if (outcome === 2) return Math.min(1.45, base * (1 + clamp(tMin - openAt, 0, 30) / 22));
+          return base;
+        }
+
+        /* ── 바닥·랙 같은 정지 그림은 한 장으로 구워 둔다 ── */
+        var floorBmp = null, floorKey = "";
+        function buildFloor(P) {
+          var key = "f|" + (ART.isDark() ? "d" : "l");
+          if (floorBmp && floorKey === key) return floorBmp;
+          var w = Math.round(BW * PPM), h = Math.round(BD * PPM);
+          var c2 = document.createElement("canvas"); c2.width = w; c2.height = h;
+          var o = c2.getContext("2d");
+          var g = o.createLinearGradient(0, 0, w, h);
+          g.addColorStop(0, P.floor1); g.addColorStop(1, P.floor0);
+          o.fillStyle = g; o.fillRect(0, 0, w, h);
+          o.strokeStyle = P.plank; o.lineWidth = 1.4;
+          for (var v = 0; v <= h; v += PPM * 0.5) { o.beginPath(); o.moveTo(0, v); o.lineTo(w, v); o.stroke(); }
+          o.strokeStyle = ART.isDark() ? "rgba(140,200,240,.10)" : "rgba(120,80,36,.16)";
+          o.lineWidth = 1;
+          for (var u = 0; u <= w; u += PPM * 1.2) { o.beginPath(); o.moveTo(u, 0); o.lineTo(u, h); o.stroke(); }
+          floorBmp = c2; floorKey = key;
+          return c2;
+        }
+
+        /* ── 장면 ────────────────────────────────────────────── */
+        var SCN = { x0: 6, y0: 54, x1: 486, y1: 640 };
+        var BMP = null, BMP_KEY = "";
+
+        function drawRacks(P, dark) {
+          var cols = [P.crateA, P.crateB, P.crateC, P.crateD, P.crateE, P.crateF];
+          var sh = SH();
+          for (var ri = 0; ri < RACKS.length; ri++) {
+            var R = RACKS[ri];
+            /* 기둥 */
+            var legs = [[R.x, R.y], [R.x + R.w - 0.08, R.y], [R.x, R.y + R.d - 0.08], [R.x + R.w - 0.08, R.y + R.d - 0.08]];
+            for (var li = 0; li < legs.length; li++) ISO.box(legs[li][0], legs[li][1], 0, 0.08, 0.08, sh, P.steelD);
+            var lv = sh / 3;
+            for (var t = 0; t < 3; t++) {
+              var z = t * lv + 0.04;
+              ISO.box(R.x, R.y, z, R.w, 0.07, 0.06, P.steel);
+              ISO.box(R.x, R.y + R.d - 0.07, z, R.w, 0.07, 0.06, P.steel);
+              ISO.box(R.x + 0.04, R.y + 0.08, z + 0.02, R.w - 0.08, R.d - 0.16, 0.1, P.pallet);
+              /* 카톤 — 0.5 m 상자 4 × 4 */
+              var n = 4, inner = R.w - 0.16, cw = inner / n;
+              var dn = 3, dpt = (R.d - 0.18) / dn;
+              var chh = lv * 0.40;
+              for (var ci = 0; ci < n; ci++) {
+                for (var di = 0; di < dn; di++) {
+                  var cx = R.x + 0.08 + ci * cw + 0.015;
+                  var cy = R.y + 0.09 + di * dpt + 0.015;
+                  var col = cols[(ci + di * 2 + t * 3 + ri * 2) % cols.length];
+                  ISO.box(cx, cy, z + 0.13, cw - 0.03, dpt - 0.03, chh, col);
+                  ISO.box(cx, cy, z + 0.13 + chh + 0.02, cw - 0.03, dpt - 0.03, chh * 0.86,
+                    cols[(ci + di * 2 + t * 3 + ri * 2 + 3) % cols.length]);
                 }
               }
-            } else {
-              d.vy += .05 * q;
             }
-            d.x += d.vx * q; d.y += d.vy * q;
-            if (Math.abs(d.x - FX.hx) > plumeHalf(d.y) + 26) { d.vx *= .96; }
-            if (d.y >= FX.floor - 22) { DROP.splice(i, 1); continue; }
-            if (d.y >= FX.top - 4 && Math.abs(d.x - FX.hx) < 54) {
-              spawnSplash(d.x, FX.top, d.big); DROP.splice(i, 1); continue;
-            }
-            if (d.life > 320) DROP.splice(i, 1);
-          }
-          for (i = SPL.length - 1; i >= 0; i--) {
-            d = SPL[i]; d.life += q; d.x += d.vx * q; d.y += d.vy * q; d.vy += .2 * q;
-            if (d.life > d.ttl) SPL.splice(i, 1);
-          }
-          for (i = STEAM.length - 1; i >= 0; i--) {
-            d = STEAM[i]; d.life += q; d.x += d.vx * q; d.y += d.vy * q; d.r *= (1 + .009 * q);
-            if (d.life > d.ttl) STEAM.splice(i, 1);
+            /* 상단 라벨판 */
+            ISO.box(R.x + R.w / 2 - 0.5, R.y + R.d / 2 - 0.05, sh + 0.05, 1.0, 0.1, 0.22, dark ? "#33485c" : "#e8dcc0");
           }
         }
 
-        /* ══ 장면 ══════════════════════════════════════════════ */
-        var SCN = { x0: 24, y0: 58, x1: 616, y1: 392, floor: 374, hx: 330, headY: 156, top: 300, riser: 62, dim: 596 };
+        function buildStatic(P) {
+          var key = r + "|" + (ART.isDark() ? "d" : "l");
+          if (BMP && BMP_KEY === key) return BMP;
+          var s2 = 2, w = SCN.x1 - SCN.x0, h2 = SCN.y1 - SCN.y0;
+          var c2 = document.createElement("canvas");
+          c2.width = Math.round(w * s2); c2.height = Math.round(h2 * s2);
+          var o = c2.getContext("2d");
+          o.setTransform(s2, 0, 0, s2, -SCN.x0 * s2, -SCN.y0 * s2);
+          var dark = ART.isDark(), h = H(), sh = SH();
+          o.fillStyle = ART.lg(o, SCN.x0, SCN.y0, SCN.x0, SCN.y1,
+            dark ? [[0, "#0b1b33"], [.55, "#123152"], [1, "#081324"]] : [[0, P.sky0], [.5, P.sky1], [1, P.sky2]]);
+          o.fillRect(SCN.x0, SCN.y0, w, h2);
+          ISO.set(o, CAM.s, CAM.ox, CAM.oy, CAM.vz);
 
-        function vignette(c, x0, y0, x1, y1) {
-          var g = c.createRadialGradient((x0 + x1) / 2, (y0 + y1) / 2, Math.min(x1 - x0, y1 - y0) * .28,
-            (x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, y1 - y0) * .78);
-          g.addColorStop(0, "rgba(0,0,0,0)");
-          g.addColorStop(1, ART.isDark() ? "rgba(0,0,0,.42)" : "rgba(90,60,20,.16)");
-          c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+          /* 벽 — 뒤쪽 두 면 */
+          ISO.poly([ISO.pt(0, 0, 0), ISO.pt(BW, 0, 0), ISO.pt(BW, 0, h), ISO.pt(0, 0, h)],
+            ART.lg(o, 0, ISO.py(0, 0, h), 0, ISO.py(BW, BD, 0), dark ? [[0, "#20364d"], [1, "#16273a"]] : [[0, "#fff8e6"], [1, "#ecdcbd"]]));
+          ISO.poly([ISO.pt(0, 0, 0), ISO.pt(0, BD, 0), ISO.pt(0, BD, h), ISO.pt(0, 0, h)],
+            dark ? "#1b2f45" : "#e4d0a8");
+          for (var wx = 1.2; wx < BW; wx += 1.2) ISO.line3(wx, 0, 0, wx, 0, h, dark ? "rgba(160,210,240,.10)" : "rgba(150,110,60,.15)", 1);
+          for (var wy = 1.2; wy < BD; wy += 1.2) ISO.line3(0, wy, 0, 0, wy, h, dark ? "rgba(160,210,240,.08)" : "rgba(150,110,60,.12)", 1);
+
+          /* 바닥 */
+          ISO.plane(buildFloor(P), 0, 0, 0, PPM);
+
+          /* 천장 — 반투명 판 + 보 + 테두리 */
+          ISO.poly([ISO.pt(0, 0, h), ISO.pt(BW, 0, h), ISO.pt(BW, BD, h), ISO.pt(0, BD, h)],
+            dark ? "rgba(80,150,200,.10)" : "rgba(255,255,255,.26)");
+          for (var bi = 0; bi < BEAMX.length; bi++) {
+            var bx = clamp(BEAMX[bi] - 0.07, 0, BW - 0.14);
+            ISO.box(bx, 0, h - 0.38, 0.14, BD, 0.38, dark ? "#6d88a5" : "#a9bccb");
+          }
+          ISO.line3(0, 0, h, BW, 0, h, dark ? "rgba(160,210,240,.5)" : "rgba(120,150,175,.6)", 2);
+          ISO.line3(0, BD, h, BW, BD, h, dark ? "rgba(160,210,240,.4)" : "rgba(120,150,175,.5)", 2);
+          ISO.line3(0, 0, h, 0, BD, h, dark ? "rgba(160,210,240,.4)" : "rgba(120,150,175,.5)", 2);
+          ISO.line3(BW, 0, h, BW, BD, h, dark ? "rgba(160,210,240,.4)" : "rgba(120,150,175,.5)", 2);
+
+          /* 랙 */
+          drawRacks(P, dark);
+
+          /* 급수 배관 */
+          var pz = h - 0.2;
+          ART.pipe(o, [ISO.pt(0.2, 0.35, pz), ISO.pt(BW - 0.1, 0.35, pz)], 7, { flange: true });
+          for (var i = 0; i < HEAD_X.length; i++) {
+            ART.pipe(o, [ISO.pt(HEAD_X[i], 0.35, pz), ISO.pt(HEAD_X[i], BD - 0.2, pz)], 5.4);
+          }
+          ART.pipe(o, [ISO.pt(0.35, 0.35, 0), ISO.pt(0.35, 0.35, pz)], 6);
+          ART.valve(o, ISO.px(0.35, 0.35) - 2, ISO.py(0.35, 0.35, 1.15), 7.5);
+
+          /* 층고 치수선 — 왼쪽 끝 모서리 */
+          var dl = ISO.pt(0, BD, 0), dt2 = ISO.pt(0, BD, h);
+          o.save(); o.strokeStyle = dark ? "rgba(160,200,235,.55)" : "rgba(90,120,145,.6)"; o.lineWidth = 1.4;
+          o.beginPath(); o.moveTo(dl[0] - 10, dl[1]); o.lineTo(dt2[0] - 10, dt2[1]); o.stroke();
+          [[dl, 1], [dt2, -1]].forEach(function (m2) {
+            o.beginPath(); o.moveTo(m2[0][0] - 16, m2[0][1] + 6 * m2[1]); o.lineTo(m2[0][0] - 10, m2[0][1]); o.lineTo(m2[0][0] - 4, m2[0][1] + 6 * m2[1]); o.stroke();
+          });
+          o.restore();
+          ISO.label("층고 " + h + " m", 0.02, BD, h / 2, 12, dark ? "#bcd6ea" : "#3c5a73", 800, "left");
+          BMP = c2; BMP_KEY = key;
+          /* 라벨은 랙 위에 올라가도록 마지막에 */
+          ISO.label("저장 " + ROWS[r][1] + " m", RACKS[0].x - 0.05, RACKS[0].y + RACKS[0].d, sh + 0.5, 11, dark ? "#bcd6ea" : "#3c5a73", 800, "right");
+          return c2;
         }
 
         function drawScene(P, now) {
-          var ph = phys();
-          var x0 = SCN.x0, y0 = SCN.y0, x1 = SCN.x1, y1 = SCN.y1;
-          var floor = SCN.floor, ceil = OVER[r] ? 100 : 112, hx = SCN.hx, top = SCN.top;
           var dark = ART.isDark();
+          var h = H(), fireI = fireLevel(), ph = phys();
+          var R = sprayR();
 
           ctx.save();
-          ART.rr(ctx, x0, y0, x1 - x0, y1 - y0, 16); ctx.clip();
+          ART.rr(ctx, SCN.x0, SCN.y0, SCN.x1 - SCN.x0, SCN.y1 - SCN.y0, 16); ctx.clip();
+          ctx.drawImage(buildStatic(P), SCN.x0, SCN.y0, SCN.x1 - SCN.x0, SCN.y1 - SCN.y0);
+          ISO.set(ctx, CAM.s, CAM.ox, CAM.oy, CAM.vz);
 
-          /* 하늘·벽 */
-          ctx.fillStyle = ART.lg(ctx, x0, y0, x1, y1, [[0, P.sky0], [.56, P.sky1], [1, P.sky2]]);
-          ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-          ctx.fillStyle = ART.lg(ctx, x0, y0, x0, floor, [[0, P.wallLt], [.52, P.wall], [1, P.wall2]]);
-          ctx.fillRect(x0, y0, x1 - x0, floor - y0);
-          /* 벽 패널 이음 + 먼 쪽 어둠 */
-          ctx.strokeStyle = dark ? "rgba(160,200,235,.07)" : "rgba(150,112,62,.16)"; ctx.lineWidth = 1.2;
-          for (var wx = x0 + 64; wx < x1; wx += 88) {
-            ctx.beginPath(); ctx.moveTo(wx, y0); ctx.lineTo(wx, floor); ctx.stroke();
-          }
-          ctx.fillStyle = dark ? "rgba(6,16,28,.42)" : "rgba(150,110,60,.10)";
-          ctx.fillRect(x0, y0, x1 - x0, 54);
+          /* 화염 받침 — 불타는 파렛트 더미 */
+          ISO.box(FIRE.x - 0.42, FIRE.y - 0.42, 0, 0.84, 0.84, 0.14, dark ? "#8b6137" : "#c08a4a");
+          ISO.box(FIRE.x - 0.34, FIRE.y - 0.34, 0.14, 0.62, 0.62, 0.55, dark ? "#a97c4b" : "#d9a86a");
+          ISO.box(FIRE.x - 0.24, FIRE.y - 0.24, 0.69, 0.42, 0.42, 0.36, dark ? "#8b6137" : "#c89860");
 
-          /* 바닥 — 나무 결 */
-          ctx.fillStyle = ART.lg(ctx, x0, floor, x0, y1, [[0, P.floor0], [1, ART.shade(P.floor1, -.12)]]);
-          ctx.fillRect(x0, floor, x1 - x0, y1 - floor);
-          ctx.strokeStyle = P.plank; ctx.lineWidth = 1.3;
-          for (var i = 0; i < 7; i++) {
-            var py = floor + 3 + i * ((y1 - floor) / 7);
-            ctx.beginPath(); ctx.moveTo(x0, py); ctx.lineTo(x1, py); ctx.stroke();
+          /* 플룸 — 화원에서 천장까지 */
+          var ptop = h - .1, pts = [], zi, zz;
+          for (zi = 0; zi <= 8; zi++) {
+            zz = zi / 8 * ptop;
+            var pr = plumeR(zz) * (0.75 + fireI * .35);
+            pts.push(ISO.pt(FIRE.x - pr, FIRE.y, zz));
           }
-          for (var vx = x0 + 26; vx < x1; vx += 62) {
-            ctx.beginPath(); ctx.moveTo(vx, floor); ctx.lineTo(vx - 14, y1); ctx.stroke();
+          for (zi = 8; zi >= 0; zi--) {
+            zz = zi / 8 * ptop;
+            var pr2 = plumeR(zz) * (0.75 + fireI * .35);
+            pts.push(ISO.pt(FIRE.x + pr2, FIRE.y, zz));
           }
-          /* 조명 반사광 */
-          ctx.globalAlpha = dark ? .1 : .26;
-          ctx.fillStyle = ART.rg(ctx, 210, floor + 8, 4, 150, [[0, "rgba(255,236,190,.95)"], [1, "rgba(255,236,190,0)"]]);
-          ctx.beginPath(); ctx.ellipse(210, floor + 10, 150, 16, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = ART.rg(ctx, 470, floor + 8, 4, 140, [[0, "rgba(255,236,190,.85)"], [1, "rgba(255,236,190,0)"]]);
-          ctx.beginPath(); ctx.ellipse(470, floor + 10, 140, 15, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.globalAlpha = 1;
+          var pg = ctx.createLinearGradient(0, ISO.py(FIRE.x, FIRE.y, 0), 0, ISO.py(FIRE.x, FIRE.y, ptop));
+          pg.addColorStop(0, "rgba(255,140,40," + (dark ? .55 : .34) * (0.4 + fireI) + ")");
+          pg.addColorStop(1, "rgba(255,90,20," + (dark ? .30 : .16) * (0.4 + fireI) + ")");
+          ISO.poly(pts, pg);
+          /* 천장 열기층 */
+          if (fireI > .2) {
+            ISO.poly([ISO.pt(0, 0, h - 0.05), ISO.pt(BW, 0, h - 0.05), ISO.pt(BW, BD, h - 0.05), ISO.pt(0, BD, h - 0.05)],
+              dark ? "rgba(255,150,70,.10)" : "rgba(230,140,70,.07)");
+          }
+          /* 상승 화살표 */
+          for (var ai = 0; ai < 5; ai++) {
+            var tt = ((now * .00022 * (1 + fireI)) + ai / 5) % 1;
+            var az = tt * ptop, axx = FIRE.x + Math.sin(now * .001 + ai * 1.7) * .06, ayy = FIRE.y + Math.cos(now * .0013 + ai * 2.1) * .06;
+            var pp = ISO.pt(axx, ayy, az);
+            ART.riseArrow(ctx, pp[0], pp[1], 14 + fireI * 8, 6.4, .5 * fireI, dark ? "#ffc06a" : "#e2741a");
+          }
 
-          /* 천장 슬래브 + 트러스 */
-          ctx.fillStyle = ART.lg(ctx, x0, ceil - 22, x0, ceil + 4, dark ? [[0, "#2b4763"], [1, "#20364d"]] : [[0, ART.shade(P.wallLt, .16)], [1, ART.shade(P.beam, -.04)]]);
-          ART.rr(ctx, x0 + 2, ceil - 22, x1 - x0 - 4, 26, 8); ctx.fill();
-          ctx.fillStyle = "rgba(255,255,255," + (dark ? .06 : .42) + ")";
-          ctx.fillRect(x0 + 6, ceil - 21, x1 - x0 - 12, 5);
-          ctx.strokeStyle = P.beamD; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(x0 + 8, ceil + 30); ctx.lineTo(x1 - 8, ceil + 30); ctx.stroke();
-          ctx.lineWidth = 2;
-          for (var tx = x0 + 12; tx < x1 - 24; tx += 52) {
-            ctx.beginPath(); ctx.moveTo(tx, ceil + 12); ctx.lineTo(tx + 26, ceil + 30); ctx.lineTo(tx + 52, ceil + 12); ctx.stroke();
-          }
-          /* 매달린 조명 */
-          function hangLamp(lx) {
-            ctx.strokeStyle = P.beamD; ctx.lineWidth = 1.6;
-            ctx.beginPath(); ctx.moveTo(lx, ceil + 30); ctx.lineTo(lx, ceil + 44); ctx.stroke();
-            ART.lamp(ctx, lx, ceil + 50, 10);
-            ctx.save(); ctx.globalAlpha = dark ? .30 : .16;
-            ctx.fillStyle = ART.lg(ctx, lx, ceil + 56, lx, floor, [[0, "rgba(255,226,150,.9)"], [1, "rgba(255,226,150,0)"]]);
-            ctx.beginPath(); ctx.moveTo(lx - 10, ceil + 56); ctx.lineTo(lx - 56, floor); ctx.lineTo(lx + 56, floor); ctx.lineTo(lx + 10, ceil + 56);
-            ctx.closePath(); ctx.fill(); ctx.restore();
-          }
-          hangLamp(196); hangLamp(468);
-
-          /* 적재 랙 — 3단 */
-          function rack(rx, rw) {
-            ART.shadow(ctx, rx + rw / 2, floor + 3, rw * .56, 10, .26);
-            var tiers = [222, 288, 336];
-            ctx.fillStyle = P.steelD;
-            ctx.fillRect(rx, tiers[0], 10, floor - tiers[0]);
-            ctx.fillRect(rx + rw - 10, tiers[0], 10, floor - tiers[0]);
-            ctx.fillStyle = "rgba(255,255,255,.30)";
-            ctx.fillRect(rx + 2, tiers[0], 2.6, floor - tiers[0]);
-            var cols = [P.crateA, P.crateB, P.crateC, P.crateD, P.crateE, P.crateF];
-            for (var t = 0; t < tiers.length; t++) {
-              var ty = tiers[t];
-              ctx.fillStyle = ART.lg(ctx, rx, ty, rx, ty + 10, [[0, P.steelL], [1, P.steelD]]);
-              ART.rr(ctx, rx, ty, rw, 10, 3); ctx.fill();
-              var px = rx + 11, pw = rw - 22;
-              ART.block(ctx, px, ty - 8, pw, 8, 7, P.pallet, { r: 2 });
-              var n = 3, gap = 6, cw = (pw - gap * (n + 1)) / n;
-              for (var ci = 0; ci < n; ci++) {
-                var cx = px + gap + ci * (cw + gap);
-                var ch = 40 + ((ci + t) % 3) * 5;
-                ART.crate(ctx, cx, ty - 8 - ch, cw, ch, 8, cols[(ci * 2 + t * 3 + (rx > 300 ? 2 : 0)) % cols.length]);
-                /* 카톤 라벨 */
-                ctx.globalAlpha = .55; ctx.fillStyle = "rgba(255,255,255,.75)";
-                ART.rr(ctx, cx + cw * .22, ty - 8 - ch * .62, cw * .56, ch * .26, 2); ctx.fill();
-                ctx.globalAlpha = 1;
-              }
+          /* 헤드 12개 — 화원 위 헤드만 74 ℃ 에서 열린다 */
+          for (var i = 0; i < HEAD_X.length; i++) {
+            for (var j = 0; j < HEAD_Y.length; j++) {
+              var hx = HEAD_X[i], hy = HEAD_Y[j];
+              var isFire = (Math.abs(hx - FIRE.x) < .01 && Math.abs(hy - FIRE.y) < .01);
+              var btz = isFire ? clamp((bulbT - 24) / 50, 0, 1) : clamp((bulbT - 24) / 50 * .3, 0, 1);
+              ISO.line3(hx, hy, h - 0.22, hx, hy, h - 0.55, P.steelD, 1.8);
+              ART.head(ctx, ISO.px(hx, hy), ISO.py(hx, hy, h - 0.58), 0.92, isFire && brk && sprayed > .02, isFire ? btz : btz * .5);
             }
           }
-          rack(132, 146);
-          rack(400, 166);
 
-          /* 급수 배관 — 천장 가지배관 + 라이저 + 밸브·압력계 */
-          ART.pipe(ctx, [[40, 146], [600, 146]], 13, { flange: true });
-          ART.pipe(ctx, [[SCN.riser, 146], [SCN.riser, floor]], 11);
-          ctx.fillStyle = P.steelD;
-          ART.rr(ctx, SCN.riser - 9, 146 - 9, 18, 18, 4); ctx.fill();
-          ART.valve(ctx, SCN.riser, 250, 14);
-          /* 압력계는 라이저 옆에 */
-          ART.pipe(ctx, [[SCN.riser + 6, 200], [SCN.riser + 20, 200]], 4);
-          ART.gauge(ctx, SCN.riser + 36, 200, 18, Math.max(0, Math.min(1, pmS / .8)), (pmin() && pmS < pmin()) ? "#e0453a" : "#0a8a52");
-          ART.txt(ctx, pmS.toFixed(2), SCN.riser + 36, 226, 13, P.ink, 800, "center", true);
-          /* 헤드 행거 */
-          for (var hz = 150; hz < 590; hz += 150) {
-            ctx.strokeStyle = P.steelD; ctx.lineWidth = 2.2;
-            ctx.beginPath(); ctx.moveTo(hz, ceil + 30); ctx.lineTo(hz, 146); ctx.stroke();
+          /* 살수 원뿔 */
+          if (brk && sprayed > .02) {
+            ISO.ellipse3(FIRE.x, FIRE.y, 0.03, R, dark ? "rgba(80,200,255,.16)" : "rgba(40,140,220,.14)",
+              dark ? "rgba(140,230,255,.5)" : "rgba(29,95,176,.42)", 1.5, [5, 4]);
+            for (i = 0; i < 12; i++) {
+              var a2 = i / 12 * Math.PI * 2;
+              ISO.line3(FIRE.x, FIRE.y, h - 0.6, FIRE.x + Math.cos(a2) * R, FIRE.y + Math.sin(a2) * R, 0.03,
+                dark ? "rgba(150,235,255,.18)" : "rgba(29,95,176,.12)", 1);
+            }
           }
-          ART.pipe(ctx, [[hx, 146], [hx, SCN.headY - 26]], 8);
-
-          /* 플룸 발광 — 불에서 천장까지 */
-          var glowA = dark ? .52 : .13;
-          ctx.save();
-          if (dark) ctx.globalCompositeOperation = "lighter";
-          ctx.fillStyle = ART.rg(ctx, hx, top, 4, 200,
-            [[0, "rgba(255,152,44," + glowA + ")"], [.40, "rgba(255,124,32," + glowA * .40 + ")"], [1, "rgba(255,90,20,0)"]]);
-          ctx.beginPath();
-          ctx.moveTo(hx - 18, top);
-          ctx.quadraticCurveTo(hx - 44, 224, hx - 46, 146);
-          ctx.lineTo(hx + 46, 146);
-          ctx.quadraticCurveTo(hx + 44, 224, hx + 18, top);
-          ctx.closePath(); ctx.fill();
-          ctx.fillStyle = ART.rg(ctx, hx, 150, 4, 116,
-            [[0, "rgba(255,196,100," + (dark ? .40 : .20) + ")"], [1, "rgba(255,150,60,0)"]]);
-          ctx.beginPath(); ctx.ellipse(hx, 148, 100, 24, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.restore();
-
-          /* 열기류 상승 화살표 */
-          var vNorm = Math.max(.3, Math.min(1.6, ph.Vp / 3.2));
-          for (var pa = 0; pa < 5; pa++) {
-            var t2 = ((flowT * .00042 * (.7 + vNorm)) + pa / 5) % 1;
-            var ay = top - t2 * (top - 156);
-            var ax = hx + Math.sin((ay + flowT * .1) * .05 + pa * 1.7) * (6 + t2 * 15);
-            var al = Math.sin(Math.min(1, t2 * 1.15) * Math.PI) * .9;
-            ART.riseArrow(ctx, ax, ay + 18, 13 + vNorm * 8, 7.6, al, dark ? "#ffc06a" : "#e2741a");
-          }
-
-          /* 연료면 — 불타는 카톤 더미 */
-          ART.shadow(ctx, hx, floor + 2, 86, 11, .32);
-          ART.block(ctx, hx - 50, top, 100, floor - top - 2, 13, P.crateA, { r: 6 });
-          ART.block(ctx, hx - 42, top - 22, 50, 24, 10, P.crateB, { r: 5 });
-          ctx.strokeStyle = "rgba(120,60,10,.22)"; ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.moveTo(hx - 50, top + 26); ctx.lineTo(hx + 50, top + 26); ctx.stroke();
-          ART.txt(ctx, "연료면", hx - 66, top + 10, 13, P.ink3, 800, "right");
-          ART.pill(ctx, "저장 " + ROWS[r][1] + " m", hx - 30, floor - 8, dark ? "#ffdfae" : "#7a4a12", 11);
 
           /* 불꽃 */
-          for (var fi = 0; fi < FLAME.length; fi++) {
-            var f = FLAME[fi], ft = f.life / f.ttl;
-            var sc = 1 - Math.abs(.5 - ft) * .85;
-            ART.flame(ctx, f.x, f.y, f.w * sc, f.h * sc, (f.life + now * .01) * .06, f.seed);
+          for (i = 0; i < FLAME.length; i++) {
+            var f = FLAME[i], ft = f.life / f.ttl, s2 = (1 - Math.abs(.5 - ft) * .8) * (0.6 + fireI * .6);
+            var fp = ISO.pt(f.x, f.y, f.z);
+            ART.flame(ctx, fp[0], fp[1] - 4, 20 * s2 * f.s, (34 + fireI * 30) * s2 * f.s, (f.life + now * .01) * .06, f.seed);
           }
-          /* 연기·불티 */
-          for (var si = 0; si < SMOKE.length; si++) {
-            var sm = SMOKE[si], st = sm.life / sm.ttl;
-            ctx.globalAlpha = (1 - st) * (dark ? .13 : .09);
+          if (outcome === 2) {
+            for (i = 0; i < 2; i++) {
+              var sp2 = ISO.pt(RACKS[1].x + 0.55 + i * 0.8, RACKS[1].y + 1.1, SH() * 0.62 + i * 0.5);
+              ART.flame(ctx, sp2[0], sp2[1], 24, 44, (now * .01 + i), i);
+            }
+          }
+
+          /* 물방울·튀김·수증기·연기·불티 */
+          for (i = 0; i < DROP.length; i++) {
+            var d = DROP[i], dp = ISO.pt(d.x, d.y, d.z);
+            ART.drop(ctx, dp[0], dp[1], Math.max(1.4, ISO.sc(d.r)), {
+              trail: 5 + ISO.sc(d.r) * 1.1,
+              alpha: Math.max(.15, 1 - d.swept * .7), dead: d.dead
+            });
+          }
+          for (i = 0; i < SPL.length; i++) {
+            var s3 = SPL[i], spp = ISO.pt(s3.x, s3.y, s3.z);
+            ctx.globalAlpha = .65 * (1 - s3.life / s3.ttl); ctx.fillStyle = P.water;
+            ctx.beginPath(); ctx.arc(spp[0], spp[1], Math.max(1.2, ISO.sc(s3.r)), 0, Math.PI * 2); ctx.fill();
+          }
+          for (i = 0; i < STEAM.length; i++) {
+            var st = STEAM[i], stp = ISO.pt(st.x, st.y, st.z);
+            ctx.globalAlpha = .16 * (1 - st.life / st.ttl);
+            ctx.fillStyle = dark ? "#dbeeff" : "#c9d8e2";
+            ctx.beginPath(); ctx.arc(stp[0], stp[1], Math.max(3, ISO.sc(st.r)), 0, Math.PI * 2); ctx.fill();
+          }
+          for (i = 0; i < SMOKE.length; i++) {
+            var sm = SMOKE[i], smp = ISO.pt(sm.x, sm.y, sm.z);
+            ctx.globalAlpha = (1 - sm.life / sm.ttl) * (dark ? .18 : .12) * (outcome === 2 ? 1.6 : 1);
             ctx.fillStyle = P.smoke + "1)";
-            ctx.beginPath(); ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(smp[0], smp[1], Math.max(4, ISO.sc(sm.r)), 0, Math.PI * 2); ctx.fill();
           }
           ctx.globalAlpha = 1;
           ctx.save(); ctx.globalCompositeOperation = "lighter";
-          for (var ei = 0; ei < EMBER.length; ei++) {
-            var em = EMBER[ei], et = 1 - em.life / em.ttl;
-            ctx.globalAlpha = et * .85; ctx.fillStyle = dark ? "#ffcf6a" : "#ff9a2e";
-            ctx.beginPath(); ctx.arc(em.x, em.y, em.r * (.6 + et), 0, Math.PI * 2); ctx.fill();
+          for (i = 0; i < EMBER.length; i++) {
+            var em = EMBER[i], et = 1 - em.life / em.ttl, emp = ISO.pt(em.x, em.y, em.z);
+            ctx.globalAlpha = et * .8; ctx.fillStyle = dark ? "#ffcf6a" : "#ff9a2e";
+            ctx.beginPath(); ctx.arc(emp[0], emp[1], Math.max(1, ISO.sc(em.r) * (.6 + et)), 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore(); ctx.globalAlpha = 1;
 
-          /* 물방울 */
-          for (var di = 0; di < DROP.length; di++) {
-            var d = DROP[di];
-            ART.drop(ctx, d.x, d.y, d.r, {
-              trail: d.big ? d.vy * 2.2 : d.vy * 1.4,
-              alpha: d.swept ? Math.max(.12, 1 - d.swept / 52) : 1,
-              dead: d.dead
-            });
-          }
-          for (var si2 = 0; si2 < SPL.length; si2++) {
-            var sp = SPL[si2];
-            ctx.globalAlpha = .6 * (1 - sp.life / sp.ttl);
-            ctx.fillStyle = P.water;
-            ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
-          }
-          for (var ti = 0; ti < STEAM.length; ti++) {
-            var tm = STEAM[ti];
-            ctx.globalAlpha = .13 * (1 - tm.life / tm.ttl);
-            ctx.fillStyle = dark ? "#dbeeff" : "#b9ccd8";
-            ctx.beginPath(); ctx.arc(tm.x, tm.y, tm.r, 0, Math.PI * 2); ctx.fill();
-          }
-          ctx.globalAlpha = 1;
+          /* 표지 */
+          ART.pill(ctx, "보 2.4 m · 보 구획 13.4 ㎡", SCN.x0 + 12, SCN.y1 - 14, dark ? "#9fc7e8" : "#4a6d86", 11.5);
+          ART.pill(ctx, "화원", ISO.px(FIRE.x + .7, FIRE.y + .3), ISO.py(FIRE.x, FIRE.y, 0.9), dark ? "#ffd79a" : "#8a5a12", 11);
+          if (OVER[r]) ART.pill(ctx, "13.7 m 초과 — 조문 밖", SCN.x0 + 12, SCN.y0 + 30, "#b42318", 12);
+          if (outcome === 1) ART.pill(ctx, "개념 연출 — 진압 경향(불꽃이 잦아듬)", SCN.x0 + 12, SCN.y0 + 30, dark ? "#8ff0c4" : "#0a7a4a", 12);
+          if (outcome === 2) ART.pill(ctx, "개념 연출 — 연소 확대 경향(옆 랙으로 번짐)", SCN.x0 + 12, SCN.y0 + 30, dark ? "#ffc0b6" : "#b42318", 12);
+          ART.pill(ctx, "층고 " + H().toFixed(1) + " m · 저장 " + ROWS[r][1] + " m · K " + KL[k], SCN.x0 + 12, SCN.y1 - 40, dark ? "#bcd6ea" : "#3c5a73", 11.5);
 
-          /* 헤드 */
-          ART.head(ctx, hx, SCN.headY, 1.7, active > .4, Math.min(1, active * 1.2));
-          if (active > .05) {
-            ctx.save(); ctx.globalCompositeOperation = "lighter";
-            ctx.globalAlpha = active * (.4 + Math.sin(now / 170) * .12);
-            ctx.fillStyle = ART.rg(ctx, hx, SCN.headY + 34, 2, 50, [[0, "rgba(255,120,90,.8)"], [1, "rgba(255,120,90,0)"]]);
-            ctx.beginPath(); ctx.arc(hx, SCN.headY + 34, 50, 0, Math.PI * 2); ctx.fill();
-            ctx.restore(); ctx.globalAlpha = 1;
-          }
-          if (active > .03) {
-            ctx.globalAlpha = active * .17;
-            ctx.fillStyle = ART.lg(ctx, hx, SCN.headY + 40, hx, top, [[0, P.water], [1, "rgba(63,169,245,0)"]]);
-            ctx.beginPath();
-            ctx.moveTo(hx - 10, SCN.headY + 40); ctx.lineTo(hx - 92, top); ctx.lineTo(hx + 92, top); ctx.lineTo(hx + 10, SCN.headY + 40);
-            ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
-          }
-          ART.pill(ctx, "ESFR 헤드", hx + 26, SCN.headY - 4, dark ? "#ffd79a" : "#8a5a12", 11);
-
-          /* 층고 치수 */
-          var dimX = SCN.dim;
-          ctx.strokeStyle = dark ? "rgba(160,200,235,.55)" : "rgba(90,120,145,.55)"; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.moveTo(dimX, ceil); ctx.lineTo(dimX, floor); ctx.stroke();
-          [[ceil, 1], [floor, -1]].forEach(function (m2) {
-            ctx.beginPath(); ctx.moveTo(dimX - 6, m2[0] + 7 * m2[1]); ctx.lineTo(dimX, m2[0]); ctx.lineTo(dimX + 6, m2[0] + 7 * m2[1]); ctx.stroke();
-          });
-          ctx.save(); ctx.translate(dimX + 13, (ceil + floor) / 2); ctx.rotate(-Math.PI / 2);
-          ART.txt(ctx, "층고 " + ROWS[r][0] + " m", 0, 0, 13, P.ink2, 800, "center");
           ctx.restore();
-          if (OVER[r]) {
-            ART.pill(ctx, "13.7 m 초과", x0 + 10, ceil + 22, "#b42318", 12);
-          }
-
-          /* 공기 먼지 */
-          for (var du = 0; du < DUST.length; du++) {
-            var dd = DUST[du];
-            ctx.globalAlpha = (1 - dd.life / dd.ttl) * (dark ? .3 : .45);
-            ctx.fillStyle = (dark ? P.bokeh : P.dust) + "1)";
-            ctx.beginPath(); ctx.arc(dd.x, dd.y, dd.r, 0, Math.PI * 2); ctx.fill();
-          }
-          ctx.globalAlpha = 1;
-          vignette(ctx, x0, y0, x1, y1);
-          ctx.restore();
-          ART.rr(ctx, x0, y0, x1 - x0, y1 - y0, 16);
+          ART.rr(ctx, SCN.x0, SCN.y0, SCN.x1 - SCN.x0, SCN.y1 - SCN.y0, 16);
           ctx.strokeStyle = P.panelLine; ctx.lineWidth = 1.6; ctx.stroke();
         }
-
-        /* ══ 패널 : 압력 대조 ══════════════════════════════════ */
-        function panelBg(P, x, y, w, h, title, sub) {
-          ART.rr(ctx, x, y, w, h, 15);
+        /* ── 패널 ────────────────────────────────────────────── */
+        function panelBg(P, x, y, w, h2, title, sub) {
+          ART.rr(ctx, x, y, w, h2, 15);
           ctx.fillStyle = P.panel; ctx.fill();
           ctx.strokeStyle = P.panelLine; ctx.lineWidth = 1.4; ctx.stroke();
-          ctx.save(); ART.rr(ctx, x, y, w, h, 15); ctx.clip();
-          ctx.fillStyle = ART.lg(ctx, x, y, x, y + 36, [[0, "rgba(255,255,255," + (ART.isDark() ? .06 : .55) + ")"], [1, "rgba(255,255,255,0)"]]);
-          ctx.fillRect(x, y, w, 36);
+          ctx.save(); ART.rr(ctx, x, y, w, h2, 15); ctx.clip();
+          ctx.fillStyle = ART.lg(ctx, x, y, x, y + 34, [[0, "rgba(255,255,255," + (ART.isDark() ? .06 : .55) + ")"], [1, "rgba(255,255,255,0)"]]);
+          ctx.fillRect(x, y, w, 34);
           ctx.restore();
-          ART.txt(ctx, title, x + 14, y + 24, 17, P.ink2, 800, "left");
-          if (sub) ART.txt(ctx, sub, x + w - 14, y + 24, 12, P.ink3, 800, "right");
+          ART.txt(ctx, title, x + 14, y + 23, 16, P.ink2, 800, "left");
+          if (sub) ART.txt(ctx, sub, x + w - 14, y + 23, 11.5, P.ink3, 800, "right");
         }
 
+        /* A · 감열체 온도 — 74 ℃ 도달 즉시 벌브 파손 */
+        function drawBulb(P) {
+          var x = 496, y = 58, w = 498, h2 = 126;
+          panelBg(P, x, y, w, h2, "감열체(유리벌브) 표시온도", "작동 74 ℃ 이하 · 개념 모형");
+          var gx = x + 16, gw = w - 32, gy = y + 62;
+          ART.rr(ctx, gx, gy, gw, 20, 10);
+          ctx.fillStyle = ART.isDark() ? "rgba(8,24,36,.85)" : "rgba(226,238,246,.95)"; ctx.fill();
+          ctx.save(); ART.rr(ctx, gx, gy, gw, 20, 10); ctx.clip();
+          var f = clamp((bulbT - 20) / 80, 0, 1);
+          var col = bulbT >= 74 ? "#e0453a" : bulbT > 55 ? "#e08a1a" : "#2f86d6";
+          ctx.fillStyle = ART.lg(ctx, gx, gy, gx + gw * f, gy, [[0, "#7fd6ff"], [1, col]]);
+          ctx.fillRect(gx, gy, gw * f, 20);
+          ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.fillRect(gx, gy, gw * f, 5);
+          ctx.restore();
+          var mx = gx + gw * clamp((74 - 20) / 80, 0, 1);
+          ctx.strokeStyle = ART.isDark() ? "#ffffff" : "#12283c"; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(mx, gy - 7); ctx.lineTo(mx, gy + 27); ctx.stroke();
+          ART.txt(ctx, "74 ℃", mx, gy - 11, 11, P.ink2, 800, "center");
+          ART.txt(ctx, "20", gx + 2, gy + 36, 10, P.ink3, 700, "left", true);
+          ART.txt(ctx, "100 ℃", gx + gw - 2, gy + 36, 10, P.ink3, 700, "right", true);
+          var st, sc2;
+          if (bulbT >= 74) { st = "74 ℃ 도달 — 벌브 파손 · 방수 개시"; sc2 = P.green; }
+          else if (bulbT > 55) { st = "급격히 가열 중"; sc2 = P.amber; }
+          else { st = "가열 중 — 아직 방수 없음"; sc2 = P.blue; }
+          ART.txt(ctx, bulbT.toFixed(0), x + w - 30, y + 46, 25, col, 800, "right", true);
+          ART.txt(ctx, "℃", x + w - 14, y + 46, 12, P.ink3, 800, "right");
+          ART.txt(ctx, st, gx, y + 110, 12.5, sc2, 800, "left");
+          ART.txt(ctx, "개방 " + fmtMin(brk ? openAt : tOpen()), x + w - 14, y + 110, 12, P.ink3, 800, "right", true);
+        }
+
+        /* B · 압력 대조 */
         function drawPressure(P) {
-          var x = 624, y = 58, w = 352, h = 190;
-          panelBg(P, x, y, w, h, "헤드선단 압력", "표 2.2.1");
-          var mn = pmin();
-          var over = OVER[r];
+          var x = 496, y = 192, w = 498, h2 = 152;
+          panelBg(P, x, y, w, h2, "헤드선단 압력 · 표 2.2.1 【표 판정】", "K " + KL[k] + " · " + KS[k]);
+          var mn = pmin(), over = OVER[r];
           var ok = mn !== null && p >= mn - 1e-9;
           var st = over ? "조문 밖" : mn === null ? "표 값 없음" : ok ? "충족" : "미달";
           var col = over ? P.red : mn === null ? P.amber : ok ? P.green : P.red;
-          ART.pill(ctx, st, x + w - 104, y + 46, col, 14);
-
-          var base = y + 162, topY = y + 66, kmax = .8;
+          ART.pill(ctx, st, x + w - 96, y + 46, col, 13);
+          var base = y + 126, topY = y + 58, kmax = .8;
           function py(v) { return base - Math.min(v, kmax) / kmax * (base - topY); }
-          ctx.strokeStyle = "rgba(120,150,175,.28)"; ctx.lineWidth = 1;
+          ctx.strokeStyle = "rgba(120,150,175,.26)"; ctx.lineWidth = 1;
           [0, .2, .4, .6, .8].forEach(function (v) {
-            ctx.beginPath(); ctx.moveTo(x + 54, py(v)); ctx.lineTo(x + w - 24, py(v)); ctx.stroke();
-            ART.txt(ctx, v.toFixed(1), x + 46, py(v) + 5, 12, P.ink3, 700, "right", true);
+            ctx.beginPath(); ctx.moveTo(x + 58, py(v)); ctx.lineTo(x + w - 24, py(v)); ctx.stroke();
+            ART.txt(ctx, v.toFixed(1), x + 50, py(v) + 5, 11, P.ink3, 700, "right", true);
           });
           function bar(bx, val, isSet, text) {
-            var by = py(val), bw = 58, bh = base - by;
+            var by = py(val), bw = 54, bh = base - by;
             ART.rr(ctx, bx, by, bw, bh, 7);
             ctx.fillStyle = ART.lg(ctx, bx, by, bx, base, isSet
               ? [[0, "#7fc4ff"], [.5, "#2f86d6"], [1, "#134d92"]]
               : [[0, "#ffe08a"], [.5, "#ffb638"], [1, "#b4650a"]]);
             ctx.fill();
-            ctx.strokeStyle = isSet ? "rgba(20,80,150,.55)" : "rgba(160,90,0,.55)"; ctx.lineWidth = 1.4; ctx.stroke();
-            ctx.fillStyle = "rgba(255,255,255,.55)";
-            ctx.fillRect(bx + 7, by + 4, 5, Math.max(0, bh - 8));
-            ART.txt(ctx, text, bx + bw / 2, by - 8, 17, isSet ? P.cyan : P.amber, 800, "center", true);
+            ART.txt(ctx, text, bx + bw / 2, by - 8, 16, isSet ? P.cyan : P.amber, 800, "center", true);
           }
-          if (mn !== null) bar(x + 96, mn, false, mn.toFixed(2));
-          else ART.txt(ctx, "—", x + 96 + 29, base - 8, 22, P.amber, 800, "center");
-          bar(x + 236, p, true, p.toFixed(2));
-          ART.txt(ctx, "표 최소", x + 96 + 29, base + 20, 12, P.ink3, 800, "center");
-          ART.txt(ctx, "설정", x + 236 + 29, base + 20, 12, P.ink3, 800, "center");
-          ART.txt(ctx, "MPa", x + w - 24, base + 20, 12, P.ink3, 800, "right");
+          if (mn !== null) bar(x + 168, mn, false, mn.toFixed(2));
+          else ART.txt(ctx, "—", x + 195, base - 10, 20, P.amber, 800, "center");
+          bar(x + 306, p, true, p.toFixed(2));
+          ART.txt(ctx, "표 최소", x + 195, base + 20, 11.5, P.ink3, 800, "center");
+          ART.txt(ctx, "설정", x + 333, base + 20, 11.5, P.ink3, 800, "center");
+          ART.txt(ctx, "MPa", x + w - 24, base + 20, 11, P.ink3, 800, "right");
         }
 
+        /* C · 방수량 · 60분 수원 (+ 급수 계통 미니) */
         function drawFlow(P, now) {
-          var x = 624, y = 252, w = 352, h = 152;
-          panelBg(P, x, y, w, h, "방수량 · 60분 수원", "12개");
+          var x = 496, y = 352, w = 498, h2 = 152;
+          panelBg(P, x, y, w, h2, "방수량 · 60분 수원 【계산값】", "12개 동시");
           var q = KC[k] * Math.sqrt(10 * p), q12 = q * 12, vol = q12 * 60 / 1000;
-          var maxQ = Math.max(6000, Math.ceil(q12 / 1000) * 1000);
-          var cx = x + 74, cy = y + 80, rad = 40;
-          ctx.strokeStyle = "rgba(120,150,175,.26)"; ctx.lineWidth = 10; ctx.lineCap = "round";
+          var maxQ = Math.max(7000, Math.ceil(q12 / 1000) * 1000);
+          var cx = x + 62, cy = y + 98, rad = 38;
+          ctx.strokeStyle = "rgba(120,150,175,.22)"; ctx.lineWidth = 10; ctx.lineCap = "round";
           ctx.beginPath(); ctx.arc(cx, cy, rad, Math.PI * .78, Math.PI * 2.22); ctx.stroke();
           ctx.strokeStyle = ART.lg(ctx, cx - rad, cy, cx + rad, cy, [[0, "#8fdcff"], [1, "#1d5fb0"]]); ctx.lineWidth = 10;
           ctx.beginPath(); ctx.arc(cx, cy, rad, Math.PI * .78, Math.PI * .78 + (Math.PI * 1.44) * Math.min(1, q12 / maxQ)); ctx.stroke();
           ctx.lineCap = "butt";
-          ART.txt(ctx, Math.round(q12).toLocaleString("en-US"), cx, cy + 4, 17, P.ink, 800, "center", true);
-          ART.txt(ctx, "L/min", cx, cy + 20, 10, P.ink3, 800, "center");
-          ART.txt(ctx, "헤드 1개 " + q.toFixed(2) + " L/min", cx, cy + 62, 11, P.ink2, 800, "center");
+          ART.txt(ctx, Math.round(q12).toLocaleString("en-US"), cx, cy + 4, 15, P.ink, 800, "center", true);
+          ART.txt(ctx, "L/min", cx, cy + 19, 10, P.ink3, 800, "center");
+          ART.txt(ctx, "헤드 1개 " + q.toFixed(2) + " L/min", cx, cy + 44, 10.5, P.ink2, 800, "center");
 
-          var tx = x + 168, ty = y + 46, tw = 82, th = 84;
+          var tx = x + 138, ty = y + 52, tw = 70, th = 74;
           ART.txt(ctx, "60분 수원(계산값)", tx + tw / 2, ty - 6, 10, P.ink3, 800, "center");
           ART.rr(ctx, tx, ty, tw, th, 10);
           ctx.fillStyle = ART.isDark() ? "rgba(6,22,32,.85)" : "rgba(240,248,252,.95)"; ctx.fill();
           ctx.strokeStyle = P.steel; ctx.lineWidth = 2.2; ctx.stroke();
-          var lvl = Math.max(.06, Math.min(1, vol / 500));
-          var wy = ty + th - (th - 4) * lvl;
+          var lvl = clamp(vol / 500, .06, 1), wy = ty + th - (th - 4) * lvl;
           ctx.save(); ART.rr(ctx, tx + 2, ty + 2, tw - 4, th - 4, 8); ctx.clip();
           ctx.fillStyle = ART.lg(ctx, tx, wy, tx, ty + th, [[0, "#8fe4ff"], [1, "#1d5fb0"]]);
           ctx.beginPath(); ctx.moveTo(tx, wy);
           for (var wx = 0; wx <= tw; wx += 7) ctx.lineTo(tx + wx, wy + Math.sin((wx + now / 130) * .06) * 3);
           ctx.lineTo(tx + tw, ty + th); ctx.lineTo(tx, ty + th); ctx.closePath(); ctx.fill();
           ctx.restore();
-          ART.txt(ctx, vol.toFixed(3), tx + tw / 2, ty + 44, 15, ART.isDark() ? "#eafcff" : "#0b4f6c", 800, "center", true);
-          ART.txt(ctx, "㎥", tx + tw / 2, ty + 60, 10, ART.isDark() ? "#bfe3f5" : "#2b6e8c", 800, "center");
+          ART.txt(ctx, vol.toFixed(3), tx + tw / 2, ty + 42, 13.5, ART.isDark() ? "#eafcff" : "#0b4f6c", 800, "center", true);
+          ART.txt(ctx, "㎥", tx + tw / 2, ty + 58, 10, ART.isDark() ? "#bfe3f5" : "#2b6e8c", 800, "center");
 
-          var bx = x + 268;
-          ART.txt(ctx, "선단 유량", bx, y + 62, 11, P.ink3, 800, "left");
-          ART.txt(ctx, q.toFixed(2), bx, y + 90, 18, P.ink, 800, "left", true);
-          ART.txt(ctx, "L/min", bx, y + 104, 10, P.ink3, 800, "left");
-          ART.txt(ctx, "12개 " + Math.round(q12).toLocaleString("en-US"), bx, y + 130, 11, P.cyan, 800, "left");
+          /* 급수 계통 미니 */
+          var sx = x + 236, sy = y + 92;
+          ART.shadow(ctx, sx + 24, sy + 22, 24, 6, .2);
+          ART.rr(ctx, sx - 4, sy - 2, 56, 24, 6);
+          ctx.fillStyle = ART.lg(ctx, sx - 4, sy - 2, sx + 52, sy + 22, [[0, "#8fe4ff"], [1, "#2f86d6"]]); ctx.fill();
+          ART.txt(ctx, "저수조", sx + 24, sy - 10, 10, P.ink3, 800, "center");
+          ART.pipe(ctx, [[sx + 52, sy + 10], [sx + 78, sy + 10]], 7);
+          var pxc = sx + 94;
+          ART.rr(ctx, pxc - 15, sy, 30, 22, 6);
+          ctx.fillStyle = ART.lg(ctx, pxc - 15, sy, pxc + 15, sy + 22, [[0, "#f2faff"], [.45, "#a9c0d4"], [1, "#54718b"]]); ctx.fill();
+          ctx.save(); ctx.translate(pxc, sy + 11); ctx.rotate(playing && brk ? now / 90 : 0);
+          for (var bl = 0; bl < 3; bl++) { ctx.rotate(Math.PI / 1.5); ctx.fillStyle = "#2f86d6"; ctx.beginPath(); ctx.ellipse(7, 0, 5, 2, 0, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
+          ART.pipe(ctx, [[pxc + 15, sy + 10], [pxc + 36, sy + 10]], 7);
+          ART.txt(ctx, "펌프", pxc, sy + 34, 9.5, P.ink3, 800, "center");
+          ART.txt(ctx, "유량계", pxc + 36, sy + 34, 9.5, P.ink3, 800, "center");
+          ART.txt(ctx, "12개 " + Math.round(q12).toLocaleString("en-US") + " L/min", sx, y + 138, 10.5, P.cyan, 800, "left");
+          ART.txt(ctx, "표 값을 채우는지 먼저 본다", sx + 118, y + 138, 10, P.ink3, 700, "left");
         }
 
-        /* ══ 패널 : 관통 여력 (원리) ════════════════════════════ */
-        function drawPenetration(P, now) {
-          var x = 24, y = 400, w = 372, h = 202;
+        /* D · 관통 여력 */
+        function drawPenetration(P) {
+          var x = 496, y = 512, w = 498, h2 = 170;
           var ph = phys();
-          panelBg(P, x, y, w, h, "왜 이 층고·이 압력인가", "관통 여력(개념)");
-          var bx = x + 14, by = y + 46, bw = w - 28;
+          panelBg(P, x, y, w, h2, "관통 속도비 κ 【교육용 개념】", "속도비 — 살수밀도 아님");
+          var bx = x + 16, by = y + 40, bw = w - 32;
           var rows = [
             ["출구 속도 v0", ph.v0, 28, P.cyan, ph.v0.toFixed(1) + " m/s"],
             ["플룸 상승 Vp", ph.Vp, 5, P.amber, ph.Vp.toFixed(2) + " m/s"],
             ["연료면 도달 v", ph.vEff, 28, P.blue, ph.vEff.toFixed(1) + " m/s"]
           ];
           for (var i = 0; i < rows.length; i++) {
-            var ry = by + i * 28;
-            ART.txt(ctx, rows[i][0], bx, ry + 11, 12, P.ink2, 800, "left");
-            var gx = bx + 106, gw = bw - 106 - 68;
-            ART.rr(ctx, gx, ry + 1, gw, 12, 6);
+            var ry = by + i * 24;
+            ART.txt(ctx, rows[i][0], bx, ry + 10, 11.5, P.ink2, 800, "left");
+            var gx = bx + 112, gw = bw - 112 - 74;
+            ART.rr(ctx, gx, ry, gw, 11, 6);
             ctx.fillStyle = ART.isDark() ? "rgba(8,24,36,.8)" : "rgba(226,238,246,.95)"; ctx.fill();
-            ctx.save(); ART.rr(ctx, gx, ry + 1, gw, 12, 6); ctx.clip();
+            ctx.save(); ART.rr(ctx, gx, ry, gw, 11, 6); ctx.clip();
             ctx.fillStyle = rows[i][3];
-            ctx.fillRect(gx, ry + 1, gw * Math.min(1, rows[i][1] / rows[i][2]), 12);
-            ctx.fillStyle = "rgba(255,255,255,.4)";
-            ctx.fillRect(gx, ry + 1, gw * Math.min(1, rows[i][1] / rows[i][2]), 4);
+            ctx.fillRect(gx, ry, gw * Math.min(1, rows[i][1] / rows[i][2]), 11);
             ctx.restore();
-            ART.txt(ctx, rows[i][4], bx + bw, ry + 12, 12, rows[i][3], 800, "right", true);
+            ART.txt(ctx, rows[i][4], bx + bw, ry + 10, 11.5, rows[i][3], 800, "right", true);
           }
-          var my = by + 88, mw = bw;
-          ART.txt(ctx, "도달 지수 ADD", bx, my + 1, 12, P.ink2, 800, "left");
-          ART.txt(ctx, "필요 RDD 1.0", bx + bw, my + 1, 12, P.ink3, 800, "right");
-          ART.rr(ctx, bx, my + 9, mw, 20, 10);
+          var my = by + 76, mw = bw;
+          ART.txt(ctx, "관통 속도비 κ", bx, my, 11.5, P.ink2, 800, "left");
+          ART.txt(ctx, "교육용 필요선 1.0", bx + bw, my, 11.5, P.ink3, 800, "right");
+          ART.rr(ctx, bx, my + 8, mw, 17, 9);
           ctx.fillStyle = ART.isDark() ? "rgba(8,24,36,.8)" : "rgba(226,238,246,.95)"; ctx.fill();
-          ctx.save(); ART.rr(ctx, bx, my + 9, mw, 20, 10); ctx.clip();
+          ctx.save(); ART.rr(ctx, bx, my + 8, mw, 17, 9); ctx.clip();
           var addC = ph.add >= 1 ? P.green : P.red;
-          var g2 = ctx.createLinearGradient(bx, 0, bx + mw, 0);
-          g2.addColorStop(0, ART.shade(ph.add >= 1 ? "#0a8a52" : "#b42318", ART.isDark() ? .05 : .25));
-          g2.addColorStop(1, addC);
-          ctx.fillStyle = g2;
-          ctx.fillRect(bx, my + 9, mw * Math.min(1, ph.add / 1.6), 20);
+          ctx.fillStyle = addC;
+          ctx.fillRect(bx, my + 8, mw * Math.min(1, ph.add / 1.6), 17);
           var mx = bx + mw * (1 / 1.6);
           ctx.strokeStyle = ART.isDark() ? "#eafcff" : "#12283c"; ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.moveTo(mx, my + 5); ctx.lineTo(mx, my + 33); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(mx, my + 4); ctx.lineTo(mx, my + 29); ctx.stroke();
           ctx.restore();
-          ART.txt(ctx, ph.add.toFixed(2), bx + mw * Math.min(1, ph.add / 1.6) + (ph.add > 1.3 ? -40 : 10), my + 25, 14, addC, 800, "left", true);
-          ART.pill(ctx, ph.add >= 1 ? "뚫고 내려간다" : "위로 밀려 증발", bx, my + 58, ph.add >= 1 ? P.green : P.red, 12);
-          ART.txt(ctx, "작은 액적 " + Math.round(Math.min(100, (1 - Math.min(1, ph.add)) * 100)) + "% 비산", bx + bw, my + 56, 11, P.ink3, 800, "right");
+          ART.txt(ctx, ph.add.toFixed(2), bx + mw * Math.min(1, ph.add / 1.6) + 8, my + 22, 13, addC, 800, "left", true);
+          ART.pill(ctx, ph.add >= 1 ? "뚫고 내려간다" : "위로 밀려 증발", bx, my + 46, ph.add >= 1 ? P.green : P.red, 12);
+          ART.txt(ctx, "λ " + ph.lam.toFixed(1) + " m", bx + bw, my + 50, 10.5, P.ink3, 800, "right");
         }
 
-        /* ══ 패널 : 급수 계통 ══════════════════════════════════ */
-        function drawPump(P, now) {
-          var x = 404, y = 400, w = 572, h = 202;
-          panelBg(P, x, y, w, h, "급수 계통", "저수조 → 가압펌프 → 유량계");
-          var cy = y + 124;
-          var q = KC[k] * Math.sqrt(10 * p), q12 = q * 12, vol = q12 * 60 / 1000;
-
-          /* 저수조 */
-          var tx = x + 18, tw = 132, th = 62, ty = y + 96;
-          ART.shadow(ctx, tx + tw / 2, ty + th + 4, tw * .5, 7, .2);
-          ART.rr(ctx, tx, ty, tw, th, 9);
-          ctx.fillStyle = ART.isDark() ? "rgba(6,22,32,.9)" : "rgba(238,248,253,.95)"; ctx.fill();
-          ctx.strokeStyle = P.steel; ctx.lineWidth = 2.2; ctx.stroke();
-          var lvl = Math.max(.08, Math.min(1, vol / 500));
-          ctx.save(); ART.rr(ctx, tx + 2, ty + 2, tw - 4, th - 4, 8); ctx.clip();
-          var wy = ty + th - (th - 4) * lvl;
-          ctx.fillStyle = ART.lg(ctx, tx, wy, tx, ty + th, [[0, "#8fe4ff"], [1, "#1d5fb0"]]);
-          ctx.beginPath(); ctx.moveTo(tx, wy);
-          for (var wx = 0; wx <= tw; wx += 7) ctx.lineTo(tx + wx, wy + Math.sin((wx + now / 150) * .07) * 2.6);
-          ctx.lineTo(tx + tw, ty + th); ctx.lineTo(tx, ty + th); ctx.closePath(); ctx.fill();
-          ctx.restore();
-          ART.txt(ctx, "저수조", tx + tw / 2, ty - 8, 12, P.ink3, 800, "center");
-
-          /* 배관 + 펌프 */
-          ART.pipe(ctx, [[tx + tw, cy], [x + 202, cy]], 10);
-          var pxc = x + 232;
-          ART.shadow(ctx, pxc, cy + 27, 32, 7, .22);
-          ART.rr(ctx, pxc - 30, cy - 25, 60, 50, 11);
-          ctx.fillStyle = ART.lg(ctx, pxc - 30, cy - 25, pxc + 30, cy + 25, [[0, "#f2faff"], [.45, "#a9c0d4"], [1, "#54718b"]]);
-          ctx.fill();
-          ctx.strokeStyle = "#4c6580"; ctx.lineWidth = 1.6; ctx.stroke();
-          ctx.save(); ctx.translate(pxc, cy); ctx.rotate(spin);
-          for (var bl = 0; bl < 6; bl++) {
-            ctx.rotate(Math.PI / 3);
-            ctx.fillStyle = "#2f86d6";
-            ctx.beginPath(); ctx.ellipse(12, 0, 9, 3.2, 0, 0, Math.PI * 2); ctx.fill();
-          }
-          ctx.restore();
-          ctx.fillStyle = "#22394d"; ctx.beginPath(); ctx.arc(pxc, cy, 4, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = "rgba(255,255,255,.5)"; ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.arc(pxc, cy, 15, Math.PI * 1.08, Math.PI * 1.72); ctx.stroke();
-          ART.txt(ctx, playing ? "펌프 기동" : "펌프 정지", pxc, cy - 34, 11, playing ? P.green : P.ink3, 800, "center");
-
-          ART.pipe(ctx, [[x + 262, cy], [x + 306, cy]], 10);
-          var mxc = x + 330;
-          ART.shadow(ctx, mxc, cy + 29, 24, 6, .18);
-          ctx.fillStyle = ART.isDark() ? "#0b1f2b" : "#fdffff";
-          ctx.beginPath(); ctx.arc(mxc, cy, 23, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = P.steel; ctx.lineWidth = 3; ctx.stroke();
-          var mf = Math.min(1, q12 / 8000);
-          ctx.strokeStyle = P.cyan; ctx.lineWidth = 3; ctx.lineCap = "round";
-          ctx.beginPath(); ctx.moveTo(mxc, cy);
-          ctx.lineTo(mxc + Math.cos((-135 + mf * 270) * Math.PI / 180) * 15, cy + Math.sin((-135 + mf * 270) * Math.PI / 180) * 15);
-          ctx.stroke(); ctx.lineCap = "butt";
-          ART.txt(ctx, "유량계", mxc, cy + 40, 11, P.ink3, 800, "center");
-
-          HMI.flowPath(ctx, [[tx + tw, cy], [x + 202, cy], [x + 262, cy], [mxc, cy]], {
-            color: ART.isDark() ? "rgba(120,225,255,.9)" : "rgba(12,110,140,.8)", w: 3,
-            phase: flowT * .08, arrowGap: 100, alpha: playing ? .9 : .28
-          });
-
-          /* 수치 */
-          var sx = x + 386;
-          ART.txt(ctx, "12개 동시 방수", sx, y + 84, 11, P.ink3, 800, "left");
-          ART.txt(ctx, Math.round(q12).toLocaleString("en-US"), sx, y + 112, 20, P.cyan, 800, "left", true);
-          ART.txt(ctx, "L/min", sx + 96, y + 112, 11, P.ink3, 800, "left");
-          ART.txt(ctx, "60분 수원", sx, y + 142, 11, P.ink3, 800, "left");
-          ART.txt(ctx, vol.toFixed(3), sx, y + 170, 20, P.ink, 800, "left", true);
-          ART.txt(ctx, "㎥", sx + 84, y + 170, 11, P.ink3, 800, "left");
+        function fmtMin(m) {
+          m = Math.max(0, Math.min(30, m));
+          var mi = Math.floor(m), ss = Math.floor((m - mi) * 60);
+          return (mi < 10 ? "0" : "") + mi + ":" + (ss < 10 ? "0" : "") + ss;
         }
 
         function paint(now) {
@@ -3625,210 +3754,276 @@
           ctx.clearRect(0, 0, CW, CH);
           ctx.fillStyle = ART.lg(ctx, 0, 0, CW, CH, [[0, P.sky0], [.5, P.sky1], [1, P.sky0]]);
           ctx.fillRect(0, 0, CW, CH);
-          /* hud */
-          ctx.fillStyle = P.cyan; ctx.globalAlpha = .9; ctx.fillRect(22, 14, 4, 26); ctx.globalAlpha = 1;
-          ART.txt(ctx, "ESFR 랙크식 창고 · 단면 A", 36, 34, 22, P.ink, 800, "left");
-          ART.txt(ctx, "왜 13.7 m · K · 최소압력인가 — 플룸을 뚫는 물방울", 36, 52, 14, P.ink3, 700, "left");
-          ART.txt(ctx, HMI.clock(), 976, 34, 21, P.cyan, 800, "right", true);
-          ctx.strokeStyle = P.line; ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(22, 58); ctx.lineTo(976, 58); ctx.stroke();
+          ctx.fillStyle = P.cyan; ctx.globalAlpha = .9; ctx.fillRect(20, 12, 4, 26); ctx.globalAlpha = 1;
+          ART.txt(ctx, "ESFR 랙크식 창고 · 입체 3D", 34, 32, 21, P.ink, 800, "left");
+          ART.txt(ctx, "왜 13.7 m · K · 최소압력인가 — 플룸을 뚫는 물방울", 34, 50, 13, P.ink3, 700, "left");
+          ART.txt(ctx, "화재 경과", 892, 24, 12, P.ink3, 800, "right");
+          ART.txt(ctx, fmtMin(tMin), 978, 46, 27, brk ? (outcome === 2 ? P.red : P.green) : P.cyan, 800, "right", true);
           var stCol = playing ? P.green : P.ink3;
-          ctx.fillStyle = stCol; ctx.beginPath(); ctx.arc(716, 30, 5, 0, Math.PI * 2); ctx.fill();
-          ART.txt(ctx, playing ? "동선 재생 중" : "일시정지", 728, 35, 14, stCol, 800, "left");
+          ctx.fillStyle = stCol; ctx.beginPath(); ctx.arc(740, 30, 4.6, 0, Math.PI * 2); ctx.fill();
+          ART.txt(ctx, playing ? "진행 중" : (tMin > 0 ? "일시정지" : "대기"), 750, 34, 12, stCol, 800, "left");
+          ctx.strokeStyle = P.line; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(20, 54); ctx.lineTo(978, 54); ctx.stroke();
 
           drawScene(P, now);
+          drawBulb(P);
           drawPressure(P);
           drawFlow(P, now);
-          drawPenetration(P, now);
-          drawPump(P, now);
+          drawPenetration(P);
+        }
+
+        function whyText() {
+          var ph = phys(), mn = pmin(), over = OVER[r];
+          var q = KC[k] * Math.sqrt(10 * p), vol = q * 12 * 60 / 1000;
+          var sum, w1, w2, w3;
+          if (over) {
+            sum = "층고 " + H().toFixed(1) + " m — 설치장소 상한 13.7 m 를 넘어 표 2.2.1 에 값이 없습니다.";
+            w1 = "층고 " + H().toFixed(1) + " m 는 2.1.1.1 의 상한(13.7 m) 밖입니다.";
+            w2 = "같은 화재 출력이면 플룸 중심 유속은 높이와 함께 오히려 줄지만, 물이 지나야 할 거리가 길어져 도달 속도가 더 크게 줄어듭니다 (v " + ph.vEff.toFixed(1) + " m/s, Vp " + ph.Vp.toFixed(2) + " m/s).";
+            w3 = "관통 속도비 κ " + ph.add.toFixed(2) + " < 1.0 — 개념 연출에서도 물이 연료면에 닿지 못합니다. 화면의 " + vol.toFixed(1) + " ㎥ 는 임의 압력 계산값입니다.";
+          } else if (mn === null) {
+            sum = "K " + KL[k] + " " + KS[k] + " · " + ROWS[r][0] + " m 행은 표 2.2.1 에 값이 없어 판정하지 않습니다.";
+            w1 = "이 층고와 K 조합은 조문 표에 값이 없습니다.";
+            w2 = "표에 값이 없으므로 최소방사압력을 정할 수 없고, 화면의 수치는 입력한 압력으로 계산한 값입니다.";
+            w3 = "미달이 아니라 판정하지 않음으로 두고, 다른 조합을 고릅니다.";
+          } else if (p >= mn - 1e-9) {
+            sum = "【표】값 충족 — " + fmtMin(brk ? openAt : tOpen()) + " 에 감열체가 74 ℃ 에 닿아 방수하고, 물이 플룸을 뚫고 연료면에 닿습니다.";
+            w1 = "【표】층고 " + ROWS[r][0] + " m 행 · K " + KL[k] + " → 최소 " + mn.toFixed(2) + " MPa, 설정 " + p.toFixed(2) + " MPa.";
+            w2 = "출구 " + ph.v0.toFixed(1) + " m/s 가 낙하하며 " + ph.vEff.toFixed(1) + " m/s 로 줄어도 플룸 중심 유속 " + ph.Vp.toFixed(2) + " m/s 보다 빨라 관통 속도비 κ " + ph.add.toFixed(2) + " ≥ 1.0 입니다.";
+            w3 = outcome === 1 ? "【개념 연출】연료면에 물이 닿아 수증기가 올라오고 불꽃이 잦아듭니다(진압 경향). 60분 수원 " + vol.toFixed(3) + " ㎥ 로 12개가 버팁니다." : "방수가 시작되면 연료면이 젖으며 불꽃이 잦아드는 연출이 됩니다.";
+          } else {
+            sum = "표 값 미달 — 최소 " + mn.toFixed(2) + " MPa 에 " + (mn - p).toFixed(2) + " MPa 모자라 물이 플룸에 밀립니다.";
+            w1 = "【표】K " + KL[k] + " 헤드가 요구하는 선단 압력은 " + mn.toFixed(2) + " MPa 입니다.";
+            w2 = "출구 " + ph.v0.toFixed(1) + " m/s → 연료면 " + ph.vEff.toFixed(1) + " m/s 로, 플룸 중심 유속 " + ph.Vp.toFixed(2) + " m/s 를 넘지 못해 κ " + ph.add.toFixed(2) + " < 1.0 입니다.";
+            w3 = outcome === 2 ? "【개념 연출】작은 액적이 위로 밀려 증발하고, 옆 파렛트와 상단 랙으로 불이 번지는 연출이 됩니다." : "물이 연료면에 닿지 못하면 불꽃이 커지는 연출이 됩니다.";
+          }
+          return { sum: sum, w1: w1, w2: w2, w3: w3 };
         }
 
         function update(speak) {
-          var mn = pmin();
-          var over = OVER[r];
-          var ph = phys();
+          var mn = pmin(), over = OVER[r], ph = phys();
           var q = KC[k] * Math.sqrt(10 * p), q12 = q * 12, vol = q12 * 60 / 1000;
           document.getElementById("es1Min").textContent = (mn === null) ? "—" : mn.toFixed(2);
           document.getElementById("es1Q").textContent = q.toFixed(2);
-          document.getElementById("es1Q12").textContent = Math.round(q12 * 100) / 100;
           document.getElementById("es1Q12").textContent = q12.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
           document.getElementById("es1V").textContent = vol.toFixed(3);
           document.getElementById("es1Pv").textContent = p.toFixed(2);
-          document.getElementById("es1Tag").textContent = ROWS[r][0] + " · " + ROWS[r][1] + " · K " + KL[k] + (k === 3 ? " 상향" : "");
+          document.getElementById("es1Bulb").textContent = bulbT.toFixed(0);
+          var tb = document.getElementById("es1HC"); if (tb) tb.textContent = H().toFixed(1);
+          var hv = document.getElementById("es1Hv"); if (hv) hv.textContent = H().toFixed(1);
+          document.getElementById("es1Tag").textContent = "천장 " + H().toFixed(1) + " · 저장 " + ROWS[r][1] + " · K " + KL[k] + (k === 3 ? " 상향" : "");
           document.getElementById("es1E1").textContent = String(KC[k]);
           document.getElementById("es1E2").textContent = p.toFixed(2) + " MPa";
           document.getElementById("es1E3").textContent = (mn === null) ? "표에 값 없음" : mn.toFixed(2) + " MPa";
           document.getElementById("es1E4").textContent = "√(10 × " + p.toFixed(2) + ") ≈ " + Math.sqrt(10 * p).toFixed(5) + " → " + KC[k] + " × " + Math.sqrt(10 * p).toFixed(5) + " ≈ " + q.toFixed(2) + " L/min";
           document.getElementById("es1E5").textContent = q.toFixed(2) + " × 12 × 60 = " + Math.round(q12 * 60).toLocaleString("en-US") + " L = " + vol.toFixed(3) + " ㎥";
-          /* 원리 접이식 */
           var f1 = document.getElementById("es1F1"); if (f1) f1.textContent = ph.v0.toFixed(2) + " m/s";
           var f2 = document.getElementById("es1F2"); if (f2) f2.textContent = ph.lam.toFixed(1) + " m";
           var f3 = document.getElementById("es1F3"); if (f3) f3.textContent = ph.vEff.toFixed(2) + " m/s";
           var f4 = document.getElementById("es1F4"); if (f4) f4.textContent = ph.Vp.toFixed(2) + " m/s";
           var f5 = document.getElementById("es1F5"); if (f5) f5.textContent = ph.add.toFixed(2) + (ph.add >= 1 ? " ≥ 1.0" : " < 1.0");
           var sum = document.getElementById("es1SumVal");
-          if (sum) sum.textContent = ROWS[r][0] + "·" + ROWS[r][1] + " m · K " + KL[k] + " · " + p.toFixed(2) + " ㎫";
+          if (sum) sum.textContent = H() + "·" + ROWS[r][1] + " m · K " + KL[k] + " · " + p.toFixed(2) + " ㎫";
 
           var cA = document.getElementById("es1ChipA"), cB = document.getElementById("es1ChipB"), cC = document.getElementById("es1ChipC");
           cA.className = "pw-chip"; cB.className = "pw-chip"; cC.className = "pw-chip dim";
           if (over) {
-            cA.textContent = "층고 13.7 m 초과 — 2.1.1.1 위반(설치 불가)";
-            cA.className = "pw-chip bad";
-            cB.textContent = "플룸이 세져 물이 연료면에 못 미침";
-            cB.className = "pw-chip mid";
+            cA.textContent = "층고 13.7 m 초과 — 2.1.1.1 위반(설치 불가)"; cA.className = "pw-chip bad";
+            cB.textContent = "플룸이 세져 물이 연료면에 못 미침"; cB.className = "pw-chip mid";
             cC.textContent = "60분 " + vol.toFixed(3) + " ㎥ · 임의 압력 계산값";
           } else if (mn === null) {
-            cA.textContent = "표에 값 없음 — 판정하지 않음";
-            cA.className = "pw-chip mid";
+            cA.textContent = "표에 값 없음 — 판정하지 않음"; cA.className = "pw-chip mid";
             cB.textContent = "임의 압력의 계산값";
             cC.textContent = "60분 " + vol.toFixed(3) + " ㎥ · 법정 최소수원 아님";
           } else if (p >= mn - 1e-9) {
-            cA.textContent = "표 2.2.1 충족";
-            cA.className = "pw-chip ok";
+            cA.textContent = "【표】2.2.1 충족"; cA.className = "pw-chip ok";
             cB.textContent = "최소 " + mn.toFixed(2) + " ≤ 설정 " + p.toFixed(2) + " MPa";
-            cC.textContent = "60분 " + vol.toFixed(3) + " ㎥";
+            cC.textContent = "60분 " + vol.toFixed(3) + " ㎥ · 계산값";
           } else {
-            cA.textContent = "표 2.2.1 미달";
-            cA.className = "pw-chip bad";
+            cA.textContent = "【표】2.2.1 미달"; cA.className = "pw-chip bad";
             cB.textContent = (mn - p).toFixed(2) + " MPa 부족";
-            cC.textContent = "60분 " + vol.toFixed(3) + " ㎥";
+            cC.textContent = "60분 " + vol.toFixed(3) + " ㎥ · 계산값";
+          }
+          if (Math.abs(H() - ROWS[r][0]) > 0.05) {
+            cB.textContent = (cB.textContent || "") + " · 천장 " + H().toFixed(1) + " m 는 자유 조절(개념)";
           }
 
-          var stg = document.getElementById("es1Stg");
-          if (stg) {
-            stg.textContent = over
-              ? "13.7 m를 넘으면 표에 값이 없습니다 — 플룸이 세져 물이 연료면까지 못 내려갑니다"
-              : ph.add >= 1
-                ? "굵은 액적이 플룸을 뚫고 연료면에 닿습니다 — 같은 조건이 12개 동시 방수의 전제입니다"
-                : "출구 속도가 플룸 상승보다 약해 작은 액적이 위로 밀려 증발합니다 (ADD < RDD)";
-          }
-
-          var txt;
-          if (over) {
-            txt = "층고 " + ROWS[r][0] + " m는 설치장소 구조의 상한 13.7 m를 넘습니다. 표 2.2.1에 이 높이의 값이 없는 이유가 여기 있습니다. 높이가 커지면 플룸이 천장까지 오르며 주변 공기를 더 끌어들여 상승 기류가 세지고, 그 기류를 뚫고 내려와야 하는 물은 약해집니다. 화면의 유량과 60분 수원 " + vol.toFixed(3) + " 세제곱미터는 임의 압력의 계산값이며 법정 최소수원이 아닙니다.";
-          } else if (mn === null) {
-            txt = "최대층고 " + ROWS[r][0] + " m · 최대저장높이 " + ROWS[r][1] + " m 행의 K " + KL[k] + " " + KS[k] + " 칸에는 표 값이 없습니다. 이때는 미달이 아니라 판정하지 않음으로 둡니다. 화면의 유량과 60분 수원 " + vol.toFixed(3) + " 세제곱미터는 입력한 압력으로 계산한 임의 압력의 계산값이며, 표의 법정 최소수원이 아닙니다.";
-          } else if (p >= mn - 1e-9) {
-            txt = "최대층고 " + ROWS[r][0] + " m · 최대저장높이 " + ROWS[r][1] + " m 행의 K " + KL[k] + " " + KS[k] + " 헤드는 최소 " + mn.toFixed(2) + " MPa가 필요합니다. 설정 " + p.toFixed(2) + " MPa는 표 값을 채웁니다. 출구 속도 " + ph.v0.toFixed(2) + " 미터 매초의 물이 낙하하며 " + ph.vEff.toFixed(2) + " 미터 매초로 줄어도 플룸 상승 " + ph.Vp.toFixed(2) + " 미터 매초보다 빨라 연료면에 닿습니다. 선단 유량은 " + q.toFixed(2) + " 리터 매분, 60분 수원은 " + vol.toFixed(3) + " 세제곱미터입니다.";
-          } else {
-            txt = "최소 " + mn.toFixed(2) + " MPa가 필요한데 설정이 " + p.toFixed(2) + " MPa입니다. " + (mn - p).toFixed(2) + " MPa 모자라 출구 속도가 " + ph.v0.toFixed(2) + " 미터 매초로 떨어지고, 연료면 근처에서는 " + ph.vEff.toFixed(2) + " 미터 매초가 됩니다. 플룸 상승 " + ph.Vp.toFixed(2) + " 미터 매초에 밀려 작은 액적은 위로 올라가며 증발합니다. 선단 유량은 " + q.toFixed(2) + " 리터 매분입니다.";
-          }
-          document.getElementById("es1Narr").textContent = txt;
+          var y = whyText();
+          document.getElementById("es1WhySum").textContent = y.sum;
+          document.getElementById("es1W1").textContent = y.w1;
+          document.getElementById("es1W2").textContent = y.w2;
+          document.getElementById("es1W3").textContent = y.w3;
+          document.getElementById("es1Narr").textContent = y.sum + " " + y.w1 + " " + y.w2 + " " + y.w3;
+          updateDOM();
           paint(performance.now());
           if (NARR && NARR.isOn()) NARR.cancel();
         }
 
+        function updateDOM() {
+          var b = document.getElementById("es1Bulb"); if (b) b.textContent = bulbT.toFixed(0);
+          var c = document.getElementById("es1Clk"); if (c) c.textContent = fmtMin(tMin);
+          var tl = document.getElementById("es1Tl"); if (tl) tl.style.width = (tMin / 30 * 100).toFixed(2) + "%";
+          var marks = document.querySelectorAll("#es1Marks span");
+          for (var mi = 0; mi < marks.length; mi++) marks[mi].classList.toggle("on", tMin >= +marks[mi].getAttribute("data-t"));
+          var stg = document.getElementById("es1Stg");
+          if (stg) {
+            if (tMin < 1.2) stg.textContent = "발화 — 플룸이 서서히 올라가며 천장에 열기를 쌓습니다";
+            else if (!brk) stg.textContent = "감열체 " + bulbT.toFixed(0) + " ℃ — 74 ℃ 에 닿으면 벌브가 터져 방수가 시작됩니다";
+            else if (outcome === 1) stg.textContent = "개념 연출 — 연료면이 젖어 불꽃이 잦아드는 진압 경향";
+            else if (outcome === 2) stg.textContent = "개념 연출 — 물이 플룸에 밀려 옆 파렛트·상단 랙으로 번지는 경향";
+            else stg.textContent = "방수 개시 — 화원 위 헤드에서 물이 내려가 관통을 시도합니다";
+          }
+        }
+
         /* ── 조작 ── */
+        NARR = makeNarr("es1NarrBtn", "es1Narr");
+        function setPlay(on) {
+          playing = on;
+          var pb = document.getElementById("es1Play");
+          pb.classList.toggle("on", on);
+          pb.textContent = on ? "⏸ 일시정지" : "▶ 재생";
+          pb.setAttribute("aria-pressed", on ? "true" : "false");
+          if (on) { if (sfx) { HMI.pump(true); if (brk) HMI.spray(true); } }
+          else { HMI.pump(false); HMI.spray(false); }
+          if (!on && NARR && NARR.isOn()) NARR.cancel();
+        }
+        document.getElementById("es1Play").addEventListener("click", function () {
+          if (tMin >= 30) resetRun();
+          setPlay(!playing);
+        });
+        document.getElementById("es1Sfx").addEventListener("click", function () {
+          sfx = !sfx; this.classList.toggle("on", sfx); this.setAttribute("aria-pressed", sfx ? "true" : "false");
+          if (!sfx) { HMI.pump(false); HMI.spray(false); }
+          else if (playing) { HMI.pump(true); if (brk) HMI.spray(true); }
+        });
+        document.getElementById("es1Bgm").addEventListener("click", function () {
+          bgmOn = !bgmOn; this.classList.toggle("on", bgmOn); this.setAttribute("aria-pressed", bgmOn ? "true" : "false");
+          HMI.bgm(bgmOn);
+        });
+
         var rP = document.getElementById("es1Pr");
-        rP.addEventListener("input", function () { p = +rP.value; preName = "custom"; markPresets(); update(true); });
+        rP.addEventListener("input", function () { p = +rP.value; preName = "custom"; markPresets(); resetRun(); update(true); });
+        var rH = document.getElementById("es1Hr");
+        if (rH) rH.addEventListener("input", function () { hC = +rH.value; preName = "custom"; markPresets(); resetRun(); update(true); });
 
-        Array.prototype.forEach.call(document.querySelectorAll("#es1Row .pw-mode"), function (btn) {
-          btn.addEventListener("click", function () {
-            r = +btn.getAttribute("data-row");
-            Array.prototype.forEach.call(document.querySelectorAll("#es1Row .pw-mode"), function (b) { b.classList.toggle("on", b === btn); });
-            preName = "custom"; markPresets(); update(true);
-          });
-        });
-        Array.prototype.forEach.call(document.querySelectorAll("#es1K .pw-mode"), function (btn) {
-          btn.addEventListener("click", function () {
-            k = +btn.getAttribute("data-k");
-            Array.prototype.forEach.call(document.querySelectorAll("#es1K .pw-mode"), function (b) { b.classList.toggle("on", b === btn); });
-            preName = "custom"; markPresets(); update(true); if (sfx) HMI.clack();
-          });
-        });
-
-        function setRow(i) { r = i; Array.prototype.forEach.call(document.querySelectorAll("#es1Row .pw-mode"), function (b) { b.classList.toggle("on", +b.getAttribute("data-row") === i); }); }
         function setK(i) { k = i; Array.prototype.forEach.call(document.querySelectorAll("#es1K .pw-mode"), function (b) { b.classList.toggle("on", +b.getAttribute("data-k") === i); }); }
+        /* K·층고를 고르면 표 2.2.1 의 최소방사압력을 자동으로 세팅한다 */
+        function autoMin() {
+          var mn = pmin();
+          if (mn !== null) { p = mn; rP.value = String(mn); }
+        }
         function markPresets() {
           Array.prototype.forEach.call(document.querySelectorAll("#es1Presets .pw-btn"), function (b) {
             b.classList.toggle("on", b.getAttribute("data-pre") === preName);
           });
         }
+        function resetRun() {
+          tMin = 0; brk = false; openAt = 0; sprayed = 0; outcome = 0; bulbT = 24;
+          DROP.length = FLAME.length = SMOKE.length = SPL.length = STEAM.length = EMBER.length = 0;
+          playing = false;
+          var pb = document.getElementById("es1Play");
+          if (pb) { pb.classList.remove("on"); pb.textContent = "▶ 재생"; pb.setAttribute("aria-pressed", "false"); }
+          try { HMI.pump(false); HMI.spray(false); } catch (e) {}
+        }
+        function setRow(i) {
+          r = i; hC = ROWS[i][0];
+          var hr = document.getElementById("es1Hr"); if (hr) hr.value = String(hC);
+          Array.prototype.forEach.call(document.querySelectorAll("#es1Row .pw-mode"), function (b) { b.classList.toggle("on", +b.getAttribute("data-row") === i); });
+        }
+
+        Array.prototype.forEach.call(document.querySelectorAll("#es1Row .pw-mode"), function (btn) {
+          btn.addEventListener("click", function () {
+            setRow(+btn.getAttribute("data-row")); preName = "custom"; autoMin(); markPresets(); resetRun(); update(true); if (sfx) HMI.clack();
+          });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("#es1K .pw-mode"), function (btn) {
+          btn.addEventListener("click", function () {
+            setK(+btn.getAttribute("data-k")); preName = "custom"; autoMin(); markPresets(); resetRun(); update(true); if (sfx) HMI.clack();
+          });
+        });
+        document.getElementById("es1Reset").addEventListener("click", function () {
+          setRow(2); setK(1); p = 0.28; rP.value = "0.28"; preName = "normal"; markPresets(); resetRun(); update(false); if (sfx) HMI.clack();
+        });
 
         function preset(name) {
           preName = name;
+          resetRun();
           if (name === "normal") { setRow(2); setK(1); p = 0.28; }
-          else if (name === "tall") { setRow(5); setK(1); p = 0.34; }
+          else if (name === "tall") { setRow(5); setK(0); p = 0.34; }
           else if (name === "low") { setRow(0); setK(1); p = 0.10; }
           rP.value = String(p);
           markPresets(); update(true);
-          if (sfx) { if (name === "normal") HMI.chime(); else if (name === "low") HMI.alarm(); else HMI.alarm(); }
+          if (sfx) { if (name === "normal") HMI.chime(); else HMI.alarm(); }
         }
         Array.prototype.forEach.call(document.querySelectorAll("#es1Presets .pw-btn"), function (b) {
           b.addEventListener("click", function () { preset(b.getAttribute("data-pre")); });
         });
 
-        document.getElementById("es1Reset").addEventListener("click", function () {
-          setRow(2); setK(1); p = 0.28; rP.value = "0.28"; pmS = 0.28; preName = "normal";
-          markPresets(); update(false); if (sfx) HMI.clack();
-        });
-
-        var sBtn = document.getElementById("es1Sfx"), bBtn = document.getElementById("es1Bgm");
-        NARR = makeNarr("es1NarrBtn", "es1Narr");
-        sBtn.addEventListener("click", function () {
-          sfx = !sfx; sBtn.classList.toggle("on", sfx); sBtn.setAttribute("aria-pressed", sfx ? "true" : "false");
-          if (!sfx) { HMI.pump(false); HMI.spray(false); }
-          else if (playing) { HMI.pump(true); HMI.spray(true); }
-        });
-        bBtn.addEventListener("click", function () {
-          bgmOn = !bgmOn; bBtn.classList.toggle("on", bgmOn); bBtn.setAttribute("aria-pressed", bgmOn ? "true" : "false");
-          HMI.bgm(bgmOn);
-        });
-
-        var playBtn = document.getElementById("es1Play");
-        function setPlay(on) {
-          playing = on;
-          playBtn.classList.toggle("on", on);
-          playBtn.textContent = on ? "⏸ 일시정지" : "▶ 재생";
-          playBtn.setAttribute("aria-pressed", on ? "true" : "false");
-          if (on) { if (sfx) { HMI.pump(true); HMI.hiss(0.55, 0.022, 760, 0); } setTimeout(function () { if (playing && sfx) HMI.spray(true); }, 300); }
-          else { HMI.pump(false); HMI.spray(false); }
-        }
-        playBtn.addEventListener("click", function () { setPlay(!playing); });
-
         /* ── 루프 ── */
-        var lastT = 0, lastPaint = 0, visible = true, lastClk = "";
+        var lastT = 0, lastPaint = 0, visible = true;
         if ("IntersectionObserver" in window) {
           try { new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { rootMargin: "160px" }).observe(el); } catch (e) {}
         }
         function frame(now) {
-          var dt = lastT ? Math.min(90, now - lastT) : 16; lastT = now;
+          var dt = lastT ? Math.min(80, now - lastT) : 16; lastT = now;
           if (visible) {
             step(dt);
-            if (playing || now - lastPaint > 110) { paint(now); lastPaint = now; }
-            var c = HMI.clock();
-            if (c !== lastClk) { lastClk = c; var ce = document.getElementById("es1Clk"); if (ce) ce.textContent = c; }
+            bulbT = brk ? 76 : Math.min(74, 24 + 50 * Math.pow(clamp((tMin - 0.6) / Math.max(.2, tOpen() - 0.6), 0, 1), 1.5));
+            if (playing || now - lastPaint > 120) {
+              paint(now); lastPaint = now;
+              updateDOM();
+            }
           }
           requestAnimationFrame(frame);
         }
+
+        setRow(2); setK(1);
+        update(false);
         requestAnimationFrame(frame);
 
-        update(false);
+        /* 검증용 */
+        window.__esfr1 = function () {
+          var ph = phys();
+          return { r: r, k: k, p: p, H: H(), SH: SH(), t: tMin, bulb: bulbT, open: brk, outcome: outcome, add: ph.add, sprayR: sprayR(), pmin: pmin(), tOpen: tOpen() };
+        };
       })();
-
-      /* ══ 시뮬레이터 ② — 왜 168/1,000·28 ㎡·이격인가 : 열기류 쏠림과 스키핑 ══
-         2026-12-14 전면 개편
-           · 경사가 한계를 넘으면 천장 제트가 높은 쪽으로만 흘러 화원 위 헤드가 늦게 열린다.
-           · 보·장애물 이격이 모자라면 먼저 열린 헤드의 물이 옆 헤드 감열부를 적셔
-             냉각시키고, 그 헤드는 작동하지 않고 건너뛴다(Skip). */
+      /* ══ 시뮬레이터 ② — 입체 3D 천장 : 왜 168/1,000·28 ㎡·이격인가 ════════
+         2026-12-14 입체 3D 전면 개편
+           · 보 2칸을 아이소 3D 로 세우고, 보 간격 a 를 넓히면 헤드 사이가 멀어진다.
+             살수 반경은 압력·층고로 정해지는 고정값이므로, 간격이 넓을수록
+             바닥의 중첩은 줄고 사각지대가 늘어난다(방향 오류 수정).
+           · 경사가 168/1,000 을 넘으면 천장 제트가 높은 쪽으로 쏠려 화원 직상부
+             헤드는 늦게 열리고, 엉뚱한 높은 쪽 헤드가 먼저 열려 물이 헛돈다.
+           · 배연팬을 켜면 천장 열기류가 흩어져 감열체가 74 ℃ 에 닿지 못한다.
+           · 이격이 모자라면 먼저 열린 헤드의 물이 옆 감열부를 적셔 48 ℃ 로
+             식히고, 그 헤드는 작동을 건너뛴다(Skipping). */
       (function () {
         "use strict";
         var el = document.getElementById("esfr2");
         if (!el) return;
         var cv = document.getElementById("es2Cv");
         var ctx = cv.getContext("2d");
-        var CW = 1000, CH = 620;
+        var CW = 1000, CH = 700;
         (function hidpi() {
           var s = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
           cv.width = Math.round(CW * s); cv.height = Math.round(CH * s);
           try { ctx.setTransform(s, 0, 0, s, 0, 0); } catch (e) {}
         })();
 
-        var a = 1.8, b = 8.0, sl = 0, d = 0.6, h = 120;
-        var sfx = true, bgmOn = false, playing = false;
-        var active = 0, flowT = 0, wetT = 0;
+        var a = 1.8, b = 8.0, sl = 0, d = 0.6, h = 120, fan = false;
+        var sfx = true, bgmOn = false, playing = false, preName = "normal";
+        var tMin = 0, outcome = 0;      /* 0 진행 1 진압 2 확대 */
+        var sprayed = 0, flowT = 0, fanSpin = 0;
         var NARR = null;
-        var preName = "normal";
+
+        var HB = 4.6;                   /* 그림의 기준 층고(m) — 보·경사 구조를 보기 위한 개념 치수 */
+        var VZ2 = 0.42;                 /* 높이 과장률 */
+        function tanS() { return Math.tan(sl * Math.PI / 180); }
+        function W() { return a * 2; }
+        function D() { return Math.min(6, b); }
+        function zc(x) { return HB + (x - W() / 2) * tanS(); }
+        function sprayR() { return 1.55; }      /* 살수 반경 — 보 간격과 무관한 고정값 */
+        function FIRE() { return { x: a / 2, y: D() / 2 }; }
 
         function reqH(x) {
           if (x < 0.3) return 0;
@@ -3852,450 +4047,536 @@
         }
         function slopeOk() { return sl <= 9.5387 + 1e-9; }
         function hOk() { return h >= reqH(d) - 1e-9; }
-        function skipNow() { return !hOk(); }
-
         function rnd(x, y) { return x + Math.random() * (y - x); }
+        function clamp(v, x, y) { return Math.max(x, Math.min(y, v)); }
 
-        var DROP = [], FLAME = [], SMOKE = [], SPL = [], ICE = [], JET = [];
-        var dAcc = 0, fAcc = 0;
-        var GEO = { floor: 372, top: 300, fire: 372 - 0 };
-
-        function ceilYat(x) {
-          /* 오른쪽이 높은 천장 (경사 sl°) */
-          var cxl = 40, cxr = 600;
-          var rise = Math.min(78, Math.tan(sl * Math.PI / 180) * (cxr - cxl) * .82);
-          return 128 - (x - cxl) / (cxr - cxl) * rise;
+        /* ── 헤드 6개 (보 2칸 × 3) ── */
+        function headList() {
+          var out = [], fx = FIRE();
+          for (var bi = 0; bi < 2; bi++) {
+            for (var j = 0; j < 3; j++) {
+              out.push({ i: bi * 3 + j, bay: bi, x: a * (bi + 0.5), y: D() * (j === 0 ? 0.2 : j === 1 ? 0.5 : 0.8) });
+            }
+          }
+          return out;
         }
+        function fireHead() { var l = headList(); return l[1]; }
+        function ductHead() {
+          /* 물이 튀어 감열부를 적시는 쪽 — 화원 위 헤드는 제외하고, 같은 열에서 가장 가까운 헤드 */
+          var l = headList(), fx = FIRE(), dx = fx.x + d, fh = l[1], best = l[4], bd = 1e9;
+          for (var i = 0; i < l.length; i++) {
+            if (l[i].i === fh.i) continue;
+            if (Math.abs(l[i].y - fh.y) > 0.6) continue;
+            var dd = Math.abs(l[i].x - dx);
+            if (dd < bd) { bd = dd; best = l[i]; }
+          }
+          return best;
+        }
+        /* 열을 받는 비율 — 경사가 크면 화원 직상부가 줄고 높은 쪽이 커진다 */
+        function heatRT(hd) {
+          var fx = FIRE(), dx = hd.x - fx.x, dy = hd.y - fx.y;
+          var dist = Math.sqrt(dx * dx + dy * dy), ts = tanS();
+          var over = Math.exp(-dist * dist / 1.1);
+          var high = dx > 0.05 ? Math.exp(-Math.abs(dx - a) / 1.4) : 0;
+          var rt = 0.95 * over * (1 - Math.min(0.78, ts * 3.2)) + 0.95 * high * Math.min(1.6, ts * 4.4) + 0.20 * Math.exp(-dist * dist / 6);
+          if (fan) rt *= 0.30;
+          return rt;
+        }
+        function tOpenHead(hd) { var rt = heatRT(hd); return rt <= 0.01 ? 99 : 3.4 / rt; }
+
+        var opened = {}, wet = {}, skipped = {}, openOrder = [];
+        function resetRun() {
+          opened = {}; wet = {}; skipped = {}; openOrder = [];
+          tMin = 0; outcome = 0; sprayed = 0;
+          playing = false;
+          var pb = document.getElementById("es2Play");
+          if (pb) { pb.classList.remove("on"); pb.textContent = "▶ 재생"; pb.setAttribute("aria-pressed", "false"); }
+          var tl = document.getElementById("es2Tl"); if (tl) tl.style.width = "0%";
+          try { HMI.spray(false); } catch (e) {}
+        }
+
+        /* ── 살수 중첩 · 사각지대 ── */
+        var covKey = "", covCache = null, covBmp = null;
+        function computeCov() {
+          var key = a.toFixed(2) + "|" + b.toFixed(1) + "|" + (ART.isDark() ? "d" : "l");
+          if (covCache && covKey === key) return covCache;
+          var R = sprayR(), hs = headList(), st = 0.1, tot = 0, c1 = 0, c2 = 0;
+          for (var x = st / 2; x < W(); x += st) {
+            for (var y = st / 2; y < D(); y += st) {
+              var n = 0;
+              for (var i = 0; i < hs.length; i++) {
+                var dx = hs[i].x - x, dy = hs[i].y - y;
+                if (dx * dx + dy * dy <= R * R) n++;
+              }
+              tot++; if (n >= 1) c1++; if (n >= 2) c2++;
+            }
+          }
+          covCache = { dead: 1 - c1 / Math.max(1, tot), over: c2 / Math.max(1, tot), cover: c1 / Math.max(1, tot), R: R };
+          covKey = key;
+          covBmp = null;
+          return covCache;
+        }
+        function buildCov(P, ppm) {
+          if (covBmp) return covBmp;
+          var w = Math.max(4, Math.round(W() * ppm)), hh = Math.max(4, Math.round(D() * ppm));
+          var c2 = document.createElement("canvas"); c2.width = w; c2.height = hh;
+          var o = c2.getContext("2d");
+          var dark = ART.isDark();
+          o.fillStyle = dark ? "rgba(190,40,30,.34)" : "rgba(214,48,32,.22)";
+          o.fillRect(0, 0, w, hh);
+          var R = sprayR() * ppm, hs = headList(), i;
+          o.globalCompositeOperation = "destination-out";
+          for (i = 0; i < hs.length; i++) {
+            var g = o.createRadialGradient(hs[i].x * ppm, hs[i].y * ppm, R * 0.82, hs[i].x * ppm, hs[i].y * ppm, R);
+            g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+            o.fillStyle = g; o.beginPath(); o.arc(hs[i].x * ppm, hs[i].y * ppm, R, 0, Math.PI * 2); o.fill();
+          }
+          o.globalCompositeOperation = "source-over";
+          for (i = 0; i < hs.length; i++) {
+            o.fillStyle = dark ? "rgba(90,200,255,.20)" : "rgba(56,150,230,.16)";
+            o.beginPath(); o.arc(hs[i].x * ppm, hs[i].y * ppm, R, 0, Math.PI * 2); o.fill();
+          }
+          /* 보 경계선 */
+          o.strokeStyle = dark ? "rgba(160,220,255,.55)" : "rgba(40,90,130,.45)";
+          o.lineWidth = 2;
+          for (i = 0; i <= 2; i++) { o.beginPath(); o.moveTo(i * a * ppm, 0); o.lineTo(i * a * ppm, hh); o.stroke(); }
+          covBmp = c2;
+          return c2;
+        }
+
+        /* ── 파티클 ── */
+        var DROP = [], FLAME = [], SMOKE = [], SPL = [];
+        var dAcc = 0, fAcc = 0, sAcc = 0;
+        function sprayHeadIdx() {
+          if (openOrder.length) return openOrder[0];
+          return -1;
+        }
+        function spawnDrop() {
+          var idx = sprayHeadIdx(); if (idx < 0) return;
+          var hs = headList(), hd = hs[idx];
+          if (DROP.length > 80) return;
+          var ang = Math.random() * Math.PI * 2, rr = Math.random() * 0.1;
+          DROP.push({ x: hd.x + Math.cos(ang) * rr, y: hd.y + Math.sin(ang) * rr, z: zc(hd.x) - 0.7, vx: Math.cos(ang) * .3, vy: Math.sin(ang) * .3, vz: -4.4, r: rnd(.05, .09), life: 0 });
+        }
+        function spawnFlame() {
+          var fx = FIRE();
+          if (FLAME.length > 22) return;
+          FLAME.push({ x: fx.x + rnd(-0.3, 0.3), y: fx.y + rnd(-0.3, 0.3), z: rnd(0.05, 0.4), s: rnd(.5, 1.1), life: 0, ttl: rnd(36, 74), seed: Math.random() * 6 });
+        }
+        function spawnSmoke() {
+          var fx = FIRE();
+          if (SMOKE.length > 24) return;
+          SMOKE.push({ x: fx.x + rnd(-0.3, 0.3), y: fx.y + rnd(-0.3, 0.3), z: rnd(1.2, HB * .8), vz: rnd(.3, .7), life: 0, ttl: rnd(60, 120), r: rnd(.3, .6) });
+        }
+        function spawnSplash(x, y, z) {
+          for (var i = 0; i < 3; i++) if (SPL.length < 70) SPL.push({ x: x, y: y, z: z, vx: rnd(-.8, .8), vy: rnd(-.8, .8), vz: rnd(.6, 1.8), life: 0, ttl: rnd(10, 22), r: rnd(.02, .05) });
+        }
+        function plumeR(z) { return 0.14 + 0.09 * z + 0.22 * Math.pow(clamp(z / HB, 0, 1), 1.4); }
 
         function step(dt) {
-          var q = Math.min(3, dt / 16.7);
-          if (playing) flowT += dt;
-          active += ((playing ? 1 : 0) - active) * Math.min(1, .12 * q);
-          if (!hOk()) wetT = Math.min(1, wetT + (playing ? .012 : .004) * q);
-          else wetT = Math.max(0, wetT - .02 * q);
-
+          var sec = dt / 1000;
           if (playing) {
-            dAcc += 4.2 * q;
-            while (dAcc >= 1) {
-              dAcc -= 1;
-              if (DROP.length < 40) DROP.push({ x: 420 + rnd(-13, 13), y: rnd(222, 230), vx: rnd(-1.4, 1.4), vy: rnd(3.0, 4.4), r: rnd(1.7, 3.4), life: 0 });
+            tMin = Math.min(30, tMin + sec * 2.5);
+            flowT += dt * (playing ? 1 : 0);
+            fanSpin += sec * (fan ? 9 : 0);
+            if (tMin >= 30) setPlay(false);
+          }
+          var hs = headList(), i, hd;
+          cursor = 0;
+          /* 감열 → 개방 */
+          for (i = 0; i < hs.length; i++) {
+            hd = hs[i];
+            if (opened[hd.i] || wet[hd.i]) continue;
+            if (tMin >= tOpenHead(hd) && !fan) {
+              opened[hd.i] = tMin; openOrder.push(hd.i);
+              if (sfx) HMI.chime();
+              /* 이격 미달 — 먼저 열린 헤드의 물이 옆 감열부를 적신다 */
+              var dh = ductHead();
+              if (!hOk() && hd.i === fireHead().i && dh.i !== hd.i && !opened[dh.i]) {
+                wet[dh.i] = true; skipped[dh.i] = true;
+                if (sfx) HMI.hiss(.5, .03, 1400, .2);
+              }
             }
           }
-          fAcc += (playing ? .9 : .5) * q;
-          while (fAcc >= 1) {
-            fAcc -= 1;
-            if (FLAME.length < 14) FLAME.push({ x: rnd(388, 452), y: rnd(320, 332), w: rnd(14, 24), h: rnd(30, 58), life: 0, ttl: rnd(40, 78), seed: Math.random() * 6 });
-            if (SMOKE.length < 24) SMOKE.push({ x: rnd(380, 470), y: rnd(190, 280), vx: rnd(-.4, .4), vy: rnd(-.5, -.14), life: 0, ttl: rnd(80, 150), r: rnd(16, 30) });
+          if (outcome === 0 && tMin > 1) {
+            var ft = tOpenHead(fireHead());
+            if (fan && tMin >= 12) outcome = 2;                        /* 미작동 → 연소 확대 */
+            else if (openOrder.length) {
+              var first = openOrder[0];
+              if (first !== fireHead().i) outcome = 2;                  /* 엉뚱한 헤드 방수 */
+              else if (skipped[ductHead().i]) outcome = 2;              /* 스키핑 */
+              else if (tMin >= opened[first] + 8) outcome = 1;
+              else if (tMin >= opened[first] + 12) outcome = 2;
+            } else if (tMin >= 26) outcome = 2;
           }
-          var i, o;
-          var duct = ductGeo();
+          if (openOrder.length) sprayed = Math.min(1, sprayed + sec * 1.6);
+
+          var fireI = fireLevel();
+          fAcc += (2 + fireI * 7) * sec;
+          while (fAcc >= 1) { fAcc -= 1; spawnFlame(); }
+          sAcc += (0.7 + fireI * 1.6) * sec;
+          while (sAcc >= 1) { sAcc -= 1; spawnSmoke(); }
+          if (openOrder.length && playing) {
+            dAcc += 22 * Math.min(1, sprayed * 3) * sec;
+            while (dAcc >= 1) { dAcc -= 1; spawnDrop(); }
+          }
+          for (i = FLAME.length - 1; i >= 0; i--) { var f = FLAME[i]; f.life += dt / 16.7; if (f.life > f.ttl) FLAME.splice(i, 1); }
+          for (i = SMOKE.length - 1; i >= 0; i--) { var sm = SMOKE[i]; sm.life += dt / 16.7; sm.z += sm.vz * sec; sm.x += Math.sin(sm.life * .04) * .003; sm.r += .0025; if (sm.life > sm.ttl || sm.z > HB) SMOKE.splice(i, 1); }
           for (i = DROP.length - 1; i >= 0; i--) {
-            o = DROP[i]; o.life += q; o.x += o.vx * q; o.y += o.vy * q;
-            /* 장애물 상판에 부딪히면 튀어 옆 감열부로 간다 */
-            if (o.x > duct.x && o.x < duct.x + duct.w && o.y > duct.y - 6 && o.y < duct.y + 8) {
-              for (var s2 = 0; s2 < 3; s2++) {
-                if (SPL.length < 80) SPL.push({ x: o.x, y: duct.y - 4, vx: rnd(1.4, 3.4), vy: rnd(-2.4, -1.0), life: 0, ttl: rnd(16, 30), r: rnd(1, 2.4) });
-              }
-              if (!hOk() && ICE.length < 40) ICE.push({ x: rnd(530, 548), y: rnd(206, 224), vx: rnd(-.4, .4), vy: rnd(-.7, .3), life: 0, ttl: rnd(30, 60), r: rnd(1.4, 3) });
-              DROP.splice(i, 1); continue;
-            }
-            if (o.y > 318 && o.y < 376) { if (SPL.length < 70) SPL.push({ x: o.x, y: 318, vx: rnd(-1.6, 1.6), vy: rnd(-1.8, -.4), life: 0, ttl: rnd(8, 18), r: rnd(1, 2.2) }); DROP.splice(i, 1); continue; }
-            if (o.life > 220) DROP.splice(i, 1);
+            var o = DROP[i]; o.life += sec; o.vz -= 4 * sec;
+            o.x += o.vx * sec; o.y += o.vy * sec; o.z += o.vz * sec;
+            if (o.z <= 0.04) { spawnSplash(o.x, o.y, .05); DROP.splice(i, 1); continue; }
+            if (o.life > 5) DROP.splice(i, 1);
           }
-          for (i = FLAME.length - 1; i >= 0; i--) { o = FLAME[i]; o.life += q; if (o.life > o.ttl) FLAME.splice(i, 1); }
-          for (i = SMOKE.length - 1; i >= 0; i--) { o = SMOKE[i]; o.life += q; o.x += o.vx * q; o.y += o.vy * q; o.r *= (1 + .004 * q); if (o.life > o.ttl) SMOKE.splice(i, 1); }
-          for (i = SPL.length - 1; i >= 0; i--) { o = SPL[i]; o.life += q; o.x += o.vx * q; o.y += o.vy * q; o.vy += .19 * q; if (o.life > o.ttl) SPL.splice(i, 1); }
-          for (i = ICE.length - 1; i >= 0; i--) { o = ICE[i]; o.life += q; o.x += o.vx * q; o.y += o.vy * q; if (o.life > o.ttl) ICE.splice(i, 1); }
+          for (i = SPL.length - 1; i >= 0; i--) { var s3 = SPL[i]; s3.life += dt / 16.7; s3.x += s3.vx * sec; s3.y += s3.vy * sec; s3.vz -= 5 * sec; s3.z += s3.vz * sec; if (s3.z < .02 || s3.life > s3.ttl) SPL.splice(i, 1); }
+        }
+        var cursor = 0;
+
+        function fireLevel() {
+          if (tMin < 0.2) return 0.06;
+          var base = 0.3 + 0.7 * clamp(tMin / 6, 0, 1);
+          if (outcome === 1) return Math.max(0.05, base * (1 - clamp(tMin - 12, 0, 30) / 12));
+          if (outcome === 2) return Math.min(1.4, base * (1 + clamp(tMin - 8, 0, 30) / 20));
+          return base;
+        }
+        function fmtMin(m) {
+          m = clamp(m, 0, 30);
+          var mi = Math.floor(m), ss = Math.floor((m - mi) * 60);
+          return (mi < 10 ? "0" : "") + mi + ":" + (ss < 10 ? "0" : "") + ss;
         }
 
-        function ductGeo() {
-          /* 장애물 덕트 — 화원 위 헤드의 오른쪽, 수평거리 d·수직거리 h */
-          var hy = 216 + Math.min(150, h * .16);
-          var hx2 = 420;
-          var w = 84, hh = 20;
-          var x = hx2 + d * 52 + 6;
-          return { x: x, y: hy, w: w, h: hh, hx: hx2 };
+        /* ── 바닥 비트맵 ── */
+        var fl2 = null, fl2Key = "";
+        function buildFloor2(P, ppm) {
+          var key = (ART.isDark() ? "d" : "l");
+          if (fl2 && fl2Key === key) return fl2;
+          var w = Math.round(W() * ppm), hh = Math.round(D() * ppm);
+          var c2 = document.createElement("canvas"); c2.width = w; c2.height = hh;
+          var o = c2.getContext("2d");
+          var g = o.createLinearGradient(0, 0, w, hh);
+          g.addColorStop(0, P.floor1); g.addColorStop(1, P.floor0);
+          o.fillStyle = g; o.fillRect(0, 0, w, hh);
+          o.strokeStyle = P.plank || "rgba(120,72,28,.16)"; o.lineWidth = 1.2;
+          for (var v = 0; v <= hh; v += ppm * 0.5) { o.beginPath(); o.moveTo(0, v); o.lineTo(w, v); o.stroke(); }
+          o.strokeStyle = ART.isDark() ? "rgba(140,200,240,.08)" : "rgba(120,80,36,.12)";
+          for (var u = 0; u <= w; u += ppm * 0.5) { o.beginPath(); o.moveTo(u, 0); o.lineTo(u, hh); o.stroke(); }
+          fl2 = c2; fl2Key = key;
+          return c2;
         }
 
-        /* ══ 장면 ══════════════════════════════════════════════ */
-        var SCN2 = { x0: 24, y0: 58, x1: 616, y1: 392, floor: 376, fire: 420, top: 320, pipeY: 176 };
-
-        function ceilYat(x) {
-          /* 오른쪽이 높은 천장 (경사 sl°) */
-          var cxl = 40, cxr = 600;
-          var rise = Math.min(88, Math.tan(sl * Math.PI / 180) * (cxr - cxl) * .95);
-          return 152 - (x - cxl) / (cxr - cxl) * rise;
-        }
-        function vignette(c, x0, y0, x1, y1) {
-          var g = c.createRadialGradient((x0 + x1) / 2, (y0 + y1) / 2, Math.min(x1 - x0, y1 - y0) * .28,
-            (x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, y1 - y0) * .78);
-          g.addColorStop(0, "rgba(0,0,0,0)");
-          g.addColorStop(1, ART.isDark() ? "rgba(0,0,0,.42)" : "rgba(90,60,20,.16)");
-          c.fillStyle = g; c.fillRect(x0, y0, x1 - x0, y1 - y0);
-        }
-
+        /* ── 장면 ── */
+        var SCN = { x0: 6, y0: 54, x1: 486, y1: 640 };
         function drawScene(P, now) {
-          var x0 = SCN2.x0, y0 = SCN2.y0, x1 = SCN2.x1, y1 = SCN2.y1;
-          var floor = SCN2.floor, dark = ART.isDark();
-          var okS = slopeOk(), okB = beamOk(), okH = hOk();
-          var cxl = 40, cxr = 600;
-
-          ctx.save(); ART.rr(ctx, x0, y0, x1 - x0, y1 - y0, 16); ctx.clip();
-          ctx.fillStyle = ART.lg(ctx, x0, y0, x1, y1, [[0, P.sky0], [.56, P.sky1], [1, P.sky2]]);
-          ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
-          ctx.fillStyle = ART.lg(ctx, x0, y0, x0, floor, [[0, P.wallLt], [.54, P.wall], [1, P.wall2]]);
-          ctx.fillRect(x0, y0, x1 - x0, floor - y0);
-          ctx.strokeStyle = dark ? "rgba(160,200,235,.07)" : "rgba(150,112,62,.15)"; ctx.lineWidth = 1.2;
-          for (var wx = x0 + 70; wx < x1; wx += 92) { ctx.beginPath(); ctx.moveTo(wx, y0); ctx.lineTo(wx, floor); ctx.stroke(); }
-
-          /* 바닥 */
-          ctx.fillStyle = ART.lg(ctx, x0, floor, x0, y1, [[0, P.floor0], [1, ART.shade(P.floor1, -.12)]]);
-          ctx.fillRect(x0, floor, x1 - x0, y1 - floor);
-          ctx.strokeStyle = P.plank; ctx.lineWidth = 1.3;
-          for (var i = 0; i < 7; i++) { var py = floor + 3 + i * ((y1 - floor) / 7); ctx.beginPath(); ctx.moveTo(x0, py); ctx.lineTo(x1, py); ctx.stroke(); }
-          for (var vx = x0 + 28; vx < x1; vx += 66) { ctx.beginPath(); ctx.moveTo(vx, floor); ctx.lineTo(vx - 15, y1); ctx.stroke(); }
-          ctx.globalAlpha = dark ? .1 : .24;
-          ctx.fillStyle = ART.rg(ctx, 420, floor + 8, 4, 170, [[0, "rgba(255,236,190,.95)"], [1, "rgba(255,236,190,0)"]]);
-          ctx.beginPath(); ctx.ellipse(420, floor + 10, 170, 16, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.globalAlpha = 1;
-
-          /* 천장 — 경사 슬래브 + 트러스 */
-          ctx.beginPath();
-          ctx.moveTo(cxl, ceilYat(cxl)); ctx.lineTo(cxr, ceilYat(cxr));
-          ctx.lineTo(cxr, ceilYat(cxr) + 14); ctx.lineTo(cxl, ceilYat(cxl) + 14); ctx.closePath();
-          ctx.fillStyle = ART.lg(ctx, cxl, ceilYat(cxl), cxr, ceilYat(cxr), dark ? [[0, "#2b4763"], [1, "#20364d"]] : [[0, ART.shade(P.wallLt, .14)], [1, ART.shade(P.beam, -.02)]]);
-          ctx.fill();
-          ctx.strokeStyle = dark ? "rgba(255,255,255,.10)" : "rgba(255,255,255,.55)"; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(cxl, ceilYat(cxl) + 3); ctx.lineTo(cxr, ceilYat(cxr) + 3); ctx.stroke();
-          ctx.strokeStyle = P.beamD; ctx.lineWidth = 3.6;
-          ctx.beginPath(); ctx.moveTo(cxl, ceilYat(cxl) + 34); ctx.lineTo(cxr, ceilYat(cxr) + 34); ctx.stroke();
-          ctx.lineWidth = 2;
-          for (var tx = cxl + 12; tx < cxr - 26; tx += 52) {
-            ctx.beginPath();
-            ctx.moveTo(tx, ceilYat(tx) + 15); ctx.lineTo(tx + 26, ceilYat(tx + 26) + 34); ctx.lineTo(tx + 52, ceilYat(tx + 52) + 15);
-            ctx.stroke();
-          }
-          ART.txt(ctx, "천장 기울기 " + sl.toFixed(1) + "°", cxl + 10, ceilYat(cxl) - 10, 14, okS ? P.ink2 : P.amber, 800, "left");
-          ART.txt(ctx, "1,000분의 168 = 9.5387°", cxr - 8, ceilYat(cxr) - 10, 12, P.ink3, 700, "right");
-
-          /* 매달린 조명 — 창고의 따뜻한 빛 */
-          (function () {
-            [180, 470].forEach(function (lx) {
-              var cy2 = ceilYat(lx);
-              ctx.strokeStyle = P.beamD; ctx.lineWidth = 1.5;
-              ctx.beginPath(); ctx.moveTo(lx, cy2 + 34); ctx.lineTo(lx, cy2 + 46); ctx.stroke();
-              ART.lamp(ctx, lx, cy2 + 52, 9);
-              ctx.save(); ctx.globalAlpha = dark ? .26 : .14;
-              ctx.fillStyle = ART.lg(ctx, lx, cy2 + 58, lx, floor, [[0, "rgba(255,226,150,.85)"], [1, "rgba(255,226,150,0)"]]);
-              ctx.beginPath(); ctx.moveTo(lx - 9, cy2 + 58); ctx.lineTo(lx - 50, floor); ctx.lineTo(lx + 50, floor); ctx.lineTo(lx + 9, cy2 + 58);
-              ctx.closePath(); ctx.fill(); ctx.restore();
-            });
-          })();
-
-          /* 가지배관 */
-          ART.pipe(ctx, [[46, SCN2.pipeY], [596, SCN2.pipeY]], 12, { flange: true });
-          for (var hz2 = 120; hz2 < 590; hz2 += 160) {
-            ctx.strokeStyle = P.steelD; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(hz2, ceilYat(hz2) + 34); ctx.lineTo(hz2, SCN2.pipeY); ctx.stroke();
-          }
-
-          /* 열기류 — 천장을 타고 흐르는 제트 */
-          var jetY = function (x) { return ceilYat(x) + 26; };
-          for (var jj = 0; jj < 6; jj++) {
-            var jt = ((flowT * .00040) + jj / 6) % 1;
-            var jx = 250 + jt * 330;
-            var jal = Math.sin(Math.min(1, jt * 1.15) * Math.PI) * (okS ? .5 : 1);
-            ART.riseArrow(ctx, jx, jetY(jx) + 6, 10, 6, jal, okS ? (dark ? "#ffd79a" : "#c26a00") : (dark ? "#ff9a5a" : "#d93a10"));
-          }
-
-          /* 왼쪽 적재 랙 — 빈 벽을 채우고 깊이를 만든다 */
-          (function () {
-            var rx = 62, rw = 180, tiers = [268, 322];
-            ART.shadow(ctx, rx + rw / 2, floor + 2, rw * .55, 9, .24);
-            ctx.fillStyle = P.steelD;
-            ctx.fillRect(rx, tiers[0], 9, floor - tiers[0]);
-            ctx.fillRect(rx + rw - 9, tiers[0], 9, floor - tiers[0]);
-            ctx.fillStyle = "rgba(255,255,255,.28)";
-            ctx.fillRect(rx + 2, tiers[0], 2.4, floor - tiers[0]);
-            var cols = [P.crateC, P.crateE, P.crateB, P.crateD, P.crateF, P.crateA];
-            for (var t = 0; t < tiers.length; t++) {
-              var ty = tiers[t];
-              ctx.fillStyle = ART.lg(ctx, rx, ty, rx, ty + 9, [[0, P.steelL], [1, P.steelD]]);
-              ART.rr(ctx, rx, ty, rw, 9, 3); ctx.fill();
-              var px = rx + 10, pw = rw - 20;
-              ART.block(ctx, px, ty - 8, pw, 8, 6, P.pallet, { r: 2 });
-              var n = 3, gap = 5, cw = (pw - gap * (n + 1)) / n;
-              for (var ci = 0; ci < n; ci++) {
-                var cx = px + gap + ci * (cw + gap);
-                ART.crate(ctx, cx, ty - 8 - 30, cw, 30, 7, cols[(ci + t * 2) % cols.length]);
-              }
-            }
-          })();
-
-          /* 플룸 — 화원에서 천장까지 솟는 뜨거운 기류 */
-          var ctopA = ceilYat(420);
+          var dark = ART.isDark(), fx = FIRE(), fireI = fireLevel();
+          var hs = headList(), i, hd, dd;
           ctx.save();
-          if (dark) ctx.globalCompositeOperation = "lighter";
-          ctx.fillStyle = ART.rg(ctx, 420, SCN2.top, 4, 170,
-            [[0, "rgba(255,158,52," + (dark ? .62 : .34) + ")"], [.45, "rgba(255,126,34," + (dark ? .26 : .17) + ")"], [1, "rgba(255,90,20,0)"]]);
-          ctx.beginPath();
-          ctx.moveTo(398, SCN2.top);
-          ctx.quadraticCurveTo(372, 250, 378, ctopA + 10);
-          ctx.lineTo(462, ctopA + 10);
-          ctx.quadraticCurveTo(468, 250, 442, SCN2.top);
-          ctx.closePath(); ctx.fill();
-          /* 천장에 부딪힌 뜨거운 층 — 경사가 크면 높은 쪽으로만 밝다 */
-          var hg = ctx.createLinearGradient(60, 0, 592, 0);
-          if (okS) { hg.addColorStop(0, "rgba(255,180,90,.05)"); hg.addColorStop(.5, "rgba(255,180,90,.20)"); hg.addColorStop(1, "rgba(255,180,90,.05)"); }
-          else { hg.addColorStop(0, "rgba(255,170,80,0)"); hg.addColorStop(.45, "rgba(255,170,80,.14)"); hg.addColorStop(1, "rgba(255,150,60,.34)"); }
-          ctx.fillStyle = hg;
-          ctx.beginPath();
-          ctx.moveTo(60, ceilYat(60) + 46); ctx.lineTo(592, ceilYat(592) + 46);
-          ctx.lineTo(592, ceilYat(592) - 4); ctx.lineTo(60, ceilYat(60) - 4); ctx.closePath(); ctx.fill();
-          ctx.restore();
+          ART.rr(ctx, SCN.x0, SCN.y0, SCN.x1 - SCN.x0, SCN.y1 - SCN.y0, 16); ctx.clip();
+          ctx.fillStyle = ART.lg(ctx, SCN.x0, SCN.y0, SCN.x0, SCN.y1,
+            dark ? [[0, "#0b1b33"], [.55, "#123152"], [1, "#081324"]] : [[0, P.sky0], [.5, P.sky1], [1, P.sky2]]);
+          ctx.fillRect(SCN.x0, SCN.y0, SCN.x1 - SCN.x0, SCN.y1 - SCN.y0);
 
-          /* 화염·연료면 */
-          ART.shadow(ctx, 420, floor + 2, 78, 10, .3);
-          ART.block(ctx, 372, SCN2.top, 96, floor - SCN2.top - 2, 12, P.crateA, { r: 6 });
-          ART.block(ctx, 392, SCN2.top - 18, 48, 20, 9, P.crateB, { r: 4 });
-          for (var fi = 0; fi < FLAME.length; fi++) {
-            var f = FLAME[fi], ft = f.life / f.ttl, sc = 1 - Math.abs(.5 - ft) * .8;
-            ART.flame(ctx, f.x, f.y, f.w * sc, f.h * sc, (f.life + now * .01) * .06, f.seed);
+          /* 카메라 — 보 2칸이 화면(6~486 × 54~640)에 꽉 차게, 위아래 여백을 반씩 둔다 */
+          var C30 = Math.cos(Math.PI / 6), S30 = Math.sin(Math.PI / 6);
+          var top = Math.max(zc(0), zc(W()));
+          var wu = (W() + D()) * C30;
+          var hu = (W() + D()) * S30 + top * VZ2;
+          var S = Math.min(462 / Math.max(1, wu), 520 / Math.max(1, hu));
+          var ox = 246 - (W() / 2 - D() / 2) * C30 * S;
+          var oy = ((84 + top * VZ2 * S) + (614 - (W() + D()) * S30 * S)) / 2;
+          ISO.set(ctx, S, ox, oy, VZ2);
+
+          /* 뒤 벽 */
+          ISO.poly([ISO.pt(0, 0, 0), ISO.pt(W(), 0, 0), ISO.pt(W(), 0, zc(W())), ISO.pt(0, 0, zc(0))],
+            ART.lg(ctx, 0, ISO.py(0, 0, top), 0, ISO.py(W(), D(), 0), dark ? [[0, "#1e3448"], [1, "#152538"]] : [[0, "#fff8e6"], [1, "#ecd9b4"]]));
+          ISO.poly([ISO.pt(0, 0, 0), ISO.pt(0, D(), 0), ISO.pt(0, D(), zc(0)), ISO.pt(0, 0, zc(0))],
+            dark ? "rgba(30,52,72,.9)" : "rgba(240,224,190,.9)");
+          for (var wx = 1.2; wx < W(); wx += 1.2) ISO.line3(wx, 0, 0, wx, 0, zc(wx), dark ? "rgba(160,210,240,.10)" : "rgba(150,110,60,.15)", 1);
+          ISO.line3(0, 0, 0, 0, 0, zc(0), dark ? "rgba(200,240,255,.35)" : "rgba(90,110,130,.45)", 1.5);
+          ISO.line3(0, D(), 0, 0, D(), zc(0), dark ? "rgba(200,240,255,.45)" : "rgba(90,110,130,.55)", 1.8);
+          ISO.line3(W(), D(), 0, W(), D(), zc(W()), dark ? "rgba(200,240,255,.35)" : "rgba(90,110,130,.45)", 1.5);
+          ISO.line3(0, D(), 0, W(), D(), 0, dark ? "rgba(200,240,255,.35)" : "rgba(90,110,130,.45)", 1.4);
+
+          /* 바닥 + 살수 중첩/사각지대 */
+          ISO.plane(buildFloor2(P, 20), 0, 0, 0, 20);
+          ISO.plane(buildCov(P, 18), 0, 0, 0.01, 18);
+          ISO.line3(0, 0, .02, W(), 0, .02, dark ? "rgba(160,220,255,.4)" : "rgba(40,90,130,.35)", 1.2);
+          ISO.line3(W(), 0, .02, W(), D(), .02, dark ? "rgba(160,220,255,.4)" : "rgba(40,90,130,.35)", 1.2);
+          ISO.line3(W(), D(), .02, 0, D(), .02, dark ? "rgba(160,220,255,.4)" : "rgba(40,90,130,.35)", 1.2);
+          ISO.line3(0, D(), .02, 0, 0, .02, dark ? "rgba(160,220,255,.4)" : "rgba(40,90,130,.35)", 1.2);
+
+          /* 천장 — 앞쪽 절반만 덮는 슬래브(단면처럼 잘라 본 느낌) + 뒤쪽은 얇은 유리면 */
+          var dCut = D() * 0.52;
+          ISO.poly([ISO.pt(0, 0, zc(0)), ISO.pt(W(), 0, zc(W())), ISO.pt(W(), D(), zc(W())), ISO.pt(0, D(), zc(0))],
+            dark ? "rgba(80,140,180,.10)" : "rgba(170,195,215,.14)");
+          ISO.poly([ISO.pt(0, 0, zc(0)), ISO.pt(W(), 0, zc(W())), ISO.pt(W(), dCut, zc(W())), ISO.pt(0, dCut, zc(0))],
+            dark ? "rgba(70,120,160,.42)" : "rgba(178,194,208,.80)");
+          for (var cgx = 0.6; cgx < W(); cgx += 0.6) ISO.line3(cgx, 0, zc(cgx), cgx, dCut, zc(cgx), dark ? "rgba(180,230,255,.12)" : "rgba(110,132,152,.30)", 1);
+          for (var cgy = 0.6; cgy < dCut; cgy += 0.6) ISO.line3(0, cgy, zc(0), W(), cgy, zc(W()), dark ? "rgba(180,230,255,.10)" : "rgba(110,132,152,.24)", 1);
+          ISO.line3(0, dCut, zc(0), W(), dCut, zc(W()), dark ? "rgba(200,240,255,.7)" : "rgba(70,95,115,.75)", 2);
+          ISO.line3(0, 0, zc(0), W(), 0, zc(W()), dark ? "rgba(170,220,250,.65)" : "rgba(120,150,175,.75)", 2);
+          ISO.line3(0, D(), zc(0), W(), D(), zc(W()), dark ? "rgba(170,220,250,.65)" : "rgba(120,150,175,.75)", 2);
+          ISO.line3(0, 0, zc(0), 0, D(), zc(0), dark ? "rgba(170,220,250,.5)" : "rgba(120,150,175,.6)", 1.5);
+          ISO.line3(W(), 0, zc(W()), W(), D(), zc(W()), dark ? "rgba(170,220,250,.5)" : "rgba(120,150,175,.6)", 1.5);
+
+          /* 보 — 보 간격 a */
+          for (i = 0; i <= 2; i++) {
+            var bx = i * a - 0.07;
+            var ok = beamOk();
+            var bz = zc(i * a) - 0.4;
+            ISO.box(clamp(bx, 0, W() - 0.14), 0, bz, 0.14, D(), 0.32,
+              ok ? (dark ? "#5f7d99" : "#7f95a8") : "#c9a24a");
+            ISO.box(clamp(bx - 0.04, 0, W() - 0.22), 0, bz + 0.32, 0.22, D(), 0.08,
+              ok ? (dark ? "#8fb3cf" : "#b7c7d6") : "#e0b96a");
           }
-          for (var si = 0; si < SMOKE.length; si++) {
-            var sm = SMOKE[si], st = sm.life / sm.ttl;
-            ctx.globalAlpha = (1 - st) * (dark ? .12 : .08);
+
+          /* 보 구획 면적 라벨 */
+          ISO.label("보 " + a.toFixed(1) + " m", a * 0.5, -0.12, zc(a * 0.5) + 0.1, 12,
+            beamOk() ? (dark ? "#bcd6ea" : "#3c5a73") : (dark ? "#ffc46b" : "#a4530a"), 800, "center");
+          ISO.label("A = " + (a * b).toFixed(1) + " ㎡ " + (a * b <= 28 ? "≤ 28" : "> 28"), W() + 0.1, D() * 0.5, 0.05, 11.5,
+            beamOk() ? (dark ? "#8ff0c4" : "#0a7a4a") : (dark ? "#ffc0b6" : "#b42318"), 800, "left");
+          if (!beamOk()) {
+            ISO.poly([ISO.pt(0, 0, zc(0) - 0.02), ISO.pt(a, 0, zc(a) - 0.02), ISO.pt(a, D(), zc(a) - 0.02), ISO.pt(0, D(), zc(0) - 0.02)],
+              dark ? "rgba(255,170,60,.16)" : "rgba(214,140,30,.14)");
+          }
+
+          /* 급수 지관 + 헤드 */
+          var t;
+          for (i = 0; i < 2; i++) {
+            var px2 = a * (i + 0.5);
+            ART.pipe(ctx, [ISO.pt(px2, 0.1, zc(px2) - 0.2), ISO.pt(px2, D() - 0.1, zc(px2) - 0.2)], 5.2);
+          }
+          ART.pipe(ctx, [ISO.pt(0.1, 0.1, Math.max(zc(0), zc(W())) - 0.12), ISO.pt(W() - 0.05, 0.1, Math.max(zc(0), zc(W())) - 0.12)], 6);
+          for (i = 0; i < hs.length; i++) {
+            hd = hs[i];
+            var hz = zc(hd.x) - 0.55;
+            var temp = bulbOf(hd);
+            var isOpen = !!opened[hd.i] && sprayed > .02;
+            ISO.line3(hd.x, hd.y, zc(hd.x) - 0.22, hd.x, hd.y, hz + 0.05, P.steelD, 1.8);
+            ART.head(ctx, ISO.px(hd.x, hd.y), ISO.py(hd.x, hd.y, hz), 0.95,
+              isOpen, clamp((temp - 24) / 50, 0, 1));
+            if (wet[hd.i] && !opened[hd.i]) {
+              ART.frost(ctx, ISO.px(hd.x, hd.y) + 10, ISO.py(hd.x, hd.y, hz) + 13, 7, .9);
+            }
+          }
+
+          /* 살수 원뿔 (열린 헤드) */
+          for (i = 0; i < openOrder.length; i++) {
+            hd = hs[openOrder[i]];
+            var R = sprayR();
+            ISO.ellipse3(hd.x, hd.y, 0.03, R, dark ? "rgba(80,200,255,.16)" : "rgba(40,140,220,.14)",
+              dark ? "rgba(140,230,255,.5)" : "rgba(29,95,176,.42)", 1.4, [5, 4]);
+            for (var k2 = 0; k2 < 10; k2++) {
+              var a3 = k2 / 10 * Math.PI * 2;
+              ISO.line3(hd.x, hd.y, zc(hd.x) - 0.6, hd.x + Math.cos(a3) * R, hd.y + Math.sin(a3) * R, 0.03,
+                dark ? "rgba(150,235,255,.18)" : "rgba(29,95,176,.12)", 1);
+            }
+          }
+
+          /* 플룸 */
+          var ptop = zc(fx.x) - 0.1, pts = [], j;
+          for (j = 0; j <= 8; j++) {
+            var zz = j / 8 * ptop, pr = plumeR(zz) * (0.8 + fireI * .3);
+            pts.push(ISO.pt(fx.x - pr, fx.y, zz));
+          }
+          for (j = 8; j >= 0; j--) {
+            var zz2 = j / 8 * ptop, pr2 = plumeR(zz2) * (0.8 + fireI * .3);
+            pts.push(ISO.pt(fx.x + pr2, fx.y, zz2));
+          }
+          var pg = ctx.createLinearGradient(0, ISO.py(fx.x, fx.y, 0), 0, ISO.py(fx.x, fx.y, ptop));
+          pg.addColorStop(0, "rgba(255,140,40," + (dark ? .36 : .18) * fireI + ")");
+          pg.addColorStop(1, "rgba(255,90,20," + (dark ? .20 : .09) * fireI + ")");
+          ISO.poly(pts, pg);
+
+          /* 천장 제트 — 경사가 크면 높은 쪽(+x)으로 쏠린다 */
+          var jetN = 7;
+          for (i = 0; i < jetN; i++) {
+            var jt = ((now * .00018) + i / jetN) % 1;
+            var jx = clamp(fx.x + jt * (W() - fx.x) * (slopeOk() ? 0.75 : 1.05), 0.05, W() - 0.05);
+            var jz = zc(jx) - 0.62;
+            var jp = ISO.pt(jx, fx.y + Math.sin(i * 2.1) * D() * .18, jz);
+            var jal = (slopeOk() ? .35 : .75) * Math.sin(Math.min(1, jt * 1.2) * Math.PI) * (fan ? .35 : 1);
+            ART.riseArrow(ctx, jp[0], jp[1], 9, 5, jal, dark ? "#ffd79a" : "#c26a00");
+          }
+          if (!slopeOk()) {
+            ISO.label("열기류가 높은 쪽으로 쏠림", W() * 0.96, D() * 0.5, zc(W()) - 0.35, 12,
+              dark ? "#ffc46b" : "#a4530a", 800, "right");
+          }
+          if (fan) {
+            /* 배연팬 — 천장 열기를 흩어 버린다 */
+            var fpn = ISO.pt(W() - 0.15, D() * 0.5, zc(W()) - 0.9);
+            ctx.save(); ctx.translate(fpn[0], fpn[1]); ctx.rotate(fanSpin);
+            for (var bl = 0; bl < 4; bl++) {
+              ctx.rotate(Math.PI / 2);
+              ctx.fillStyle = dark ? "#8fd6ff" : "#2f86d6";
+              ctx.beginPath(); ctx.ellipse(11, 0, 9, 4, 0, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+            ctx.strokeStyle = dark ? "rgba(140,220,255,.9)" : "rgba(20,110,150,.9)"; ctx.lineWidth = 2.4;
+            ctx.beginPath(); ctx.arc(fpn[0], fpn[1], 15, 0, Math.PI * 2); ctx.stroke();
+            ART.pill(ctx, "배연팬 ON — 열기가 흩어진다", SCN.x0 + 12, SCN.y0 + 30, dark ? "#8fd6ff" : "#0b5f7a", 12);
+          }
+
+          /* 화염 */
+          ART.shadow(ctx, ISO.px(fx.x, fx.y), ISO.py(fx.x, fx.y, 0.02), 26, 10, .28);
+          for (i = 0; i < FLAME.length; i++) {
+            var f = FLAME[i], ft = f.life / f.ttl, s2 = (1 - Math.abs(.5 - ft) * .8) * (0.55 + fireI * .6);
+            var fp = ISO.pt(f.x, f.y, f.z);
+            ART.flame(ctx, fp[0], fp[1] - 4, 17 * s2 * f.s, (28 + fireI * 30) * s2 * f.s, (f.life + now * .01) * .06, f.seed);
+          }
+          if (outcome === 2) {
+            var sp2 = ISO.pt(fx.x + a, fx.y, 0.6);
+            ART.flame(ctx, sp2[0], sp2[1], 20, 34, now * .01, 2);
+          }
+
+          /* 물방울·튀김·연기 */
+          for (i = 0; i < DROP.length; i++) {
+            dd = DROP[i]; var dp = ISO.pt(dd.x, dd.y, dd.z);
+            ART.drop(ctx, dp[0], dp[1], Math.max(1.4, ISO.sc(dd.r)), { trail: 6 + ISO.sc(dd.r), alpha: .95 });
+          }
+          for (i = 0; i < SPL.length; i++) {
+            var s4 = SPL[i], spp = ISO.pt(s4.x, s4.y, s4.z);
+            ctx.globalAlpha = .6 * (1 - s4.life / s4.ttl); ctx.fillStyle = P.water;
+            ctx.beginPath(); ctx.arc(spp[0], spp[1], Math.max(1.2, ISO.sc(s4.r)), 0, Math.PI * 2); ctx.fill();
+          }
+          for (i = 0; i < SMOKE.length; i++) {
+            var sm = SMOKE[i], smp = ISO.pt(sm.x, sm.y, sm.z);
+            ctx.globalAlpha = (1 - sm.life / sm.ttl) * (dark ? .2 : .13) * (outcome === 2 ? 1.5 : 1) * (fan ? .5 : 1);
             ctx.fillStyle = P.smoke + "1)";
-            ctx.beginPath(); ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(smp[0], smp[1], Math.max(4, ISO.sc(sm.r)), 0, Math.PI * 2); ctx.fill();
           }
           ctx.globalAlpha = 1;
 
-          /* 쏠림 표시 (경사 초과) */
-          if (!okS) {
-            ctx.save();
-            ctx.globalAlpha = .5 + .15 * Math.sin(now / 320);
-            ctx.strokeStyle = dark ? "#ffb36b" : "#c26a00"; ctx.lineWidth = 2.6;
-            ctx.setLineDash([9, 9]); ctx.lineDashOffset = -flowT * .05;
-            ctx.beginPath(); ctx.moveTo(330, 200); ctx.quadraticCurveTo(430, 158, 520, 176); ctx.stroke();
-            ctx.setLineDash([]); ctx.restore();
-            ART.pill(ctx, "열기류가 높은 쪽으로 쏠림", 58, 198, dark ? "#ffc46b" : "#a4530a", 12);
-          }
+          /* 장애물 덕트 + 이격 치수 */
+          var dh = ductHead();
+          var zDef = zc(dh.x) - 0.55;
+          var dz = zDef - h / 1000;
+          var dx2 = fx.x + d;
+          ISO.box(dx2, fx.y - 0.5, dz - 0.3, 0.46, 1.0, 0.3, hOk() ? P.steel : "#d08a35");
+          ISO.line3(fx.x, fx.y, zDef, dx2, fx.y, zDef, dark ? "rgba(160,220,255,.7)" : "rgba(40,90,130,.6)", 1.3, [5, 4]);
+          ISO.line3(dx2, fx.y + 0.3, zDef, dx2, fx.y + 0.3, dz, hOk() ? (dark ? "#8ff0c4" : "#0a7a4a") : (dark ? "#ffc0b6" : "#b42318"), 1.6);
+          var cpx = ISO.px(dx2, fx.y - 0.5), cpy = ISO.py(dx2, fx.y - 0.5, dz + 0.3) - 16;
+          ART.pill(ctx, "장애물  d " + d.toFixed(1) + " m · h " + h + " ㎜", Math.min(cpx, SCN.x1 - 192), Math.max(cpy, SCN.y0 + 52),
+            hOk() ? (dark ? "#bcd6ea" : "#3c5a73") : (dark ? "#ffb08a" : "#b42318"), 11.5);
 
-          /* 보 — 구획 (천장에서 내려온 I빔) */
-          var mid = 420, pxPerM = 34;
-          var half = Math.max(22, a * pxPerM / 2);
-          var ax = Math.max(60, mid - half), bx2 = Math.min(592, mid + half);
-          var bd = 42 + Math.min(1, (a - .6) / 3) * 22;
-          [ax, bx2].forEach(function (bmx) {
-            var top2 = ceilYat(bmx) + 14;
-            var col = okB ? ART.shade(P.beam, -.12) : "#c9a24a";
-            ART.block(ctx, bmx - 13, top2, 26, 7, 7, col, { r: 2 });
-            ART.block(ctx, bmx - 5, top2 + 5, 10, bd - 12, 6, col, { r: 1, top: false });
-            ART.block(ctx, bmx - 13, top2 + bd - 8, 26, 7, 7, col, { r: 2, top: false });
-          });
+          /* 경사 라벨 */
+          ISO.label("경사 " + sl.toFixed(1) + "°", W() * 0.02, 0.1, zc(0) + 0.25, 12, slopeOk() ? P.ink2 : (dark ? "#ffc46b" : "#a4530a"), 800, "left");
+          ISO.label("변 " + b.toFixed(1) + " m" + (b > D() ? " (그린 깊이 " + D().toFixed(1) + ")" : ""), W() * 0.5, D() + 0.28, 0.02, 10.5, P.ink2, 700, "center");
 
+          if (outcome === 1) ART.pill(ctx, "개념 연출 — 진압 경향(불꽃이 잦아듬)", SCN.x0 + 12, SCN.y0 + 30, dark ? "#8ff0c4" : "#0a7a4a", 12);
+          if (outcome === 2) ART.pill(ctx, "개념 연출 — 연소 확대 경향(옆 칸으로 번짐)", SCN.x0 + 12, SCN.y0 + 30, dark ? "#ffc0b6" : "#b42318", 12);
 
-
-          /* 헤드 3개 */
-          var heads = [{ x: 330, lab: "낮은 쪽" }, { x: 420, lab: "화원 위" }, { x: 548, lab: "높은 쪽" }];
-          heads.forEach(function (hd) { ART.pipe(ctx, [[hd.x, SCN2.pipeY], [hd.x, SCN2.pipeY + 24]], 7); });
-          var openHead = !okS ? 2 : 1;
-          var wet = skipNow() ? wetT : 0;
-
-          heads.forEach(function (hd, idx) {
-            var isOpen = idx === openHead && active > .35;
-            var temp = idx === openHead ? .95 : (!okS && idx === 1 ? .16 : (okS ? .5 : .1));
-            if (idx === 2 && skipNow()) temp = .05 + .12 * (1 - wet);
-            ART.head(ctx, hd.x, SCN2.pipeY + 40, 1.35, isOpen, temp);
-            if (isOpen) {
-              ctx.save(); ctx.globalCompositeOperation = "lighter";
-              ctx.globalAlpha = active * .5;
-              ctx.fillStyle = ART.rg(ctx, hd.x, SCN2.pipeY + 62, 2, 36, [[0, "rgba(255,140,90,.85)"], [1, "rgba(255,120,60,0)"]]);
-              ctx.beginPath(); ctx.arc(hd.x, SCN2.pipeY + 62, 36, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-              ctx.globalAlpha = 1;
-            }
-            if (idx === 2 && skipNow() && wet > .2) {
-              ART.frost(ctx, hd.x, SCN2.pipeY + 58, 10, Math.min(.9, wet * 1.1));
-              ART.pill(ctx, "냉각 → Skip", 462, SCN2.pipeY + 128, "#2f86d6", 12);
-            } else if (idx === 1 && !okS) {
-              ART.pill(ctx, "지연", hd.x - 18, SCN2.pipeY + 96, dark ? "#9fc7e8" : "#3c5a73", 12);
-            } else if (idx === 2 && okS) {
-              ART.pill(ctx, "대기", hd.x - 18, SCN2.pipeY + 96, dark ? "#9fc7e8" : "#3c5a73", 12);
-            }
-          });
-
-          /* 살수 */
-          var ohx = heads[openHead].x;
-          if (active > .05) {
-            ctx.globalAlpha = active * .16;
-            ctx.fillStyle = ART.lg(ctx, ohx, SCN2.pipeY + 58, ohx, 356, [[0, P.water], [1, "rgba(63,169,245,0)"]]);
-            ctx.beginPath(); ctx.moveTo(ohx - 9, SCN2.pipeY + 58); ctx.lineTo(ohx - 78, 356); ctx.lineTo(ohx + 78, 356); ctx.lineTo(ohx + 9, SCN2.pipeY + 58);
-            ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
-            HMI.flowPath(ctx, [[ohx, SCN2.pipeY + 60], [ohx, 348]], { color: dark ? "rgba(140,230,255,.9)" : "rgba(29,95,176,.6)", w: 2.6, phase: flowT * .1, arrowGap: 62, alpha: active * .8 });
-          }
-          for (var di = 0; di < DROP.length; di++) {
-            var dp = DROP[di];
-            ART.drop(ctx, dp.x, dp.y, dp.r, { trail: dp.vy * 1.8, alpha: .95 });
-          }
-
-          /* 장애물 덕트 */
-          var duct = ductGeo();
-          ART.shadow(ctx, duct.x + duct.w / 2, duct.y + duct.h + 4, duct.w * .58, 6, .2);
-          ART.block(ctx, duct.x, duct.y, duct.w, duct.h, 12, okH ? P.steel : "#d08a35", { r: 4 });
-          ctx.strokeStyle = "rgba(0,0,0,.16)"; ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(duct.x + 12, duct.y + 4); ctx.lineTo(duct.x + 12, duct.y + duct.h - 4);
-          ctx.moveTo(duct.x + duct.w - 12, duct.y + 4); ctx.lineTo(duct.x + duct.w - 12, duct.y + duct.h - 4);
-          ctx.stroke();
-          ART.pill(ctx, "장애물", duct.x + 8, duct.y - 24, dark ? "#bcd6ea" : "#3c5a73", 12);
-          /* 치수선 h */
-          ctx.strokeStyle = okH ? P.green : P.red; ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.moveTo(404, SCN2.pipeY + 56); ctx.lineTo(404, duct.y); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(398, SCN2.pipeY + 58); ctx.lineTo(410, SCN2.pipeY + 58); ctx.moveTo(398, duct.y - 4); ctx.lineTo(410, duct.y - 4); ctx.stroke();
-          ART.pill(ctx, "h " + h + " ㎜", 286, 250, okH ? (dark ? "#8ff0c4" : "#0a7a4a") : (dark ? "#ffc0b6" : "#b42318"), 12);
-          ctx.setLineDash([4, 4]); ctx.strokeStyle = okH ? P.green : P.red; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.moveTo(286 + 56, 242); ctx.lineTo(404, Math.min(duct.y - 2, SCN2.pipeY + 90)); ctx.stroke();
-          ctx.setLineDash([]);
-          /* 치수선 d */
-          ctx.setLineDash([5, 5]); ctx.strokeStyle = P.ink3; ctx.lineWidth = 1.3;
-          ctx.beginPath(); ctx.moveTo(420, duct.y + duct.h + 26); ctx.lineTo(duct.x + 6, duct.y + duct.h + 26); ctx.stroke();
-          ctx.setLineDash([]);
-          ART.pill(ctx, "d " + d.toFixed(1) + " m", duct.x + duct.w - 44, duct.y + duct.h + 20, dark ? "#bcd6ea" : "#3c5a73", 12);
-
-          /* 물 튀김·얼음 입자 */
-          for (var sp = 0; sp < SPL.length; sp++) {
-            var s3 = SPL[sp];
-            ctx.globalAlpha = .6 * (1 - s3.life / s3.ttl);
-            ctx.fillStyle = P.water;
-            ctx.beginPath(); ctx.arc(s3.x, s3.y, s3.r, 0, Math.PI * 2); ctx.fill();
-          }
-          ctx.globalAlpha = 1;
-          for (var ic = 0; ic < ICE.length; ic++) {
-            var i3 = ICE[ic];
-            ctx.globalAlpha = .8 * (1 - i3.life / i3.ttl);
-            ctx.fillStyle = "#bfeaff";
-            ctx.beginPath(); ctx.arc(i3.x, i3.y, i3.r, 0, Math.PI * 2); ctx.fill();
-          }
-          ctx.globalAlpha = 1;
-
-          vignette(ctx, x0, y0, x1, y1);
           ctx.restore();
-          ART.rr(ctx, x0, y0, x1 - x0, y1 - y0, 16);
+          ART.rr(ctx, SCN.x0, SCN.y0, SCN.x1 - SCN.x0, SCN.y1 - SCN.y0, 16);
           ctx.strokeStyle = P.panelLine; ctx.lineWidth = 1.6; ctx.stroke();
         }
-
+        function bulbOf(hd) {
+          if (opened[hd.i]) return 76;
+          if (wet[hd.i]) return 48;
+          if (fan) return 24 + 34 * (1 - Math.exp(-tMin / 5));
+          var tt = tOpenHead(hd);
+          return 24 + 52 * Math.pow(clamp((tMin - 0.4) / Math.max(.2, tt - 0.4), 0, 1), 1.5);
+        }
+        /* ── 패널 ── */
         function panelBg(P, x, y, w, h2, title, sub) {
           ART.rr(ctx, x, y, w, h2, 15);
           ctx.fillStyle = P.panel; ctx.fill();
           ctx.strokeStyle = P.panelLine; ctx.lineWidth = 1.4; ctx.stroke();
           ctx.save(); ART.rr(ctx, x, y, w, h2, 15); ctx.clip();
-          ctx.fillStyle = ART.lg(ctx, x, y, x, y + 36, [[0, "rgba(255,255,255," + (ART.isDark() ? .06 : .55) + ")"], [1, "rgba(255,255,255,0)"]]);
-          ctx.fillRect(x, y, w, 36);
+          ctx.fillStyle = ART.lg(ctx, x, y, x, y + 34, [[0, "rgba(255,255,255," + (ART.isDark() ? .06 : .55) + ")"], [1, "rgba(255,255,255,0)"]]);
+          ctx.fillRect(x, y, w, 34);
           ctx.restore();
-          ART.txt(ctx, title, x + 14, y + 24, 17, P.ink2, 800, "left");
-          if (sub) ART.txt(ctx, sub, x + w - 14, y + 24, 12, P.ink3, 800, "right");
+          ART.txt(ctx, title, x + 14, y + 23, 16, P.ink2, 800, "left");
+          if (sub) ART.txt(ctx, sub, x + w - 14, y + 23, 11.5, P.ink3, 800, "right");
+        }
+        function meterBar(P, x, y, w, frac, mark, col, label, value) {
+          ART.txt(ctx, label, x, y, 12, P.ink2, 800, "left");
+          var gx = x + 96, gw = w - 96 - 86;
+          ART.rr(ctx, gx, y - 11, gw, 16, 8);
+          ctx.fillStyle = ART.isDark() ? "rgba(8,24,36,.85)" : "rgba(226,238,246,.95)"; ctx.fill();
+          ctx.save(); ART.rr(ctx, gx, y - 11, gw, 16, 8); ctx.clip();
+          ctx.fillStyle = col; ctx.fillRect(gx, y - 11, gw * clamp(frac, 0, 1), 16);
+          ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.fillRect(gx, y - 11, gw * clamp(frac, 0, 1), 5);
+          ctx.restore();
+          if (mark != null) {
+            var mx = gx + gw * clamp(mark, 0, 1);
+            ctx.strokeStyle = ART.isDark() ? "#eafcff" : "#12283c"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(mx, y - 16); ctx.lineTo(mx, y + 9); ctx.stroke();
+          }
+          ART.txt(ctx, value, x + w, y + 4, 13, col, 800, "right", true);
         }
 
-        function drawPlan(P, now) {
-          var x = 624, y = 58, w = 352, hh = 180;
-          panelBg(P, x, y, w, hh, "평면 · 살수 반경", "a " + a.toFixed(1) + " × b " + b.toFixed(1) + " m");
-          var okA = beamOk();
-          var ix = x + 18, iy = y + 46, maxW = 300, maxH = 96;
-          var sc = Math.min(maxW / Math.max(2, b), maxH / (2 * Math.max(.6, a)));
-          var bw2 = Math.max(70, b * sc), ah = Math.max(18, a * sc);
-          var px0 = ix + Math.max(0, (maxW - bw2) / 2), py0 = iy + Math.max(0, (maxH - ah * 2) / 2);
-          for (var i = 0; i < 2; i++) {
-            var by = py0 + i * ah;
-            ART.rr(ctx, px0, by, bw2, ah, 3);
-            ctx.fillStyle = i === 0 ? (okA ? "rgba(10,138,82,.16)" : "rgba(180,35,24,.16)") : "rgba(120,150,175,.09)";
-            ctx.fill();
-            ctx.fillStyle = P.steelD;
-            ctx.fillRect(px0 - 7, by - 4, bw2 + 14, 6);
-          }
-          ctx.fillStyle = P.steelD; ctx.fillRect(px0 - 7, py0 + ah * 2 - 2, bw2 + 14, 6);
-          for (var r2 = 0; r2 < 2; r2++) {
-            var cy2 = py0 + r2 * ah + ah / 2;
-            for (var c2 = 0; c2 < 3; c2++) {
-              var cx2 = px0 + bw2 * (c2 === 0 ? .18 : c2 === 1 ? .5 : .82);
-              var rad = Math.min(bw2 * .2, ah * .46) + 6;
-              ctx.strokeStyle = P.cyan; ctx.globalAlpha = (r2 === 0 && c2 === 1) ? .55 : .26; ctx.lineWidth = 1.3;
-              ctx.beginPath(); ctx.arc(cx2, cy2, rad, 0, Math.PI * 2); ctx.stroke();
-              if (r2 === 0 && c2 === 1) {
-                ctx.globalAlpha = (active > .05 ? .17 : .08) + .02 * Math.sin(now / 300);
-                ctx.fillStyle = P.cyan;
-                ctx.beginPath(); ctx.arc(cx2, cy2, rad, 0, Math.PI * 2); ctx.fill();
-              }
-              ctx.globalAlpha = 1;
-              ctx.fillStyle = P.ink;
-              ctx.beginPath(); ctx.arc(cx2, cy2, 4, 0, Math.PI * 2); ctx.fill();
-            }
-          }
-          ctx.strokeStyle = P.ink3; ctx.lineWidth = 1.2;
-          ctx.beginPath(); ctx.moveTo(px0, py0 + ah * 2 + 14); ctx.lineTo(px0 + bw2, py0 + ah * 2 + 14); ctx.stroke();
-          ART.txt(ctx, "b " + b.toFixed(1) + " m", px0 + bw2 / 2, py0 + ah * 2 + 30, 12, P.ink2, 800, "center");
-          ART.txt(ctx, "A = " + (a * b).toFixed(1) + " ㎡ " + ((a * b) <= 28 ? "≤ 28" : "> 28"), x + w - 14, y + hh - 10, 13, okA ? P.green : P.red, 800, "right");
+        /* A · 살수 중첩 · 사각지대 */
+        function drawCov(P) {
+          var x = 496, y = 58, w = 498, h2 = 152;
+          var cv2 = computeCov();
+          panelBg(P, x, y, w, h2, "살수 중첩 · 사각지대 【개념 표시】", "헤드 6개 · R " + cv2.R.toFixed(2) + " m");
+          meterBar(P, x + 16, y + 64, w - 32, cv2.over / 0.6, null, P.cyan, "중첩(2개 이상)", (cv2.over * 100).toFixed(0) + " %");
+          meterBar(P, x + 16, y + 96, w - 32, cv2.dead / 0.6, null, P.red, "사각지대", (cv2.dead * 100).toFixed(0) + " %");
+          ART.txt(ctx, "보 간격 " + a.toFixed(1) + " m → 헤드 사이 " + a.toFixed(1) + " m", x + 16, y + 124, 11.5, P.ink2, 800, "left");
+          ART.txt(ctx, a > sprayR() * 2 ? "간격 > 2R — 사이가 비었다" : "간격 < 2R — 겹치는 구간이 있다",
+            x + w - 16, y + 124, 11.5, a > sprayR() * 2 ? P.red : P.green, 800, "right");
+          ART.txt(ctx, "간격을 넓히면 중첩은 줄고 사각지대는 늘어난다", x + 16, y + 142, 10.5, P.ink3, 700, "left");
         }
 
+        /* B · 판정 */
         function drawVerdict(P) {
-          var x = 624, y = 246, w = 352, hh = 146;
-          panelBg(P, x, y, w, hh, "판정", "LED");
+          var x = 496, y = 218, w = 498, h2 = 172;
+          panelBg(P, x, y, w, h2, "판정 — 조문 값 대조 【표 판정】", "LED");
           var A = a * b, req = reqH(d);
           var rows = [
-            ["보 구획", A.toFixed(1) + " ㎡", beamOk()],
-            ["경사", sl.toFixed(2) + "°", slopeOk()],
-            ["이격", h + " / " + req + " ㎜", hOk()]
+            ["보 구획 A", A.toFixed(1) + " ㎡", beamOk()],
+            ["천장 경사", sl.toFixed(2) + "°", slopeOk()],
+            ["장애물 이격", h + " / " + req + " ㎜", hOk()]
           ];
-          rows.forEach(function (row, i) {
-            var ry = y + 64 + i * 28;
-            var col = row[2] ? P.green : P.red;
-            ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x + 24, ry - 5, 5, 0, Math.PI * 2); ctx.fill();
-            ART.txt(ctx, row[0], x + 40, ry, 14, P.ink2, 800, "left");
-            ART.txt(ctx, row[1], x + w - 78, ry, 14, P.ink, 800, "right", true);
-            ART.txt(ctx, row[2] ? "적합" : "부적합", x + w - 16, ry, 13, col, 800, "right");
-          });
+          for (var i = 0; i < rows.length; i++) {
+            var ry = y + 62 + i * 30;
+            var col = rows[i][2] ? P.green : P.red;
+            ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x + 26, ry - 5, 5, 0, Math.PI * 2); ctx.fill();
+            ART.txt(ctx, rows[i][0], x + 42, ry, 13.5, P.ink2, 800, "left");
+            ART.txt(ctx, rows[i][1], x + w - 84, ry, 13.5, P.ink, 800, "right", true);
+            ART.txt(ctx, rows[i][2] ? "적합" : "부적합", x + w - 16, ry, 13, col, 800, "right");
+          }
+          var fs = !openOrder.length ? (fan ? "감열 미도달 — 미작동" : "아직 개방 없음")
+            : (openOrder[0] === fireHead().i ? "화원 위 헤드 개방" : "엉뚱한 높은 쪽 헤드 개방");
+          ART.txt(ctx, fs, x + 16, y + 154, 12, openOrder.length ? (openOrder[0] === fireHead().i ? P.green : P.red) : P.amber, 800, "left");
         }
 
-        function drawMeters(P, now) {
-          var x = 24, y = 400, w = 952, hh = 202;
-          panelBg(P, x, y, w, hh, "계기판 — 조문 값과 대조", "표 2.7.1.8(1)");
-          var A = a * b, req = reqH(d);
-          var okA = beamOk(), okS = slopeOk(), okH = hOk();
-          function meter(i, label, sub, frac, markFrac, col, txtVal) {
-            var my = y + 64 + i * 33;
-            ART.txt(ctx, label, x + 18, my + 7, 14, P.ink, 800, "left");
-            ART.txt(ctx, sub, x + 18, my + 22, 10, P.ink3, 700, "left");
-            var gx0 = x + 210, gw = 500;
-            ART.rr(ctx, gx0, my - 8, gw, 16, 8);
+        /* C · 감열부 온도 */
+        function drawBulbs(P) {
+          var x = 496, y = 398, w = 498, h2 = 172;
+          panelBg(P, x, y, w, h2, "감열체 온도 — 74 ℃ 【개념 모형】", "벌브 파손 → 방수");
+          var hs = headList(), fh = fireHead(), dh = ductHead();
+          var picks = [["화원 직상부", fh], ["높은 쪽", hs[4]], ["장애물 옆", dh]];
+          for (var i = 0; i < picks.length; i++) {
+            var hd = picks[i][1], temp = bulbOf(hd);
+            var ry = y + 58 + i * 34;
+            ART.txt(ctx, picks[i][0], x + 16, ry, 12, P.ink2, 800, "left");
+            var gx = x + 108, gw = w - 108 - 104;
+            ART.rr(ctx, gx, ry - 11, gw, 16, 8);
             ctx.fillStyle = ART.isDark() ? "rgba(8,24,36,.85)" : "rgba(226,238,246,.95)"; ctx.fill();
-            ctx.save(); ART.rr(ctx, gx0, my - 8, gw, 16, 8); ctx.clip();
-            ctx.fillStyle = col;
-            ctx.fillRect(gx0, my - 8, gw * Math.max(.012, Math.min(1, frac)), 16);
-            ctx.fillStyle = "rgba(255,255,255,.4)";
-            ctx.fillRect(gx0, my - 8, gw * Math.max(.012, Math.min(1, frac)), 5);
+            ctx.save(); ART.rr(ctx, gx, ry - 11, gw, 16, 8); ctx.clip();
+            var col = wet[hd.i] ? "#2f86d6" : temp >= 74 ? "#e0453a" : temp > 55 ? "#e08a1a" : "#2f86d6";
+            ctx.fillStyle = col; ctx.fillRect(gx, ry - 11, gw * clamp((temp - 20) / 80, 0, 1), 16);
             ctx.restore();
-            var mx = gx0 + gw * Math.min(1, markFrac);
-            ctx.strokeStyle = ART.isDark() ? "#eafcff" : "#12283c"; ctx.lineWidth = 2.2;
-            ctx.beginPath(); ctx.moveTo(mx, my - 14); ctx.lineTo(mx, my + 12); ctx.stroke();
-            ART.txt(ctx, txtVal, x + w - 16, my + 8, 15, col, 800, "right", true);
+            var mx = gx + gw * clamp((74 - 20) / 80, 0, 1);
+            ctx.strokeStyle = ART.isDark() ? "#eafcff" : "#12283c"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(mx, ry - 15); ctx.lineTo(mx, ry + 8); ctx.stroke();
+            var st = opened[hd.i] ? "개방" : wet[hd.i] ? "냉각 48" : fan ? "미도달" : (temp >= 74 ? "74 ℃" : "가열");
+            ART.txt(ctx, temp.toFixed(0) + " ℃", x + w - 84, ry + 4, 13, col, 800, "right", true);
+            ART.txt(ctx, st, x + w - 16, ry + 4, 11.5, col, 800, "right");
           }
-          meter(0, "보 구획 면적 A", "한계 28 ㎡", A / 60, 28 / 60, okA ? P.green : P.red, A.toFixed(1) + " ㎡");
-          meter(1, "천장 경사", "168/1,000 = 9.5387°", sl / 20, 9.5387 / 20, okS ? P.green : P.red, sl.toFixed(2) + "°");
-          meter(2, "장애물 수직거리", "요구 " + req + " ㎜ (수평 " + d.toFixed(1) + " m)", h / 900, req / 900, okH ? P.green : P.red, h + " ㎜");
-          /* 감열부 온도 — 스키핑 */
-          var my2 = y + 64 + 3 * 33;
-          ART.txt(ctx, "옆 헤드 감열부", "젖으면 74 ℃에 못 미침", x + 18, my2 + 6, 14, P.ink, 800, "left");
-          var gx0b = x + 210, gwb = 500;
-          ART.rr(ctx, gx0b, my2 - 8, gwb, 16, 8);
-          ctx.fillStyle = ART.isDark() ? "rgba(8,24,36,.85)" : "rgba(226,238,246,.95)"; ctx.fill();
-          ctx.save(); ART.rr(ctx, gx0b, my2 - 8, gwb, 16, 8); ctx.clip();
-          ctx.fillStyle = skipNow() ? ART.lg(ctx, gx0b, my2, gx0b + gwb, my2, [[0, "#bfeaff"], [1, "#2f86d6"]]) : "#ff9a4a";
-          ctx.fillRect(gx0b, my2 - 8, gwb * Math.max(.05, 1 - wetT), 16);
-          ctx.restore();
-          var cut = gx0b + gwb * .74;
-          ctx.strokeStyle = ART.isDark() ? "#eafcff" : "#12283c"; ctx.lineWidth = 2.2;
-          ctx.beginPath(); ctx.moveTo(cut, my2 - 14); ctx.lineTo(cut, my2 + 12); ctx.stroke();
-          var tlab = skipNow() ? (wetT > .3 ? "냉각 " + Math.round(74 - 26 * wetT) + " ℃ — Skip" : "젖는 중 " + Math.round(74 - 26 * wetT) + " ℃") : "가열 74 ℃ — 정상 작동";
-          ART.txt(ctx, tlab, x + w - 16, my2 + 8, 14, skipNow() ? "#2f86d6" : P.green, 800, "right");
+          ART.txt(ctx, "적신 감열부는 48 ℃ 로 식어 74 ℃ 에 닿지 못합니다(스키핑)", x + 16, y + 156, 10.5, P.ink3, 700, "left");
+        }
+
+        /* D · 천장 열기류 · 배연팬 */
+        function drawGas(P, now) {
+          var x = 496, y = 578, w = 498, h2 = 106;
+          panelBg(P, x, y, w, h2, "천장 열기류 · 배연팬 【개념 모형】", fan ? "ON" : "OFF");
+          var fh = fireHead(), gas = fan ? 52 : 74 + (tMin > 3 ? 26 : tMin / 3 * 26);
+          var col = fan ? P.cyan : (slopeOk() ? P.amber : P.red);
+          meterBar(P, x + 16, y + 62, w - 32, gas / 120, 74 / 120, col, "천장 기체", gas.toFixed(0) + " ℃");
+          ART.txt(ctx, fan ? "배연팬 ON — 열기가 흩어져 감열체가 74 ℃ 에 닿지 못합니다" : "배연팬 OFF — 열기가 천장에 모여 감열체를 가열합니다",
+            x + 16, y + 90, 11, fan ? P.cyan : P.ink3, 800, "left");
         }
 
         function paint(now) {
@@ -4303,34 +4584,64 @@
           ctx.clearRect(0, 0, CW, CH);
           ctx.fillStyle = ART.lg(ctx, 0, 0, CW, CH, [[0, P.sky0], [.5, P.sky1], [1, P.sky0]]);
           ctx.fillRect(0, 0, CW, CH);
-          ctx.fillStyle = P.cyan; ctx.globalAlpha = .9; ctx.fillRect(22, 14, 4, 26); ctx.globalAlpha = 1;
-          ART.txt(ctx, "ESFR 천장 구조 · 단면 B", 36, 34, 22, P.ink, 800, "left");
-          ART.txt(ctx, "왜 168/1,000 · 28 ㎡ · 이격인가 — 열기류 쏠림과 스키핑", 36, 52, 14, P.ink3, 700, "left");
-          ART.txt(ctx, HMI.clock(), 976, 34, 21, P.cyan, 800, "right", true);
-          ctx.strokeStyle = P.line; ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(22, 58); ctx.lineTo(976, 58); ctx.stroke();
+          ctx.fillStyle = P.cyan; ctx.globalAlpha = .9; ctx.fillRect(20, 12, 4, 26); ctx.globalAlpha = 1;
+          ART.txt(ctx, "ESFR 천장 구조 · 입체 3D", 34, 32, 21, P.ink, 800, "left");
+          ART.txt(ctx, "왜 168/1,000 · 28 ㎡ · 이격인가 — 열기류 쏠림과 스키핑", 34, 50, 13, P.ink3, 700, "left");
+          ART.txt(ctx, "화재 경과", 900, 24, 12, P.ink3, 800, "right");
+          ART.txt(ctx, fmtMin(tMin), 978, 46, 27, openOrder.length ? (outcome === 2 ? P.red : P.green) : P.cyan, 800, "right", true);
           var stCol = playing ? P.green : P.ink3;
-          ctx.fillStyle = stCol; ctx.beginPath(); ctx.arc(716, 30, 5, 0, Math.PI * 2); ctx.fill();
-          ART.txt(ctx, playing ? "동선 재생 중" : "일시정지", 728, 35, 14, stCol, 800, "left");
+          ctx.fillStyle = stCol; ctx.beginPath(); ctx.arc(742, 30, 4.6, 0, Math.PI * 2); ctx.fill();
+          ART.txt(ctx, playing ? "진행 중" : (tMin > 0 ? "일시정지" : "대기"), 752, 34, 12, stCol, 800, "left");
+          ctx.strokeStyle = P.line; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(20, 54); ctx.lineTo(978, 54); ctx.stroke();
           drawScene(P, now);
-          drawPlan(P, now);
+          drawCov(P);
           drawVerdict(P);
-          drawMeters(P, now);
+          drawBulbs(P);
+          drawGas(P, now);
+        }
+
+        function whyText() {
+          var A = a * b, req = reqH(d), cv2 = computeCov();
+          var fh = fireHead(), dh = ductHead();
+          var sum, w1, w2, w3;
+          if (fan) {
+            sum = "배연팬 ON — 천장 열기가 흩어져 어떤 헤드도 74 ℃ 에 닿지 못합니다(미작동).";
+            w1 = "배연팬이 천장의 뜨거운 기류를 흡입해 흩어 버립니다.";
+            w2 = "감열체 주변 기체가 74 ℃ 아래에 머물러 벌브가 터지지 않습니다.";
+            w3 = "물이 나오지 않아 불길이 번집니다 — 2.9 의 환기구 조건이 이 때문입니다.";
+          } else if (!slopeOk()) {
+            sum = "경사 " + sl.toFixed(2) + "° > 9.5387° — 열기류가 높은 쪽으로 쏠려 엉뚱한 헤드가 먼저 열립니다.";
+            w1 = "천장 기울기가 1,000분의 168 을 넘습니다.";
+            w2 = "뜨거운 천장 제트가 높은 쪽으로 흘러 화원 직상부 헤드는 늦게 열리고, 높은 쪽 옆 헤드가 74 ℃ 를 먼저 넘습니다.";
+            w3 = "물이 화원이 아닌 높은 쪽에 쏟아져 진압되지 않고 연소가 확대됩니다.";
+          } else if (!hOk()) {
+            sum = "이격 " + h + " ㎜ < 요구 " + req + " ㎜ — 먼저 열린 헤드의 물이 옆 감열부를 적셔 건너뜁니다.";
+            w1 = "장애물과 헤드의 수직거리가 표 2.7.1.8(1) 의 요구값에 모자랍니다.";
+            w2 = "물이 장애물에 부딪혀 옆 헤드 감열부에 튀고, 젖은 벌브는 48 ℃ 로 식습니다.";
+            w3 = "그 헤드는 74 ℃ 에 닿지 못해 작동을 건너뛰고(스키핑), 남은 헤드만으로는 진압되지 않습니다.";
+          } else if (!beamOk()) {
+            sum = "보 구획 " + A.toFixed(1) + " ㎡ > 28 ㎡ — 보 한 칸이 너무 넓어 플룸이 한 헤드에만 몰립니다.";
+            w1 = "보 간격 " + a.toFixed(1) + " m · 다른 변 " + b.toFixed(1) + " m 로 구획이 28 ㎡ 를 넘습니다.";
+            w2 = "한 칸이 넓으면 플룸이 퍼지며 옆 헤드는 늦게 열립니다(12개 동시 개방 가정이 깨짐).";
+            w3 = "동시 방수 가정이 무너져 진압이 늦어집니다.";
+          } else {
+            sum = "정상 — 수평에 가깝고 이격이 충분해 화원 위 헤드가 먼저 열립니다.";
+            w1 = "보 " + a.toFixed(1) + " m(구획 " + A.toFixed(1) + " ㎡) · 경사 " + sl.toFixed(2) + "° · 이격 " + h + " ㎜ ≥ " + req + " ㎜.";
+            w2 = "천장 제트가 화원 위로 모여 감열체가 74 ℃ 에 도달하고, 물이 장애물에 막히지 않고 내려갑니다.";
+            w3 = outcome === 1 ? "연료면이 젖어 불꽃이 꺼집니다(진압). 중첩 " + (cv2.over * 100).toFixed(0) + " %, 사각지대 " + (cv2.dead * 100).toFixed(0) + " %." : "방수가 이어지면 불꽃이 잦아듭니다.";
+          }
+          return { sum: sum, w1: w1, w2: w2, w3: w3 };
         }
 
         function update(speak) {
-          var A = a * b, req = reqH(d);
-          var okBeam, beamTxt;
-          if (a < 0.9) { okBeam = false; beamTxt = "보 간격 미달(0.9 m 미만)"; }
-          else if (a < 2.3) { okBeam = true; beamTxt = "보 간격 적합(28 ㎡ 조건 없음)"; }
-          else if (A <= 28 + 1e-9) { okBeam = true; beamTxt = "2.3 m 이상 · 구획 " + A.toFixed(1) + " ㎡ ≤ 28 ㎡"; }
-          else { okBeam = false; beamTxt = "2.3 m 이상 · 구획 " + A.toFixed(1) + " ㎡ > 28 ㎡"; }
-          var okSlope = slopeOk(), okH = hOk();
-
+          var A = a * b, req = reqH(d), cv2 = computeCov();
           document.getElementById("es2A").textContent = A.toFixed(1);
           document.getElementById("es2Hreq").textContent = String(req);
           document.getElementById("es2H").textContent = String(h);
-          document.getElementById("es2Sl").textContent = okSlope ? "이내" : "초과";
+          document.getElementById("es2Sl").textContent = slopeOk() ? "이내" : "초과";
+          document.getElementById("es2Ovlp").textContent = (cv2.over * 100).toFixed(0);
+          document.getElementById("es2Dead").textContent = (cv2.dead * 100).toFixed(0);
           document.getElementById("es2Av").textContent = a.toFixed(1);
           document.getElementById("es2Bv").textContent = b.toFixed(1);
           document.getElementById("es2Sv").textContent = sl.toFixed(1);
@@ -4343,44 +4654,89 @@
           document.getElementById("es2E2").textContent = b.toFixed(1) + " m";
           document.getElementById("es2E3").textContent = d.toFixed(1) + " m";
           document.getElementById("es2E4").textContent = a.toFixed(1) + " × " + b.toFixed(1) + " = " + A.toFixed(1) + " ㎡ · 수평 " + d.toFixed(1) + " m → 요구 " + req + " ㎜";
-          document.getElementById("es2E5").textContent = A.toFixed(1) + (A <= 28 ? " ≤ 28 ㎡" : " > 28 ㎡") + " · " + h + (okH ? " ≥ " : " < ") + req + " ㎜ · " + sl.toFixed(1) + (okSlope ? "° ≤ 9.5387°" : "° > 9.5387°");
+          document.getElementById("es2E5").textContent = A.toFixed(1) + (A <= 28 ? " ≤ 28 ㎡" : " > 28 ㎡") + " · " + h + (hOk() ? " ≥ " : " < ") + req + " ㎜ · " + sl.toFixed(1) + (slopeOk() ? "° ≤ 9.5387°" : "° > 9.5387°");
 
+          var okBeam, beamTxt;
+          if (a < 0.9) { okBeam = false; beamTxt = "보 간격 미달(0.9 m 미만)"; }
+          else if (a < 2.3) { okBeam = true; beamTxt = "보 간격 적합(28 ㎡ 조건 없음)"; }
+          else if (A <= 28 + 1e-9) { okBeam = true; beamTxt = "2.3 m 이상 · 구획 " + A.toFixed(1) + " ㎡ ≤ 28 ㎡"; }
+          else { okBeam = false; beamTxt = "2.3 m 이상 · 구획 " + A.toFixed(1) + " ㎡ > 28 ㎡"; }
           var cA = document.getElementById("es2ChipA"), cB = document.getElementById("es2ChipB"), cC = document.getElementById("es2ChipC");
           cA.className = "pw-chip " + (okBeam ? "ok" : "bad");
           cA.textContent = beamTxt;
-          cB.className = "pw-chip " + (okSlope ? "ok" : "mid");
-          cB.textContent = okSlope ? "천장 경사 이내(1,000분의 168)" : "경사 초과 — 열기류가 높은 쪽으로 쏠림";
-          cC.className = "pw-chip " + (okH ? "ok" : "bad");
-          cC.textContent = okH ? "장애물 이격 충족" : "이격 미달 — 옆 감열부가 젖어 Skip(" + (req - h) + " ㎜ 부족)";
+          cB.className = "pw-chip " + (slopeOk() ? "ok" : "bad");
+          cB.textContent = slopeOk() ? "천장 경사 이내(1,000분의 168)" : "경사 초과 — 열기류가 높은 쪽으로 쏠림";
+          cC.className = "pw-chip " + (hOk() ? "ok" : "bad");
+          cC.textContent = hOk() ? "장애물 이격 충족" : "이격 미달 — 옆 감열부가 젖어 Skip(" + (req - h) + " ㎜ 부족)";
 
           var stg = document.getElementById("es2Stg");
           if (stg) {
-            stg.textContent = !okSlope
-              ? "경사가 9.5387°를 넘으면 열기류가 높은 쪽으로만 흘러 화원 위 헤드가 늦게 열립니다"
-              : !okH
-                ? "이격이 모자라면 먼저 열린 헤드의 물이 옆 감열부를 적셔 냉각시킵니다 — 그 헤드는 건너뜁니다"
-                : "수평에 가깝고 이격이 충분하면 화원 위 헤드가 먼저 열려 12개 집중 제어가 유지됩니다";
+            if (tMin < 1) stg.textContent = "발화 — 화원 위 플룸이 천장에 닿아 열기를 흩뿌립니다";
+            else if (fan) stg.textContent = "배연팬 ON — 열기가 흩어져 감열체가 74 ℃ 에 닿지 못합니다";
+            else if (!openOrder.length) stg.textContent = "감열 중 — 감열체가 74 ℃ 에 닿으면 벌브가 터집니다";
+            else if (outcome === 2) stg.textContent = "개념 연출 — 물이 화원 밖으로 가거나 헤드가 건너뛰어 불이 번지는 경향";
+            else if (outcome === 1) stg.textContent = "개념 연출 — 화원 위 헤드의 물이 불꽃을 끄는 경향";
+            else stg.textContent = "방수 — 열린 헤드에서 물이 내려갑니다";
           }
+          var clk = document.getElementById("es2Clk"); if (clk) clk.textContent = fmtMin(tMin);
+          var tl = document.getElementById("es2Tl"); if (tl) tl.style.width = (tMin / 30 * 100).toFixed(2) + "%";
+          var marks = document.querySelectorAll("#es2Marks span");
+          for (var mi = 0; mi < marks.length; mi++) marks[mi].classList.toggle("on", tMin >= +marks[mi].getAttribute("data-t"));
 
-          var txt = beamTxt + "입니다. 천장 경사 " + sl.toFixed(1) + "도는 " + (okSlope ? "기준 이내여서 열기류가 화원 위로 올라옵니다" : "1,000분의 168을 넘어 열기류가 높은 쪽으로 쏠리고, 높은 쪽 헤드가 먼저 열려 화원 위 헤드는 늦게 열립니다") +
-            ". 수평거리 " + d.toFixed(1) + " 미터에서 요구 수직거리는 " + req + " 밀리미터이고 실제는 " + h + " 밀리미터로 이격이 " + (okH ? "충족됩니다" : "모자라, 먼저 열린 헤드의 물이 장애물에 부딪혀 옆 헤드 감열부를 적시고 냉각시킵니다. 그래서 옆 헤드는 열기를 받지 못해 건너뜁니다") + ".";
-          document.getElementById("es2Narr").textContent = txt;
+          var y = whyText();
+          document.getElementById("es2WhySum").textContent = y.sum;
+          document.getElementById("es2W1").textContent = y.w1;
+          document.getElementById("es2W2").textContent = y.w2;
+          document.getElementById("es2W3").textContent = y.w3;
+          document.getElementById("es2Narr").textContent = y.sum + " " + y.w1 + " " + y.w2 + " " + y.w3;
           paint(performance.now());
           if (NARR && NARR.isOn()) NARR.cancel();
         }
 
+        /* ── 조작 ── */
+        NARR = makeNarr("es2NarrBtn", "es2Narr");
+        function setPlay(on) {
+          playing = on;
+          var pb = document.getElementById("es2Play");
+          pb.classList.toggle("on", on);
+          pb.textContent = on ? "⏸ 일시정지" : "▶ 재생";
+          pb.setAttribute("aria-pressed", on ? "true" : "false");
+          if (on) { if (sfx) HMI.spray(true); }
+          else HMI.spray(false);
+          if (!on && NARR && NARR.isOn()) NARR.cancel();
+        }
+        document.getElementById("es2Play").addEventListener("click", function () {
+          if (tMin >= 30) resetRun();
+          setPlay(!playing);
+        });
+        document.getElementById("es2Sfx").addEventListener("click", function () {
+          sfx = !sfx; this.classList.toggle("on", sfx); this.setAttribute("aria-pressed", sfx ? "true" : "false");
+          if (!sfx) HMI.spray(false); else if (playing) HMI.spray(true);
+        });
+        document.getElementById("es2Bgm").addEventListener("click", function () {
+          bgmOn = !bgmOn; this.classList.toggle("on", bgmOn); this.setAttribute("aria-pressed", bgmOn ? "true" : "false");
+          HMI.bgm(bgmOn);
+        });
+        var fanBtn = document.getElementById("es2Fan");
+        fanBtn.addEventListener("click", function () {
+          fan = !fan; fanBtn.classList.toggle("on", fan); fanBtn.setAttribute("aria-pressed", fan ? "true" : "false");
+          fanBtn.textContent = fan ? "🌀 배연팬 ON" : "🌀 배연팬 OFF";
+          resetRun(); update(true); if (sfx) HMI.clack();
+        });
+
         var rA = document.getElementById("es2Ar"), rB = document.getElementById("es2Br"),
             rS = document.getElementById("es2Sr"), rD = document.getElementById("es2Dr"), rH = document.getElementById("es2Hr");
-        rA.addEventListener("input", function () { a = +rA.value; preName = "custom"; markPresets(); update(true); });
-        rB.addEventListener("input", function () { b = +rB.value; preName = "custom"; markPresets(); update(true); });
-        rS.addEventListener("input", function () { sl = +rS.value; preName = "custom"; markPresets(); update(true); });
-        rD.addEventListener("input", function () { d = +rD.value; preName = "custom"; markPresets(); update(true); });
-        rH.addEventListener("input", function () { h = +rH.value; preName = "custom"; markPresets(); update(true); });
+        function changed() { preName = "custom"; markPresets(); resetRun(); update(true); }
+        rA.addEventListener("input", function () { a = +rA.value; changed(); });
+        rB.addEventListener("input", function () { b = +rB.value; changed(); });
+        rS.addEventListener("input", function () { sl = +rS.value; changed(); });
+        rD.addEventListener("input", function () { d = +rD.value; changed(); });
+        rH.addEventListener("input", function () { h = +rH.value; changed(); });
 
         function setAll(va, vb, vs, vd, vh) {
           a = va; b = vb; sl = vs; d = vd; h = vh;
           rA.value = String(va); rB.value = String(vb); rS.value = String(vs); rD.value = String(vd); rH.value = String(vh);
-          update(false);
+          resetRun(); update(false);
         }
         function markPresets() {
           Array.prototype.forEach.call(document.querySelectorAll("#es2Presets .pw-btn"), function (b2) {
@@ -4394,56 +4750,46 @@
             if (name === "normal") setAll(1.8, 8, 0, 0.6, 120);
             else if (name === "slope") setAll(1.8, 8, 12, 0.6, 120);
             else setAll(2.4, 10, 3, 0.3, 20);
-            wetT = name === "skip" ? .55 : 0;
             markPresets(); update(true);
             if (sfx) { if (name === "normal") HMI.chime(); else HMI.alarm(); }
           });
         });
         document.getElementById("es2Reset").addEventListener("click", function () {
-          preName = "normal"; wetT = 0;
+          preName = "normal"; fan = false;
+          fanBtn.classList.remove("on"); fanBtn.setAttribute("aria-pressed", "false"); fanBtn.textContent = "🌀 배연팬 OFF";
           setAll(1.8, 8, 0, 0.6, 120); markPresets(); if (sfx) HMI.clack();
         });
 
-        var sBtn = document.getElementById("es2Sfx"), bBtn = document.getElementById("es2Bgm");
-        NARR = makeNarr("es2NarrBtn", "es2Narr");
-        sBtn.addEventListener("click", function () {
-          sfx = !sfx; sBtn.classList.toggle("on", sfx); sBtn.setAttribute("aria-pressed", sfx ? "true" : "false");
-          if (!sfx) HMI.spray(false); else if (playing) HMI.spray(true);
-        });
-        bBtn.addEventListener("click", function () {
-          bgmOn = !bgmOn; bBtn.classList.toggle("on", bgmOn); bBtn.setAttribute("aria-pressed", bgmOn ? "true" : "false");
-          HMI.bgm(bgmOn);
-        });
-
-        var playBtn = document.getElementById("es2Play");
-        playBtn.addEventListener("click", function () {
-          playing = !playing;
-          playBtn.classList.toggle("on", playing);
-          playBtn.textContent = playing ? "⏸ 일시정지" : "▶ 재생";
-          playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
-          if (playing) { if (sfx) { HMI.spray(true); HMI.hiss(.5, .02, 720, 0); } }
-          else HMI.spray(false);
-        });
-
-        var lastT = 0, lastPaint = 0, visible = true, lastClk = "";
+        var lastT = 0, lastPaint = 0, visible = true;
         if ("IntersectionObserver" in window) {
           try { new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { rootMargin: "160px" }).observe(el); } catch (e) {}
         }
         function frame(now) {
-          var dt = lastT ? Math.min(90, now - lastT) : 16; lastT = now;
+          var dt = lastT ? Math.min(80, now - lastT) : 16; lastT = now;
           if (visible) {
             step(dt);
-            if (playing || now - lastPaint > 120) { paint(now); lastPaint = now; }
-            var c = HMI.clock();
-            if (c !== lastClk) { lastClk = c; var ce = document.getElementById("es2Clk"); if (ce) ce.textContent = c; }
+            if (playing || now - lastPaint > 120) {
+              paint(now); lastPaint = now;
+              var c = document.getElementById("es2Clk"); if (c) c.textContent = fmtMin(tMin);
+              var tl = document.getElementById("es2Tl"); if (tl) tl.style.width = (tMin / 30 * 100).toFixed(2) + "%";
+            }
           }
           requestAnimationFrame(frame);
         }
+        update(false);
         requestAnimationFrame(frame);
 
-        update(false);
+        window.__esfr2 = function () {
+          var cv2 = computeCov();
+          return {
+            a: a, b: b, sl: sl, d: d, h: h, fan: fan, t: tMin, outcome: outcome,
+            overlapPct: +(cv2.over * 100).toFixed(2), deadPct: +(cv2.dead * 100).toFixed(2),
+            openOrder: openOrder.slice(), skipped: Object.keys(skipped),
+            temps: headList().map(function (x) { return +bulbOf(x).toFixed(1); })
+          };
+        };
       })();
-
+      /* ══ ISO SIM END ══ */
       /* ── 2026-12-14 · 세부 조건 접이식 : 갤탭(≥760px)은 처음부터 펼침 ────
          폰에서는 사용자가 누른 상태를 그대로 두고, 넓은 화면으로 넘어갈 때만 펼친다. */
       (function () {
@@ -5581,7 +5927,7 @@ html:not([data-theme="dark"]) :is(#rs1,#rs2) .pw-mode.on{background:#0e7490;box-
       <section class="ch-sec" id="s176">
         <h2><span class="sn">17.6</span>작동·전원·성능확인 — 준공 시험에서 갈린다</h2>
 
-        <h3>① 감지기가 서고, 세 가지가 함께 움직인다</h3>
+        <h3>① 감지기가 동작하고, 세 가지가 함께 움직인다</h3>
         <p>
           제연설비의 작동은 해당 제연구역의 <b>화재감지기와 연동</b>되어야 하고, 예상제연구역(또는 인접장소)마다 설치된
           <b>수동기동장치 및 제어반에서 수동으로 기동</b>할 수 있어야 한다(2.9.2, 2024. 10. 1. 개정).
@@ -9231,7 +9577,7 @@ html:not([data-theme="dark"]) #smk3 .exhtag{background:linear-gradient(180deg,#d
 
         <div class="case-box">
           <p><b>오시공 시나리오</b> — 틈새를 줄이려고 출입문에 고무 패킹을 덧대고, 그 앞에서 급기량을 다시 계산하지 않았다.</p>
-          <p><b>즉시 증상</b> — 차압은 잘 서는데 문이 무거워지고, 문을 열면 방연풍속이 오히려 출렁인다.</p>
+          <p><b>즉시 증상</b> — 설계 차압은 잘 유지되는데 문이 무거워지고, 문을 열면 방연풍속이 오히려 출렁인다.</p>
           <p><b>판정</b> — <b >조건부</b>. 틈새가 줄면 같은 풍량에서 차압이 올라 개방력이 커지고(2.3.2), 출입문의 크기·개방방식이 설계와 달라지면 급기량을 다시 산출해야 한다(2.9.1.5·2.22.2.1).</p>
         </div>
 
@@ -9503,7 +9849,7 @@ html:not([data-theme="dark"]) #smk3 .exhtag{background:linear-gradient(180deg,#d
           <b >제어반이 종합방재제어반에 함께 설치되어 같은 용량의 전원을 공급받는 경우</b>에는 축전지를 따로 두지 않을 수 있다.
         </p>
 
-        <h3>④ 출입문이 닫혀야 차압이 선다 — 아파트는 계단실 문도 자동폐쇄</h3>
+        <h3>④ 출입문이 닫혀야 차압이 형성된다 — 아파트는 계단실 문도 자동폐쇄</h3>
         <p>제연구역의 출입문(창문 포함)은 <b> 언제나 닫힌 상태를 유지하거나 자동폐쇄장치로 자동으로 닫히는 구조</b>여야 한다(2. 18. 1. 1). 이 조항에는 단서가 붙는다 — <b > 아파트인 경우 제연구역과 계단실 사이의 출입문은 자동폐쇄장치에 의하여 자동으로 닫히는 구조로 해야 한다</b>.</p><p>“언제나 닫힌 상태 유지”라는 대안이 아파트의 계단실 쪽 문에는 통하지 않는다는 뜻이다. 자동폐쇄장치는 <b> 제연구역의 기압에도 불구하고</b> 문을 용이하게 닫을 수 있는 충분한 폐쇄력을 가져야 한다(2. 18. 1. 2).
            <b class="hl-trap"> 문이 열린 채 고정되어 있으면 차압이 아예 생기지 않는다.</b></p><p>성능확인에서 차압이 0 ㎩로 나오면 송풍기보다 문부터 본다.</p>
 
@@ -9905,7 +10251,7 @@ html:not([data-theme="dark"]) #smk3 .exhtag{background:linear-gradient(180deg,#d
         { key:"normal", tag:"① 평상시", dur:4200,
           note:"문이 닫혀 있고 압력차가 없으면 문틈을 지나는 기류도 없다 — 제연은 아직 준비 상태다." },
         { key:"fire", tag:"② 화재 감지 → 가압", dur:6200,
-          note:"급기량이 문틈 누설량과 같아지는 지점에서 차압이 선다. 누설이 √ΔP에 비례하므로 차압은 공급량의 제곱으로 오른다." },
+          note:"급기량이 문틈 누설량과 같아지는 지점에서 차압이 형성된다. 누설이 √ΔP에 비례하므로 차압은 공급량의 제곱으로 오른다." },
         { key:"door", tag:"③ 피난 문 1개 개방", dur:6800,
           note:"열린 층은 차압이 무너지고(0 ㎩에 가깝게) 방어가 방연풍속으로 넘어간다. 닫힌 나머지 층은 70 %(28 ㎩) 이상을 지킨다." },
         { key:"over", tag:"④ 과압 → 방지장치 동작", dur:7400,
@@ -11068,7 +11414,7 @@ html:not([data-theme="dark"]) #smk3 .exhtag{background:linear-gradient(180deg,#d
               <text x="366" y="120" class="tk" font-size="8.4">④ 소방관이</text>
               <text x="366" y="132" class="tk" font-size="8.4">호스를 이어</text>
               <text x="366" y="144" class="tk" font-size="8.4">화점으로</text>
-              <text x="16" y="240" class="tm" font-size="7.6">※ 70 m 이상 건물에서는 옥외에 가압송수장치가 함께 서고, 그 펌프가 최상층 노즐 선단 0.35 ㎫을 남긴다.</text>
+              <text x="16" y="240" class="tm" font-size="7.6">※ 70 m 이상 건물에서는 옥외에 가압송수장치가 함께 설치되고, 그 펌프가 최상층 노즐 선단 0.35 ㎫을 남긴다.</text>
             </svg>
           </div>
           <figcaption class="fig-cap"><b>그림 15-1</b> · 소방대의 네 걸음 — 송수구 → 주배관 → 방수구 → 호스·관창</figcaption>
@@ -11180,7 +11526,7 @@ html:not([data-theme="dark"]) #smk3 .exhtag{background:linear-gradient(180deg,#d
 
         <h3>② 왜 높으면 물을 채워 두는가</h3>
         <p>건식 배관은 속이 비어 있다. 소방차가 물을 밀어 넣으면 <b>먼저 배관 안의 공기를 밀어내야</b> 물이 올라간다. 공기는 압축되고, 물기둥은 그 뒤를 따라간다. 배관이 길수록 이 과정이 오래 걸리고, 중간에 공기 주머니가 남으면 물기둥이 끊긴다.</p>
-          <p>습식은 배관이 이미 물로 차 있어서 <b>송수구에 호스를 물리는 순간</b> 물이 방수구까지 서 있다. 소방대가 도착한 뒤에 만들 수 있는 것은 아무것도 없으므로, 높은 건물에서는 <b>도착 전에 채워 두는 쪽</b>을 기준이 골랐다.</p>
+          <p>습식은 배관이 이미 물로 차 있어서 <b>송수구에 호스를 물리는 순간</b> 소화용수가 방수구까지 충수되어 있다. 소방대가 도착한 뒤에 만들 수 있는 것은 아무것도 없으므로, 높은 건물에서는 <b>도착 전에 채워 두는 쪽</b>을 기준이 골랐다.</p>
 
         <div class="tbl-cap">표 15-3 · 습식과 건식 비교</div>
         <div class="tbl-scroll">
@@ -11268,7 +11614,7 @@ html:not([data-theme="dark"]) #smk3 .exhtag{background:linear-gradient(180deg,#d
             <thead><tr><th>붙는 것</th><th>요구</th><th>왜</th></tr></thead>
             <tbody>
               <tr><td>송수압력범위 표지</td><td>가까운 곳 보기 쉬운 곳에 송수압력범위를 표시한 표지(2.1.1.6)</td><td class="why">소방차가 어느 압력으로 밀어 넣어야 하는지 건물마다 다르다</td></tr>
-              <tr><td>설비명 표지</td><td>“연결송수관설비송수구”라고 표시한 표지(2.1.1.9)</td><td class="why">옥내소화전 송수구와 나란히 서는 자리가 있다</td></tr>
+              <tr><td>설비명 표지</td><td>“연결송수관설비송수구”라고 표시한 표지(2.1.1.9)</td><td class="why">옥내소화전 송수구와 나란히 설치되는 자리가 있다</td></tr>
               <tr><td>이물질 마개</td><td>이물질을 막기 위한 마개(2.1.1.10)</td><td class="why">열어 두면 먼지·빗물이 배관으로 들어간다</td></tr>
             </tbody>
           </table>
