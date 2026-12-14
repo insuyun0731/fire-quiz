@@ -6656,6 +6656,8 @@
   var LS = "fx_pen_v1";
   var LS_TOOL = "fx_pen_tool_v1";
   var LS_ZOOM = "fx_pen_zoom_v1";
+  var LS_ER = "fx_pen_er_v1";          /* 지우개 크기(반지름 px) */
+  var LS_STICKY = "fx_sticky_v1";      /* 페이지(경로)별 포스트잇 */
   var SYNC = "yooninsu1_study_pen_v1";
   var REST = "https://rodxhpayhngqnovhkvdu.supabase.co/rest/v1/quiz_sync";
   var ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
@@ -6687,13 +6689,29 @@
     rounds: {},            /* roundId → { at, strokes: [ {b,sig,t,c,w,pts,pv} ] } */
     at: 0, drawing: null, barrel: false, eraseMode: false,
     undo: [], syncAt: 0, note: "", noteUntil: 0, bound: false,
-    zoom: 1
+    zoom: 1, er: 17
   };
 
   var canvas = null, ctx = null, bar = null, noteEl = null, btn = null, hintEl = null;
   var dpr = 1, W = 0, H = 0, frame = 0, saveT = 0, syncT = 0;
   var penSeenAt = 0, lastPointerType = "";
-  var barrelSeenAt = 0, BARREL_GRACE_MS = 280;
+  /* 배럴(사이드 버튼)은 호버에서 감지해 두고, 터치 순간 buttons 비트가 빠지는
+     브라우저를 보완한다 — 450ms 안이면 '버튼 누른 채 터치'로 본다. */
+  var barrelSeenAt = 0, BARREL_GRACE_MS = 450;
+  /* 필기 모드 OFF 에서 S펜 빠른 더블탭 → 필기 모드 */
+  var DOUBLE_TAP_MS = 320, DOUBLE_TAP_PX = 40;
+  /* 지우개 크기 3단(반지름 px) — 펜 굵기와 따로 기억한다 */
+  var ER_SIZES = [
+    { r: 9,  label: "작게", dot: 6 },
+    { r: 17, label: "보통", dot: 11 },
+    { r: 28, label: "크게", dot: 16 }
+  ];
+  /* 포스트잇 색 3종 — 따뜻한 파스텔 */
+  var STICKY_COLORS = [
+    { id: "y", bg: "#FEF3C7", bd: "#F59E0B", ink: "#78350F" },
+    { id: "m", bg: "#D1FAE5", bd: "#10B981", ink: "#064E3B" },
+    { id: "p", bg: "#FCE7F3", bd: "#EC4899", ink: "#831843" }
+  ];
   var OVERSCAN = 500, renderScrollY = 0, scrollEndT = 0, hasRendered = false;
   var zoomEl = null, zoomBtn = null, sizeOut = null, sizeDot = null, rangeEl = null;
   var snapT = 0;
@@ -7058,8 +7076,12 @@
   }
   function markBarrel(e) {
     if (!isPenPtr(e)) return;
-    if (isBarrel(e)) barrelSeenAt = nowMs();
-    else if (e.buttons === 0) barrelSeenAt = 0;
+    if (isBarrel(e)) { barrelSeenAt = nowMs(); return; }
+    /* buttons === 0(펜이 화면에서 떠 있음)에는 지우지 않는다.
+       호버에서 잡은 배럴을 지워 버리면 '사이드 버튼 누른 채 터치'가 일반 터치로
+       떨어져 지우개가 안 먹는다. 실제 펜 드래그(buttons 1, 배럴 없음)가 시작될
+       때만 정리한다. */
+    if (e.buttons === 1) barrelSeenAt = 0;
   }
   function hasBarrel(e) {
     return isBarrel(e) || (isPenPtr(e) && (nowMs() - barrelSeenAt) < BARREL_GRACE_MS);
@@ -7067,12 +7089,64 @@
   function penNow(e) {
     if (isPenPtr(e)) penSeenAt = nowMs();
   }
+  /* 지우개 반지름 — 펜 굵기와 무관한 별도 3단 */
+  function erRad() {
+    var v = Number(st.er);
+    if (!isFinite(v) || v <= 0) v = 17;
+    return Math.max(6, Math.min(48, v));
+  }
+  function readEr() {
+    try {
+      var v = Number(localStorage.getItem(LS_ER));
+      if (isFinite(v) && v > 0) st.er = Math.max(6, Math.min(48, v));
+    } catch (e) {}
+  }
+  function saveEr() {
+    try { localStorage.setItem(LS_ER, String(erRad())); } catch (e) {}
+  }
+  function setErSize(r) {
+    st.er = Math.max(6, Math.min(48, Number(r) || 17));
+    saveEr();
+    ringResize();
+    syncErFloat();
+    st.note = "🧽 지우개 " + (st.er >= 24 ? "크게" : st.er >= 13 ? "보통" : "작게");
+    st.noteUntil = nowMs() + 1100;
+    paintNote();
+  }
+
+  /* ── 지우개 커서 링 (S펜 위치를 따라다니는 반투명 원) ────────── */
+  var ringEl = null, ringOn = false;
+  function buildRing() {
+    if (ringEl) return;
+    ringEl = el("div", "fx-er-ring");
+    ringEl.setAttribute("aria-hidden", "true");
+    document.body.appendChild(ringEl);
+  }
+  function ringResize() {
+    if (!ringEl) return;
+    var d = erRad() * 2;
+    ringEl.style.width = d + "px";
+    ringEl.style.height = d + "px";
+  }
+  function ringAt(x, y) {
+    if (!ringEl) return;
+    if (!ringOn) { ringOn = true; ringEl.classList.add("on"); ringResize(); }
+    ringEl.style.left = x + "px";
+    ringEl.style.top = y + "px";
+  }
+  function ringHide() {
+    if (!ringEl || !ringOn) return;
+    ringOn = false;
+    ringEl.classList.remove("on");
+  }
 
   function beginErase(x, y) {
     st.eraseMode = true;
     st.drawing = null;
+    showErFloat();
+    ringAt(x, y);
     paint();
-    eraseAt(x, y, Math.max(10, st.size * 3));
+    eraseAt(x, y, erRad());
   }
 
   function onDown(e) {
@@ -7128,9 +7202,11 @@
       return;
     }
     if (st.eraseMode) {
-      if (isPenPtr(e) && (st.barrel || hasBarrel(e) || st.tool === "er")) { eraseAt(e.clientX, e.clientY, Math.max(10, st.size * 3)); }
+      if (isPenPtr(e) && (st.barrel || hasBarrel(e) || st.tool === "er")) { ringAt(e.clientX, e.clientY); eraseAt(e.clientX, e.clientY, erRad()); }
       return;
     }
+    /* 지우개 도구를 고른 채 펜을 떼고 움직여도 링이 따라온다 */
+    if (isPenPtr(e) && st.on && !st.hide && st.tool === "er") { ringAt(e.clientX, e.clientY); return; }
     var d = st.drawing;
     if (!d) return;
     var dx = e.clientX - d.lastX, dy = e.clientY - d.lastY;
@@ -7172,6 +7248,7 @@
   function onUp(e) {
     st.barrel = false;
     barrelSeenAt = 0;
+    ringHide();
     if (st.eraseMode) {
       st.eraseMode = false;
       paint();
@@ -7279,6 +7356,45 @@
     __rid = a.rid || (a.items && a.items[0] && a.items[0].rid) || "";
     markChanged();
     drawLater();
+  }
+
+  /* 지금 보고 있는 회차 id — __rid 가 없거나 사라졌으면 화면의 회차로 */
+  function curRid() {
+    if (__rid && st.rounds[__rid]) return __rid;
+    var ps = panels();
+    for (var i = 0; i < ps.length; i++) {
+      var rid = roundOf(ps[i]);
+      var r = st.rounds[rid];
+      if (r && r.strokes && r.strokes.length) return rid;
+    }
+    return ps.length ? roundOf(ps[0]) : (__rid || "");
+  }
+
+  /* 현재 회차의 획 전체 지우기 — 되돌리기(↶)로 되살릴 수 있게 남긴다 */
+  function clearRound(rid) {
+    rid = rid || curRid();
+    var r = st.rounds[rid];
+    if (!rid || !r || !r.strokes || !r.strokes.length) {
+      st.note = "지울 획이 없습니다";
+      st.noteUntil = nowMs() + 1400;
+      paintNote();
+      return 0;
+    }
+    var items = [];
+    for (var i = 0; i < r.strokes.length; i++) items.push({ rid: rid, i: i, s: r.strokes[i] });
+    st.undo.push({ type: "del", items: items });
+    if (st.undo.length > 40) st.undo.shift();
+    var n = r.strokes.length;
+    r.strokes = [];
+    r.at = nowMs();
+    st.at = r.at;
+    __rid = rid;
+    markChanged();
+    paint();
+    st.note = "🧽 획 " + n + "개 지움 · ↶ 되돌리기";
+    st.noteUntil = nowMs() + 1800;
+    paintNote();
+    return n;
   }
 
   /* ── 두 손가락: 넘기기 + 핀치 확대. 손바닥은 무시 ─────────── */
@@ -7415,13 +7531,85 @@
     "html[data-theme=dark] .fx-pen-pre{background:#1E293B;border-color:#334155;color:#CBD5E1}",
     "html[data-theme=dark] .fx-pen-pre[aria-pressed=true]{border-color:#3B82F6;background:#1E3A8A;color:#DBEAFE}",
 
+    /* ── 플로팅 지우개 패널 (fx-er-float) ─────────────────────────── */
+    ".fx-er-float{position:fixed;right:10px;top:calc(58px + env(safe-area-inset-top,0px));z-index:63;",
+    "display:none;flex-direction:column;gap:5px;box-sizing:border-box;max-width:calc(100vw - 20px);",
+    "padding:8px 9px 9px;border-radius:16px;font-family:inherit;",
+    "background:#FFFFFF;border:1.5px solid #FCD34D;color:#78350F;",
+    "box-shadow:0 14px 30px -18px rgba(120,53,15,.55),0 1px 3px rgba(16,24,40,.16)}",
+    ".fx-er-float.on{display:flex}",
+    ".fx-er-hd{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:900;letter-spacing:-.3px;line-height:1}",
+    ".fx-er-hd b{flex:1 1 auto;font-weight:900}",
+    ".fx-er-x{appearance:none;border:0;background:#FEF3C7;color:#92400E;cursor:pointer;font:inherit;",
+    "font-size:11px;font-weight:900;line-height:1;width:24px;height:24px;border-radius:8px;flex:0 0 auto}",
+    ".fx-er-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}",
+    ".fx-er-sz{appearance:none;cursor:pointer;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.3px;",
+    "display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 8px;border-radius:9px;line-height:1;",
+    "border:1.5px solid #FDE68A;background:#FFFBEB;color:#92400E;white-space:nowrap}",
+    ".fx-er-sz i{display:block;border-radius:50%;background:#F59E0B;opacity:.85}",
+    ".fx-er-sz[aria-pressed=true]{background:#F59E0B;border-color:#B45309;color:#fff;box-shadow:0 2px 0 #B45309}",
+    ".fx-er-sz[aria-pressed=true] i{background:#fff;opacity:1}",
+    ".fx-er-btn{appearance:none;cursor:pointer;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.3px;",
+    "display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 8px;border-radius:9px;line-height:1;",
+    "border:1.5px solid #E2E8F0;background:#F8FAFC;color:#334155;white-space:nowrap}",
+    ".fx-er-btn:hover{background:#EFF6FF}",
+    ".fx-er-btn.go{border-color:#2563EB;background:#EFF6FF;color:#1D4ED8}",
+    ".fx-er-btn[aria-pressed=true]{border-color:#B45309;background:#F59E0B;color:#fff}",
+    "html[data-theme=dark] .fx-er-float{background:#16233A;border-color:#B45309;color:#FDE68A;",
+    "box-shadow:0 14px 30px -18px rgba(0,0,0,.9)}",
+    "html[data-theme=dark] .fx-er-x{background:#3F2D14;color:#FDE68A}",
+    "html[data-theme=dark] .fx-er-sz{background:#2A2011;border-color:#7C4A0C;color:#FDE68A}",
+    "html[data-theme=dark] .fx-er-btn{background:#1E293B;border-color:#334155;color:#CBD5E1}",
+
+    /* 지우개 커서 링 — 지름 = 지우개 크기 */
+    ".fx-er-ring{position:fixed;left:0;top:0;width:34px;height:34px;border-radius:50%;z-index:61;display:none;",
+    "pointer-events:none;transform:translate(-50%,-50%);box-sizing:border-box;",
+    "border:1.5px dashed rgba(217,119,6,.95);background:rgba(251,191,36,.18);",
+    "box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75)}",
+    ".fx-er-ring.on{display:block}",
+
+    /* ── 플로팅 포스트잇 (fx-sticky) ───────────────────────────── */
+    ".fx-sticky{position:fixed;z-index:56;width:252px;max-width:calc(100vw - 18px);box-sizing:border-box;",
+    "display:flex;flex-direction:column;border-radius:14px;overflow:hidden;",
+    "background:#FEF3C7;border:1.5px solid #F59E0B;color:#78350F;font-family:inherit;",
+    "box-shadow:0 14px 28px -16px rgba(120,53,15,.6),0 2px 0 #F59E0B;",
+    "-webkit-tap-highlight-color:transparent}",
+    ".fx-sticky[data-c=m]{background:#D1FAE5;border-color:#10B981;color:#064E3B;box-shadow:0 14px 28px -16px rgba(6,78,59,.55),0 2px 0 #10B981}",
+    ".fx-sticky[data-c=p]{background:#FCE7F3;border-color:#EC4899;color:#831843;box-shadow:0 14px 28px -16px rgba(131,24,67,.45),0 2px 0 #EC4899}",
+    ".fx-sticky-hd{display:flex;align-items:center;gap:3px;padding:4px 5px 4px 7px;cursor:grab;",
+    "touch-action:none;user-select:none;-webkit-user-select:none;background:rgba(255,255,255,.42);",
+    "border-bottom:1px solid rgba(120,53,15,.14);min-height:30px}",
+    ".fx-sticky-hd:active{cursor:grabbing}",
+    ".fx-sticky-grip{font-size:12px;line-height:1;flex:0 0 auto}",
+    ".fx-sticky-sw{display:flex;gap:4px;margin:0 2px 0 4px;flex:0 0 auto}",
+    ".fx-sticky-dot{appearance:none;padding:0;cursor:pointer;width:15px;height:15px;border-radius:50%;",
+    "border:1.5px solid rgba(0,0,0,.18);box-sizing:border-box}",
+    ".fx-sticky-dot[aria-pressed=true]{box-shadow:0 0 0 2px #1D4ED8;border-color:#fff}",
+    ".fx-sticky-b{appearance:none;border:0;background:transparent;cursor:pointer;font:inherit;flex:0 0 auto;",
+    "font-size:12px;font-weight:900;line-height:1;color:inherit;width:26px;height:26px;border-radius:8px;",
+    "display:inline-flex;align-items:center;justify-content:center;opacity:.72;margin-left:auto}",
+    ".fx-sticky-b:hover{opacity:1;background:rgba(255,255,255,.55)}",
+    ".fx-sticky-b.fx-sticky-del{margin-left:0}",
+    ".fx-sticky-b.arm{opacity:1;background:#DC2626;color:#fff;font-size:10px;width:auto;padding:0 7px}",
+    ".fx-sticky-ta{display:block;width:100%;box-sizing:border-box;border:0;background:transparent;resize:none;",
+    "padding:8px 10px 10px;min-height:104px;font:inherit;font-size:13.5px;line-height:1.55;color:inherit;",
+    "outline:none;overflow:auto}",
+    ".fx-sticky-ta::placeholder{color:rgba(120,53,15,.45)}",
+    ".fx-sticky-pv{display:none;padding:2px 10px 9px;font-size:12.5px;line-height:1.4;white-space:nowrap;",
+    "overflow:hidden;text-overflow:ellipsis;opacity:.8}",
+    ".fx-sticky.fold .fx-sticky-ta{display:none}",
+    ".fx-sticky.fold .fx-sticky-pv{display:block}",
+    ".fx-sticky.fold .fx-sticky-hd{border-bottom:0}",
+    ".fx-notes{display:contents}",
+    "@media (max-width:480px){.fx-sticky{width:216px}.fx-sticky-ta{min-height:88px;font-size:13px}}",
+
     ".fx-pen-hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));",
     "z-index:64;padding:8px 12px;border-radius:12px;background:rgba(17,24,39,.92);color:#fff;",
     "font-family:inherit;font-size:12px;font-weight:700;line-height:1.4;text-align:center;",
     "max-width:calc(100vw - 28px);box-shadow:0 10px 22px -12px rgba(0,0,0,.7);display:none}",
     ".fx-pen-hint.on{display:block}",
     "html.fx-pen-on .fx-jump{display:none!important}",
-    "@media print{.fx-pen-bar,.fx-pen-layer,.fx-pen-hint,.fx-pen-btn{display:none!important}}"
+    "@media print{.fx-pen-bar,.fx-pen-layer,.fx-pen-hint,.fx-pen-btn,.fx-er-float,.fx-er-ring,.fx-sticky{display:none!important}}"
   ].join("");
 
   function injectCss() {
@@ -7467,6 +7655,9 @@
     st.tool = t;
     if (t === "er") st.hide = false;
     saveTool();
+    /* 지우개를 고르면 플로팅 지우개 패널, 펜 도구를 고르면 닫는다 */
+    if (t === "er") showErFloat();
+    else hideErFloat();
     if (!quiet) paint();
   }
 
@@ -7516,6 +7707,17 @@
       b.addEventListener("click", function (ev) { ev.preventDefault(); setColor(c); });
       row1.appendChild(b);
     });
+    row1.appendChild(el("span", "fx-pen-sep"));
+
+    /* 포스트잇 — 원터치로 새 메모 카드 */
+    var stk = el("button", "fx-pen-t");
+    stk.type = "button";
+    stk.setAttribute("data-act", "sticky");
+    stk.setAttribute("aria-label", "포스트잇 추가");
+    stk.title = "포스트잇 추가 — 메모 카드를 띄웁니다";
+    stk.innerHTML = '<span aria-hidden="true">📌</span><span class="fx-pen-tx">포스트잇</span>';
+    stk.addEventListener("click", function (ev) { ev.preventDefault(); addSticky(); });
+    row1.appendChild(stk);
     row1.appendChild(el("span", "fx-pen-sep"));
 
     var undoB = el("button", "fx-pen-t", "↶");
@@ -7593,6 +7795,308 @@
     document.body.appendChild(hintEl);
   }
 
+  /* ══ 플로팅 지우개 패널 ══════════════════════════════════════════
+     지우개 도구를 고르거나 S펜 지우개 모드가 켜지면 화면 우상단에 뜬다.
+     펜 도구를 고르거나 필기 모드를 끄면 스스로 닫힌다.               */
+  var erEl = null;
+  function buildErFloat() {
+    if (erEl) return;
+    erEl = el("div", "fx-er-float");
+    erEl.setAttribute("role", "group");
+    erEl.setAttribute("aria-label", "지우개 도구");
+
+    var hd = el("div", "fx-er-hd");
+    hd.appendChild(el("b", null, "🧽 지우개"));
+    var x = el("button", "fx-er-x", "✕");
+    x.type = "button";
+    x.setAttribute("aria-label", "지우개 닫기 — 펜으로 돌아가기");
+    x.title = "닫고 펜으로 돌아가기";
+    x.addEventListener("click", function (ev) { ev.preventDefault(); setTool("pen"); });
+    hd.appendChild(x);
+    erEl.appendChild(hd);
+
+    var row1 = el("div", "fx-er-row");
+    ER_SIZES.forEach(function (s) {
+      var b = el("button", "fx-er-sz");
+      b.type = "button";
+      b.setAttribute("data-er-size", String(s.r));
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", "지우개 " + s.label);
+      b.title = "지우개 " + s.label + " (지름 " + (s.r * 2) + "px)";
+      var dot = el("i");
+      dot.style.width = s.dot + "px";
+      dot.style.height = s.dot + "px";
+      b.appendChild(dot);
+      b.appendChild(document.createTextNode(s.label));
+      b.addEventListener("click", function (ev) { ev.preventDefault(); setErSize(s.r); });
+      row1.appendChild(b);
+    });
+    erEl.appendChild(row1);
+
+    var row2 = el("div", "fx-er-row");
+    var clr = el("button", "fx-er-btn", "획 전체 지우기");
+    clr.type = "button";
+    clr.setAttribute("data-er-clear", "");
+    clr.title = "이번 회차의 필기를 한 번에 지움 — ↶ 로 되돌릴 수 있음";
+    clr.addEventListener("click", function (ev) { ev.preventDefault(); clearRound(); });
+    row2.appendChild(clr);
+
+    var und = el("button", "fx-er-btn", "↶");
+    und.type = "button";
+    und.setAttribute("data-er-undo", "");
+    und.setAttribute("aria-label", "한 획 되돌리기");
+    und.title = "되돌리기";
+    und.addEventListener("click", function (ev) { ev.preventDefault(); undo(); });
+    row2.appendChild(und);
+
+    var pen = el("button", "fx-er-btn go", "✏️ 펜으로");
+    pen.type = "button";
+    pen.setAttribute("data-er-pen", "");
+    pen.title = "지우개 닫고 펜으로 돌아가기";
+    pen.addEventListener("click", function (ev) { ev.preventDefault(); setTool("pen"); });
+    row2.appendChild(pen);
+    erEl.appendChild(row2);
+
+    document.body.appendChild(erEl);
+  }
+  function showErFloat() {
+    buildErFloat();
+    erEl.classList.add("on");
+    syncErFloat();
+  }
+  function hideErFloat() {
+    if (erEl) erEl.classList.remove("on");
+    ringHide();
+  }
+  function syncErFloat() {
+    if (!erEl) return;
+    var bs = erEl.querySelectorAll("[data-er-size]");
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].setAttribute("aria-pressed", Number(bs[i].getAttribute("data-er-size")) === erRad() ? "true" : "false");
+    }
+  }
+
+  /* ══ 플로팅 포스트잇 ════════════════════════════════════════════
+     필기 툴바의 📌 버튼으로 카드를 띄우고, 헤더를 잡아 옮기고,
+     textarea 에 S펜 손글씨(키보드 핸드라이팅)나 키보드로 적는다.
+     페이지 경로별로 내용·위치·색·접힘을 localStorage 에 저장한다.  */
+  var notes = [], notesRoot = null, noteSaveT = 0;
+  function stickyKey() { return LS_STICKY + ":" + (location.pathname || "/"); }
+  function normNote(n) {
+    return {
+      id: String(n.id),
+      x: Math.max(4, Math.round(Number(n.x) || 0)),
+      y: Math.max(4, Math.round(Number(n.y) || 0)),
+      w: Math.max(180, Math.round(Number(n.w) || 252)),
+      c: /^[ymp]$/.test(String(n.c || "")) ? n.c : "y",
+      f: !!n.f,
+      t: typeof n.t === "string" ? n.t : ""
+    };
+  }
+  function readSticky() {
+    try {
+      var raw = localStorage.getItem(stickyKey());
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (n) { return n && typeof n === "object" && n.id; }).map(normNote);
+    } catch (e) { return []; }
+  }
+  function saveSticky(now) {
+    var write = function () {
+      noteSaveT = 0;
+      try {
+        localStorage.setItem(stickyKey(), JSON.stringify(notes.map(function (n) {
+          return { id: n.id, x: Math.round(n.x), y: Math.round(n.y), w: Math.round(n.w), c: n.c, f: n.f, t: n.t };
+        })));
+      } catch (e) {}
+    };
+    if (noteSaveT) { clearTimeout(noteSaveT); noteSaveT = 0; }
+    if (now) { write(); return; }
+    noteSaveT = setTimeout(write, 260);
+  }
+  function placeNote(n, card) {
+    var vw = window.innerWidth || document.documentElement.clientWidth || 360;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 640;
+    var w = card ? card.offsetWidth || n.w : n.w;
+    var h = card ? card.offsetHeight || 140 : 140;
+    n.x = Math.max(4, Math.min(Math.max(4, vw - Math.min(w, vw - 8)), n.x));
+    n.y = Math.max(4, Math.min(Math.max(4, vh - Math.min(h, vh - 8) - 4), n.y));
+    card.style.left = Math.round(n.x) + "px";
+    card.style.top = Math.round(n.y) + "px";
+  }
+  function buildNote(n) {
+    var card = el("div", "fx-sticky");
+    card.setAttribute("data-id", n.id);
+    card.setAttribute("data-c", n.c);
+    card.style.width = n.w + "px";
+    if (n.f) card.classList.add("fold");
+
+    var hd = el("div", "fx-sticky-hd");
+    var grip = el("span", "fx-sticky-grip", "📌");
+    grip.setAttribute("aria-hidden", "true");
+    hd.appendChild(grip);
+
+    var sw = el("div", "fx-sticky-sw");
+    STICKY_COLORS.forEach(function (c) {
+      var d = el("button", "fx-sticky-dot");
+      d.type = "button";
+      d.setAttribute("data-c", c.id);
+      d.setAttribute("aria-pressed", n.c === c.id ? "true" : "false");
+      d.setAttribute("aria-label", "포스트잇 색 " + (c.id === "y" ? "노랑" : c.id === "m" ? "민트" : "핑크"));
+      d.title = d.getAttribute("aria-label");
+      d.style.background = c.bd;
+      d.addEventListener("click", function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        n.c = c.id;
+        card.setAttribute("data-c", n.c);
+        var ds = sw.querySelectorAll("[data-c]");
+        for (var i = 0; i < ds.length; i++) ds[i].setAttribute("aria-pressed", ds[i].getAttribute("data-c") === n.c ? "true" : "false");
+        saveSticky();
+      });
+      sw.appendChild(d);
+    });
+    hd.appendChild(sw);
+
+    var minB = el("button", "fx-sticky-b fx-sticky-min", n.f ? "＋" : "—");
+    minB.type = "button";
+    minB.setAttribute("aria-label", "포스트잇 접기·펴기");
+    minB.title = "접기 / 펴기";
+    hd.appendChild(minB);
+
+    var delB = el("button", "fx-sticky-b fx-sticky-del", "✕");
+    delB.type = "button";
+    delB.setAttribute("aria-label", "포스트잇 삭제");
+    delB.title = "삭제";
+    hd.appendChild(delB);
+    card.appendChild(hd);
+
+    var ta = document.createElement("textarea");
+    ta.className = "fx-sticky-ta";
+    ta.rows = 4;
+    ta.value = n.t;
+    ta.setAttribute("aria-label", "포스트잇 메모");
+    ta.placeholder = "메모… (S펜 손글씨·키보드)";
+    card.appendChild(ta);
+
+    var pv = el("div", "fx-sticky-pv");
+    card.appendChild(pv);
+    function updatePv() {
+      var s = (n.t || "").replace(/\s+/g, " ").replace(/^ | $/g, "");
+      pv.textContent = s ? s.slice(0, 64) : "(빈 메모)";
+    }
+    updatePv();
+
+    ta.addEventListener("input", function () { n.t = ta.value; updatePv(); saveSticky(); });
+    ta.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+
+    minB.addEventListener("click", function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      n.f = !n.f;
+      card.classList.toggle("fold", n.f);
+      minB.textContent = n.f ? "＋" : "—";
+      updatePv();
+      saveSticky();
+      paint();
+    });
+
+    var armT = 0;
+    delB.addEventListener("click", function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (!delB.classList.contains("arm")) {
+        delB.classList.add("arm");
+        delB.textContent = "지울까요?";
+        if (armT) clearTimeout(armT);
+        armT = setTimeout(function () {
+          armT = 0;
+          delB.classList.remove("arm");
+          delB.textContent = "✕";
+        }, 2600);
+        return;
+      }
+      if (armT) { clearTimeout(armT); armT = 0; }
+      removeNote(n.id);
+    });
+
+    /* 헤더를 잡아 옮기기 — 터치·마우스·펜 모두 */
+    var drag = null;
+    hd.addEventListener("pointerdown", function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest("button")) return;
+      if (ev.button != null && ev.button > 0) return;
+      drag = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, nx: n.x, ny: n.y };
+      try { card.setPointerCapture(ev.pointerId); } catch (err) {}
+      ev.preventDefault();
+    });
+    card.addEventListener("pointermove", function (ev) {
+      if (!drag || drag.id !== ev.pointerId) return;
+      n.x = drag.nx + (ev.clientX - drag.x);
+      n.y = drag.ny + (ev.clientY - drag.y);
+      placeNote(n, card);
+      ev.preventDefault();
+    });
+    var endDrag = function (ev) {
+      if (!drag) return;
+      drag = null;
+      try { card.releasePointerCapture(ev.pointerId); } catch (err) {}
+      saveSticky();
+    };
+    card.addEventListener("pointerup", endDrag);
+    card.addEventListener("pointercancel", endDrag);
+
+    return card;
+  }
+  function ensureNotesRoot() {
+    if (notesRoot) return notesRoot;
+    notesRoot = el("div", "fx-notes");
+    notesRoot.id = "fxStickyRoot";
+    document.body.appendChild(notesRoot);
+    return notesRoot;
+  }
+  function renderSticky() {
+    var root = ensureNotesRoot();
+    root.innerHTML = "";
+    notes.forEach(function (n) {
+      var card = buildNote(n);
+      root.appendChild(card);
+      placeNote(n, card);
+    });
+  }
+  function addSticky() {
+    var vw = window.innerWidth || 360;
+    var k = notes.length % 6;
+    var n = {
+      id: "n" + nowMs().toString(36) + Math.floor(Math.random() * 1296).toString(36),
+      x: Math.max(8, Math.round((vw - 252) / 2) - 46 + k * 18),
+      y: 128 + k * 30,
+      w: 252, c: "y", f: false, t: ""
+    };
+    notes.push(n);
+    var root = ensureNotesRoot();
+    var card = buildNote(n);
+    root.appendChild(card);
+    placeNote(n, card);
+    saveSticky(true);
+    st.note = "📌 포스트잇 · 잡아서 옮기기";
+    st.noteUntil = nowMs() + 1600;
+    paintNote();
+    return n.id;
+  }
+  function removeNote(id) {
+    var card = notesRoot ? notesRoot.querySelector('[data-id="' + id + '"]') : null;
+    if (card && card.parentNode) card.parentNode.removeChild(card);
+    notes = notes.filter(function (n) { return n.id !== id; });
+    saveSticky(true);
+    st.note = "📌 포스트잇 삭제";
+    st.noteUntil = nowMs() + 1200;
+    paintNote();
+  }
+  function clampNotes() {
+    if (!notesRoot || !notes.length) return;
+    for (var i = 0; i < notes.length; i++) {
+      var card = notesRoot.children[i];
+      if (card) placeNote(notes[i], card);
+    }
+  }
+
   function paintSize() {
     if (!sizeDot) return;
     var d = Math.max(2, Math.min(26, st.size));
@@ -7667,6 +8171,7 @@
       }
       paintSize();
     }
+    syncErFloat();
     paintNote();
     drawLater();
     /* 도구 바의 실제 높이를 재서 html 변수에 — 배경음 미니 바가 그 위로 비켜선다 */
@@ -7717,6 +8222,7 @@
         hintEl.classList.add("on");
         setTimeout(function () { hintEl.classList.remove("on"); }, 4200);
       }
+      if (st.tool === "er") showErFloat();
       sizeCanvas();
     } else {
       document.documentElement.classList.remove("fx-pen-on");
@@ -7724,6 +8230,7 @@
       st.eraseMode = false;
       if (snapT) { clearTimeout(snapT); snapT = 0; }
       if (hintEl) hintEl.classList.remove("on");
+      hideErFloat();
     }
     paint();       /* 필기 모드를 꺼도 획은 그대로 그려진다 */
   }
@@ -7747,53 +8254,101 @@
     return !!n;
   }
   function isInteractive(t) {
-    return !!(t && t.closest && t.closest("a, button, input, select, textarea, summary, label, .sim-wrap, .topbar, .fx-pen-bar, [role=button], [contenteditable]"));
+    return !!(t && t.closest && t.closest("a, button, input, select, textarea, summary, label, .sim-wrap, .topbar, .fx-pen-bar, .fx-er-float, .fx-sticky, [role=button], [contenteditable]"));
   }
   function bindPenGlobal() {
-    /* ① contextmenu — S펜으로 만진 직후에만 막는다(마우스 우클릭·손가락 길게 누르기는 그대로) */
+    /* ① contextmenu — S펜을 최근(600ms) 만졌거나 펜 포인터면 막는다. 안드로이드 삼성
+       브라우저/크롬에서 사이드 버튼 누른 채 탭하면 뜨는 우클릭 메뉴를 없앤다.
+       마우스 우클릭·손가락 길게 누르기는 그대로 둔다. */
     document.addEventListener("contextmenu", function (e) {
-      if (lastPointerType !== "pen" && lastPointerType !== "eraser") return;
+      var recent = penSeenAt && (nowMs() - penSeenAt) < 600;
+      if (!recent && !isPenPtr(e)) return;
       e.preventDefault();
       e.stopPropagation();
     }, true);
 
     /* ② 호버(pointermove/pointerover) 중 S펜 배럴 상태 캐싱 (pointerdown 순간 buttons 비트가 빠지는 브라우저 보완) */
+    var penDownAt = 0, penDownX = 0, penDownY = 0, penDownMoved = false;
+    var tapT = 0, tapX = 0, tapY = 0;
+
     document.addEventListener("pointermove", function (e) {
       lastPointerType = e.pointerType || "mouse";
-      if (isPenPtr(e)) { penSeenAt = nowMs(); markBarrel(e); }
+      if (!isPenPtr(e)) return;
+      penSeenAt = nowMs();
+      markBarrel(e);
+      if (penDownAt && Math.hypot(e.clientX - penDownX, e.clientY - penDownY) > 12) penDownMoved = true;
+      /* 지우개 도구로 호버만 해도 링이 펜을 따라온다 */
+      if (st.on && !st.hide && !st.eraseMode && st.tool === "er") ringAt(e.clientX, e.clientY);
     }, true);
     document.addEventListener("pointerover", function (e) {
-      if (isPenPtr(e)) { lastPointerType = e.pointerType; penSeenAt = nowMs(); markBarrel(e); }
+      if (!isPenPtr(e)) return;
+      lastPointerType = e.pointerType;
+      penSeenAt = nowMs();
+      markBarrel(e);
     }, true);
 
-    /* ③ 필기 모드가 꺼져 있을 때 S펜 원터치(또는 사이드 버튼 + 톡) → 바로 필기 모드 켜고 첫 획/지우개 이어가기 */
+    /* ③ 필기 모드 OFF 에서 S펜으로 켜는 방법은 두 가지 —
+       ⓐ 사이드(배럴) 버튼을 누른 채 톡 → 필기 모드 + 바로 지우개
+       ⓑ 빠른 더블탭(320ms·40px 이내) → 필기 모드
+       그냥 한 번 짚는 것은 아무 일도 하지 않는다(페이지를 읽던 동작 그대로). */
     document.addEventListener("pointerdown", function (e) {
       lastPointerType = e.pointerType || "mouse";
-      if (isPenPtr(e)) penSeenAt = nowMs();
+      if (!isPenPtr(e)) {
+        if (e.pointerType === "touch") tapT = 0;   /* 손가락이 끼어들면 대기 취소 */
+        return;
+      }
+      penSeenAt = nowMs();
       if (st.on) return;
-      if (!isPenPtr(e)) return;
-      if (!inContent(e.target) || isInteractive(e.target)) return;
-      e.preventDefault();
-      e.stopPropagation();
-      setOn(true);
+      penDownAt = nowMs(); penDownX = e.clientX; penDownY = e.clientY; penDownMoved = false;
+      if (!inContent(e.target) || isInteractive(e.target)) { tapT = 0; return; }
+
+      /* 주의 — 여기서 markBarrel() 을 먼저 부르면 buttons=1 로 떨어지는 순간
+         호버에서 잡아 둔 배럴이 지워진다. 판정(hasBarrel)을 먼저 한다. */
       if (hasBarrel(e)) {
+        tapT = 0;
+        e.preventDefault();
+        e.stopPropagation();
+        st.hide = false;
+        setOn(true);
         st.barrel = true;
         barrelSeenAt = 0;
         __rid = (anchorAt(e.clientX, e.clientY) || {}).rid || "";
         beginErase(e.clientX, e.clientY);
         st.note = "🧽 지우개"; st.noteUntil = nowMs() + 1400;
         paintNote();
-      } else {
+        return;
+      }
+
+      if (tapT && (nowMs() - tapT) <= DOUBLE_TAP_MS && Math.hypot(e.clientX - tapX, e.clientY - tapY) <= DOUBLE_TAP_PX) {
+        tapT = 0;
+        e.preventDefault();
+        e.stopPropagation();
+        st.hide = false;
+        setOn(true);
         st.note = "✏️ 필기 모드"; st.noteUntil = nowMs() + 1400;
         paintNote();
         onDown(e);
+        return;
       }
+      tapT = 0;
     }, true);
 
-    /* 펜이 떼지고 나서도 잠깐은 펜으로 본다(바로 뒤따르는 contextmenu 차단) */
+    /* 펜이 떼지고 나서도 잠깐은 펜으로 본다(바로 뒤따르는 contextmenu 차단) ·
+       짧고 거의 움직이지 않은 탭만 더블탭 후보로 남긴다. */
     document.addEventListener("pointerup", function (e) {
       lastPointerType = e.pointerType || "mouse";
-      if (isPenPtr(e)) penSeenAt = nowMs();
+      if (!isPenPtr(e)) return;
+      penSeenAt = nowMs();
+      if (!st.on && penDownAt) {
+        var quick = (nowMs() - penDownAt) <= 300 && !penDownMoved;
+        tapT = quick ? nowMs() : 0;
+        if (quick) { tapX = e.clientX; tapY = e.clientY; }
+      }
+      penDownAt = 0;
+      penDownMoved = false;
+    }, true);
+    document.addEventListener("pointercancel", function () {
+      penDownAt = 0; penDownMoved = false; tapT = 0;
     }, true);
   }
 
@@ -7805,6 +8360,7 @@
       st.at = Number(local.updatedAt) || mergedAt();
     }
     readTool();
+    readEr();
     try {
       var z = Number(localStorage.getItem(LS_ZOOM));
       if (isFinite(z) && z >= 1.0) st.zoom = Math.max(1.0, Math.min(ZOOM_MAX, z));
@@ -7815,6 +8371,10 @@
     buildButton();
     buildLayer();
     buildBar();
+    buildRing();
+    buildErFloat();
+    notes = readSticky();
+    if (notes.length) renderSticky();
     bindWindow();
     bindPenGlobal();
     paint();
@@ -7858,9 +8418,10 @@
         if (st.zoom !== 1) stickBar();
       }, 100);
     }, { passive: true });
-    window.addEventListener("resize", function () { sizeCanvas(); drawLater(); publishBarHeight(); checkUpdBanner(); }, { passive: true });
+    window.addEventListener("resize", function () { sizeCanvas(); drawLater(); publishBarHeight(); checkUpdBanner(); clampNotes(); }, { passive: true });
     window.addEventListener("orientationchange", function () { setTimeout(function () { sizeCanvas(); drawLater(); }, 200); });
     window.addEventListener("pagehide", function () {
+      if (noteSaveT) saveSticky(true);
       if (st.on || mergedAt() > (st.syncAt || 0)) { saveLocal(); }
     });
     document.addEventListener("keydown", function (e) {
@@ -7879,7 +8440,7 @@
 
   function api() {
     return {
-      version: "2.0",
+      version: "2.1",
       on: function (v) { setOn(v !== false); },
       off: function () { setOn(false); },
       isOn: function () { return st.on; },
@@ -7897,6 +8458,12 @@
       },
       rounds: function () { var o = {}; for (var k in st.rounds) o[k] = (st.rounds[k].strokes || []).length; return o; },
       clear: function (rid) { if (st.rounds[rid]) { st.rounds[rid].strokes = []; st.at = nowMs(); st.rounds[rid].at = st.at; __rid = rid; markChanged(); } },
+      clearRound: function (rid) { return clearRound(rid); },
+      eraser: function (v) { if (v != null) setErSize(Number(v)); return erRad(); },
+      sticky: function () { return addSticky(); },
+      stickies: function () {
+        return notes.map(function (n) { return { id: n.id, x: Math.round(n.x), y: Math.round(n.y), c: n.c, f: n.f, t: n.t }; });
+      },
       sync: function () { pushRemote(); },
       stroke: function (rid, b, pts, opt) {
         var r = store(rid);
