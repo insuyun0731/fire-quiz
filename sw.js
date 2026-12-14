@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-14h";   // 12-14g — 상단바 여섯 개 통일 · 필기 도구 바/배경음 고정 · S펜 지우개·핀치·직선 보정
+const VERSION = "2026-12-14i";   // 12-14i — S펜 지우개(eraser·호버 배럴 유예)·원터치 필기모드·스크롤 GPU 오버스캔 최적화
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

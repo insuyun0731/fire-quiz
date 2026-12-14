@@ -6693,6 +6693,8 @@
   var canvas = null, ctx = null, bar = null, noteEl = null, btn = null, hintEl = null;
   var dpr = 1, W = 0, H = 0, frame = 0, saveT = 0, syncT = 0;
   var penSeenAt = 0, lastPointerType = "";
+  var barrelSeenAt = 0, BARREL_GRACE_MS = 280;
+  var OVERSCAN = 500, renderScrollY = 0, scrollEndT = 0, hasRendered = false;
   var zoomEl = null, zoomBtn = null, sizeOut = null, sizeDot = null, rangeEl = null;
   var snapT = 0;
   var __rid = "";
@@ -6896,10 +6898,14 @@
     var w = window.innerWidth, h = window.innerHeight;
     if (!force && w === W && h === H && canvas.width) return false;
     W = w; H = h;
+    var ch = H + OVERSCAN * 2;
     canvas.width = Math.round(W * dpr);
-    canvas.height = Math.round(H * dpr);
+    canvas.height = Math.round(ch * dpr);
+    canvas.style.left = "0px";
+    canvas.style.top = (-OVERSCAN) + "px";
+    canvas.style.bottom = "auto";
     canvas.style.width = W + "px";
-    canvas.style.height = H + "px";
+    canvas.style.height = ch + "px";
     return true;
   }
   function drawLater() {
@@ -6974,25 +6980,39 @@
       resetCTX(c);
       return;
     }
-    /* 볼펜 — 구간마다 굵기를 달리해 필압을 살린다 */
+    /* 볼펜 — 0.4px 단위로 굵기를 묶어 한 번에 stroke() (스크롤·재렌더 렉 방지) */
+    var curW = -1, started = false;
+    var lastX = pts[0][0], lastY = pts[0][1];
     for (var i = 1; i < pts.length; i++) {
-      c.lineWidth = widthAt(s, i);
-      c.beginPath();
-      c.moveTo(pts[i - 1][0], pts[i - 1][1]);
-      c.lineTo(pts[i][0], pts[i][1]);
-      c.stroke();
+      var px = pts[i][0], py = pts[i][1];
+      if (i < pts.length - 1 && Math.abs(px - lastX) + Math.abs(py - lastY) < 1.2) continue;
+      var qw = Math.round(widthAt(s, i) * 2.5) / 2.5;
+      if (!started || qw !== curW) {
+        if (started) c.stroke();
+        c.lineWidth = qw;
+        c.beginPath();
+        c.moveTo(lastX, lastY);
+        curW = qw;
+        started = true;
+      }
+      c.lineTo(px, py);
+      lastX = px;
+      lastY = py;
     }
+    if (started) c.stroke();
     resetCTX(c);
   }
 
   function drawAll() {
     if (!canvas || !ctx) return;
     sizeCanvas();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
+    renderScrollY = window.scrollY || window.pageYOffset || 0;
+    canvas.style.transform = "";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, OVERSCAN * dpr);
+    ctx.clearRect(0, -OVERSCAN, W, H + OVERSCAN * 2);
     resetCTX(ctx);
     /* 2026-12-14 — 필기 모드를 꺼도 획은 그대로 보인다. 숨김(👁)일 때만 안 그린다. */
-    if (st.hide) return;
+    if (st.hide) { hasRendered = true; return; }
 
     /* 확대 배율 — zoom 은 레이아웃 자체를 바꾸므로 getBoundingClientRect 가 이미 배율을
        반영한다. 그래서 블록 비율 좌표는 배율과 무관하게 그대로 맞는다(보정 없음). */
@@ -7009,7 +7029,7 @@
         if (blk === undefined) { blk = blockBy(ps[i], s.b, s.sig); cache["b" + s.b] = blk; }
         if (!blk) continue;
         var rect = blk.getBoundingClientRect();
-        if (rect.bottom < -30 || rect.top > H + 30) continue;
+        if (rect.bottom < -OVERSCAN || rect.top > H + OVERSCAN) continue;
         var pts = [];
         for (var k = 0; k < s.pts.length; k++) pts.push(project(s.pts[k], rect));
         paintStroke(ctx, s, pts);
@@ -7024,16 +7044,28 @@
       paintStroke(ctx, d.s, live);
     }
     resetCTX(ctx);
+    hasRendered = true;
   }
 
   /* ── 펜 이벤트 ─────────────────────────────────────────── */
   var touch = { on: false, y: 0, d: 0, mid: null, scale: 1, pinch: false, ids: 0 };
 
+  function isPenPtr(e) {
+    return !!e && (e.pointerType === "pen" || e.pointerType === "eraser");
+  }
   function isBarrel(e) {
-    return (e.buttons & 32) !== 0 || (e.buttons & 2) !== 0 || e.button === 5 || e.button === 2;
+    return !!e && (e.pointerType === "eraser" || (e.buttons & 32) !== 0 || (e.buttons & 2) !== 0 || e.button === 5 || e.button === 2);
+  }
+  function markBarrel(e) {
+    if (!isPenPtr(e)) return;
+    if (isBarrel(e)) barrelSeenAt = nowMs();
+    else if (e.buttons === 0) barrelSeenAt = 0;
+  }
+  function hasBarrel(e) {
+    return isBarrel(e) || (isPenPtr(e) && (nowMs() - barrelSeenAt) < BARREL_GRACE_MS);
   }
   function penNow(e) {
-    if (e && e.pointerType === "pen") penSeenAt = nowMs();
+    if (isPenPtr(e)) penSeenAt = nowMs();
   }
 
   function beginErase(x, y) {
@@ -7048,10 +7080,13 @@
     penNow(e);
     if (e.pointerType === "touch") return;            /* 손가락은 긋지 않는다 */
     if (!st.hide && st.on) {
-      /* 사이드 버튼(배럴)을 누른 채 닿으면 도구와 무관하게 지우개 */
-      if (e.pointerType === "pen" && isBarrel(e)) {
+      if (hasRendered && Math.abs((window.scrollY || window.pageYOffset || 0) - renderScrollY) > 0.5) drawAll();
+      /* 사이드 버튼(배럴) 또는 eraser 포인터면 도구와 무관하게 지우개 */
+      if (isPenPtr(e) && hasBarrel(e)) {
         e.preventDefault();
         try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        st.barrel = true;
+        barrelSeenAt = 0;
         __rid = (anchorAt(e.clientX, e.clientY) || {}).rid || "";
         beginErase(e.clientX, e.clientY);
         return;
@@ -7081,16 +7116,19 @@
   function onMove(e) {
     lastPointerType = e.pointerType || "mouse";
     penNow(e);
+    markBarrel(e);
     if (e.pointerType === "touch") return;
     /* 배럴을 누른 채 문지르면 계속 지운다 */
-    if (e.pointerType === "pen" && isBarrel(e) && !st.eraseMode) {
+    if (isPenPtr(e) && hasBarrel(e) && !st.eraseMode) {
       if (!st.on || st.hide) return;
       e.preventDefault();
+      st.barrel = true;
+      barrelSeenAt = 0;
       beginErase(e.clientX, e.clientY);
       return;
     }
     if (st.eraseMode) {
-      if (e.pointerType === "pen" && isBarrel(e)) { eraseAt(e.clientX, e.clientY, Math.max(10, st.size * 3)); }
+      if (isPenPtr(e) && (st.barrel || hasBarrel(e) || st.tool === "er")) { eraseAt(e.clientX, e.clientY, Math.max(10, st.size * 3)); }
       return;
     }
     var d = st.drawing;
@@ -7113,6 +7151,7 @@
     var p1 = project(prev, rect);
     var ctx2 = ctx;
     ctx2.save();
+    ctx2.setTransform(dpr, 0, 0, dpr, 0, OVERSCAN * dpr);
     styleOf(ctx2, d.s);
     if (d.s.t === "cal") {
       ctx2.beginPath();
@@ -7131,10 +7170,11 @@
   }
 
   function onUp(e) {
+    st.barrel = false;
+    barrelSeenAt = 0;
     if (st.eraseMode) {
       st.eraseMode = false;
       paint();
-      if (!(e && e.pointerType === "pen" && isBarrel(e))) st.barrel = false;
       return;
     }
     var d = st.drawing;
@@ -7311,7 +7351,7 @@
     "@media (max-width:480px){.fx-pen-btn .fx-pen-tx{display:none}.fx-pen-btn{padding:0 7px}}",
 
     /* 필기 레이어 — 필기 모드가 꺼져 있어도 보인다(vis). 그때는 손이 통과한다. */
-    ".fx-pen-layer{position:fixed;inset:0;z-index:15;touch-action:none;display:none;pointer-events:none}",
+    ".fx-pen-layer{position:fixed;left:0;top:0;z-index:15;touch-action:none;display:none;pointer-events:none;will-change:transform}",
     ".fx-pen-layer.on{display:block}",
     ".fx-pen-layer.live{pointer-events:auto;cursor:crosshair}",
 
@@ -7639,8 +7679,7 @@
      페이지와 함께 스크롤되면, 매 스크롤마다 실제 위치를 재서 어긋난 만큼만
      translateY 로 되돌린다. 정상일 때는 보정값이 늘 0 이라 아무 일도 없다. */
   var stickY = 0, updH = -1;
-  function stickBar() {
-    /* 새 버전 안내 배너(z 9999)가 떠 있으면 그 높이만큼 비켜선다 */
+  function checkUpdBanner() {
     try {
       var bn = document.getElementById("fxUpdBanner");
       var extra = bn ? Math.round(bn.getBoundingClientRect().height) + 10 : 0;
@@ -7649,7 +7688,12 @@
         document.documentElement.style.setProperty("--fx-upd-h", extra ? extra + "px" : "0px");
       }
     } catch (e) {}
-    if (!bar || !st.on) { if (stickY && bar) { bar.style.transform = ""; stickY = 0; } return; }
+  }
+  function stickBar() {
+    if (!bar || !st.on || st.zoom === 1) {
+      if (stickY && bar) { bar.style.transform = ""; stickY = 0; }
+      return;
+    }
     var cs = window.getComputedStyle(bar);
     if (cs.display === "none") return;
     var gap = parseFloat(cs.bottom);
@@ -7697,39 +7741,59 @@
   }
   function setHide(h) { st.hide = !!h; paint(); }
 
-  /* ── S펜 배럴: 우클릭 메뉴 차단 · 꺼진 상태에서 톡 치면 필기 모드 ── */
+  /* ── S펜 배럴: 우클릭 메뉴 차단 · 꺼진 상태에서 원터치로 필기 모드 ── */
   function inContent(t) {
     var n = t && t.closest ? t.closest(".round-panel, .container") : null;
     return !!n;
   }
+  function isInteractive(t) {
+    return !!(t && t.closest && t.closest("a, button, input, select, textarea, summary, label, .sim-wrap, .topbar, .fx-pen-bar, [role=button], [contenteditable]"));
+  }
   function bindPenGlobal() {
     /* ① contextmenu — S펜으로 만진 직후에만 막는다(마우스 우클릭·손가락 길게 누르기는 그대로) */
     document.addEventListener("contextmenu", function (e) {
-      /* S펜으로 만진 직후에만 막는다 — 마우스 우클릭·손가락 길게 누르기는 그대로 둔다 */
-      if (lastPointerType !== "pen") return;
+      if (lastPointerType !== "pen" && lastPointerType !== "eraser") return;
       e.preventDefault();
       e.stopPropagation();
     }, true);
 
-    /* ② 필기 모드가 꺼져 있을 때 S펜 사이드 버튼 + 한 번 톡 → 바로 필기 모드 */
+    /* ② 호버(pointermove/pointerover) 중 S펜 배럴 상태 캐싱 (pointerdown 순간 buttons 비트가 빠지는 브라우저 보완) */
+    document.addEventListener("pointermove", function (e) {
+      lastPointerType = e.pointerType || "mouse";
+      if (isPenPtr(e)) { penSeenAt = nowMs(); markBarrel(e); }
+    }, true);
+    document.addEventListener("pointerover", function (e) {
+      if (isPenPtr(e)) { lastPointerType = e.pointerType; penSeenAt = nowMs(); markBarrel(e); }
+    }, true);
+
+    /* ③ 필기 모드가 꺼져 있을 때 S펜 원터치(또는 사이드 버튼 + 톡) → 바로 필기 모드 켜고 첫 획/지우개 이어가기 */
     document.addEventListener("pointerdown", function (e) {
       lastPointerType = e.pointerType || "mouse";
-      if (e.pointerType === "pen") penSeenAt = nowMs();
+      if (isPenPtr(e)) penSeenAt = nowMs();
       if (st.on) return;
-      if (e.pointerType !== "pen") return;
-      if (!isBarrel(e)) return;
-      if (!inContent(e.target)) return;
+      if (!isPenPtr(e)) return;
+      if (!inContent(e.target) || isInteractive(e.target)) return;
       e.preventDefault();
       e.stopPropagation();
       setOn(true);
-      st.note = "✏️ 필기 모드"; st.noteUntil = nowMs() + 1500;
-      paintNote();
+      if (hasBarrel(e)) {
+        st.barrel = true;
+        barrelSeenAt = 0;
+        __rid = (anchorAt(e.clientX, e.clientY) || {}).rid || "";
+        beginErase(e.clientX, e.clientY);
+        st.note = "🧽 지우개"; st.noteUntil = nowMs() + 1400;
+        paintNote();
+      } else {
+        st.note = "✏️ 필기 모드"; st.noteUntil = nowMs() + 1400;
+        paintNote();
+        onDown(e);
+      }
     }, true);
 
     /* 펜이 떼지고 나서도 잠깐은 펜으로 본다(바로 뒤따르는 contextmenu 차단) */
     document.addEventListener("pointerup", function (e) {
       lastPointerType = e.pointerType || "mouse";
-      if (e.pointerType === "pen") penSeenAt = nowMs();
+      if (isPenPtr(e)) penSeenAt = nowMs();
     }, true);
   }
 
@@ -7774,14 +7838,27 @@
   function bindWindow() {
     if (st.bound) return;
     st.bound = true;
-    var t = 0;
-    function again() {
-      if (t) return;
-      t = requestAnimationFrame(function () { t = 0; drawLater(); stickBar(); });
-    }
-    /* 필기 모드가 꺼져 있어도 획이 화면에 남아 있으므로 스크롤마다 위치를 다시 그린다 */
-    window.addEventListener("scroll", function () { again(); stickBar(); }, { passive: true });
-    window.addEventListener("resize", function () { sizeCanvas(); drawLater(); publishBarHeight(); }, { passive: true });
+    /* 스크롤 중에는 오버스캔 버퍼를 GPU translate3d로만 이동하고, 정지 후 100ms 뒤 1회 재렌더 */
+    window.addEventListener("scroll", function () {
+      if (hasRendered && canvas && !st.hide && !st.drawing && !st.eraseMode) {
+        var curY = window.scrollY || window.pageYOffset || 0;
+        var dy = renderScrollY - curY;
+        if (Math.abs(dy) < OVERSCAN - 40) {
+          canvas.style.transform = "translate3d(0," + dy + "px,0)";
+        } else {
+          drawLater();
+        }
+      }
+      if (st.zoom !== 1) stickBar();
+      if (scrollEndT) clearTimeout(scrollEndT);
+      scrollEndT = setTimeout(function () {
+        scrollEndT = 0;
+        drawLater();
+        checkUpdBanner();
+        if (st.zoom !== 1) stickBar();
+      }, 100);
+    }, { passive: true });
+    window.addEventListener("resize", function () { sizeCanvas(); drawLater(); publishBarHeight(); checkUpdBanner(); }, { passive: true });
     window.addEventListener("orientationchange", function () { setTimeout(function () { sizeCanvas(); drawLater(); }, 200); });
     window.addEventListener("pagehide", function () {
       if (st.on || mergedAt() > (st.syncAt || 0)) { saveLocal(); }
