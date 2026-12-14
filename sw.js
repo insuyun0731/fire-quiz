@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-14p";   // 12-14p — 12-14 저녁 서술형 회차 게시(essay.html 캐시 무효화) · 이전 12-14o — 상단바 두 칸(스크롤 칸 + ⋯)·태블릿 가로 100% 꽉 채움, 오늘의 공부 54Hz 무음, 갤탭 S펜 첫 획·손가락 스크롤(fx.js·fx.css·study.html 캐시 무효화)
+const VERSION = "2026-12-15a";   // 12-15a — 12-15 아침 교안(제19장 포소화설비 105) 게시 · 12-14 22:30 재검수 반영(흡인 예산 그래프·개구부 예외·소리 공용 설정·모형 재생 경과)·접결구 상한 정정 → study.html·data/study-units.json·data/study-sections.json 캐시 무효화 · 이전 12-14p — 12-14 저녁 서술형 회차 게시
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
