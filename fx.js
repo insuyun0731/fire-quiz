@@ -219,48 +219,11 @@
     paint();
   }
 
-  /** 고정 탭바를 [lead(홈·공부시간·타이머) | strip(탭 띠)] 로 재배치한다.
-
-      2026-12-05: ⏱️ 공부시간을 🏠 홈 바로 옆(두 번째)으로 옮기면서, 이 두 탭만은
-      띠 밖 왼쪽에 붙박이로 세운다. 띠가 현재 탭을 가운데로 맞추려고 옆으로 넘어가도
-      홈·공부시간은 늘 같은 자리에 남아, 폰에서도 가로 스크롤 없이 한 번에 누를 수 있다.
-      (띠 안에 두면 📚 오늘의 공부·🎧 라디오 같은 페이지에서 띠가 오른쪽으로 넘어가
-       두 탭이 화면 밖으로 사라졌다 — 400px 실측 scrollLeft 385px.) */
+  /** 2026-12-14 — 상단바가 여섯 개로 고정되면서 lead/strip 나눔이 필요 없어졌다.
+      (예전: 홈·공부시간은 붙박이, 나머지는 가로 스크롤 띠. 지금은 여섯 개가 한 줄에
+       다 들어가므로 그냥 탭 줄 그대로 둔다 — 빈 띠가 자리만 차지해 탭을 밀어내던 문제) */
   function splitFixedNav(bar) {
-    var timer = bar.querySelector("[data-fx-st]");
-
-    var lead = document.createElement("div");
-    lead.className = "fx-nav-lead";
-    var strip = document.createElement("div");
-    strip.className = "fx-nav-scroll";
-
-    /* 2026-12-07 (?v=36): 타이머를 오른쪽 끝(tail)에서 꺼내 왼쪽 붙박이(lead)의
-       ⏱️ 공부시간 바로 뒤로 옮긴다 — 스크롤과 상관없이 늘 보이고, 띠가 넘어가도
-       잘리지 않는다. (tail 덩어리는 없앴다: 남는 폭은 전부 탭 띠가 쓴다) */
-    if (timer && timer.parentNode) timer.parentNode.removeChild(timer);
-
-    var kids = [].slice.call(bar.children);
-    for (var i = 0; i < kids.length; i++) {
-      if (kids[i] !== strip) strip.appendChild(kids[i]);
-    }
-
-    // 🏠 홈 · ⏱️ 공부시간 만 띠에서 빼 왼쪽 붙박이로 (페이지 탭 순서 그대로)
-    var pinHome = strip.querySelector(".nav-badge--home");
-    var pinStudy = strip.querySelector(".nav-badge--study");
-    if (pinHome) lead.appendChild(pinHome);
-    if (pinStudy) lead.appendChild(pinStudy);
-    if (timer) lead.appendChild(timer);
-
-    // 탭 사이 공백 텍스트 노드는 flex 에서 무시되지만, 지워 두면 계산이 단순해진다
-    for (var n = bar.firstChild; n; ) {
-      var next = n.nextSibling;
-      if (n.nodeType === 3 && !/[^ \t\r\n]/.test(n.nodeValue)) bar.removeChild(n);
-      n = next;
-    }
-
-    if (lead.children.length) bar.appendChild(lead);
-    bar.appendChild(strip);
-    return wireNavScroll(bar, strip);
+    return null;
   }
 
   /* ── 고정 탭바의 가로 이동 (?v=27) ──────────────────────────────────────
@@ -383,10 +346,6 @@
   var NM_MAX = 1023;
   var nmUi = { bound: false, open: null, queued: false };
 
-  function nmMobile() {
-    try { return window.innerWidth <= NM_MAX; } catch (e) { return false; }
-  }
-
   /** 탭 줄에 서는 항목인가 — 구분선·⋯ 단추는 항목이 아니다 */
   function nmSkip(el) {
     if (!el || !el.classList) return true;
@@ -395,21 +354,25 @@
     return false;
   }
 
-  /** 1 = 늘 보이는 핵심(홈·공부시간·타이머·지금 탭) · 2 = 핵심 학습 · 3 = 보조 */
-  function nmTier(el) {
-    if (!el || !el.classList) return 3;
-    if (el.classList.contains("nav-badge--home")) return 1;
-    if (el.classList.contains("nav-badge--study")) return 1;
-    if (el.hasAttribute("data-fx-st")) return 1;
-    if (el.classList.contains("on") || el.classList.contains("active") ||
-        el.getAttribute("aria-current") === "page") return 1;
-    if (el.classList.contains("nav-badge--tool") ||
-        el.classList.contains("fx-calc-btn") ||
-        el.classList.contains("fx-aihub-btn") ||
-        el.classList.contains("fx-net-chip")) return 3;
+  /** 2026-12-14 — 상단바에 **늘 서는 다섯 탭**(페이지·폭과 무관).
+      윤인수 님: "전 페이지 상단바 100% 통일 — 홈 · 공부시간 · ▶00:00 ·
+      오늘의 공부 · 라디오 · ⋯". 나머지 탭(화안기·기술사·서술형·예습 웹툰·계산기·
+      해설)은 전부 ⋯ 안으로 들어간다. 지금 보는 페이지가 ⋯ 안에 있으면 ⋯ 단추에
+      작은 파란 점만 찍는다. */
+  var NM_ORDER = ["home", "study", "timer", "today", "radio"];
+
+  /** 이 탭이 무엇인가 — href·클래스로 알아본다(페이지 HTML 을 고치지 않기 위해) */
+  function navKind(el) {
+    if (!el || !el.classList) return "";
+    if (el.hasAttribute("data-fx-more")) return "more";
+    if (el.hasAttribute("data-fx-st")) return "timer";
+    if (el.classList.contains("nav-sep")) return "sep";
+    if (el.classList.contains("nav-badge--home")) return "home";
+    if (el.classList.contains("nav-badge--study")) return "study";
     var href = String(el.getAttribute("href") || "");
-    if (/radio\.html|preview|private/.test(href)) return 3;
-    return 2;
+    if (/study\.html(\)|$|\?)/.test(href) || /(^|\/)study\.html/.test(href)) return "today";
+    if (/radio\.html/.test(href)) return "radio";
+    return "other";
   }
 
   /** nav 안 한 줄에 서는 항목(lead·strip 상자 안쪽까지) — 지금 줄에 있는 것만 */
@@ -444,14 +407,6 @@
     el.__nmHome = { parent: el.parentNode, next: el.nextSibling || null };
   }
 
-  function nmRestore(el) {
-    var h = el.__nmHome;
-    if (!h || !h.parent) return;
-    el.__nmHome = null;
-    if (h.next && h.next.parentNode === h.parent) h.parent.insertBefore(el, h.next);
-    else h.parent.appendChild(el);
-  }
-
   function nmClose(nav) {
     var st = nav && nav.__fxMore;
     if (!st) return;
@@ -483,188 +438,59 @@
     nmUi.open = nav;
   }
 
-  /** 폭을 보고 '한 줄에 남길 탭'을 정한다. 반환 = 남길 항목의 인덱스 배열 */
-  function nmDecide(items, widths, gap, avail, moreW) {
-    var keep = [], used = 0, n = 0, i;
-    function add(k) { used += widths[k] + (n ? gap : 0); n++; keep.push(k); }
-
-    /* ① 핵심(홈·공부시간·타이머·지금 탭)은 먼저 — 다만 자리가 모자라면
-       '지금 탭'을 남기고 뒤에서부터 접는다 */
-    var must = [];
-    for (i = 0; i < items.length; i++) if (nmTier(items[i]) === 1) must.push(i);
-    for (i = 0; i < must.length; i++) add(must[i]);
-    var limit = avail - moreW - (n ? gap : 0);
-    while (used > limit && keep.length > 1) {
-      var drop = -1;
-      for (i = keep.length - 1; i >= 0; i--) {
-        if (keep[i] === -1 || !items[keep[i]]) continue;
-        var cand = items[keep[i]];
-        if (nmTier(cand) !== 1) continue;
-        if (cand.classList.contains("nav-badge--home")) continue;
-        /* 2026-12-13 — 타이머(▶·저장·↺)는 탭이 아니라 '지금 하는 일'이라
-           폰에서도 절대 접지 않는다. 자리가 모자라면 공부시간·지금 탭을 먼저 접는다. */
-        if (cand.hasAttribute("data-fx-st")) continue;
-        drop = i; break;
-      }
-      if (drop < 0) break;
-      var removed = keep.splice(drop, 1)[0];
-      used -= widths[removed] + (keep.length ? gap : 0);
-      n = keep.length;
-      if (!n) used = 0;
-    }
-
-    /* ② 핵심 학습 탭(오늘의 공부·화안기·기술사·서술형) — 폭이 되는 만큼, 페이지 순서대로
-       ③ 보조(라디오·웹툰·계산기·해설) — 앞에서부터 차례로, 하나가 안 들어가면 거기서 멈춘다
-          (보이는 탭이 늘 '왼쪽부터 차례'가 되게 — 중간만 빠지는 모양을 만들지 않는다) */
-    var core = [], rest = [];
-    for (i = 0; i < items.length; i++) {
-      if (keep.indexOf(i) >= 0) continue;
-      var t = nmTier(items[i]);
-      if (t === 2) core.push(i);
-      else if (t === 3) rest.push(i);
-    }
-    for (i = 0; i < core.length; i++) {
-      var k = core[i];
-      if (used + (used ? gap : 0) + widths[k] > limit) continue;
-      used += (used ? gap : 0) + widths[k];
-      keep.push(k);
-    }
-    for (i = 0; i < rest.length; i++) {
-      var k2 = rest[i];
-      if (used + (used ? gap : 0) + widths[k2] > limit) break;
-      used += (used ? gap : 0) + widths[k2];
-      keep.push(k2);
-    }
-    keep.sort(function (a, b) { return a - b; });
-    return keep;
-  }
-
-  /** 고정 탭바의 폭·간격을 머리말 탭 줄과 똑같이 맞춘다 — 스크롤해도 보이는 탭이 달라지지 않게 */
-  function nmMirror(nav) {
-    if (!nav.classList.contains("fx-navbar")) return;
-    var src = document.querySelector(".pagenav:not(.fx-navbar)");
-    if (!src || !src.clientWidth) return;
-    var cs = window.getComputedStyle(src);
-    var content = src.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
-    if (content <= 0) return;
-    var pad = Math.max(6, Math.round((window.innerWidth - content) / 2));
-    nav.style.setProperty("padding-left", pad + "px", "important");
-    nav.style.setProperty("padding-right", pad + "px", "important");
-    nav.style.setProperty("column-gap", cs.columnGap || cs.gap || "0px", "important");
-  }
-
-  /** 핵심 탭과 보조 도구 사이의 구분선을 제자리(첫 보조 도구 앞)로 되돌린다 */
-  function nmFixSep(nav, items) {
-    var sep = nav.querySelector(".nav-sep"), i, firstTool = null, lastCore = null;
-    if (!sep) return;
-    for (i = 0; i < items.length; i++) {
-      var el = items[i];
-      if (!el.classList) continue;
-      var isTool = el.classList.contains("nav-badge--tool") ||
-                   el.classList.contains("fx-calc-btn") || el.classList.contains("fx-aihub-btn");
-      if (isTool && !firstTool) firstTool = el;
-      if (!isTool) lastCore = el;
-    }
-    var host = firstTool ? firstTool.parentNode : (lastCore ? lastCore.parentNode : null);
-    if (!host) return;
-    if (firstTool) host.insertBefore(sep, firstTool);
-    else host.insertBefore(sep, lastCore.nextSibling);
-  }
-
-  /** 항목 폭 — 줄에 있는 것은 실측, ⋯ 안에 있는 것은 지난 실측값(없거나 화면 폭이 바뀌었으면 잠깐 줄로 불러 잰다) */
-  function nmWidths(nav, items, fresh) {
-    var st = nav.__fxMore, out = [], i, el, inRow;
-    for (i = 0; i < items.length; i++) {
-      el = items[i];
-      inRow = el.parentNode === nav || (el.parentNode && el.parentNode.parentNode === nav);
-      if (inRow) {
-        el.__nmW = Math.ceil(el.getBoundingClientRect().width);
-        out.push(el.__nmW);
-      } else if (!fresh && el.__nmW) {
-        out.push(el.__nmW);
-      } else {
-        nav.insertBefore(el, st.btn);
-        el.__nmW = Math.ceil(el.getBoundingClientRect().width);
-        out.push(el.__nmW);
-        st.panel.appendChild(el);
-      }
-    }
-    return out;
-  }
-
   function nmLayout(nav) {
     var st = nav && nav.__fxMore;
     if (!st || st.busy) return;
     st.busy = true;
     try {
-      var items = nmCanon(nav), i, el, inRow;
-      var fresh = !!st.dirty;
+      /* 2026-12-14 — 상단바를 여섯 개로 못박는다.
+         윤인수 님(갤탭 실사용): "전 페이지 상단바 100% 통일 — 홈 · 공부시간 ·
+         ▶00:00 · 오늘의 공부 · 라디오 · ⋯". 예전에는 화면 폭을 재서 '지금 탭'을
+         먼저 남기고 폭이 되는 만큼만 세웠기 때문에, 화안기·기술사·서술형 페이지에서는
+         [오늘의 공부]가 빠지고 그 자리에 [화안기]가 서는 식으로 페이지마다 달랐다.
+         이제 재지 않는다 — 늘 같은 다섯 탭이 서고, 나머지는 전부 ⋯ 로 간다. */
+      var items = nmCanon(nav), i, el, kind, keep = [], k;
       st.dirty = false;
 
-      if (!nmMobile()) {
-        nmClose(nav);
-        /* 데스크톱 — 처음 자리(lead·strip 또는 탭 줄)로 캐논 순서대로 돌려놓는다 */
+      for (k = 0; k < NM_ORDER.length; k++) {
         for (i = 0; i < items.length; i++) {
-          el = items[i];
-          var h = el.__nmHome;
-          var to = (h && h.parent && h.parent.parentNode === nav) ? h.parent : nav;
-          if (to === nav) nav.insertBefore(el, st.btn);
-          else to.appendChild(el);
-          el.__nmHome = null;
+          if (keep.indexOf(items[i]) >= 0) continue;
+          if (navKind(items[i]) === NM_ORDER[k]) { keep.push(items[i]); break; }
         }
-        nmFixSep(nav, items);
-        nav.classList.remove("has-more");
-        st.btn.classList.remove("is-act");
-        st.sig = "";
+      }
+
+      var sig = keep.map(navKind).join(",") + "|" + items.length;
+      if (sig === st.sig) {
+        /* 자리는 그대로 — 점(지금 탭이 ⋯ 안에 있는지)만 다시 칠한다 */
+        var hit = st.panel.querySelector('.nav-badge.on, .nav-badge.active, .nav-badge[aria-current="page"]');
+        st.btn.classList.toggle("is-act", !!hit);
+        st.btn.title = hit ? "더보기 — 지금 보는 탭이 안에 있습니다" : "더보기 — 나머지 탭";
         return;
       }
-
-      nmMirror(nav);
-      var cs = window.getComputedStyle(nav);
-      var gap = parseFloat(cs.columnGap || cs.gap || "0") || 0;
-      var avail = nav.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
-      var moreW = Math.ceil(st.btn.getBoundingClientRect().width) + 2;
-      if (!moreW || moreW < 20) moreW = 30;
-
-      /* ① 폭을 잰다 — 고정 탭바는 머리말 탭 줄의 실측 폭을 함께 써서 같은 탭이 접히게 */
-      var widths = nmWidths(nav, items, fresh);
-      if (nav.classList.contains("fx-navbar")) {
-        var srcNav = document.querySelector(".pagenav:not(.fx-navbar)");
-        var so = srcNav && srcNav.__fxMore ? srcNav.__fxMore.order : null;
-        if (so && so.length === items.length) {
-          for (i = 0; i < items.length; i++) {
-            if (so[i] && so[i].__nmW && so[i].__nmW > widths[i]) widths[i] = so[i].__nmW;
-          }
-        }
-      }
-
-      /* ② 남길 탭 결정 → 같은 판정이면 손대지 않는다 */
-      var keep = nmDecide(items, widths, gap, avail, moreW);
-      var sig = keep.join(",") + "|" + avail;
-      if (sig === st.sig) return;
       st.sig = sig;
 
-      /* ③ 남길 탭만 줄에 캐논 순서대로 세우고, 나머지는 ⋯ 로 */
-      for (i = 0; i < items.length; i++) if (keep.indexOf(i) >= 0) nav.insertBefore(items[i], st.btn);
+      /* ① 다섯 탭을 캐논 순서대로 줄에 세운다(⋯ 단추 바로 앞) */
+      var anchor = st.btn;
+      for (i = keep.length - 1; i >= 0; i--) {
+        nav.insertBefore(keep[i], anchor);
+        anchor = keep[i];
+      }
+
+      /* ② 나머지는 전부 ⋯ 안으로 — ⋯ 안에서도 페이지 순서 그대로 */
       for (i = 0; i < items.length; i++) {
         el = items[i];
-        if (keep.indexOf(i) >= 0) continue;
-        inRow = el.parentNode === nav || (el.parentNode && el.parentNode.parentNode === nav);
-        if (!inRow) continue;
+        if (keep.indexOf(el) >= 0) continue;
+        if (el === st.btn) continue;
+        if (el.classList.contains("nav-sep")) { st.panel.appendChild(el); continue; }
         nmRemember(el);
         st.panel.appendChild(el);
       }
-      var moved = st.panel.querySelectorAll(".nav-badge, .fx-st").length;
-      nav.classList.toggle("has-more", moved > 0);
-      if (!moved) nmClose(nav);
-
-      /* ③-2 ⋯ 안의 탭도 페이지 순서대로 — 뒤늦게 접힌 탭이 맨 끝에 붙어
-         순서가 뒤섞이던 것을 바로잡는다(2026-12-13). */
       for (i = 0; i < items.length; i++) {
         if (items[i].parentNode === st.panel) st.panel.appendChild(items[i]);
       }
 
-      /* ④ 지금 탭이 ⋯ 안에 있으면 단추에 파란 점으로 알린다 */
+      /* ③ ⋯ 단추는 늘 선다(안에 탭이 없어도 자리를 지킨다 — 여섯 개 고정) */
+      nav.classList.add("has-more");
       var inPanel = st.panel.querySelector('.nav-badge.on, .nav-badge.active, .nav-badge[aria-current="page"]');
       st.btn.classList.toggle("is-act", !!inPanel);
       st.btn.title = inPanel ? "더보기 — 지금 보는 탭이 안에 있습니다" : "더보기 — 나머지 탭";
@@ -874,23 +700,27 @@
     wrap.setAttribute("data-fx-st", "");
     wrap.setAttribute("role", "group");
     wrap.setAttribute("aria-label", "공부 타이머");
+    /* 2026-12-14 — 저장·되돌리기·초기화를 한 묶음(.fx-st-extra)으로 감싼다.
+       폰(≤480px)에서는 이 묶음이 타이머 **위로 떠서** 여섯 개 상단바가 한 줄을 지킨다. */
     wrap.innerHTML =
       '<button type="button" class="fx-st-toggle" data-fx-st-toggle aria-pressed="false">' +
         '<span class="fx-st-ico" data-fx-st-ico aria-hidden="true">▶</span>' +
         '<span class="fx-st-clock" data-fx-st-clock>00:00</span>' +
       '</button>' +
-      '<button type="button" class="fx-st-save" data-fx-st-save title="지금까지 한 시간을 공부시간 기록에 더합니다" hidden>저장</button>' +
-      '<button type="button" class="fx-st-undo" data-fx-st-undo title="초기화한 시간을 되돌립니다" hidden>되돌리기</button>' +
-      '<button type="button" class="fx-st-reset" data-fx-st-reset title="타이머 초기화 — 지금까지 흐른 시간을 0으로 (기록에 저장된 시간은 그대로)" aria-label="타이머 초기화">↺</button>';
+      '<span class="fx-st-extra">' +
+        '<button type="button" class="fx-st-save" data-fx-st-save title="지금까지 한 시간을 공부시간 기록에 더합니다" hidden>저장</button>' +
+        '<button type="button" class="fx-st-undo" data-fx-st-undo title="초기화한 시간을 되돌립니다" hidden>되돌리기</button>' +
+        '<button type="button" class="fx-st-reset" data-fx-st-reset title="타이머 초기화 — 지금까지 흐른 시간을 0으로 (기록에 저장된 시간은 그대로)" aria-label="타이머 초기화">↺</button>' +
+      '</span>';
     return wrap;
   }
 
   function initStudyTimer() {
     var nav = document.querySelector(".pagenav");
     if (!nav) return;
-    /* 공부시간 트래커(study-tracker)는 자기 스톱워치가 이미 있으므로
-       탭바 타이머를 겹쳐 두지 않는다 (2026-12-02 · ?v=24) */
-    if (nav.hasAttribute("data-fx-no-timer")) return;
+    /* 2026-12-14 — 상단바 여섯 개 고정(홈·공부시간·▶00:00·오늘의 공부·라디오·⋯)에
+       맞춰, data-fx-no-timer 가 붙은 화면(ai-hub·team-guide)에도 타이머를 세운다.
+       (예전에는 그 화면에서만 타이머를 빼서 상단바 모양이 달랐다) */
     if (!nav.querySelector("[data-fx-st]")) {
       var box = stMarkup();
       /* 2026-12-07 (?v=36): 탭 줄 맨 끝(오른쪽 구석)에서 꺼내 ⏱️ 공부시간 바로 뒤에
@@ -6796,27 +6626,24 @@
 })();
 
 /* ══════════════════════════════════════════════════════════════════
-   2026-12-14 · 강의교안 S펜 필기 모드 (fx-pen)
+   2026-12-14 · 강의교안 S펜 필기 (fx-pen) — 삼성노트식
    ──────────────────────────────────────────────────────────────────
-   윤인수 님: "추가로 강의교안 화면 등에서 필기 모드 되는지 / 예스24 전자책
-   필기모드같은? / 갤탭 삼성노트 처럼 펜으로만 작동 되며 스크롤은 두손가락
-   이상 접촉해야 되는 등 기능 구현 가능 한지" · "크기 조절해도 맞춰서 필기
-   되면 좋은데" · "갤탭으로만 필기 할거야" · "폰에서도 가끔 보겠지?"
+   윤인수 님 요청(갤탭 실사용 · 12-14 여러 차례):
+     ① 필기 모드를 꺼도(✕) 그린 획이 **화면에 그대로** 남는다. ✕ 는 도구 바만 닫는다.
+        오직 👁 를 눌렀을 때만 필기가 숨는다.
+     ② 두 손가락 핀치로 교안을 확대·축소 — 배율이 바뀌어도 획은 글 위에 그대로.
+     ③ 손바닥 방지 — 펜이 닿아 있는 동안(과 직후) 손바닥 터치는 긋지도, 화면을
+        넘기지도 않는다.
+     ④ 펜·형광펜으로 긋고 끝에서 0.5초 머무르면 반듯한 직선으로 보정.
+     ⑤ S펜 사이드 버튼(배럴)을 누른 채 그으면 **지우개**. 누르고 한 번 톡 치면
+        (필기 모드가 꺼져 있을 때) 필기 모드가 바로 켜지고, 브라우저 우클릭 메뉴는 뜨지 않는다.
+     ⑥ 펜 4종(볼펜 · 캘리그래피 · 형광펜 · 직선) + 굵기 슬라이더(0.5~30px) + 즐겨찾기 4종.
+        도구·색·굵기는 ✕ 로 닫아도 기억한다(localStorage).
 
-   · 켜고 끄기  — 머리말 도구 상자의 [✏️ 필기] (aria-pressed)
-   · 그리는 것  — pointerType === 'pen'(S펜)과 마우스만. 손가락 한 개는 그리지
-                  않고 스크롤도 하지 않는다(손바닥이 긋지 않게). 두 손가락
-                  이상일 때만 화면이 따라 내려간다(삼성노트와 같은 규칙).
-   · 기억하는 자리 — 좌표를 **블록 안의 비율(0~1)** 로 적는다. 블록(문단·표·
-                  카드)이 화면 폭에 따라 늘거나 줄어도 필기가 그 블록에 붙어
-                  함께 움직인다. 블록은 회차(round-panel) 안의 DOM 순서로
-                  가리키고, 글 앞부분 지문(sig)을 함께 적어 두어 순서가
-                  바뀌어도 같은 글을 찾아 붙인다.
-   · 저장      — localStorage(fx_pen_v1) + Supabase quiz_sync
-                  (sync_key = yooninsu1_study_pen_v1). 오프라인이면 로컬에만
-                  두고 다음에 열 때 서버와 합친다(회차별 최신 at 이 이긴다).
-   · 도구      — 형광펜 · 펜 · 지우개(획 단위) · 색 6가지 · 굵기 · 되돌리기 ·
-                  👁 필기 숨기기(읽기·스크롤 모드) · 끄기
+   · 그리는 것 — pointerType 'pen' 과 마우스만. 손가락 한 개는 긋지 않는다.
+   · 기억하는 자리 — 좌표를 블록 안의 비율(0~1)로 적어, 화면 폭·확대 배율이 바뀌어도
+     획이 그 블록에 붙어 함께 움직인다.
+   · 저장 — localStorage(fx_pen_v1) + Supabase quiz_sync(yooninsu1_study_pen_v1).
    ══════════════════════════════════════════════════════════════════ */
 (function () {
   "use strict";
@@ -6827,6 +6654,8 @@
   if (!root) return;
 
   var LS = "fx_pen_v1";
+  var LS_TOOL = "fx_pen_tool_v1";
+  var LS_ZOOM = "fx_pen_zoom_v1";
   var SYNC = "yooninsu1_study_pen_v1";
   var REST = "https://rodxhpayhngqnovhkvdu.supabase.co/rest/v1/quiz_sync";
   var ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
@@ -6834,19 +6663,39 @@
   var BLOCK_SEL = "p, li, h1, h2, h3, h4, table, figure, .fbox, .sum-box, .ch-toc, .checks, .traps, .fig-box, .note-line, .exam-box, .case-box, .card";
   var COLORS = ["#FFD400", "#FF9DC0", "#8CD3FF", "#7BE3A8", "#E11D48", "#111827"];
   var TOOLS = [
-    { id: "hi", label: "형광펜", ico: "🖍" },
-    { id: "pen", label: "펜", ico: "✒️" },
-    { id: "er", label: "지우개", ico: "🧽" }
+    { id: "pen",  label: "볼펜",       ico: "✒️" },
+    { id: "cal",  label: "캘리그래피", ico: "🖌" },
+    { id: "hi",   label: "형광펜",     ico: "🖍" },
+    { id: "line", label: "직선",       ico: "📏" },
+    { id: "er",   label: "지우개",     ico: "🧽" }
   ];
+  /* 즐겨찾기 4종 — 기술사 답안 쓰며 바로 누르는 조합 */
+  var PRESETS = [
+    { id: "p1", label: "흑색 세필", ico: "✒️", tool: "pen", color: "#111827", size: 2 },
+    { id: "p2", label: "적색 채점", ico: "🔴", tool: "pen", color: "#E11D48", size: 2 },
+    { id: "p3", label: "형광 노랑", ico: "🟡", tool: "hi",  color: "#FFD400", size: 7 },
+    { id: "p4", label: "형광 파랑", ico: "🔵", tool: "hi",  color: "#8CD3FF", size: 7 }
+  ];
+  var SIZE_MIN = 0.5, SIZE_MAX = 30;
+  var ZOOM_MIN = 0.6, ZOOM_MAX = 3;
+  var SNAP_MS = 500;          /* 끝에서 이만큼 머무르면 직선 보정 */
+  var PEN_GRACE_MS = 2500;    /* 펜이 닿은 뒤 이 시간 동안은 손바닥을 무시 */
 
   var st = {
-    on: false, hide: false, tool: "hi", color: COLORS[0], size: 4,
-    rounds: {},            /* roundId → { at, strokes: [ {b, sig, t, c, w, pts:[[x,y],…]} ] } */
-    at: 0, drawing: null, undo: [], syncAt: 0, note: "", noteUntil: 0, bound: false
+    on: false, hide: false,
+    tool: "pen", color: COLORS[5], size: 2,
+    rounds: {},            /* roundId → { at, strokes: [ {b,sig,t,c,w,pts,pv} ] } */
+    at: 0, drawing: null, barrel: false, eraseMode: false,
+    undo: [], syncAt: 0, note: "", noteUntil: 0, bound: false,
+    zoom: 1
   };
 
   var canvas = null, ctx = null, bar = null, noteEl = null, btn = null, hintEl = null;
   var dpr = 1, W = 0, H = 0, frame = 0, saveT = 0, syncT = 0;
+  var penSeenAt = 0, lastPointerType = "";
+  var zoomEl = null, zoomBtn = null, sizeOut = null, sizeDot = null, rangeEl = null;
+  var snapT = 0;
+  var __rid = "";
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -6865,7 +6714,7 @@
     var list = p.querySelectorAll(BLOCK_SEL), out = [], i;
     for (i = 0; i < list.length; i++) {
       var r = list[i].getBoundingClientRect();
-      if (r.width < 8 || r.height < 6) continue;      /* 숨은 조각은 빼 둔다 */
+      if (r.width < 8 || r.height < 6) continue;
       out.push(list[i]);
     }
     return out;
@@ -6919,15 +6768,12 @@
     drawLater();
     paintNote();
   }
-  var __rid = "";
-
   function queueSync() {
     if (syncT) clearTimeout(syncT);
     syncT = setTimeout(pushRemote, 1500);
   }
   function pushRemote() {
     syncT = 0;
-    var payload = { schema: "fire-quiz/study-pen@1", updatedAt: mergedAt(), rounds: st.rounds };
     var headers = { "apikey": ANON, "Authorization": "Bearer " + ANON, "Content-Type": "application/json" };
     window.fetch(REST + "?sync_key=eq." + encodeURIComponent(SYNC) + "&select=sync_key,payload", {
       headers: headers, cache: "no-store"
@@ -6939,12 +6785,11 @@
       var base = (row && row.payload && typeof row.payload === "object") ? row.payload : {};
       var out = { schema: "fire-quiz/study-pen@1", updatedAt: 0, rounds: {} };
       if (base.rounds && typeof base.rounds === "object") out.rounds = base.rounds;
-      /* 회차마다 더 최근 것만 남긴다 — 다른 기기(폰)에서 그은 것이 지워지지 않게 */
       for (var k in st.rounds) {
         if (!Object.prototype.hasOwnProperty.call(st.rounds, k)) continue;
         var mine = st.rounds[k], theirs = out.rounds[k];
         if (!theirs || (mine.at || 0) >= (theirs.at || 0)) out.rounds[k] = mine;
-        else if (!st.rounds[k] || (theirs.at || 0) > (mine.at || 0)) st.rounds[k] = theirs;
+        else if (theirs && (theirs.at || 0) > (mine.at || 0)) st.rounds[k] = theirs;
       }
       out.updatedAt = mergedAt();
       saveLocal();
@@ -6964,13 +6809,59 @@
     });
   }
 
+  /* ── 확대(줌) — 두 손가락 핀치 ──────────────────────────── */
+  function zoomHost() {
+    if (zoomEl && zoomEl.isConnected) return zoomEl;
+    zoomEl = document.querySelector(".container") ||
+             (root.parentElement && root.parentElement.closest(".container")) || root.parentElement || root;
+    return zoomEl;
+  }
+  function applyZoom(v, quiet, anchor) {
+    var z = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, v));
+    z = Math.round(z * 100) / 100;
+    if (Math.abs(z - st.zoom) < 0.001 && !quiet) return;
+    /* 확대는 손가락 아래 지점을 붙잡고 늘어나야 한다(삼성노트처럼).
+       배율을 바꾸면 글이 다시 흐르므로, 그 지점이 화면에서 움직인 만큼 스크롤을 보정한다. */
+    var ax = (anchor && anchor.x) || window.innerWidth / 2;
+    var ay = (anchor && anchor.y) || window.innerHeight / 2;
+    var node = null, before = null;
+    try {
+      node = document.elementFromPoint(ax, ay);
+      if (node && (node === canvas || (bar && bar.contains(node)))) node = null;
+      if (node) before = node.getBoundingClientRect();
+    } catch (e) { node = null; }
+    st.zoom = z;
+    var h = zoomHost();
+    if (h) {
+      try { h.style.zoom = z === 1 ? "" : String(z); } catch (e) { h.style.zoom = ""; }
+      h.setAttribute("data-fx-zoom", String(z));
+    }
+    if (node && before && before.width > 1 && before.height > 1) {
+      try {
+        var after = node.getBoundingClientRect();
+        var rx = (ax - before.left) / before.width;
+        var ry = (ay - before.top) / before.height;
+        var dx = (after.left + rx * after.width) - ax;
+        var dy = (after.top + ry * after.height) - ay;
+        if (Math.abs(dx) > 1 || Math.abs(dy) > 1) window.scrollBy({ left: dx, top: dy, behavior: "auto" });
+      } catch (e) {}
+    }
+    try { localStorage.setItem(LS_ZOOM, String(z)); } catch (e) {}
+    if (zoomBtn) {
+      zoomBtn.hidden = z === 1;
+      zoomBtn.textContent = Math.round(z * 100) + "%";
+    }
+    if (!quiet) { st.note = "확대 " + Math.round(z * 100) + "%"; st.noteUntil = nowMs() + 900; paintNote(); }
+    drawLater();
+  }
+
   /* ── 좌표: 블록 안의 비율 ───────────────────────────────── */
   function anchorAt(x, y) {
     var list = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [document.elementFromPoint(x, y)];
     var i, node = null;
     for (i = 0; i < list.length; i++) {
       var t = list[i];
-      if (!t || t === canvas || (bar && bar.contains(t)) || (hintEl && t === hintEl)) continue;
+      if (!t || t === canvas || (bar && bar.contains(t)) || (hintEl && t === hintEl) || (btn && t === btn)) continue;
       if (t.closest && t.closest(".round-panel")) { node = t; break; }
     }
     if (!node) return null;
@@ -7015,37 +6906,97 @@
     if (frame) return;
     frame = requestAnimationFrame(function () { frame = 0; drawAll(); });
   }
-  function pathThrough(c, pts) {
-    if (pts.length < 2) {
-      if (pts.length === 1) { c.beginPath(); c.arc(pts[0][0], pts[0][1], 1.2, 0, Math.PI * 2); c.fill(); }
-      return false;
-    }
-    c.beginPath();
-    c.moveTo(pts[0][0], pts[0][1]);
-    for (var i = 1; i < pts.length - 1; i++) {
-      var mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
-      c.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
-    }
-    c.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
-    c.stroke();
-    return true;
+
+  /** 굵기 — 필압(0.3~1)과 도구에 따라 */
+  function widthAt(s, i) {
+    var base = Math.max(0.4, Number(s.w) || 2);
+    var pv = s.pv;
+    var p = (pv && pv.length) ? (pv[Math.min(i, pv.length - 1)] || 5) / 10 : 0.5;
+    if (s.t === "hi") return Math.max(8, base * 3.2);
+    if (s.t === "cal") return base * (0.6 + 1.15 * p);
+    return base * (0.55 + 0.9 * p);
   }
-  function strokeStyle(c, s) {
+  function styleOf(c, s) {
     c.strokeStyle = s.c;
     c.fillStyle = s.c;
     c.lineCap = "round";
     c.lineJoin = "round";
-    if (s.t === "hi") { c.globalAlpha = 0.34; c.lineWidth = Math.max(10, s.w * 3.4); }
-    else { c.globalAlpha = 0.95; c.lineWidth = s.w; }
+    if (s.t === "hi") {
+      c.globalAlpha = 0.4;
+      try { c.globalCompositeOperation = "multiply"; } catch (e) {}
+      c.lineWidth = Math.max(8, (Number(s.w) || 7) * 3.2);
+    } else {
+      c.globalAlpha = s.t === "cal" ? 0.96 : 0.95;
+      try { c.globalCompositeOperation = "source-over"; } catch (e) {}
+      c.lineWidth = Math.max(0.6, Number(s.w) || 2);
+    }
   }
+  function resetCTX(c) {
+    try { c.globalCompositeOperation = "source-over"; } catch (e) {}
+    c.globalAlpha = 1;
+  }
+
+  /** 한 획 — pts 는 화면 좌표 배열 */
+  function paintStroke(c, s, pts) {
+    if (!pts || !pts.length) return null;
+    styleOf(c, s);
+    if (s.t === "line" || (s.t === "er")) {
+      var a = pts[0], b = pts[pts.length - 1];
+      c.lineWidth = Math.max(0.6, Number(s.w) || 2);
+      c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+      resetCTX(c);
+      return;
+    }
+    if (s.t === "cal") {
+      /* 캘리그래피 — 비스듬한 타원 팁을 찍어 나간다 */
+      var step = Math.max(1.5, (Number(s.w) || 2) * 0.7);
+      var last = pts[0];
+      c.save();
+      for (var q = 0; q < pts.length; q++) {
+        var pt = pts[q];
+        if (q) {
+          var dx = pt[0] - last[0], dy = pt[1] - last[1];
+          var d = Math.sqrt(dx * dx + dy * dy);
+          if (d < step) continue;
+        }
+        var wv = widthAt(s, q);
+        c.beginPath();
+        c.ellipse(pt[0], pt[1], Math.max(1.2, wv * 1.9), Math.max(0.8, wv * 0.62), -0.62, 0, Math.PI * 2);
+        c.fill();
+        last = pt;
+      }
+      c.restore();
+      resetCTX(c);
+      return;
+    }
+    if (pts.length < 2) {
+      c.beginPath(); c.arc(pts[0][0], pts[0][1], Math.max(0.9, widthAt(s, 0) / 2), 0, Math.PI * 2); c.fill();
+      resetCTX(c);
+      return;
+    }
+    /* 볼펜 — 구간마다 굵기를 달리해 필압을 살린다 */
+    for (var i = 1; i < pts.length; i++) {
+      c.lineWidth = widthAt(s, i);
+      c.beginPath();
+      c.moveTo(pts[i - 1][0], pts[i - 1][1]);
+      c.lineTo(pts[i][0], pts[i][1]);
+      c.stroke();
+    }
+    resetCTX(c);
+  }
+
   function drawAll() {
     if (!canvas || !ctx) return;
-    if (!st.on) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); return; }
     sizeCanvas();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    resetCTX(ctx);
+    /* 2026-12-14 — 필기 모드를 꺼도 획은 그대로 보인다. 숨김(👁)일 때만 안 그린다. */
     if (st.hide) return;
-    ctx.save();
+
+    /* 확대 배율 — zoom 은 레이아웃 자체를 바꾸므로 getBoundingClientRect 가 이미 배율을
+       반영한다. 그래서 블록 비율 좌표는 배율과 무관하게 그대로 맞는다(보정 없음). */
+
     var ps = panels();
     for (var i = 0; i < ps.length; i++) {
       var rid = roundOf(ps[i]);
@@ -7058,80 +7009,177 @@
         if (blk === undefined) { blk = blockBy(ps[i], s.b, s.sig); cache["b" + s.b] = blk; }
         if (!blk) continue;
         var rect = blk.getBoundingClientRect();
-        if (rect.bottom < -20 || rect.top > H + 20) continue;
+        if (rect.bottom < -30 || rect.top > H + 30) continue;
         var pts = [];
         for (var k = 0; k < s.pts.length; k++) pts.push(project(s.pts[k], rect));
-        strokeStyle(ctx, s);
-        pathThrough(ctx, pts);
+        paintStroke(ctx, s, pts);
       }
     }
-    ctx.globalAlpha = 1;
-    ctx.restore();
+    /* 지금 긋는 획 */
+    var d = st.drawing;
+    if (d && !st.eraseMode) {
+      var rp = d.rect;
+      var live = [];
+      for (var m = 0; m < d.s.pts.length; m++) live.push(project(d.s.pts[m], rp));
+      paintStroke(ctx, d.s, live);
+    }
+    resetCTX(ctx);
   }
 
   /* ── 펜 이벤트 ─────────────────────────────────────────── */
-  var touch = { on: false, y: 0 };
-  function avgY(t) { var s = 0; for (var i = 0; i < t.length; i++) s += t[i].clientY; return s / t.length; }
+  var touch = { on: false, y: 0, d: 0, mid: null, scale: 1, pinch: false, ids: 0 };
+
+  function isBarrel(e) {
+    return (e.buttons & 32) !== 0 || (e.buttons & 2) !== 0 || e.button === 5 || e.button === 2;
+  }
+  function penNow(e) {
+    if (e && e.pointerType === "pen") penSeenAt = nowMs();
+  }
+
+  function beginErase(x, y) {
+    st.eraseMode = true;
+    st.drawing = null;
+    paint();
+    eraseAt(x, y, Math.max(10, st.size * 3));
+  }
 
   function onDown(e) {
-    if (!st.on || st.hide) return;
-    if (e.pointerType === "touch") return;             /* 손가락은 긋지 않는다 */
-    if (e.button != null && e.button > 0) return;
-    var a = anchorAt(e.clientX, e.clientY);
-    if (!a) return;
-    e.preventDefault();
-    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-    __rid = a.rid;
-    var tool = st.tool;
-    if (tool === "er") { eraseAt(e.clientX, e.clientY, Math.max(14, st.size * 3)); return; }
-    var rx = (e.clientX - a.rect.left) / a.rect.width;
-    var ry = (e.clientY - a.rect.top) / a.rect.height;
-    st.drawing = {
-      panel: a.panel, rid: a.rid, anchor: a.el, b: a.b, sig: a.sig, rect: a.rect,
-      s: { b: a.b, sig: a.sig, t: tool, c: st.color, w: tool === "hi" ? Math.max(6, st.size) : st.size, pts: [[rx, ry]] },
-      lastX: e.clientX, lastY: e.clientY
-    };
-    ctx.save();
-    strokeStyle(ctx, st.drawing.s);
-    ctx.beginPath();
-    ctx.arc(e.clientX, e.clientY, Math.max(1, ctx.lineWidth / 2), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
+    lastPointerType = e.pointerType || "mouse";
+    penNow(e);
+    if (e.pointerType === "touch") return;            /* 손가락은 긋지 않는다 */
+    if (!st.hide && st.on) {
+      /* 사이드 버튼(배럴)을 누른 채 닿으면 도구와 무관하게 지우개 */
+      if (e.pointerType === "pen" && isBarrel(e)) {
+        e.preventDefault();
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        __rid = (anchorAt(e.clientX, e.clientY) || {}).rid || "";
+        beginErase(e.clientX, e.clientY);
+        return;
+      }
+      if (e.button != null && e.button > 0) return;
+      var a = anchorAt(e.clientX, e.clientY);
+      if (!a) return;
+      e.preventDefault();
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      __rid = a.rid;
+      if (st.tool === "er") { beginErase(e.clientX, e.clientY); return; }
+
+      var rx = (e.clientX - a.rect.left) / a.rect.width;
+      var ry = (e.clientY - a.rect.top) / a.rect.height;
+      var wv = Math.max(SIZE_MIN, Math.min(SIZE_MAX, Number(st.size) || 2));
+      st.drawing = {
+        panel: a.panel, rid: a.rid, anchor: a.el, b: a.b, sig: a.sig, rect: a.rect,
+        s: { b: a.b, sig: a.sig, t: st.tool, c: st.color, w: wv, pts: [[rx, ry]], pv: [Math.round((e.pressure || 0.5) * 10)] },
+        lastX: e.clientX, lastY: e.clientY, moved: 0, snapAt: nowMs()
+      };
+      armSnap();
+      drawLater();
+      return;
+    }
   }
+
   function onMove(e) {
+    lastPointerType = e.pointerType || "mouse";
+    penNow(e);
+    if (e.pointerType === "touch") return;
+    /* 배럴을 누른 채 문지르면 계속 지운다 */
+    if (e.pointerType === "pen" && isBarrel(e) && !st.eraseMode) {
+      if (!st.on || st.hide) return;
+      e.preventDefault();
+      beginErase(e.clientX, e.clientY);
+      return;
+    }
+    if (st.eraseMode) {
+      if (e.pointerType === "pen" && isBarrel(e)) { eraseAt(e.clientX, e.clientY, Math.max(10, st.size * 3)); }
+      return;
+    }
     var d = st.drawing;
     if (!d) return;
-    if (e.pointerType === "touch") return;
     var dx = e.clientX - d.lastX, dy = e.clientY - d.lastY;
     if (dx * dx + dy * dy < 2.2) return;
+    if (Math.abs(dx) + Math.abs(dy) > 2.5) { d.moved += Math.abs(dx) + Math.abs(dy); d.snapAt = nowMs(); }
+
     var rect = d.rect;
     var rx = (e.clientX - rect.left) / rect.width;
     var ry = (e.clientY - rect.top) / rect.height;
-    var prev = d.s.pts[d.s.pts.length - 1];
     d.s.pts.push([Math.round(rx * 1e4) / 1e4, Math.round(ry * 1e4) / 1e4]);
-    if (d.s.pts.length > 600) d.s.pts.splice(1, 1);
-    /* 지금 긋는 선만 덧그린다 — 전체 다시 그리기는 손을 뗄 때 */
-    var r = rect;
-    var p1 = [r.left + prev[0] * r.width, r.top + prev[1] * r.height];
-    ctx.save();
-    strokeStyle(ctx, d.s);
-    ctx.beginPath();
-    ctx.moveTo(p1[0], p1[1]);
-    ctx.lineTo(e.clientX, e.clientY);
-    ctx.stroke();
-    ctx.restore();
+    d.s.pv.push(Math.round((e.pressure || 0.5) * 10));
+    if (d.s.pts.length > 700) { d.s.pts.splice(1, 1); d.s.pv.splice(1, 1); }
     d.lastX = e.clientX; d.lastY = e.clientY;
+
+    if (d.s.t === "line") { drawLater(); armSnap(); return; }
+    /* 지금 긋는 선만 덧그린다 — 손을 뗄 때 전체를 다시 그린다 */
+    var prev = d.s.pts[d.s.pts.length - 2] || d.s.pts[0];
+    var p1 = project(prev, rect);
+    var ctx2 = ctx;
+    ctx2.save();
+    styleOf(ctx2, d.s);
+    if (d.s.t === "cal") {
+      ctx2.beginPath();
+      var wv = widthAt(d.s, d.s.pts.length - 1);
+      ctx2.ellipse(e.clientX, e.clientY, Math.max(1.2, wv * 1.9), Math.max(0.8, wv * 0.62), -0.62, 0, Math.PI * 2);
+      ctx2.fill();
+    } else {
+      ctx2.lineWidth = widthAt(d.s, d.s.pts.length - 1);
+      ctx2.beginPath();
+      ctx2.moveTo(p1[0], p1[1]);
+      ctx2.lineTo(e.clientX, e.clientY);
+      ctx2.stroke();
+    }
+    ctx2.restore();
+    resetCTX(ctx2);
   }
+
   function onUp(e) {
+    if (st.eraseMode) {
+      st.eraseMode = false;
+      paint();
+      if (!(e && e.pointerType === "pen" && isBarrel(e))) st.barrel = false;
+      return;
+    }
     var d = st.drawing;
     if (!d) return;
+    if (snapT) { clearTimeout(snapT); snapT = 0; }
     st.drawing = null;
-    if (d.s.pts.length < 2) { drawLater(); return; }
+    if (d.s.pts.length < 2 && d.s.t !== "line") { drawLater(); return; }
     var r = store(d.rid);
     r.strokes.push(d.s);
     st.undo.push({ type: "add", rid: d.rid });
     if (st.undo.length > 40) st.undo.shift();
     markChanged();
+  }
+
+  /* ── 0.5초 머무르면 반듯한 직선으로 ─────────────────────── */
+  function armSnap() {
+    if (snapT) clearTimeout(snapT);
+    snapT = setTimeout(trySnap, SNAP_MS);
+  }
+  function trySnap() {
+    snapT = 0;
+    var d = st.drawing;
+    if (!d) return;
+    var s = d.s;
+    if (s.t === "er") return;
+    if (s.pts.length < 3) { armSnap(); return; }
+    var a = s.pts[0], b = s.pts[s.pts.length - 1];
+    var dx = b[0] - a[0], dy = b[1] - a[1];
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 0.02) { armSnap(); return; }
+    /* 곧게 그은 획만 보정한다(곡선을 일부러 그린 것을 망치지 않게) */
+    var maxDev = 0;
+    for (var i = 1; i < s.pts.length - 1; i++) {
+      var px = s.pts[i][0] - a[0], py = s.pts[i][1] - a[1];
+      var dev = Math.abs(px * dy - py * dx) / len;
+      if (dev > maxDev) maxDev = dev;
+    }
+    if (maxDev > Math.max(len * 0.09, 0.012)) { armSnap(); return; }
+    var keepP = s.pv && s.pv.length ? s.pv[s.pv.length - 1] : 5;
+    s.pts = [a, b];
+    s.pv = [s.pv[0] || 5, keepP];
+    s.snap = 1;
+    st.note = "📏 직선 보정"; st.noteUntil = nowMs() + 1100;
+    paintNote();
+    drawLater();
   }
 
   function eraseAt(x, y, rad) {
@@ -7146,9 +7194,20 @@
         if (!blk) continue;
         var rect = blk.getBoundingClientRect();
         var near = false;
-        for (var k = 0; k < s.pts.length && !near; k++) {
-          var p = project(s.pts[k], rect);
-          if (Math.abs(p[0] - x) < rad && Math.abs(p[1] - y) < rad) near = true;
+        var lim = rad + Math.max(2, (Number(s.w) || 2) * 1.6);
+        if (s.t === "line" && s.pts.length > 1) {
+          /* 직선은 선분과의 거리로 */
+          var p1 = project(s.pts[0], rect), p2 = project(s.pts[s.pts.length - 1], rect);
+          var vx = p2[0] - p1[0], vy = p2[1] - p1[1];
+          var L = vx * vx + vy * vy;
+          var t = L ? Math.max(0, Math.min(1, ((x - p1[0]) * vx + (y - p1[1]) * vy) / L)) : 0;
+          var cx = p1[0] + t * vx, cy = p1[1] + t * vy;
+          near = Math.hypot(cx - x, cy - y) < lim;
+        } else {
+          for (var k = 0; k < s.pts.length && !near; k++) {
+            var p = project(s.pts[k], rect);
+            if (Math.abs(p[0] - x) < lim && Math.abs(p[1] - y) < lim) near = true;
+          }
         }
         if (near) {
           removed.push({ rid: rid, i: j, s: s });
@@ -7177,29 +7236,61 @@
         st.rounds[it.rid].strokes.splice(Math.min(it.i, st.rounds[it.rid].strokes.length), 0, it.s);
       }
     }
-    __rid = a.rid || a.items && a.items[0] && a.items[0].rid || "";
+    __rid = a.rid || (a.items && a.items[0] && a.items[0].rid) || "";
     markChanged();
     drawLater();
   }
 
-  /* 두 손가락 이상일 때만 화면을 따라 내린다 */
+  /* ── 두 손가락: 넘기기 + 핀치 확대. 손바닥은 무시 ─────────── */
+
+  function twoPts(e) {
+    var a = e.touches[0], b = e.touches[1];
+    if (!a || !b) return null;
+    var dx = a.clientX - b.clientX, dy = a.clientY - b.clientY;
+    return { d: Math.sqrt(dx * dx + dy * dy), mid: { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 } };
+  }
+
   function bindTouch() {
     canvas.addEventListener("touchstart", function (e) {
-      if (e.touches.length >= 2) { touch.on = true; touch.y = avgY(e.touches); }
+      if (e.touches.length >= 2) {
+        /* 펜이 방금 닿았거나 손바닥이 섞여 있으면 화면을 건드리지 않는다 */
+        if (nowMs() - penSeenAt < PEN_GRACE_MS) { touch.on = false; touch.pinch = false; return; }
+        var p = twoPts(e);
+        if (!p) return;
+        touch.on = true; touch.pinch = false;
+        touch.y = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        touch.d = p.d; touch.mid = p.mid; touch.scale = st.zoom;
+      }
     }, { passive: true });
+
     canvas.addEventListener("touchmove", function (e) {
       if (e.touches.length >= 2 && touch.on) {
+        if (nowMs() - penSeenAt < PEN_GRACE_MS) return;
+        var p = twoPts(e);
+        if (!p) return;
+        var ratio = p.d / (touch.d || p.d);
+        if (Math.abs(ratio - 1) > 0.03) {
+          touch.pinch = true;
+          e.preventDefault();
+          applyZoom(touch.scale * ratio, true, p.mid);
+          return;
+        }
+        if (touch.pinch) { e.preventDefault(); return; }
         e.preventDefault();
-        var y = avgY(e.touches);
+        var y = (e.touches[0].clientY + e.touches[1].clientY) / 2;
         var dy = y - touch.y;
         touch.y = y;
         window.scrollBy(0, -dy);
       } else if (e.touches.length < 2) {
-        touch.on = false;
+        touch.on = false; touch.pinch = false;
       }
     }, { passive: false });
+
     canvas.addEventListener("touchend", function (e) {
-      if (e.touches.length < 2) touch.on = false;
+      if (e.touches.length < 2) {
+        if (touch.pinch) { st.note = "확대 " + Math.round(st.zoom * 100) + "%"; st.noteUntil = nowMs() + 1200; paintNote(); }
+        touch.on = false; touch.pinch = false;
+      }
     }, { passive: true });
   }
 
@@ -7219,26 +7310,58 @@
     "border-color:#FCD34D;box-shadow:0 2px 0 #B45309}",
     "@media (max-width:480px){.fx-pen-btn .fx-pen-tx{display:none}.fx-pen-btn{padding:0 7px}}",
 
-    ".fx-pen-layer{position:fixed;inset:0;z-index:15;touch-action:none;display:none;cursor:crosshair}",
+    /* 필기 레이어 — 필기 모드가 꺼져 있어도 보인다(vis). 그때는 손이 통과한다. */
+    ".fx-pen-layer{position:fixed;inset:0;z-index:15;touch-action:none;display:none;pointer-events:none}",
     ".fx-pen-layer.on{display:block}",
+    ".fx-pen-layer.live{pointer-events:auto;cursor:crosshair}",
 
-    ".fx-pen-bar{position:fixed;left:50%;transform:translateX(-50%);",
-    "bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:62;display:none;",
-    "align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;box-sizing:border-box;",
-    "max-width:calc(100vw - 16px);padding:6px 7px;border-radius:14px;",
+    /* 도구 바 — body 직속 · 화면 하단 고정 (스크롤·확대와 무관) */
+    ".fx-pen-bar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;",
+    "bottom:calc(10px + env(safe-area-inset-bottom,0px) + var(--fx-upd-h,0px));z-index:62;display:none;",
+    "align-items:center;gap:5px;flex-direction:column;justify-content:center;box-sizing:border-box;",
+    "max-width:calc(100vw - 16px);padding:7px 8px;border-radius:16px;",
     "background:#FFFFFF;border:1.5px solid #93C5FD;color:#1E3A8A;font-family:inherit;",
     "box-shadow:0 10px 26px -14px rgba(37,99,235,.6),0 1px 3px rgba(16,24,40,.18)}",
     ".fx-pen-bar.on{display:flex}",
-    ".fx-pen-t{appearance:none;border:0;background:transparent;cursor:pointer;font:inherit;",
-    "min-width:36px;height:34px;padding:0 7px;border-radius:10px;display:inline-flex;align-items:center;",
-    "justify-content:center;gap:3px;font-size:13px;font-weight:800;color:#334155;line-height:1}",
+    ".fx-pen-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;max-width:100%}",
+    ".fx-pen-t{appearance:none;border:0;background:transparent;cursor:pointer;font:inherit;flex:0 0 auto;",
+    "min-width:38px;height:38px;padding:0 9px;border-radius:11px;display:inline-flex;align-items:center;",
+    "justify-content:center;gap:4px;font-size:12px;font-weight:800;color:#334155;line-height:1;white-space:nowrap}",
     ".fx-pen-t:hover{background:#EFF6FF}",
     ".fx-pen-t[aria-pressed=true]{background:#1D4ED8;color:#fff}",
+    ".fx-pen-t .fx-pen-tx{font-size:10.5px;font-weight:800;letter-spacing:-.3px}",
+    "@media (max-width:760px){.fx-pen-t .fx-pen-tx{display:none}.fx-pen-t{min-width:36px;padding:0 6px}}",
+    /* 폰에서는 도구 바를 낮게 — 아이콘만, 슬라이더는 짧게 (교안을 가리지 않게) */
+    "@media (max-width:480px){.fx-pen-bar{padding:6px 6px 5px;gap:2px;border-radius:14px}",
+    ".fx-pen-row{gap:3px}",
+    ".fx-pen-pre{padding:0;width:36px;height:34px;justify-content:center}",
+    ".fx-pen-pre .fx-pen-pre-tx{display:none}",
+    ".fx-pen-t{min-width:36px;height:34px;padding:0 4px}",
+    ".fx-pen-sw{width:20px;height:20px}",
+    ".fx-pen-size{gap:4px;padding:0}",
+    ".fx-pen-dot{width:26px;height:26px}",
+    ".fx-pen-range{width:64px}",
+    ".fx-pen-num{min-width:26px;font-size:9.5px}}",
+    ".fx-pen-t.is-barrel{box-shadow:0 0 0 3px rgba(37,99,235,.55) inset;background:#DBEAFE;color:#1E3A8A}",
     ".fx-pen-sw{appearance:none;border:2px solid #fff;width:22px;height:22px;border-radius:50%;cursor:pointer;",
     "box-shadow:0 0 0 1.5px #CBD5E1;padding:0;flex:0 0 auto}",
     ".fx-pen-sw[aria-pressed=true]{box-shadow:0 0 0 2.5px #1D4ED8}",
-    ".fx-pen-sep{width:1px;height:22px;background:#E2E8F0;margin:0 2px;flex:0 0 auto}",
+    ".fx-pen-sep{width:1px;height:24px;background:#E2E8F0;margin:0 2px;flex:0 0 auto}",
     ".fx-pen-note{flex:0 0 auto;font-size:9.5px;font-weight:700;color:#64748B;line-height:1.2}",
+    /* 굵기 슬라이더 + 미리보기 점 */
+    ".fx-pen-size{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;padding:0 4px}",
+    ".fx-pen-dot{width:30px;height:30px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;",
+    "background:#F1F5F9;box-shadow:inset 0 0 0 1px #E2E8F0}",
+    ".fx-pen-dot i{display:block;border-radius:50%;background:#1E293B}",
+    ".fx-pen-range{width:92px;accent-color:#2563EB;cursor:pointer;margin:0}",
+    ".fx-pen-num{font-size:10px;font-weight:800;color:#475569;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}",
+    /* 즐겨찾기 4종 */
+    ".fx-pen-pre{appearance:none;cursor:pointer;font:inherit;font-size:10.5px;font-weight:800;letter-spacing:-.3px;flex:0 0 auto;white-space:nowrap;",
+    "display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 8px;border-radius:9px;",
+    "border:1.5px solid #E2E8F0;background:#F8FAFC;color:#334155;line-height:1}",
+    ".fx-pen-pre[aria-pressed=true]{border-color:#2563EB;background:#EFF6FF;color:#1D4ED8}",
+    ".fx-pen-zoom{appearance:none;cursor:pointer;font:inherit;font-size:10px;font-weight:800;",
+    "height:24px;padding:0 7px;border-radius:8px;border:1.5px solid #BFDBFE;background:#EFF6FF;color:#1D4ED8;line-height:1}",
     "html[data-theme=dark] .fx-pen-bar{background:#16233A;border-color:#3B82F6;color:#DBEAFE;",
     "box-shadow:0 10px 26px -16px rgba(0,0,0,.9)}",
     "html[data-theme=dark] .fx-pen-t{color:#C9D6E8}",
@@ -7246,13 +7369,17 @@
     "html[data-theme=dark] .fx-pen-t[aria-pressed=true]{background:#3B82F6;color:#fff}",
     "html[data-theme=dark] .fx-pen-sep{background:#2C3B52}",
     "html[data-theme=dark] .fx-pen-note{color:#94A3B8}",
+    "html[data-theme=dark] .fx-pen-dot{background:#1E293B;box-shadow:inset 0 0 0 1px #334155}",
+    "html[data-theme=dark] .fx-pen-dot i{background:#E2E8F0}",
+    "html[data-theme=dark] .fx-pen-num{color:#94A3B8}",
+    "html[data-theme=dark] .fx-pen-pre{background:#1E293B;border-color:#334155;color:#CBD5E1}",
+    "html[data-theme=dark] .fx-pen-pre[aria-pressed=true]{border-color:#3B82F6;background:#1E3A8A;color:#DBEAFE}",
 
     ".fx-pen-hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));",
-    "z-index:63;padding:8px 12px;border-radius:12px;background:rgba(17,24,39,.92);color:#fff;",
+    "z-index:64;padding:8px 12px;border-radius:12px;background:rgba(17,24,39,.92);color:#fff;",
     "font-family:inherit;font-size:12px;font-weight:700;line-height:1.4;text-align:center;",
     "max-width:calc(100vw - 28px);box-shadow:0 10px 22px -12px rgba(0,0,0,.7);display:none}",
     ".fx-pen-hint.on{display:block}",
-    "html.fx-pen-on .fx-audio-dock{display:none!important}",
     "html.fx-pen-on .fx-jump{display:none!important}",
     "@media print{.fx-pen-bar,.fx-pen-layer,.fx-pen-hint,.fx-pen-btn{display:none!important}}"
   ].join("");
@@ -7272,10 +7399,7 @@
     btn.setAttribute("aria-label", "필기 모드 켜기");
     btn.title = "S펜 필기 모드 (갤탭)";
     btn.innerHTML = '<span aria-hidden="true">✏️</span><span class="fx-pen-tx">필기</span>';
-    btn.addEventListener("click", function (ev) {
-      ev.preventDefault();
-      setOn(!st.on);
-    });
+    btn.addEventListener("click", function (ev) { ev.preventDefault(); setOn(!st.on); });
     var host = document.querySelector(".topbar .hub-tools") || document.querySelector(".hub-tools");
     if (host) host.appendChild(btn);
     else {
@@ -7294,13 +7418,42 @@
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onUp);
     canvas.addEventListener("pointercancel", onUp);
+    canvas.addEventListener("pointerleave", function (e) { if (st.drawing || st.eraseMode) onUp(e); });
     bindTouch();
+  }
+
+  function setTool(t, quiet) {
+    if (!t) return;
+    st.tool = t;
+    if (t === "er") st.hide = false;
+    saveTool();
+    if (!quiet) paint();
+  }
+
+  function saveTool() {
+    try {
+      localStorage.setItem(LS_TOOL, JSON.stringify({ tool: st.tool, color: st.color, size: st.size }));
+    } catch (e) {}
+  }
+  function readTool() {
+    try {
+      var raw = localStorage.getItem(LS_TOOL);
+      if (!raw) return;
+      var o = JSON.parse(raw);
+      if (!o || typeof o !== "object") return;
+      if (o.tool && TOOLS.some(function (t) { return t.id === o.tool; })) st.tool = o.tool;
+      if (o.color && /^#[0-9A-Fa-f]{3,8}$/.test(o.color)) st.color = o.color;
+      if (o.size != null) st.size = Math.max(SIZE_MIN, Math.min(SIZE_MAX, Number(o.size) || 2));
+    } catch (e) {}
   }
 
   function buildBar() {
     bar = el("div", "fx-pen-bar");
     bar.setAttribute("role", "toolbar");
     bar.setAttribute("aria-label", "필기 도구");
+
+    /* ── 1줄: 도구 4종 + 지우개 · 색 · 되돌리기 · 숨기기 · 닫기 ── */
+    var row1 = el("div", "fx-pen-row");
     TOOLS.forEach(function (t, i) {
       var b = el("button", "fx-pen-t");
       b.type = "button";
@@ -7308,10 +7461,10 @@
       b.setAttribute("aria-pressed", "false");
       b.setAttribute("aria-label", t.label);
       b.title = t.label;
-      b.innerHTML = '<span aria-hidden="true">' + t.ico + "</span>";
+      b.innerHTML = '<span aria-hidden="true">' + t.ico + '</span><span class="fx-pen-tx">' + t.label + "</span>";
       b.addEventListener("click", function (ev) { ev.preventDefault(); setTool(t.id); });
-      bar.appendChild(b);
-      if (i === 2) bar.appendChild(el("span", "fx-pen-sep"));
+      row1.appendChild(b);
+      if (i === 3) row1.appendChild(el("span", "fx-pen-sep"));
     });
     COLORS.forEach(function (c) {
       var b = el("button", "fx-pen-sw");
@@ -7321,23 +7474,14 @@
       b.setAttribute("aria-label", "색 " + c);
       b.style.background = c;
       b.addEventListener("click", function (ev) { ev.preventDefault(); setColor(c); });
-      bar.appendChild(b);
+      row1.appendChild(b);
     });
-    bar.appendChild(el("span", "fx-pen-sep"));
-
-    var minus = el("button", "fx-pen-t", "−");
-    minus.type = "button"; minus.setAttribute("aria-label", "굵기 줄이기"); minus.title = "굵기 −";
-    minus.addEventListener("click", function (ev) { ev.preventDefault(); setSize(st.size - 2); });
-    var plus = el("button", "fx-pen-t", "＋");
-    plus.type = "button"; plus.setAttribute("aria-label", "굵기 늘리기"); plus.title = "굵기 ＋";
-    plus.addEventListener("click", function (ev) { ev.preventDefault(); setSize(st.size + 2); });
-    bar.appendChild(minus); bar.appendChild(plus);
-    bar.appendChild(el("span", "fx-pen-sep"));
+    row1.appendChild(el("span", "fx-pen-sep"));
 
     var undoB = el("button", "fx-pen-t", "↶");
     undoB.type = "button"; undoB.setAttribute("aria-label", "한 획 되돌리기"); undoB.title = "되돌리기";
     undoB.addEventListener("click", function (ev) { ev.preventDefault(); undo(); });
-    bar.appendChild(undoB);
+    row1.appendChild(undoB);
 
     var eye = el("button", "fx-pen-t", "👁");
     eye.type = "button"; eye.setAttribute("data-eye", "");
@@ -7345,19 +7489,88 @@
     eye.setAttribute("aria-label", "필기 숨기기 — 읽기·스크롤 모드");
     eye.title = "필기 숨기기 (읽기 모드)";
     eye.addEventListener("click", function (ev) { ev.preventDefault(); setHide(!st.hide); });
-    bar.appendChild(eye);
+    row1.appendChild(eye);
 
     var off = el("button", "fx-pen-t", "✕");
-    off.type = "button"; off.setAttribute("aria-label", "필기 모드 끄기"); off.title = "필기 모드 끄기";
+    off.type = "button"; off.setAttribute("aria-label", "필기 도구 닫기 — 그린 필기는 그대로 남습니다");
+    off.title = "도구 바 닫기 (그린 필기는 남습니다)";
     off.addEventListener("click", function (ev) { ev.preventDefault(); setOn(false); });
-    bar.appendChild(off);
+    row1.appendChild(off);
+    bar.appendChild(row1);
+
+    /* ── 2줄: 즐겨찾기 4종 · 굵기 슬라이더 + 미리보기 · 확대 배율 ── */
+    var row2 = el("div", "fx-pen-row");
+    PRESETS.forEach(function (p) {
+      var b = el("button", "fx-pen-pre");
+      b.type = "button";
+      b.setAttribute("data-preset", p.id);
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", "즐겨찾기 · " + p.label);
+      b.title = p.label;
+      b.innerHTML = '<span aria-hidden="true">' + p.ico + '</span><span class="fx-pen-pre-tx">' + p.label + "</span>";
+      b.addEventListener("click", function (ev) { ev.preventDefault(); applyPreset(p); });
+      row2.appendChild(b);
+    });
+    row2.appendChild(el("span", "fx-pen-sep"));
+
+    var sizeWrap = el("div", "fx-pen-size");
+    sizeDot = el("div", "fx-pen-dot");
+    var dotI = el("i");
+    sizeDot.appendChild(dotI);
+    rangeEl = document.createElement("input");
+    rangeEl.type = "range";
+    rangeEl.className = "fx-pen-range";
+    rangeEl.min = String(SIZE_MIN); rangeEl.max = String(SIZE_MAX); rangeEl.step = "0.5";
+    rangeEl.setAttribute("aria-label", "펜 굵기 (0.5~30px)");
+    sizeOut = el("span", "fx-pen-num", "2px");
+    function onRange() {
+      st.size = Math.max(SIZE_MIN, Math.min(SIZE_MAX, Number(rangeEl.value) || 2));
+      if (st.tool === "er") setTool("pen", true);
+      paintSize();
+      saveTool();
+    }
+    rangeEl.addEventListener("input", onRange);
+    rangeEl.addEventListener("change", onRange);
+    sizeWrap.appendChild(sizeDot);
+    sizeWrap.appendChild(rangeEl);
+    sizeWrap.appendChild(sizeOut);
+    row2.appendChild(sizeWrap);
+
+    zoomBtn = el("button", "fx-pen-zoom", "100%");
+    zoomBtn.type = "button";
+    zoomBtn.hidden = true;
+    zoomBtn.title = "확대 배율 — 누르면 100% 로";
+    zoomBtn.setAttribute("aria-label", "확대 배율 초기화");
+    zoomBtn.addEventListener("click", function (ev) { ev.preventDefault(); applyZoom(1); });
+    row2.appendChild(zoomBtn);
+    bar.appendChild(row2);
 
     noteEl = el("span", "fx-pen-note", "");
     bar.appendChild(noteEl);
     document.body.appendChild(bar);
 
-    hintEl = el("div", "fx-pen-hint", "S펜으로 쓰세요 · 두 손가락으로 화면을 넘깁니다");
+    hintEl = el("div", "fx-pen-hint", "S펜으로 쓰세요 · 두 손가락으로 넘기기·확대 · 사이드 버튼은 지우개");
     document.body.appendChild(hintEl);
+  }
+
+  function paintSize() {
+    if (!sizeDot) return;
+    var d = Math.max(2, Math.min(26, st.size));
+    var i = sizeDot.firstChild;
+    if (i) { i.style.width = d + "px"; i.style.height = d + "px"; i.style.background = st.color; }
+    if (sizeOut) sizeOut.textContent = (Math.round(st.size * 10) / 10) + "px";
+    if (rangeEl && Number(rangeEl.value) !== st.size) rangeEl.value = String(st.size);
+  }
+
+  function applyPreset(p) {
+    st.tool = p.tool;
+    st.color = p.color;
+    st.size = p.size;
+    st.hide = false;
+    saveTool();
+    paint();
+    st.note = p.label; st.noteUntil = nowMs() + 1100;
+    paintNote();
   }
 
   function paintNote() {
@@ -7365,30 +7578,91 @@
     var msg = (st.note && nowMs() < st.noteUntil) ? st.note : "";
     noteEl.textContent = msg;
   }
+
+  /** 도구 바 높이를 html 변수에 적어 둔다 — 배경음 미니 바가 그 위로 비켜선다 */
+  function publishBarHeight() {
+    try {
+      var de = document.documentElement;
+      if (st.on && bar && bar.classList.contains("on")) {
+        var hh = Math.round(bar.getBoundingClientRect().height);
+        if (hh > 0) de.style.setProperty("--fx-pen-bar-h", hh + "px");
+      } else de.style.removeProperty("--fx-pen-bar-h");
+    } catch (e) {}
+  }
+
   function paint() {
     if (btn) {
       btn.setAttribute("aria-pressed", st.on ? "true" : "false");
       btn.setAttribute("aria-label", st.on ? "필기 모드 끄기" : "필기 모드 켜기");
     }
     if (canvas) {
-      canvas.classList.toggle("on", st.on && !st.hide);
-      canvas.style.display = (st.on && !st.hide) ? "block" : "none";
+      /* 보임 = 숨기지 않았을 때(모드가 꺼져 있어도 획은 남는다).
+         손이 닿는 것 = 필기 모드가 켜져 있고 숨기지 않았을 때. */
+      var vis = !st.hide;
+      canvas.classList.toggle("on", vis);
+      canvas.classList.toggle("live", vis && st.on);
+      canvas.style.display = vis ? "block" : "none";
     }
-    if (bar) bar.classList.toggle("on", st.on);
     if (bar) {
+      bar.classList.toggle("on", st.on);
       var ts = bar.querySelectorAll("[data-tool]");
-      for (var i = 0; i < ts.length; i++) ts[i].setAttribute("aria-pressed", ts[i].getAttribute("data-tool") === st.tool ? "true" : "false");
+      for (var i = 0; i < ts.length; i++) {
+        ts[i].setAttribute("aria-pressed", ts[i].getAttribute("data-tool") === st.tool ? "true" : "false");
+      }
+      var erB = bar.querySelector('[data-tool="er"]');
+      if (erB) erB.classList.toggle("is-barrel", !!st.eraseMode);
       var cs = bar.querySelectorAll("[data-color]");
       for (var j = 0; j < cs.length; j++) cs[j].setAttribute("aria-pressed", cs[j].getAttribute("data-color") === st.color ? "true" : "false");
+      var ps = bar.querySelectorAll("[data-preset]");
+      for (var q = 0; q < ps.length; q++) {
+        var p = PRESETS[q];
+        var hit = p && p.tool === st.tool && p.color === st.color && Math.abs(p.size - st.size) < 0.11;
+        ps[q].setAttribute("aria-pressed", hit ? "true" : "false");
+      }
       var eye = bar.querySelector("[data-eye]");
       if (eye) {
         eye.setAttribute("aria-pressed", st.hide ? "true" : "false");
         eye.textContent = st.hide ? "🙈" : "👁";
         eye.title = st.hide ? "필기 다시 보기" : "필기 숨기기 (읽기 모드)";
       }
+      paintSize();
     }
     paintNote();
     drawLater();
+    /* 도구 바의 실제 높이를 재서 html 변수에 — 배경음 미니 바가 그 위로 비켜선다 */
+    publishBarHeight();
+    window.setTimeout(publishBarHeight, 60);
+  }
+
+  /* ── 도구 바를 화면 아래에 '정말로' 붙여 둔다 ──────────────────────────
+     position:fixed 가 어떤 이유(조상 transform·filter·contain, 브라우저 구현)로
+     페이지와 함께 스크롤되면, 매 스크롤마다 실제 위치를 재서 어긋난 만큼만
+     translateY 로 되돌린다. 정상일 때는 보정값이 늘 0 이라 아무 일도 없다. */
+  var stickY = 0, updH = -1;
+  function stickBar() {
+    /* 새 버전 안내 배너(z 9999)가 떠 있으면 그 높이만큼 비켜선다 */
+    try {
+      var bn = document.getElementById("fxUpdBanner");
+      var extra = bn ? Math.round(bn.getBoundingClientRect().height) + 10 : 0;
+      if (extra !== updH) {
+        updH = extra;
+        document.documentElement.style.setProperty("--fx-upd-h", extra ? extra + "px" : "0px");
+      }
+    } catch (e) {}
+    if (!bar || !st.on) { if (stickY && bar) { bar.style.transform = ""; stickY = 0; } return; }
+    var cs = window.getComputedStyle(bar);
+    if (cs.display === "none") return;
+    var gap = parseFloat(cs.bottom);
+    if (!isFinite(gap)) gap = 10;
+    var r = bar.getBoundingClientRect();
+    if (!r.height) return;
+    var base = r.top - stickY;
+    var want = window.innerHeight - gap - r.height;
+    var d = Math.round((want - base) * 10) / 10;
+    if (Math.abs(d - stickY) > 0.6) {
+      stickY = d;
+      bar.style.transform = d ? "translateY(" + d + "px)" : "";
+    }
   }
 
   function setOn(on) {
@@ -7403,18 +7677,61 @@
     } else {
       document.documentElement.classList.remove("fx-pen-on");
       st.drawing = null;
+      st.eraseMode = false;
+      if (snapT) { clearTimeout(snapT); snapT = 0; }
       if (hintEl) hintEl.classList.remove("on");
     }
-    paint();
+    paint();       /* 필기 모드를 꺼도 획은 그대로 그려진다 */
   }
-  function setTool(t) { st.tool = t; if (t === "er") st.hide = false; paint(); }
   function setColor(c) {
     st.color = c;
     if (st.tool === "er") st.tool = "pen";
+    saveTool();
     paint();
   }
-  function setSize(v) { st.size = Math.max(2, Math.min(16, Math.round(v))); st.note = "굵기 " + st.size; st.noteUntil = nowMs() + 1200; if (st.tool === "er") st.tool = "pen"; paint(); }
+  function setSize(v) {
+    st.size = Math.max(SIZE_MIN, Math.min(SIZE_MAX, Math.round(v * 10) / 10));
+    if (st.tool === "er") st.tool = "pen";
+    saveTool();
+    paint();
+  }
   function setHide(h) { st.hide = !!h; paint(); }
+
+  /* ── S펜 배럴: 우클릭 메뉴 차단 · 꺼진 상태에서 톡 치면 필기 모드 ── */
+  function inContent(t) {
+    var n = t && t.closest ? t.closest(".round-panel, .container") : null;
+    return !!n;
+  }
+  function bindPenGlobal() {
+    /* ① contextmenu — S펜으로 만진 직후에만 막는다(마우스 우클릭·손가락 길게 누르기는 그대로) */
+    document.addEventListener("contextmenu", function (e) {
+      /* S펜으로 만진 직후에만 막는다 — 마우스 우클릭·손가락 길게 누르기는 그대로 둔다 */
+      if (lastPointerType !== "pen") return;
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
+    /* ② 필기 모드가 꺼져 있을 때 S펜 사이드 버튼 + 한 번 톡 → 바로 필기 모드 */
+    document.addEventListener("pointerdown", function (e) {
+      lastPointerType = e.pointerType || "mouse";
+      if (e.pointerType === "pen") penSeenAt = nowMs();
+      if (st.on) return;
+      if (e.pointerType !== "pen") return;
+      if (!isBarrel(e)) return;
+      if (!inContent(e.target)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setOn(true);
+      st.note = "✏️ 필기 모드"; st.noteUntil = nowMs() + 1500;
+      paintNote();
+    }, true);
+
+    /* 펜이 떼지고 나서도 잠깐은 펜으로 본다(바로 뒤따르는 contextmenu 차단) */
+    document.addEventListener("pointerup", function (e) {
+      lastPointerType = e.pointerType || "mouse";
+      if (e.pointerType === "pen") penSeenAt = nowMs();
+    }, true);
+  }
 
   /* ── 시작 ─────────────────────────────────────────────── */
   function boot() {
@@ -7423,12 +7740,20 @@
       st.rounds = local.rounds || {};
       st.at = Number(local.updatedAt) || mergedAt();
     }
+    readTool();
+    try {
+      var z = Number(localStorage.getItem(LS_ZOOM));
+      if (isFinite(z) && z > 0) st.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, z));
+    } catch (e) {}
+
     injectCss();
     buildButton();
     buildLayer();
     buildBar();
     bindWindow();
+    bindPenGlobal();
     paint();
+    if (st.zoom !== 1) applyZoom(st.zoom, true);
 
     /* 서버(다른 기기)와 합친다 — 폰에서 본 필기가 갤탭에 그대로 */
     var headers = { "apikey": ANON, "Authorization": "Bearer " + ANON };
@@ -7451,11 +7776,12 @@
     var t = 0;
     function again() {
       if (t) return;
-      t = requestAnimationFrame(function () { t = 0; if (st.on) drawLater(); });
+      t = requestAnimationFrame(function () { t = 0; drawLater(); stickBar(); });
     }
-    window.addEventListener("scroll", again, { passive: true });
-    window.addEventListener("resize", function () { if (st.on) { sizeCanvas(); drawLater(); } }, { passive: true });
-    window.addEventListener("orientationchange", function () { setTimeout(function () { if (st.on) { sizeCanvas(); drawLater(); } }, 200); });
+    /* 필기 모드가 꺼져 있어도 획이 화면에 남아 있으므로 스크롤마다 위치를 다시 그린다 */
+    window.addEventListener("scroll", function () { again(); stickBar(); }, { passive: true });
+    window.addEventListener("resize", function () { sizeCanvas(); drawLater(); publishBarHeight(); }, { passive: true });
+    window.addEventListener("orientationchange", function () { setTimeout(function () { sizeCanvas(); drawLater(); }, 200); });
     window.addEventListener("pagehide", function () {
       if (st.on || mergedAt() > (st.syncAt || 0)) { saveLocal(); }
     });
@@ -7464,42 +7790,60 @@
       if (e.key === "Escape") setOn(false);
       if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) { e.preventDefault(); undo(); }
     });
-    /* 글자 크기 손잡이·회차 이동으로 배치가 바뀌면 다시 그린다 */
     document.addEventListener("click", function (ev) {
       var b = ev.target && ev.target.closest ? ev.target.closest("[data-fx-txt], .round-chip, .fx-round-item, .round-tabs button, .round-tabs a") : null;
-      if (b) setTimeout(function () { if (st.on) drawLater(); }, 260);
+      if (b) setTimeout(function () { drawLater(); }, 260);
     }, true);
     window.addEventListener("online", function () { if (mergedAt() > (st.syncAt || 0)) queueSync(); });
+    /* 확대 배율이 바뀌면 블록 좌표가 달라진다 — 잠깐 뒤 다시 그린다 */
+    window.addEventListener("resize", function () { setTimeout(drawLater, 260); });
   }
 
   function api() {
     return {
-      version: "1.0",
+      version: "2.0",
       on: function (v) { setOn(v !== false); },
       off: function () { setOn(false); },
       isOn: function () { return st.on; },
       tool: function (t) { if (t) setTool(t); return st.tool; },
       color: function (c) { if (c) setColor(c); return st.color; },
+      size: function (v) { if (v != null) setSize(Number(v)); return st.size; },
+      preset: function (id) { var p = PRESETS.filter(function (x) { return x.id === id; })[0]; if (p) applyPreset(p); return p ? p.id : null; },
+      zoom: function (v) { if (v != null) applyZoom(Number(v)); return st.zoom; },
       hide: function (v) { setHide(v !== false); },
+      isHidden: function () { return st.hide; },
       count: function (rid) {
-        if (!rid) {
-          var ps = panels();
-          rid = ps.length ? roundOf(ps[0]) : "";
-        }
+        if (!rid) { var ps = panels(); rid = ps.length ? roundOf(ps[0]) : ""; }
         var r = st.rounds[rid];
         return r && r.strokes ? r.strokes.length : 0;
       },
       rounds: function () { var o = {}; for (var k in st.rounds) o[k] = (st.rounds[k].strokes || []).length; return o; },
       clear: function (rid) { if (st.rounds[rid]) { st.rounds[rid].strokes = []; st.at = nowMs(); st.rounds[rid].at = st.at; __rid = rid; markChanged(); } },
       sync: function () { pushRemote(); },
-      stroke: function (rid, b, pts, opt) {   /* 검증용 — 좌표는 블록 비율 */
+      stroke: function (rid, b, pts, opt) {
         var r = store(rid);
-        r.strokes.push({ b: b, sig: "", t: (opt && opt.t) || "pen", c: (opt && opt.c) || "#111827", w: (opt && opt.w) || 4, pts: pts });
+        r.strokes.push({ b: b, sig: "", t: (opt && opt.t) || "pen", c: (opt && opt.c) || "#111827", w: (opt && opt.w) || 2, pts: pts });
         st.at = nowMs(); r.at = st.at; __rid = rid;
         markChanged();
         return r.strokes.length;
       },
-      state: function () { return { on: st.on, hide: st.hide, tool: st.tool, color: st.color, size: st.size, at: mergedAt(), rounds: api().rounds() }; }
+      state: function () {
+        return {
+          on: st.on, hide: st.hide, tool: st.tool, color: st.color, size: st.size,
+          zoom: st.zoom, at: mergedAt(), rounds: api().rounds(),
+          canvas: canvas ? {
+            display: getComputedStyle(canvas).display,
+            pointer: getComputedStyle(canvas).pointerEvents,
+            bottom: Math.round(canvas.getBoundingClientRect().bottom),
+            height: Math.round(canvas.getBoundingClientRect().height)
+          } : null,
+          bar: bar ? {
+            display: getComputedStyle(bar).display,
+            bottom: Math.round(bar.getBoundingClientRect().bottom),
+            top: Math.round(bar.getBoundingClientRect().top)
+          } : null
+        };
+      }
     };
   }
 

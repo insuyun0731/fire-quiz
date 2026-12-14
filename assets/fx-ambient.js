@@ -1082,7 +1082,7 @@
     /* 스크롤로 머리말이 화면 밖으로 나가면 왼쪽 아래에 **배경음 미니 바**(fx-audio-dock) —
        2026-12-14 · 윤인수 님 "스크롤 할때 배경음도 같이 따라내려오면 좋을텐데"
        교안을 읽는 중에 위로 올라가지 않고도 재생/일시정지 · 다음 곡 · 볼륨을 만진다. */
-    ".fx-audio-dock{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;",
+    ".fx-audio-dock{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px) + var(--fx-upd-h,0px));z-index:60;",
     "display:none;align-items:center;gap:6px;box-sizing:border-box;max-width:calc(100vw - 24px);",
     "padding:6px 8px;border-radius:14px;border:1.5px solid #93C5FD;background:#FFFFFF;color:#1D4ED8;",
     "font-family:inherit;box-shadow:0 8px 20px -10px rgba(37,99,235,.55),0 1px 3px rgba(16,24,40,.18)}",
@@ -1104,6 +1104,10 @@
     "html[data-theme=dark] .fx-ad-btn:hover,html[data-theme=dark] .fx-ad-btn:active{background:#1E3A8A}",
     "html[data-theme=dark] .fx-ad-info b{color:#DBEAFE}",
     "html[data-theme=dark] .fx-ad-info i{color:#94A3B8}",
+    /* 2026-12-14 — 필기 모드가 켜지면 도구 바가 화면 아래 가운데에 선다.
+       미니 바를 숨기는 대신 **도구 바 위로 올려** 계속 따라다니게 한다
+       (숨기면 스크롤한 교안에서 배경음을 만질 길이 없어진다). */
+    "html.fx-pen-on .fx-audio-dock{bottom:calc(var(--fx-pen-bar-h, 110px) + 26px + env(safe-area-inset-bottom,0px) + var(--fx-upd-h,0px))!important}",
     "@media print{.fx-audio-dock{display:none!important}}",
     "@media (max-width:380px){.fxAmb-main{gap:2px;padding:0 5px 0 6px}.fxAmb-st{display:none}}",
     "@media (prefers-reduced-motion:reduce){.fxAmb.on .fxAmb-ico{animation:none}.fxAmb-item.on em{animation:none}}",
@@ -1367,6 +1371,33 @@
     updateMini();
   }
 
+  /* ── 미니 바를 화면 아래에 '정말로' 붙여 둔다 (2026-12-14) ─────────────
+     윤인수 님: "스크롤 할 때 공부 BGM 이 안 따라 내려온다"(갤탭 삼성 인터넷).
+     position:fixed 가 어떤 조상(transform·filter·backdrop-filter·contain)이나
+     브라우저 구현 때문에 '페이지와 함께 스크롤되는 absolute' 처럼 동작하면,
+     여기서 매 스크롤마다 실제 위치를 재서 어긋난 만큼만 translateY 로 되돌린다.
+     정상 동작(=fixed 가 제대로 먹는 경우)이면 보정값이 늘 0 이라 아무 일도 없다. */
+  var stickY = 0;
+  function stickDock() {
+    if (!dock || !dock.classList.contains("on")) {
+      if (stickY) { dock.style.transform = ""; stickY = 0; }
+      return;
+    }
+    var cs = window.getComputedStyle(dock);
+    if (cs.display === "none") return;
+    var gap = parseFloat(cs.bottom);
+    if (!isFinite(gap)) gap = 14;
+    var r = dock.getBoundingClientRect();
+    if (!r.height) return;
+    var base = r.top - stickY;
+    var want = window.innerHeight - gap - r.height;
+    var d = Math.round((want - base) * 10) / 10;
+    if (Math.abs(d - stickY) > 0.6) {
+      stickY = d;
+      dock.style.transform = d ? "translateY(" + d + "px)" : "";
+    }
+  }
+
   /* 머리말 칩이 화면에서 사라졌으면 왼쪽 아래에 미니 바를 띄운다.
      (한 번이라도 틀었거나 지금 나오는 소리가 있으면 — 일시정지해도 다시 켜러 갈 수 있게) */
   function updateMini() {
@@ -1377,6 +1408,7 @@
     }
     if (pop && !pop.hidden) show = false;          /* 설정 패널을 열었을 땐 겹치지 않게 */
     dock.classList.toggle("on", show);    dock.setAttribute("aria-hidden", show ? "false" : "true");
+    stickDock();
     var btns = dock.querySelectorAll("button");
     for (var i = 0; i < btns.length; i++) btns[i].tabIndex = show ? 0 : -1;
     if (dockVol) dockVol.tabIndex = show ? 0 : -1;
@@ -1677,9 +1709,15 @@
     if (pop && !pop.hidden) placePanel();
     updateMini();
   });
+  var stickTick = 0;
   window.addEventListener("scroll", function () {
     if (pop && !pop.hidden) closePanel(false);
     updateMini();
+    if (stickTick) return;
+    stickTick = (window.requestAnimationFrame || function (f) { return setTimeout(f, 40); })(function () {
+      stickTick = 0;
+      stickDock();
+    });
   }, { passive: true });
 
   document.addEventListener("visibilitychange", function () {

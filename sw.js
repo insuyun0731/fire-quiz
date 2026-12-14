@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-14g";   // 12-14f — ESFR 입체 3D 시뮬레이터·문체 교정 캐시 무효화
+const VERSION = "2026-12-14g";   // 12-14g — 상단바 여섯 개 통일 · 필기 도구 바/배경음 고정 · S펜 지우개·핀치·직선 보정
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
