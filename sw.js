@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-15m";   // 12-15m — 점심 60문제(화안기·기술사, 포소화설비 NFTC 105) 검수 반영 게시 · 보기 길이·줄 수 균일화 캐시 무효화
+const VERSION = "2026-12-15o";   // 12-15h — 점심 60문제(화안기·기술사) 검수 반영 캐시 무효화
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
