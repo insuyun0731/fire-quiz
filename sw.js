@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-15t";   // 12-15t — 🎮 시뮬레이터 허브(sim.html) 신설 · 상단 탭 추가 · 교안 시뮬 점프 보정
+const VERSION = "2026-12-16a";   // 12-16a — 화 A 『시크릿 테이크』(5인 체제) 0화 95장 · SERIES_META 교체
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
