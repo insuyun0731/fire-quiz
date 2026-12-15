@@ -3967,9 +3967,9 @@
             c.restore();
           }
           c.restore();
-          HMI.led(c, x + 74, y + 14, 3.4, on ? P.green : P.red, on);
+          HMI.led(c, x + 13, y + 13, 3.4, on ? P.green : P.red, on);
           HMI.txt(c, "약제 압입펌프", x + w / 2, y + h + 30, 14.4, P.P.ink, 800, "center");
-          HMI.txt(c, "전원 " + (on ? "ON" : "OFF"), x + w - 4, y + h + 30, 11.4, on ? P.green : P.red, 800, "right");
+          HMI.txt(c, "전원 " + (on ? "ON" : "OFF"), x + w - 9, y + 18, 11.2, on ? P.green : P.red, 800, "right");
         }
         function scene3(c, P, m, now) {
           baseFlow(c, P, m);
@@ -4019,7 +4019,8 @@
           c.save();
           HMI.rr(c, cx + 9, cy + 9, cw - 18, ch - 26, 11);
           var fg = c.createLinearGradient(cx, cy + 9, cx, cy + ch - 17);
-          fg.addColorStop(0, "rgba(206,246,238,.75)"); fg.addColorStop(1, "rgba(64,186,164,.70)");
+          if (HMI.isDark()) { fg.addColorStop(0, "rgba(26,78,70,.85)"); fg.addColorStop(1, "rgba(40,132,116,.80)"); }
+          else { fg.addColorStop(0, "rgba(206,246,238,.75)"); fg.addColorStop(1, "rgba(64,186,164,.70)"); }
           c.fillStyle = fg; c.fill(); c.clip();
           for (var i = 0; i < 24; i++) {
             var px = cx + 14 + ((i * 37 + (playing ? phase * 2 : 17)) % (cw - 28));
