@@ -1,15 +1,45 @@
 {
   "schema": "fire-quiz/sims@1",
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-16",
   "note": "🎮 시뮬레이터 허브(sim.html)가 읽는 목록. ① 새 단독 시뮬레이터 HTML(sims/YYYY-MM-DD-이름.html)을 올리면 standalones 에 한 항목만 더한다 — 카드가 바로 뜬다. ② 교안(study.html) 안의 시뮬레이터는 lessons 에 적고, 카드가 study.html?sim=<id>#r-<date> 로 그 자리까지 점프한다. ③ 외부 링크는 externals.",
   "fields": {
     "standalones": "id · date · title · sub · file(저장소 안 경로) · equipment · std · hint · new(선택, NEW 뱃지 날짜)",
     "externals": "id · date · title · sub · url(https) · equipment · hint",
     "lessons": "id · date · round(회차 설비 이름) · std · title · sub · hint"
   },
-  "standalones": [],
+  "standalones": [
+    {
+      "id": "powder-flow",
+      "date": "2026-12-16",
+      "title": "B실 화재, 왜 B밸브만 열까?",
+      "sub": "공용 약제용기 · A·B 방호구역 선택밸브 — 감지에서 방출까지 계통도",
+      "file": "sims/sim-2026-12-16.html",
+      "equipment": "분말소화설비",
+      "std": "NFTC 108",
+      "hint": "A·B 선택밸브 · 30초 방출",
+      "new": true
+    }
+  ],
   "externals": [],
   "lessons": [
+    {
+      "id": "pwd1",
+      "date": "2026-12-16",
+      "round": "분말소화설비",
+      "std": "NFTC 108",
+      "title": "방호구역 약제량 — 세 식과 30초 방출",
+      "sub": "전역·국소·호스릴의 약제량 식을 오가며 30초 방출과의 관계를 봅니다",
+      "hint": "전역 · 제3종 · 200 ㎥"
+    },
+    {
+      "id": "pwd2",
+      "date": "2026-12-16",
+      "round": "분말소화설비",
+      "std": "NFTC 108",
+      "title": "용기·배관 컷어웨이 — 유동화·정압작동·청소",
+      "sub": "충전비와 질소 가압이 밸브를 열고 분말을 흘려보내는 과정을 단계로 봅니다",
+      "hint": "충전비 1.0 · 질소 40 L/㎏"
+    },
     {
       "id": "foam1",
       "date": "2026-12-15",

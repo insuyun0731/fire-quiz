@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16a";   // 12-16a — 화 A 『시크릿 테이크』(5인 체제) 0화 95장 · SERIES_META 교체
+const VERSION = "2026-12-16b";   // 12-16b — 아침 교안 제20장 분말소화설비(108) + 단독 시뮬레이터 sims/sim-2026-12-16.html
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
