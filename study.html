@@ -672,6 +672,36 @@
       .theme-toggle { flex: 0 0 auto; }
     }
   </style>
+  <style>
+    /* ── 🎮 시뮬레이터 모아보기 — 회차 목록 바로 아래 한 줄 (2026-12-15) ─────────
+       교안 레이아웃·S흹 필기 자리를 밀지 않도록 40px 안팎 한 줄로만 둔다.
+       인쇄(종이·PDF)에서는 숨김 — 종이에는 글만 남긴다. */
+    .sim-hub-bar {
+      display: flex; align-items: center; gap: 9px;
+      margin: 8px 0 2px; padding: 9px 11px;
+      border: 1px solid var(--line); border-radius: 13px;
+      background: linear-gradient(180deg, var(--card-soft), var(--card));
+      box-shadow: var(--sh-1);
+      text-decoration: none; color: inherit;
+      -webkit-tap-highlight-color: transparent;
+      transition: border-color .15s, box-shadow .15s, transform .1s;
+    }
+    .sim-hub-bar:hover { border-color: var(--blue-l2); box-shadow: var(--sh-2); }
+    .sim-hub-bar:active { transform: translateY(1px); }
+    .sim-hub-bar:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .sim-hub-bar .shb-ic { flex: 0 0 auto; font-size: 15px; line-height: 1; }
+    .sim-hub-bar .shb-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .sim-hub-bar .shb-tx b {
+      font-size: 12px; font-weight: 900; letter-spacing: -.3px; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sim-hub-bar .shb-tx small {
+      font-size: 9.6px; font-weight: 700; color: var(--ink-3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sim-hub-bar .shb-go { flex: 0 0 auto; font-size: 12px; font-weight: 900; color: var(--blue-d); }
+    @media print { .sim-hub-bar { display: none !important; } }
+  </style>
 </head>
 <body>
     <header class="topbar">
@@ -706,6 +736,12 @@
     <!-- 회차 목록 — 가로 칩 줄 대신 세로 접이식 목록 (2026-12-09) —
          sticky 머리말 안에 두면 목록을 펼 때 머리말이 화면을 덮으므로 본문 맨 위로 옮겼다. -->
     <div class="round-tabs" id="roundChips"></div>
+    <!-- 🎮 시뮬레이터 모아보기 — 교안 속·단독 시뮬레이터를 한 화면에 (2026-12-15 sim.html) -->
+    <a class="sim-hub-bar" href="sim.html">
+      <span class="shb-ic" aria-hidden="true">🎮</span>
+      <span class="shb-tx"><b>시뮬레이터 모아보기</b><small>날짜·설비별로 골라 열기 — 교안 속·단독</small></span>
+      <span class="shb-go" aria-hidden="true">→</span>
+    </a>
                     <!-- ══════════════════════════════════════════════════════════
          2026-12-15 · 제19장 · 포소화설비(NFTC 105)
          ══════════════════════════════════════════════════════════ -->

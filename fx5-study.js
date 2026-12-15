@@ -653,12 +653,30 @@
     window.addEventListener("hashchange", fromHash);
     apply();
 
-    /* ?sim=adt1 — 문제 해설의 [🎛 시뮬] 링크가 바로 그 시뮬레이터를 연다 */
+    /* ?sim=adt1 — 문제 해설의 [🎛 시뮬] 링크·시뮬레이터 허브(sim.html)가 그 시뮬레이터를 연다.
+       2026-12-15: 지난 회차(pw1·adt2·hy1 …)는 교안 조각을 **받아 온 뒤에** 그 시뮬레이터가
+       생기므로, 찾을 때까지 잠깐 기다렸다가 그 자리로 간다(12 × 300ms ≈ 3.6초). */
     try {
       var sim = new URLSearchParams(location.search).get("sim");
       if (sim) {
-        var el = document.getElementById(sim);
-        if (el) setTimeout(function () { el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 120);
+        var tries = 0;
+        (function reachSim() {
+          var el = document.getElementById(sim);
+          if (el) {
+            /* 화면보다 큰 시뮬레이터는 가운데로 오면 제목이 위로 사라진다.
+               → 큰 것은 제목부터(고정 탭바 58px 아래), 작은 것은 가운데로. */
+            try {
+              var tall = el.getBoundingClientRect().height > window.innerHeight * 0.85;
+              el.style.scrollMarginTop = "58px";
+              el.scrollIntoView({ behavior: "smooth", block: tall ? "start" : "center" });
+            } catch (e2) {
+              el.scrollIntoView();
+            }
+            return;
+          }
+          if (++tries > 12) return;
+          setTimeout(reachSim, 300);
+        })();
       }
     } catch (e) {}
   }

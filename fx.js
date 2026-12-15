@@ -3688,6 +3688,28 @@
        그 끝에서 secPaintSlots() 가 함께 돈다(관찰자를 하나 더 만들지 않는다). */
   }
 
+  /* ── 🎮 시뮬레이터 탭 (2026-12-15) ─────────────────────────────────────
+     sim.html(시뮬레이터 허브)을 어느 화면에서든 열 수 있게, 페이지 HTML 을
+     고치지 않고 여기서 한 번만 끼워 넣는다 — 새로 만드는 페이지에도 자동으로 붙는다.
+     · 자리는 예습 웹툰 다음·구분선 앞 → 페이지 탭으로 서고 보조 도구로 밀리지 않는다.
+     · 폰(600px 미만)에서는 다섯 탭 뒤 ⋯ 안으로 들어간다(initNavMore 가 처리).
+     · sim.html 자신은 HTML 에 이미 이 탭이 있으므로 건너뛴다(중복 방지). */
+  function initSimNav() {
+    var navs = document.querySelectorAll(".pagenav");
+    for (var i = 0; i < navs.length; i++) {
+      var nav = navs[i];
+      if (nav.querySelector('a.nav-badge[href$="sim.html"]')) continue;
+      var a = document.createElement("a");
+      a.className = "nav-badge";
+      a.href = "sim.html";
+      a.title = "시뮬레이터 모아보기 — 교안 속·단독 시뮬레이터를 한 화면에";
+      a.textContent = "🎮 시뮬레이터";
+      var sep = nav.querySelector(".nav-sep");
+      if (sep && sep.parentNode === nav) nav.insertBefore(a, sep);
+      else nav.appendChild(a);
+    }
+  }
+
   function initAIHub() {
     if (!document.querySelector("[data-fx-aihub-open]")) {
       var btn = document.createElement("button");
@@ -6282,6 +6304,7 @@
     initStudyTimer();   // 탭바의 초소형 공부 타이머 — 복제(initStickyNav) 전에 넣어야 고정 탭바에도 함께 복사된다
     initCalc();         // 🧮 계산기 버튼도 같은 이유로 복제 전에 넣는다
     initAIHub();        // 💡 AI 해설 모음 버튼 — 🧮 옆(고정 탭바에도 함께 복제된다)
+    initSimNav();       // 🎮 시뮬레이터 탭 — 페이지 HTML 을 고치지 않고 탭 줄에 끼운다(2026-12-15)
     initStudySections(); // 📚 오늘의 공부 해당 절 보기 — 해설 옆 칩 + 모달
     initAIExplain();    // 💡 추가 AI 해설 요청·📖 AI 답변 보기 (문제가 그려진 뒤 MutationObserver 가 채운다)
     initErrorReport();  // ⚠️ 오류 신고 — 문제 카드마다 작은 버튼(Phase 4)

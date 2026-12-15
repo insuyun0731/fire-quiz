@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko" data-fxt="1">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- PWA: 홈 화면 앱 설치 · 오프라인 캐시 -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#FAF6ED" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="소방패스" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <title>🎮 시뮬레이터 — 소방패스</title>
+  <meta name="description" content="교안 속 시뮬레이터와 단독 시뮬레이터를 날짜·설비별로 모아 한 화면에서 엽니다." />
+  <link rel="stylesheet" href="fx.css?v=53" />
+  <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
+  <script src="auth-gate.js?v=35"></script>
+  <!-- 글자 크기 3단계 — 소·중·대 (다른 페이지와 같은 손잡이) -->
+  <link rel="stylesheet" href="assets/fx-readability.css?v=6" />
+  <script src="assets/fx-readability.js?v=3"></script>
+  <style>
+    /* ══ 🎮 시뮬레이터 허브 — 이 페이지 전용 ═══════════════════════════
+       fx.css 토큰만 쓴다(라이트 웜 아이보리 · 다크 네이비).
+       색을 직접 적지 않으므로 두 테마에서 같은 모양이 나온다. */
+    /* (배경은 fx.css 를 그대로 — 라이트 아이보리 · 다크 관제실 조명이 다른 페이지와 같게) */
+
+    /* 앱 아이콘은 36px 상자 안에 꼭 맞춘다 — 다른 페이지와 같은 머리줄 모양 */
+    .topbar .hub-logo {
+      background: none !important; padding: 0; overflow: hidden;
+      box-shadow: 0 6px 14px -8px rgba(11, 19, 43, .9), 0 0 0 1px rgba(15, 30, 54, .08) !important;
+    }
+    .topbar .hub-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+    /* 헤더의 작은 상태 칩 — 몇 개가 등록돼 있는지 한눈에 */
+    .sim-chip {
+      flex: 0 0 auto; font-size: 10px; font-weight: 800; letter-spacing: -.1px;
+      color: var(--ink-2); background: var(--card-soft);
+      border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px;
+      white-space: nowrap; max-width: 96px; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .sim-main {
+      max-width: 1480px; margin: 0 auto;
+      padding: 12px 12px 64px;
+    }
+
+    /* ── 히어로 ───────────────────────────────────────────── */
+    .sim-hero {
+      border: 1px solid var(--line); border-radius: 18px;
+      background: linear-gradient(180deg, var(--card-soft) 0%, var(--card) 100%);
+      box-shadow: var(--sh-1);
+      padding: 15px 15px 13px;
+    }
+    .sim-eyebrow {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 10px; font-weight: 900; letter-spacing: .3px; text-transform: uppercase;
+      color: var(--blue-d); background: var(--blue-l);
+      border: 1px solid var(--blue-l2); border-radius: 999px; padding: 3px 9px;
+    }
+    .sim-hero h1 {
+      margin: 9px 0 6px; font-size: 19px; line-height: 1.32;
+      letter-spacing: -.7px; font-weight: 900; color: var(--ink);
+    }
+    .sim-hero p { margin: 0; font-size: 12.5px; line-height: 1.62; color: var(--ink-2); word-break: keep-all; }
+    .sim-hero p b { color: var(--ink); }
+    .sim-stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+    .sim-stat {
+      display: inline-flex; align-items: baseline; gap: 5px;
+      font-size: 10.5px; font-weight: 800; color: var(--ink-2);
+      background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px;
+    }
+    .sim-stat b { font-size: 13px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .sim-stat em { font-style: normal; color: var(--ink-3); }
+
+    /* ── 고르기 칩 ─────────────────────────────────────────── */
+    .sim-tools { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; overflow-x: auto; padding-bottom: 2px; }
+    .sim-tools::-webkit-scrollbar { height: 0; }
+    .sim-filter {
+      flex: 0 0 auto; font-family: inherit; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11.5px; font-weight: 800; letter-spacing: -.2px;
+      color: var(--ink-2); background: var(--card);
+      border: 1.5px solid var(--line); border-radius: 999px; padding: 6px 11px;
+      transition: border-color .15s, background .15s, color .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sim-filter:hover { border-color: var(--blue-l2); }
+    .sim-filter:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .sim-filter .n {
+      font-size: 10px; font-weight: 900; color: var(--ink-3);
+      background: var(--card-soft); border-radius: 999px; padding: 1px 6px;
+    }
+    .sim-filter.on {
+      color: #fff; border-color: transparent;
+      background: linear-gradient(180deg, var(--blue), var(--blue-d));
+      box-shadow: 0 4px 12px -7px rgba(37, 99, 235, .9);
+    }
+    .sim-filter.on .n { color: #fff; background: rgba(255, 255, 255, .22); }
+
+    /* ── 구역 ─────────────────────────────────────────────── */
+    .sim-sec { margin-top: 18px; }
+    .sim-sec-h { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; padding: 0 2px 8px; }
+    .sim-sec-h h2 { margin: 0; font-size: 14.5px; font-weight: 900; letter-spacing: -.4px; color: var(--ink); }
+    .sim-sec-h .sub { font-size: 10.5px; font-weight: 700; color: var(--ink-3); }
+
+    /* ── 회차(설비) 묶음 ───────────────────────────────────── */
+    .sim-group { margin-top: 12px; }
+    .sim-group:first-of-type { margin-top: 0; }
+    .sim-group-h {
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+      padding: 0 2px 7px;
+    }
+    .sim-date {
+      flex: 0 0 auto; font-size: 11px; font-weight: 900; letter-spacing: -.2px;
+      color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+      border-radius: 9px; padding: 3px 7px; font-variant-numeric: tabular-nums;
+    }
+    .sim-group-h b { font-size: 12.5px; font-weight: 900; color: var(--ink); letter-spacing: -.3px; }
+    .sim-std {
+      font-size: 9.5px; font-weight: 800; letter-spacing: .1px;
+      color: var(--ink-2); background: var(--card-soft); border: 1px solid var(--line);
+      border-radius: 999px; padding: 2px 7px;
+    }
+    .sim-cnt { margin-left: auto; font-size: 10px; font-weight: 800; color: var(--ink-3); }
+
+    /* ── 카드 ─────────────────────────────────────────────── */
+    .sim-grid { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+    .sim-card {
+      position: relative; display: flex; flex-direction: column; gap: 5px;
+      min-width: 0; text-decoration: none; color: inherit;
+      border: 1px solid var(--line); border-radius: 15px;
+      background: var(--card); box-shadow: var(--sh-1);
+      padding: 11px 12px 10px;
+      transition: border-color .15s, box-shadow .15s, transform .1s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sim-card::before {
+      content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px;
+      border-radius: 0 3px 3px 0; background: linear-gradient(180deg, var(--blue), var(--blue-d));
+      opacity: .85;
+    }
+    .sim-card:hover { border-color: var(--blue-l2); box-shadow: var(--sh-2); }
+    .sim-card:active { transform: translateY(1px); }
+    .sim-card:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .sim-card-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .sim-no {
+      flex: 0 0 auto; font-size: 9.5px; font-weight: 900; letter-spacing: -.1px;
+      color: var(--ink-2); background: var(--card-soft); border: 1px solid var(--line);
+      border-radius: 6px; padding: 1px 5px;
+    }
+    .sim-hint {
+      flex: 1 1 auto; min-width: 0; text-align: right;
+      font-size: 9.5px; font-weight: 800; color: var(--ink-3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+    .sim-title {
+      font-size: 13.5px; font-weight: 900; letter-spacing: -.35px; line-height: 1.4;
+      color: var(--ink); word-break: keep-all;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .sim-sub {
+      font-size: 11px; font-weight: 600; line-height: 1.55; color: var(--ink-2); word-break: keep-all;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .sim-go {
+      margin-top: auto; padding-top: 6px;
+      font-size: 10.5px; font-weight: 900; letter-spacing: -.1px; color: var(--blue-d);
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    .sim-go .ar { transition: transform .15s; }
+    .sim-card:hover .sim-go .ar { transform: translateX(2px); }
+    .sim-new {
+      flex: 0 0 auto; font-size: 9px; font-weight: 900; letter-spacing: .2px;
+      color: #fff; background: linear-gradient(180deg, #F97316, #EA580C);
+      border-radius: 999px; padding: 1px 6px;
+    }
+
+    /* 단독 카드 — 같은 모양에 강조 띠만 다르게 */
+    .sim-card--solo::before { background: linear-gradient(180deg, var(--green), var(--green-d)); }
+    .sim-card--ext::before { background: linear-gradient(180deg, #8B5CF6, #6D28D9); }
+    .sim-badge-file {
+      flex: 0 0 auto; font-size: 9px; font-weight: 900; letter-spacing: .1px;
+      color: var(--green-d); background: var(--green-l); border: 1px solid var(--ok-line);
+      border-radius: 999px; padding: 1px 6px;
+    }
+    .sim-card--ext .sim-badge-file { color: #6D28D9; background: #F5F3FF; border-color: #DDD6FE; }
+    html[data-theme="dark"] .sim-card--ext .sim-badge-file { color: #C4B5FD; background: #2A1F4D; border-color: #4C3A8A; }
+
+    /* ── 빈 자리 안내 ──────────────────────────────────────── */
+    .sim-empty {
+      border: 1.5px dashed var(--line-2); border-radius: 15px;
+      background: var(--card-soft); padding: 14px 13px;
+      font-size: 11.5px; font-weight: 700; line-height: 1.62; color: var(--ink-2); word-break: keep-all;
+    }
+    .sim-empty b { color: var(--ink); }
+    .sim-empty code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px; color: var(--ink); background: var(--card);
+      border: 1px solid var(--line); border-radius: 5px; padding: 0 4px;
+    }
+    .sim-howto { margin-top: 8px; }
+    .sim-howto > summary {
+      cursor: pointer; list-style: none; font-size: 10.5px; font-weight: 900; color: var(--blue-d);
+      padding: 3px 0;
+    }
+    .sim-howto > summary::-webkit-details-marker { display: none; }
+    .sim-howto[open] > summary { color: var(--ink-2); }
+    .sim-howto pre {
+      margin: 6px 0 0; padding: 10px 11px; overflow-x: auto;
+      background: var(--card); border: 1px solid var(--line); border-radius: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 10.5px; line-height: 1.6; color: var(--ink-2);
+    }
+
+    .sim-foot {
+      margin: 20px 2px 0; font-size: 10.5px; line-height: 1.65; color: var(--ink-3); word-break: keep-all;
+    }
+    .sim-foot a { color: var(--blue-d); font-weight: 800; text-decoration: none; }
+    .sim-foot a:hover { text-decoration: underline; }
+
+    .sim-retry {
+      margin-top: 8px; font-family: inherit; cursor: pointer;
+      font-size: 11.5px; font-weight: 900; color: var(--blue-d);
+      background: var(--card); border: 1.5px solid var(--blue-l2); border-radius: 999px; padding: 6px 13px;
+    }
+
+    /* ── 폭에 따라 ─────────────────────────────────────────── */
+    @media (min-width: 720px) {
+      .sim-main { padding: 14px 16px 64px; }
+      .sim-hero { padding: 18px 18px 15px; }
+      .sim-hero h1 { font-size: 22px; }
+      .sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1180px) {
+      .sim-main { padding: 16px 20px 72px; }
+      .sim-hero h1 { font-size: 24px; }
+      .sim-hero p { font-size: 13px; }
+      /* 시뮬레이터가 두세 개씩인 회차가 많아, 넓은 화면에서는 **회차 묶음을 두 단**으로 흠리고
+         그 안에서 카드를 두 개씩 나란히 둔다(한 줄에 카드 한 장이 남는 빈자리를 만들지 않는다) */
+      #lessonBox { column-count: 2; column-gap: 14px; }
+      #lessonBox .sim-group { margin: 0 0 14px; break-inside: avoid; -webkit-column-break-inside: avoid; }
+      .sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .sim-title { font-size: 13.5px; }
+      .sim-sub { font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sim-card, .sim-go .ar { transition: none !important; }
+    }
+  </style>
+</head>
+<body class="sim-body">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="hub-top">
+        <span class="hub-logo" aria-hidden="true"><img src="icons/icon-192.png" alt="" /></span>
+        <div class="hub-brand">
+          <b>시뮬레이터</b>
+          <em id="simBrandSub">날짜·설비별 모아보기</em>
+        </div>
+        <span class="sim-chip" id="simChip" hidden>🎮 확인 중</span>
+        <span class="hub-tools"></span>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
+      </div>
+      <nav class="pagenav" aria-label="학습 페이지 이동">
+        <a class="nav-badge nav-badge--home" href="home.html">🏠 홈</a>
+        <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=27" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
+        <a class="nav-badge" href="study.html">📚 오늘의 공부</a>
+        <a class="nav-badge" href="radio.html">🎧 라디오</a>
+        <a class="nav-badge" href="./">🔥 화안기</a>
+        <a class="nav-badge" href="pe.html">📝 기술사</a>
+        <a class="nav-badge" href="essay.html">✍️ 서술형</a>
+        <a class="nav-badge" href="preview-private.html">🎨 예습 웹툰</a>
+        <a class="nav-badge on" href="sim.html" aria-current="page" title="시뮬레이터 모아보기 — 교안 속·단독 시뮬레이터를 한 화면에">🎮 시뮬레이터</a>
+        <span class="nav-sep" aria-hidden="true"></span>
+        <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
+        <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="sim-main">
+    <section class="sim-hero" aria-labelledby="simHeroT">
+      <span class="sim-eyebrow">Simulator hub</span>
+      <h1 id="simHeroT">🎮 시뮬레이터 — <b>숫자가 어디서 오는지</b> 눈으로</h1>
+      <p>
+        교안 속 시뮬레이터를 <b>날짜·설비별</b>로 모았습니다. 카드를 누르면 <b>오늘의 공부(교안)</b>의
+        그 시뮬레이터 자리로 바로 갑니다. 앞으로 지피티가 만드는 <b>단독 시뮬레이터</b>도 이 화면에 함께 쌓입니다.
+      </p>
+      <div class="sim-stats" id="simStats">
+        <span class="sim-stat"><b id="stAll">—</b> 전체</span>
+        <span class="sim-stat"><b id="stLesson">—</b> 교안 속</span>
+        <span class="sim-stat"><b id="stSolo">—</b> 단독 파일</span>
+        <span class="sim-stat"><em>최근 등록</em> <b id="stLast">—</b></span>
+      </div>
+    </section>
+
+    <div class="sim-tools" id="simFilters" role="group" aria-label="시뮬레이터 종류 고르기">
+      <button type="button" class="sim-filter on" data-kind="all" aria-pressed="true">전체 <span class="n" id="nAll">—</span></button>
+      <button type="button" class="sim-filter" data-kind="lesson" aria-pressed="false">📚 교안 속 <span class="n" id="nLesson">—</span></button>
+      <button type="button" class="sim-filter" data-kind="solo" aria-pressed="false">🎯 단독 파일 <span class="n" id="nSolo">—</span></button>
+    </div>
+
+    <section class="sim-sec" id="secSolo" aria-labelledby="secSoloT">
+      <div class="sim-sec-h">
+        <h2 id="secSoloT">🎯 단독 시뮬레이터</h2>
+        <span class="sub">한 파일로 완결된 시뮬레이터</span>
+      </div>
+      <div id="soloBox"></div>
+    </section>
+
+    <section class="sim-sec" id="secLesson" aria-labelledby="secLessonT">
+      <div class="sim-sec-h">
+        <h2 id="secLessonT">📚 교안 속 시뮬레이터</h2>
+        <span class="sub">누르면 교안의 그 자리로 이동합니다</span>
+      </div>
+      <div id="lessonBox"></div>
+    </section>
+
+    <p class="sim-foot">
+      목록은 <code>sims/index.json</code> 한 파일에서 읽습니다 — 새 시뮬레이터를 올리면 이 화면의 카드도 함께 늘어납니다.
+      교안으로 돌아가려면 <a href="study.html">📚 오늘의 공부</a>.
+    </p>
+  </main>
+
+  <script>
+  /* ══ 🎮 시뮬레이터 허브 — sims/index.json 을 읽어 카드를 그린다 (2026-12-15) ══
+     · 교안 속 시뮬레이터(lessons)는 study.html?sim=<id>#r-<날짜> 로 그 자리까지 점프한다.
+       (교안 쪽 ?sim= 처리가 지난 회차를 받아 온 뒤에도 찾도록 되어 있다)
+     · 단독(standalones)·외부(externals)는 index.json 에 항목을 더하면 그대로 뜬다.
+     · 파일을 못 읽으면(오프라인·경로 오류) 숨기지 않고 다시 시도 버튼을 보여 준다. */
+  (function () {
+    "use strict";
+    var INDEX_URL = "sims/index.json";
+    var state = { kind: "all", data: null };
+
+    function $(s, r) { return (r || document).querySelector(s); }
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    /* 2026-12-15 → 12-15 */
+    function md(date) {
+      var m = String(date || "").match(/^\d{4}-(\d{2})-(\d{2})$/);
+      return m ? m[1] + "-" + m[2] : String(date || "");
+    }
+    function lessonHref(it) {
+      return "study.html?sim=" + encodeURIComponent(it.id) + "#r-" + encodeURIComponent(it.date || "");
+    }
+
+    function cardSolo(it) {
+      var isExt = /^https?:/i.test(String(it.url || ""));
+      var href = isExt ? it.url : String(it.file || "");
+      var kind = isExt ? " ext" : "";
+      return '<a class="sim-card sim-card--solo' + kind + '" href="' + esc(href) + '"' +
+        (isExt ? ' target="_blank" rel="noopener"' : "") + '>' +
+        '<span class="sim-card-top">' +
+          '<span class="sim-badge-file">' + (isExt ? "외부 링크 ↗" : "단독 파일") + '</span>' +
+          (it["new"] ? '<span class="sim-new">NEW</span>' : "") +
+          '<span class="sim-date">' + esc(md(it.date)) + '</span>' +
+          '<span class="sim-hint">' + esc(it.hint || "") + '</span>' +
+        '</span>' +
+        '<b class="sim-title">' + esc(it.title || it.id) + '</b>' +
+        (it.sub ? '<span class="sim-sub">' + esc(it.sub) + '</span>' : "") +
+        '<span class="sim-go">' + (isExt ? "새 창에서 열기" : "열기") + ' <span class="ar" aria-hidden="true">→</span></span>' +
+      '</a>';
+    }
+
+    function cardLesson(it, no) {
+      return '<a class="sim-card" href="' + esc(lessonHref(it)) + '">' +
+        '<span class="sim-card-top">' +
+          (no ? '<span class="sim-no">' + esc(no) + '</span>' : "") +
+          '<span class="sim-hint">' + esc(it.hint || "") + '</span>' +
+        '</span>' +
+        '<b class="sim-title">' + esc(it.title || it.id) + '</b>' +
+        (it.sub ? '<span class="sim-sub">' + esc(it.sub) + '</span>' : "") +
+        '<span class="sim-go">교안에서 열기 <span class="ar" aria-hidden="true">→</span></span>' +
+      '</a>';
+    }
+
+    /* 회차(날짜+설비)별로 묶는다 — 들어온 순서를 그대로 살린다 */
+    function groups(list) {
+      var out = [], map = {};
+      for (var i = 0; i < list.length; i++) {
+        var it = list[i], key = (it.date || "") + "|" + (it.round || "");
+        if (!map[key]) { map[key] = { date: it.date, round: it.round, std: it.std, items: [] }; out.push(map[key]); }
+        map[key].items.push(it);
+      }
+      return out;
+    }
+
+    function renderLessons() {
+      var box = $("#lessonBox");
+      var list = (state.data.lessons || []).slice();
+      if (!list.length) {
+        box.innerHTML = '<div class="sim-empty">교안 속 시뮬레이터가 아직 목록에 없습니다.</div>';
+        return;
+      }
+      var html = "", gs = groups(list);
+      for (var g = 0; g < gs.length; g++) {
+        var gr = gs[g];
+        html += '<article class="sim-group">' +
+          '<div class="sim-group-h">' +
+            '<span class="sim-date">' + esc(md(gr.date)) + '</span>' +
+            '<b>' + esc(gr.round || "교안") + '</b>' +
+            (gr.std ? '<span class="sim-std">' + esc(gr.std) + '</span>' : "") +
+            '<span class="sim-cnt">' + gr.items.length + '개</span>' +
+          '</div>' +
+          '<div class="sim-grid">';
+        for (var i = 0; i < gr.items.length; i++) {
+          html += cardLesson(gr.items[i], gr.items.length > 1 ? ("시뮬 " + (i + 1)) : "");
+        }
+        html += '</div></article>';
+      }
+      box.innerHTML = html;
+    }
+
+    function renderSolo() {
+      var box = $("#soloBox");
+      var solo = (state.data.standalones || []).concat(state.data.externals || []);
+      if (!solo.length) {
+        box.innerHTML =
+          '<div class="sim-empty">' +
+            '<b>아직 단독 시뮬레이터가 없습니다.</b> 지피티가 HTML 한 파일로 만든 시뮬레이터를 ' +
+            '<code>sims/</code> 폴더에 올리고 <code>sims/index.json</code> 의 <code>standalones</code> 에 ' +
+            '한 항목만 더하면 이 자리에 카드가 생깁니다.' +
+            '<details class="sim-howto"><summary>▸ 한 항목은 이렇게 적습니다</summary>' +
+            '<pre>' + esc('{\n  "id": "foam-3d",\n  "date": "2026-12-16",\n  "title": "고발포 3D — 채우는 시간",\n  "sub": "관포체적과 방출량을 바꿔 충전 높이를 봅니다",\n  "file": "sims/2026-12-16-foam-3d.html",\n  "equipment": "포소화설비",\n  "hint": "E 600 · 10분",\n  "new": true\n}') + '</pre>' +
+            '</details>' +
+          '</div>';
+        return;
+      }
+      var html = '<div class="sim-grid">';
+      for (var i = 0; i < solo.length; i++) html += cardSolo(solo[i]);
+      html += '</div>';
+      box.innerHTML = html;
+    }
+
+    function counts() {
+      var d = state.data || {};
+      var l = (d.lessons || []).length;
+      var s = (d.standalones || []).length + (d.externals || []).length;
+      return { all: l + s, lesson: l, solo: s };
+    }
+
+    function paintCounts() {
+      var c = counts();
+      $("#stAll").textContent = c.all;
+      $("#stLesson").textContent = c.lesson;
+      $("#stSolo").textContent = c.solo;
+      $("#nAll").textContent = c.all;
+      $("#nLesson").textContent = c.lesson;
+      $("#nSolo").textContent = c.solo;
+      var last = "";
+      var list = (state.data.lessons || []).concat(state.data.standalones || [], state.data.externals || []);
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].date && list[i].date > last) last = list[i].date;
+      }
+      $("#stLast").textContent = last ? md(last) : "—";
+      var chip = $("#simChip");
+      if (chip) {
+        chip.hidden = false;
+        chip.textContent = "🎮 " + c.all + "개";
+        chip.title = "등록된 시뮬레이터 " + c.all + "개 (교안 속 " + c.lesson + " · 단독 " + c.solo + ")";
+      }
+      $("#simBrandSub").textContent = "교안 속 " + c.lesson + " · 단독 " + c.solo;
+      document.title = "🎮 시뮬레이터 " + c.all + "개 — 소방패스";
+    }
+
+    function applyFilter() {
+      var showLesson = state.kind === "all" || state.kind === "lesson";
+      var showSolo = state.kind === "all" || state.kind === "solo";
+      $("#secLesson").hidden = !showLesson;
+      $("#secSolo").hidden = !showSolo;
+      var btns = document.querySelectorAll(".sim-filter");
+      for (var i = 0; i < btns.length; i++) {
+        var on = btns[i].getAttribute("data-kind") === state.kind;
+        btns[i].classList.toggle("on", on);
+        btns[i].setAttribute("aria-pressed", on ? "true" : "false");
+      }
+    }
+
+    function fail(msg) {
+      $("#soloBox").innerHTML = "";
+      $("#lessonBox").innerHTML =
+        '<div class="sim-empty"><b>목록을 불러오지 못했습니다.</b> ' + esc(msg || "") +
+        '<br />오프라인이거나 sims/index.json 경로가 바뀌었는지 확인해 주세요.' +
+        '<br /><button type="button" class="sim-retry" id="simRetry">다시 시도</button></div>';
+      var b = $("#simRetry");
+      if (b) b.addEventListener("click", load);
+      $("#simBrandSub").textContent = "목록을 불러오지 못했습니다";
+    }
+
+    function load() {
+      if (typeof fetch !== "function") { fail("이 브라우저에서는 목록을 읽을 수 없습니다."); return; }
+      fetch(INDEX_URL, { cache: "no-cache" })
+        .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+        .then(function (d) {
+          state.data = d || {};
+          renderSolo();
+          renderLessons();
+          paintCounts();
+          applyFilter();
+        })
+        .catch(function (e) { fail(String(e && e.message || e || "")); });
+    }
+
+    var fb = document.getElementById("simFilters");
+    if (fb) fb.addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest(".sim-filter") : null;
+      if (!b) return;
+      state.kind = b.getAttribute("data-kind") || "all";
+      applyFilter();
+    });
+
+    load();
+  })();
+  </script>
+  <script src="fx.js?v=53"></script>
+  <script src="assets/fx-ambient.js?v=5" defer></script>
+</body>
+</html>

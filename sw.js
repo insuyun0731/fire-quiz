@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-15r";   // 12-15r — 부하↔갱Star 역할 교환(12-16 04:00 가동) 담당 표기 교체: 공개 알림판·팀 가이드·협업 규약
+const VERSION = "2026-12-15t";   // 12-15t — 🎮 시뮬레이터 허브(sim.html) 신설 · 상단 탭 추가 · 교안 시뮬 점프 보정
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -38,6 +38,8 @@ const CORE_URLS = [
   "./pe.html",
   "./essay.html",
   "./study.html",
+  "./sim.html",                 // 🎮 시뮬레이터 허브 — 교안 속·단독 시뮬레이터 모아보기 (2026-12-15)
+  "./sims/index.json",          // 허브가 읽는 시뮬레이터 목록 (오프라인에서도 카드가 뜨게)
   "./radio.html",
   "./preview.html",
   "./preview-private.html",   // 🎨 예습 웹툰(비공개 미리보기) — 2026-12-12 오프라인 목록에 추가
