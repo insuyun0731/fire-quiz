@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-15q";   // 12-15q — 저녁 서술형(2026-12-15 저녁 · 고발포용 고정포방출구) 검수 반영판 게시
+const VERSION = "2026-12-15r";   // 12-15r — 부하↔갱Star 역할 교환(12-16 04:00 가동) 담당 표기 교체: 공개 알림판·팀 가이드·협업 규약
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

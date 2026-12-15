@@ -4684,7 +4684,7 @@
   }
 
   /* ── 📋 검수표 — 하단 제작·검수 이력 옆 공통 모달 ─────────────
-     갱(radio) · 부하(study/index/pe/essay) · 갱Star(preview-private)가
+     갱(radio) · 갱Star(study/index/pe/essay) · 부하(preview-private)가
      같은 모양으로 쓴다. 페이지가 넘기는 데이터는 셋 중 아무거나:
        ① window.FX_INSPECTION_REPORT = { title, updatedAt, summary, items[] }
        ② <script type="application/json" id="fx-inspection-data">{…}</script>
