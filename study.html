@@ -3819,7 +3819,7 @@
           HMI.flowPath(c, [[560, 475], [618, 475], [618, 196], [650, 196]], {
             phase: phase * 1.05, color: foamy ? "rgba(45,205,170,.95)" : "rgba(64,190,245,.95)", w: 4.4, arrowGap: 72
           });
-          HMI.txt(c, foamy ? "포수용액" : "물만", 628, 330, 14, foamy ? P.foamD : P.pipeD, 800, "left");
+          HMI.txt(c, foamy ? "포수용액" : "물만", 628, 330, 14, HMI.isDark() ? (foamy ? P.foamL : P.pipeL) : (foamy ? P.foamD : P.pipeD), 800, "left");
           HMI.sh(c, 658, 218, 24, 6, .2);
           var g = c.createLinearGradient(638, 186, 678, 186);
           g.addColorStop(0, P.red); g.addColorStop(.5, "#ffb199"); g.addColorStop(1, c2(P.red, .85));
@@ -3988,7 +3988,7 @@
           HMI.txt(c, "체크밸브", 470, 448, 11.6, P.P.ink3, 700, "left");
           if (playing && st[3].on && m.qc > 0.05) feedPath([[92, 226], [92, 268], [240, 268], [240, 362], [396, 362], [452, 362], [452, 475]], Math.random() < 0.45 ? 1 : 0);
           drawPart(c, "rgba(255,196,90,.95)");
-          HMI.txt(c, "압입 " + m.qc.toFixed(1) + " L/min", 470, 372, 12.8, m.qc > 0.05 ? P.concD : P.red, 800, "left");
+          HMI.txt(c, "압입 " + m.qc.toFixed(1) + " L/min", 470, 372, 12.8, m.qc > 0.05 ? (HMI.isDark() ? P.amber : P.concD) : P.red, 800, "left");
           outlet(c, P, m, now, m.conc > 0.5, false);
         }
 
