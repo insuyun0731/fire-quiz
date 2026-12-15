@@ -244,7 +244,7 @@ def modal(pg, tag):
     body = pg.inner_text("body")
     check(f"[{tag}] 검수표 열림 · 이번 반영 항목", "검수표" in body and "벤추리 그래프 축 상한" in body and "압축공기포 유량 기준" in body, "")
     check(f"[{tag}] 검수표에 2.5.2.4 0건", "2.5.2.4" not in body, "")
-    check(f"[{tag}] 검수표 갱신 시각 2026-12-15 10:45", "2026-12-15 10:45" in body, "")
+    check(f"[{tag}] 검수표 갱신 시각 2026-12-15 11:05", "2026-12-15 11:05" in body, "")
     pg.keyboard.press("Escape")
     pg.wait_for_timeout(300)
 
