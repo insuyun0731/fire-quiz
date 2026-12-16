@@ -15,8 +15,8 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16o";   // 12-16o — 학습동선 3종(교안 끝 바로가기·홈 오늘 체크리스트+3·7일 복습·내 오답 약점 노트)
-                                  //         · 이전: 12-16n 라디오 요일 탭·카드 라인 아이콘 개편 · 구버전 보관함 1~18편
+const VERSION = "2026-12-16p";   // 12-16p — 라디오 MC 10인 프로필을 고퀄리티 포트레이트 JPEG(data/radio/avatars/*.jpg)로 교체
+                                  //         · 이전: 12-16o 학습동선 3종(교안 끝 바로가기·홈 오늘 체크리스트+3·7일 복습·내 오답 약점 노트)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
