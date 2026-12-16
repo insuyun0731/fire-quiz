@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16f";   // 12-16f — 저녁 서술형 2026-12-16 저녁(분말소화설비) 게시 · 이전: 12-17b 웹툰·12-16e 화안기
+const VERSION = "2026-12-16g";   // 12-16g — 집중 배경음 16곡→24곡(공부용 연주 8곡 추가) · 이전: 12-16f 저녁 서술형
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

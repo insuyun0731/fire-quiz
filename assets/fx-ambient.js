@@ -5,7 +5,7 @@
    혼합 가능하도록 켜고 끄기")
 
    · 채널은 둘이고, 서로 끊지 않고 **동시에** 켜서 섞어 들을 수 있다.
-       채널 1 — 연주 BGM : MP3 16곡 — ☕ 로파이·카페 / 🎹 클래식·어쿠스틱 / 🌙 딥 포커스·앰비언트
+       채널 1 — 연주 BGM : MP3 24곡 — ☕ 로파이·카페 / 🎹 클래식·어쿠스틱 / 🌙 딥 포커스·앰비언트
        채널 2 — 환경음 : 빗소리·모닥불·백색·핑크·브라운·도서관 (Web Audio 합성, 파일 없음)
                            두 대의 덱을 4초 크로스페이드로 이어 DJ 처럼 넘긴다(이어듣기) / 한 곡 반복
                            받아 둔 파일을 <audio> 로 틀고, Web Audio 게인으로 볼륨을 잡는다.
@@ -31,6 +31,11 @@
      · 라디오·영상이 시작되면 예전처럼 배경음만 잠시 멈춘다.
    · 음원: Pixabay Content License(출처 표기 의무 없음).
      출처·라이선스 전문은 audio/bgm/LICENSES.md.
+
+   2026-12-16 (갱 님 "bgm좀 많이 추가해줘 공부용") — 연주 BGM 16곡 → 24곡.
+     · 칩이 머리말 윗줄, 7탭 줄이 그 아래라 칩 바로 아래에 펼치면 탭을 덮었다.
+       이제 머리말(.topbar) 아래에서 펼치고, 새 버전 안내 배너가 있으면 그만큼 비켜
+       패널 맨 아래가 가리지 않는다.
    ------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -54,7 +59,10 @@
   /* 2026-12-12 (윤인수 님 "공부음악 많이좀 추가해") — 8곡 → 16곡.
      새 8곡은 모두 이 프로젝트를 위해 AI 로 만든 오리지널(무음 제거 완료).
      이어듣기(mix)는 이 배열 순서대로 16곡을 돌고, 같은 분위기 안에서 자연스럽게
-     섞이도록 세 묶음(cafe → classic → focus) 순서로 배치했다. */
+     섞이도록 세 묶음(cafe → classic → focus) 순서로 배치했다.
+     2026-12-16 (갱 님 "거기 사이트 bgm좀 많이 추가해줘 공부용") — 16곡 → 24곡.
+     새 8곡도 같은 방식으로 AI 로 만든 가사 없는 연주곡(앞뒤 무음 제거 · 192 kbps).
+     묶음마다 8곡씩 맞춰 세 줄이 고르게 찬다. */
   var TRACKS = [
     /* ☕ 로파이 · 카페 감성 (5) */
     { id: "lofi",      group: "cafe",    label: "로파이",       emoji: "🎧", file: BGM_DIR + "lofi-study.mp3",     note: "Lofi Study · 2:27" },
@@ -62,6 +70,9 @@
     { id: "cafe",      group: "cafe",    label: "카페 재즈",    emoji: "☕", file: BGM_DIR + "cafe-jazz.mp3",      note: "Jazz Coffee · 5:57" },
     { id: "warmjazz",  group: "cafe",    label: "밤 재즈",      emoji: "🎷", file: BGM_DIR + "warm-jazz.mp3",      note: "Warm Jazz · 2:27" },
     { id: "rhodes",    group: "cafe",    label: "미드나잇 로즈", emoji: "🌜", file: BGM_DIR + "midnight-rhodes.mp3", note: "Midnight Rhodes · 2:27" },
+    { id: "rainlofi",  group: "cafe",    label: "빗소리 로파이", emoji: "☔", file: BGM_DIR + "rain-lofi.mp3",      note: "Rain Lofi · 2:26" },
+    { id: "cafegtr",   group: "cafe",    label: "아침 카페 기타", emoji: "🎸", file: BGM_DIR + "cafe-guitar.mp3",    note: "Morning Cafe Guitar · 2:22" },
+    { id: "bossa",     group: "cafe",    label: "보사노바",     emoji: "🌴", file: BGM_DIR + "bossa-study.mp3",    note: "Bossa Study · 2:31" },
     /* 🎹 클래식 · 어쿠스틱 (6) */
     { id: "piano",     group: "classic", label: "피아노",       emoji: "🎹", file: BGM_DIR + "calm-piano.mp3",     note: "Piano Beauty · 1:48" },
     { id: "guitar",    group: "classic", label: "도서관 기타",  emoji: "🎸", file: BGM_DIR + "library-guitar.mp3", note: "Library Guitar · 2:26" },
@@ -69,12 +80,17 @@
     { id: "strings",   group: "classic", label: "실내악 현악",  emoji: "🎼", file: BGM_DIR + "soft-strings.mp3",   note: "Soft Strings · 2:25" },
     { id: "libpiano",  group: "classic", label: "도서관 피아노", emoji: "📖", file: BGM_DIR + "library-piano.mp3",  note: "Library Piano · 2:29" },
     { id: "flute",     group: "classic", label: "숲 플루트",    emoji: "🌿", file: BGM_DIR + "forest-flute.mp3",   note: "Forest Flute · 2:27" },
+    { id: "feltpiano", group: "classic", label: "펠트 피아노",  emoji: "☁️", file: BGM_DIR + "felt-piano.mp3",     note: "Felt Piano · 2:23" },
+    { id: "harp",      group: "classic", label: "하프 현악",    emoji: "🎵", file: BGM_DIR + "harp-strings.mp3",   note: "Harp Strings · 2:29" },
     /* 🌙 딥 포커스 · 앰비언트 (5) */
     { id: "ambient",   group: "focus",   label: "앰비언트",     emoji: "🌙", file: BGM_DIR + "ambient-piano.mp3",  note: "Meditative · 2:55" },
     { id: "deepfocus", group: "focus",   label: "딥 포커스",    emoji: "🧠", file: BGM_DIR + "deep-focus.mp3",     note: "Deep Focus · 2:27" },
     { id: "ocean",     group: "focus",   label: "딥 오션",      emoji: "🌊", file: BGM_DIR + "ocean-synth.mp3",    note: "Ocean Synth · 2:22" },
     { id: "gamma",     group: "focus",   label: "감마 파동",    emoji: "🧘", file: BGM_DIR + "gamma-waves.mp3",    note: "Gamma Waves · 2:25" },
-    { id: "rainpiano", group: "focus",   label: "빗소리 피아노", emoji: "🌧️", file: BGM_DIR + "rain-piano.mp3",     note: "Rain Piano · 2:27" }
+    { id: "rainpiano", group: "focus",   label: "빗소리 피아노", emoji: "🌧️", file: BGM_DIR + "rain-piano.mp3",     note: "Rain Piano · 2:27" },
+    { id: "space",     group: "focus",   label: "우주 앰비언트", emoji: "🌌", file: BGM_DIR + "space-ambient.mp3",  note: "Space Ambient · 2:31" },
+    { id: "alpha",     group: "focus",   label: "알파 로즈",    emoji: "🎛️", file: BGM_DIR + "alpha-rhodes.mp3",   note: "Alpha Rhodes · 2:24" },
+    { id: "vinyldawn", group: "focus",   label: "새벽 도서관",  emoji: "🌅", file: BGM_DIR + "vinyl-dawn.mp3",    note: "Dawn Library · 2:26" }
   ];
 
   /* ── 채널 2: 환경음·백색소음 ────────────────────────────────────
@@ -1253,7 +1269,7 @@
 
     noteEl = el("p", "fxAmb-note", NOTE_IDLE);
 
-    var cr = el("p", "fxAmb-cr", "음원 1~4: Pixabay Content License (FASSounds · Twisterium · Denis-Pavlov-Music · fugu_vibes) / 5~16: AI 생성 오리지널 · 환경음 6종은 기기에서 합성");
+    var cr = el("p", "fxAmb-cr", "음원 1~4: Pixabay Content License (FASSounds · Twisterium · Denis-Pavlov-Music · fugu_vibes) / 5~24: AI 생성 오리지널 · 환경음 6종은 기기에서 합성");
 
     pop.appendChild(hd);
     pop.appendChild(s1);
@@ -1267,6 +1283,7 @@
     if (!pop || !wrap) return;
     var r = wrap.getBoundingClientRect();
     var vw = window.innerWidth || document.documentElement.clientWidth;
+    var vh = window.innerHeight || 640;
     var w = Math.min(322, Math.max(252, vw - 16));
     pop.style.width = w + "px";
     /* 2026-12-14 — 머리말 칩이 화면 밖으로 스크롤됐으면 미니 바 옅에 붙인다
@@ -1275,21 +1292,36 @@
     if (onDock) {
       var d = dock.getBoundingClientRect();
       var left = Math.min(Math.max(8, d.left), vw - w - 8);
-      var bottom = (window.innerHeight || 640) - d.top + 8;
+      var bottom = vh - d.top + 8;
       pop.style.left = Math.round(left) + "px";
       pop.style.top = "auto";
       pop.style.bottom = Math.round(Math.max(8, bottom)) + "px";
-      pop.style.maxHeight = Math.round(Math.max(220, (window.innerHeight || 640) - bottom - 12)) + "px";
+      pop.style.maxHeight = Math.round(Math.max(220, vh - bottom - 12)) + "px";
       pop.style.overflowY = "auto";
       pop.style.overscrollBehavior = "contain";
       return;
     }
     var left = Math.min(Math.max(8, r.right - w), vw - w - 8);
     var top = r.bottom + 8;
+    /* 2026-12-16 — 칩은 머리말 윗줄에 있는데 탭 줄(7탭)이 그 아래에 있어, 칩 바로 아래에서
+       펼치면 탭을 덮었다(갤탭·폰 모두). 칩이 머리말 안에 있으면 머리말 아래에서 펼친다. */
+    var bar = wrap && wrap.closest ? wrap.closest(".topbar") : null;
+    if (bar) {
+      var br = bar.getBoundingClientRect();
+      if (br.bottom > top && br.bottom < vh * 0.62) top = br.bottom + 8;
+    }
     pop.style.left = Math.round(left) + "px";
     pop.style.top = Math.round(top) + "px";
     pop.style.bottom = "auto";
-    var maxH = Math.max(220, (window.innerHeight || 640) - top - 12);
+    /* 2026-12-16 — 새 버전 안내 배너(#fxUpdBanner)가 화면 아래에 떠 있으면 그만큼 비켜
+       패널 맨 아래(안내·출처)가 배너에 가리지 않게 한다. */
+    var upd = document.getElementById("fxUpdBanner");
+    var reserve = 0;
+    if (upd) {
+      var ur = upd.getBoundingClientRect();
+      if (ur.top < vh) reserve = Math.round(vh - ur.top) + 8;
+    }
+    var maxH = Math.max(220, vh - top - 12 - reserve);
     pop.style.maxHeight = Math.round(maxH) + "px";
     pop.style.overflowY = "auto";
     pop.style.overscrollBehavior = "contain";
