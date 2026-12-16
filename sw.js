@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16h";   // 12-16h — 상단 탭 전 페이지 통일 + 시뮬레이터 날짜별(회차 목록) 정리 · 이전: 12-16g 집중 배경음 24곡
+const VERSION = "2026-12-16i";   // 12-16i — 라디오 요일별 편성표·수치 암기송 탭 (programs.json·songs.json) · 이전: 12-16h 상단 탭 통일
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -66,6 +66,8 @@ const CORE_URLS = [
   "./data/study-rounds/2026-11-29.html",
   "./data/sim-presets.json",      // 시뮬레이터 단골 오답·합격 기준 프리셋 (2026-12-10 분리)
   "./data/radio/index.json",      // 라디오 회차 목록 — 이 목록에 날짜가 있어야 회차 메타를 읽는다
+  "./data/radio/programs.json",   // 🎙 요일별 편성표 정본 (radio.html 요일 탭) — 2026-12-16
+  "./data/radio/songs.json",      // 🎵 수치 암기송 목록 (radio.html 암기송 탭) — 2026-12-16
   "./data/radio/radio-2026-12-10.meta.json",   // 최근 회차 메타(오프라인 수치표·구술 인출)
   "./data/radio/radio-2026-12-09.meta.json",
   "./fx5-radio.js",               // 라디오 플레이어 부품 (5차)
