@@ -15,8 +15,9 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16x";   // 12-16x — 웹툰 작품 홈 대표 그림을 눌러 원본 크기로 보기(라이트박스: ✕·배경·Esc 닫기)
-                                  //         · 이전: 12-16w 요일 A·B 카드 잠금 해제(0화 없는 자리도 작품 홈으로)
+const VERSION = "2026-12-17a";   // 12-17a — 전 사이트 SVG 아이콘 체계(assets/fx-icons.js) · 상단 탭/단추/카드 표면 격상
+                                  //         · 이전: 12-16x 웹툰 대표 그림 라이트박스
+                                  //         · 이전: 12-16w 요일 A·B 카드 잠금 해제
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -79,6 +80,7 @@ const CORE_URLS = [
   "./data/radio/radio-2026-12-10.meta.json",
   "./data/radio/radio-2026-12-09.meta.json",
   "./fx5-radio.js",               // 라디오 플레이어 부품 (5차)
+  "./assets/fx-icons.js",          // 공통 SVG 아이콘 스프라이트 · 이모지 치환 (2026-12-17)
   "./assets/fx-ambient.js",        // 집중 배경음 위젯 (2026-12-10)
   "./assets/fx-readability.js",     // 글자 크기 3단계 손잡이 (2026-12-11)
   "./assets/fx-readability.css",    // 읽기 편한 글자 크기 규칙 (2026-12-11)

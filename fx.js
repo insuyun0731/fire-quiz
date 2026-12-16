@@ -891,7 +891,12 @@
       var canUndo = !!(stUi.undo && Date.now() < stUi.undo.until);
       var cls = "fx-st" + (s.running ? " is-run" : "") + (note ? " is-note" : "") + (canUndo ? " is-undo" : "");
       if (w.className !== cls) w.className = cls;
-      if (ico) ico.textContent = note ? "✅" : (s.running ? "⏸" : "▶");
+      if (ico) {
+        /* 2026-12-17 — 타이머 단추도 공통 SVG 아이콘으로(assets/fx-icons.js).
+           아이콘 모듈이 없으면 예전 이모지로 그대로 떨어진다. */
+        var ic = note ? "checkCircle" : (s.running ? "pause" : "play");
+        ico.innerHTML = (window.FXIcon && FXIcon.has(ic)) ? FXIcon.html(ic) : (note ? "✅" : (s.running ? "⏸" : "▶"));
+      }
       if (clockEl && clockEl.textContent !== shown) clockEl.textContent = shown;
       if (toggle) {
         toggle.setAttribute("aria-pressed", s.running ? "true" : "false");
@@ -2026,6 +2031,16 @@
   var AI_DONE = "✅ 요청 저장 완료";
   var AI_DONE_NOW = "✅ 요청 저장 완료 · 답변 대기";
   var AI_DONE_OK = "✅ 추가 해설 요청됨";
+  /* 2026-12-17 — 라벨 앞 이모지(💡 ✅ 📖 ⏳)를 공통 SVG 아이콘으로.
+     이 단추들은 상태 동기화가 1초마다 textContent 를 다시 쓰기 때문에
+     아이콘을 살려 두려면 innerHTML + 서명(data-ai-t)으로 써야 한다. */
+  function aiPut(el, text) {
+    if (!el) return;
+    if (el.getAttribute("data-ai-t") === text) return;
+    el.setAttribute("data-ai-t", text);
+    if (window.FXIcon && FXIcon.label) el.innerHTML = FXIcon.label(text);
+    else el.textContent = text;
+  }
   var AI_VIEW = "📖 AI 답변 보기";
   var AI_VIEW_WAIT = "⏳ AI 답변 준비 중";
   var AI_HUB_LABEL = "💡 AI 해설 모음";
@@ -2394,11 +2409,11 @@
     reqBtn.removeAttribute("data-ai-view");
     if (answered || waiting) {
       var label = answered ? AI_DONE_OK : (info.row ? AI_DONE_NOW : AI_DONE);
-      if (reqBtn.textContent !== label) reqBtn.textContent = label;
+      aiPut(reqBtn, label);
       reqBtn.setAttribute("aria-label", "추가 해설 요청이 접수됐습니다");
       reqBtn.title = "요청 저장 완료 · 5분 내 자동 답변 (급하면 머꽁에게 말씀해 주세요)";
     } else {
-      if (reqBtn.textContent !== AI_LABEL) reqBtn.textContent = AI_LABEL;
+      aiPut(reqBtn, AI_LABEL);
       reqBtn.setAttribute("aria-label", "이 문제를 한 번 더 해설해 달라고 요청");
       reqBtn.title = "이 문제를 라디오 피클(윤인수 님 비서)에게 한 번 더 해설해 달라고 요청합니다. 문제·내 답·정답·해설과 함께, 헷갈리는 부분을 적어 보낼 수 있어요.";
     }
@@ -2411,7 +2426,7 @@
         viewBtn.setAttribute("aria-disabled", "false");
         viewBtn.setAttribute("aria-label", "AI 심화 해설을 팝업으로 보기");
         viewBtn.title = "AI가 정리한 심화 해설을 팝업으로 봅니다.";
-        if (viewBtn.textContent !== AI_VIEW) viewBtn.textContent = AI_VIEW;
+        aiPut(viewBtn, AI_VIEW);
       } else if (waiting) {
         viewBtn.hidden = false;
         viewBtn.disabled = true;
@@ -2419,7 +2434,7 @@
         viewBtn.setAttribute("aria-disabled", "true");
         viewBtn.setAttribute("aria-label", "AI 답변을 준비하는 중입니다");
         viewBtn.title = "답변이 올라오면 자동으로 [📖 AI 답변 보기]로 바뀝니다.";
-        if (viewBtn.textContent !== AI_VIEW_WAIT) viewBtn.textContent = AI_VIEW_WAIT;
+        aiPut(viewBtn, AI_VIEW_WAIT);
       } else {
         viewBtn.hidden = true;
         viewBtn.disabled = true;
@@ -2509,7 +2524,7 @@
         reqBtn.type = "button";
         reqBtn.className = "ai-req-btn";
         reqBtn.setAttribute("data-ai-q", qid);
-        reqBtn.textContent = AI_LABEL;
+        aiPut(reqBtn, AI_LABEL);
         row.appendChild(reqBtn);
       }
       if (!viewBtn) {
@@ -2519,7 +2534,7 @@
         viewBtn.setAttribute("data-ai-q", qid);
         viewBtn.hidden = true;
         viewBtn.disabled = true;
-        viewBtn.textContent = AI_VIEW;
+        aiPut(viewBtn, AI_VIEW);
         row.appendChild(viewBtn);
       }
       if (!note) {
@@ -2601,7 +2616,7 @@
       if (noteSend) { noteSend.disabled = false; noteSend.textContent = "요청 보내기"; }
       if (!res || !res.ok) {
         btn.disabled = false;
-        btn.textContent = AI_LABEL;
+        aiPut(btn, AI_LABEL);
         if (note) note.textContent = "⚠️ 요청을 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.";
         // 적어 둔 의견은 지우지 않고 입력 칸을 다시 열어 준다 — 그대로 한 번 더 보낼 수 있게
         aiNoteOpen(slot, true);
