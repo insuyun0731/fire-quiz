@@ -15,8 +15,8 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16r";   // 12-16r — 라디오 구버전 보관함을 늘 접힌 채 페이지 맨 아래 구석의 작은 바로(펼치면 18~1편 재생)
-                                  //         · 이전: 12-16q 예습 웹툰 A·B 14편 신체제(구 14편 완결 탭 이동·새 A/B 라인업 등록)
+const VERSION = "2026-12-16s";   // 12-16s — 홈 ⚡ 3분 컷 핵심 수치 플래시카드 · 시험 D-day 편집 · 최근 7일 성취 요약
+                                  //         · 이전: 12-16r 라디오 구버전 보관함(늘 접힌 채 페이지 맨 아래 구석의 작은 바로)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -70,13 +70,20 @@ const CORE_URLS = [
   "./data/radio/index.json",      // 라디오 회차 목록 — 이 목록에 날짜가 있어야 회차 메타를 읽는다
   "./data/radio/programs.json",   // 🎙 요일별 편성표 정본 (radio.html 요일 탭) — 2026-12-16
   "./data/radio/songs.json",      // 🎵 수치 암기송 목록 (radio.html 암기송 탭) — 2026-12-16
-  "./data/radio/radio-2026-12-10.meta.json",   // 최근 회차 메타(오프라인 수치표·구술 인출)
+  "./data/radio/radio-2026-12-16.meta.json",   // 최근 회차 메타(오프라인 수치표·구술 인출·플래시카드)
+  "./data/radio/radio-2026-12-15.meta.json",
+  "./data/radio/radio-2026-12-14.meta.json",
+  "./data/radio/radio-2026-12-13.meta.json",
+  "./data/radio/radio-2026-12-12.meta.json",
+  "./data/radio/radio-2026-12-11.meta.json",
+  "./data/radio/radio-2026-12-10.meta.json",
   "./data/radio/radio-2026-12-09.meta.json",
   "./fx5-radio.js",               // 라디오 플레이어 부품 (5차)
   "./assets/fx-ambient.js",        // 집중 배경음 위젯 (2026-12-10)
   "./assets/fx-readability.js",     // 글자 크기 3단계 손잡이 (2026-12-11)
   "./assets/fx-readability.css",    // 읽기 편한 글자 크기 규칙 (2026-12-11)
   "./assets/fx-weak-note.js",       // 내 오답 · 약점 노트 패널 (2026-12-16)
+  "./assets/fx-flashcard.js",       // ⚡ 3분 컷 핵심 수치 플래시카드 (2026-12-16)
   "./fx5-study.js",               // 교안 부품 (5차)
   "./fx5-quiz-search.js",         // 60문제 검색 (5차)
   "./fx.css",

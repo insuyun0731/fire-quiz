@@ -436,6 +436,90 @@
       .hm-body .hm-rev-a b { width: 100%; }
       .hm-body .hm-rev-u { display: none; }
     }
+
+    /* ── ⑩ ⚡ 3분 수치 카드 진입 · 시험 D-day 편집 · 최근 7일 성취 요약 (2026-12-16) ── */
+    .hm-body button.hm-dday { width: 100%; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .hm-body button.hm-dday:focus-visible { outline: 2px solid var(--hm-gold); outline-offset: 2px; }
+    .hm-body .hm-dday-pen {
+      font-style: normal; font-size: 8.5px; font-weight: 800; letter-spacing: 0; text-transform: none;
+      color: var(--ink-3); margin-left: 3px;
+    }
+    .hm-body .hm-chip--flash {
+      font-weight: 900; color: #6B4A0F;
+      background: linear-gradient(180deg, #FFF8E1, #FFEFC2); border-color: #E8CE94;
+    }
+    .hm-body .hm-chip--flash:hover, .hm-body .hm-chip--flash:active { color: #6B4A0F; border-color: var(--hm-gold); }
+    html[data-theme="dark"] .hm-body .hm-chip--flash { color: #FCD34D; background: #2A2113; border-color: #5A4419; }
+    html[data-theme="dark"] .hm-body .hm-chip--flash:hover, html[data-theme="dark"] .hm-body .hm-chip--flash:active { color: #FDE68A; border-color: #7C5A1E; }
+    .hm-body button.hm-quick-go { font-family: inherit; cursor: pointer; }
+    .hm-body .hm-quick-go--flash {
+      color: #6B4A0F; background: linear-gradient(180deg, #FFF8E1, #FFEFC2);
+      border-color: #E8CE94; box-shadow: 0 2px 0 #E8CE94;
+    }
+    html[data-theme="dark"] .hm-body .hm-quick-go--flash { color: #FCD34D; background: #2A2113; border-color: #5A4419; box-shadow: 0 2px 0 #3D2E12; }
+    @media (max-width: 620px) {
+      .hm-body .hm-quick-go--flash { flex-basis: 100%; }
+    }
+
+    /* 이번 주 공부 리듬 카드 안 — 최근 7일 성취 요약 3칸 */
+    .hm-body .hm-weekly {
+      display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.1fr) minmax(0, 1.25fr); gap: 6px;
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-2);
+    }
+    .hm-body .hm-wk-cell {
+      min-width: 0; background: var(--card-soft); border: 1px solid var(--line); border-radius: 12px;
+      padding: 7px 9px 8px; display: flex; flex-direction: column; gap: 1px;
+    }
+    .hm-body .hm-wk-cell > span {
+      font-size: 9px; font-weight: 900; letter-spacing: .05px; color: var(--ink-3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hm-body .hm-wk-cell > b {
+      font-size: 14.5px; font-weight: 900; letter-spacing: -.5px; color: var(--ink);
+      line-height: 1.25; font-variant-numeric: tabular-nums;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hm-body .hm-wk-cell > b u { text-decoration: none; font-size: 10px; font-weight: 800; color: var(--ink-3); margin-left: 1px; }
+    .hm-body .hm-wk-cell > em {
+      font-style: normal; font-size: 9px; font-weight: 700; color: var(--ink-3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    html[data-theme="dark"] .hm-body .hm-wk-cell { background: #16233B; border-color: #2C3B52; }
+    @media (max-width: 390px) {
+      .hm-body .hm-wk-cell { padding: 6px 7px 7px; }
+      .hm-body .hm-wk-cell > b { font-size: 13.5px; }
+    }
+
+    /* 시험 D-day 설정 모달 */
+    .hm-exam-modal { position: fixed; inset: 0; z-index: 9997; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .hm-exam-modal[hidden] { display: none; }
+    .hm-exam-bg { position: absolute; inset: 0; background: rgba(9, 15, 28, .55); }
+    .hm-exam-panel {
+      position: relative; width: 100%; max-width: 380px; max-height: calc(100dvh - 32px); overflow: auto;
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px 16px 13px;
+      box-shadow: 0 24px 60px -26px rgba(15, 23, 42, .55); display: flex; flex-direction: column; gap: 10px;
+    }
+    .hm-exam-panel h3 { margin: 0; font-size: 15px; font-weight: 900; letter-spacing: -.4px; color: var(--ink); }
+    .hm-exam-panel p { margin: 0; font-size: 11px; font-weight: 700; line-height: 1.62; color: var(--ink-3); word-break: keep-all; }
+    .hm-exam-panel p b { color: var(--ink-2); font-weight: 900; }
+    .hm-exam-field { display: flex; flex-direction: column; gap: 4px; font-size: 10.5px; font-weight: 900; color: var(--ink-2); }
+    .hm-exam-field input {
+      width: 100%; box-sizing: border-box; min-height: 40px; padding: 9px 10px;
+      font: inherit; font-size: 13px; font-weight: 800; color: var(--ink);
+      background: var(--card-soft); border: 1.5px solid var(--line); border-radius: 11px;
+    }
+    .hm-exam-field input:focus { outline: none; border-color: var(--hm-gold); box-shadow: 0 0 0 3px rgba(245, 158, 11, .18); }
+    .hm-exam-acts { display: flex; gap: 7px; margin-top: 2px; }
+    .hm-exam-acts button {
+      flex: 1 1 0; min-height: 40px; font: inherit; font-size: 11.5px; font-weight: 900;
+      border-radius: 11px; cursor: pointer; padding: 0 8px;
+      border: 1.5px solid var(--line); background: var(--card-soft); color: var(--ink-2);
+    }
+    .hm-exam-acts button.hm-exam-reset { flex: 0 0 auto; font-size: 10.5px; color: var(--ink-3); border-style: dashed; padding: 0 10px; }
+    .hm-exam-acts button.hm-exam-save { background: var(--blue); border-color: var(--blue); color: #fff; }
+    html[data-theme="dark"] .hm-exam-acts button.hm-exam-save { color: #0F1E36; }
+    .hm-exam-link { font-size: 10.5px; font-weight: 800; color: var(--ink-3); text-decoration: none; text-align: center; padding-top: 2px; }
+    .hm-exam-link:hover, .hm-exam-link:active { color: var(--blue-d); }
   </style>
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
@@ -443,6 +527,8 @@
   <script src="assets/fx-ambient.js?v=5" defer></script>
   <!-- 내 오답 · 약점 노트 — 화안기·기술사 오답을 한 화면에 (2026-12-16) -->
   <script src="assets/fx-weak-note.js?v=1" defer></script>
+  <!-- ⚡ 3분 컷 핵심 수치 플래시카드 — 라디오 회차 numbers·trap (2026-12-16) -->
+  <script src="assets/fx-flashcard.js?v=1" defer></script>
   <!-- 글자 크기 3단계 — 소·중·대 (2026-12-11) -->
   <link rel="stylesheet" href="assets/fx-readability.css?v=6" />
   <script src="assets/fx-readability.js?v=3"></script>
@@ -509,17 +595,18 @@
           <span class="hm-hero-chips">
             <span class="hm-chip" id="hmChipNet">온라인</span>
             <span class="hm-chip" id="hmChipStreak">연속 <b>0</b>일</span>
+            <button class="hm-chip hm-chip--btn hm-chip--flash" type="button" data-fx-flash-open title="3분 컷 핵심 수치 플래시카드 열기">⚡ 3분 수치 카드</button>
             <button class="hm-chip hm-chip--btn" type="button" id="hmRefresh" title="최신 기록 다시 불러오기">↻ 새로고침</button>
           </span>
         </div>
       </div>
-      <a class="hm-dday" href="https://insuyun0731.github.io/study-tracker/?v=27" id="hmDday" title="공부시간 트래커의 시험 D-Day 로 이동">
-        <span class="hm-dday-top">필기 시험</span>
+      <button type="button" class="hm-dday" id="hmDday" aria-haspopup="dialog" aria-controls="hmExamModal" title="눌러서 시험 날짜를 바꿀 수 있어요">
+        <span class="hm-dday-top">필기 시험 <i class="hm-dday-pen" aria-hidden="true">✎ 날짜 바꾸기</i></span>
         <b class="hm-dday-num" id="hmDdayNum">D-170</b>
         <span class="hm-dday-name" id="hmDdayName">제142회 소방기술사 필기</span>
         <span class="hm-dday-date" id="hmDdayDate">2027. 05. 22 (토)</span>
         <span class="hm-dday-reg" id="hmDdayReg">원서접수 D-123 · 2027. 04. 05 ~ 08</span>
-      </a>
+      </button>
     </section>
 
     <!-- ── 공부시간: 오늘 / 이번 주 / 이번 달 3열 대칭 ─────────── -->
@@ -614,6 +701,7 @@
           <a class="hm-quick-go hm-quick-go--fire" href="./?quick=5"><span aria-hidden="true">🔥</span> 화안기 5문제</a>
           <a class="hm-quick-go hm-quick-go--pe" href="pe.html?quick=5"><span aria-hidden="true">📝</span> 기술사 5문제</a>
           <a class="hm-quick-go hm-quick-go--doc" href="study.html"><span aria-hidden="true">📚</span> 오늘 교안 3줄</a>
+          <button type="button" class="hm-quick-go hm-quick-go--flash" data-fx-flash-open><span aria-hidden="true">⚡</span> 핵심 수치 플래시카드 3분</button>
         </div>
         <p class="hm-quick-note">교안 3줄은 오늘의 공부 맨 위 <b>이 장의 구성</b>에서 절 제목만 훑어도 됩니다. 5분이 남으면 그것만으로 충분합니다.</p>
       </section>
@@ -678,6 +766,11 @@
         </div>
         <div class="hm-week" id="hmWeek"></div>
         <div class="hm-week-foot" id="hmWeekFoot"></div>
+        <div class="hm-weekly" id="hmWeekly" aria-label="최근 7일 학습 성취 요약">
+          <div class="hm-wk-cell"><span>학습 완료</span><b id="hmWkDays">—</b><em title="최근 7일 동안 문제풀이 기록 또는 이 기기 체크가 있는 날">최근 7일</em></div>
+          <div class="hm-wk-cell"><span>평균 정답률</span><b id="hmWkAcc">—</b><em id="hmWkAccSub">화안기 — · 기술사 —</em></div>
+          <div class="hm-wk-cell"><span>최다 오답 단원</span><b id="hmWkUnit">—</b><em id="hmWkUnitSub">—</em></div>
+        </div>
       </section>
 
       <!-- ── 오프라인 저장 현황 ───────────────────────────────── -->
@@ -729,6 +822,27 @@
     </div>
   </main>
 
+  <!-- ── 시험 D-day 설정 모달 — 배지(hmDday)를 누르면 열린다 ─────── -->
+  <div class="hm-exam-modal" id="hmExamModal" hidden>
+    <div class="hm-exam-bg" data-exam-close></div>
+    <div class="hm-exam-panel" role="dialog" aria-modal="true" aria-labelledby="hmExamTitle">
+      <h3 id="hmExamTitle">시험 D-day 설정</h3>
+      <p>시험 날짜와 이름을 바꾸면 <b>이 기기에만</b> 저장됩니다. [기본값으로]를 누르면 가장 가까운 정기 시험일(제142회 필기 2027. 05. 22.)로 돌아갑니다.</p>
+      <label class="hm-exam-field" for="hmExamLabel">시험 이름
+        <input id="hmExamLabel" type="text" maxlength="40" placeholder="예: 제142회 소방기술사 필기" autocomplete="off" />
+      </label>
+      <label class="hm-exam-field" for="hmExamDate">시험 날짜
+        <input id="hmExamDate" type="date" />
+      </label>
+      <div class="hm-exam-acts">
+        <button type="button" class="hm-exam-reset" id="hmExamReset">기본값으로</button>
+        <button type="button" data-exam-close>취소</button>
+        <button type="button" class="hm-exam-save" id="hmExamSave">저장</button>
+      </div>
+      <a class="hm-exam-link" href="https://insuyun0731.github.io/study-tracker/?v=27">공부시간 트래커에서 시험 D-Day 보기 →</a>
+    </div>
+  </div>
+
   <footer class="hm-foot">
     <span id="hmFootTime">기록 불러오는 중…</span>
     <button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="home" data-fx-report-label="홈 대시보드" data-fx-report-context="홈 화면의 수치·링크 오류">⚠️ 오류 신고</button>
@@ -767,6 +881,7 @@
        제142회 필기 2027-05-22(토), 원서접수 2027-04-05~04-08. */
     var EXAM_FALLBACK = { date: "2027-05-22", label: "제142회 소방기술사 필기" };
     var EXAM_REG = { start: "2027-04-05", end: "2027-04-08" };
+    var EXAM_STORE = "hm_exam_v1";   // 배지를 눌러 바꾼 시험 날짜·이름(이 기기 localStorage)
 
     var BASE_JSON = "../study-tracker/data/study-log.json";
     var DAYS_JSON = "data/study-days.json";
@@ -786,6 +901,7 @@
       { id: "essay", icon: "✍️", name: "서술형", short: "서술형", href: "essay.html" }
     ];
     var TZ = 9 * 3600 * 1000;
+    var lastExam = null;             // 마지막으로 그린 시험 정보(편집 모달의 초기값)
 
     /* ── 작은 도우미 ───────────────────────────────────────── */
     function $(id) { return document.getElementById(id); }
@@ -838,6 +954,23 @@
       var h12 = hh % 12 || 12;
       return d.getUTCFullYear() + "년 " + (d.getUTCMonth() + 1) + "월 " + d.getUTCDate() +
         "일 (" + DOW[d.getUTCDay()] + ") · " + ap + " " + h12 + ":" + (mm < 10 ? "0" : "") + mm;
+    }
+
+    /* ── 시험 D-day — 이 기기에서 바꾼 날짜가 트래커·기본값보다 먼저다 ──
+       기본값은 가장 가까운 예상 정기 시험일(제142회 필기 2027-05-22). */
+    function readExamOverride() {
+      try {
+        var o = JSON.parse(localStorage.getItem(EXAM_STORE) || "null");
+        if (o && isKey(o.date)) return { date: o.date, label: String(o.label || "내 시험") };
+      } catch (e) {}
+      return null;
+    }
+    function examFromState(st) {
+      var ov = readExamOverride();
+      if (ov) return { date: ov.date, label: ov.label, custom: true };
+      var tr = st && st.study && st.study.exam;
+      if (tr && isKey(tr.date)) return { date: tr.date, label: tr.label || EXAM_FALLBACK.label, custom: false };
+      return { date: EXAM_FALLBACK.date, label: EXAM_FALLBACK.label, custom: false };
     }
 
     /* ── 서버 읽기 (읽기 전용) ─────────────────────────────── */
@@ -1190,6 +1323,90 @@
       return typeof r.count === "number" ? r.count : ((r.evidence || []).length);
     }
 
+    /* ── 최근 7일 성취 요약 — 기존 데이터만 읽어 계산한다 ─────────
+       · 학습 완료 일수 : 퀴즈·기술사 history 날짜 ∪ 이 기기 체크(hm_done_v1)
+       · 평균 정답률    : 최근 7일 rounds(무효 문항 보정됨)의 score/total
+       · 최다 오답 단원 : 최근 7일 wrong 을 studySection 으로 묶어 1위 */
+    function itemDate(it) {
+      var s = String((it && (it.round || it.key)) || "");
+      var m = s.match(/\d{4}-\d{2}-\d{2}/);
+      if (m) return m[0];
+      var ts = num(it && it.ts);
+      return ts ? keyOf(ts) : "";
+    }
+    function unitTitles(days) {
+      var map = {};
+      ((days && days.rounds) || []).forEach(function (r) {
+        ((r && r.units) || []).forEach(function (u) {
+          if (u && u.num) map[String(u.num).trim()] = String(u.title || "");
+        });
+      });
+      return map;
+    }
+    function weeklyModel(st, rounds, today) {
+      var todayNum = dayNum(today), fromNum = todayNum - 6;
+      function inRange(k) { return isKey(k) && dayNum(k) >= fromNum && dayNum(k) <= todayNum; }
+      var active = {};
+      ["quiz", "pe"].forEach(function (pg) {
+        var p = pg === "quiz" ? st.quiz : st.pe;
+        ((p && p.history) || []).forEach(function (it) {
+          if (!it) return;
+          var d = itemDate(it);
+          if (d && inRange(d)) active[d] = 1;
+        });
+      });
+      var done = localDone();
+      Object.keys(done).forEach(function (k) {
+        if (!inRange(k)) return;
+        var o = done[k];
+        if (o && typeof o === "object" && Object.keys(o).some(function (x) { return !!o[x]; })) active[k] = 1;
+      });
+
+      var sum = { quiz: { s: 0, t: 0 }, pe: { s: 0, t: 0 } };
+      (rounds || []).forEach(function (r) {
+        if (!r || !inRange(r.date) || !sum[r.page]) return;
+        sum[r.page].s += r.score; sum[r.page].t += r.total;
+      });
+      var sAll = sum.quiz.s + sum.pe.s, tAll = sum.quiz.t + sum.pe.t;
+
+      var titles = unitTitles(st.days);
+      var agg = {};
+      ["quiz", "pe"].forEach(function (pg) {
+        var p = pg === "quiz" ? st.quiz : st.pe;
+        if (!p) return;
+        var del = p.deleted && typeof p.deleted === "object" ? p.deleted : {};
+        (p.wrong || []).forEach(function (it) {
+          if (!it) return;
+          var d = itemDate(it);
+          if (!d || !inRange(d)) return;
+          var rnd = it.round != null ? String(it.round) : String(it.key || "").split("::")[0];
+          var iid = it.id != null ? it.id : String(it.key || "").split("::")[1];
+          if (isInvalid(st, pg === "quiz" ? "quiz" : "pe", rnd, iid)) return;
+          if (it.key != null && del["wrong:" + it.key] != null) return;
+          if (it.id != null && del["wrong:" + it.id] != null) return;
+          var sec = String(it.studySection || "").trim();
+          var tp = topicOf(it.ref);
+          var key = sec ? ("sec:" + sec) : ("top:" + tp.name);
+          var row = agg[key] || (agg[key] = {
+            section: sec,
+            name: sec ? (titles[sec] || ("단원 " + sec)) : tp.name,
+            count: 0, ts: 0
+          });
+          row.count++;
+          if (num(it.ts) > row.ts) row.ts = num(it.ts);
+        });
+      });
+      var top = Object.keys(agg).map(function (k) { return agg[k]; })
+        .sort(function (a, b) { return b.count - a.count || b.ts - a.ts; })[0] || null;
+      return {
+        days: Object.keys(active).length,
+        acc: tAll ? sAll / tAll * 100 : null,
+        accQuiz: sum.quiz.t ? sum.quiz.s / sum.quiz.t * 100 : null,
+        accPe: sum.pe.t ? sum.pe.s / sum.pe.t * 100 : null,
+        top: top, from: keyFromNum(fromNum), to: today
+      };
+    }
+
     /* ── 모델 만들기 ──────────────────────────────────────── */
     function buildModel(st) {
       var today = keyOf();
@@ -1213,15 +1430,18 @@
       }
       var longest = longestOf(mins);
 
-      var examSrc = (st.study && st.study.exam && isKey(st.study.exam.date)) ? st.study.exam : EXAM_FALLBACK;
+      var examSrc = examFromState(st);
+      var useReg = examSrc.date === EXAM_FALLBACK.date;
       var exam = {
         date: examSrc.date,
         label: examSrc.label || EXAM_FALLBACK.label,
+        custom: !!examSrc.custom,
+        useReg: useReg,
         dday: ddayNum(examSrc.date, today),
         regStart: EXAM_REG.start, regEnd: EXAM_REG.end,
-        regDday: ddayNum(EXAM_REG.start, today),
-        regOpen: td >= dayNum(EXAM_REG.start) && td <= dayNum(EXAM_REG.end),
-        regPast: td > dayNum(EXAM_REG.end)
+        regDday: useReg ? ddayNum(EXAM_REG.start, today) : null,
+        regOpen: useReg && td >= dayNum(EXAM_REG.start) && td <= dayNum(EXAM_REG.end),
+        regPast: useReg && td > dayNum(EXAM_REG.end)
       };
 
       var rounds = collectRounds(st);
@@ -1275,7 +1495,8 @@
         monthMin: monthMin, monthGoal: monthGoal, weekMin: weekMin, week: week,
         streak: streakOf(mins, today), longest: longest,
         exam: exam, rounds: rounds, overall: { score: scoreSum, total: totalSum, excluded: exclSum, pct: totalSum ? scoreSum / totalSum * 100 : null },
-        recent: recent, weak: weak, review: review, memory: memoryModel(st.memory, weak), items: items, at: st.at, live: st.live, snap: !!st.snap
+        recent: recent, weak: weak, review: review, weekly: weeklyModel(st, rounds, today),
+        memory: memoryModel(st.memory, weak), items: items, at: st.at, live: st.live, snap: !!st.snap
       };
     }
 
@@ -1296,12 +1517,16 @@
         (left > 0 ? " · " + fmtMin(left) + " 남았어요" : " · 목표 달성 🎉");
 
       var e = m.exam;
+      lastExam = e;
       $("hmDdayNum").textContent = ddayText(e.dday);
       $("hmDdayNum").className = "hm-dday-num" + (e.dday === 0 ? " is-today" : "");
       $("hmDdayName").textContent = e.label;
       $("hmDdayDate").textContent = fmtDate(e.date);
       var reg = $("hmDdayReg");
-      if (e.regPast) {
+      if (!e.useReg) {
+        reg.textContent = (e.custom ? "직접 정한 시험일" : "시험일") + " · 눌러서 바꾸기";
+        reg.className = "hm-dday-reg";
+      } else if (e.regPast) {
         reg.textContent = "원서접수 마감 · " + fmtShortRange(e.regStart, e.regEnd);
         reg.className = "hm-dday-reg";
       } else if (e.regOpen) {
@@ -1665,6 +1890,34 @@
         "<span>연속 " + m.streak + "일</span>";
     }
 
+    /* 📅 최근 7일 성취 요약 — '이번 주 공부 리듬' 카드 안 3칸 */
+    function paintWeekly(m) {
+      var w = m && m.weekly;
+      if (!w) return;
+      var dEl = $("hmWkDays");
+      if (dEl) dEl.innerHTML = w.days + "<u>일</u>";
+      var aEl = $("hmWkAcc"), aSub = $("hmWkAccSub");
+      if (aEl) aEl.textContent = w.acc == null ? "—" : Math.round(w.acc) + "%";
+      if (aSub) {
+        aSub.textContent = "화 " + (w.accQuiz == null ? "—" : Math.round(w.accQuiz) + "%") +
+          " · 기 " + (w.accPe == null ? "—" : Math.round(w.accPe) + "%");
+        aSub.title = "최근 7일 화안기 " + (w.accQuiz == null ? "기록 없음" : w.accQuiz.toFixed(1) + "%") +
+          " · 기술사 " + (w.accPe == null ? "기록 없음" : w.accPe.toFixed(1) + "%");
+      }
+      var uEl = $("hmWkUnit"), uSub = $("hmWkUnitSub");
+      if (uEl && uSub) {
+        if (w.top) {
+          uEl.textContent = w.top.section || clip(w.top.name, 12);
+          uSub.textContent = (w.top.name ? w.top.name + " · " : "") + w.top.count + "건";
+          uSub.title = (w.top.section ? w.top.section + " " : "") + w.top.name + " · 오답 " + w.top.count + "건";
+        } else {
+          uEl.textContent = "—";
+          uSub.textContent = "최근 7일 오답 없음";
+          uSub.removeAttribute("title");
+        }
+      }
+    }
+
     function paintCache() {
       var used = $("hmCacheUsed"), bar = $("hmCacheBar"), meta = $("hmCacheMeta"), detail = $("hmCacheDetail");
       var cachesReady = (typeof caches !== "undefined" && caches.keys);
@@ -1745,6 +1998,7 @@
       paintFocus(m);
       paintToon(m);
       paintWeek(m);
+      paintWeekly(m);
       paintTop(st, !!st.live && !st.snap);
     }
 
@@ -1787,6 +2041,54 @@
         if (window.__hmState) render(window.__hmState);
       });
     }
+
+    /* ── 시험 D-day 설정 모달 ─────────────────────────────── */
+    var examModal = $("hmExamModal");
+    function openExam() {
+      if (!examModal) return;
+      var e = lastExam || { date: EXAM_FALLBACK.date, label: EXAM_FALLBACK.label };
+      $("hmExamDate").value = e.date || EXAM_FALLBACK.date;
+      $("hmExamLabel").value = e.label || EXAM_FALLBACK.label;
+      examModal.hidden = false;
+      try { $("hmExamDate").focus(); } catch (err) {}
+    }
+    function closeExam() {
+      if (examModal) examModal.hidden = true;
+    }
+    var ddayBtn = $("hmDday");
+    if (ddayBtn) ddayBtn.addEventListener("click", openExam);
+    if (examModal) {
+      examModal.addEventListener("click", function (ev) {
+        var t = ev.target;
+        if (!t || !t.closest) return;
+        if (t.closest("[data-exam-close]")) closeExam();
+      });
+      examModal.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" && ev.target && ev.target.tagName === "INPUT") {
+          ev.preventDefault();
+          var sb = $("hmExamSave");
+          if (sb) sb.click();
+        }
+      });
+      var saveBtn = $("hmExamSave");
+      if (saveBtn) saveBtn.addEventListener("click", function () {
+        var date = String($("hmExamDate").value || "").trim();
+        if (!isKey(date)) { try { $("hmExamDate").focus(); } catch (err) {} return; }
+        var label = String($("hmExamLabel").value || "").trim() || "내 시험";
+        try { localStorage.setItem(EXAM_STORE, JSON.stringify({ date: date, label: label })); } catch (err) {}
+        closeExam();
+        if (window.__hmState) render(window.__hmState);
+      });
+      var resetBtn = $("hmExamReset");
+      if (resetBtn) resetBtn.addEventListener("click", function () {
+        try { localStorage.removeItem(EXAM_STORE); } catch (err) {}
+        closeExam();
+        if (window.__hmState) render(window.__hmState);
+      });
+    }
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && examModal && !examModal.hidden) closeExam();
+    });
 
     window.addEventListener("online", refresh);
     $("hmRefresh").addEventListener("click", refresh);
