@@ -4823,6 +4823,15 @@ button, input, select, textarea { font-family: inherit; }
 .topbar, .topbar *, .topbar-inner, .topbar-inner *, .pagenav, .pagenav *,
 .container, .hm-shell { box-sizing: border-box !important; }
 
+/* ①-c 스크롤을 내리면 머리띠 대신 화면에 붙는 고정 탭바도 같은 울타리에 —
+   안 맞추면 고정되는 순간 탭이 좌우로 100px 씩 튄다(1480 실측: 40 → 127). */
+@media (min-width: 760px) {
+  .pagenav.fx-navbar, .pagenav.fx-navbar.is-on {
+    padding-left: max(var(--fx-gutter), calc((100vw - var(--fx-shell)) / 2)) !important;
+    padding-right: max(var(--fx-gutter), calc((100vw - var(--fx-shell)) / 2)) !important;
+  }
+}
+
 /* ② 칩은 제 글자 폭만큼 — 남는 폭은 칩 사이에 고르게 나눈다 */
 @media (min-width: 600px) {
   .pagenav > .fx-nav-row > .nav-badge,
