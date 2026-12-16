@@ -770,6 +770,2364 @@
          같은 시뮬레이터가 🎮 시뮬레이터 모아보기(sim.html, sims/index.json)에 카드로
          이미 서 있어서 같은 곳으로 가는 막대가 두 줄로 겹쳤다. -->
                                         <!-- ══════════════════════════════════════════════════════════
+                                                 2026-12-17 · 제21장 · 간이·화재조기진압용(ESFR) 스프링클러설비(NFTC 103A·103B)
+                                                 ══════════════════════════════════════════════════════════ -->
+<section class="round-panel" data-round-id="2026-12-17" data-round="2026-12-17" data-std="NFTC 103A·103B" data-chip-title="간이·ESFR(103A·103B)">
+
+<style>
+      /* ── 시뮬레이터 공통 CSS (2026-12-10 계승 · 12-11 cs1~cs3) ── */
+      .pw-sim {
+        margin: 15px 0 4px; padding: 11px 11px 12px;
+        border: 1px solid var(--line); border-radius: 16px;
+        background: linear-gradient(180deg, var(--card-soft) 0%, var(--card) 100%);
+      }
+      .pw-hd { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      .pw-hd > b { font-size: 13px; font-weight: 800; color: var(--ink); letter-spacing: -.2px; }
+      .pw-hd .pw-tag {
+        margin-left: auto; font-size: 9px; font-weight: 800; letter-spacing: .2px;
+        color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+        border-radius: 999px; padding: 2px 7px; white-space: nowrap; max-width: 60%;
+        overflow: hidden; text-overflow: ellipsis;
+      }
+      .pw-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 8px; }
+      .pw-modes.two { grid-template-columns: repeat(2, 1fr); }
+      .pw-mode {
+        font-family: inherit; cursor: pointer; text-align: center;
+        border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+        border-radius: 10px; padding: 6px 3px; font-size: 11px; font-weight: 800;
+        letter-spacing: -.3px; line-height: 1.25; transition: border-color .15s, background .15s, color .15s;
+      }
+      .pw-mode small { display: block; font-size: 8.4px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; margin-top: 1px; }
+      .pw-mode.on { color: #fff; border-color: transparent; background: #2563eb; box-shadow: 0 4px 12px -6px rgba(37,99,235,.8); }
+      .pw-mode.on small { color: rgba(255,255,255,.82); }
+      .pw-mode[data-m="local"].on { background: #b45309; box-shadow: 0 4px 12px -6px rgba(180,83,9,.85); }
+      .pw-mode[data-m="hose"].on { background: #0e7490; box-shadow: 0 4px 12px -6px rgba(14,116,144,.85); }
+
+      .pw-stage { display: flex; align-items: center; gap: 6px; margin-top: 9px; min-width: 0; }
+      .pw-stage .n {
+        flex: 0 0 auto; width: 17px; height: 17px; border-radius: 5px; display: grid; place-items: center;
+        background: #1d4ed8; color: #fff; font-size: 9.5px; font-weight: 800;
+      }
+      .pw-stage .t { font-size: 11.6px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pw-stage .clk { margin-left: auto; flex: 0 0 auto; font-size: 9.4px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+      .pw-canvas { position: relative; margin-top: 7px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: var(--card); }
+      .pw-canvas canvas { display: block; width: 100%; height: auto; }
+      .pw-ovl { position: absolute; left: 7px; top: 7px; display: flex; gap: 4px; flex-wrap: wrap; pointer-events: none; max-width: calc(100% - 14px); }
+      .pw-ovl span {
+        font-size: 9px; font-weight: 800; letter-spacing: -.2px; border-radius: 999px; padding: 2px 7px;
+        background: rgba(255,255,255,.9); color: #334155; border: 1px solid rgba(148,163,184,.55);
+      }
+      html[data-theme="dark"] .pw-ovl span { background: rgba(15,23,42,.82); color: #e2e8f0; border-color: #334155; }
+
+      .pw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; }
+      .pw-tile { border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 5px 8px 6px; min-width: 0; }
+      .pw-tile i { display: block; font-style: normal; font-size: 8.5px; font-weight: 800; color: var(--ink-3); letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pw-tile b { display: block; font-size: 15.5px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -.5px; line-height: 1.25; }
+      .pw-tile b small { font-size: 9px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; }
+      .pw-tile.bad b { color: #dc2626; }
+      .pw-tile.ok b { color: #059669; }
+
+      .pw-ctl { display: flex; align-items: center; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+      .pw-btn {
+        font-family: inherit; cursor: pointer; border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+        border-radius: 9px; padding: 5px 9px; font-size: 10.6px; font-weight: 800; letter-spacing: -.2px;
+      }
+      .pw-btn.on { background: var(--blue); border-color: transparent; color: #fff; }
+      .pw-btn[data-act="play"] { background: #1d4ed8; border-color: transparent; color: #fff; }
+      .pw-btn[data-act="play"].on { background: #b45309; }
+      .pw-sp { flex: 1 1 auto; }
+
+      .pw-slider { margin-top: 7px; }
+      .pw-slider > label { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-size: 9.8px; font-weight: 800; color: var(--ink-3); letter-spacing: -.1px; }
+      .pw-slider > label b { font-size: 10.4px; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .pw-slider input[type="range"] { width: 100%; margin: 2px 0 0; accent-color: #2563eb; height: 18px; }
+
+      .pw-verdict { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 7px; }
+      .pw-chip {
+        font-size: 9.6px; font-weight: 800; border-radius: 999px; padding: 3px 8px;
+        border: 1px solid var(--line); background: var(--card); color: var(--ink-3); letter-spacing: -.2px;
+      }
+      .pw-chip.ok { color: #04794a; background: #e7f8ef; border-color: #b7ebcd; }
+      .pw-chip.bad { color: #b42318; background: #fef0f0; border-color: #fbcfc9; }
+      .pw-chip.mid { color: #92400e; background: #fffbeb; border-color: #fde68a; }
+      html[data-theme="dark"] .pw-chip { background: #111c2e; border-color: #2c3b52; color: #94a3b8; }
+      html[data-theme="dark"] .pw-chip.ok { background: #06281c; border-color: #14563a; color: #6ee7b7; }
+      html[data-theme="dark"] .pw-chip.bad { background: #2a0f10; border-color: #5f1d1d; color: #fca5a5; }
+      html[data-theme="dark"] .pw-chip.mid { background: #2a2110; border-color: #5c4413; color: #fcd34d; }
+
+      .pw-narr { margin-top: 7px; font-size: 11.2px; line-height: 1.6; color: var(--ink-2); letter-spacing: -.2px; min-height: 2.9em; }
+      .pw-narr b { color: var(--ink); font-weight: 800; }
+      .pw-note { margin: 6px 0 0; font-size: 9.6px; line-height: 1.55; color: var(--ink-3); }
+      .pw-hint { margin: 5px 1px 0; font-size: 9.6px; line-height: 1.55; color: var(--ink-3); letter-spacing: -.1px; }
+      .pw-hint b { color: var(--ink-2); font-weight: 800; }
+      .pw-table { width: 100%; border-collapse: collapse; font-size: 10.4px; margin-top: 6px; }
+      .pw-table th, .pw-table td { border: 1px solid var(--line); padding: 3px 5px; text-align: center; }
+      .pw-table th { background: var(--card-soft); font-weight: 800; color: var(--ink-2); font-size: 9.6px; }
+      #pw1 .pw-modes { grid-template-columns: repeat(4, 1fr); }
+      #pw1 .pw-mode, #pw2 .pw-mode { font-size: 10px; padding: 5px 2px; }
+      #pw1 .pw-mode small, #pw2 .pw-mode small { font-size: 8.2px; }
+      @media (max-width: 420px) {
+        .pw-tile b { font-size: 14px; }
+        .pw-mode { font-size: 10.4px; padding: 5px 2px; }
+        .pw-narr { font-size: 10.6px; min-height: 3.2em; }
+      }
+    </style>
+
+    <style>
+      /* ── 2026-12-10 추가분 · 12-11 계승 ─────────────── */
+      .ch-sec .ex-list { margin: 8px 0 10px; padding-left: 18px; }
+      .ch-sec .ex-list li { font-size: 12.8px; line-height: 1.72; color: var(--ink-2); margin: 0 0 6px; }
+      .ch-sec .ex-list li b { color: var(--ink); font-weight: 800; }
+      .pw-chip.dim { opacity: .48; }
+      .pw-table-wrap { overflow-x: auto; margin-top: 6px; }
+      .pw-table input[type="number"] {
+        width: 78px; font-family: inherit; font-size: 11px; font-weight: 800; color: var(--ink);
+        background: var(--card); border: 1.5px solid var(--line); border-radius: 8px;
+        padding: 4px 6px; text-align: right;
+      }
+      .pw-table input[type="number"]:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+      @media (max-width: 420px) {
+        .ch-sec .ex-list li { font-size: 12.2px; }
+        .pw-table { font-size: 9.8px; }
+        .pw-table input[type="number"] { width: 64px; font-size: 10.2px; }
+      }
+    </style>
+
+        <style>
+      /* ── 2026-12-12 추가분 · 계산 펼치기 · 판정 안내 ───────────── */
+      .sim-fold { margin-top: 7px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 6px 9px; }
+      .sim-fold > summary { cursor: pointer; font-size: 10.6px; font-weight: 800; color: var(--blue-d); letter-spacing: -.2px; }
+      .sim-fold .sf-row { margin: 4px 0 0; font-size: 10.4px; line-height: 1.62; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+      .sim-fold .sf-row b { color: var(--ink); font-weight: 800; }
+      .sim-fold .sf-row span { color: var(--ink-3); font-weight: 800; }
+      .ch-sec .pw-table td:first-child { white-space: normal; }
+      .note-line { margin: 6px 0 0; font-size: 10.4px; line-height: 1.6; color: var(--ink-3); }
+    </style>
+
+
+<style>
+      /* ── 2026-12-14 · 시뮬레이터 폰 컴팩트 조작 (사용자 피드백) ──
+         캔버스 아래에는 핵심 1줄 + 프리셋 칩만, 세부 입력은 ⚙️ 접이식. */
+      .pw-ctl.pw-core { gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+      .pw-core .pw-btn { padding: 6px 7px; font-size: 11.4px; border-radius: 9px; flex: 0 0 auto; letter-spacing: -.3px; }
+      .pw-core .pw-btn[data-narr] { font-size: 10.8px; padding: 6px 8px; white-space: nowrap; }
+      .pw-core .pw-btn[data-narr].on { background: #0e7490; border-color: transparent; color: #fff; }
+      .pw-ctl.pw-presets { gap: 4px; margin-top: 5px; flex-wrap: nowrap; }
+      .pw-presets .pw-btn { flex: 1 1 0; padding: 6px 5px; font-size: 10.4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .pw-btn.pw-pre.bad { color: #b42318; background: #fef0f0; border-color: #fbcfc9; }
+      .pw-btn.pw-pre.ok { color: #04794a; background: #e7f8ef; border-color: #b7ebcd; }
+      html[data-theme="dark"] .pw-btn.pw-pre.bad { background: #2a0f10; border-color: #5f1d1d; color: #fca5a5; }
+      html[data-theme="dark"] .pw-btn.pw-pre.ok { background: #06281c; border-color: #14563a; color: #6ee7b7; }
+      .pw-more { margin-top: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 5px 9px 8px; }
+      .pw-more > summary { cursor: pointer; font-size: 10.6px; font-weight: 800; color: var(--blue-d); letter-spacing: -.2px; list-style: none; }
+      .pw-more > summary::-webkit-details-marker { display: none; }
+      .pw-more > summary::before { content: "▸ "; }
+      .pw-more[open] > summary::before { content: "▾ "; }
+      .pw-more[open] > summary { margin-bottom: 3px; }
+      .pw-more .pw-modes { margin-top: 6px; }
+      .pw-more .pw-slider { margin-top: 7px; }
+      @media (max-width: 380px) {
+        .pw-core .pw-btn { font-size: 10px; padding: 5px 5px; }
+        .pw-core .pw-btn[data-narr] { font-size: 9.6px; padding: 5px 6px; }
+        .pw-presets .pw-btn { font-size: 9.2px; padding: 5px 4px; }
+      }
+      @media (max-width: 420px) {
+        .pw-core .pw-btn { font-size: 10.8px; padding: 5px 6px; }
+        .pw-core .pw-btn[data-narr] { font-size: 10px; padding: 5px 6px; }
+        .pw-presets .pw-btn { font-size: 9.6px; }
+        .pw-note { font-size: 9.2px; }
+        .pw-narr { min-height: 0; }
+      }
+      /* ── 2026-12-15 · 시나리오 버튼 · 세부 조건 토글 ──
+         갤탭 울트라(≥760px)는 세부 조건이 기본 펼침, 폰은 큰 버튼으로 접고 편다. */
+      .pw-scen { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+      .pw-scen-btn {
+        font-family: inherit; cursor: pointer; text-align: left;
+        border: 1.6px solid var(--line); border-radius: 12px;
+        padding: 7px 9px 8px; min-height: 48px;
+        background: linear-gradient(180deg, var(--card) 0%, var(--card-soft) 100%);
+        color: var(--ink); box-shadow: 0 2px 6px -4px rgba(16,37,56,.35);
+        transition: transform .12s, border-color .15s, box-shadow .15s;
+      }
+      .pw-scen-btn b { display: block; font-size: 12.2px; font-weight: 800; letter-spacing: -.3px; line-height: 1.2; }
+      .pw-scen-btn small { display: block; margin-top: 2px; font-size: 9.8px; font-weight: 700; color: var(--ink-3); letter-spacing: -.1px; line-height: 1.25; }
+      .pw-scen-btn.ok { border-color: #b7ebcd; background: linear-gradient(180deg, #eafaf1 0%, #d9f5e6 100%); }
+      .pw-scen-btn.ok b { color: #04794a; }
+      .pw-scen-btn.bad { border-color: #fbcfc9; background: linear-gradient(180deg, #fdeeee 0%, #fbdcd7 100%); }
+      .pw-scen-btn.bad b { color: #b42318; }
+      .pw-scen-btn.on { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,.22), 0 4px 10px -6px rgba(37,99,235,.7); transform: translateY(-1px); }
+      .pw-scen-btn.on b::after { content: " ✓"; font-size: 10px; }
+      html[data-theme="dark"] .pw-scen-btn { background: linear-gradient(180deg, #12243a 0%, #0d1b2c 100%); border-color: #2c3b52; }
+      html[data-theme="dark"] .pw-scen-btn.ok { background: linear-gradient(180deg, #0a2c20 0%, #07231a 100%); border-color: #14563a; }
+      html[data-theme="dark"] .pw-scen-btn.ok b { color: #6ee7b7; }
+      html[data-theme="dark"] .pw-scen-btn.bad { background: linear-gradient(180deg, #2c1214 0%, #240d0f 100%); border-color: #5f1d1d; }
+      html[data-theme="dark"] .pw-scen-btn.bad b { color: #fca5a5; }
+      html[data-theme="dark"] .pw-scen-btn.on { border-color: #5aa2ff; box-shadow: 0 0 0 2px rgba(90,162,255,.28); }
+
+      .pw-more { padding: 0; border: 0; background: transparent; margin-top: 8px; }
+      .pw-more > summary {
+        display: flex; align-items: center; gap: 6px; width: 100%; box-sizing: border-box;
+        min-height: 44px; padding: 0 13px; border-radius: 11px; list-style: none;
+        font-size: 12.6px; font-weight: 800; letter-spacing: -.3px; color: #fff;
+        background: linear-gradient(180deg, #2f7ff0 0%, #1d5fd0 100%);
+        border: 1.5px solid #1a54bd; box-shadow: 0 3px 10px -6px rgba(29,95,208,.9);
+        cursor: pointer;
+      }
+      .pw-more > summary::before { content: "▼"; font-size: 10.5px; }
+      .pw-more[open] > summary::before { content: "▲"; }
+      .pw-more[open] > summary { margin-bottom: 8px; }
+      .pw-more > summary:hover { filter: brightness(1.06); }
+      html[data-theme="dark"] .pw-more > summary { background: linear-gradient(180deg, #2b6fd0 0%, #1a4a9e 100%); border-color: #2f6fd0; }
+      .pw-more .pw-modes, .pw-more .pw-slider, .pw-more .pw-hint { margin-left: 2px; margin-right: 2px; }
+      .pw-more .pw-hint { margin-bottom: 2px; }
+      @media (min-width: 760px) {
+        .pw-scen { grid-template-columns: repeat(4, 1fr); }
+        .pw-scen-btn { min-height: 52px; }
+        .pw-canvas { border-width: 1.5px; }
+        .pw-more > summary { min-height: 40px; font-size: 12px; }
+      }
+      @media (max-width: 420px) {
+        .pw-scen { gap: 5px; }
+        .pw-scen-btn { padding: 6px 7px 7px; min-height: 46px; }
+        .pw-scen-btn b { font-size: 11.4px; }
+        .pw-scen-btn small { font-size: 9.2px; }
+        .pw-more > summary { min-height: 46px; font-size: 12.4px; }
+      }
+    </style>
+
+<style>
+      /* ── 2026-12-12 추가분 · 사례 상자 · 말미 상자 ───────────── */
+      .fbox .eqline.eq-block { display: block; white-space: nowrap; }
+      .case-box {
+        margin: 12px 0 4px; padding: 9px 11px 10px;
+        border: 1px solid var(--line); border-left: 3px solid var(--amber, #d97706);
+        border-radius: 10px; background: var(--card-soft);
+      }
+      .case-box p { margin: 0; font-size: 12.2px; line-height: 1.7; color: var(--ink-2); }
+      .case-box p + p { margin-top: 3px; }
+      .case-box p b { color: var(--ink); font-weight: 800; }
+      html[data-theme="dark"] .case-box { border-left-color: #fbbf24; }
+      .exam-box {
+        margin: 14px 0 4px; padding: 11px 12px 12px;
+        border: 1px solid var(--line); border-radius: 12px; background: var(--card-soft);
+      }
+      .exam-box .exam-h {
+        margin: 0 0 7px; font-size: 11.4px; font-weight: 800; letter-spacing: -.2px;
+        color: var(--blue-d);
+      }
+      .exam-box .exam-p { margin: 0; font-size: 12.2px; line-height: 1.75; color: var(--ink-2); }
+      .exam-box .exam-p + .exam-p { margin-top: 4px; }
+      .exam-box .exam-p b { color: var(--ink); font-weight: 800; }
+      .exam-box .exam-n { margin: 7px 0 0; font-size: 10.6px; line-height: 1.6; color: var(--ink-3); }
+      .exam-box .ex-list { margin: 0; padding-left: 17px; }
+      @media (max-width: 420px) {
+        .case-box p, .exam-box .exam-p { font-size: 11.8px; }
+      }
+    </style>
+<style>
+      /* ── 2026-12-13 정본 추가분 · 절 도입 상자 ───────────── */
+      .sum-box {
+        margin: 10px 0 14px; padding: 9px 11px 10px;
+        border: 1px solid var(--line); border-radius: 11px;
+        background: linear-gradient(180deg, var(--blue-l, #eef4ff) 0%, var(--card) 100%);
+      }
+      .sum-box p { margin: 0; font-size: 12.4px; line-height: 1.7; color: var(--ink-2); }
+      .sum-box p + p { margin-top: 3px; }
+      .sum-box p b { font-weight: 800; }
+      .sum-box .sb-h { color: #b42318; }
+      .sum-box .sb-d { color: #1d4ed8; }
+      html[data-theme="dark"] .sum-box { background: linear-gradient(180deg, #14213a 0%, var(--card) 100%); }
+      @media (max-width: 420px) { .sum-box p { font-size: 11.9px; } }
+      .tbl-scroll { overflow-x: auto; }
+      /* 2026-12-14 — 표 칸을 한 줄로 못 박던 규칙을 없앴다(white-space: nowrap).
+         못 박으면 1120px 갤탭 울트라에서도 긴 문장 칸이 표를 옆으로 밀어냈다
+         (12-15 정본 표 19-1). 폭이 남으면 브라우저가 알아서 한 줄로 두고,
+         모자랄 때만 그 칸이 줄바꿈되어 표 전체가 한 화면에 들어온다. */
+      .ch-sec table.cmp td.long { white-space: normal; min-width: 168px; }
+</style>
+<style>
+  /* 2026-12-15 · 400px 폰에서 수치 비교표가 컨테이너를 넘지 않게 */
+  @media (max-width: 560px) {
+    .ch-sec table.cmp.cmp-grid th, .ch-sec table.cmp.cmp-grid td { padding: 4px 5px; font-size: 10.2px; }
+    .ch-sec table.cmp.cmp-grid td:first-child { white-space: normal; min-width: 58px; }
+    .pw-grid { grid-template-columns: repeat(3, 1fr); }
+    .pw-tile b { font-size: 13.2px; }
+    .pw-tile i { font-size: 8px; }
+  }
+  @media (max-width: 430px) {
+    .ch-sec table.cmp.cmp-grid th, .ch-sec table.cmp.cmp-grid td { white-space: normal; font-size: 9.8px; padding: 3px 4px; line-height: 1.45; }
+  }
+  /* 2026-12-15 · 폰에서 카드로 풀리는 비교표에 열 이름을 붙인다 */
+  @media (max-width: 560px) {
+    .ch-sec table.cmp.types td:nth-child(2)::before { content: "힘·넣는 곳 — "; font-weight: 800; color: #6b7280; }
+    .ch-sec table.cmp.types td:nth-child(3)::before { content: "탱크 가압 — "; font-weight: 800; color: #6b7280; }
+    .ch-sec table.cmp.types td:nth-child(4)::before { content: "배압·고장 — "; font-weight: 800; color: #6b7280; }
+  }
+</style>
+
+
+    <article class="card">
+      <div class="sheet-head ch-cover">
+        <span class="eyebrow">제21장 · 2026-12-17 (목)</span>
+        <h1>두 개의 작은 스프링클러 — <em>간이</em>와 <em>ESFR</em>, 같은 물의 두 크기</h1>
+        <p class="lede">
+          같은 물을 쓰는데 방마다 설계가 다르다. 편의점 천장에는 헤드가 수십 개 붙어 있고, 그중 <b>2개</b>가 열리면 설비의 일이 끝난다.
+          13 m짜리 창고에는 헤드가 수백 개 붙어 있고, 그중 <b>12개</b>가 열려 <b>60분</b>을 버텨야 한다.
+        </p>
+        <p class="lede">
+          두 설비는 크기가 다른 같은 설비가 아니다. <b>묻는 질문이 다르다.</b> 일반 스프링클러와 간이는 “불이 더 커지지 않게 주변을 적실 수 있는가”를 묻는다.
+          화재조기진압용은 “이미 커진 불의 연료면까지 물을 꽂을 수 있는가”를 묻는다. 앞의 둘은 <b>제어(Control)</b>, 뒤의 하나는 <b>진압(Suppression)</b>이다.
+        </p>
+        <p class="lede">
+          그래서 이 장은 세 설비의 숫자를 나란히 놓고 시작한다. 왜 어떤 방은 헤드 2개로 되고, 어떤 창고는 12개가 필요한가.
+          답은 물의 총량이 아니라 <b>수원 산정에 쓰는 헤드 수</b>, <b>헤드 하나가 내보내는 양</b>, 그리고 <b>버티는 시간</b> — 세 값의 곱에 있다.
+        </p>
+        <p class="lede">
+          이 장은 그 곱을 여섯 갈래로 따라간다. 세 설비를 가르는 한 문장(21.1), 간이가 놓이는 자리(21.2), 간이의 물과 배관(21.3),
+          ESFR의 원리와 수원 가정(21.4), 압력표와 60분·옥상 수원(21.5), 그리고 헤드의 자리와 장애물 허용 상한(21.6)이다.
+        </p>
+        <p class="lede">
+          어젯밤 웹툰 A편의 장면 — 작은 가게 천장에서 <b>간이헤드 2개</b>가 열리고, 창고 랙 위 불기둥을 향한 물방울이 기류에 밀려 올라가고,
+          큰 물방울이 연료면에 닿고, <b>12개</b>가 함께 열려 60분을 버티는 장면 — 은 오늘 21.3~21.5와 1:1로 맞물린다.
+          B편의 <b>덕트·증축 저장높이·작은 저수조</b>는 21.6과 21.3에서 조문으로 확인한다.
+        </p>
+        <p class="lede">
+          오늘 오후에는 세 설비의 수원 산정 사슬과 장애물 판정을, 저녁에는 두 설비의 적용 대상과 수원 산정의 차이를 한 장으로 쓰게 된다.
+        </p>
+        <p class="lede">
+          <b class="hl-trap">가장 자주 뒤집히는 자리</b>는 장애물 표의 수직거리를 “최소로 띄워야 하는 값”으로 읽는 것이다.
+          표 2.7.1.8(1)의 값은 반사판이 장애물 하단보다 이만큼까지 위에 있어도 된다는 <b>허용 상한</b>이다.
+        </p>
+        <div class="meta-row">
+          <span class="meta-pill">간이스프링클러설비(NFTC 103A) · 시행 2024. 12. 1.</span>
+          <span class="meta-pill">화재조기진압용 스프링클러설비(NFTC 103B) · 시행 2024. 7. 1.</span>
+          <span class="meta-pill">21.1 ~ 21.6 · 표 8 · 도해 5</span>
+          <span class="meta-pill">시뮬레이터 2</span>
+          <span class="meta-pill">학습 30분</span>
+        </div>
+      </div>
+
+      <div class="ch-toc">
+        <b>이 장의 차례</b>
+        <ol>
+          <li><span>21.1</span>세 설비를 가르는 한 문장 — 수원 가정 헤드 수 × 헤드당 양 × 시간</li>
+          <li><span>21.2</span>간이는 어디에, 왜 — 여덟 갈래와 1,000 ㎡</li>
+          <li><span>21.3</span>간이의 물 — 2개·10분, 5개·20분, 그리고 0.1 ㎫</li>
+          <li><span>21.4</span>ESFR의 원리 — 뚫고 내려가는 물과 12개의 가정</li>
+          <li><span>21.5</span>압력표가 정하는 것 — 층고·저장높이·K → 압력 → 60분 수원</li>
+          <li><span>21.6</span>헤드의 자리 — 914 ㎜와 허용 상한 790 ㎜</li>
+        </ol>
+      </div>
+
+
+      <!-- ══ 21.1 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s211">
+        <h2><span class="sn">21.1</span>세 설비를 가르는 한 문장 — 수원 산정 헤드 수 × 헤드당 양 × 시간</h2>
+
+        <div class="sum-box">
+          <p><b class="sb-h">핵심결론</b> — 스프링클러설비의 수원은 <b>수원 산정 헤드 수 × 헤드당 방수량 × 버티는 시간</b>이다. 일반 스프링클러는 설치대상별 기준개수 표가, 간이는 대상물 종류가 헤드 수를 정하고, ESFR은 헤드 수를 <b>12개(3개 가지배관 × 각 4개)</b>로 두며 <b>층고·저장높이·헤드 형식·K값</b>이 최소방사압력과 헤드당 유량을 정한다.</p>
+          <p><b class="sb-d">설계의도</b> — 스프링클러는 불을 다 끄는 설비라기보다, 불이 자라는 속도보다 빠르게 충분한 물을 연료면에 대는 설비다. 설계의 자유도는 세 항이고, 이 셋이 수원·펌프·배관·전원을 모두 정한다.</p>
+        </div>
+
+        <p class="note-line"><b>답안지 목차</b> — Ⅰ. 제어와 진압의 차이 Ⅱ. 세 설비의 자리와 숫자 Ⅲ. 수원 산정 사슬이 갈리는 이유 Ⅳ. 세 항의 곱으로 본 385배</p>
+
+        <h3>① 제어와 진압은 목표가 다르다</h3>
+        <p>
+          제어는 불의 성장을 멈추고 주변으로 번지지 않게 하는 것이고, 진압은 타고 있는 연료면에 물을 대어 불꽃을 끄는 것이다.
+          일반 스프링클러와 간이는 제어를, 화재조기진압용은 진압을 목표로 한다.
+        </p>
+        <p class="note-line">근거: 적용범위(간이 1.1.1 · 화재조기진압용 1.1.1). 다만 제어·진압이라는 말 자체는 조문 용어가 아니라 설계 목표의 구분이다.</p>
+        <p>
+          목표가 다르면 필요한 물의 <b>성질</b>도 달라진다. 제어는 주변을 적시는 물이면 되지만, 진압은 위로 올라오는 뜨거운 기류를 지나 연료면에 닿는 물이어야 한다.
+          이 차이는 21.4에서 <b>연료면에 실제로 도달한 살수밀도(ADD)</b>와 <b>필요한 살수밀도(RDD)</b>라는 연구 개념으로 다시 만난다.
+        </p>
+
+        <h3>② 세 설비의 자리 — 표로 먼저 놓는다</h3>
+        <p class="tbl-cap">표 21-1 · 세 설비 1:1 비교</p>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>항목</th><th>일반 스프링클러(103)</th><th>간이(103A)</th><th>화재조기진압용(103B)</th></tr></thead>
+            <tbody>
+              <tr><td>설치 대상</td><td>특정소방대상물 일반</td><td>별표 4 제1호마목 여덟 갈래</td><td>랙크식창고</td></tr>
+              <tr><td>수원 산정 헤드 수<br />(수원·성능 검증 가정)</td><td>폐쇄형: 설치대상별 기준개수 표와 최다 설치층 조건(2.1.1.1)<br />개방형·수리계산은 별도(2.1.1.2)</td><td><b>2개</b>(대상물에 따라 <b>5개</b>)</td><td><b>12개</b> = 가장 먼 가지배관 3개 × 각 4개</td></tr>
+              <tr><td>헤드 선단</td><td>수리계산으로 정한 압력</td><td><b>0.1 ㎫ 이상</b>, <b>50 L/min 이상</b><br />(주차장 표준반응형 80 L/min — 해당 조건)</td><td><b>표 2.2.1의 최소방사압력 이상</b></td></tr>
+              <tr><td>수원 시간</td><td><b>20분</b></td><td><b>10분</b>(대상물에 따라 <b>20분</b>)</td><td><b>60분</b></td></tr>
+              <tr><td>방호구역</td><td>3,000 ㎡ 이하(기본 상한)</td><td><b>1,000 ㎡ 이하</b></td><td>3,000 ㎡ 이하</td></tr>
+              <tr><td>비상전원</td><td>20분</td><td><b>10분</b>(대상물에 따라 <b>20분</b>)</td><td>20분</td></tr>
+              <tr><td>헤드의 자리</td><td>수평거리·간격</td><td>수평거리 <b>2.3 m 이하</b></td><td>방호면적 <b>6.0~9.3 ㎡</b>, 반사판 <b>914 ㎜</b> 이상</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 수원·방수압력·방호구역(간이 2.1.1·2.2.1·2.3.1), 수원·헤드(화재조기진압용 2.2.1·2.7.1), 비교용 일반 기준(스프링클러설비 2.1·2.4·2.6).</p>
+
+        <p>
+          <b class="hl-exc">일반 스프링클러 칸의 20분·1.6 ㎥·3,000 ㎡·비상전원 20분은 12-14 검수본이 스프링클러설비 기준 원문과 대조한 값이다.</b>
+          1.6 ㎥는 80 L/min × 20분에 해당하는 <b>해당 조건의 헤드당 값</b>이고, 3,000 ㎡는 기본 상한이다(격자형 3,700 ㎡ 수리계산 조건은 별도).
+        </p>
+
+        <h3>③ 수원 산정 사슬이 셋 다 다르다</h3>
+        <p>세 설비의 수원을 같은 식으로 쓸 수 없는 이유는, <b>헤드 수·헤드당 방수량·시간을 각각 무엇으로 잡는지</b>가 다르기 때문이다.</p>
+        <ul class="ex-list">
+          <li><b>일반 스프링클러</b> — 폐쇄형은 수원 표의 <b>설치대상별 기준개수</b>와 <b>최다 설치층</b> 관련 조건이 기준개수를 정한다(2.1.1.1). 개방형과 수리계산은 별도 조항을 따른다(2.1.1.2). 1.6 ㎥는 그 수원 산정에서 헤드 하나에 두는 값이다.</li>
+          <li><b>간이</b> — <b>대상물의 종류</b>가 2개인지 5개인지를 정하고, 그것이 시간(10분·20분)과 함께 수원을 정한다.</li>
+          <li><b>화재조기진압용</b> — 수원 산정 헤드 수는 <b>12개(가장 먼 가지배관 3개 × 각 4개)</b> 가정으로 정해져 있고, <b>최대층고·최대저장높이·헤드 형식·K값</b> 조합이 표 2.2.1의 최소방사압력을 정하며, 그 압력이 헤드당 산정 유량을, 유량이 60분 수원을 정한다.</li>
+        </ul>
+        <p>
+          <b class="hl-num">이 차이가 가장 자주 뒤집히는 자리다.</b> 간이 문제에 일반 스프링클러의 1.6 ㎥를 곱하거나, ESFR에 간이의 20분을 넣으면 식은 맞는데 답만 틀린다.
+        </p>
+
+        <h3>④ 세 항의 곱 — 1 ㎥와 385.533 ㎥</h3>
+        <div class="fbox">
+          <span class="eqline eqline-math">Q = n × q × t &nbsp;·&nbsp; Q = 12 × 60 × K√(10p)</span>
+          <ul class="sym">
+            <li>n : 수원 산정에 쓰는 헤드 수(개) — 동시에 열릴 개수를 단정하는 값이 아니라 수원·성능 검증의 가정</li>
+            <li>q : 헤드 하나의 방수량(L/min) · t : 버텨야 하는 시간(분)</li>
+            <li>K : 헤드의 방수계수(제품 표기값, 예 K320) · p : 헤드선단의 최소방사압력(㎫)</li>
+            <li>10 : ㎫을 bar로 옮기는 눈금 계수(1 ㎫ = 10 bar) — 수두 m 환산 계수가 아니다</li>
+          </ul>
+          <p class="sym-eg">• 대입(간이) : n = 2개, q = 50 L/min, t = 10분</p>
+          <p class="sym-eg">• 전개(간이) : 2 × 50 × 10 = 1,000 L</p>
+          <p class="sym-eg">• 대입(ESFR) : K = 320, p = 0.28 ㎫ → √2.8 = 1.673320</p>
+          <p class="sym-eg">• 전개(ESFR) : 320 × 1.673320 ≈ 535.46 L/min(반올림 전 535.4624)</p>
+          <p class="sym-eg">• 전개(ESFR) : 12 × 535.4624 × 60 ≈ 385,532.94 L = 385.533 ㎥</p>
+          <p class="sym-eg">• 결론 : 간이 1,000 L = 1 ㎥, ESFR 약 385.533 ㎥ — <b>385.533배</b></p>
+          <p class="sym-eg">• 검산 : 385.533 ÷ 1 = 385.533 · 반올림 전 값으로 12 × 535.4624 = 6,425.55 L/min → × 60 ≈ 385,532.94 L</p>
+        </div>
+
+        <p>
+          두 값의 차이는 헤드 수(6배)와 시간(6배)만으로 36배이고, 나머지 10.7배는 헤드당 방수량에서 온다.
+          <b class="hl-trap">1 ㎥와 385.533 ㎥를 “큰 방이라서”로 설명하면 답안이 되지 않는다.</b> 세 항이 각각 얼마나 다른지를 적어야 한다.
+        </p>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 간이 대상 근린생활시설(바닥면적의 합계 1,000 ㎡ 이상)에 일반 스프링클러의 헤드당 값 1.6 ㎥를 그대로 적용해 1.6 ㎥ 저수조를 놓았다.</p>
+          <p><b>즉시 증상</b> — 2개·10분이면 1,000 L로 산술은 맞지만, 이 대상물은 5개·20분 대상이므로 50 L/min 예에서 5,000 L가 필요하다.</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 별표 4 제1호마목 2)가)에 해당하므로 5개·5,000 L(수원 2.1.1.2)와 가압 방식 제한(2.2.7)이 함께 걸린다.</p>
+        </div>
+
+        <figure class="fig">
+          <div class="fig-box">
+            <svg viewBox="0 0 560 250" role="img" aria-label="세 설비의 수원 산정 사슬을 세 패널로 비교한 개념도. 일반 스프링클러는 설치대상별 기준개수에서 수원으로, 간이는 대상물 종류에서 2개 또는 5개와 10분 또는 20분을 거쳐 수원으로, 화재조기진압용은 헤드 12개(가지배관 3개×각 4개) 가정과 최대층고·저장높이·K값에서 표 2.2.1의 최소방사압력을 거쳐 헤드당 유량과 60분 수원으로 이어진다">
+              <rect x="8" y="10" width="174" height="206" rx="10" class="box" fill-opacity="0.35" />
+              <text x="95" y="28" class="tk" font-size="10" text-anchor="middle">일반 스프링클러(103)</text>
+              <rect x="22" y="40" width="146" height="26" rx="6" class="bar-3" />
+              <text x="95" y="57" font-size="8.6" text-anchor="middle" class="tk">설치대상별 기준개수 표</text>
+              <line x1="95" y1="66" x2="95" y2="82" class="ln" />
+              <path d="M95 82 l-4 -7 h8 z" class="mk path" />
+              <rect x="22" y="84" width="146" height="26" rx="6" class="bar-2" />
+              <text x="95" y="101" font-size="8.6" text-anchor="middle" class="tk">최다 설치층·조건 확인</text>
+              <line x1="95" y1="110" x2="95" y2="126" class="ln" />
+              <path d="M95 126 l-4 -7 h8 z" class="mk path" />
+              <rect x="22" y="128" width="146" height="26" rx="6" class="bar-1" />
+              <text x="95" y="145" font-size="8.6" text-anchor="middle" class="tk">기준개수 × 1.6 ㎥ · 20분</text>
+              <text x="95" y="180" class="tm" font-size="7.8" text-anchor="middle">1.6 ㎥ = 80 L/min × 20분(해당 조건)</text>
+              <text x="95" y="196" class="tm" font-size="7.8" text-anchor="middle">방호구역 3,000 ㎡는 기본 상한</text>
+
+              <rect x="190" y="10" width="174" height="206" rx="10" class="box" fill-opacity="0.35" />
+              <text x="277" y="28" class="tk" font-size="10" text-anchor="middle">간이(103A)</text>
+              <rect x="204" y="40" width="146" height="26" rx="6" class="bar-3" />
+              <text x="277" y="57" font-size="8.6" text-anchor="middle" class="tk">대상물 종류(여덟 갈래)</text>
+              <line x1="277" y1="66" x2="277" y2="82" class="ln" />
+              <path d="M277 82 l-4 -7 h8 z" class="mk path" />
+              <rect x="204" y="84" width="146" height="26" rx="6" class="bar-2" />
+              <text x="277" y="101" font-size="8.6" text-anchor="middle" class="tk">2개·10분 / 5개·20분</text>
+              <line x1="277" y1="110" x2="277" y2="126" class="ln" />
+              <path d="M277 126 l-4 -7 h8 z" class="mk path" />
+              <rect x="204" y="128" width="146" height="26" rx="6" class="bar-1" />
+              <text x="277" y="145" font-size="8.6" text-anchor="middle" class="tk">× 50 L/min = 1,000 / 5,000 L</text>
+              <text x="277" y="180" class="tm" font-size="7.8" text-anchor="middle">주차장 표준반응형 80 L/min은 조건부</text>
+              <text x="277" y="196" class="tm" font-size="7.8" text-anchor="middle">5개·20분 대상은 가압 방식 제한(2.2.7)</text>
+
+              <rect x="372" y="10" width="180" height="206" rx="10" class="box" fill-opacity="0.35" />
+              <text x="462" y="28" class="tk" font-size="10" text-anchor="middle">화재조기진압용(103B)</text>
+              <rect x="386" y="40" width="152" height="26" rx="6" class="bar-3" />
+              <text x="462" y="57" font-size="8.6" text-anchor="middle" class="tk">최대층고·저장높이·K값</text>
+              <line x1="462" y1="66" x2="462" y2="82" class="ln" />
+              <path d="M462 82 l-4 -7 h8 z" class="mk path" />
+              <rect x="386" y="84" width="152" height="26" rx="6" class="bar-2" />
+              <text x="462" y="101" font-size="8.6" text-anchor="middle" class="tk">표 2.2.1 최소방사압력</text>
+              <line x1="462" y1="110" x2="462" y2="126" class="ln" />
+              <path d="M462 126 l-4 -7 h8 z" class="mk path" />
+              <rect x="386" y="128" width="152" height="26" rx="6" class="bar-1" />
+              <text x="462" y="145" font-size="8.6" text-anchor="middle" class="tk">√ 를 지나 유량 → 60분 수원</text>
+              <text x="462" y="180" class="tm" font-size="7.4" text-anchor="middle">수원 가정 12개(3개 가지배관×각 4개)</text>
+              <text x="462" y="196" class="tm" font-size="7.4" text-anchor="middle">층고·저장높이·K값 → 최소압력·헤드당 유량</text>
+            </svg>
+          </div>
+          <p class="fig-cap"><b>도해 21-1 · 세 설비의 수원 산정 사슬(개념도)</b> — 기호 : 기준개수·헤드 수(개), 압력(㎫), 유량(L/min), 시간(분), 수원(L).</p>
+        </figure>
+      </section>
+
+
+      <!-- ══ 21.2 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s212">
+        <h2><span class="sn">21.2</span>간이는 어디에, 왜 — 여덟 갈래와 1,000 ㎡</h2>
+
+        <div class="sum-box">
+          <p><b class="sb-h">핵심결론</b> — 간이스프링클러설비는 「소방시설 설치 및 관리에 관한 법률 시행령」 별표 4 제1호마목이 정한 <b>용도별 대상 여덟 갈래</b>에 설치한다(면적 기준은 갈래마다 100·300·600·1,000 ㎡로 다르다). 설치 대상의 범위와는 별개로, 설비의 <b>방호구역 하나의 바닥면적은 1,000 ㎡ 이하</b>로 묶는다(2.3.1.1).</p>
+          <p><b class="sb-d">설계의도</b> — 설치 대상을 면적과 재실자의 취약성으로 정했다. 같은 작은 건물이라도 거동이 불편하거나 창살이 있는 곳은 스스로 대피하기 어려우므로 넣고, 근린생활시설·복합건축물은 1,000 ㎡를 경계로 넣는다.</p>
+        </div>
+
+        <p class="note-line"><b>답안지 목차</b> — Ⅰ. 여덟 갈래 적용 대상 Ⅱ. 1,000 ㎡가 경계인 이유 Ⅲ. 방호구역 수와 유수검지장치 Ⅳ. 주택전용(2024. 12. 1. 신설)</p>
+
+        <h3>① 적용 대상은 여덟 갈래다</h3>
+        <p class="tbl-cap">표 21-2 · 간이 적용 대상 여덟 갈래</p>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>갈래</th><th>대상</th><th>경계</th></tr></thead>
+            <tbody>
+              <tr><td>1)</td><td>공동주택 중 <b>연립주택·다세대주택</b></td><td><b>주택전용 방식</b>을 적용하는 경우(2.11.1). 일반 간이스프링클러설비를 설치하는 경우는 2.11.1 단서에 따른다</td></tr>
+              <tr><td>2)</td><td>근린생활시설</td><td>가) 근린생활시설 바닥면적의 합계 <b>1,000 ㎡ 이상</b><br />나) 의원·치과의원·한의원 중 <b>입원실 또는 인공신장실</b>이 있는 것<br />다) 조산원·산후조리원 <b>연면적 600 ㎡ 미만</b></td></tr>
+              <tr><td>3)</td><td>의료시설</td><td>가) 종합병원·병원·치과병원·한방병원·요양병원 <b>600 ㎡ 미만</b><br />나) 정신의료기관·의료재활시설 <b>300 ㎡ 이상 600 ㎡ 미만</b><br />다) 같은 시설 <b>300 ㎡ 미만</b>이면서 <b>창살</b>이 있는 것</td></tr>
+              <tr><td>4)</td><td>교육연구시설 내 <b>합숙소</b></td><td>연면적 <b>100 ㎡ 이상</b>이면 모든 층</td></tr>
+              <tr><td>5)</td><td>노유자시설</td><td>가) 노유자 생활시설<br />나) 그 밖의 노유자시설 <b>300 ㎡ 이상 600 ㎡ 미만</b><br />다) 같은 시설 <b>300 ㎡ 미만</b>이면서 <b>창살</b>이 있는 것</td></tr>
+              <tr><td>6)</td><td>숙박시설</td><td>바닥면적의 합계가 <b>300 ㎡ 이상 600 ㎡ 미만</b></td></tr>
+              <tr><td>7)</td><td>임차한 <b>보호시설</b></td><td>출입국관리법 제52조제2항에 따른 보호시설로 사용하는 부분</td></tr>
+              <tr><td>8)</td><td><b>복합건축물</b></td><td>연면적 <b>1,000 ㎡ 이상</b>이면 모든 층</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 적용범위(1.1.1)가 인용하는 「소방시설 설치 및 관리에 관한 법률 시행령」 별표 4 제1호마목. 면적 기준은 별표의 표기를 그대로 따랐다. 이 면적들은 설치 대상의 용도별 범위이고, 표 21-2의 1,000 ㎡와 ②의 방호구역 1,000 ㎡(2.3.1.1)는 서로 다른 기준이다.</p>
+
+        <p>
+          표를 세로로 읽으면 경계값이 <b>100 · 300 · 600 · 1,000</b> 네 개로 모인다. <b class="hl-num">1,000 ㎡</b>는 큰 근린생활시설과 복합건축물의 경계다.
+        </p>
+        <p>
+          600 ㎡는 병원·숙박·조산원의 상한이고, 300 ㎡는 정신의료기관·노유자시설의 하한이다. 숙박시설은 범위를 줄여 쓰지 않고
+          <b>300 ㎡ 이상 600 ㎡ 미만</b>으로 적는다 — 경계 포함 여부가 판정을 바꾼다.
+        </p>
+
+        <h3>② 왜 1,000 ㎡인가 — 방을 작게 나누는 이유</h3>
+        <p>설치 대상의 범위(별표 4 제1호마목)와 별개로, 간이의 방호구역은 <b>1,000 ㎡ 이하</b>다(2.3.1.1). 일반 스프링클러의 3,000 ㎡보다 좁다. 이유는 두 가지다.</p>
+        <p>
+          첫째, 간이는 배관이 가늘고 수원이 작아 <b>한 구역이 넓어지면 가장 먼 헤드의 0.1 ㎫를 맞추기 어렵다.</b>
+          둘째, 유수검지장치 하나가 담당하는 범위가 좁아야 <b>물이 나간 곳을 빨리 찾는다.</b>
+        </p>
+        <p>
+          <b class="hl-exc">다만 방호구역은 층으로도 제한된다.</b> 하나의 방호구역은 <b>2개 층에 미치지 않도록</b> 하고,
+          <b>1개 층에 설치되는 간이헤드가 10개 이하인 경우에만</b> 3개 층 이내로 할 수 있다(2.3.1.3). 층을 묶으면 배관은 줄지만, 물이 나간 층을 찾는 시간이 늘어난다.
+        </p>
+
+        <h3>③ 방호구역 수를 세어 본다</h3>
+        <div class="fbox">
+          <span class="eqline eqline-math">N = ⌈A ÷ 1,000⌉</span>
+          <ul class="sym">
+            <li>N : 면적만으로 본 방호구역 수의 하한(개)</li>
+            <li>A : 간이스프링클러설비를 설치하는 부분의 바닥면적 합계(㎡)</li>
+            <li>1,000 : 방호구역 하나의 바닥면적 상한(㎡)</li>
+          </ul>
+          <p class="sym-eg">• 대입 : A = 2,400 ㎡ (1개 층에 있는 경우)</p>
+          <p class="sym-eg">• 전개 : 2,400 ÷ 1,000 = 2.4 → ⌈2.4⌉ = 3</p>
+          <p class="sym-eg">• 결론 : 면적만으로는 방호구역 3개, 유수검지장치도 3개 이상</p>
+          <p class="sym-eg">• 검산 : 2개로 잡으면 2,400 ÷ 2 = 1,200 ㎡ → 1,000 ㎡ 상한 초과 · 3 × 1,000 = 3,000 ㎡ ≥ 2,400 ㎡</p>
+        </div>
+        <p>
+          <b class="hl-trap">이 식은 면적만의 하한이다.</b> 층별 제한(2.3.1.3)은 따로 적용한다. 한 층의 간이헤드가 10개 이하일 때의 3개 층 완화가 적용되지 않는 층을
+          이 식의 계산에 합쳐 한 구역으로 묶지 않는다. 여러 층에 걸친 건물은 층마다 1,000 ㎡ 상한과 층 제한을 함께 확인한다.
+        </p>
+
+        <h3>④ 방호구역과 유수검지장치의 값</h3>
+        <p class="tbl-cap">표 21-3 · 방호구역·유수검지장치·송수구</p>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>항목</th><th>값</th><th>비고</th></tr></thead>
+            <tbody>
+              <tr><td>하나의 방호구역 바닥면적</td><td><b>1,000 ㎡ 이하</b></td><td>일반 스프링클러·화재조기진압용은 3,000 ㎡ 이하(기본 상한)</td></tr>
+              <tr><td>방호구역의 층</td><td><b>2개 층에 미치지 않도록</b></td><td>1개 층 간이헤드가 10개 이하이면 3개 층 이내</td></tr>
+              <tr><td>유수검지장치</td><td>방호구역마다 <b>1개 이상</b></td><td>화재 시 접근이 쉽고 점검하기 편리한 장소</td></tr>
+              <tr><td>유수검지장치의 높이</td><td>바닥에서 <b>0.8 m 이상 1.5 m 이하</b></td><td>실내 또는 보호용 철망으로 구획</td></tr>
+              <tr><td>유수검지장치실 개구부</td><td><b>가로 0.5 m 이상 · 세로 1 m 이상</b></td><td>출입문 상단에 “유수검지장치실” 표지</td></tr>
+              <tr><td>간이헤드에 공급되는 물</td><td>유수검지장치를 <b>지나도록</b></td><td>송수구를 통해 공급되는 물은 예외</td></tr>
+              <tr><td>송수구</td><td>구경 <b>65 ㎜</b>의 쌍구형 또는 단구형</td><td>송수배관 안지름 <b>40 ㎜ 이상</b>, 지면에서 <b>0.5 m 이상 1 m 이하</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 방호구역 및 유수검지장치(2.3.1) · 송수구(2.8.1).</p>
+
+        <h3>⑤ 2024년 12월에 새로 생긴 자리 — 주택전용</h3>
+        <p>
+          공동주택 중 연립주택·다세대주택에 <b>주택전용 간이스프링클러설비</b> 방식을 적용하는 경우, 이 방식은 <b>상수도에 직접 연결</b>하고
+          계량기 이후에 역류방지밸브·개폐표시형밸브·세대별 개폐밸브·간이헤드 순으로 둔다(2.11.1.1, 2024. 12. 1. 신설).
+        </p>
+        <p>
+          주택전용 방식을 적용하지 않고 일반 간이스프링클러설비를 설치하는 경우에는 2.11.1 단서에 따라 일반 조문을 따른다.
+        </p>
+        <p>
+          가장 큰 차이는 <b>면제</b>다. 주택전용에는 <b>가압송수장치·유수검지장치·제어반·음향장치·기동장치·비상전원을 적용하지 않을 수 있다</b>(2.11.1.5).
+          세대마다 펌프와 제어반을 넣는 비용을 없애고, 대신 수도 압력과 헤드의 성능으로 승부하는 구조다.
+          다만 주택전용의 방수압력·방수량은 2.2.1을 준용한다(2.11.1.2).
+        </p>
+        <p class="note-line">주택전용의 방수압력·방수량 준용은 2.11.1.2, 간이헤드·송수구 등에 적용되는 준용 규정은 2.11.1.4에 함께 둔다. 이 면제는 방식을 선택했을 때의 배관 순서·면제이지, 일반 간이설비의 기준을 없앤 것이 아니다.</p>
+        <p>
+          <b class="hl-trap">이 면제는 주택전용 방식에만 해당한다.</b> 같은 연립주택이라도 “본 공고에 따른 주택전용이 아닌” 간이스프링클러설비를 설치하면 면제가 적용되지 않는다(2.11.1 단서).
+          도면에서 어느 방식인지 먼저 확인해야 한다.
+        </p>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 2층짜리 근린생활시설(바닥면적 합계 1,800 ㎡)에 방호구역을 1개로 잡고, 1층 헤드 6개·2층 헤드 40개를 한 구역에 묶었다.</p>
+          <p><b>즉시 증상</b> — 1,000 ㎡ 상한을 넘고, 층 완화(3개 층)는 “1개 층 헤드 10개 이하”일 때만 되는데 2층이 40개다. 2층에서 물이 나가도 유수검지장치가 어느 층인지 바로 알려 주지 않는다.</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 방호구역 1,000 ㎡ 상한과 층 제한(2.3.1.1·2.3.1.3)에 모두 걸린다. 최소 2개 구역으로 나눈다.</p>
+        </div>
+      </section>
+
+
+      <!-- ══ 21.3 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s213">
+        <h2><span class="sn">21.3</span>간이의 물 — 2개·10분, 5개·20분, 그리고 0.1 ㎫</h2>
+
+        <div class="sum-box">
+          <p><b class="sb-h">핵심결론</b> — 간이의 수원은 2개 × 50 L/min × 10분 = 1,000 L가 기본이고, 별표 4 제1호마목 2)가)·6)·8)에 해당하면 5개 × 50 L/min × 20분 = 5,000 L다. 헤드 선단은 0.1 ㎫, 50 L/min이다.</p>
+          <p><b class="sb-d">설계의도</b> — 0.1 ㎫는 수두 약 10 m다. 고가수조 식의 10과 압력수조 식의 0.1이 같은 값에서 나온다. 간이는 “물이 10 m만 서 있어도 뿌릴 수 있는” 낮은 압력의 설비이고, 그래서 배관이 가늘고 캐비닛 하나로도 된다.</p>
+        </div>
+
+        <p class="note-line"><b>답안지 목차</b> — Ⅰ. 2개·10분과 5개·20분 Ⅱ. 0.1 ㎫·50 L/min과 주차장 80 L/min Ⅲ. 세 가압 방식의 식 Ⅳ. 배관·헤드·송수구의 좁은 자리</p>
+
+        <h3>① 수원은 두 줄이다</h3>
+        <p class="tbl-cap">표 21-4 · 간이 수원 두 줄과 주차장</p>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>대상</th><th>수원 산정 헤드 수(가정)</th><th>헤드 선단</th><th>시간</th><th>수원(산술 예)</th></tr></thead>
+            <tbody>
+              <tr><td>일반(2.1.1.2 기본)</td><td><b>2개</b></td><td>0.1 ㎫ · 50 L/min</td><td><b>10분</b></td><td><b>1,000 L</b></td></tr>
+              <tr><td>별표 4 제1호마목 <b>2)가)·6)·8)</b></td><td><b>5개</b></td><td>0.1 ㎫ · 50 L/min</td><td><b>20분</b></td><td><b>5,000 L</b></td></tr>
+              <tr><td>주차장에 <b>표준반응형헤드</b>(2.2.1 단서, 조건 충족 시)</td><td>2개(또는 5개)</td><td>0.1 ㎫ · <b>80 L/min</b></td><td>10분(또는 20분)</td><td><b>1,600 L</b>(또는 8,000 L)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 수원(2.1.1.2) · 방수압력(2.2.1). 표의 헤드 수는 수원·성능 검증의 가정이고, 조문은 헤드당 방수량과 시간을 정한다.</p>
+
+        <p>
+          <b class="hl-num">20분은 모든 간이에 적용되는 값이 아니다.</b> 별표 4 제1호마목 2)가)(근린생활시설 바닥면적의 합계 1,000 ㎡ 이상),
+          6)(숙박시설 바닥면적의 합계 300 ㎡ 이상 600 ㎡ 미만), 8)(복합건축물 연면적 1,000 ㎡ 이상)에 해당할 때만 5개·20분이 된다(2.1.1.2).
+        </p>
+        <p>같은 조문이 비상전원의 지속시간도 10분에서 20분으로 올린다(2.9.1.1).</p>
+        <p class="note-line">기본 1,000 L·5,000 L는 헤드당 50 L/min과 해당 수원 분기의 예이고, 상수도직결형에까지 일률적으로 저장수조를 설치하라는 뜻이 아니다.</p>
+
+        <h3>② 그럼 그 대상물에는 다른 제한이 하나 더 붙는다</h3>
+        <p>
+          2)가)·6)·8)에 해당하면 <b>상수도직결형과 캐비닛형을 제외한 가압송수장치</b>를 설치해야 한다(2.2.7).
+          20분을 버티려면 수도 압력이나 캐비닛 하나에 기대지 말고 별도의 가압송수장치를 두라는 뜻으로 읽힌다.
+        </p>
+        <p><b class="hl-exc">대상물 종류 하나가 수원의 헤드 수·시간·가압 방식 세 가지를 한꺼번에 바꾼다.</b> 2.1.1.2·2.2.7·2.9.1.1을 각각 확인한다.</p>
+
+        <h3>③ 0.1 ㎫와 세 가지 가압 방식</h3>
+        <p>
+          0.1 ㎫는 수두로 <b>10.19 m</b>이고, 조문은 이것을 <b>10 m</b>로 잡는다. 그래서 고가수조의 식이 <code>H = h₁ + 10</code>이고
+          압력수조의 식이 <code>P = p₁ + p₂ + 0.1</code>이다(2.2.3.1·2.2.4.1).
+        </p>
+
+        <p class="tbl-cap">표 21-5 · 세 가지 가압 방식</p>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>방식</th><th>식·기준</th><th>무엇을 더하는가</th></tr></thead>
+            <tbody>
+              <tr><td>펌프</td><td>정격토출량·정격토출압력, 체절운전 시 정격토출압력의 <b>140 % 초과 금지</b>, 정격토출량의 <b>150 %</b> 운전 시 정격토출압력의 <b>65 % 이상</b></td><td>펌프 성능 곡선(2.2.2.5)</td></tr>
+              <tr><td>고가수조</td><td><code>H = h₁ + 10</code></td><td>마찰손실수두 h₁ + 10 m(0.1 ㎫)</td></tr>
+              <tr><td>압력수조</td><td><code>P = p₁ + p₂ + 0.1</code></td><td>낙차 환산수두압 + 마찰손실수두압 + 0.1 ㎫</td></tr>
+              <tr><td>가압수조</td><td>간이헤드 2개(또는 5개)의 방수압·방수량을 <b>10분(또는 20분) 이상 유지</b></td><td>시간으로 규정(2.2.5.1)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 가압송수장치(2.2.2~2.2.5).</p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">Q = n × q × t &nbsp;·&nbsp; H = h₁ + 10</span>
+          <ul class="sym">
+            <li>Q : 수원의 양(L) · n : 수원 산정에 쓰는 간이헤드 수(개, 가정)</li>
+            <li>q : 간이헤드 하나의 방수량(L/min) · t : 버텨야 하는 시간(분)</li>
+            <li>H : 필요한 낙차(m) · h₁ : 배관의 마찰손실수두(m) · 10 : 0.1 ㎫의 환산수두(m, 조문 값)</li>
+          </ul>
+          <p class="sym-eg">• 대입 : n = 2, q = 50 L/min, t = 10분 (5개·20분이면 n = 5, t = 20)</p>
+          <p class="sym-eg">• 전개 : 2 × 50 × 10 = 1,000 L · 5 × 50 × 20 = 5,000 L</p>
+          <p class="sym-eg">• 대입(낙차) : h₁ = 12 m</p>
+          <p class="sym-eg">• 전개(낙차) : 12 + 10 = 22 m → 22 × 9.81 = 215.8 kPa ≈ 0.216 ㎫</p>
+          <p class="sym-eg">• 결론 : 수원 1,000 L(또는 5,000 L), 필요한 낙차 22 m</p>
+          <p class="sym-eg">• 검산 : 5,000 ÷ 1,000 = 5 = (5 ÷ 2) × (20 ÷ 10) · 0.216 ㎫ ≥ 0.1 ㎫ + 마찰분</p>
+        </div>
+
+        <p>
+          <b class="hl-trap">주차장의 1,600 L는 일반 스프링클러의 1.6 ㎥와 같은 숫자지만 유도가 다르다.</b>
+          일반은 80 L/min × 20분 × 1개(해당 조건의 예), 간이는 80 L/min × 10분 × 2개다. 숫자가 같다고 같은 식을 쓰면 5개·20분 대상 주차장에서 8,000 L를 1,600 L로 적게 된다.
+        </p>
+        <p class="note-line">
+          주차장 80 L/min은 아무 주차장에나 붙는 값이 아니다. 2.3.1.7(부설 주차장 부분은 습식 외의 방식, 예외 있음)과 2.6.1.9(표준반응형헤드)의 적용 조건을 먼저 확인하고,
+          시행령 별표 4 제1호바목 비해당 부분 등 대상 범위를 그 대상물 안에서 따로 본다. 대상 건물 전체에 자동 적용하지 않는다.
+        </p>
+
+        <h3>④ 배관과 헤드 — 간이에서도 지켜야 하는 좁은 자리</h3>
+        <ul class="ex-list">
+          <li><b>토너먼트 배관은 안 된다</b>(2.5.9.1). 교차배관에서 분기한 한쪽 가지배관에 설치하는 헤드는 <b>8개 이하</b>다(2.5.9.2).</li>
+          <li>수리계산으로 구경을 정할 때 <b>가지배관 유속 6 ㎧, 그 밖의 배관 10 ㎧</b>를 넘을 수 없다(2.5.3.3 단서).</li>
+          <li>하향식 간이헤드의 접속배관은 <b>가지배관 상부에서 분기</b>한다. 다만 수질이 먹는물 기준에 적합하고 덮개가 있는 저수조에서 공급받으면 측면·하부 분기가 가능하다(2.5.10).</li>
+          <li>간이헤드는 <b>폐쇄형</b>이고, 천장·반자·선반 등 각 부분으로부터의 <b>수평거리는 2.3 m 이하</b>다(2.6.1.1·2.6.1.3).</li>
+          <li>디플렉터와 천장·반자 사이는 <b>25 ㎜ 이상 102 ㎜ 이하</b>, 측벽형은 <b>102 ㎜ 이상 152 ㎜ 이하</b>다(2.6.1.4).</li>
+          <li>작동온도는 실내 최대 주위 천장온도가 <b>0 ℃ 이상 38 ℃ 이하이면 57~77 ℃</b>, <b>39 ℃ 이상 66 ℃ 이하이면 79~109 ℃</b>인 것을 쓴다(2.6.1.2).</li>
+          <li>부설 주차장 부분은 <b>습식 외의 방식</b>으로 해야 한다. 다만 동결 우려가 없거나 방지 구조·장치가 있으면 예외다(2.3.1.7). 주차장에는 <b>표준반응형 스프링클러헤드</b>를 설치한다(2.6.1.9).</li>
+        </ul>
+        <p class="note-line">근거: 배관 및 밸브(2.5) · 간이헤드(2.6).</p>
+
+        <p>
+          수평거리 2.3 m에서 헤드 하나가 덮는 면적을 세어 보면 이렇다. 정사각 배치의 간격 s는 가장 먼 점(네 헤드의 가운데)이 <code>s ÷ √2 ≤ 2.3 m</code>이어야 한다.
+          그러면 <b class="hl-num">s ≤ 3.25 m</b>이고, 헤드 하나의 면적은 3.25 × 3.25 = <b>10.56 ㎡</b>다.
+        </p>
+        <p class="note-line">근거: 간이헤드의 수평거리(2.6.1.3). 정사각 등간격 배치를 가정한 산술 예이며, 실제 배치는 천장 구조에 따른다.</p>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 1개 층에 간이헤드가 40개인 소규모 숙박시설(바닥면적 300 ㎡ 이상 600 ㎡ 미만)에서, 방호구역을 2개 층에 걸쳐 1개로 잡고 저수조는 1,000 L로 시공했다.</p>
+          <p><b>즉시 증상</b> — 숙박시설은 5개·20분 대상이므로 50 L/min 예에서 5,000 L가 필요하다. 1,000 L를 5개 × 50 L/min로 일정 방수하는 단순 모형에서는 4분이 걸린다(5분이 아니다).</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 수원(2.1.1.2)과 방호구역 층 제한(2.3.1.3)에 함께 걸린다. 저수조를 5,000 L로, 구역을 층별로 나눈다.</p>
+          <p class="note-line">4분은 일정 유량을 둔 산술 모형의 값이고, 실제 방수시간이나 법정 시간으로 단정하지 않는다.</p>
+        </div>
+
+        <!-- 시뮬레이터 ① -->
+        <div class="pw-sim" id="spk1">
+          <div class="pw-hd"><b>시뮬레이터 ① 간이 방·저수조 — 2개·10분과 5개·20분</b><span class="pw-tag" id="sk1Tag">일반 · 2개 · 10분 · 수조 · 50 L/min</span></div>
+          <div class="pw-stage"><span class="n" id="sk1StgN">0</span><span class="t" id="sk1Stg">0단계 정지 — 아직 재생 전입니다. 수원 산정 가정은 2개·10분(일반)입니다</span><span class="clk" id="sk1Clk">경과 0.0분</span></div>
+          <div class="pw-canvas">
+            <canvas id="sk1Cv" width="640" height="430" role="img" aria-label="간이스프링클러 방과 저수조의 3D 입체 공간 뷰. 천장의 간이헤드 중 수원 산정 가정 개수를 점선으로 표시하고, 옆의 저수조가 필요 저수량과 확보 저수량을 보여 주며, 방수 단계에서 물이 분사된다"></canvas>
+          </div>
+          <p class="pw-note">교육용 개념 모형 — 판정은 <b>원문 수치(1,000 L·5,000 L·1,600 L·8,000 L)</b>로만 합니다. 헤드 수는 <b>수원 산정 가정</b>이며, 화재 때 실제로 함께 열릴 개수를 뜻하지 않습니다. 🎵는 BGM까지 함께 끄는 마스터입니다.</p>
+          <p class="pw-note">시간 축 구분 — <b>설계 기준 시간</b>(조문의 수원 산정 시간, 10분 또는 20분) · <b>모형 고갈 시간</b>(확보 저수량 ÷ 표시유량, 일정 유량 가정) · <b>애니메이션 시간</b>(화면 재생 8초). 방수 누적 = min(확보량, 표시유량 × 방수 경과분).</p>
+          <div class="pw-grid">
+            <div class="pw-tile"><i>필요 저수량</i><b><span id="sk1Need">1,000</span> <small>L</small></b></div>
+            <div class="pw-tile"><i>확보 저수량</i><b><span id="sk1Have">1,000</span> <small>L</small></b></div>
+            <div class="pw-tile"><i>경과 누적 방수</i><b><span id="sk1Out">0</span> <small>L</small></b></div>
+            <div class="pw-tile"><i>설계 기준 시간</i><b><span id="sk1Time">10</span> <small>분</small></b></div>
+            <div class="pw-tile"><i>모형 고갈 시간(일정 유량 가정)</i><b><span id="sk1Empty">10.0</span> <small>분</small></b></div>
+            <div class="pw-tile"><i>애니메이션 시간</i><b><span id="sk1Dur">8</span> <small>초</small></b></div>
+            <div class="pw-tile"><i>헤드당 방수량</i><b><span id="sk1Q">50</span> <small>L/min</small></b></div>
+            <div class="pw-tile"><i>수원 산정 헤드 수(가정)</i><b><span id="sk1N">2</span> <small>개</small></b></div>
+            <div class="pw-tile"><i>표시 유량</i><b><span id="sk1Flow">0</span> <small>L/min</small></b></div>
+          </div>
+          <div class="pw-verdict">
+            <span class="pw-chip" id="sk1ChipA">—</span>
+            <span class="pw-chip" id="sk1ChipB">—</span>
+            <span class="pw-chip dim" id="sk1ChipC">진행 중 누적은 용량 판정과 비교하지 않습니다</span>
+          </div>
+          <div class="pw-ctl pw-core">
+            <button type="button" class="pw-btn" data-act="play" id="sk1Play" aria-pressed="false" title="그림·동선만 재생합니다. 해설은 나오지 않습니다">▶ 재생</button>
+            <button type="button" class="pw-btn" id="sk1Reset" aria-label="처음 상태로 초기화" title="초기화">↺</button>
+            <button type="button" class="pw-btn" data-narr="1" id="sk1NarrBtn" aria-pressed="false" aria-label="해설 듣기 — 지금 조건의 해설을 읽어 줍니다" title="해설 듣기 (다시 누르면 멈춤)">🔊 해설 듣기</button>
+            <button type="button" class="pw-btn" id="sk1Sfx" aria-pressed="false" aria-label="소리 전체(효과음·BGM) 켜기 또는 끄기" title="소리 전체 켜기/끄기 (BGM 포함)">🎵</button>
+            <button type="button" class="pw-btn" id="sk1Bgm" aria-pressed="false" aria-label="앰비언트 BGM 켜기 또는 끄기" title="BGM">🎧</button>
+          </div>
+          <div class="pw-scen" role="group" aria-label="상황 시나리오">
+            <button type="button" class="pw-scen-btn ok on" id="sk1Base" aria-pressed="true"><b>정상 2개·10분</b><small>일반 · 수조 · 1,000 L 확보</small></button>
+            <button type="button" class="pw-scen-btn ok" id="sk1Dorm" aria-pressed="false"><b>5개·20분</b><small>별표 대상 · 수조 · 5,000 L 확보</small></button>
+            <button type="button" class="pw-scen-btn bad" id="sk1Short" aria-pressed="false"><b>저수조 부족</b><small>별표 대상인데 1,000 L만 확보</small></button>
+            <button type="button" class="pw-scen-btn bad" id="sk1Direct" aria-pressed="false"><b>상수도직결형</b><small>별표 대상에 직결형 — 2.2.7 위반</small></button>
+          </div>
+          <details class="pw-more">
+            <summary id="sk1Sum" aria-expanded="false">세부 조건 열기</summary>
+            <div class="pw-modes two" id="sk1S">
+              <button type="button" class="pw-mode on" data-s="gen">일반 대상<small>2개·10분</small></button>
+              <button type="button" class="pw-mode" data-s="spec">별표 4 제1호마목 2)가)·6)·8)<small>5개·20분 · 2.2.7 제한</small></button>
+            </div>
+            <div class="pw-modes" id="sk1Sup">
+              <button type="button" class="pw-mode on" data-v="tank">수조 방식<small>저장수조</small></button>
+              <button type="button" class="pw-mode" data-v="direct">상수도직결형<small>별표 대상 제한</small></button>
+              <button type="button" class="pw-mode" data-v="cabinet">캐비닛형<small>별표 대상 제한</small></button>
+            </div>
+            <div class="pw-slider">
+              <label>부설 주차장 표준반응형헤드(조건 충족 시) <b><span id="sk1PkV">꺼짐</span></b></label>
+              <input type="range" id="sk1Pk" min="0" max="1" step="1" value="0" aria-label="주차장 표준반응형헤드 조건 충족 여부" />
+            </div>
+            <div class="pw-slider">
+              <label>확보 저수량 <b><span id="sk1HaveV">1,000</span> L</b></label>
+              <input type="range" id="sk1HaveIn" min="0" max="8000" step="100" value="1000" aria-label="확보 저수량" />
+            </div>
+            <p class="pw-hint"><b>실패 조건 체험</b> — 대상을 <b>별표 4 제1호마목 2)가)·6)·8)</b>로 바꾸고 급수 방식을 <b>상수도직결형</b>으로 두면, 필요 저수량이 5,000 L로 뛰고 “상수도직결형·캐비닛형은 쓸 수 없다(2.2.7)” 배지가 뜹니다. 수조 방식으로 되돌리고 확보 저수량을 5,000 L로 올리면 용량이 충족됩니다.</p>
+          </details>
+          <details class="sim-fold">
+            <summary>공식 → 대입 → 중간 전개 → 검산 펼치기</summary>
+            <p class="sf-row"><span>공식</span> Q = n × q × t</p>
+            <p class="sf-row"><span>대입</span> n = <b id="sk1E1">2개</b> · q = <b id="sk1E2">50 L/min</b> · t = <b id="sk1E3">10분</b> · 확보 <b id="sk1E4">1,000 L</b></p>
+            <p class="sf-row"><span>중간</span> <b id="sk1E5">2 × 50 × 10 = 1,000 L</b></p>
+            <p class="sf-row"><span>검산</span> <b id="sk1E6">5,000 ÷ 1,000 = 5 = (5 ÷ 2) × (20 ÷ 10)</b></p>
+          </details>
+          <p class="pw-narr" id="sk1Narr">일반 대상입니다. 수원 산정 가정은 간이헤드 2개, 헤드당 50 리터 매 분, 10분입니다. 필요한 저수량은 1,000 리터이고, 확보 저수량은 1,000 리터입니다.</p>
+        </div>
+
+        <figure class="fig">
+          <div class="fig-box">
+            <svg viewBox="0 0 560 250" role="img" aria-label="간이 방 단면 개념도. 천장에 간이헤드 2개가 열려 있고 점선으로 5개 가정을 함께 표시하며, 아래 저수조가 1세제곱미터와 5세제곱미터 눈금으로 10분과 20분 기준을 보여 준다">
+              <rect x="24" y="30" width="300" height="150" rx="6" class="box" fill-opacity="0.3" />
+              <line x1="24" y1="30" x2="324" y2="30" class="ln-ink" />
+              <text x="174" y="20" class="tk" font-size="9.6" text-anchor="middle">천장 · 간이헤드(폐쇄형, 수평거리 2.3 m 이하)</text>
+              <g class="mk-g"><path d="M74 30 v14 h14 v-14 z" /></g>
+              <g class="mk-g"><path d="M134 30 v14 h14 v-14 z" /></g>
+              <g class="mk path" opacity="0.55"><path d="M194 30 v14 h14 v-14 z" /></g>
+              <g class="mk path" opacity="0.55"><path d="M254 30 v14 h14 v-14 z" /></g>
+              <g class="mk path" opacity="0.55"><path d="M294 30 v14 h14 v-14 z" /></g>
+              <text x="84" y="64" class="tg" font-size="8" text-anchor="middle">실선 2개</text>
+              <text x="240" y="64" class="tm" font-size="7.6" text-anchor="middle">점선 5개 = 수원 산정 가정(동시 개방 단정 아님)</text>
+              <line x1="81" y1="44" x2="81" y2="110" class="ln-b dash" />
+              <line x1="141" y1="44" x2="141" y2="110" class="ln-b dash" />
+              <rect x="50" y="110" width="160" height="8" rx="3" class="bar-2" />
+              <text x="130" y="134" class="tb" font-size="8.4" text-anchor="middle">0.1 ㎫ · 50 L/min (주차장 조건 시 80)</text>
+              <text x="130" y="152" class="tm" font-size="7.8" text-anchor="middle">2개면 1,000 L, 5개면 5,000 L — 산술 예</text>
+              <text x="130" y="168" class="tm" font-size="7.8" text-anchor="middle">방호구역 1,000 ㎡ 이하 · 2개 층 미만</text>
+
+              <rect x="350" y="70" width="80" height="110" rx="6" class="box" />
+              <rect x="352" y="108" width="76" height="70" rx="4" class="bar-2" />
+              <text x="390" y="60" class="tk" font-size="9.4" text-anchor="middle">저수조</text>
+              <text x="390" y="148" class="tk" font-size="8.6" text-anchor="middle">1,000 L</text>
+              <text x="390" y="162" class="tm" font-size="7.6" text-anchor="middle">10분 기준</text>
+              <rect x="452" y="18" width="90" height="162" rx="6" class="box" />
+              <rect x="454" y="62" width="86" height="116" rx="4" class="bar-1" fill-opacity="0.55" />
+              <text x="497" y="12" class="tk" font-size="9.4" text-anchor="middle">5개·20분</text>
+              <text x="497" y="112" class="tk" font-size="8.6" text-anchor="middle">5,000 L</text>
+              <text x="497" y="128" class="tm" font-size="7.6" text-anchor="middle">2.2.7 가압 제한</text>
+              <text x="497" y="144" class="tm" font-size="7.6" text-anchor="middle">직결·캐비닛 제외</text>
+              <line x1="350" y1="196" x2="540" y2="196" class="ln-soft" />
+              <text x="445" y="212" class="tm" font-size="7.8" text-anchor="middle">시간 : 10분 / 20분 (수원 산정) · 비상전원도 같은 조건에서 10분 / 20분</text>
+              <text x="445" y="228" class="tm" font-size="7.8" text-anchor="middle">0.1 ㎫ ≈ 수두 10.19 m → 고가수조 H = h₁ + 10</text>
+            </svg>
+          </div>
+          <p class="fig-cap"><b>도해 21-2 · 간이 방의 단면과 수원 두 줄(개념도)</b> — 기호 : 헤드 수(개), 방수량(L/min), 시간(분), 수원(L). 값은 원문 수치와 산술 예입니다.</p>
+        </figure>
+      </section>
+
+
+      <!-- ══ 21.4 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s214">
+        <h2><span class="sn">21.4</span>ESFR의 원리 — 뚫고 내려가는 물과 12개의 가정</h2>
+
+        <div class="sum-box">
+          <p><b class="sb-h">핵심결론</b> — 화재조기진압용 헤드는 진압을 목표로 하는 헤드이고, 조문은 그 조건을 수원 산정 헤드 12개(가장 먼 가지배관 3개 × 각 4개의 가정), 수원 60분, 작동온도 74 ℃ 이하, 방호면적 6.0~9.3 ㎡로 적었다.</p>
+          <p><b class="sb-d">설계의도</b> — 높은 창고에서는 불이 이미 커진 뒤에 물을 대야 하는 상황을 상정한다. 조문은 큰 K값, 낮은 작동온도, 표 2.2.1의 높은 헤드선단 최소방사압력으로 그 조건을 정한다. 플룸·물방울 거동은 이 조문값과 분리해 배경 지식으로만 다룬다.</p>
+        </div>
+
+        <p class="note-line"><b>답안지 목차</b> — Ⅰ. 제어와 진압을 가르는 숫자 Ⅱ. 플룸과 ADD·RDD(배경 지식) Ⅲ. RTI(배경 지식) Ⅳ. 12개 = 3개 가지배관 × 각 4개</p>
+
+        <h3>① 제어와 진압을 숫자로 가른다</h3>
+        <p>
+          조문에서 진압형의 조건을 이루는 숫자는 네 개다. <b class="hl-num">수원 산정 헤드 12개</b>(가정), <b>수원 60분</b>, <b>작동온도 74 ℃ 이하</b>,
+          <b>헤드 방호면적 6.0~9.3 ㎡</b>다(수원 2.2.1 · 헤드 2.7.1.1·2.7.1.7).
+        </p>
+        <p>
+          일반 스프링클러보다 헤드를 촘촘히 깔고, 더 낮은 온도에서 열리게 하고, 더 오래 버티게 한 것이다.
+          여기서 74 ℃ 이하는 <b>정격 작동온도의 상한</b>이고, 헤드 주위 온도가 38 ℃ 이상인 조건에서 공인 화재시험을 받은 헤드여야 한다는
+          <b>시험 조건(2.7.1.7)</b>과는 다른 자리다. 두 값을 한 문장으로 뭉뚱그리지 않는다.
+        </p>
+
+        <h3>② 플룸이 물을 밀어낸다 — ADD와 RDD</h3>
+        <p>
+          불 위에서는 뜨거운 기류가 위로 솟는다. 헤드에서 떨어진 물방울이 이 기류를 만나면 아래로 가지 못하고 위로 밀려 올라가거나 옆으로 날아갈 수 있다.
+          그래서 “뿌린 양”과 “연료면에 닿은 양”이 다르다.
+        </p>
+        <ul class="ex-list">
+          <li><b>ADD(Actual Delivered Density)</b> — 화염 플룸을 통과해 연소 중인 적재물 윗면에 <b>실제로 도달한</b> 단위면적당 살수밀도.</li>
+          <li><b>RDD(Required Delivered Density)</b> — 그 연료를 진압하는 데 <b>필요한</b> 살수밀도.</li>
+          <li>연구 문헌은 진압 성립의 조건을 <code>ADD ≥ RDD</code>로 설명한다. 살수량만 늘리는 것이 아니라 물이 연료면까지 도달해야 한다는 개념이다.</li>
+        </ul>
+        <p class="note-line">근거: ESFR 연구의 ADD·RDD 개념(기준 원문 외 배경 지식). 이 두 값은 조문에 없으므로 수치 판정의 근거로 삼지 않는다.</p>
+        <p>
+          <b class="hl-exc">표 2.2.1의 최소방사압력과 K값은 헤드선단의 최소 압력과 유량을 정할 뿐, 액적의 지름이나 ADD·RDD를 확정하지 않는다.</b>
+          압력이나 K가 크면 물방울이 커진다는 식의 단정으로 연결하지 않는다.
+        </p>
+        <p>
+          같은 화재출력에서 천장 높이만 바꾼 경우의 플룸과, 저장높이·화재출력·헤드 유동이 함께 바뀌는 경우는 별개의 조건이다.
+          이 장의 도해와 시뮬레이터에서 물방울 크기·분포를 그릴 때는 시험·제품 데이터가 없으므로 <b>경향 모형</b>으로만 표시하고, 적합 판정에 쓰지 않는다.
+        </p>
+
+        <h3>③ RTI — 얼마나 빨리 열리는가</h3>
+        <p>
+          RTI(Response Time Index)는 감열부가 열을 받아 작동할 때까지의 민감도를 나타내는 지표다. 값이 작을수록 빨리 열린다.
+          조기반응형 헤드에서 문헌이 쓰는 수준은 <b>28 (m·s)<sup>1/2</sup></b> 근처다.
+        </p>
+        <p>
+          <b class="hl-trap">28은 법정 기준값이 아니다.</b> 조문은 RTI를 정하지 않는다. 12-14 회차 검수에서도 “대표값으로 고정하지 말 것”이 지적되어,
+          이 장은 <b>문헌 수준의 값</b>으로만 적고 제품별 값은 형식승인 시험 자료에서 확인하도록 남긴다.
+        </p>
+
+        <h3>④ 12개는 3 × 4다</h3>
+        <p>
+          조문은 숫자 12를 쓰지 않는다. “수리학적으로 가장 먼 가지배관 <b>3개</b>에 각각 <b>4개</b>의 헤드가 개방되었을 때”라고 쓴다(수원 2.2.1). 3 × 4 = 12다.
+        </p>
+        <p>
+          <b class="hl-exc">12개는 수원·성능 검증의 가정이다.</b> 감열 순간에 12개가 함께 열린다는 뜻도, 다음 헤드가 열리는 개방 트리거가 된다는 뜻도 아니다.
+          화재가 12개가 열릴 때까지 자란다고도 적지 않는다. 한쪽 가지배관에 설치하는 헤드 수의 기준(2.5.10.3)과도 다른 자리의 수다.
+        </p>
+
+        <div class="fbox">
+          <span class="eqline eqline-math">A₁₂ = 12 × A<sub>h</sub> &nbsp;·&nbsp; d<sub>s</sub> = (12 × q) ÷ A₁₂</span>
+          <ul class="sym">
+            <li>A₁₂ : 12개 헤드가 덮는 면적(㎡) · A<sub>h</sub> : 헤드 하나의 방호면적(㎡)</li>
+            <li>d<sub>s</sub> : 그 면적에 떨어지는 단위면적당 방수량(L/(min·㎡)) · q : 헤드 하나의 방수량(L/min)</li>
+          </ul>
+          <p class="sym-eg">• 대입 : A<sub>h</sub> = 9.3 ㎡(상한), q = 535.4624 L/min(K320·0.28 ㎫, 반올림 전)</p>
+          <p class="sym-eg">• 전개 : 12 × 9.3 = 111.6 ㎡ · 12 × 535.4624 = 6,425.55 L/min</p>
+          <p class="sym-eg">• 전개 : 6,425.55 ÷ 111.6 ≈ 57.58</p>
+          <p class="sym-eg">• 결론 : 12개가 덮는 면적 111.6 ㎡, 그 위에 약 57.58 L/(min·㎡)가 떨어진다</p>
+          <p class="sym-eg">• 검산 : √111.6 ≈ 10.56 m → 10.56 m × 10.56 m · 57.58 L/(min·㎡) = 57.58 ㎜/min</p>
+        </div>
+        <p>
+          이 값은 <b class="hl-num">산술 예</b>다. 실제 설계밀도는 배치·압력·저장 형태로 정해지고, 조문은 살수밀도를 직접 규정하지 않는다.
+          계산의 목적은 “12개의 물이 10 m × 10 m 남짓에 집중된다”는 규모를 잡는 것이다.
+        </p>
+
+        <h3>⑤ 설치하면 안 되는 물품</h3>
+        <p>
+          <b>제4류 위험물</b>, 그리고 <b>타이어·두루마리 종이·섬유류·섬유제품 등 연소 시 화염의 속도가 빠르고 방사된 물이 하부까지 도달하지 못하는 것</b>에는
+          설치해서는 안 된다. 다만 그 물품에 대한 화재시험 등 공인기관의 시험을 받은 것은 제외한다(2.14.1).
+        </p>
+        <p>
+          조문은 설치제외의 이유를 따로 적지 않는다. 교재 서술로는 유류가 물에 젖지 않고 흘러넘쳐 불을 넓힌다는 점, 타이어·종이 더미는 물이 하부까지 닿기 어렵다는 점이
+          배경으로 설명된다. 실제 도달 여부는 제품과 공인 화재시험 자료로 확인할 몫이다.
+        </p>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 종이 더미를 쌓아 두는 창고에 ESFR 헤드를 설치하고, 공인기관 화재시험 자료 없이 “진압형이니까 된다”고 판단했다.</p>
+          <p><b>즉시 증상</b> — 조문상 설치제외 물품에 해당할 수 있고, 공인 화재시험을 받은 헤드가 아니면 그 물품에 설치할 수 없다. 실제 진압 여부는 시험 자료로 확인할 몫이다.</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 설치제외(2.14.1)에 해당한다. 공인기관 시험을 받은 것이 아니면 설치할 수 없다.</p>
+        </div>
+
+        <figure class="fig">
+          <div class="fig-box">
+            <svg viewBox="0 0 560 250" role="img" aria-label="플룸과 ADD, RDD를 설명하는 두 패널 개념도. 왼쪽은 작은 물방울이 상승 기류에 밀려 올라가는 모습, 오른쪽은 큰 물방울이 기류를 지나 연료면에 닿는 모습이며 ADD가 RDD 이상이면 진압이 성립한다는 연구 문헌의 개념을 표시한다. 물방울 크기는 경향을 보여 주는 모형이다">
+              <rect x="10" y="10" width="262" height="214" rx="10" class="box" fill-opacity="0.3" />
+              <text x="141" y="30" class="tk" font-size="10" text-anchor="middle">작은 물방울 — 상승 기류에 밀림</text>
+              <line x1="30" y1="48" x2="252" y2="48" class="ln-ink" />
+              <text x="141" y="44" class="tm" font-size="7.6" text-anchor="middle">헤드</text>
+              <path d="M110 182 q10 -40 22 -78 q8 -26 12 -50 q4 22 12 50 q12 38 22 78 z" class="f-flame" fill-opacity="0.35" />
+              <path d="M96 120 q-10 -30 8 -50" class="ln-b dash" />
+              <path d="M170 130 q16 -36 2 -62" class="ln-b dash" />
+              <path d="M60 96 q-14 -24 4 -46" class="ln-b dash" />
+              <circle cx="74" cy="96" r="3" class="bar-1" />
+              <circle cx="108" cy="78" r="3" class="bar-1" />
+              <circle cx="178" cy="88" r="3" class="bar-1" />
+              <circle cx="200" cy="112" r="3" class="bar-1" />
+              <text x="141" y="206" class="tb" font-size="8.4" text-anchor="middle">도달한 양 &lt; 필요한 양 → ADD &lt; RDD</text>
+              <text x="141" y="220" class="tm" font-size="7.4" text-anchor="middle">물방울 크기·기류는 경향 모형 표시</text>
+
+              <rect x="288" y="10" width="262" height="214" rx="10" class="box" fill-opacity="0.3" />
+              <text x="419" y="30" class="tk" font-size="10" text-anchor="middle">큰 물방울 — 기류를 지나 연료면에 닿음</text>
+              <line x1="308" y1="48" x2="530" y2="48" class="ln-ink" />
+              <text x="419" y="44" class="tm" font-size="7.6" text-anchor="middle">헤드</text>
+              <path d="M388 182 q10 -40 22 -78 q8 -26 12 -50 q4 22 12 50 q12 38 22 78 z" class="f-flame" fill-opacity="0.35" />
+              <line x1="360" y1="56" x2="360" y2="178" class="ln-b" />
+              <line x1="419" y1="56" x2="419" y2="178" class="ln-b" />
+              <line x1="478" y1="56" x2="478" y2="178" class="ln-b" />
+              <circle cx="360" cy="82" r="5" class="bar-1" />
+              <circle cx="419" cy="110" r="5" class="bar-1" />
+              <circle cx="478" cy="142" r="5" class="bar-1" />
+              <path d="M330 182 h178" class="ln-thick" />
+              <text x="419" y="206" class="tg" font-size="8.4" text-anchor="middle">도달한 양 ≥ 필요한 양 → ADD ≥ RDD (개념)</text>
+              <text x="419" y="220" class="tm" font-size="7.4" text-anchor="middle">조문의 판정값은 헤드선단 최소방사압력과 K값</text>
+            </svg>
+          </div>
+          <p class="fig-cap"><b>도해 21-3 · 플룸과 ADD·RDD(개념도)</b> — 연구 문헌의 배경 개념이며 조문 수치가 아닙니다. 물방울 크기·궤적은 시험 데이터가 없는 경향 모형입니다.</p>
+        </figure>
+      </section>
+
+
+      <!-- ══ 21.5 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s215">
+        <h2><span class="sn">21.5</span>압력표가 정하는 것 — 층고·저장높이·K → 압력 → 60분 수원</h2>
+
+        <div class="sum-box">
+          <p><b class="sb-h">핵심결론</b> — 최소방사압력 표는 최대층고·최대저장높이·K값 다섯 열로 헤드선단의 최소방사압력을 정하고, 그 압력과 수원 산정 헤드 12개(가정)·60분이 기본 수원을 정한다. 표에 값이 없는 조합은 값이 없다 — 외삽하지 않는다.</p>
+          <p><b class="sb-d">설계의도</b> — 층고·저장높이 조합이 높을수록 표는 더 높은 헤드선단 최소방사압력을 요구한다. 표는 헤드선단에서 보장해야 할 최소 압력과 그에 따른 유량의 기준이며, 액적 크기나 실제 진압 성립을 확정하는 값이 아니다.</p>
+        </div>
+
+        <p class="note-line"><b>답안지 목차</b> — Ⅰ. 5행 × 5열 표의 읽는 법 Ⅱ. 빈 칸(—)의 뜻 Ⅲ. 식 (2.2.1)과 60분 Ⅳ. 옥상 추가 수원과 비상전원 20분</p>
+
+        <h3>① 표를 두 축으로 읽는다</h3>
+        <p class="tbl-cap">표 21-6 · 화재조기진압용 헤드의 최소방사압력(표 2.2.1)</p>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>최대층고(m)</th><th>최대저장높이(m)</th><th>K360 하향</th><th>K320 하향</th><th>K240 하향</th><th>K240 상향</th><th>K200 하향</th></tr></thead>
+            <tbody>
+              <tr><td>13.7</td><td>12.2</td><td><b>0.28</b></td><td><b>0.28</b></td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>13.7</td><td>10.7</td><td><b>0.28</b></td><td><b>0.28</b></td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>12.2</td><td>10.7</td><td>0.17</td><td>0.28</td><td>0.36</td><td>0.36</td><td><b>0.52</b></td></tr>
+              <tr><td>10.7</td><td>9.1</td><td>0.14</td><td>0.24</td><td>0.36</td><td>0.36</td><td><b>0.52</b></td></tr>
+              <tr><td>9.1</td><td>7.6</td><td>0.10</td><td>0.17</td><td>0.24</td><td>0.24</td><td>0.34</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">값의 단위는 ㎫. 12-13 06:10 검수본이 국가법령정보센터 공고 원문에서 옮긴 값을 그대로 쓴다. 근거: 헤드(2.2.1·2.7.1.7).</p>
+
+        <p>
+          세로로 읽으면 <b>층고와 저장높이가 함께 낮아질수록 압력이 내려간다.</b> 가로로 읽으면 <b>K값이 작을수록 압력이 올라간다.</b>
+          유량은 K에 √(10p)를 곱해 만들어지므로, 같은 유량을 내려면 작은 K일수록 더 높은 압력이 필요하다.
+        </p>
+        <p class="note-line">표의 압력은 펌프 설정압이 아니라 <b>헤드선단 잔압</b>으로 맞춰야 하는 최소방사압력이다. 펌프 설정압과 마찰손실은 별도 계산이다.</p>
+
+        <h3>② 빈 칸은 0이 아니다</h3>
+        <p>
+          13.7 m 층고 두 행에서 K240·K200 열이 비어 있다. <b class="hl-num">—</b>는 “값이 없다”는 뜻이다.
+          0으로 읽거나 옆 칸에서 외삽하면 안 되고, 그 조합은 <b>표에 제시되지 않은 조합</b>으로 두고 판정하지 않는다.
+        </p>
+        <p>
+          <b class="hl-trap">표에 없는 조합에 임의의 압력을 넣어 계산하면 그 값은 법정 최소 수원이 아니다.</b>
+          화면과 답안에서는 “임의 압력의 계산값”으로 구분해 적는다.
+        </p>
+
+        <h3>③ 식 (2.2.1) — 압력이 유량이 되고, 유량이 60분 수원이 된다</h3>
+        <div class="fbox">
+          <span class="eqline eqline-math">Q = 12 × 60 × K√(10p)</span>
+          <ul class="sym">
+            <li>Q : 기본 수원의 양(L, 60분 기준)</li>
+            <li>12 : 수원 산정에 쓰는 헤드 수(개, 가정) — 가장 먼 가지배관 3개 × 각 4개</li>
+            <li>60 : 방수 시간(분)</li>
+            <li>K : 헤드의 방수계수(제품 표기값, 예 K320) · p : 헤드선단의 최소방사압력(㎫)</li>
+            <li>10 : ㎫을 bar로 옮기는 눈금 계수(1 ㎫ = 10 bar). 수두 m 환산 계수가 아니다(0.1 ㎫ ≈ 10.2 m)</li>
+          </ul>
+          <p class="sym-eg">• 대입 : K = 320, p = 0.28 ㎫ (최대층고 13.7 m·최대저장높이 10.7 m 행의 K320 하향식)</p>
+          <p class="sym-eg">• 전개 : √(10 × 0.28) = √2.8 = 1.673320 → 320 × 1.673320 ≈ 535.46 L/min</p>
+          <p class="sym-eg">• 전개 : 12 × 535.4624 ≈ 6,425.55 L/min → × 60 ≈ 385,532.94 L (반올림 전 값으로 계산)</p>
+          <p class="sym-eg">• 결론 : Q ≈ 385,532.94 L = <b>385.533 ㎥</b> — 기본 수원</p>
+          <p class="sym-eg">• 검산 : 320 × √2.8 × 720 = 535.4624 × 720 ≈ 385,532.94 L · 385,532.94 ÷ 1,000 ≈ 385.533 ㎥</p>
+        </div>
+
+        <p>
+          같은 표의 다른 칸으로 검산해 본다. 최대층고 9.1 m·최대저장높이 7.6 m 행의 K200 하향식은 p = 0.34 ㎫이다.
+          <code>√3.4 = 1.843909 → 200 × 1.843909 = 368.78 L/min → × 12 × 60 ≈ 265,522.88 L = 265.523 ㎥</code>다.
+        </p>
+        <p>
+          <b class="hl-num">60분</b>은 수원 산정 시간이다. 같은 설비의 비상전원은 <b>20분 이상</b>(2.11)이고, 별도 가압수조의 압력 유지는 <b>20분</b>(2.3.4.1)이다.
+          20분은 60분 수원을 대신하지 않는다.
+        </p>
+
+        <h3>④ 압력이 두 배면 유량은 1.41배</h3>
+        <p>
+          식의 √ 때문에 유량은 압력의 제곱근에 비례한다. K320에서 <code>0.28 → 0.52 ㎫</code>로 올리면 <code>535.46 → 729.71 L/min</code>으로 <b>1.363배</b>가 되고,
+          <code>0.28 → 0.56 ㎫</code>(정확히 두 배)이면 <b>√2 ≈ 1.414배</b>다.
+        </p>
+        <div class="fbox">
+          <span class="eqline eqline-math">q₂ ÷ q₁ = √(p₂ ÷ p₁)</span>
+          <ul class="sym">
+            <li>q₁·q₂ : 압력 p₁·p₂에서 같은 헤드의 방수량(L/min)</li>
+          </ul>
+          <p class="sym-eg">• 대입 : p₁ = 0.28 ㎫, p₂ = 0.52 ㎫ (K320)</p>
+          <p class="sym-eg">• 전개 : √(0.52 ÷ 0.28) = √1.857143 = 1.36277</p>
+          <p class="sym-eg">• 결론 : 535.46 × 1.36277 ≈ 729.71 L/min</p>
+          <p class="sym-eg">• 검산 : 320 × √5.2 = 320 × 2.280351 ≈ 729.71 L/min</p>
+        </div>
+        <p>
+          이 비례는 표를 외우는 방식을 바꾼다. 압력이 0.28에서 0.36으로 <b>1.29배</b> 오르면, 유량은 1.29배가 아니라 <b>1.13배</b>만 는다
+          (<code>0.36 ÷ 0.28 = 1.285714 → √1.285714 = 1.13389</code>).
+        </p>
+        <p><b class="hl-exc">압력을 올린 만큼 물이 비례해 늘지 않는다.</b> 이 사실은 수원 비교 계산에 쓴다. 액적 크기나 진압 성립 여부의 근거로 쓰지 않는다.</p>
+
+        <h3>⑤ 기본 수원과 옥상 추가 수원은 따로 더한다</h3>
+        <p>
+          조문은 산출한 유효수량 <b>외에</b> 유효수량의 3분의 1 이상을 건축물의 주된 옥상에 설치하도록 한다(2.2.2).
+          다만 옥상이 없거나, 지하층만 있거나, 고가수조·가압수조를 가압송수장치로 쓰는 경우, 수원이 최상층 헤드보다 높은 경우,
+          건물 높이가 지표면에서 10 m 이하인 경우 등에는 이 추가분을 적용하지 않는다.
+        </p>
+        <div class="fbox">
+          <span class="eqline eqline-math">Q<sub>옥상</sub> = Q<sub>기본</sub> ÷ 3 &nbsp;·&nbsp; Q<sub>합계</sub> = Q<sub>기본</sub> + Q<sub>옥상</sub></span>
+          <p class="sym-eg">• 대입 : 기본 수원 Q = 385.533 ㎥ (K320·0.28 ㎫, 12개·60분)</p>
+          <p class="sym-eg">• 전개 : 385.533 ÷ 3 = 128.511 ㎥ (옥상에 추가)</p>
+          <p class="sym-eg">• 결론 : 기본 385.533 ㎥ + 옥상 추가 128.511 ㎥ = <b>합계 514.044 ㎥</b></p>
+          <p class="sym-eg">• 검산 : 385.533 + 128.511 = 514.044 ㎥ · 128.511 × 3 = 385.533 ㎥</p>
+          <p class="sym-eg">• 예외 해당 시 : 옥상 추가 0 ㎥ → 합계는 기본 385.533 ㎥ 그대로</p>
+        </div>
+        <p>
+          <b class="hl-trap">옥상 1/3은 기본량 안에 들어 있는 몫이 아니라 기본량에 더하는 양이다.</b> 예외에 해당하지 않는 예는 기본 385.533 ㎥에
+          옥상 추가 128.511 ㎥를 더한 합계 514.044 ㎥다. 옥상 추가는 60분 기본 수원과 별개이고, 가압수조 압력 유지 20분·비상전원 20분도 다른 자리의 조건이다.
+        </p>
+        <p class="note-line">근거: 수원(2.2.1) · 옥상 수원(2.2.2) · 가압수조(2.3.4.1) · 비상전원(2.11).</p>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 창고 증축으로 최대저장높이를 9.1 m에서 10.7 m로, 최대층고를 10.7 m에서 12.2 m로 올렸는데, 헤드선단 잔압은 종전 행의 K320 값 0.24 ㎫ 그대로 두었다.</p>
+          <p><b>즉시 증상</b> — 최대층고 12.2 m·최대저장높이 10.7 m 행의 K320 하향식은 <b>0.28 ㎫</b>, 최대층고 10.7 m·최대저장높이 9.1 m 행은 0.24 ㎫다. 0.04 ㎫가 모자라 최소방사압력에 미달한다.</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 최소방사압력(표 2.2.1) 미달. 저장높이·층고로 행을 다시 고르고, 식 (2.2.1)로 기본 수원을 다시 계산한다.</p>
+          <p class="note-line">이 미달은 기준 위반이다. 실제 진압 성립 여부나 물방울 크기는 이 표와 계산만으로 판정하지 않는다.</p>
+        </div>
+
+        <!-- 시뮬레이터 ② -->
+        <div class="pw-sim" id="spk2">
+          <div class="pw-hd"><b>시뮬레이터 ② 랙 창고 단면 — 압력표·옥상 수원과 장애물 허용 상한</b><span class="pw-tag" id="sk2Tag">탭 ① · 13.7/10.7 · K320 하향 · 0.28 ㎫</span></div>
+          <div class="pw-stage"><span class="n" id="sk2StgN">0</span><span class="t" id="sk2Stg">0단계 정지 — 탭 ① 표 판정, 탭 ② 장애물 판정은 입력 즉시 계산됩니다</span><span class="clk" id="sk2Clk">경과 0.0분</span></div>
+          <div class="pw-modes two" id="sk2Tabs">
+            <button type="button" class="pw-mode on" data-t="a">① 압력표 · 60분 수원<small>층고·저장높이·K·옥상 추가</small></button>
+            <button type="button" class="pw-mode" data-t="b">② 장애물 허용 상한<small>수평거리 d · 높이차 h</small></button>
+          </div>
+          <div class="pw-canvas">
+            <canvas id="sk2Cv" width="640" height="430" role="img" aria-label="화재조기진압용 스프링클러 창고의 3D 컷어웨이 단면. 탭 ①은 랙 창고 단면과 저수조·옥상 수조를 보여 주고, 탭 ②는 천장의 보와 헤드 반사판 사이 높이차에 따라 물길이 지나가거나 보 윗면에 부딪혀 흩어지는 모습을 보여 준다. 물방울은 경향 모형이다"></canvas>
+          </div>
+          <p class="pw-note">교육용 개념 모형 — 판정은 <b>표 2.2.1·표 2.7.1.8(1) 원문 수치</b>로만 합니다. 탭 ②의 물길·물방울은 시험 데이터가 없는 <b>경향 모형</b>이며 액적 크기나 진압 여부를 판정하지 않습니다. 시간 축은 60분을 압축한 모형입니다. 🎵는 BGM까지 함께 끄는 마스터입니다.</p>
+          <div class="pw-grid" id="sk2GridA">
+            <div class="pw-tile"><i>최소방사압력(표)</i><b><span id="sk2P">0.28</span> <small>㎫</small></b></div>
+            <div class="pw-tile"><i>헤드당 유량</i><b><span id="sk2Q">535.46</span> <small>L/min</small></b></div>
+            <div class="pw-tile"><i>12개 방수량(가정)</i><b><span id="sk2Q12">6,425.55</span> <small>L/min</small></b></div>
+            <div class="pw-tile"><i>기본 수원(60분)</i><b><span id="sk2Vol">385.533</span> <small>㎥</small></b></div>
+            <div class="pw-tile"><i>옥상 추가(1/3)</i><b><span id="sk2Roof">128.511</span> <small>㎥</small></b></div>
+            <div class="pw-tile"><i>합계(기본+옥상 추가)</i><b><span id="sk2Total">514.044</span> <small>㎥</small></b></div>
+          </div>
+          <div class="pw-grid" id="sk2GridB" hidden>
+            <div class="pw-tile"><i>수평거리 d</i><b><span id="sk2Dv">1.000</span> <small>m</small></b></div>
+            <div class="pw-tile"><i>허용 상한 h_max(d)</i><b><span id="sk2Cap">250</span> <small>㎜</small></b></div>
+            <div class="pw-tile"><i>높이차 h (반사판 − 장애물 하단)</i><b><span id="sk2Hv">200</span> <small>㎜</small></b></div>
+            <div class="pw-tile"><i>저장물 최상부 여유</i><b><span id="sk2Clv">914</span> <small>㎜</small></b></div>
+            <div class="pw-tile"><i>밸브(단계 파생)</i><b><span id="sk2Valve">닫힘</span></b></div>
+            <div class="pw-tile"><i>경과 방수 누적(진행 표시)</i><b><span id="sk2Out">0</span> <small>L</small></b></div>
+          </div>
+          <div class="pw-verdict">
+            <span class="pw-chip" id="sk2ChipA">—</span>
+            <span class="pw-chip" id="sk2ChipB">—</span>
+            <span class="pw-chip dim" id="sk2ChipC">진행 누적은 판정과 비교하지 않습니다</span>
+          </div>
+          <div class="pw-ctl pw-core">
+            <button type="button" class="pw-btn" data-act="play" id="sk2Play" aria-pressed="false" title="그림·동선만 재생합니다. 해설은 나오지 않습니다">▶ 재생</button>
+            <button type="button" class="pw-btn" id="sk2Reset" aria-label="처음 상태로 초기화" title="초기화">↺</button>
+            <button type="button" class="pw-btn" data-narr="1" id="sk2NarrBtn" aria-pressed="false" aria-label="해설 듣기 — 지금 조건의 해설을 읽어 줍니다" title="해설 듣기 (다시 누르면 멈춤)">🔊 해설 듣기</button>
+            <button type="button" class="pw-btn" id="sk2Sfx" aria-pressed="false" aria-label="소리 전체(효과음·BGM) 켜기 또는 끄기" title="소리 전체 켜기/끄기 (BGM 포함)">🎵</button>
+            <button type="button" class="pw-btn" id="sk2Bgm" aria-pressed="false" aria-label="앰비언트 BGM 켜기 또는 끄기" title="BGM">🎧</button>
+          </div>
+          <div class="pw-scen" role="group" aria-label="상황 시나리오">
+            <button type="button" class="pw-scen-btn ok on" id="sk2Base" aria-pressed="true"><b>표 기준값</b><small>13.7/10.7 · K320 → 0.28 ㎫</small></button>
+            <button type="button" class="pw-scen-btn bad" id="sk2Miss" aria-pressed="false"><b>표 미제시</b><small>13.7/12.2 · K240 → 판정 안 함</small></button>
+            <button type="button" class="pw-scen-btn bad" id="sk2Obs" aria-pressed="false"><b>상한 초과</b><small>d 1.0 m · h 300 ㎜ → 250 초과</small></button>
+            <button type="button" class="pw-scen-btn ok" id="sk2Edge" aria-pressed="false"><b>경계값</b><small>d 1.099 m → 250 ㎜ · h 250</small></button>
+          </div>
+          <details class="pw-more">
+            <summary id="sk2Sum" aria-expanded="false">세부 조건 열기</summary>
+            <div id="sk2PaneA">
+              <div class="pw-modes" id="sk2Row">
+                <button type="button" class="pw-mode" data-r="0">13.7 / 12.2<small>층고·저장</small></button>
+                <button type="button" class="pw-mode on" data-r="1">13.7 / 10.7<small>층고·저장</small></button>
+                <button type="button" class="pw-mode" data-r="2">12.2 / 10.7<small>층고·저장</small></button>
+                <button type="button" class="pw-mode" data-r="3">10.7 / 9.1<small>층고·저장</small></button>
+                <button type="button" class="pw-mode" data-r="4">9.1 / 7.6<small>층고·저장</small></button>
+              </div>
+              <div class="pw-modes" id="sk2K">
+                <button type="button" class="pw-mode" data-k="0">K360 하향<small>0.28</small></button>
+                <button type="button" class="pw-mode on" data-k="1">K320 하향<small>0.28</small></button>
+                <button type="button" class="pw-mode" data-k="2">K240 하향<small>—</small></button>
+                <button type="button" class="pw-mode" data-k="3">K240 상향<small>—</small></button>
+                <button type="button" class="pw-mode" data-k="4">K200 하향<small>—</small></button>
+              </div>
+              <div class="pw-slider">
+                <label>임의 압력으로 계산(표값 무시) <b><span id="sk2ArbV">꺼짐</span></b></label>
+                <input type="range" id="sk2Arb" min="0" max="1" step="1" value="0" aria-label="임의 압력 사용 여부" />
+              </div>
+              <div class="pw-slider">
+                <label>임의 압력 p <b><span id="sk2ArbPV">0.28</span> ㎫</b></label>
+                <input type="range" id="sk2ArbP" min="0.05" max="0.70" step="0.01" value="0.28" aria-label="임의 압력" />
+              </div>
+              <div class="pw-slider">
+                <label>옥상 추가 수원 예외(2.2.2, 해당 시 추가분 미적용) <b><span id="sk2ExV">꺼짐</span></b></label>
+                <input type="range" id="sk2Ex" min="0" max="1" step="1" value="0" aria-label="옥상 추가 수원 예외 여부" />
+              </div>
+            </div>
+            <div id="sk2PaneB" hidden>
+              <div class="pw-slider">
+                <label>장애물과 헤드의 수평거리 d <b><span id="sk2DV">1.000</span> m</b></label>
+                <input type="range" id="sk2D" min="0" max="2.5" step="0.001" value="1" aria-label="수평거리" />
+              </div>
+              <div class="pw-slider">
+                <label>높이차 h = 반사판 높이 − 장애물 하단 높이 <b><span id="sk2HV">200</span> ㎜</b></label>
+                <input type="range" id="sk2H" min="0" max="900" step="1" value="200" aria-label="반사판과 장애물 하단의 높이차" />
+              </div>
+              <div class="pw-slider">
+                <label>반사판과 저장물 최상부의 여유 <b><span id="sk2ClV">914</span> ㎜</b></label>
+                <input type="range" id="sk2Cl" min="0" max="1500" step="1" value="914" aria-label="반사판과 저장물 최상부의 여유" />
+              </div>
+              <p class="pw-hint"><b>실패 조건 체험</b> — d 1.0 m에서 h를 <b>300 ㎜</b>로 올리면 “허용 상한 250 ㎜ 초과 — 반사판을 50 ㎜ 이상 내려야 한다”가 뜹니다. d를 <b>1.099 m</b>로 두면 상한이 250 ㎜, <b>1.100 m</b>로 옮기면 300 ㎜가 됩니다(구간표, 보간 없음).</p>
+            </div>
+          </details>
+          <details class="sim-fold">
+            <summary>공식 → 대입 → 중간 전개 → 검산 펼치기</summary>
+            <p class="sf-row"><span>공식</span> Q = 12 × 60 × K√(10p) · Q<sub>합계</sub> = Q + Q ÷ 3 · 적합 ⟺ 0 ≤ h ≤ h<sub>max</sub>(d)</p>
+            <p class="sf-row"><span>대입</span> <b id="sk2E1">K = 320 · p = 0.28 ㎫ · d = 1.000 m · h = 200 ㎜</b></p>
+            <p class="sf-row"><span>중간</span> <b id="sk2E2">√2.8 = 1.673320 → 320 × 1.673320 ≈ 535.46 L/min → × 12 × 60 ≈ 385,532.94 L</b></p>
+            <p class="sf-row"><span>검산</span> <b id="sk2E3">기본 385.533 + 옥상 추가 128.511 = 514.044 ㎥ · h_max(1.0) = 250 ㎜ → 200 ≤ 250 적합</b></p>
+          </details>
+          <p class="pw-narr" id="sk2Narr">최대층고 13.7 미터, 최대저장높이 10.7 미터, K320 하향식 조건입니다. 표 2.2.1의 최소방사압력은 0.28 메가파스칼이고, 기본 수원과 옥상 추가 수원을 계산합니다.</p>
+        </div>
+
+        <figure class="fig">
+          <div class="fig-box">
+            <svg viewBox="0 0 560 250" role="img" aria-label="압력표의 세 축 개념도. 최대층고와 최대저장높이와 K값이 표의 최소방사압력을 고르고, 제곱근을 지나 헤드당 유량과 60분 기본 수원이 정해지며, 그 옆에 옥상 추가 수원 3분의 1이 따로 더해진다">
+              <rect x="14" y="20" width="120" height="30" rx="6" class="bar-3" />
+              <text x="74" y="39" class="tk" font-size="8.8" text-anchor="middle">최대층고 13.7 m</text>
+              <rect x="14" y="58" width="120" height="30" rx="6" class="bar-3" />
+              <text x="74" y="77" class="tk" font-size="8.8" text-anchor="middle">최대저장높이 10.7 m</text>
+              <rect x="14" y="96" width="120" height="30" rx="6" class="bar-3" />
+              <text x="74" y="115" class="tk" font-size="8.8" text-anchor="middle">K320 하향</text>
+              <line x1="134" y1="73" x2="158" y2="73" class="ln" />
+              <path d="M158 73 l-7 -4 v8 z" class="mk path" />
+              <rect x="160" y="52" width="108" height="42" rx="8" class="box" />
+              <text x="214" y="70" class="tk" font-size="9" text-anchor="middle">표 2.2.1</text>
+              <text x="214" y="84" class="tb" font-size="9" text-anchor="middle">0.28 ㎫</text>
+              <line x1="268" y1="73" x2="292" y2="73" class="ln" />
+              <path d="M292 73 l-7 -4 v8 z" class="mk path" />
+              <circle cx="308" cy="73" r="14" class="box" />
+              <text x="308" y="78" class="tk" font-size="11" text-anchor="middle">√</text>
+              <line x1="322" y1="73" x2="346" y2="73" class="ln" />
+              <path d="M346 73 l-7 -4 v8 z" class="mk path" />
+              <rect x="348" y="52" width="96" height="42" rx="8" class="box" />
+              <text x="396" y="70" class="tm" font-size="8" text-anchor="middle">헤드당 유량</text>
+              <text x="396" y="84" class="tk" font-size="8.8" text-anchor="middle">535.46 L/min</text>
+              <line x1="444" y1="73" x2="466" y2="73" class="ln" />
+              <path d="M466 73 l-7 -4 v8 z" class="mk path" />
+              <rect x="468" y="44" width="82" height="58" rx="8" class="bar-2" fill-opacity="0.45" />
+              <text x="509" y="62" class="tm" font-size="7.8" text-anchor="middle">12개 × 60분</text>
+              <text x="509" y="78" class="tk" font-size="8.4" text-anchor="middle">기본 385.533</text>
+              <text x="509" y="92" class="tk" font-size="8.4" text-anchor="middle">㎥</text>
+
+              <line x1="28" y1="132" x2="532" y2="132" class="ln-soft" />
+              <rect x="140" y="150" width="180" height="34" rx="8" class="bar-1" fill-opacity="0.55" />
+              <text x="230" y="171" class="tk" font-size="8.8" text-anchor="middle">기본 수원 385.533 ㎥ (60분)</text>
+              <text x="352" y="171" class="tk" font-size="14" text-anchor="middle">+</text>
+              <rect x="376" y="150" width="140" height="34" rx="8" class="bar-green" />
+              <text x="446" y="165" class="tk" font-size="8" text-anchor="middle">옥상 추가 128.511 ㎥</text>
+              <text x="446" y="177" class="tm" font-size="7.4" text-anchor="middle">유효수량의 1/3 이상(2.2.2)</text>
+              <text x="280" y="208" class="tb" font-size="9.4" text-anchor="middle">합계 = 385.533 + 128.511 = 514.044 ㎥ (예외 해당 시 추가분 0)</text>
+              <text x="280" y="228" class="tm" font-size="7.8" text-anchor="middle">압력은 펌프 설정압이 아니라 헤드선단 잔압 · 표에 없는 조합은 외삽하지 않음</text>
+            </svg>
+          </div>
+          <p class="fig-cap"><b>도해 21-4 · 압력표의 세 축과 수원의 기본·옥상 추가(개념도)</b> — 기호 : 최대층고·최대저장높이(m), K값, 압력(㎫), 유량(L/min), 수원(㎥). 값은 원문 수치와 산술 예입니다.</p>
+        </figure>
+      </section>
+
+
+      <!-- ══ 21.6 ═════════════════════════════════════════ -->
+      <section class="ch-sec" id="s216">
+        <h2><span class="sn">21.6</span>헤드의 자리 — 914 ㎜와 허용 상한 790 ㎜</h2>
+
+        <div class="sum-box">
+          <p><b class="sb-h">핵심결론</b> — 반사판은 저장물 최상부에서 914 ㎜ 이상 띄우고, 천장 근처에 장애물이 있으면 장애물 하단과 반사판의 수직거리를 표 2.7.1.8(1)의 값 <b>이하</b>로 맞춘다. 표의 값은 최소 요구가 아니라 <b>허용 상한</b>이다.</p>
+          <p><b class="sb-d">설계의도</b> — 물은 반사판에서 퍼져 내려간다. 반사판이 장애물 하단보다 훨씬 위에 있으면 물이 장애물에 먼저 부딪혀 그 아래를 적시지 못한다. 그래서 “얼마나 내려와 있어야 하는가”의 상한을 둔다.</p>
+        </div>
+
+        <p class="note-line"><b>답안지 목차</b> — Ⅰ. 반사판의 세 자리 Ⅱ. 장애물 표 12구간 Ⅲ. 왜 상한인가 Ⅳ. 두 헤드 이상 가릴 때의 분기</p>
+
+        <h3>① 반사판은 세 자리로 정해진다</h3>
+        <p class="tbl-cap">표 21-7 · 반사판의 세 자리</p>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>헤드·자리</th><th>기준</th><th>값</th></tr></thead>
+            <tbody>
+              <tr><td>공통</td><td>반사판과 <b>저장물 최상부</b>의 거리</td><td><b>914 ㎜ 이상</b></td></tr>
+              <tr><td>하향식</td><td>반사판 ~ 천장·반자 아래</td><td><b>125 ㎜ 이상 355 ㎜ 이하</b></td></tr>
+              <tr><td>상향식</td><td>감지부 중앙 ~ 천장·반자 / 반사판 ~ 배관 윗부분</td><td><b>101 ㎜ 이상 152 ㎜ 이하</b> / <b>178 ㎜ 이상</b></td></tr>
+              <tr><td>벽과의 거리</td><td>헤드 상호간 거리의 2분의 1 이하이면서 최소</td><td><b>102 ㎜ 이상</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 헤드(2.7.1.3~2.7.1.6). 상향식 반사판은 배관 윗부분에서 178 ㎜ 이상 띄운다(2.7.1.5).</p>
+
+        <p>
+          <b class="hl-num">914 ㎜</b>는 저장물이 높이 쌓여도 반사판의 분사 각도가 유지되는 최소 여유다. 물건이 이보다 가까이 오르면
+          반사판이 물을 옆으로 밀어내 연료면에 닿는 양이 줄어든다.
+        </p>
+
+        <h3>② 장애물이 있으면 수직거리에 상한이 생긴다</h3>
+        <p class="tbl-cap">표 21-8 · 장애물 하단과 반사판의 수직거리(허용 상한, 표 2.7.1.8(1))</p>
+        <div class="tbl-scroll">
+          <table class="cmp wrap">
+            <thead><tr><th>장애물과 헤드의 수평거리 d</th><th>장애물 하단과 반사판의 수직거리 h = 반사판 높이 − 장애물 하단 높이 (허용 상한)</th></tr></thead>
+            <tbody>
+              <tr><td>0.3 m 미만</td><td><b>0 ㎜</b></td></tr>
+              <tr><td>0.3 m 이상 0.5 m 미만</td><td><b>40 ㎜</b></td></tr>
+              <tr><td>0.5 m 이상 0.7 m 미만</td><td><b>75 ㎜</b></td></tr>
+              <tr><td>0.7 m 이상 0.8 m 미만</td><td><b>140 ㎜</b></td></tr>
+              <tr><td>0.8 m 이상 0.9 m 미만</td><td><b>200 ㎜</b></td></tr>
+              <tr><td>0.9 m 이상 1.1 m 미만</td><td><b>250 ㎜</b></td></tr>
+              <tr><td>1.1 m 이상 1.2 m 미만</td><td><b>300 ㎜</b></td></tr>
+              <tr><td>1.2 m 이상 1.4 m 미만</td><td><b>380 ㎜</b></td></tr>
+              <tr><td>1.4 m 이상 1.5 m 미만</td><td><b>460 ㎜</b></td></tr>
+              <tr><td>1.5 m 이상 1.7 m 미만</td><td><b>560 ㎜</b></td></tr>
+              <tr><td>1.7 m 이상 1.8 m 미만</td><td><b>660 ㎜</b></td></tr>
+              <tr><td>1.8 m 이상</td><td><b>790 ㎜</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line">근거: 장애물이 있는 경우의 헤드 설치(표 2.7.1.8(1)·2.7.1.8.1). 기준면은 <b>장애물의 하단</b>과 <b>그보다 윗부분에 설치되는 헤드의 반사판</b>이다. 구간의 위쪽 경계는 포함하지 않는다.</p>
+
+        <h3>③ 왜 상한인가 — 물이 지나갈 틈을 남기는 값</h3>
+        <p>
+          반사판이 장애물 하단보다 위에 있으면, 반사판에서 퍼진 물은 장애물 하단을 스치며 내려간다. 이때 반사판이 조금만 위에 있으면
+          물이 장애물 아래를 지나가고, 많이 위에 있으면 물이 장애물 윗면에 부딪혀 옆으로 흩어진다.
+        </p>
+        <p>
+          그래서 표의 값은 <b>“이만큼까지는 위에 있어도 물이 지나간다”는 한계</b>다. 장애물이 수평으로 가까울수록(0.3 m 미만) 반사판은
+          장애물 하단과 같은 높이(0 ㎜)여야 하고, 멀수록(1.8 m 이상) 790 ㎜까지 올라가도 된다. 멀면 장애물이 만드는 그늘이 좁아지기 때문이다.
+        </p>
+        <p>
+          <b class="hl-trap">“250 ㎜ 이상 띄워야 한다”고 반대로 읽으면 판정이 뒤집힌다.</b> 수평거리 1.0 m에서 높이차 300 ㎜는 적합이 아니라 <b>부적합</b>이다.
+        </p>
+        <p class="note-line">12-14 회차 시뮬레이터가 이 방향을 거꾸로 잡아 P0로 지적받은 자리이고, 이 장의 시뮬레이터는 처음부터 <code>h ≤ capH(d)</code>로 판정한다. 반사판이 장애물 하단보다 아래에 있는 배치는 이 표의 위쪽 상한과 비교하지 않고 다른 설치 조건을 별도로 검토한다.</p>
+
+        <h3>④ 두 헤드 이상을 가리면 기준이 하나 더 붙는다</h3>
+        <p>
+          헤드 아래에 덕트·전선관·난방용배관이 있어 살수를 방해하면 표 2.7.1.8(1) 또는 그림 2.7.1.8(3)에 따른다.
+          <b>2개 이상의 헤드 살수를 방해하면 표 2.7.1.8(2)를 참고</b>한다(2.7.1.8.2).
+        </p>
+        <p>
+          표 (2)는 장애물의 종류(돌출·연속)와 폭(0.6 m, 5 ㎝ 등)으로 분기하며, “장애물 끝부근에서 반사판까지의 수평거리를 0.3 m 이하로” 같은
+          대안 조건을 함께 둔다.
+        </p>
+        <p><b class="hl-exc">표 (2)는 참고 조항이다.</b> 분기가 많아 값 하나로 자동 판정할 수 없으므로, 교안과 시뮬레이터는 표 (1)의 판정만 자동으로 하고 표 (2)는 “확인 필요”로 남긴다.</p>
+        <p class="note-line">표 (1)을 통과했다고 전체 설치가 적합한 것은 아니다. 표 (2), 저장물 최상부 914 ㎜, 천장 이격 125~355 ㎜(상향식 101~152 ㎜·178 ㎜ 이상), 벽 이격 102 ㎜를 함께 확인해야 한다.</p>
+
+        <h3>⑤ 판정을 손으로 해 본다</h3>
+        <div class="fbox">
+          <span class="eqline eqline-math">적합 ⟺ 0 ≤ h ≤ h<sub>max</sub>(d) &nbsp;·&nbsp; h = 반사판 높이 − 장애물 하단 높이</span>
+          <ul class="sym">
+            <li>h : 반사판 높이가 장애물 하단 높이보다 <b>위로</b> 얼마나 높은지(㎜)</li>
+            <li>d : 장애물과 헤드의 수평거리(m)</li>
+            <li>h<sub>max</sub>(d) : 표 2.7.1.8(1)에서 d가 속한 구간의 값(㎜) — 허용 상한</li>
+          </ul>
+          <p class="sym-eg">• 대입 : d = 1.0 m → 0.9 m 이상 1.1 m 미만 구간 → h<sub>max</sub> = 250 ㎜</p>
+          <p class="sym-eg">• 전개 : 천장 6.00 m, 보 하단 5.45 m, 반사판 5.65 m → h = 5,650 − 5,450 = 200 ㎜</p>
+          <p class="sym-eg">• 결론 : 0 ≤ 200 ≤ 250 → 적합</p>
+          <p class="sym-eg">• 검산 : 반사판 5.70 m → h = 250 ㎜ → 경계 포함 적합 · 5.75 m → h = 300 ㎜ → 초과(부적합)</p>
+          <p class="sym-eg">• 경계 : d = 1.099 m → h<sub>max</sub> = 250 ㎜ · d = 1.100 m → h<sub>max</sub> = 300 ㎜</p>
+        </div>
+        <p>
+          <b class="hl-trap">구간 사이를 보간하지 않는다.</b> 수평거리 1.099 m와 1.100 m는 서로 다른 구간이고 상한이 250 ㎜와 300 ㎜로 뛴다.
+          표는 연속 함수가 아니라 <b>구간표</b>다.
+        </p>
+        <p>천장 6.00 m·보 하단 5.45 m인 예에서 반사판 5.65 m는 200 ㎜로 적합, 5.70 m는 250 ㎜로 적합, 5.75 m는 300 ㎜로 초과다.</p>
+
+        <div class="case-box">
+          <p><b>오시공 시나리오</b> — 천장 배관을 피하려고 덕트를 반사판보다 아래에 두어, 반사판이 덕트 하단보다 300 ㎜ 위에 있게 했다. 덕트와 헤드의 수평거리는 1.0 m였다.</p>
+          <p><b>즉시 증상</b> — d = 1.0 m의 허용 상한 250 ㎜를 50 ㎜ 넘는다. 표의 수직거리 조건은 장애물 하단보다 위에 설치되는 헤드의 반사판에 적용된다.</p>
+          <p><b>판정</b> — <b class="hl-trap">부적합</b>. 장애물과 반사판의 수직거리(표 2.7.1.8(1))를 넘는다. 반사판을 50 ㎜ 내리거나 헤드를 수평으로 옮겨 수평거리를 1.1 m 이상으로 만든다.</p>
+        </div>
+
+        <figure class="fig">
+          <div class="fig-box">
+            <svg viewBox="0 0 560 250" role="img" aria-label="장애물과 허용 상한 개념도. 왼쪽은 천장 보의 하단보다 반사판이 200밀리미터 위에 있어 물이 보 아래로 지나가는 적합한 배치, 오른쪽은 반사판이 300밀리미터 위에 있어 물이 보 윗면에 부딪혀 옆으로 흩어지는 부적합 배치이며, 판정식은 h가 허용 상한 이하인지로 표시한다">
+              <rect x="10" y="10" width="262" height="214" rx="10" class="box" fill-opacity="0.3" />
+              <text x="141" y="30" class="tk" font-size="10" text-anchor="middle">① h = 200 ㎜ ≤ 250 ㎜ — 적합</text>
+              <line x1="26" y1="46" x2="256" y2="46" class="ln-ink" />
+              <text x="141" y="42" class="tm" font-size="7.4" text-anchor="middle">천장 6.00 m</text>
+              <rect x="60" y="62" width="160" height="22" rx="3" class="bar-muted" />
+              <text x="140" y="77" font-size="7.8" text-anchor="middle" class="tk">보 (하단 5.45 m)</text>
+              <line x1="34" y1="92" x2="60" y2="92" class="ln" />
+              <rect x="40" y="88" width="30" height="8" rx="3" class="bar-1" />
+              <text x="114" y="96" class="tb" font-size="8" text-anchor="middle">반사판 5.65 m · d 1.0 m</text>
+              <line x1="55" y1="96" x2="55" y2="176" class="ln-b" />
+              <line x1="55" y1="150" x2="26" y2="176" class="ln-b" />
+              <line x1="55" y1="150" x2="84" y2="176" class="ln-b" />
+              <text x="141" y="186" class="tg" font-size="8.2" text-anchor="middle">물이 보 아래로 지나간다</text>
+              <text x="141" y="206" class="tm" font-size="7.8" text-anchor="middle">h = 5,650 − 5,450 = 200 ㎜</text>
+              <text x="141" y="220" class="tm" font-size="7.6" text-anchor="middle">d 1.0 m → h_max = 250 ㎜</text>
+
+              <rect x="288" y="10" width="262" height="214" rx="10" class="box" fill-opacity="0.3" />
+              <text x="419" y="30" class="tk" font-size="10" text-anchor="middle">② h = 300 ㎜ &gt; 250 ㎜ — 부적합</text>
+              <line x1="304" y1="46" x2="534" y2="46" class="ln-ink" />
+              <text x="419" y="42" class="tm" font-size="7.4" text-anchor="middle">천장 6.00 m</text>
+              <rect x="338" y="86" width="160" height="22" rx="3" class="bar-muted" />
+              <text x="418" y="101" font-size="7.8" text-anchor="middle" class="tk">보 (하단 5.45 m)</text>
+              <rect x="318" y="60" width="30" height="8" rx="3" class="bar-1" />
+              <text x="392" y="68" class="tb" font-size="8" text-anchor="middle">반사판 5.75 m · d 1.0 m</text>
+              <line x1="333" y1="68" x2="333" y2="86" class="ln-b dash" />
+              <line x1="333" y1="68" x2="312" y2="86" class="ln-b" />
+              <line x1="333" y1="68" x2="356" y2="76" class="ln-b" />
+              <path d="M347 72 l10 -5 M352 80 l10 -3" class="ln-b" />
+              <text x="419" y="140" class="tr" font-size="8.2" text-anchor="middle">물이 보 윗면에 부딪혀 옆으로 흩어진다</text>
+              <text x="419" y="158" class="tm" font-size="7.8" text-anchor="middle">h = 5,750 − 5,450 = 300 ㎜</text>
+              <text x="419" y="176" class="tm" font-size="7.6" text-anchor="middle">허용 상한 250 ㎜ 초과 — 반사판을 50 ㎜ 이상 내려야</text>
+              <text x="419" y="206" class="tb" font-size="8.6" text-anchor="middle">적합 ⟺ h ≤ h_max(d)</text>
+              <text x="419" y="222" class="tm" font-size="7.4" text-anchor="middle">물길 그림은 경향 모형 · 표 (2)는 확인 필요</text>
+            </svg>
+          </div>
+          <p class="fig-cap"><b>도해 21-5 · 장애물과 허용 상한(개념도)</b> — 기호 : d 수평거리(m), h = 반사판 높이 − 장애물 하단 높이(㎜), h_max 허용 상한(㎜). 값은 표 2.7.1.8(1)과 산술 예입니다.</p>
+        </figure>
+      </section>
+
+
+      <div class="exam-box">
+        <p class="exam-h">맡음말 — 오후에 물을 것, 저녁에 쓸 것</p>
+        <p class="exam-p"><b>오후에 자주 걸리는 자리</b> ① 간이 수원을 모두 20분으로 외우는 것(기본은 2개·10분) ② 주차장 1,600 L를 일반 스프링클러의 1.6 ㎥와 같은 식으로 계산하는 것 ③ 압력표의 빈 칸(—)을 0으로 읽는 것 ④ 압력이 두 배면 유량도 두 배로 계산하는 것 ⑤ 장애물 수직거리를 최소로 뒤집어 판정하는 것 ⑥ 60분(수원)과 20분(비상전원·가압수조)을 바꿔 쓰는 것 ⑦ 옥상 1/3을 기본 수원 안에 포함시켜 계산하는 것.</p>
+        <p class="exam-p"><b>저녁에 쓸 답안의 뼈대</b> — 제어와 진압의 차이 → 세 설비의 수원 산정 헤드 수·방수량·시간 → 간이의 적용 대상과 2개·10분 / 5개·20분 → 0.1 ㎫ = 10 m와 세 가압 방식 → ESFR의 수원 가정 12개와 ADD·RDD 개념 → 압력표·식 (2.2.1)·60분 기본 수원·옥상 추가 1/3 → 반사판 914 ㎜와 장애물 허용 상한.</p>
+      </div>
+
+      <div class="study-bar">
+        <label class="check-label"><input type="checkbox" data-done="2026-12-17::1" onchange="onDone(this)"> 이 장 학습 완료</label>
+        <span class="save-state"></span>
+      </div>
+    </article>
+
+    <p class="foot-note">
+      참고 · 간이스프링클러설비의 화재안전기술기준(NFTC 103A, 국립소방연구원공고 제2024-58호, <b>시행 2024. 12. 1.</b>) /
+      화재조기진압용 스프링클러설비의 화재안전기술기준(NFTC 103B, 국립소방연구원공고 제2024-35호, <b>시행 2024. 7. 1.</b>) /
+      비교용 스프링클러설비의 화재안전기술기준(NFTC 103, 국립소방연구원공고 제2026-35호, <b>시행 2026. 7. 1.</b>).<br />
+      성능기준(NFPC 103A·103B·103)은 시행 2026. 3. 1. 판본으로 기술기준과 판본이 다릅니다. 이 장은 기술기준 조문을 본문으로 쓰고 성능기준의 관계(1.2.2)만 서술에 반영했습니다.<br />
+      표 2.2.1(5행 × 5열)과 표 2.7.1.8(1)(12구간)의 값은 국가법령정보센터 공고 원문에서 확인한 12-13 06:10 검수본의 기록을 그대로 썼습니다. 표의 — 셀은 0이나 외삽이 아닙니다.
+      일반 스프링클러 칸의 20분·1.6 ㎥·3,000 ㎡·비상전원 20분은 12-14 검수본이 스프링클러설비 기준 원문과 대조한 값이며, 1.6 ㎥와 3,000 ㎡는 해당 조건의 값·기본 상한입니다.<br />
+      간이헤드의 배관 구경 표(2.5.3.3)와 보 설치 표(2.6.1.6)는 원문 본문이 이미지로만 제공되어 값을 인용하지 않고 조문 문장(유속 6·10 ㎧ 등)만 썼습니다.<br />
+      RTI 28 (m·s)<sup>1/2</sup>·ADD·RDD·물방울 크기와 궤적은 <b>기준 원문 외 배경 지식 또는 경향 모형</b>이며 조문 수치가 아닙니다. 57.58 L/(min·㎡)는 배치 가정(9.3 ㎡·K320·0.28 ㎫)에 따른 산술 예입니다.
+      간이 1,000 L를 5개 × 50 L/min로 일정 방수하는 단순 모형의 4분은 실제 방수시간이 아닙니다.<br />
+      시뮬레이터의 수치와 그림은 <b>교육용 개념 모형</b>이며 설비 적합성 판정 도구가 아닙니다. 실제 판정은 원문 조항과 제품의 성능시험 결과로 합니다.<br />
+      이 장은 2026-12-17 07:00 공개분이며, 같은 날 13:00 점심은 <b>화안기 30문제 + 기술사 30문제, 총 60문제</b>로 이어집니다.<br />
+      제작: 갱Star (@gaengstar4) · 검수: ChatGPT (2026-12-16 10:00 1차 · 16:55 최종 검수 P0·P1 반영) · 정본 확정 2026-12-16 17:20
+    </p>
+
+    <div data-inspection-mount data-inspection-src="#fx-inspection-data-1217"></div>
+    <script type="application/json" id="fx-inspection-data-1217">
+    {
+      "title": "2026-12-17 아침 교안·간이·ESFR 스프링클러 검수표",
+      "updatedAt": "2026-12-16 17:20",
+      "summary": "제21장 간이·화재조기진압용(ESFR) 스프링클러설비 초안을 ChatGPT 1차 검수(2026-12-16 10:00)와 NFTC 103A·103B·103 원문, 12-14 검수본에 비추어 고친 내용입니다. ESFR 장애물 판정의 높이 방향을 바로잡아 h = 반사판 높이 − 장애물 하단 높이로 읽고, 허용 상한 h_max(d)와 비교했습니다. 옥상 수원은 기본 수원에 더하는 추가분으로 분리해 기본 385.533 ㎥ + 옥상 추가 128.511 ㎥ = 합계 514.044 ㎥로 적고, 예외일 때만 추가분을 적용하지 않습니다. 플룸·물방울 크기·ADD·RDD는 조문 판정과 분리해 배경 지식으로만 두고, 압력은 펌프 설정압이 아닌 헤드선단 최소방사압력(잔압)으로 명시했습니다. 2개·5개·12개는 수원·성능 검증 가정이며 실제 동시 개방 개수나 다음 헤드 개방 트리거가 아님을 제목·표·시뮬레이터 단계·단원 자료에 반영했습니다. 간이 1,000 L를 5개·50 L/min로 일정 방수하는 단순 모형은 4분임을 밝히고 실제 방수시간으로 단정하지 않았습니다. 표 2.2.1 반올림 전 값(385,532.94 L·265,522.88 L)과 근삿값 기호를 쓰고, 식 (2.2.1)의 10은 ㎫을 bar로 옮기는 눈금 계수임을 바로잡았습니다. 이어 2차 최종 검수(2026-12-16 16:55)에서는 간이 수원 부족 실험을 방수 시작 0분 기준 누적 min(확보량, 표시유량×방수 경과분)으로 고쳐 4분에 유량 0(고갈)이 되게 하고 설계 기준 20분·모형 고갈 시간·애니메이션 시간을 구분 표시했습니다. 21.1 첫 요약과 단원 JSON의 ESFR 수원 정의를 헤드 12개(3개 가지배관×각 4개) 가정과 층고·저장높이·K값의 최소압력·헤드당 유량 영향으로 바로잡고, 이어재생 때 단계가 1로 돌아가던 버그를 고쳤으며, 압력표 예시 행을 10.7/9.1 행(0.24 ㎫)으로 정정하고, 21.2의 별표 4 제1호마목 설치 대상 범위와 방호구역 1,000 ㎡ 이하를 분리하고 주택전용은 ‘방식을 적용하는 경우’로 고쳐 일반 간이설비 설치 단서(2.11.1)와 방수압력·방수량 준용(2.11.1.2)을 보완했습니다.",
+      "items": [
+        {
+          "category": "간이 수원 부족 실험의 고갈 계산(2차 검수)",
+          "status": "수정",
+          "target": "21.3 시뮬레이터 ① #spk1 · 단원 자료",
+          "detail": "방수 시작을 0분으로 두고 누적을 min(확보량, 표시유량×방수 경과분)으로 계산해 1,000 L·5개×50 L/min에서는 방수 시작 4.0분에 확보량이 소진되어 표시 유량이 0 L/min(고갈)이 되게 했습니다. 설계 기준 시간(20분)·모형 고갈 시간(4.0분)·애니메이션 시간(8초)을 따로 표시하고, 저수조 잔량과 진행 표시도 같은 누적에서 파생합니다."
+        },
+        {
+          "category": "21.1 첫 요약·단원 JSON의 ESFR 수원 정의(2차 검수)",
+          "status": "수정",
+          "target": "21.1 핵심결론·③·도해 21-1 · 단원 자료",
+          "detail": "층고·저장높이·K값이 첫 항(헤드 수)을 정한다는 문장을 지우고, ESFR 수원 산정 가정은 12개(가장 먼 가지배관 3개 × 각 4개)로 고정하며 최대층고·최대저장높이·헤드 형식·K값 조합은 표 2.2.1의 최소방사압력과 헤드당 산정 유량에 영향을 준다고 고쳤습니다. 단원 JSON의 요약도 함께 고쳤습니다."
+        },
+        {
+          "category": "이어재생 때 단계 초기화 버그(2차 검수)",
+          "status": "수정",
+          "target": "시뮬레이터 ①·② #spk1·#spk2",
+          "detail": "일시정지 뒤 이어재생할 때 경과 시간과 단계(stage)를 그대로 유지하고, 처음 시작과 종료 후 재시작에서만 1단계로 기동하게 고쳤습니다."
+        },
+        {
+          "category": "압력표 예시 행 정정(2차 검수)",
+          "status": "수정",
+          "target": "검수표 기록",
+          "detail": "K320 하향 0.24 ㎫에 해당하는 비교 행을 9.1/7.6이 아니라 10.7/9.1 행으로 정정했습니다(9.1/7.6 행은 0.17 ㎫)."
+        },
+        {
+          "category": "21.2 간이 적용 범위와 주택전용 단서(2차 검수)",
+          "status": "수정",
+          "target": "21.2 핵심결론·표 21-2·②·⑤ · 단원 자료",
+          "detail": "‘연면적 1,000 ㎡ 안팎’으로 묶어 읽히던 설명을 별표 4 제1호마목의 용도별 설치 대상 범위(갈래마다 100·300·600·1,000 ㎡)와 방호구역 하나의 바닥면적 1,000 ㎡ 이하(2.3.1.1)로 분리했습니다. 연립·다세대는 주택전용 방식을 적용하는 경우로 표기하고, 일반 간이설비 설치 단서(2.11.1)와 주택전용 방수압력·방수량의 2.2.1 준용(2.11.1.2)을 보완했습니다."
+        },
+        {
+          "category": "ESFR 장애물 도해·검산 높이 방향",
+          "status": "수정",
+          "target": "21.6 ②·⑤·표 21-8 · 도해 21-5 · 시뮬레이터 ② 탭 ②",
+          "detail": "표와 그림이 보는 값을 h = 반사판 높이 − 장애물 하단 높이로 못 박고, 예시를 천장 6.00 m·보 하단 5.45 m·수평 1.0 m에서 반사판 5.65 m(200 ㎜, 적합)·5.70 m(250 ㎜, 적합)·5.75 m(300 ㎜, 초과)로 고쳤습니다. 반사판이 장애물 하단 아래인 배치는 표 (1)의 위쪽 상한과 비교하지 않고 다른 설치 조건을 검토하도록 표기했습니다. 판정식은 0 ≤ h ≤ h_max(d)이고, 수평거리 1.099 m는 250 ㎜, 1.100 m는 300 ㎜로 시험합니다."
+        },
+        {
+          "category": "옥상 수원 기본+추가 분리",
+          "status": "수정",
+          "target": "21.5 ⑤ · 도해 21-4 · 시뮬레이터 ② 탭 ① · 단원 자료",
+          "detail": "옥상 3분의 1 이상을 기본량에 포함된다고 읽던 설명을 지우고, 예외에 해당하지 않는 예를 기본 유효수량 약 385.533 ㎥ + 주된 옥상의 추가 유효수량 최소 약 128.511 ㎥ = 합계 약 514.044 ㎥로 계산했습니다. 예외(2.2.2)에 해당할 때만 추가분을 적용하지 않아 합계가 기본 수원 그대로임을 표시합니다. 60분은 기본 수원, 20분은 비상전원·별도 가압수조 압력 유지 조건으로 분리했습니다."
+        },
+        {
+          "category": "ESFR 법정 판정과 플룸·물방울 물리 분리",
+          "status": "수정",
+          "target": "21.4 ②·③·⑤ · 도해 21-3 · 시뮬레이터 ②",
+          "detail": "층고·저장높이가 높으면 플룸이 강해진다, 압력·K가 크면 물방울이 커진다, 0.04 ㎫가 모자라 큰 입자가 만들어지지 않아 진압에 실패한다는 단정을 삭제했습니다. 표 2.2.1과 K값은 헤드선단 최소압력과 유량을 정할 뿐 액적 크기나 ADD·RDD를 확정하지 않는다고 밝히고, 같은 화재출력에서 높이만 바꾼 플룸과 저장높이·화재출력·헤드 유동의 변화는 별개 조건임을 적었습니다. 사례 압력은 펌프 설정압이 아닌 헤드선단 잔압으로 표시하고, 10.7/9.1 행(0.24 ㎫)과 12.2/10.7 행(0.28 ㎫)을 각 층고·저장높이와 함께 비교했습니다. 물방울 연출은 시험·제품 데이터가 없는 경향 모형으로만 표시합니다."
+        },
+        {
+          "category": "설계 개수와 실제 작동 구분·간이 수원 실패 조건",
+          "status": "수정",
+          "target": "21.1 표 21-1 · 21.3 ①·시뮬레이터 ① · 21.4 ④ · 단원 자료",
+          "detail": "2개·5개와 ESFR 12개(가장 먼 가지배관 3개 × 각 4개)가 수원·성능 검증 가정이며, 감열 순간 함께 개방될 개수나 다음 헤드 개방 트리거가 아님을 제목·표 머리말·펌프·헤드 단계·단원 자료에 표시했습니다. 1,000 L를 5개 × 50 L/min로 일정 방수하는 단순 모형은 4분(5분 아님)이며 실제 방수시간으로 단정하지 않습니다. 주차장 표준반응형 80 L/min은 부설 주차장 부분의 2.3.1.7·2.6.1.9 적용 조건과 시행령 별표 4 제1호바목 비해당 부분 등 대상 범위를 먼저 표시하고 대상 건물 전체에 자동 적용하지 않는다고 적었습니다."
+        },
+        {
+          "category": "반올림 전 값과 압력 단위 스케일",
+          "status": "수정",
+          "target": "21.1 ④ · 21.4 ④ · 21.5 ③·④ · 단위 환산 함정 체크",
+          "detail": "K320·0.28 ㎫는 반올림 전 535.4624 L/min에서 385,532.94 L(385.533 ㎥), K200·0.34 ㎫는 265,522.88 L(265.523 ㎥)로 계산하고 근삿값 기호를 함께 썼습니다. 식 (2.2.1)의 10은 ㎫을 bar로 옮기는 눈금 계수(1 ㎫ = 10 bar)이지 수두 m 환산 계수가 아니라고 고쳤습니다(0.1 ㎫ ≈ 10.2 m)."
+        },
+        {
+          "category": "간이 20분 대상·가압 제한·숙박 표기",
+          "status": "수정",
+          "target": "21.3 ①·② · 표 21-4 · 단원 자료",
+          "detail": "2개·10분(2.1.1.2)과 별표 4 제1호마목 2)가)·6)·8)의 5개·20분, 같은 대상의 상수도직결형·캐비닛형 제외(2.2.7), 비상전원 10분·20분(2.9.1.1)을 각각 인용했습니다. 숙박시설 범위는 축약형 300~600 대신 300 ㎡ 이상 600 ㎡ 미만으로 적었습니다. 기본 1,000 L·5,000 L는 50 L/min과 해당 수원 분기의 예이며 상수도직결형에 일률적으로 저장수조를 두라는 뜻이 아님을 밝혔습니다."
+        },
+        {
+          "category": "주택전용 간이의 준용과 단서",
+          "status": "수정",
+          "target": "21.2 ⑤",
+          "detail": "주택전용 간이스프링클러설비는 그 방식을 선택했을 때의 배관 순서·면제임을 밝히고, 일반 간이설비를 설치하는 단서(2.11.1)와 주택전용 헤드·송수구 등에 적용되는 준용 규정(2.11.1.4)을 함께 표시했습니다."
+        },
+        {
+          "category": "방호구역 수 계산의 범위와 층 제한",
+          "status": "수정",
+          "target": "21.2 ③",
+          "detail": "N = ⌈A ÷ 1,000⌉을 면적만의 하한으로 표시하고, 층별 제한(2.3.1.3)을 따로 적용해 한 층 간이헤드 10개 이하의 3개 층 완화가 적용되지 않는 층을 계산에 합쳐 한 구역으로 묶지 않는다고 적었습니다."
+        },
+        {
+          "category": "상향식 반사판·작동온도와 시험 조건 구분",
+          "status": "수정",
+          "target": "21.6 표 21-7 · 21.4 ①",
+          "detail": "상향식 반사판은 배관 윗부분에서 178 ㎜ 이상(2.7.1.5)으로 표기를 바로잡았습니다. 정격 작동온도 74 ℃ 이하와 헤드 주위 38 ℃ 이상 조건에서 공인 화재시험을 받은 헤드여야 한다는 시험 조건(2.7.1.7)을 구분했습니다."
+        },
+        {
+          "category": "일반 스프링클러 비교 값 대조",
+          "status": "확인",
+          "target": "21.1 표 21-1 · ③",
+          "detail": "12-14 검수본이 스프링클러설비 기준 원문과 대조한 20분·1.6 ㎥·3,000 ㎡·비상전원 20분을 확인해 표에 반영했습니다. 바닥면적이 기준개수를 정한다는 과도한 일반화를 지우고, 폐쇄형은 설치대상별 기준개수 표와 최다 설치층 조건(2.1.1.1), 개방형·수리계산은 별도(2.1.1.2)로 적었습니다. 1.6 ㎥는 해당 수원 산정의 헤드당 값, 3,000 ㎡는 기본 상한(격자형 3,700 ㎡ 조건은 별도)임을 분리했습니다."
+        },
+        {
+          "category": "시뮬레이터 재발 방지 4건",
+          "status": "추가",
+          "target": "시뮬레이터 ①·②",
+          "detail": "장애물 판정은 capH(d)와 h ≤ capH(d) + 1e-9로 고정하고 표의 값을 허용 상한으로만 불렀습니다. 용량 판정(확보 ≥ 필요)과 경과 누적 진행 표시를 분리해 0초에 미달 배지가 뜨지 않게 했습니다. 상태기계는 stage 0(정지)→1(기동)→2(개방)→3(방수)→4(종료) 하나로 두고 밸브·유량·누적 표시를 stage에서만 파생하며, 입력 변경·초기화 때 stage를 0으로 되돌립니다. 화면 수치는 calc() 한 함수의 반환값에서만 그립니다. 표 미제시 조합은 판정 안 함, 임의 압력은 임의 압력의 계산값·법정 최소수원 아님 칩을 붙입니다."
+        },
+        {
+          "category": "화면·낭독 검증",
+          "status": "확인",
+          "target": "정본 화면·표·도해·시뮬레이터 2개",
+          "detail": "400·760·1120 픽셀의 라이트·다크에서 가로 넘침과 콘솔 오류가 없는지, 두 시뮬레이터의 조작(경계값 포함)과 검수표 창을 실제로 눌러 확인했습니다. 소리를 끈 상태에서 소리 장치가 만들어지지 않는지, 낭독이 문장을 끊지 않는지, 두 시뮬레이터의 소리 상태가 함께 바뀌는지도 실행 화면에서 확인했습니다."
+        }
+      ]
+    }
+    </script>
+
+    <script>
+    /* ── 2026-12-17 · 간이·화재조기진압용 스프링클러 시뮬레이터 2개 (spk1 · spk2) ──
+       상시 기준 3가지(2026-12-15 확정)
+       ① 소리 OFF 는 완전 무음 — AudioContext 를 만들지 않고 발진기·버퍼소스 0개,
+          🎵 는 효과음+BGM 마스터(두 시뮬레이터 공용 상태), 감쇠는 0까지 마친 뒤 stop→disconnect
+       ② speechSynthesis.cancel() 은 사용자가 ⏹ 를 누를 때만. 갱신은 pending 이어 읽기,
+          화면 가림은 pause/resume
+       ③ 시간은 경과 시간만. 간이 수원 10분·20분(2.1.1.2), ESFR 수원 60분(2.2.1),
+          비상전원·가압수조 20분은 다른 자리. 시간 축은 압축한 모형임을 화면에 표시 */
+    (function () {
+      "use strict";
+
+      var AC = null, SOUND_OFF = true, BGM = null;
+      var SFX_IDS = ["sk1Sfx", "sk2Sfx"], BGM_IDS = ["sk1Bgm", "sk2Bgm"];
+
+      function ac() {
+        if (SOUND_OFF) return null;
+        if (AC) return AC;
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        try { AC = new C(); } catch (e) { AC = null; }
+        return AC;
+      }
+      function chime(freq, dur, vol) {
+        if (SOUND_OFF) return;
+        var a = ac(); if (!a) return;
+        var o = a.createOscillator(), g = a.createGain();
+        o.type = "triangle"; o.frequency.value = freq;
+        g.gain.setValueAtTime(0.0001, a.currentTime);
+        g.gain.exponentialRampToValueAtTime(vol || 0.05, a.currentTime + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.00002, a.currentTime + (dur || 0.3));
+        g.gain.setValueAtTime(0, a.currentTime + (dur || 0.3) + 0.01);
+        o.connect(g); g.connect(a.destination);
+        o.start(a.currentTime);
+        try { o.stop(a.currentTime + (dur || 0.3) + 0.03); } catch (e2) {}
+        setTimeout(function () {
+          try { o.disconnect(); } catch (e3) {}
+          try { g.disconnect(); } catch (e4) {}
+        }, 400);
+      }
+      function bgmOn() {
+        if (SOUND_OFF || BGM) return;
+        var a = ac(); if (!a) return;
+        try {
+          var len = a.sampleRate * 3, buf = a.createBuffer(1, len, a.sampleRate), d = buf.getChannelData(0);
+          for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.1 * (1 - i / len);
+          var src = a.createBufferSource(); src.buffer = buf; src.loop = true;
+          var f = a.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 800;
+          var g = a.createGain(); g.gain.value = 0.035;
+          src.connect(f); f.connect(g); g.connect(a.destination); src.start();
+          BGM = { src: src, g: g };
+        } catch (e) {}
+      }
+      function bgmOff() {
+        if (!BGM) return;
+        try { if (AC) BGM.g.gain.setValueAtTime(0.0001, AC.currentTime); } catch (e) {}
+        try { BGM.src.stop(); } catch (e2) {}
+        setTimeout(function () { try { BGM.src.disconnect(); BGM.g.disconnect(); } catch (e3) {} }, 120);
+        BGM = null;
+      }
+      function syncSoundUI() {
+        SFX_IDS.forEach(function (id) {
+          var b = document.getElementById(id); if (!b) return;
+          b.classList.toggle("on", !SOUND_OFF);
+          b.setAttribute("aria-pressed", !SOUND_OFF ? "true" : "false");
+        });
+        BGM_IDS.forEach(function (id) {
+          var b = document.getElementById(id); if (!b) return;
+          b.classList.toggle("on", !!BGM);
+          b.setAttribute("aria-pressed", BGM ? "true" : "false");
+        });
+      }
+      function bindSound() {
+        SFX_IDS.forEach(function (id) {
+          var b = document.getElementById(id); if (!b) return;
+          b.addEventListener("click", function () {
+            if (!SOUND_OFF) { SOUND_OFF = true; bgmOff(); }
+            else { SOUND_OFF = false; chime(660, 0.22, 0.04); }
+            syncSoundUI();
+          });
+        });
+        BGM_IDS.forEach(function (id) {
+          var b = document.getElementById(id); if (!b) return;
+          b.addEventListener("click", function () {
+            if (BGM) { bgmOff(); }
+            else { SOUND_OFF = false; bgmOn(); chime(520, 0.2, 0.03); }
+            syncSoundUI();
+          });
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (!AC || !BGM) return;
+          try { if (document.hidden) { /* keep master state */ } } catch (e) {}
+        });
+      }
+
+      function $id(x) { return document.getElementById(x); }
+      function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+      function fmt(n, d) { var k = Math.pow(10, d); return (Math.round(n * k) / k).toFixed(d); }
+      function comma(n, d) {
+        var s = fmt(n, d), p = s.split(".");
+        p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        return p.join(".");
+      }
+      function on(id) { var b = $id(id); return b ? b.classList.contains("on") : false; }
+
+      function makeNarr(btnId, txtId) {
+        var ss = window.speechSynthesis, btn = $id(btnId);
+        var onS = false, u = null, pending = false;
+        function paint() {
+          if (!btn) return;
+          btn.classList.toggle("on", onS);
+          btn.textContent = onS ? "⏹ 해설 멈춤" : "🔊 해설 듣기";
+          btn.setAttribute("aria-pressed", onS ? "true" : "false");
+        }
+        function textOf() { var el = $id(txtId); return el ? (el.textContent || "").trim() : ""; }
+        function speak() {
+          var text = textOf();
+          if (!text) { onS = false; paint(); return; }
+          u = new SpeechSynthesisUtterance(text);
+          u.lang = "ko-KR"; u.rate = 1.0; u.pitch = 1.0;
+          u.onend = function () {
+            u = null;
+            if (!onS) return;
+            if (pending) { pending = false; speak(); return; }
+            onS = false; paint();
+          };
+          u.onerror = function () { u = null; if (onS) { onS = false; paint(); } };
+          try { ss.resume(); } catch (e) {}
+          try { ss.speak(u); } catch (e) { onS = false; paint(); }
+        }
+        if (btn) btn.addEventListener("click", function () {
+          if (!ss || !ss.speak) { btn.textContent = "🔇 이 기기는 낭독을 지원하지 않습니다"; return; }
+          if (onS) { try { ss.cancel(); } catch (e) {} u = null; pending = false; onS = false; paint(); return; }
+          if (!textOf()) return;
+          onS = true; pending = false; paint(); speak();
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (!ss) return;
+          try { if (document.hidden) ss.pause(); else if (onS) ss.resume(); } catch (e) {}
+        });
+        return { changed: function () { if (onS) pending = true; } };
+      }
+
+      function pal(d) {
+        return d
+          ? { bg1: "#0f1c2c", bg2: "#17293f", ink: "#e8eef7", ink2: "#a9b8cb", line: "#40546f",
+              card: "rgba(255,255,255,.08)", wall1: "#1a3450", wall2: "#14293f", floor: "#12304a" }
+          : { bg1: "#f9fcff", bg2: "#e7effa", ink: "#12233a", ink2: "#54657c", line: "#9db2c9",
+              card: "rgba(255,255,255,.94)", wall1: "#e9f1fb", wall2: "#dbe7f5", floor: "#cfdff0" };
+      }
+      function isDark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
+      function poly(c, pts, fill, stroke, lw) {
+        c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+        for (var i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+        c.closePath();
+        if (fill) { c.fillStyle = fill; c.fill(); }
+        if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); }
+      }
+      function base(c, P, W, H) {
+        var g = c.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, P.bg1); g.addColorStop(1, P.bg2);
+        c.fillStyle = g; c.fillRect(0, 0, W, H);
+      }
+      function stepChips(c, P, names, stage, x0, y0) {
+        var w = 118, h = 28, gap = 6;
+        for (var i = 0; i < names.length; i++) {
+          var x = x0 + i * (w + gap);
+          var act = (stage === i);
+          c.fillStyle = act ? "#1d4ed8" : P.card;
+          c.strokeStyle = act ? "#1d4ed8" : P.line;
+          c.lineWidth = 2;
+          c.beginPath();
+          if (c.roundRect) c.roundRect(x, y0, w, h, 8); else c.rect(x, y0, w, h);
+          c.fill(); c.stroke();
+          c.fillStyle = act ? "#ffffff" : P.ink2;
+          c.font = "800 12px sans-serif"; c.textAlign = "center";
+          c.fillText((i) + " " + names[i], x + w / 2, y0 + 19);
+        }
+      }
+      var STAGE_NAMES = ["정지", "기동", "개방", "방수", "종료"];
+
+      /* ══════════════════════════════════════════════════
+         시뮬레이터 ① — 간이 방·저수조 (#spk1)
+         ══════════════════════════════════════════════════ */
+      (function () {
+        if (!$id("spk1")) return;
+        var cv = $id("sk1Cv"), c = cv.getContext("2d");
+        var S = { target: "gen", parking: 0, supply: "tank", have: 1000, playing: false, t: 0, stage: 0 };
+        var PLAY_DUR = 8; /* 실제 재생 8초 = 모형 10분 또는 20분(압축) */
+        var SPRAY_START = 1.6; /* 재생 1.6초(2단계 개방 끝)를 방수 0분으로 센다 */
+        var narr = makeNarr("sk1NarrBtn", "sk1Narr");
+
+        function calc() {
+          var n = (S.target === "spec") ? 5 : 2;
+          var tMin = (S.target === "spec") ? 20 : 10;
+          var q = S.parking ? 80 : 50;
+          var need = n * q * tMin;
+          var restrict = (S.target === "spec" && S.supply !== "tank");
+          var capOk = S.have + 1e-9 >= need;
+          var rate = n * q; /* 표시유량 L/min */
+          var emptyMin = rate > 0 ? S.have / rate : 0; /* 일정 유량 가정의 모형 고갈 시간(분) */
+          /* 방수 시작(0분)을 기준으로 한 경과분 — 설계 기준 tMin분을 압축 재생한다 */
+          var elapsedMin = 0;
+          if (S.stage === 3 || S.stage === 4) elapsedMin = clamp(((S.t - SPRAY_START) / (PLAY_DUR - SPRAY_START)) * tMin, 0, tMin);
+          /* 누적 = min(확보량, 표시유량 × 방수 경과분) */
+          var cum = Math.min(S.have, rate * elapsedMin);
+          var exhausted = S.have <= 0 || elapsedMin >= emptyMin - 1e-9;
+          var earlyEmpty = emptyMin < tMin - 1e-9; /* 설계 기준 시간 전에 고갈하는 모형 */
+          var flow = (S.stage === 3 && !exhausted) ? rate : 0;
+          return { n: n, tMin: tMin, q: q, need: need, restrict: restrict, capOk: capOk,
+                   rate: rate, emptyMin: emptyMin, exhausted: exhausted, earlyEmpty: earlyEmpty,
+                   elapsedMin: elapsedMin, flow: flow, cum: cum, dur: PLAY_DUR };
+        }
+        function resetRun() {
+          S.playing = false; S.t = 0; S.stage = 0;
+          var b = $id("sk1Play"); b.classList.remove("on"); b.textContent = "▶ 재생"; b.setAttribute("aria-pressed", "false");
+          stageText();
+        }
+        function stageText() {
+          var v = calc();
+          $id("sk1StgN").textContent = String(S.stage);
+          if (S.stage === 0) $id("sk1Stg").textContent = "0단계 정지 — 아직 재생 전입니다. 수원 산정 가정은 " + v.n + "개·" + v.tMin + "분입니다";
+          else if (S.stage === 1) $id("sk1Stg").textContent = "1단계 기동 — 가압송수장치가 준비됩니다(수원 산정 가정 " + v.n + "개)";
+          else if (S.stage === 2) $id("sk1Stg").textContent = "2단계 개방 — 간이헤드 " + v.n + "개가 열린 상태로 모형 방수를 시작합니다(가정)";
+          else if (S.stage === 3) $id("sk1Stg").textContent = v.exhausted
+            ? "3단계 방수 — 물 고갈(모형 " + fmt(v.emptyMin, 1) + "분) · 유량 0 L/min"
+            : "3단계 방수 — 헤드당 " + v.q + " L/min × " + v.n + "개 = " + comma(v.flow, 0) + " L/min(표시 유량)";
+          else $id("sk1Stg").textContent = "4단계 종료 — 설계 기준 " + v.tMin + "분 경과(모형). 용량 판정은 확보 저수량으로 따로 냅니다";
+        }
+        function paint() {
+          var v = calc();
+          var tName = (S.target === "spec") ? "별표 대상" : "일반 대상";
+          var sName = (S.supply === "tank") ? "수조" : (S.supply === "direct" ? "상수도직결형" : "캐비닛형");
+          $id("sk1Tag").textContent = tName + " · " + v.n + "개 · 설계 " + v.tMin + "분 · " + sName + " · 헤드당 " + v.q + " L/min" + (S.parking ? " · 주차장 조건" : "") + ((v.earlyEmpty && S.stage >= 3 && v.exhausted) ? " · 고갈(유량 0)" : "");
+          $id("sk1Need").textContent = comma(v.need, 0);
+          $id("sk1Have").textContent = comma(S.have, 0);
+          $id("sk1Out").textContent = S.stage <= 2 ? "0" : comma(v.cum, 0);
+          $id("sk1Time").textContent = String(v.tMin);
+          $id("sk1Empty").textContent = fmt(v.emptyMin, 1);
+          $id("sk1Dur").textContent = String(v.dur);
+          $id("sk1Flow").textContent = comma(v.flow, 0);
+          $id("sk1Q").textContent = String(v.q);
+          $id("sk1N").textContent = String(v.n);
+          $id("sk1Clk").textContent = "방수 경과 " + fmt(v.elapsedMin, 1) + "분 / 설계 " + v.tMin + "분";
+          var cc = $id("sk1ChipC");
+          if (v.earlyEmpty && S.stage >= 3 && v.exhausted) { cc.className = "pw-chip bad"; cc.textContent = "모형 고갈 — 확보 " + comma(S.have, 0) + " L 소진(" + fmt(v.emptyMin, 1) + "분, 일정 유량 가정) · 유량 0 L/min"; }
+          else { cc.className = "pw-chip dim"; cc.textContent = "진행 중 누적은 용량 판정과 비교하지 않습니다"; }
+          var a = $id("sk1ChipA"), b = $id("sk1ChipB");
+          if (v.capOk) { a.className = "pw-chip ok"; a.textContent = "용량 충족(확보 " + comma(S.have, 0) + " L ≥ 필요 " + comma(v.need, 0) + " L)"; }
+          else { a.className = "pw-chip bad"; a.textContent = "용량 부족 " + comma(v.need - S.have, 0) + " L(확보 " + comma(S.have, 0) + " L / 필요 " + comma(v.need, 0) + " L)"; }
+          if (v.restrict) { b.className = "pw-chip bad"; b.textContent = "상수도직결형·캐비닛형은 쓸 수 없다(2.2.7)"; }
+          else if (S.parking) { b.className = "pw-chip mid"; b.textContent = "주차장 표준반응형 조건 충족 시 80 L/min(2.2.1 단서) · 대상 범위 확인"; }
+          else if (S.target === "spec") { b.className = "pw-chip ok"; b.textContent = "별표 4 제1호마목 2)가)·6)·8): 5개·20분 · 비상전원 20분(2.9.1.1)"; }
+          else { b.className = "pw-chip ok"; b.textContent = "일반: 2개·10분 · 비상전원 10분(2.9.1.1)"; }
+          $id("sk1E1").textContent = v.n + "개";
+          $id("sk1E2").textContent = v.q + " L/min";
+          $id("sk1E3").textContent = v.tMin + "분";
+          $id("sk1E4").textContent = comma(S.have, 0) + " L";
+          $id("sk1E5").textContent = v.n + " × " + v.q + " × " + v.tMin + " = " + comma(v.need, 0) + " L";
+          $id("sk1E6").textContent = v.n === 5 ? "5,000 ÷ 1,000 = 5 = (5 ÷ 2) × (20 ÷ 10)" : "2 × 50 = 100 L/min × 10분 = 1,000 L";
+          $id("sk1Narr").textContent = tName + "이고 급수 방식은 " + sName + "입니다. 수원 산정 가정은 간이헤드 " + v.n + "개, 헤드당 " + v.q +
+            " 리터 매 분, 설계 기준 " + v.tMin + "분입니다. 필요한 저수량은 " + comma(v.need, 0) + " 리터이고, 확보 저수량은 " + comma(S.have, 0) + " 리터입니다. " +
+            (v.capOk ? "확보 저수량이 필요 저수량 이상이라 용량 조건을 충족합니다." : "확보 저수량이 " + comma(v.need - S.have, 0) + " 리터 모자랍니다. 일정 유량 가정의 단순 모형에서는 방수 시작 " + fmt(v.emptyMin, 1) + "분에 고갈되어 표시 유량이 0이 됩니다.") + " " +
+            (v.restrict ? "별표 대상에서는 상수도직결형과 캐비닛형을 가압송수장치로 쓸 수 없습니다." : "가압 방식 제한에는 해당하지 않습니다.");
+          narr.changed();
+        }
+        function draw() {
+          var W = 640, H = 430, P = pal(isDark());
+          base(c, P, W, H);
+          var v = calc();
+          var x0 = 40, x1 = 360, yTop = 84, yFloor = 306, dx = 34, dy = 26;
+          poly(c, [[x0, yTop], [x1, yTop], [x1, yFloor], [x0, yFloor]], P.wall2, P.line, 2.5);
+          poly(c, [[x0, yTop], [x0 + dx, yTop + dy], [x0 + dx, yFloor + dy], [x0, yFloor]], P.wall1, P.line, 2.5);
+          poly(c, [[x0, yFloor], [x1, yFloor], [x1 + dx, yFloor + dy], [x0 + dx, yFloor + dy]], P.floor, P.line, 2.5);
+          c.strokeStyle = P.line; c.lineWidth = 1; c.globalAlpha = 0.4;
+          for (var gi = 1; gi < 4; gi++) {
+            c.beginPath(); c.moveTo(x0 + (x1 - x0) * gi / 4, yTop); c.lineTo(x0 + (x1 - x0) * gi / 4, yFloor); c.stroke();
+            c.beginPath(); c.moveTo(x0, yTop + (yFloor - yTop) * gi / 4); c.lineTo(x1, yTop + (yFloor - yTop) * gi / 4); c.stroke();
+          }
+          c.globalAlpha = 1;
+          /* 천장 헤드: 수원 산정 가정 n개(2 또는 5) */
+          var totalHeads = 8, shown = v.n;
+          for (var h = 0; h < totalHeads; h++) {
+            var hx = x0 + 26 + h * ((x1 - x0 - 52) / (totalHeads - 1));
+            var active = h < shown;
+            c.beginPath();
+            c.arc(hx, yTop + 4, 5, 0, Math.PI * 2);
+            c.fillStyle = active ? "#f59e0b" : (isDark() ? "#334155" : "#cbd5e1");
+            c.fill();
+            c.strokeStyle = active ? "#b45309" : P.line; c.lineWidth = 1.6; c.stroke();
+            if (active) {
+              c.fillStyle = P.ink; c.font = "800 10px sans-serif"; c.textAlign = "center";
+              c.fillText("*", hx, yTop - 6);
+            }
+            if (S.stage === 3 && active) {
+              c.strokeStyle = "#38bdf8"; c.lineWidth = 2; c.globalAlpha = 0.75;
+              for (var k = 0; k < 3; k++) {
+                var wx = hx + (k - 1) * 8;
+                c.beginPath(); c.moveTo(hx, yTop + 10);
+                c.quadraticCurveTo(wx, yTop + 90, hx + (k - 1) * 18, yTop + 170);
+                c.stroke();
+              }
+              c.globalAlpha = 1;
+            }
+          }
+          c.fillStyle = P.ink; c.font = "800 16px sans-serif"; c.textAlign = "left";
+          c.fillText("수원 산정 가정 " + v.n + "개 (" + v.tMin + "분)", 14, 26);
+          c.fillStyle = P.ink2; c.font = "700 12px sans-serif";
+          c.fillText("동시에 열릴 개수를 단정하는 값이 아님 · 노란 헤드 = 가정에 포함", 14, 44);
+          c.fillStyle = "#0e7490"; c.font = "800 12.5px sans-serif";
+          c.fillText("표시 유량 " + comma(v.flow, 0) + " L/min · 헤드당 " + v.q + " × " + v.n + "개 = " + comma(v.rate, 0) + (v.earlyEmpty && S.stage >= 3 && v.exhausted ? " (고갈)" : ""), 14, 64);
+
+          /* 저수조 */
+          var tx = 470, tw = 108, tyTop = 100, tyBot = 350;
+          c.fillStyle = P.card; c.strokeStyle = P.line; c.lineWidth = 2.5;
+          c.beginPath(); if (c.roundRect) c.roundRect(tx, tyTop, tw, tyBot - tyTop, 12); else c.rect(tx, tyTop, tw, tyBot - tyTop);
+          c.fill(); c.stroke();
+          var maxL = Math.max(v.need, S.have, 1000);
+          var remain = Math.max(0, S.have - v.cum);
+          var haveH = (tyBot - tyTop - 12) * clamp(remain / maxL, 0, 1);
+          var needY = tyBot - 6 - (tyBot - tyTop - 12) * clamp(v.need / maxL, 0, 1);
+          var gr = c.createLinearGradient(0, tyBot - haveH, 0, tyBot);
+          gr.addColorStop(0, "#60a5fa"); gr.addColorStop(1, "#1d4ed8");
+          c.fillStyle = gr;
+          c.beginPath(); if (c.roundRect) c.roundRect(tx + 6, tyBot - 6 - haveH, tw - 12, haveH, 8); else c.rect(tx + 6, tyBot - 6 - haveH, tw - 12, haveH);
+          c.fill();
+          c.strokeStyle = "#dc2626"; c.lineWidth = 2; c.setLineDash([5, 4]);
+          c.beginPath(); c.moveTo(tx - 6, needY); c.lineTo(tx + tw + 6, needY); c.stroke(); c.setLineDash([]);
+          c.fillStyle = "#dc2626"; c.font = "800 12px sans-serif"; c.textAlign = "left";
+          c.fillText("필요 " + comma(v.need, 0) + " L", tx - 8, needY - 6);
+          c.fillStyle = P.ink; c.font = "800 13px sans-serif"; c.textAlign = "center";
+          c.fillText("확보 " + comma(S.have, 0) + " L · 잔량 " + comma(remain, 0) + " L", tx + tw / 2, tyBot + 24);
+          c.fillStyle = P.ink2; c.font = "700 11px sans-serif";
+          c.fillText("저수조", tx + tw / 2, tyTop - 10);
+
+          /* 진행 바(비교 문구 없이) */
+          var prog = (S.stage === 3 || S.stage === 4) ? clamp(v.cum / v.need, 0, 1) : 0;
+          c.fillStyle = P.card; c.strokeStyle = P.line; c.lineWidth = 1.5;
+          c.beginPath(); if (c.roundRect) c.roundRect(40, 330, 360, 16, 8); else c.rect(40, 330, 360, 16);
+          c.fill(); c.stroke();
+          c.fillStyle = "#0e7490";
+          c.beginPath(); if (c.roundRect) c.roundRect(42, 332, Math.max(0, 356 * prog), 12, 6); else c.rect(42, 332, 356 * prog, 12);
+          c.fill();
+          c.fillStyle = P.ink2; c.font = "700 10.5px sans-serif"; c.textAlign = "left";
+          c.fillText(S.stage === 3 ? (v.exhausted ? "물 고갈 — 방수 중단(유량 0)" : "경과 방수 누적 · 진행 중(판정과 비교 안 함)") : (S.stage === 4 ? "모형 종료" : "재생 전"), 40, 362);
+          c.textAlign = "right";
+          c.fillText("방수 경과 " + fmt(v.elapsedMin, 1) + "분 / 설계 " + v.tMin + "분", 398, 362);
+          c.textAlign = "left";
+
+          stepChips(c, P, STAGE_NAMES, S.stage, 14, 386);
+        }
+        function syncModes(sel, attr, val) {
+          var box = $id(sel); if (!box) return;
+          Array.prototype.forEach.call(box.querySelectorAll(".pw-mode"), function (b) {
+            b.classList.toggle("on", String(b.dataset[attr]) === String(val));
+          });
+        }
+        function preset(id) {
+          ["sk1Base", "sk1Dorm", "sk1Short", "sk1Direct"].forEach(function (x) {
+            var e = $id(x); e.classList.remove("on"); e.setAttribute("aria-pressed", "false");
+          });
+          var el = $id(id); el.classList.add("on"); el.setAttribute("aria-pressed", "true");
+        }
+        function setHave(v) {
+          S.have = v; $id("sk1HaveIn").value = v; $id("sk1HaveV").textContent = comma(v, 0);
+        }
+        function setPk(v) {
+          S.parking = v; $id("sk1Pk").value = v; $id("sk1PkV").textContent = v ? "조건 충족" : "꺼짐";
+        }
+        function applyAll(seq) {
+          S.target = seq.target; S.supply = seq.supply; setPk(seq.parking); setHave(seq.have);
+          syncModes("sk1S", "s", S.target); syncModes("sk1Sup", "v", S.supply);
+          resetRun(); paint(); draw();
+        }
+        $id("sk1S").addEventListener("click", function (e) {
+          var b = e.target.closest(".pw-mode"); if (!b) return;
+          chime(880, 0.1, 0.02); S.target = b.dataset.s; syncModes("sk1S", "s", S.target); resetRun(); paint(); draw();
+        });
+        $id("sk1Sup").addEventListener("click", function (e) {
+          var b = e.target.closest(".pw-mode"); if (!b) return;
+          chime(880, 0.1, 0.02); S.supply = b.dataset.v; syncModes("sk1Sup", "v", S.supply); resetRun(); paint(); draw();
+        });
+        $id("sk1Pk").addEventListener("input", function () { setPk(Number(this.value)); resetRun(); paint(); draw(); });
+        $id("sk1HaveIn").addEventListener("input", function () { setHave(Number(this.value)); resetRun(); paint(); draw(); });
+        $id("sk1Base").addEventListener("click", function () { chime(760, 0.12, 0.025); preset("sk1Base"); applyAll({ target: "gen", supply: "tank", parking: 0, have: 1000 }); });
+        $id("sk1Dorm").addEventListener("click", function () { chime(760, 0.12, 0.025); preset("sk1Dorm"); applyAll({ target: "spec", supply: "tank", parking: 0, have: 5000 }); });
+        $id("sk1Short").addEventListener("click", function () { chime(660, 0.12, 0.025); preset("sk1Short"); applyAll({ target: "spec", supply: "tank", parking: 0, have: 1000 }); });
+        $id("sk1Direct").addEventListener("click", function () { chime(660, 0.12, 0.025); preset("sk1Direct"); applyAll({ target: "spec", supply: "direct", parking: 0, have: 5000 }); });
+        $id("sk1Play").addEventListener("click", function () {
+          var b = this;
+          if (S.playing) { S.playing = false; b.classList.remove("on"); b.textContent = "▶ 재생"; b.setAttribute("aria-pressed", "false"); }
+          else {
+            if (S.stage === 4) { S.t = 0; S.stage = 1; }
+            else if (S.stage === 0) { S.stage = 1; }
+            /* 일시정지 뒤 이어재생이면 경과 시간·단계를 그대로 유지한다 */
+            S.playing = true;
+            b.classList.add("on"); b.textContent = "⏸ 일시정지"; b.setAttribute("aria-pressed", "true");
+            chime(523, 0.3, 0.04);
+          }
+          stageText(); paint(); draw();
+        });
+        $id("sk1Reset").addEventListener("click", function () {
+          preset("sk1Base"); applyAll({ target: "gen", supply: "tank", parking: 0, have: 1000 });
+        });
+        var last = 0;
+        function loop(ts) {
+          if (!last) last = ts;
+          var dt = Math.min(0.25, (ts - last) / 1000); last = ts;
+          if (S.playing) {
+            S.t += dt;
+            if (S.t < 0.8) S.stage = 1;
+            else if (S.t < 1.6) S.stage = 2;
+            else if (S.t < PLAY_DUR) S.stage = 3;
+            else {
+              S.t = PLAY_DUR; S.stage = 4; S.playing = false;
+              var b = $id("sk1Play"); b.classList.remove("on"); b.textContent = "▶ 재생"; b.setAttribute("aria-pressed", "false");
+              chime(392, 0.35, 0.035);
+            }
+            stageText(); paint();
+          }
+          draw();
+          requestAnimationFrame(loop);
+        }
+        paint(); stageText(); draw();
+        requestAnimationFrame(loop);
+      })();
+
+      /* ══════════════════════════════════════════════════
+         시뮬레이터 ② — 랙 창고 단면 (#spk2)
+         ══════════════════════════════════════════════════ */
+      (function () {
+        if (!$id("spk2")) return;
+        var cv = $id("sk2Cv"), c = cv.getContext("2d");
+        var PA = [
+          [0.28, 0.28, null, null, null],
+          [0.28, 0.28, null, null, null],
+          [0.17, 0.28, 0.36, 0.36, 0.52],
+          [0.14, 0.24, 0.36, 0.36, 0.52],
+          [0.10, 0.17, 0.24, 0.24, 0.34]
+        ];
+        var ROWS = [[13.7, 12.2], [13.7, 10.7], [12.2, 10.7], [10.7, 9.1], [9.1, 7.6]];
+        var KV = [360, 320, 240, 240, 200];
+        var KNAME = ["K360 하향", "K320 하향", "K240 하향", "K240 상향", "K200 하향"];
+        var CAP_D = [0.3, 0.5, 0.7, 0.8, 0.9, 1.1, 1.2, 1.4, 1.5, 1.7, 1.8];
+        var CAP_H = [0, 40, 75, 140, 200, 250, 300, 380, 460, 560, 660, 790];
+        var S = { tab: "a", row: 1, k: 1, arb: 0, arbP: 0.28, ex: 0, d: 1.0, h: 200, cl: 914, playing: false, t: 0, stage: 0 };
+        var PLAY_DUR = 8; /* 실제 8초 = 모형 60분(압축) */
+        var narr = makeNarr("sk2NarrBtn", "sk2Narr");
+
+        function capH(d) {
+          for (var i = 0; i < CAP_D.length; i++) {
+            if (d < CAP_D[i] - 1e-9) return CAP_H[i];
+          }
+          return CAP_H[CAP_H.length - 1];
+        }
+        function calc() {
+          var out = { tab: S.tab, cap: capH(S.d), judged: S.h >= -1e-9, clOk: S.cl >= 914 - 1e-9,
+                      elapsedMin: clamp((S.t / PLAY_DUR) * 60, 0, 60) };
+          out.hOk = out.judged && S.h <= out.cap + 1e-9;
+          if (S.tab === "a") {
+            var p, hasRow, arb = false;
+            if (S.arb) { p = S.arbP; hasRow = true; arb = true; }
+            else { p = PA[S.row][S.k]; hasRow = (p !== null && p !== undefined); }
+            out.arb = arb; out.hasRow = hasRow; out.p = p;
+            out.K = KV[S.k]; out.kName = KNAME[S.k]; out.fh = ROWS[S.row][0]; out.sh = ROWS[S.row][1];
+            if (hasRow) {
+              out.q = out.K * Math.sqrt(10 * p);
+              out.q12 = 12 * out.q;
+              out.Q60 = out.q12 * 60;
+              out.m3 = out.Q60 / 1000;
+              out.roof = S.ex ? 0 : out.m3 / 3;
+              out.total = out.m3 + out.roof;
+            }
+          }
+          /* 밸브·유량·누적은 stage 에서만 파생 */
+          out.valveOpen = (S.stage === 2 || S.stage === 3);
+          out.progMin = (S.stage === 3) ? clamp(((S.t - 1.6) / (PLAY_DUR - 1.6)) * 60, 0, 60)
+                       : (S.stage === 4 ? 60 : 0);
+          return out;
+        }
+        function resetRun() {
+          S.playing = false; S.t = 0; S.stage = 0;
+          var b = $id("sk2Play"); b.classList.remove("on"); b.textContent = "▶ 재생"; b.setAttribute("aria-pressed", "false");
+          stageText();
+        }
+        function stageText() {
+          var v = calc();
+          $id("sk2StgN").textContent = String(S.stage);
+          if (S.tab === "a") {
+            if (S.stage === 0) $id("sk2Stg").textContent = "0단계 정지 — 탭 ① 표 판정과 수원 계산은 입력 즉시 나옵니다";
+            else if (S.stage === 1) $id("sk2Stg").textContent = "1단계 기동 — 헤드 " + (v.hasRow ? v.kName : "표 미제시") + " 조건의 방출 시나리오를 시작합니다";
+            else if (S.stage === 2) $id("sk2Stg").textContent = "2단계 개방 — 수원 산정 가정 12개(3개 가지배관 × 각 4개)가 열린 모형입니다";
+            else if (S.stage === 3) $id("sk2Stg").textContent = "3단계 방수 — " + (v.hasRow ? comma(v.q12, 2) + " L/min" : "표 미제시로 유량 없음") + " (모형 60분 압축)";
+            else $id("sk2Stg").textContent = "4단계 종료 — 모형 60분 경과. 수원은 기본 60분 기준으로 따로 표시합니다";
+            $id("sk2Clk").textContent = "경과 " + fmt(v.elapsedMin, 1) + "분 / 60분(모형)";
+          } else {
+            if (S.stage === 0) $id("sk2Stg").textContent = "0단계 정지 — 탭 ② 장애물 판정은 입력 즉시 계산됩니다";
+            else if (S.stage === 1) $id("sk2Stg").textContent = "1단계 기동 — 물길 애니메이션을 준비합니다";
+            else if (S.stage === 2) $id("sk2Stg").textContent = "2단계 개방 — 반사판 위치를 그립니다";
+            else if (S.stage === 3) $id("sk2Stg").textContent = "3단계 방수 — h ≤ h_max(d)이면 물이 장애물 아래로, 초과하면 윗면에 부딪혀 흩어지는 모형";
+            else $id("sk2Stg").textContent = "4단계 종료 — 물길 그림은 경향 모형이며 판정은 표 (1) 값으로 합니다";
+            $id("sk2Clk").textContent = "경과 " + fmt(S.t, 1) + "초";
+          }
+        }
+        function paint() {
+          var v = calc();
+          var a = $id("sk2ChipA"), b = $id("sk2ChipB");
+          if (S.tab === "a") {
+            $id("sk2GridA").style.display = "grid"; $id("sk2GridB").style.display = "none";
+            $id("sk2PaneA").style.display = "block"; $id("sk2PaneB").style.display = "none";
+            var rowLbl = v.fh + " / " + v.sh + " · " + v.kName;
+            $id("sk2Tag").textContent = "탭 ① · " + rowLbl + (v.hasRow ? " · " + fmt(v.p, 2) + " ㎫" : " · 표 미제시");
+            if (v.arb) $id("sk2Tag").textContent = "탭 ① · 임의 압력 " + fmt(v.p, 2) + " ㎫ · 법정 최소수원 아님";
+            if (!v.hasRow) {
+              $id("sk2P").textContent = "—"; $id("sk2Q").textContent = "—"; $id("sk2Q12").textContent = "—";
+              $id("sk2Vol").textContent = "—"; $id("sk2Roof").textContent = "—"; $id("sk2Total").textContent = "—";
+              a.className = "pw-chip mid"; a.textContent = "표 미제시 (판정 안 함)";
+              b.className = "pw-chip mid"; b.textContent = "— 셀은 0이나 외삽이 아닙니다";
+              $id("sk2E1").textContent = "최대층고 " + v.fh + " m · 최대저장높이 " + v.sh + " m · " + v.kName + " → 표 미제시";
+              $id("sk2E2").textContent = "표에 제시되지 않은 조합이므로 유량·수원을 계산하지 않습니다";
+              $id("sk2E3").textContent = "판정 안 함 · 임의 압력 계산은 계산값으로만 표시";
+            } else {
+              $id("sk2P").textContent = fmt(v.p, 2);
+              $id("sk2Q").textContent = comma(v.q, 2);
+              $id("sk2Q12").textContent = comma(v.q12, 2);
+              $id("sk2Vol").textContent = comma(v.m3, 3);
+              $id("sk2Roof").textContent = comma(v.roof, 3);
+              $id("sk2Total").textContent = comma(v.total, 3);
+              if (v.arb) { a.className = "pw-chip mid"; a.textContent = "임의 압력의 계산값 · 법정 최소수원 아님"; }
+              else { a.className = "pw-chip ok"; a.textContent = "표 2.2.1 최소방사압력(헤드선단 잔압) 적용"; }
+              if (S.ex) { b.className = "pw-chip mid"; b.textContent = "옥상 추가 예외(2.2.2) — 추가분 0 ㎥ · 합계 = 기본 " + comma(v.total, 3) + " ㎥"; }
+              else { b.className = "pw-chip ok"; b.textContent = "기본 " + comma(v.m3, 3) + " + 옥상 추가 " + comma(v.roof, 3) + " = 합계 " + comma(v.total, 3) + " ㎥"; }
+              $id("sk2E1").textContent = "K = " + v.K + " · p = " + fmt(v.p, 2) + " ㎫ · 기본/옥상 추가 = " + comma(v.m3, 3) + " / " + comma(v.roof, 3) + " ㎥";
+              $id("sk2E2").textContent = "√" + fmt(10 * v.p, 2) + " = " + fmt(Math.sqrt(10 * v.p), 6) + " → " + comma(v.q, 2) + " L/min → × 12 × 60 ≈ " + comma(v.Q60, 2) + " L";
+              $id("sk2E3").textContent = "기본 " + comma(v.m3, 3) + " + 옥상 추가 " + comma(v.roof, 3) + " = 합계 " + comma(v.total, 3) + " ㎥";
+            }
+            $id("sk2ChipC").textContent = "60분은 수원, 20분은 비상전원(2.11)·가압수조(2.3.4.1)";
+            var progL = (S.stage === 3) ? (v.hasRow ? v.q12 * v.progMin : 0) : 0;
+            var cumL = (S.stage === 3) ? progL : (S.stage === 4 && v.hasRow ? v.Q60 : 0);
+            $id("sk2Valve").textContent = v.valveOpen ? "열림(모형)" : "닫힘";
+            $id("sk2Out").textContent = S.stage <= 2 ? "0" : (S.stage === 3 ? "진행 중 · " + comma(cumL, 0) : "종료 · " + comma(cumL, 0));
+          } else {
+            $id("sk2GridA").style.display = "none"; $id("sk2GridB").style.display = "grid";
+            $id("sk2PaneA").style.display = "none"; $id("sk2PaneB").style.display = "block";
+            $id("sk2Tag").textContent = "탭 ② · d " + fmt(S.d, 3) + " m · h " + Math.round(S.h) + " ㎜ · h_max " + v.cap + " ㎜";
+            $id("sk2Dv").textContent = fmt(S.d, 3);
+            $id("sk2Cap").textContent = String(v.cap);
+            $id("sk2Hv").textContent = String(Math.round(S.h));
+            $id("sk2Clv").textContent = String(Math.round(S.cl));
+            if (!v.judged) { a.className = "pw-chip mid"; a.textContent = "반사판이 장애물 하단 아래 — 표 (1) 적용 대상 아님, 기타 조건 별도 검토"; }
+            else if (v.hOk) { a.className = "pw-chip ok"; a.textContent = "허용 상한 " + v.cap + " ㎜ 이하 — 적합(h = " + Math.round(S.h) + " ㎜)"; }
+            else { a.className = "pw-chip bad"; a.textContent = "허용 상한 " + v.cap + " ㎜ 초과 — 반사판을 " + Math.ceil(S.h - v.cap) + " ㎜ 이상 내려야 한다"; }
+            if (v.clOk) { b.className = "pw-chip ok"; b.textContent = "저장물 최상부 여유 " + Math.round(S.cl) + " ㎜ ≥ 914 ㎜"; }
+            else { b.className = "pw-chip bad"; b.textContent = "저장물 최상부 여유 914 ㎜ 이상 필요 — 현재 " + Math.round(S.cl) + " ㎜"; }
+            $id("sk2ChipC").textContent = "표 (2)(2개 이상 헤드 살수 방해)는 확인 필요 · 물길은 경향 모형";
+            $id("sk2E1").textContent = "d = " + fmt(S.d, 3) + " m · h = " + Math.round(S.h) + " ㎜ · 저장물 여유 = " + Math.round(S.cl) + " ㎜";
+            $id("sk2E2").textContent = "h = 반사판 높이 − 장애물 하단 높이 · h_max(" + fmt(S.d, 3) + " m) = " + v.cap + " ㎜";
+            $id("sk2E3").textContent = v.judged ? (Math.round(S.h) + (v.hOk ? " ≤ " : " > ") + v.cap + " ㎜ → " + (v.hOk ? "적합" : "부적합")) : "반사판이 하단 아래 → 표 (1) 적용 대상 아님";
+            $id("sk2Valve").textContent = v.valveOpen ? "열림(모형)" : "닫힘";
+            $id("sk2Out").textContent = S.stage <= 2 ? "0" : "진행 중 · 경향 모형";
+          }
+          if (S.tab === "a") {
+            if (v.hasRow) {
+              $id("sk2Narr").textContent = "최대층고 " + v.fh + " 미터, 최대저장높이 " + v.sh + " 미터, " + v.kName + " 조건입니다. " +
+                (v.arb ? "임의 압력 " + fmt(v.p, 2) + " 메가파스칼로 계산한 값이며 법정 최소수원이 아닙니다. " : "") +
+                "표 2.2.1의 최소방사압력은 " + fmt(v.p, 2) + " 메가파스칼이고, 헤드당 유량은 " + comma(v.q, 2) + " 리터 매 분, 열두 개 방수량은 " +
+                comma(v.q12, 2) + " 리터 매 분입니다. 기본 수원은 " + comma(v.m3, 3) + " 세제곱미터이고, " +
+                (S.ex ? "옥상 추가 수원 예외에 해당해 추가분은 0이며 합계는 " + comma(v.total, 3) + " 세제곱미터입니다." :
+                  "옥상에 더하는 추가 수원은 " + comma(v.roof, 3) + " 세제곱미터로 합계는 " + comma(v.total, 3) + " 세제곱미터입니다.");
+            } else {
+              $id("sk2Narr").textContent = "최대층고 " + v.fh + " 미터, 최대저장높이 " + v.sh + " 미터, " + v.kName + " 조합은 표 2.2.1에 값이 없는 표 미제시 조합입니다. 0이나 외삽으로 채우지 않고 판정하지 않습니다.";
+            }
+          } else {
+            $id("sk2Narr").textContent = "장애물과 헤드의 수평거리 " + fmt(S.d, 3) + " 미터에서 허용 상한은 " + v.cap + " 밀리미터입니다. 반사판 높이에서 장애물 하단 높이를 뺀 높이차는 " +
+              Math.round(S.h) + " 밀리미터이고, " + (v.judged ? (v.hOk ? "허용 상한 이하로 적합합니다." : "허용 상한을 " + Math.ceil(S.h - v.cap) + " 밀리미터 넘어 부적합합니다. 반사판을 내려야 합니다.") : "반사판이 장애물 하단 아래에 있어 표 1의 상한과 비교하지 않고 다른 설치 조건을 검토합니다.") +
+              " 저장물 최상부와 반사판의 여유는 " + Math.round(S.cl) + " 밀리미터입니다. 물길 그림은 경향 모형입니다.";
+          }
+          narr.changed();
+        }
+        function syncModes(sel, attr, val) {
+          var box = $id(sel); if (!box) return;
+          Array.prototype.forEach.call(box.querySelectorAll(".pw-mode"), function (b) {
+            b.classList.toggle("on", String(b.dataset[attr]) === String(val));
+          });
+        }
+        function syncInputs() {
+          $id("sk2Arb").value = S.arb; $id("sk2ArbV").textContent = S.arb ? "켜짐" : "꺼짐";
+          $id("sk2ArbP").value = S.arbP; $id("sk2ArbPV").textContent = fmt(S.arbP, 2);
+          $id("sk2Ex").value = S.ex; $id("sk2ExV").textContent = S.ex ? "예외 해당" : "꺼짐";
+          $id("sk2D").value = S.d; $id("sk2DV").textContent = fmt(S.d, 3);
+          $id("sk2H").value = S.h; $id("sk2HV").textContent = String(Math.round(S.h));
+          $id("sk2Cl").value = S.cl; $id("sk2ClV").textContent = String(Math.round(S.cl));
+          syncModes("sk2Row", "r", S.row); syncModes("sk2K", "k", S.k);
+          syncModes("sk2Tabs", "t", S.tab);
+        }
+        function preset(id) {
+          ["sk2Base", "sk2Miss", "sk2Obs", "sk2Edge"].forEach(function (x) {
+            var e = $id(x); e.classList.remove("on"); e.setAttribute("aria-pressed", "false");
+          });
+          var el = $id(id); el.classList.add("on"); el.setAttribute("aria-pressed", "true");
+        }
+        function setTab(t) {
+          S.tab = t; syncInputs(); resetRun(); paint(); stageText(); draw();
+        }
+        function applySeq(id, o) {
+          preset(id);
+          if (o.tab) S.tab = o.tab;
+          if (o.row !== undefined) S.row = o.row;
+          if (o.k !== undefined) S.k = o.k;
+          if (o.arb !== undefined) S.arb = o.arb;
+          if (o.arbP !== undefined) S.arbP = o.arbP;
+          if (o.ex !== undefined) S.ex = o.ex;
+          if (o.d !== undefined) S.d = o.d;
+          if (o.h !== undefined) S.h = o.h;
+          if (o.cl !== undefined) S.cl = o.cl;
+          syncInputs(); resetRun(); paint(); stageText(); draw();
+        }
+        $id("sk2Tabs").addEventListener("click", function (e) {
+          var b = e.target.closest(".pw-mode"); if (!b) return;
+          chime(880, 0.1, 0.02); setTab(b.dataset.t);
+        });
+        $id("sk2Row").addEventListener("click", function (e) {
+          var b = e.target.closest(".pw-mode"); if (!b) return;
+          chime(880, 0.1, 0.02); S.row = Number(b.dataset.r); syncModes("sk2Row", "r", S.row); resetRun(); paint(); stageText(); draw();
+        });
+        $id("sk2K").addEventListener("click", function (e) {
+          var b = e.target.closest(".pw-mode"); if (!b) return;
+          chime(880, 0.1, 0.02); S.k = Number(b.dataset.k); syncModes("sk2K", "k", S.k); resetRun(); paint(); stageText(); draw();
+        });
+        $id("sk2Arb").addEventListener("input", function () { S.arb = Number(this.value); syncInputs(); resetRun(); paint(); stageText(); draw(); });
+        $id("sk2ArbP").addEventListener("input", function () { S.arbP = parseFloat(this.value); syncInputs(); resetRun(); paint(); stageText(); draw(); });
+        $id("sk2Ex").addEventListener("input", function () { S.ex = Number(this.value); syncInputs(); resetRun(); paint(); stageText(); draw(); });
+        $id("sk2D").addEventListener("input", function () { S.d = parseFloat(this.value); syncInputs(); resetRun(); paint(); stageText(); draw(); });
+        $id("sk2H").addEventListener("input", function () { S.h = Number(this.value); syncInputs(); resetRun(); paint(); stageText(); draw(); });
+        $id("sk2Cl").addEventListener("input", function () { S.cl = Number(this.value); syncInputs(); resetRun(); paint(); stageText(); draw(); });
+        $id("sk2Base").addEventListener("click", function () { chime(760, 0.12, 0.025); applySeq("sk2Base", { tab: "a", row: 1, k: 1, arb: 0, ex: 0 }); });
+        $id("sk2Miss").addEventListener("click", function () { chime(660, 0.12, 0.025); applySeq("sk2Miss", { tab: "a", row: 0, k: 2, arb: 0, ex: 0 }); });
+        $id("sk2Obs").addEventListener("click", function () { chime(660, 0.12, 0.025); applySeq("sk2Obs", { tab: "b", d: 1.0, h: 300, cl: 914 }); });
+        $id("sk2Edge").addEventListener("click", function () { chime(760, 0.12, 0.025); applySeq("sk2Edge", { tab: "b", d: 1.099, h: 250, cl: 914 }); });
+        $id("sk2Play").addEventListener("click", function () {
+          var b = this;
+          if (S.playing) { S.playing = false; b.classList.remove("on"); b.textContent = "▶ 재생"; b.setAttribute("aria-pressed", "false"); }
+          else {
+            if (S.stage === 4) { S.t = 0; S.stage = 1; }
+            else if (S.stage === 0) { S.stage = 1; }
+            /* 일시정지 뒤 이어재생이면 경과 시간·단계를 그대로 유지한다 */
+            S.playing = true;
+            b.classList.add("on"); b.textContent = "⏸ 일시정지"; b.setAttribute("aria-pressed", "true");
+            chime(523, 0.3, 0.04);
+          }
+          stageText(); paint(); draw();
+        });
+        $id("sk2Reset").addEventListener("click", function () {
+          chime(760, 0.1, 0.02);
+          applySeq("sk2Base", { tab: "a", row: 1, k: 1, arb: 0, arbP: 0.28, ex: 0, d: 1.0, h: 200, cl: 914 });
+        });
+
+        function draw() {
+          var W = 640, H = 430, P = pal(isDark());
+          base(c, P, W, H);
+          var v = calc();
+          if (S.tab === "a") {
+            /* 랙 창고 컷어웨이 */
+            var x0 = 40, x1 = 420, yTop = 70, yFloor = 310, dx = 30, dy = 22;
+            poly(c, [[x0, yTop], [x1, yTop], [x1, yFloor], [x0, yFloor]], P.wall2, P.line, 2.5);
+            poly(c, [[x0, yTop], [x0 + dx, yTop + dy], [x0 + dx, yFloor + dy], [x0, yFloor]], P.wall1, P.line, 2.5);
+            poly(c, [[x0, yFloor], [x1, yFloor], [x1 + dx, yFloor + dy], [x0 + dx, yFloor + dy]], P.floor, P.line, 2.5);
+            /* 랙 3열 */
+            for (var r = 0; r < 3; r++) {
+              var rx = 100 + r * 105;
+              c.fillStyle = isDark() ? "#334155" : "#cbd5e1"; c.strokeStyle = P.line; c.lineWidth = 1.5;
+              for (var lv = 0; lv < 4; lv++) {
+                var ry = 168 + lv * 34;
+                c.fillStyle = (lv % 2 === 0) ? "#f59e0b" : "#b45309";
+                c.globalAlpha = 0.55;
+                c.beginPath(); if (c.roundRect) c.roundRect(rx, ry, 70, 26, 4); else c.rect(rx, ry, 70, 26);
+                c.fill(); c.globalAlpha = 1;
+                c.strokeStyle = P.line; c.lineWidth = 1; c.stroke();
+              }
+            }
+            /* 3개 가지배관 × 4개 헤드 */
+            for (var b = 0; b < 3; b++) {
+              var by = yTop + 10 + b * 0;
+              var bx = 86 + b * 105;
+              c.strokeStyle = "#b45309"; c.lineWidth = 3;
+              c.beginPath(); c.moveTo(bx, yTop + 8); c.lineTo(bx + 84, yTop + 8); c.stroke();
+              for (var hh = 0; hh < 4; hh++) {
+                var hx = bx + 10 + hh * 22;
+                c.beginPath(); c.arc(hx, yTop + 16, 4.5, 0, Math.PI * 2);
+                c.fillStyle = (v.hasRow && S.stage >= 2) ? "#38bdf8" : "#f59e0b"; c.fill();
+                c.strokeStyle = "#92400e"; c.lineWidth = 1.2; c.stroke();
+                if (S.stage === 3 && v.hasRow) {
+                  c.strokeStyle = "#38bdf8"; c.lineWidth = 1.6; c.globalAlpha = 0.7;
+                  c.beginPath(); c.moveTo(hx, yTop + 22); c.lineTo(hx - 4 + hh * 2, yTop + 96); c.stroke();
+                  c.globalAlpha = 1;
+                }
+              }
+            }
+            c.fillStyle = P.ink; c.font = "800 16px sans-serif"; c.textAlign = "left";
+            c.fillText("랙 창고 — 3개 가지배관 × 각 4개 = 12개(수원 산정 가정)", 14, 24);
+            c.fillStyle = P.ink2; c.font = "700 11.5px sans-serif";
+            c.fillText("감열 순간 함께 열릴 개수나 다음 헤드 개방 트리거가 아님", 14, 44);
+            c.fillText("최대층고 " + v.fh + " m · 최대저장높이 " + v.sh + " m · " + v.kName, 14, 62);
+
+            /* 저수조: 기본 / 옥상 추가 */
+            var bx0 = 468, bw = 78, byTop = 120, byBot = 350;
+            c.fillStyle = P.card; c.strokeStyle = P.line; c.lineWidth = 2.2;
+            c.beginPath(); if (c.roundRect) c.roundRect(bx0, byTop, bw, byBot - byTop, 10); else c.rect(bx0, byTop, bw, byBot - byTop);
+            c.fill(); c.stroke();
+            if (v.hasRow) {
+              var fillH = (byBot - byTop - 12) * clamp(v.m3 / Math.max(v.total, 0.001), 0, 1);
+              c.fillStyle = "#3b82f6";
+              c.beginPath(); if (c.roundRect) c.roundRect(bx0 + 5, byBot - 6 - fillH, bw - 10, fillH, 6); else c.rect(bx0 + 5, byBot - 6 - fillH, bw - 10, fillH);
+              c.fill();
+              c.fillStyle = P.ink; c.font = "800 12px sans-serif"; c.textAlign = "center";
+              c.fillText("기본", bx0 + bw / 2, byTop - 8);
+              c.fillText(comma(v.m3, 3) + " ㎥", bx0 + bw / 2, byBot + 18);
+            } else {
+              c.fillStyle = P.ink2; c.font = "800 12px sans-serif"; c.textAlign = "center";
+              c.fillText("표 미제시", bx0 + bw / 2, byTop + 120);
+            }
+            var rx0 = 552, rw = 74;
+            c.fillStyle = P.card; c.strokeStyle = P.line; c.lineWidth = 2.2;
+            c.beginPath(); if (c.roundRect) c.roundRect(rx0, 96, rw, 254, 10); else c.rect(rx0, 96, rw, 254);
+            c.fill(); c.stroke();
+            if (v.hasRow) {
+              var rH = (254 - 12) * clamp(v.roof / Math.max(v.total, 0.001), 0, 1);
+              c.fillStyle = "#34d399";
+              c.beginPath(); if (c.roundRect) c.roundRect(rx0 + 5, 344 - rH, rw - 10, rH, 6); else c.rect(rx0 + 5, 344 - rH, rw - 10, rH);
+              c.fill();
+              c.fillStyle = P.ink; c.font = "800 11.5px sans-serif"; c.textAlign = "center";
+              c.fillText("옥상 추가", rx0 + rw / 2, 88);
+              c.fillText(S.ex ? "0 ㎥" : comma(v.roof, 3) + " ㎥", rx0 + rw / 2, 368);
+              c.fillStyle = P.ink2; c.font = "700 10px sans-serif";
+              c.fillText("합계", rx0 + rw / 2, 384);
+              c.fillStyle = P.ink; c.font = "800 11.5px sans-serif";
+              c.fillText(comma(v.total, 3) + " ㎥", rx0 + rw / 2, 398);
+            }
+            c.fillStyle = P.ink; c.font = "800 15px sans-serif"; c.textAlign = "left";
+            if (v.hasRow) {
+              c.fillStyle = v.arb ? "#b45309" : "#1d4ed8";
+              c.fillText("p " + fmt(v.p, 2) + " ㎫ · q " + comma(v.q, 2) + " L/min · 12개 " + comma(v.q12, 2) + " L/min", 14, 352);
+              if (v.arb) { c.fillStyle = "#b45309"; c.font = "800 12px sans-serif"; c.fillText("임의 압력의 계산값 · 법정 최소수원 아님", 14, 370); }
+              else { c.fillStyle = P.ink2; c.font = "700 11px sans-serif"; c.fillText("헤드선단 최소방사압력(펌프 설정압 아님)", 14, 370); c.fillText("12개·60분 = 수원·성능 검증 가정", 14, 385); }
+            } else {
+              c.fillStyle = "#b45309"; c.font = "800 15px sans-serif";
+              c.fillText("표 미제시 (판정 안 함) — 0이나 외삽으로 채우지 않습니다", 14, 356);
+            }
+            stepChips(c, P, STAGE_NAMES, S.stage, 14, 398);
+          } else {
+            /* 탭 ② 장애물 단면 */
+            var cx0 = 40, cx1 = 600, cy = 76;
+            c.strokeStyle = P.line; c.lineWidth = 2.5;
+            c.beginPath(); c.moveTo(cx0, cy); c.lineTo(cx1, cy); c.stroke();
+            c.fillStyle = P.ink; c.font = "800 16px sans-serif"; c.textAlign = "left";
+            c.fillText("탭 ② 장애물(보) 하단과 헤드 반사판의 높이차 — 경향 모형", 14, 24);
+            c.fillStyle = P.ink2; c.font = "700 11.5px sans-serif";
+            c.fillText("h = 반사판 높이 − 장애물 하단 높이 · 적합 ⟺ 0 ≤ h ≤ h_max(d) (구간표, 보간 없음)", 14, 44);
+            /* 보 */
+            var obsX = 120, obsW = 200, obsY = 170;
+            c.fillStyle = isDark() ? "#475569" : "#94a3b8";
+            c.beginPath(); if (c.roundRect) c.roundRect(obsX, obsY - 26, obsW, 26, 4); else c.rect(obsX, obsY - 26, obsW, 26);
+            c.fill();
+            c.strokeStyle = P.line; c.lineWidth = 1.4; c.stroke();
+            c.fillStyle = P.ink; c.font = "800 12px sans-serif"; c.textAlign = "center";
+            c.fillText("장애물(보) 하단", obsX + obsW / 2, obsY + 16);
+            /* 헤드 반사판: h 비례 위치 */
+            var hx2 = obsX - 60, scale = 0.32;
+            var refY = obsY - clamp(S.h, 0, 900) * scale;
+            c.fillStyle = "#f59e0b"; c.strokeStyle = "#b45309"; c.lineWidth = 2;
+            c.beginPath(); if (c.roundRect) c.roundRect(hx2 - 22, refY - 5, 44, 10, 4); else c.rect(hx2 - 22, refY - 5, 44, 10);
+            c.fill(); c.stroke();
+            c.fillStyle = P.ink; c.font = "800 11.5px sans-serif"; c.textAlign = "left";
+            c.fillText("반사판", hx2 - 24, refY - 12);
+            /* 높이차 점선과 라벨 */
+            c.strokeStyle = "#dc2626"; c.lineWidth = 1.5; c.setLineDash([4, 3]);
+            c.beginPath(); c.moveTo(hx2 + 28, refY); c.lineTo(obsX + 20, refY); c.stroke();
+            c.beginPath(); c.moveTo(obsX + 8, obsY); c.lineTo(obsX + 8, obsY - Math.min(220, v.cap * scale)); c.stroke();
+            c.setLineDash([]);
+            c.fillStyle = "#dc2626"; c.font = "800 12px sans-serif";
+            c.fillText("h " + Math.round(S.h) + " ㎜ / 상한 " + v.cap + " ㎜", obsX + 24, refY - 8);
+            /* 수평거리 d 표시 */
+            c.strokeStyle = "#0e7490"; c.lineWidth = 1.6;
+            c.beginPath(); c.moveTo(hx2, obsY + 34); c.lineTo(obsX, obsY + 34); c.stroke();
+            c.fillStyle = "#0e7490";
+            c.fillText("d " + fmt(S.d, 3) + " m", (hx2 + obsX) / 2 - 26, obsY + 50);
+            /* 물길: 적합이면 보 아래로, 초과면 보 윗면에 부딪혀 흩어짐 */
+            if (v.judged && v.hOk) {
+              c.strokeStyle = "#38bdf8"; c.lineWidth = 2.4; c.globalAlpha = 0.85;
+              for (var k = 0; k < 4; k++) {
+                c.beginPath(); c.moveTo(hx2 - 12 + k * 8, refY + 6);
+                c.quadraticCurveTo(hx2 - 22 + k * 12, obsY - 10 + k * 8, hx2 - 30 + k * 16, obsY + 90);
+                c.stroke();
+              }
+              c.globalAlpha = 1;
+              c.fillStyle = "#04794a"; c.font = "800 15px sans-serif"; c.textAlign = "left";
+              c.fillText("물이 장애물 아래로 지나간다 — 적합 (h ≤ h_max)", 220, 360);
+            } else if (!v.judged) {
+              c.fillStyle = "#92400e"; c.font = "800 14px sans-serif"; c.textAlign = "left";
+              c.fillText("반사판이 장애물 하단 아래 — 표 (1) 적용 대상 아님, 기타 조건 별도 검토", 24, 360);
+            } else {
+              c.strokeStyle = "#38bdf8"; c.lineWidth = 2.4; c.globalAlpha = 0.85;
+              c.beginPath(); c.moveTo(hx2 - 10, refY + 6); c.lineTo(hx2 + 30, obsY - 6); c.stroke();
+              c.beginPath(); c.moveTo(obsX + 10, obsY - 26); c.lineTo(obsX - 10, obsY - 60); c.stroke();
+              c.beginPath(); c.moveTo(obsX + 16, obsY - 26); c.lineTo(obsX + 54, obsY - 56); c.stroke();
+              c.beginPath(); c.moveTo(obsX + 4, obsY - 26); c.lineTo(obsX - 40, obsY - 44); c.stroke();
+              c.globalAlpha = 1;
+              c.fillStyle = "#b42318"; c.font = "800 15px sans-serif"; c.textAlign = "left";
+              c.fillText("물이 장애물 윗면에 부딪혀 옆으로 흩어진다 — 허용 상한 " + Math.ceil(S.h - v.cap) + " ㎜ 초과", 24, 360);
+            }
+            /* 저장물 여유 */
+            c.fillStyle = v.clOk ? "#04794a" : "#b42318"; c.font = "800 13px sans-serif"; c.textAlign = "left";
+            c.fillText("저장물 최상부 여유 " + Math.round(S.cl) + " ㎜ (914 ㎜ 이상 필요)", 24, 378);
+            stepChips(c, P, STAGE_NAMES, S.stage, 14, 398);
+          }
+        }
+        var last = 0;
+        function loop(ts) {
+          if (!last) last = ts;
+          var dt = Math.min(0.25, (ts - last) / 1000); last = ts;
+          if (S.playing) {
+            S.t += dt;
+            if (S.t < 0.8) S.stage = 1;
+            else if (S.t < 1.6) S.stage = 2;
+            else if (S.t < PLAY_DUR) S.stage = 3;
+            else {
+              S.t = PLAY_DUR; S.stage = 4; S.playing = false;
+              var b = $id("sk2Play"); b.classList.remove("on"); b.textContent = "▶ 재생"; b.setAttribute("aria-pressed", "false");
+              chime(523, 0.32, 0.035);
+            }
+            stageText(); paint();
+          }
+          draw();
+          requestAnimationFrame(loop);
+        }
+        syncInputs(); paint(); stageText(); draw();
+        requestAnimationFrame(loop);
+      })();
+
+      bindSound(); syncSoundUI();
+
+      (function () {
+        var box = document.getElementById("roundChips");
+        if (!box) return;
+        box.innerHTML = '<a class="round-chip on" href="study.html" aria-current="page">2026-12-17 · 목</a>';
+      })();
+    })();
+    </script>
+    </section>
+
+                                        <!-- ══════════════════════════════════════════════════════════
          2026-12-16 · 제20장 · 분말소화설비(NFTC 108)
          ══════════════════════════════════════════════════════════ -->
 <section class="round-panel" data-round-id="2026-12-16" data-round="2026-12-16" data-std="NFTC 108" data-chip-title="분말소화설비(108)">
@@ -20227,6 +22585,13 @@ html:not([data-theme="dark"]) #smk3 .exhtag{background:linear-gradient(180deg,#d
   <script>
     // 회차 목록 — 새 날짜를 추가할 때: ① ROUNDS에 한 줄 추가 ② 같은 id의 <section class="round-panel"> 추가
     const ROUNDS = [
+      {
+        id: "2026-12-17",
+        label: "2026-12-17",
+        created: "2026-12-17",
+        order: 1,
+        lectures: 21
+      },
       {
         id: "2026-12-16",
         label: "2026-12-16",
