@@ -36,6 +36,42 @@ def esc(s: str) -> str:
     return html.escape(s, quote=True)
 
 
+# ── 라인 아이콘 (1.5px, currentColor) — 기본 컬러 이모지를 대신한다 ──────────
+DAY_ICONS = {
+    "mon": "blueprint", "tue": "flame", "wed": "target", "thu": "clause",
+    "fri": "moon", "sat": "ruler", "sun": "paper",
+}
+ICONS = {
+    "blueprint": '<rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M3.5 9.2h17M9.2 9.2v10.3M12.6 13h4.6M12.6 16h3"/>',
+    "flame": '<path d="M12 3c3 3.4 4.8 6 4.8 8.6a4.8 4.8 0 0 1-9.6 0c0-1.7.7-3.2 1.7-4.5.4 1.2 1 2 2 2.5-.3-2.6.2-4.5 1.1-6.6z"/>',
+    "target": '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r="0.8" fill="currentColor" stroke="none"/>',
+    "clause": '<path d="M6.2 3.5h7.6l4 4v13H6.2z"/><path d="M13.8 3.5v4h4"/><path d="M9.2 11.6h5.6M9.2 15.1h4"/>',
+    "moon": '<path d="M20 13.4A8.2 8.2 0 0 1 10.6 4 8.2 8.2 0 1 0 20 13.4z"/>',
+    "ruler": '<rect x="3" y="8.6" width="18" height="6.8" rx="1.6"/><path d="M7.2 8.6v2.8M10.8 8.6v3.6M14.4 8.6v2.8M18 8.6v3.6"/>',
+    "paper": '<path d="M4.5 5.5h11.8v14H6.7a2.2 2.2 0 0 1-2.2-2.2z"/><path d="M16.3 8.4h3.2v9.1a2 2 0 0 1-2 2h-1.2"/><path d="M7.6 9.4h5.8M7.6 12.6h5.8M7.6 15.8h3.6"/>',
+    "calendar": '<rect x="3.6" y="5.2" width="16.8" height="15" rx="2.4"/><path d="M3.6 9.6h16.8M8.2 3.4v3.4M15.8 3.4v3.4"/>',
+    "mic": '<rect x="9.4" y="3.4" width="5.2" height="9.2" rx="2.6"/><path d="M6.6 11.4a5.4 5.4 0 0 0 10.8 0M12 16.8v3.6M9.6 20.4h4.8"/>',
+    "note": '<path d="M9.4 17.2V5.6l9.2-1.8v11.4"/><circle cx="6.6" cy="18" r="2.6"/><circle cx="15.8" cy="16.6" r="2.6"/>',
+    "signal": '<path d="M4.6 9.4a10 10 0 0 1 14.8 0M7.6 12.6a6 6 0 0 1 8.8 0M10.6 15.8a2.1 2.1 0 0 1 2.8 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor" stroke="none"/>',
+    "archive": '<rect x="3.4" y="7.6" width="17.2" height="12.6" rx="1.8"/><path d="M2.6 4.4h18.8v3.2H2.6z"/><path d="M9.6 12.4h4.8"/>',
+    "clock": '<circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 1.9"/>',
+    "chevron": '<path d="M6.6 9.4l5.4 5.4 5.4-5.4"/>',
+}
+
+
+def ico(name: str, cls: str = "") -> str:
+    """심볼 스프라이트를 참조하는 라인 아이콘 한 개."""
+    k = f' class="ico {cls}"' if cls else ' class="ico"'
+    return f'<svg{k} aria-hidden="true" focusable="false"><use href="#i-{name}"/></svg>'
+
+
+def build_symbols() -> str:
+    parts = ['<svg class="fx-sprite" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;overflow:hidden">']
+    for name, body in ICONS.items():
+        parts.append(f'<symbol id="i-{name}" viewBox="0 0 24 24">{body}</symbol>')
+    parts.append("</svg>")
+    return "  " + "".join(parts)
+
 def build_css() -> str:
     return f"""{CSS_BEGIN}
     /* ── 라디오 3화면 — 요일별 편성표 · 수치 암기송 (2026-12-16 2차) ──────
@@ -49,88 +85,112 @@ def build_css() -> str:
       box-shadow: var(--sh-1); padding: 11px 12px 11px; scroll-margin-top: 72px;
     }}
 
-    /* ① 요일별 편성표 */
-    .prog-title-row {{ display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; }}
-    .prog-h {{ margin: 0; font-size: 14px; font-weight: 900; letter-spacing: -.025em; color: var(--ink); display: flex; align-items: center; gap: 5px; }}
+    /* ① 요일별 편성표 — 방송국 편성표 느낌: 라인 아이콘 · 톤온톤 액티브 · 정돈된 타이포 */
+    .prog {{ --seg-on: #1B2330; --seg-on-fg: #FFFFFF; }}
+    html[data-theme="dark"] .prog {{ --seg-on: #2E4060; --seg-on-fg: #EEF4FD; }}
+    .ico {{ width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; }}
+    .prog-title-row {{ display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; }}
+    .prog-h {{ margin: 0; font-size: 14px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); display: flex; align-items: center; gap: 6px; }}
+    .prog-h .ico {{ width: 15px; height: 15px; color: var(--ink-3); }}
     .prog-today {{
-      font-size: 10.5px; font-weight: 800; letter-spacing: -.01em;
-      color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
-      border-radius: 999px; padding: 3px 9px; white-space: nowrap; max-width: 100%;
-      overflow: hidden; text-overflow: ellipsis;
+      font-size: 10.5px; font-weight: 700; letter-spacing: -.01em; color: var(--ink-2);
+      background: var(--card-soft); border: 1px solid var(--line); border-radius: 999px;
+      padding: 3px 10px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
     }}
-    .prog-sub {{ margin: 5px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }}
-    .prog-tabs {{ display: flex; gap: 5px; margin-top: 9px; }}
+    .prog-sub {{ margin: 6px 0 0; font-size: 11.5px; line-height: 1.65; color: var(--ink-3); }}
+    .prog-tabs {{
+      display: flex; gap: 2px; margin-top: 10px; padding: 4px;
+      background: var(--card-soft); border: 1px solid var(--line); border-radius: 14px;
+    }}
     .prog-tab {{
-      flex: 1 1 0; min-width: 0; cursor: pointer; font-family: inherit;
+      position: relative; flex: 1 1 0; min-width: 0; cursor: pointer; font-family: inherit;
       -webkit-tap-highlight-color: transparent;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-      padding: 5px 2px 4px; border-radius: 11px;
-      border: 1.5px solid var(--line-2); background: var(--card-soft); color: var(--ink-2);
-      box-shadow: 0 2px 0 var(--line-2);
-      transition: background .15s, color .15s, border-color .15s, box-shadow .15s, transform .08s;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      padding: 8px 2px 7px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-3);
+      transition: background .16s, color .16s;
     }}
-    .prog-tab .wt {{ font-size: 11px; line-height: 1.1; }}
-    .prog-tab b {{ font-size: 13px; font-weight: 900; letter-spacing: -.03em; line-height: 1.15; }}
-    .prog-tab .tc {{ display: none; }}
-    .prog-tab.is-today {{ border-color: var(--dc); }}
-    .prog-tab.is-today b::after {{
-      content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%;
-      background: var(--dc); margin-left: 2px; vertical-align: 2px;
+    .prog-tab .pt-ico {{ width: 16px; height: 16px; opacity: .7; }}
+    .prog-tab b {{ font-size: 13px; font-weight: 800; letter-spacing: -.04em; line-height: 1; color: var(--ink-2); }}
+    .prog-tab .tc {{ font-size: 8px; font-weight: 800; letter-spacing: .1em; line-height: 1; color: var(--ink-3); opacity: .85; }}
+    .prog-tab .tl {{ display: none; }}
+    .prog-tab.is-today::after {{
+      content: ""; position: absolute; left: 50%; bottom: 4px; width: 12px; height: 2px;
+      margin-left: -6px; border-radius: 2px; background: var(--dc);
     }}
-    .prog-tab:hover {{ background: var(--blue-l); border-color: var(--blue-l2); color: var(--blue-d); }}
-    .prog-tab:active {{ transform: translateY(2px); box-shadow: none; }}
-    .prog-tab:focus-visible {{ outline: 3px solid var(--blue); outline-offset: 2px; }}
-    .prog-tab.on {{ background: var(--dc); border-color: var(--dc); color: #fff; box-shadow: 0 2px 0 rgba(15, 23, 42, .22); }}
-    .prog-tab.on b, .prog-tab.on .wt, .prog-tab.on .tc {{ color: #fff; }}
-    .prog-tab.on.is-today b::after {{ background: #fff; }}
-    .prog-tab.on:hover {{ background: var(--dc); color: #fff; }}
-    .prog-panels {{ margin-top: 10px; }}
+    .prog-tab:hover {{ background: var(--card); color: var(--ink); }}
+    .prog-tab:hover b {{ color: var(--ink); }}
+    .prog-tab:active {{ transform: none; box-shadow: none; }}
+    .prog-tab:focus-visible {{ outline: 2px solid var(--blue); outline-offset: 1px; }}
+    .prog-tab.on {{ background: var(--seg-on); color: var(--seg-on-fg); }}
+    .prog-tab.on .pt-ico {{ opacity: 1; }}
+    .prog-tab.on b {{ color: var(--seg-on-fg); }}
+    .prog-tab.on .tc {{ color: var(--seg-on-fg); opacity: .5; }}
+    .prog-tab.on.is-today::after {{ background: var(--seg-on-fg); opacity: .8; }}
+    .prog-panels {{ margin-top: 12px; }}
     .prog-card {{
-      border: 1px solid var(--line-2); border-top: 3px solid var(--dc);
-      border-radius: 14px; background: var(--card-soft); padding: 11px 11px 10px;
+      position: relative; border: 1px solid var(--line); border-radius: 16px;
+      background: var(--card); padding: 14px 14px 13px; box-shadow: none;
+    }}
+    .prog-card::before {{
+      content: ""; position: absolute; left: 14px; top: -1px; width: 30px; height: 2px;
+      border-radius: 0 0 2px 2px; background: var(--dc);
     }}
     .prog-card[hidden] {{ display: none !important; }}
-    .prog-card:focus-visible {{ outline: 3px solid var(--dc); outline-offset: 2px; }}
-    .pc-top {{ display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; }}
-    .pc-day, .pc-fmt, .pc-slot {{
-      font-size: 10px; font-weight: 800; letter-spacing: -.01em;
-      border-radius: 999px; padding: 2px 8px; white-space: nowrap;
-    }}
-    .pc-day {{ color: #fff; background: var(--dc); }}
-    .pc-fmt {{ color: var(--ink-2); background: var(--card); border: 1px solid var(--line-2); }}
-    .pc-slot {{ color: var(--ink-3); background: transparent; border: 1px dashed var(--line-2); font-weight: 700; }}
-    .pc-title {{ margin: 6px 0 0; font-size: 16.5px; font-weight: 900; letter-spacing: -.035em; line-height: 1.3; color: var(--ink); }}
-    .pc-tag {{ margin: 4px 0 0; font-size: 12px; line-height: 1.65; color: var(--ink-2); }}
-    .pc-cast {{ display: grid; grid-template-columns: 1fr; gap: 7px; margin-top: 9px; }}
-    .pc-person {{
-      display: flex; gap: 7px; align-items: flex-start;
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 7px 8px;
-    }}
+    .prog-card:focus-visible {{ outline: 2px solid var(--dc); outline-offset: 2px; }}
+    .pc-top {{ display: flex; align-items: center; flex-wrap: wrap; font-size: 10.5px; line-height: 1.5; }}
+    .pc-day, .pc-fmt, .pc-slot {{ border: 0; background: none; border-radius: 0; padding: 0; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }}
+    .pc-day {{ color: var(--ink); font-weight: 800; }}
+    .pc-day::before {{ content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--dc); margin-right: 6px; vertical-align: 1px; }}
+    .pc-fmt {{ color: var(--ink-3); }}
+    .pc-slot {{ color: var(--ink-3); font-variant-numeric: tabular-nums; }}
+    .pc-fmt::before, .pc-slot::before {{ content: "·"; padding: 0 7px; color: var(--ink-3); opacity: .5; font-weight: 400; }}
+    .pc-title {{ margin: 8px 0 0; font-size: 18px; font-weight: 800; letter-spacing: -.04em; line-height: 1.3; color: var(--ink); }}
+    .pc-tag {{ margin: 5px 0 0; font-size: 12px; line-height: 1.7; color: var(--ink-2); }}
+    .pc-cast {{ display: grid; grid-template-columns: 1fr; gap: 0; margin-top: 12px; border-top: 1px solid var(--line); }}
+    .pc-person {{ display: flex; gap: 10px; align-items: flex-start; background: none; border: 0; border-radius: 0; padding: 10px 0 0; }}
+    .pc-person + .pc-person {{ margin-top: 9px; padding-top: 11px; border-top: 1px solid var(--line); }}
     .pc-av {{
       flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
-      background: var(--dc); color: #fff; font-size: 13px; font-weight: 900; line-height: 1;
-      overflow: hidden;
+      background: var(--card-soft); color: var(--ink-2); font-size: 12px; font-weight: 800; line-height: 1;
+      overflow: hidden; box-shadow: inset 0 0 0 1px var(--line);
     }}
     .pc-av img {{ width: 100%; height: 100%; display: block; object-fit: cover; }}
     .pc-body {{ min-width: 0; flex: 1 1 auto; }}
-    .pc-nm {{ margin: 0; display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }}
-    .pc-nm b {{ font-size: 13.5px; font-weight: 900; letter-spacing: -.03em; color: var(--ink); }}
-    .pc-role {{ font-size: 10.5px; font-weight: 800; color: var(--ink-3); }}
-    .pc-voice {{ margin-left: auto; display: inline-flex; align-items: center; gap: 2px; font-size: 9px; font-weight: 700; color: var(--ink-3); }}
-    .pc-voice code {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; background: var(--card-soft); border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 4px; }}
-    .pc-tone {{ margin: 3px 0 0; font-size: 11px; line-height: 1.55; color: var(--ink-3); }}
-    .pc-catch {{ margin: 4px 0 0; font-size: 11.8px; line-height: 1.55; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }}
-    .pc-feat {{ list-style: none; margin: 9px 0 0; padding: 0; display: grid; gap: 4px; }}
-    .pc-feat li {{ position: relative; padding-left: 11px; font-size: 11.5px; line-height: 1.6; color: var(--ink-2); }}
-    .pc-feat li::before {{ content: ""; position: absolute; left: 0; top: .58em; width: 4px; height: 4px; border-radius: 50%; background: var(--dc); }}
+    .pc-nm {{ margin: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }}
+    .pc-nm b {{ font-size: 13px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }}
+    .pc-role {{ font-size: 10.5px; font-weight: 600; color: var(--ink-3); }}
+    .pc-voice {{ margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 9px; font-weight: 600; color: var(--ink-3); }}
+    .pc-voice .ico {{ width: 11px; height: 11px; }}
+    .pc-voice code {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 8.5px; background: none; border: 0; padding: 0; color: var(--ink-3); }}
+    .pc-tone {{ margin: 3px 0 0; font-size: 11px; line-height: 1.6; color: var(--ink-3); }}
+    .pc-catch {{ margin: 5px 0 0; font-size: 12px; line-height: 1.6; font-weight: 600; color: var(--ink-2); letter-spacing: -.01em; }}
+    .pc-feat {{ list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 5px; }}
+    .pc-feat li {{ position: relative; padding-left: 13px; font-size: 11.5px; line-height: 1.65; color: var(--ink-3); }}
+    .pc-feat li::before {{ content: ""; position: absolute; left: 0; top: .78em; width: 6px; height: 1px; background: var(--ink-3); opacity: .45; }}
     .pc-end {{
-      display: flex; gap: 8px; align-items: flex-start; margin-top: 9px;
-      background: var(--card); border: 1px dashed var(--dc); border-radius: 12px; padding: 8px 9px;
+      display: flex; gap: 9px; align-items: flex-start; margin-top: 12px;
+      background: var(--card-soft); border: 0; border-radius: 12px; padding: 10px 12px;
     }}
-    .pc-end-ic {{ flex: 0 0 auto; font-size: 14px; line-height: 1.3; }}
+    .pc-end-ic {{ flex: 0 0 auto; line-height: 1; color: var(--ink-3); padding-top: 1px; }}
+    .pc-end-ic .ico {{ width: 15px; height: 15px; }}
     .pc-end p {{ margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-2); min-width: 0; }}
-    .pc-end b {{ display: block; font-size: 11.8px; font-weight: 900; color: var(--ink); letter-spacing: -.01em; }}
-    .prog-note {{ margin: 7px 2px 0; font-size: 10px; line-height: 1.6; color: var(--ink-3); }}
+    .pc-end b {{ display: block; font-size: 11.5px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }}
+    .prog-note {{ margin: 9px 2px 0; font-size: 10px; line-height: 1.6; color: var(--ink-3); }}
+    .prog-note code {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; background: var(--card-soft); border: 1px solid var(--line); border-radius: 5px; padding: 1px 4px; }}
+    .prog-arch-note {{ margin: 7px 2px 0; font-size: 10.5px; line-height: 1.6; color: var(--ink-3); display: flex; gap: 5px; align-items: flex-start; }}
+    .prog-arch-note .ico {{ width: 13px; height: 13px; margin-top: 2px; }}
+    .prog-arch-note b {{ color: var(--ink-2); }}
+    /* 요일 카드 안 「구버전 보관함 보기」 — 조용한 테두리 버튼 */
+    .pc-arch-link {{
+      margin-top: 9px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-family: inherit;
+      font-size: 11px; font-weight: 700; letter-spacing: -.01em; color: var(--ink-2);
+      background: var(--card); border: 1px solid var(--line-2); border-radius: 9px; padding: 6px 10px;
+      -webkit-tap-highlight-color: transparent;
+    }}
+    .pc-arch-link .ico {{ width: 13px; height: 13px; color: var(--ink-3); }}
+    .pc-arch-link b {{ color: var(--ink); font-weight: 800; }}
+    .pc-arch-link:hover {{ color: var(--ink); border-color: var(--ink-3); background: var(--card-soft); }}
+    .pc-arch-link:focus-visible {{ outline: 2px solid var(--blue); outline-offset: 2px; }}
 
     /* ② 수치 암기송 — 음원 앱 모양 */
     .song-h {{ margin: 0; font-size: 14px; font-weight: 900; letter-spacing: -.025em; color: var(--ink); display: flex; align-items: center; gap: 6px; }}
@@ -280,74 +340,96 @@ def build_css() -> str:
     .song-spec {{ margin: 7px 2px 0; font-size: 10px; line-height: 1.6; color: var(--ink-3); }}
     .song-spec code, .se-spec code {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; background: var(--card-soft); border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 4px; }}
 
-    /* ③ 📦 구버전 보관함 — 새 요일 편성(2026-12-17) 이전 회차를 듣기 화면 맨 아래에 모아 둔다 */
-    .ep-arch {{ max-width: 720px; margin: 16px auto 28px; padding: 0 14px; }}
-    .ea-box {{
-      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-      box-shadow: var(--sh-1); overflow: hidden;
+    /* ③ 듣기 화면 — 「다음 방송」 카드 · 구버전 보관함 (2026-12-16 3차) */
+    .ln-home {{ max-width: 720px; margin: 14px auto 0; padding: 0 14px; display: grid; gap: 10px; }}
+    .nx-card {{
+      position: relative; overflow: hidden; border-radius: 18px; padding: 15px 15px 14px;
+      background: linear-gradient(158deg, #141A26 0%, #202736 58%, #171E2A 100%);
+      border: 1px solid #2B3444; color: #fff;
+      box-shadow: 0 18px 34px -26px rgba(15, 23, 42, .75);
     }}
+    .nx-top {{ display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }}
+    .nx-k {{ font-size: 9px; font-weight: 800; letter-spacing: .16em; color: #F4B45C; }}
+    .nx-t {{ display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; color: #A9B8CC; font-variant-numeric: tabular-nums; }}
+    .nx-t .ico {{ width: 12px; height: 12px; }}
+    .nx-title {{ margin: 9px 0 0; font-size: 18px; font-weight: 800; letter-spacing: -.04em; line-height: 1.32; color: #fff; }}
+    .nx-title .nx-n {{ color: #F4B45C; }}
+    .nx-meta {{ margin: 6px 0 0; font-size: 11.5px; line-height: 1.6; color: #C6CEDD; }}
+    .nx-meta b {{ color: #fff; font-weight: 800; }}
+    .nx-note {{ margin: 9px 0 0; font-size: 11px; line-height: 1.65; color: #8FA0B8; }}
+    .ep-arch {{ max-width: 720px; margin: 16px auto 28px; padding: 0 14px; }}
+    .ep-arch.is-home {{ max-width: none; margin: 0; padding: 0; }}
+    .ea-box {{ background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: none; }}
     .ea-box > summary {{
-      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
-      padding: 11px 13px; font-family: inherit; -webkit-tap-highlight-color: transparent;
+      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
+      padding: 13px 14px; font-family: inherit; -webkit-tap-highlight-color: transparent;
     }}
     .ea-box > summary::-webkit-details-marker {{ display: none; }}
     .ea-box > summary:hover {{ background: var(--card-soft); }}
-    .ea-box > summary:focus-visible {{ outline: 3px solid var(--blue); outline-offset: -3px; border-radius: 14px; }}
-    .ea-ic {{ flex: 0 0 auto; font-size: 14px; line-height: 1; }}
-    .ea-lb {{ flex: 0 0 auto; font-size: 13.5px; font-weight: 900; letter-spacing: -.025em; color: var(--ink); }}
-    .ea-n {{ flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--ink-3); letter-spacing: -.01em; white-space: nowrap; }}
-    .ea-hint {{ display: none; margin-left: auto; font-size: 10px; font-weight: 700; color: var(--ink-3); white-space: nowrap; }}
-    .ea-caret {{ flex: 0 0 auto; margin-left: auto; font-size: 10px; color: var(--ink-3); transition: transform .15s; }}
+    .ea-box > summary:focus-visible {{ outline: 2px solid var(--blue); outline-offset: -3px; border-radius: 15px; }}
+    .ea-ic {{ flex: 0 0 auto; line-height: 1; color: var(--ink-3); }}
+    .ea-ic .ico {{ width: 15px; height: 15px; }}
+    .ea-lb {{ flex: 0 0 auto; font-size: 13.5px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }}
+    .ea-n {{ flex: 0 0 auto; font-size: 11px; font-weight: 700; color: var(--ink-3); letter-spacing: -.01em; white-space: nowrap; }}
+    .ea-hint {{ display: none; margin-left: auto; font-size: 10px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }}
+    .ea-caret {{ flex: 0 0 auto; margin-left: auto; color: var(--ink-3); transition: transform .16s; line-height: 1; }}
+    .ea-caret .ico {{ width: 15px; height: 15px; }}
     .ea-box[open] .ea-caret {{ transform: rotate(180deg); }}
-    .ea-box[open] > summary {{ border-bottom: 1px dashed var(--line-2); }}
-    .ea-desc {{ margin: 0; padding: 9px 13px 0; font-size: 11px; line-height: 1.6; color: var(--ink-3); }}
-    .ea-list {{ display: grid; grid-template-columns: 1fr; gap: 6px; padding: 9px 11px 12px; }}
-    .ea-list .ep-tab {{
-      flex: none; min-width: 0; width: 100%;
-      flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px;
-      text-align: left; padding: 8px 10px; border-radius: 11px;
+    .ea-box[open] > summary {{ border-bottom: 1px solid var(--line); }}
+    .ea-desc {{ margin: 0; padding: 10px 14px 0; font-size: 11px; line-height: 1.65; color: var(--ink-3); }}
+    .ea-list {{ display: grid; grid-template-columns: 1fr; padding: 2px 14px 10px; }}
+    /* 회차 버튼(.ep-tab)의 기본 알약 모양·색을 보관함 안에서만 눌러 둔다.
+       radio.html 의 #radio-views-css 가 이 블록 뒤에 오므로 선택자를 한 단계 더 좁힌다. */
+    .ea-box .ea-list .ep-tab,
+    .ea-box .ea-list .ep-tab:hover,
+    .ea-box .ea-list .ep-tab:active,
+    .ea-box .ea-list .ep-tab.on {{
+      position: relative; flex: none; min-width: 0; width: 100%; display: flex; flex-direction: row;
+      align-items: center; justify-content: flex-start; gap: 9px; text-align: left;
+      border: 0; border-radius: 0;
+      box-shadow: none; padding: 10px 6px; transform: none;
     }}
-    .ea-list .ep-tab b {{ flex: 0 0 auto; font-size: 10.5px; white-space: nowrap; }}
-    .ea-list .ep-tab .d {{ flex: 0 0 auto; font-size: 12.5px; color: var(--ink-3); }}
-    .ea-list .ep-tab.on .d {{ color: rgba(255, 255, 255, .86); }}
-    .ea-t {{
-      min-width: 0; flex: 1 1 auto; font-size: 11.5px; font-weight: 700; line-height: 1.45;
+    /* 줄 구분선은 국경선(border) 대신 머리카락 선 한 개로 — fx.css 의 .ep-tab.on !important 테두리와 부딪히지 않게 */
+    .ea-box .ea-list .ep-tab::before {{
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line);
+    }}
+    .ea-box .ea-list .ep-tab {{ background: transparent; color: var(--ink-2); }}
+    .ea-box .ea-list .ep-tab:hover {{ background: var(--card-soft); color: var(--ink); }}
+    .ea-box .ea-list .ep-tab.on {{ background: var(--card-soft); color: var(--ink); }}
+    .ea-box .ea-list .ep-tab b {{ flex: 0 0 auto; font-size: 10px; font-weight: 800; color: var(--ink-3); letter-spacing: -.01em; min-width: 28px; }}
+    .ea-box .ea-list .ep-tab .d {{ flex: 0 0 auto; font-size: 11.5px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }}
+    .ea-box .ea-list .ep-tab .ea-t {{
+      min-width: 0; flex: 1 1 auto; font-size: 11.5px; font-weight: 600; line-height: 1.45;
       color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }}
-    .ea-list .ep-tab:hover .ea-t {{ color: var(--blue-d); }}
-    .ea-list .ep-tab.on .ea-t {{ color: #fff; }}
-    /* 구버전 회차를 보는 동안 메인 「회차 목록」 줄에는 활성 칩이 없어 지금 회차 칸이 빈다 — 그 자리를 채운다 */
+    .ea-box .ea-list .ep-tab:hover b, .ea-box .ea-list .ep-tab:hover .d {{ color: var(--ink-2); }}
+    .ea-box .ea-list .ep-tab:hover .ea-t {{ color: var(--ink); }}
+    .ea-box .ea-list .ep-tab.on b {{ color: var(--blue-d); }}
+    .ea-box .ea-list .ep-tab.on .d {{ color: var(--ink-2); }}
+    .ea-box .ea-list .ep-tab.on .ea-t {{ color: var(--ink); font-weight: 700; }}
+    /* 구버전 회차를 보는 동안 메인 회차 목록 줄의 지금 회차 칸이 빌 때 */
     .rt-toggle .rt-now:empty::after {{ content: "구버전 회차 보는 중"; color: var(--ink-2); }}
-    .pc-arch-link {{
-      margin-top: 7px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-family: inherit;
-      font-size: 11px; font-weight: 800; letter-spacing: -.01em; color: var(--ink-2);
-      background: var(--card); border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 10px;
-      -webkit-tap-highlight-color: transparent;
-    }}
-    .pc-arch-link b {{ color: var(--ink); font-weight: 900; }}
-    .pc-arch-link:hover {{ color: var(--blue-d); border-color: var(--blue-l2); background: var(--blue-l); }}
-    .pc-arch-link:focus-visible {{ outline: 3px solid var(--dc, var(--blue)); outline-offset: 2px; }}
-    .prog-arch-note {{ margin: 7px 2px 0; font-size: 10.5px; line-height: 1.6; color: var(--ink-3); }}
-    .prog-arch-note b {{ color: var(--ink-2); }}
 
-    @media (min-width: 560px) {{
-      .ea-list {{ grid-template-columns: 1fr 1fr; }}
+        @media (min-width: 560px) {{
+      .pc-cast {{ grid-template-columns: 1fr 1fr; column-gap: 22px; }}
+      .pc-cast > .pc-person:only-child {{ grid-column: 1 / -1; }}
+      .pc-person + .pc-person {{ margin-top: 0; padding-top: 10px; border-top: 0; }}
+      .pc-title {{ font-size: 19px; }}
+      .ea-list {{ grid-template-columns: 1fr 1fr; column-gap: 22px; }}
       .ea-hint {{ display: inline; }}
       .ea-caret {{ margin-left: 0; }}
-      .pc-cast {{ grid-template-columns: 1fr 1fr; }}
-      .pc-cast > .pc-person:only-child {{ grid-column: 1 / -1; }}
-      .pc-title {{ font-size: 18px; }}
       .sa-art {{ width: 104px; height: 104px; }}
       .sa-title {{ font-size: 15.5px; }}
     }}
     @media (min-width: 760px) {{
       .prog-bar {{ max-width: calc(100% - 24px); padding: 0 16px; }}
-      .prog {{ padding: 13px 15px 13px; }}
+      .prog {{ padding: 14px 16px 15px; }}
       .prog-h, .song-h {{ font-size: 15px; }}
-      .prog-tab {{ flex-direction: row; gap: 4px; padding: 7px 4px 6px; }}
-      .prog-tab .wt {{ font-size: 12px; }}
+      .prog-tab {{ gap: 4px; padding: 10px 4px 9px; }}
+      .prog-tab .pt-ico {{ width: 18px; height: 18px; }}
       .prog-tab b {{ font-size: 14px; }}
-      .prog-tab .tc {{ display: inline; font-size: 9.5px; font-weight: 800; color: var(--ink-3); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+      .prog-tab .tc {{ font-size: 8.5px; }}
+      .prog-tab.is-today::after {{ bottom: 5px; }}
       .pc-tag {{ font-size: 12.5px; }}
       .pc-cast, .pc-feat, .pc-end {{ max-width: 900px; }}
       .sa {{ max-width: 900px; padding: 13px 14px 12px; }}
@@ -356,14 +438,28 @@ def build_css() -> str:
       .sa-lyr-line {{ font-size: 12.5px; }}
       .song-list, .song-empty, .song-spec {{ max-width: 900px; }}
       .ep-arch {{ max-width: calc(100% - 24px); padding: 0 16px; }}
-      .ea-lb {{ font-size: 15px; }}
+      .ln-home {{ max-width: calc(100% - 24px); padding: 0 16px; }}
+      .ea-lb {{ font-size: 14.5px; }}
       .ea-t {{ font-size: 12px; }}
+      .nx-title {{ font-size: 19px; }}
+      .nx-note {{ font-size: 11.5px; }}
     }}
     @media (min-width: 1120px) {{
       .prog-bar {{ max-width: calc(100% - 32px); padding: 0 20px; }}
       .ep-arch {{ max-width: calc(100% - 32px); padding: 0 20px; }}
-      .prog-tab {{ padding: 9px 6px 8px; }}
-      .prog-tab .tc {{ font-size: 10.5px; }}
+      .prog-tab {{ flex-direction: row; justify-content: flex-start; gap: 7px; padding: 12px 10px; }}
+      .prog-tab .pt-ico {{ width: 17px; height: 17px; }}
+      .prog-tab b {{ font-size: 13.5px; }}
+      .prog-tab .tc {{ display: none; }}
+      .prog-tab .tl {{
+        display: inline-block; min-width: 0; max-width: 100%;
+        font-size: 10px; font-weight: 700; letter-spacing: -.01em; color: var(--ink-3);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }}
+      .prog-tab .tl::before {{ content: "·"; padding-right: 6px; color: var(--ink-3); opacity: .5; font-weight: 400; }}
+      .prog-tab.on .tl {{ color: var(--seg-on-fg); opacity: .72; }}
+      .prog-tab.on .tl::before {{ color: var(--seg-on-fg); opacity: .5; }}
+      .prog-tab.is-today::after {{ left: 10px; margin-left: 0; bottom: 7px; }}
       .sa-art {{ width: 132px; height: 132px; }}
       .sa-title {{ font-size: 17px; }}
       .sa-lyr {{ max-height: 240px; }}
@@ -388,10 +484,11 @@ def build_prog_view(data: dict) -> str:
             f' aria-selected="{"true" if on else "false"}" tabindex="{0 if on else -1}"'
             f' data-day="{p["day"]}" style="--dc:{p["color"]}"'
             f' title="{esc(p["weekday"])} · {esc(p["title"])} · {esc(" · ".join(c["name"] for c in p["cast"]))}">'
-            f'<span class="wt" aria-hidden="true">{p["icon"]}</span>'
-            f'<b>{p["short"]}</b>'
-            f'<span class="tc" aria-hidden="true">{esc(p["tabLabel"])}</span>'
-            f'</button>'
+            + ico(DAY_ICONS.get(p["day"], "signal"), "pt-ico")
+            + f'<b>{p["short"]}</b>'
+            f'<span class="tc" aria-hidden="true">{p["day"].upper()}</span>'
+            f'<span class="tl" aria-hidden="true">{esc(p["tabLabel"])}</span>'
+            '</button>'
         )
         cast = "".join(
             '<div class="pc-person">'
@@ -400,7 +497,7 @@ def build_prog_view(data: dict) -> str:
             + '</span>'
             '<div class="pc-body">'
             f'<p class="pc-nm"><b>{esc(c["name"])}</b><span class="pc-role">{esc(c["role"])}</span>'
-            f'<span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>{esc(c["voice"])}</code></span></p>'
+            f'<span class="pc-voice" title="목소리 키">' + ico("mic") + f'<code>{esc(c["voice"])}</code></span></p>'
             f'<p class="pc-tone">{esc(c["tone"])}</p>'
             f'<p class="pc-catch">“{esc(c["catch"])}”</p>'
             '</div></div>'
@@ -412,32 +509,33 @@ def build_prog_view(data: dict) -> str:
             f' aria-labelledby="prog-tab-{p["day"]}" data-day="{p["day"]}"'
             f' style="--dc:{p["color"]}" tabindex="0"{" hidden" if not on else ""}>'
             '<div class="pc-top">'
-            f'<span class="pc-day"><span aria-hidden="true">{p["icon"]}</span> {esc(p["weekday"])}</span>'
+            f'<span class="pc-day">{esc(p["weekday"])}</span>'
             f'<span class="pc-fmt">{esc(p["format"])}</span>'
             f'<span class="pc-slot">{esc(p["slot"])}</span>'
             '</div>'
-            f'<h3 class="pc-title">「{esc(p["title"])}」</h3>'
+            f'<h3 class="pc-title">{esc(p["title"])}</h3>'
             f'<p class="pc-tag">{esc(p["tagline"])}</p>'
             f'<div class="pc-cast">{cast}</div>'
             f'<div class="pc-eps" data-eps-for="{p["day"]}" data-weekday="{esc(p["weekday"])}"></div>'
             f'<ul class="pc-feat">{feats}</ul>'
             '<div class="pc-end">'
-            '<span class="pc-end-ic" aria-hidden="true">🎵</span>'
+            '<span class="pc-end-ic" aria-hidden="true">' + ico("note") + '</span>'
             f'<p><b>{esc(end["badge"])} · 「{esc(end["name"])}」</b>{esc(p["ending"])}</p>'
             '</div>'
             '</article>'
         )
 
     return "\n".join([
+        build_symbols(),
         '  <div class="rview" id="view-prog" role="tabpanel" aria-labelledby="rtab-prog" hidden>',
         '  <div class="prog-bar">',
         '    <div class="prog" id="progSched">',
         '      <div class="prog-head">',
         '        <div class="prog-title-row">',
-        '          <h2 class="prog-h" id="progTitle"><span aria-hidden="true">📅</span> 요일별 편성표</h2>',
+        '          <h2 class="prog-h" id="progTitle">' + ico("calendar") + ' 요일별 편성표</h2>',
         f'          <span class="prog-today" id="progToday">오늘은 {esc(default_prog["weekday"])} · {esc(default_prog["title"])}</span>',
         '        </div>',
-        '        <p class="prog-sub">요일마다 방송도 진행자도 다릅니다. 요일을 누르면 아래에 그 요일 방송이, 그 아래에 새 편성(2026-12-17~)으로 그 요일에 나간 회차(날짜)가 서고, 날짜를 누르면 바로 그 회차가 재생됩니다.</p>',
+        '        <p class="prog-sub">요일마다 방송도 진행자도 다릅니다. 요일을 고르면 그 요일 방송과 그 요일에 나간 회차(날짜)가 서고, 날짜를 누르면 바로 그 회차가 재생됩니다. 2026-12-17 새 편성부터 보여 줍니다.</p>',
         '      </div>',
         '      <div class="prog-tabs" role="tablist" aria-label="요일별 라디오 편성">',
         "\n".join("        " + t for t in tabs),
@@ -445,8 +543,8 @@ def build_prog_view(data: dict) -> str:
         '      <div class="prog-panels">',
         "\n".join("        " + p for p in panels),
         '      </div>',
-        '      <p class="prog-note">🎙 같은 목소리 키는 음색도 같습니다 — 한 회차에 두 역할을 함께 세우지 않습니다. 이름·직함·목소리 키·프로필 정본은 <code>data/radio/programs.json</code>.',
-        '      <p class="prog-arch-note">📦 <b>구버전 보관함</b> — 2026-12-17 새 요일별 편성 이전의 구버전 회차는 이 편성표에서 빼고, <b>📻 라디오 듣기</b> 화면 맨 아래 「📦 구버전 보관함」에 모아 두었습니다.</p>',
+        '      <p class="prog-note">같은 목소리 키는 음색도 같습니다 — 한 회차에 두 역할을 함께 세우지 않습니다. 이름·직함·목소리 키·프로필 정본은 <code>data/radio/programs.json</code>.',
+        '      <p class="prog-arch-note">' + ico("archive") + '<span><b>구버전 보관함</b> — 2026-12-17 새 요일별 편성 이전의 회차는 이 편성표에서 빼고, <b>라디오 듣기</b> 화면의 「구버전 보관함」에 모아 두었습니다.</span></p>',
         '    </div>',
         '  </div>',
         '  </div>',

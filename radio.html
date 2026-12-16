@@ -296,88 +296,112 @@
       box-shadow: var(--sh-1); padding: 11px 12px 11px; scroll-margin-top: 72px;
     }
 
-    /* ① 요일별 편성표 */
-    .prog-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; }
-    .prog-h { margin: 0; font-size: 14px; font-weight: 900; letter-spacing: -.025em; color: var(--ink); display: flex; align-items: center; gap: 5px; }
+    /* ① 요일별 편성표 — 방송국 편성표 느낌: 라인 아이콘 · 톤온톤 액티브 · 정돈된 타이포 */
+    .prog { --seg-on: #1B2330; --seg-on-fg: #FFFFFF; }
+    html[data-theme="dark"] .prog { --seg-on: #2E4060; --seg-on-fg: #EEF4FD; }
+    .ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: -2px; }
+    .prog-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; flex-wrap: wrap; }
+    .prog-h { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+    .prog-h .ico { width: 15px; height: 15px; color: var(--ink-3); }
     .prog-today {
-      font-size: 10.5px; font-weight: 800; letter-spacing: -.01em;
-      color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
-      border-radius: 999px; padding: 3px 9px; white-space: nowrap; max-width: 100%;
-      overflow: hidden; text-overflow: ellipsis;
+      font-size: 10.5px; font-weight: 700; letter-spacing: -.01em; color: var(--ink-2);
+      background: var(--card-soft); border: 1px solid var(--line); border-radius: 999px;
+      padding: 3px 10px; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
     }
-    .prog-sub { margin: 5px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-3); }
-    .prog-tabs { display: flex; gap: 5px; margin-top: 9px; }
+    .prog-sub { margin: 6px 0 0; font-size: 11.5px; line-height: 1.65; color: var(--ink-3); }
+    .prog-tabs {
+      display: flex; gap: 2px; margin-top: 10px; padding: 4px;
+      background: var(--card-soft); border: 1px solid var(--line); border-radius: 14px;
+    }
     .prog-tab {
-      flex: 1 1 0; min-width: 0; cursor: pointer; font-family: inherit;
+      position: relative; flex: 1 1 0; min-width: 0; cursor: pointer; font-family: inherit;
       -webkit-tap-highlight-color: transparent;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-      padding: 5px 2px 4px; border-radius: 11px;
-      border: 1.5px solid var(--line-2); background: var(--card-soft); color: var(--ink-2);
-      box-shadow: 0 2px 0 var(--line-2);
-      transition: background .15s, color .15s, border-color .15s, box-shadow .15s, transform .08s;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      padding: 8px 2px 7px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-3);
+      transition: background .16s, color .16s;
     }
-    .prog-tab .wt { font-size: 11px; line-height: 1.1; }
-    .prog-tab b { font-size: 13px; font-weight: 900; letter-spacing: -.03em; line-height: 1.15; }
-    .prog-tab .tc { display: none; }
-    .prog-tab.is-today { border-color: var(--dc); }
-    .prog-tab.is-today b::after {
-      content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%;
-      background: var(--dc); margin-left: 2px; vertical-align: 2px;
+    .prog-tab .pt-ico { width: 16px; height: 16px; opacity: .7; }
+    .prog-tab b { font-size: 13px; font-weight: 800; letter-spacing: -.04em; line-height: 1; color: var(--ink-2); }
+    .prog-tab .tc { font-size: 8px; font-weight: 800; letter-spacing: .1em; line-height: 1; color: var(--ink-3); opacity: .85; }
+    .prog-tab .tl { display: none; }
+    .prog-tab.is-today::after {
+      content: ""; position: absolute; left: 50%; bottom: 4px; width: 12px; height: 2px;
+      margin-left: -6px; border-radius: 2px; background: var(--dc);
     }
-    .prog-tab:hover { background: var(--blue-l); border-color: var(--blue-l2); color: var(--blue-d); }
-    .prog-tab:active { transform: translateY(2px); box-shadow: none; }
-    .prog-tab:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-    .prog-tab.on { background: var(--dc); border-color: var(--dc); color: #fff; box-shadow: 0 2px 0 rgba(15, 23, 42, .22); }
-    .prog-tab.on b, .prog-tab.on .wt, .prog-tab.on .tc { color: #fff; }
-    .prog-tab.on.is-today b::after { background: #fff; }
-    .prog-tab.on:hover { background: var(--dc); color: #fff; }
-    .prog-panels { margin-top: 10px; }
+    .prog-tab:hover { background: var(--card); color: var(--ink); }
+    .prog-tab:hover b { color: var(--ink); }
+    .prog-tab:active { transform: none; box-shadow: none; }
+    .prog-tab:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+    .prog-tab.on { background: var(--seg-on); color: var(--seg-on-fg); }
+    .prog-tab.on .pt-ico { opacity: 1; }
+    .prog-tab.on b { color: var(--seg-on-fg); }
+    .prog-tab.on .tc { color: var(--seg-on-fg); opacity: .5; }
+    .prog-tab.on.is-today::after { background: var(--seg-on-fg); opacity: .8; }
+    .prog-panels { margin-top: 12px; }
     .prog-card {
-      border: 1px solid var(--line-2); border-top: 3px solid var(--dc);
-      border-radius: 14px; background: var(--card-soft); padding: 11px 11px 10px;
+      position: relative; border: 1px solid var(--line); border-radius: 16px;
+      background: var(--card); padding: 14px 14px 13px; box-shadow: none;
+    }
+    .prog-card::before {
+      content: ""; position: absolute; left: 14px; top: -1px; width: 30px; height: 2px;
+      border-radius: 0 0 2px 2px; background: var(--dc);
     }
     .prog-card[hidden] { display: none !important; }
-    .prog-card:focus-visible { outline: 3px solid var(--dc); outline-offset: 2px; }
-    .pc-top { display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; }
-    .pc-day, .pc-fmt, .pc-slot {
-      font-size: 10px; font-weight: 800; letter-spacing: -.01em;
-      border-radius: 999px; padding: 2px 8px; white-space: nowrap;
-    }
-    .pc-day { color: #fff; background: var(--dc); }
-    .pc-fmt { color: var(--ink-2); background: var(--card); border: 1px solid var(--line-2); }
-    .pc-slot { color: var(--ink-3); background: transparent; border: 1px dashed var(--line-2); font-weight: 700; }
-    .pc-title { margin: 6px 0 0; font-size: 16.5px; font-weight: 900; letter-spacing: -.035em; line-height: 1.3; color: var(--ink); }
-    .pc-tag { margin: 4px 0 0; font-size: 12px; line-height: 1.65; color: var(--ink-2); }
-    .pc-cast { display: grid; grid-template-columns: 1fr; gap: 7px; margin-top: 9px; }
-    .pc-person {
-      display: flex; gap: 7px; align-items: flex-start;
-      background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 7px 8px;
-    }
+    .prog-card:focus-visible { outline: 2px solid var(--dc); outline-offset: 2px; }
+    .pc-top { display: flex; align-items: center; flex-wrap: wrap; font-size: 10.5px; line-height: 1.5; }
+    .pc-day, .pc-fmt, .pc-slot { border: 0; background: none; border-radius: 0; padding: 0; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+    .pc-day { color: var(--ink); font-weight: 800; }
+    .pc-day::before { content: ""; display: inline-block; width: 5px; height: 5px; border-radius: 50%; background: var(--dc); margin-right: 6px; vertical-align: 1px; }
+    .pc-fmt { color: var(--ink-3); }
+    .pc-slot { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+    .pc-fmt::before, .pc-slot::before { content: "·"; padding: 0 7px; color: var(--ink-3); opacity: .5; font-weight: 400; }
+    .pc-title { margin: 8px 0 0; font-size: 18px; font-weight: 800; letter-spacing: -.04em; line-height: 1.3; color: var(--ink); }
+    .pc-tag { margin: 5px 0 0; font-size: 12px; line-height: 1.7; color: var(--ink-2); }
+    .pc-cast { display: grid; grid-template-columns: 1fr; gap: 0; margin-top: 12px; border-top: 1px solid var(--line); }
+    .pc-person { display: flex; gap: 10px; align-items: flex-start; background: none; border: 0; border-radius: 0; padding: 10px 0 0; }
+    .pc-person + .pc-person { margin-top: 9px; padding-top: 11px; border-top: 1px solid var(--line); }
     .pc-av {
       flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
-      background: var(--dc); color: #fff; font-size: 13px; font-weight: 900; line-height: 1;
-      overflow: hidden;
+      background: var(--card-soft); color: var(--ink-2); font-size: 12px; font-weight: 800; line-height: 1;
+      overflow: hidden; box-shadow: inset 0 0 0 1px var(--line);
     }
     .pc-av img { width: 100%; height: 100%; display: block; object-fit: cover; }
     .pc-body { min-width: 0; flex: 1 1 auto; }
-    .pc-nm { margin: 0; display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
-    .pc-nm b { font-size: 13.5px; font-weight: 900; letter-spacing: -.03em; color: var(--ink); }
-    .pc-role { font-size: 10.5px; font-weight: 800; color: var(--ink-3); }
-    .pc-voice { margin-left: auto; display: inline-flex; align-items: center; gap: 2px; font-size: 9px; font-weight: 700; color: var(--ink-3); }
-    .pc-voice code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; background: var(--card-soft); border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 4px; }
-    .pc-tone { margin: 3px 0 0; font-size: 11px; line-height: 1.55; color: var(--ink-3); }
-    .pc-catch { margin: 4px 0 0; font-size: 11.8px; line-height: 1.55; font-weight: 700; color: var(--ink); letter-spacing: -.01em; }
-    .pc-feat { list-style: none; margin: 9px 0 0; padding: 0; display: grid; gap: 4px; }
-    .pc-feat li { position: relative; padding-left: 11px; font-size: 11.5px; line-height: 1.6; color: var(--ink-2); }
-    .pc-feat li::before { content: ""; position: absolute; left: 0; top: .58em; width: 4px; height: 4px; border-radius: 50%; background: var(--dc); }
+    .pc-nm { margin: 0; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+    .pc-nm b { font-size: 13px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+    .pc-role { font-size: 10.5px; font-weight: 600; color: var(--ink-3); }
+    .pc-voice { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 9px; font-weight: 600; color: var(--ink-3); }
+    .pc-voice .ico { width: 11px; height: 11px; }
+    .pc-voice code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 8.5px; background: none; border: 0; padding: 0; color: var(--ink-3); }
+    .pc-tone { margin: 3px 0 0; font-size: 11px; line-height: 1.6; color: var(--ink-3); }
+    .pc-catch { margin: 5px 0 0; font-size: 12px; line-height: 1.6; font-weight: 600; color: var(--ink-2); letter-spacing: -.01em; }
+    .pc-feat { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 5px; }
+    .pc-feat li { position: relative; padding-left: 13px; font-size: 11.5px; line-height: 1.65; color: var(--ink-3); }
+    .pc-feat li::before { content: ""; position: absolute; left: 0; top: .78em; width: 6px; height: 1px; background: var(--ink-3); opacity: .45; }
     .pc-end {
-      display: flex; gap: 8px; align-items: flex-start; margin-top: 9px;
-      background: var(--card); border: 1px dashed var(--dc); border-radius: 12px; padding: 8px 9px;
+      display: flex; gap: 9px; align-items: flex-start; margin-top: 12px;
+      background: var(--card-soft); border: 0; border-radius: 12px; padding: 10px 12px;
     }
-    .pc-end-ic { flex: 0 0 auto; font-size: 14px; line-height: 1.3; }
+    .pc-end-ic { flex: 0 0 auto; line-height: 1; color: var(--ink-3); padding-top: 1px; }
+    .pc-end-ic .ico { width: 15px; height: 15px; }
     .pc-end p { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--ink-2); min-width: 0; }
-    .pc-end b { display: block; font-size: 11.8px; font-weight: 900; color: var(--ink); letter-spacing: -.01em; }
-    .prog-note { margin: 7px 2px 0; font-size: 10px; line-height: 1.6; color: var(--ink-3); }
+    .pc-end b { display: block; font-size: 11.5px; font-weight: 800; color: var(--ink); letter-spacing: -.01em; }
+    .prog-note { margin: 9px 2px 0; font-size: 10px; line-height: 1.6; color: var(--ink-3); }
+    .prog-note code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; background: var(--card-soft); border: 1px solid var(--line); border-radius: 5px; padding: 1px 4px; }
+    .prog-arch-note { margin: 7px 2px 0; font-size: 10.5px; line-height: 1.6; color: var(--ink-3); display: flex; gap: 5px; align-items: flex-start; }
+    .prog-arch-note .ico { width: 13px; height: 13px; margin-top: 2px; }
+    .prog-arch-note b { color: var(--ink-2); }
+    /* 요일 카드 안 「구버전 보관함 보기」 — 조용한 테두리 버튼 */
+    .pc-arch-link {
+      margin-top: 9px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-family: inherit;
+      font-size: 11px; font-weight: 700; letter-spacing: -.01em; color: var(--ink-2);
+      background: var(--card); border: 1px solid var(--line-2); border-radius: 9px; padding: 6px 10px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pc-arch-link .ico { width: 13px; height: 13px; color: var(--ink-3); }
+    .pc-arch-link b { color: var(--ink); font-weight: 800; }
+    .pc-arch-link:hover { color: var(--ink); border-color: var(--ink-3); background: var(--card-soft); }
+    .pc-arch-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
     /* ② 수치 암기송 — 음원 앱 모양 */
     .song-h { margin: 0; font-size: 14px; font-weight: 900; letter-spacing: -.025em; color: var(--ink); display: flex; align-items: center; gap: 6px; }
@@ -527,74 +551,96 @@
     .song-spec { margin: 7px 2px 0; font-size: 10px; line-height: 1.6; color: var(--ink-3); }
     .song-spec code, .se-spec code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; background: var(--card-soft); border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 4px; }
 
-    /* ③ 📦 구버전 보관함 — 새 요일 편성(2026-12-17) 이전 회차를 듣기 화면 맨 아래에 모아 둔다 */
-    .ep-arch { max-width: 720px; margin: 16px auto 28px; padding: 0 14px; }
-    .ea-box {
-      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
-      box-shadow: var(--sh-1); overflow: hidden;
+    /* ③ 듣기 화면 — 「다음 방송」 카드 · 구버전 보관함 (2026-12-16 3차) */
+    .ln-home { max-width: 720px; margin: 14px auto 0; padding: 0 14px; display: grid; gap: 10px; }
+    .nx-card {
+      position: relative; overflow: hidden; border-radius: 18px; padding: 15px 15px 14px;
+      background: linear-gradient(158deg, #141A26 0%, #202736 58%, #171E2A 100%);
+      border: 1px solid #2B3444; color: #fff;
+      box-shadow: 0 18px 34px -26px rgba(15, 23, 42, .75);
     }
+    .nx-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nx-k { font-size: 9px; font-weight: 800; letter-spacing: .16em; color: #F4B45C; }
+    .nx-t { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; color: #A9B8CC; font-variant-numeric: tabular-nums; }
+    .nx-t .ico { width: 12px; height: 12px; }
+    .nx-title { margin: 9px 0 0; font-size: 18px; font-weight: 800; letter-spacing: -.04em; line-height: 1.32; color: #fff; }
+    .nx-title .nx-n { color: #F4B45C; }
+    .nx-meta { margin: 6px 0 0; font-size: 11.5px; line-height: 1.6; color: #C6CEDD; }
+    .nx-meta b { color: #fff; font-weight: 800; }
+    .nx-note { margin: 9px 0 0; font-size: 11px; line-height: 1.65; color: #8FA0B8; }
+    .ep-arch { max-width: 720px; margin: 16px auto 28px; padding: 0 14px; }
+    .ep-arch.is-home { max-width: none; margin: 0; padding: 0; }
+    .ea-box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: none; }
     .ea-box > summary {
-      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
-      padding: 11px 13px; font-family: inherit; -webkit-tap-highlight-color: transparent;
+      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
+      padding: 13px 14px; font-family: inherit; -webkit-tap-highlight-color: transparent;
     }
     .ea-box > summary::-webkit-details-marker { display: none; }
     .ea-box > summary:hover { background: var(--card-soft); }
-    .ea-box > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; border-radius: 14px; }
-    .ea-ic { flex: 0 0 auto; font-size: 14px; line-height: 1; }
-    .ea-lb { flex: 0 0 auto; font-size: 13.5px; font-weight: 900; letter-spacing: -.025em; color: var(--ink); }
-    .ea-n { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--ink-3); letter-spacing: -.01em; white-space: nowrap; }
-    .ea-hint { display: none; margin-left: auto; font-size: 10px; font-weight: 700; color: var(--ink-3); white-space: nowrap; }
-    .ea-caret { flex: 0 0 auto; margin-left: auto; font-size: 10px; color: var(--ink-3); transition: transform .15s; }
+    .ea-box > summary:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; border-radius: 15px; }
+    .ea-ic { flex: 0 0 auto; line-height: 1; color: var(--ink-3); }
+    .ea-ic .ico { width: 15px; height: 15px; }
+    .ea-lb { flex: 0 0 auto; font-size: 13.5px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+    .ea-n { flex: 0 0 auto; font-size: 11px; font-weight: 700; color: var(--ink-3); letter-spacing: -.01em; white-space: nowrap; }
+    .ea-hint { display: none; margin-left: auto; font-size: 10px; font-weight: 600; color: var(--ink-3); white-space: nowrap; }
+    .ea-caret { flex: 0 0 auto; margin-left: auto; color: var(--ink-3); transition: transform .16s; line-height: 1; }
+    .ea-caret .ico { width: 15px; height: 15px; }
     .ea-box[open] .ea-caret { transform: rotate(180deg); }
-    .ea-box[open] > summary { border-bottom: 1px dashed var(--line-2); }
-    .ea-desc { margin: 0; padding: 9px 13px 0; font-size: 11px; line-height: 1.6; color: var(--ink-3); }
-    .ea-list { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 9px 11px 12px; }
-    .ea-list .ep-tab {
-      flex: none; min-width: 0; width: 100%;
-      flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px;
-      text-align: left; padding: 8px 10px; border-radius: 11px;
+    .ea-box[open] > summary { border-bottom: 1px solid var(--line); }
+    .ea-desc { margin: 0; padding: 10px 14px 0; font-size: 11px; line-height: 1.65; color: var(--ink-3); }
+    .ea-list { display: grid; grid-template-columns: 1fr; padding: 2px 14px 10px; }
+    /* 회차 버튼(.ep-tab)의 기본 알약 모양·색을 보관함 안에서만 눌러 둔다.
+       radio.html 의 #radio-views-css 가 이 블록 뒤에 오므로 선택자를 한 단계 더 좁힌다. */
+    .ea-box .ea-list .ep-tab,
+    .ea-box .ea-list .ep-tab:hover,
+    .ea-box .ea-list .ep-tab:active,
+    .ea-box .ea-list .ep-tab.on {
+      position: relative; flex: none; min-width: 0; width: 100%; display: flex; flex-direction: row;
+      align-items: center; justify-content: flex-start; gap: 9px; text-align: left;
+      border: 0; border-radius: 0;
+      box-shadow: none; padding: 10px 6px; transform: none;
     }
-    .ea-list .ep-tab b { flex: 0 0 auto; font-size: 10.5px; white-space: nowrap; }
-    .ea-list .ep-tab .d { flex: 0 0 auto; font-size: 12.5px; color: var(--ink-3); }
-    .ea-list .ep-tab.on .d { color: rgba(255, 255, 255, .86); }
-    .ea-t {
-      min-width: 0; flex: 1 1 auto; font-size: 11.5px; font-weight: 700; line-height: 1.45;
+    /* 줄 구분선은 국경선(border) 대신 머리카락 선 한 개로 — fx.css 의 .ep-tab.on !important 테두리와 부딪히지 않게 */
+    .ea-box .ea-list .ep-tab::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--line);
+    }
+    .ea-box .ea-list .ep-tab { background: transparent; color: var(--ink-2); }
+    .ea-box .ea-list .ep-tab:hover { background: var(--card-soft); color: var(--ink); }
+    .ea-box .ea-list .ep-tab.on { background: var(--card-soft); color: var(--ink); }
+    .ea-box .ea-list .ep-tab b { flex: 0 0 auto; font-size: 10px; font-weight: 800; color: var(--ink-3); letter-spacing: -.01em; min-width: 28px; }
+    .ea-box .ea-list .ep-tab .d { flex: 0 0 auto; font-size: 11.5px; font-weight: 700; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+    .ea-box .ea-list .ep-tab .ea-t {
+      min-width: 0; flex: 1 1 auto; font-size: 11.5px; font-weight: 600; line-height: 1.45;
       color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .ea-list .ep-tab:hover .ea-t { color: var(--blue-d); }
-    .ea-list .ep-tab.on .ea-t { color: #fff; }
-    /* 구버전 회차를 보는 동안 메인 「회차 목록」 줄에는 활성 칩이 없어 지금 회차 칸이 빈다 — 그 자리를 채운다 */
+    .ea-box .ea-list .ep-tab:hover b, .ea-box .ea-list .ep-tab:hover .d { color: var(--ink-2); }
+    .ea-box .ea-list .ep-tab:hover .ea-t { color: var(--ink); }
+    .ea-box .ea-list .ep-tab.on b { color: var(--blue-d); }
+    .ea-box .ea-list .ep-tab.on .d { color: var(--ink-2); }
+    .ea-box .ea-list .ep-tab.on .ea-t { color: var(--ink); font-weight: 700; }
+    /* 구버전 회차를 보는 동안 메인 회차 목록 줄의 지금 회차 칸이 빌 때 */
     .rt-toggle .rt-now:empty::after { content: "구버전 회차 보는 중"; color: var(--ink-2); }
-    .pc-arch-link {
-      margin-top: 7px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-family: inherit;
-      font-size: 11px; font-weight: 800; letter-spacing: -.01em; color: var(--ink-2);
-      background: var(--card); border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 10px;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .pc-arch-link b { color: var(--ink); font-weight: 900; }
-    .pc-arch-link:hover { color: var(--blue-d); border-color: var(--blue-l2); background: var(--blue-l); }
-    .pc-arch-link:focus-visible { outline: 3px solid var(--dc, var(--blue)); outline-offset: 2px; }
-    .prog-arch-note { margin: 7px 2px 0; font-size: 10.5px; line-height: 1.6; color: var(--ink-3); }
-    .prog-arch-note b { color: var(--ink-2); }
 
-    @media (min-width: 560px) {
-      .ea-list { grid-template-columns: 1fr 1fr; }
+        @media (min-width: 560px) {
+      .pc-cast { grid-template-columns: 1fr 1fr; column-gap: 22px; }
+      .pc-cast > .pc-person:only-child { grid-column: 1 / -1; }
+      .pc-person + .pc-person { margin-top: 0; padding-top: 10px; border-top: 0; }
+      .pc-title { font-size: 19px; }
+      .ea-list { grid-template-columns: 1fr 1fr; column-gap: 22px; }
       .ea-hint { display: inline; }
       .ea-caret { margin-left: 0; }
-      .pc-cast { grid-template-columns: 1fr 1fr; }
-      .pc-cast > .pc-person:only-child { grid-column: 1 / -1; }
-      .pc-title { font-size: 18px; }
       .sa-art { width: 104px; height: 104px; }
       .sa-title { font-size: 15.5px; }
     }
     @media (min-width: 760px) {
       .prog-bar { max-width: calc(100% - 24px); padding: 0 16px; }
-      .prog { padding: 13px 15px 13px; }
+      .prog { padding: 14px 16px 15px; }
       .prog-h, .song-h { font-size: 15px; }
-      .prog-tab { flex-direction: row; gap: 4px; padding: 7px 4px 6px; }
-      .prog-tab .wt { font-size: 12px; }
+      .prog-tab { gap: 4px; padding: 10px 4px 9px; }
+      .prog-tab .pt-ico { width: 18px; height: 18px; }
       .prog-tab b { font-size: 14px; }
-      .prog-tab .tc { display: inline; font-size: 9.5px; font-weight: 800; color: var(--ink-3); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .prog-tab .tc { font-size: 8.5px; }
+      .prog-tab.is-today::after { bottom: 5px; }
       .pc-tag { font-size: 12.5px; }
       .pc-cast, .pc-feat, .pc-end { max-width: 900px; }
       .sa { max-width: 900px; padding: 13px 14px 12px; }
@@ -603,14 +649,28 @@
       .sa-lyr-line { font-size: 12.5px; }
       .song-list, .song-empty, .song-spec { max-width: 900px; }
       .ep-arch { max-width: calc(100% - 24px); padding: 0 16px; }
-      .ea-lb { font-size: 15px; }
+      .ln-home { max-width: calc(100% - 24px); padding: 0 16px; }
+      .ea-lb { font-size: 14.5px; }
       .ea-t { font-size: 12px; }
+      .nx-title { font-size: 19px; }
+      .nx-note { font-size: 11.5px; }
     }
     @media (min-width: 1120px) {
       .prog-bar { max-width: calc(100% - 32px); padding: 0 20px; }
       .ep-arch { max-width: calc(100% - 32px); padding: 0 20px; }
-      .prog-tab { padding: 9px 6px 8px; }
-      .prog-tab .tc { font-size: 10.5px; }
+      .prog-tab { flex-direction: row; justify-content: flex-start; gap: 7px; padding: 12px 10px; }
+      .prog-tab .pt-ico { width: 17px; height: 17px; }
+      .prog-tab b { font-size: 13.5px; }
+      .prog-tab .tc { display: none; }
+      .prog-tab .tl {
+        display: inline-block; min-width: 0; max-width: 100%;
+        font-size: 10px; font-weight: 700; letter-spacing: -.01em; color: var(--ink-3);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .prog-tab .tl::before { content: "·"; padding-right: 6px; color: var(--ink-3); opacity: .5; font-weight: 400; }
+      .prog-tab.on .tl { color: var(--seg-on-fg); opacity: .72; }
+      .prog-tab.on .tl::before { color: var(--seg-on-fg); opacity: .5; }
+      .prog-tab.is-today::after { left: 10px; margin-left: 0; bottom: 7px; }
       .sa-art { width: 132px; height: 132px; }
       .sa-title { font-size: 17px; }
       .sa-lyr { max-height: 240px; }
@@ -632,32 +692,35 @@
        듣기 화면의 회차 목록 접이식 줄, 플레이어 옆 진행자 줄, 접이식 카드.
        요일 카드 안의 회차 버튼(.pc-eps)은 페이지 스크립트가 채운다. */
     .rtabs {
-      display: flex; gap: 5px; margin: 9px 0 0;
+      display: flex; gap: 2px; margin: 9px 0 0; padding: 4px;
+      background: var(--card-soft); border: 1px solid var(--line); border-radius: 14px;
       overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+      --seg-on: #1B2330; --seg-on-fg: #FFFFFF;
     }
+    html[data-theme="dark"] .rtabs { --seg-on: #2E4060; --seg-on-fg: #EEF4FD; }
     .rtabs::-webkit-scrollbar { display: none; }
     .rtab {
       flex: 1 1 0; min-width: 0; white-space: nowrap; cursor: pointer; font-family: inherit;
       -webkit-tap-highlight-color: transparent;
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      font-size: 12px; font-weight: 900; letter-spacing: -.02em; line-height: 1.2;
-      color: var(--ink-2); background: var(--card);
-      border: 1.5px solid var(--line-2); border-radius: 11px; padding: 8px 6px;
-      box-shadow: 0 2px 0 var(--line-2);
-      transition: background .15s, color .15s, border-color .15s, box-shadow .15s, transform .08s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      font-size: 12px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2;
+      color: var(--ink-3); background: transparent;
+      border: 0; border-radius: 10px; padding: 8px 6px;
+      box-shadow: none; transition: background .16s, color .16s;
     }
-    .rtab:hover { color: var(--blue-d); border-color: var(--blue-l2); background: var(--blue-l); }
-    .rtab:active { transform: translateY(2px); box-shadow: none; }
-    .rtab:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-    .rtab.on { color: #fff; background: var(--blue-d); border-color: var(--blue-d); box-shadow: 0 2px 0 #1E40AF; }
-    .rtab-ic { font-size: 12.5px; line-height: 1; }
+    .rtab:hover { color: var(--ink); background: var(--card); }
+    .rtab:active { transform: none; box-shadow: none; }
+    .rtab:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+    .rtab.on { color: var(--seg-on-fg); background: var(--seg-on); box-shadow: none; }
+    .rtab-ic { display: inline-flex; align-items: center; line-height: 1; }
+    .rtab-ic .ico { width: 14px; height: 14px; }
     .rtab-n {
       font-size: 9.5px; font-weight: 900; line-height: 1.5;
       background: var(--line-2); color: var(--ink-2); border-radius: 999px; padding: 0 5px; min-width: 15px; text-align: center;
     }
-    .rtab.on .rtab-n { background: rgba(255, 255, 255, .26); color: #fff; }
+    .rtab.on .rtab-n { background: rgba(255, 255, 255, .2); color: var(--seg-on-fg); }
     @media (max-width: 400px) {
-      .rtab { font-size: 11px; padding: 8px 4px; gap: 3px; }
+      .rtab { font-size: 11px; padding: 8px 4px; gap: 4px; }
       .rtab-ic { display: none; }
     }
     @media (min-width: 760px) {
@@ -748,45 +811,46 @@
     body.rv-away .fx5-rp-mini { display: none !important; }
 
     /* ── 요일 카드 안의 회차(날짜) 버튼 ── */
-    .pc-eps { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line-2); }
-    .pc-eps-h { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; color: var(--ink-2); }
-    .pc-eps-h b { color: var(--dc, var(--blue-d)); }
+    .pc-eps { margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--line); }
+    .pc-eps-h { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 800; letter-spacing: .01em; color: var(--ink-3); }
+    .pc-eps-h .ico { width: 13px; height: 13px; }
+    .pc-eps-h b { color: var(--ink-2); font-weight: 800; }
     .pc-play {
-      margin-top: 7px; width: 100%; display: flex; align-items: center; gap: 9px;
+      margin-top: 9px; width: 100%; display: flex; align-items: center; gap: 10px;
       cursor: pointer; font-family: inherit; text-align: left;
-      background: var(--dc, var(--blue-d)); color: #fff; border: none; border-radius: 12px;
-      padding: 9px 11px; box-shadow: 0 2px 0 rgba(15, 23, 42, .18);
+      background: var(--seg-on, var(--ink)); color: var(--seg-on-fg, var(--card)); border: none; border-radius: 11px;
+      padding: 10px 12px; box-shadow: none;
       -webkit-tap-highlight-color: transparent;
     }
-    .pc-play:hover { filter: brightness(1.04); }
-    .pc-play:active { transform: translateY(1px); box-shadow: none; }
-    .pc-play:focus-visible { outline: 3px solid var(--dc, var(--blue)); outline-offset: 2px; }
-    .pc-play-ic { font-size: 12px; flex: 0 0 auto; }
+    .pc-play:hover { filter: brightness(1.06); }
+    .pc-play:active { transform: none; box-shadow: none; }
+    .pc-play:focus-visible { outline: 2px solid var(--dc, var(--blue)); outline-offset: 2px; }
+    .pc-play-ic { font-size: 11px; flex: 0 0 auto; opacity: .9; }
     .pc-play-tx { min-width: 0; display: block; }
-    .pc-play-tx b { display: block; font-size: 12.5px; font-weight: 900; letter-spacing: -.02em; }
-    .pc-play-tx em { display: block; margin-top: 2px; font-style: normal; font-size: 10.5px; opacity: .92; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pc-dates { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .pc-play-tx b { display: block; font-size: 12px; font-weight: 800; letter-spacing: -.02em; }
+    .pc-play-tx em { display: block; margin-top: 2px; font-style: normal; font-size: 10.5px; opacity: .7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pc-dates { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
     .pc-date {
-      cursor: pointer; font-family: inherit; display: inline-flex; align-items: baseline; gap: 4px;
-      padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line-2);
-      background: var(--card); color: var(--ink-2); font-size: 10.5px; font-weight: 800;
+      cursor: pointer; font-family: inherit; display: inline-flex; align-items: baseline; gap: 5px;
+      padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--card); color: var(--ink-3); font-size: 10.5px; font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
-    .pc-date b { font-size: 11px; font-weight: 900; color: var(--ink); }
-    .pc-date:hover { border-color: var(--dc, var(--blue-l2)); color: var(--dc, var(--blue-d)); }
-    .pc-date:hover b { color: var(--dc, var(--blue-d)); }
-    .pc-date:focus-visible { outline: 3px solid var(--dc, var(--blue)); outline-offset: 2px; }
-    .pc-date.is-latest { border-color: var(--dc, var(--blue-l2)); }
+    .pc-date b { font-size: 11px; font-weight: 800; color: var(--ink-2); }
+    .pc-date:hover { border-color: var(--line-2); background: var(--card-soft); color: var(--ink); }
+    .pc-date:hover b { color: var(--ink); }
+    .pc-date:focus-visible { outline: 2px solid var(--dc, var(--blue)); outline-offset: 2px; }
+    .pc-date.is-latest { border-color: var(--line-2); }
     .pc-date.is-latest b { color: var(--dc, var(--blue-d)); }
-    .pc-date.is-on { background: var(--dc, var(--blue-d)); border-color: var(--dc, var(--blue-d)); color: #fff; }
-    .pc-date.is-on b { color: #fff; }
-    .pc-date-n { font-style: normal; font-size: 9px; font-weight: 900; background: var(--dc, var(--blue-d)); color: #fff; border-radius: 5px; padding: 0 4px; }
-    .pc-date.is-on .pc-date-n { background: rgba(255, 255, 255, .26); }
+    .pc-date.is-on { background: var(--seg-on, var(--ink)); border-color: transparent; color: var(--seg-on-fg, #fff); }
+    .pc-date.is-on b { color: var(--seg-on-fg, #fff); }
+    .pc-date-n { font-style: normal; font-size: 9px; font-weight: 800; background: transparent; color: var(--dc, var(--blue-d)); border: 1px solid currentColor; border-radius: 4px; padding: 0 3px; }
+    .pc-date.is-on .pc-date-n { color: var(--seg-on-fg, #fff); }
     .pc-empty {
-      margin: 7px 0 0; font-size: 11px; line-height: 1.6; color: var(--ink-3);
-      background: var(--card); border: 1px dashed var(--line-2); border-radius: 10px; padding: 8px 10px;
+      margin: 9px 0 0; font-size: 11.5px; line-height: 1.65; color: var(--ink-3);
+      background: none; border: 0; border-radius: 0; padding: 0;
     }
-    .pc-empty b { color: var(--ink); }
+    .pc-empty b { color: var(--ink-2); }
   </style>
 </head>
 <body>
@@ -818,9 +882,9 @@
     </nav>
 
     <div class="rtabs" role="tablist" aria-label="라디오 화면 전환">
-      <button type="button" class="rtab on" role="tab" id="rtab-listen" aria-controls="view-listen" aria-selected="true" tabindex="0"><span class="rtab-ic" aria-hidden="true">📻</span> 라디오 듣기</button>
-      <button type="button" class="rtab" role="tab" id="rtab-prog" aria-controls="view-prog" aria-selected="false" tabindex="-1"><span class="rtab-ic" aria-hidden="true">📅</span> 요일별 편성표</button>
-      <button type="button" class="rtab" role="tab" id="rtab-song" aria-controls="view-song" aria-selected="false" tabindex="-1"><span class="rtab-ic" aria-hidden="true">🎵</span> 수치 암기송 <span class="rtab-n" id="songCount">0</span></button>
+      <button type="button" class="rtab on" role="tab" id="rtab-listen" aria-controls="view-listen" aria-selected="true" tabindex="0"><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4.6 9.4a10 10 0 0 1 14.8 0M7.6 12.6a6 6 0 0 1 8.8 0M10.6 15.8a2.1 2.1 0 0 1 2.8 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor" stroke="none"/></svg></span> 라디오 듣기</button>
+      <button type="button" class="rtab" role="tab" id="rtab-prog" aria-controls="view-prog" aria-selected="false" tabindex="-1"><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.4"/><path d="M3.6 9.6h16.8M8.2 3.4v3.4M15.8 3.4v3.4"/></svg></span> 요일별 편성표</button>
+      <button type="button" class="rtab" role="tab" id="rtab-song" aria-controls="view-song" aria-selected="false" tabindex="-1"><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9.4 17.2V5.6l9.2-1.8v11.4"/><circle cx="6.6" cy="18" r="2.6"/><circle cx="15.8" cy="16.6" r="2.6"/></svg></span> 수치 암기송 <span class="rtab-n" id="songCount">0</span></button>
     </div>
     </div>
   </header>
@@ -4788,36 +4852,37 @@
 
   <!-- ══ PROG-BEGIN ══ -->
   <!-- 라디오 3화면 — 📅 요일별 편성표 · 🎵 수치 암기송 (정본 data/radio/programs.json · songs.json, tools/gen_programs_block.py 가 그린다) -->
+  <svg class="fx-sprite" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;overflow:hidden"><symbol id="i-blueprint" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M3.5 9.2h17M9.2 9.2v10.3M12.6 13h4.6M12.6 16h3"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c3 3.4 4.8 6 4.8 8.6a4.8 4.8 0 0 1-9.6 0c0-1.7.7-3.2 1.7-4.5.4 1.2 1 2 2 2.5-.3-2.6.2-4.5 1.1-6.6z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r="0.8" fill="currentColor" stroke="none"/></symbol><symbol id="i-clause" viewBox="0 0 24 24"><path d="M6.2 3.5h7.6l4 4v13H6.2z"/><path d="M13.8 3.5v4h4"/><path d="M9.2 11.6h5.6M9.2 15.1h4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 13.4A8.2 8.2 0 0 1 10.6 4 8.2 8.2 0 1 0 20 13.4z"/></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><rect x="3" y="8.6" width="18" height="6.8" rx="1.6"/><path d="M7.2 8.6v2.8M10.8 8.6v3.6M14.4 8.6v2.8M18 8.6v3.6"/></symbol><symbol id="i-paper" viewBox="0 0 24 24"><path d="M4.5 5.5h11.8v14H6.7a2.2 2.2 0 0 1-2.2-2.2z"/><path d="M16.3 8.4h3.2v9.1a2 2 0 0 1-2 2h-1.2"/><path d="M7.6 9.4h5.8M7.6 12.6h5.8M7.6 15.8h3.6"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.4"/><path d="M3.6 9.6h16.8M8.2 3.4v3.4M15.8 3.4v3.4"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9.4" y="3.4" width="5.2" height="9.2" rx="2.6"/><path d="M6.6 11.4a5.4 5.4 0 0 0 10.8 0M12 16.8v3.6M9.6 20.4h4.8"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M9.4 17.2V5.6l9.2-1.8v11.4"/><circle cx="6.6" cy="18" r="2.6"/><circle cx="15.8" cy="16.6" r="2.6"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><path d="M4.6 9.4a10 10 0 0 1 14.8 0M7.6 12.6a6 6 0 0 1 8.8 0M10.6 15.8a2.1 2.1 0 0 1 2.8 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor" stroke="none"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect x="3.4" y="7.6" width="17.2" height="12.6" rx="1.8"/><path d="M2.6 4.4h18.8v3.2H2.6z"/><path d="M9.6 12.4h4.8"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 1.9"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6.6 9.4l5.4 5.4 5.4-5.4"/></symbol></svg>
   <div class="rview" id="view-prog" role="tabpanel" aria-labelledby="rtab-prog" hidden>
   <div class="prog-bar">
     <div class="prog" id="progSched">
       <div class="prog-head">
         <div class="prog-title-row">
-          <h2 class="prog-h" id="progTitle"><span aria-hidden="true">📅</span> 요일별 편성표</h2>
+          <h2 class="prog-h" id="progTitle"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg> 요일별 편성표</h2>
           <span class="prog-today" id="progToday">오늘은 수요일 · 함정 깨기 퀴즈쇼</span>
         </div>
-        <p class="prog-sub">요일마다 방송도 진행자도 다릅니다. 요일을 누르면 아래에 그 요일 방송이, 그 아래에 새 편성(2026-12-17~)으로 그 요일에 나간 회차(날짜)가 서고, 날짜를 누르면 바로 그 회차가 재생됩니다.</p>
+        <p class="prog-sub">요일마다 방송도 진행자도 다릅니다. 요일을 고르면 그 요일 방송과 그 요일에 나간 회차(날짜)가 서고, 날짜를 누르면 바로 그 회차가 재생됩니다. 2026-12-17 새 편성부터 보여 줍니다.</p>
       </div>
       <div class="prog-tabs" role="tablist" aria-label="요일별 라디오 편성">
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-mon" aria-controls="prog-mon" aria-selected="false" tabindex="-1" data-day="mon" style="--dc:#2F6FED" title="월요일 · 새벽 설계실 브리핑 · 한도현"><span class="wt" aria-hidden="true">📐</span><b>월</b><span class="tc" aria-hidden="true">설계실 브리핑</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-tue" aria-controls="prog-tue" aria-selected="false" tabindex="-1" data-day="tue" style="--dc:#E23A2E" title="화요일 · 현장 르포: 불타는 119 · 서지훈 · 최윤재"><span class="wt" aria-hidden="true">🚒</span><b>화</b><span class="tc" aria-hidden="true">현장 르포</span></button>
-        <button type="button" class="prog-tab on is-today" role="tab" id="prog-tab-wed" aria-controls="prog-wed" aria-selected="true" tabindex="0" data-day="wed" style="--dc:#F59E0B" title="수요일 · 함정 깨기 퀴즈쇼 · 박세라 · 정해든"><span class="wt" aria-hidden="true">🎯</span><b>수</b><span class="tc" aria-hidden="true">함정 퀴즈쇼</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-thu" aria-controls="prog-thu" aria-selected="false" tabindex="-1" data-day="thu" style="--dc:#7C3AED" title="목요일 · 법령·설계 청문회 · 임재혁"><span class="wt" aria-hidden="true">⚖️</span><b>목</b><span class="tc" aria-hidden="true">법령 청문회</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-fri" aria-controls="prog-fri" aria-selected="false" tabindex="-1" data-day="fri" style="--dc:#DB2777" title="금요일 · 수험생 심야 상담소 · 서다인 · 오태준"><span class="wt" aria-hidden="true">🌙</span><b>금</b><span class="tc" aria-hidden="true">심야 상담소</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-sat" aria-controls="prog-sat" aria-selected="false" tabindex="-1" data-day="sat" style="--dc:#0D9488" title="토요일 · 단위·설계 감각 스튜디오 · 차수현"><span class="wt" aria-hidden="true">🧮</span><b>토</b><span class="tc" aria-hidden="true">단위 감각</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-sun" aria-controls="prog-sun" aria-selected="false" tabindex="-1" data-day="sun" style="--dc:#B45309" title="일요일 · 주간 총정리 모닝 매거진 · 이도담 · 한도현"><span class="wt" aria-hidden="true">📰</span><b>일</b><span class="tc" aria-hidden="true">주간 매거진</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-mon" aria-controls="prog-mon" aria-selected="false" tabindex="-1" data-day="mon" style="--dc:#2F6FED" title="월요일 · 새벽 설계실 브리핑 · 한도현"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-blueprint"/></svg><b>월</b><span class="tc" aria-hidden="true">MON</span><span class="tl" aria-hidden="true">설계실 브리핑</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-tue" aria-controls="prog-tue" aria-selected="false" tabindex="-1" data-day="tue" style="--dc:#E23A2E" title="화요일 · 현장 르포: 불타는 119 · 서지훈 · 최윤재"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-flame"/></svg><b>화</b><span class="tc" aria-hidden="true">TUE</span><span class="tl" aria-hidden="true">현장 르포</span></button>
+        <button type="button" class="prog-tab on is-today" role="tab" id="prog-tab-wed" aria-controls="prog-wed" aria-selected="true" tabindex="0" data-day="wed" style="--dc:#F59E0B" title="수요일 · 함정 깨기 퀴즈쇼 · 박세라 · 정해든"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-target"/></svg><b>수</b><span class="tc" aria-hidden="true">WED</span><span class="tl" aria-hidden="true">함정 퀴즈쇼</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-thu" aria-controls="prog-thu" aria-selected="false" tabindex="-1" data-day="thu" style="--dc:#7C3AED" title="목요일 · 법령·설계 청문회 · 임재혁"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-clause"/></svg><b>목</b><span class="tc" aria-hidden="true">THU</span><span class="tl" aria-hidden="true">법령 청문회</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-fri" aria-controls="prog-fri" aria-selected="false" tabindex="-1" data-day="fri" style="--dc:#DB2777" title="금요일 · 수험생 심야 상담소 · 서다인 · 오태준"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><b>금</b><span class="tc" aria-hidden="true">FRI</span><span class="tl" aria-hidden="true">심야 상담소</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-sat" aria-controls="prog-sat" aria-selected="false" tabindex="-1" data-day="sat" style="--dc:#0D9488" title="토요일 · 단위·설계 감각 스튜디오 · 차수현"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-ruler"/></svg><b>토</b><span class="tc" aria-hidden="true">SAT</span><span class="tl" aria-hidden="true">단위 감각</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-sun" aria-controls="prog-sun" aria-selected="false" tabindex="-1" data-day="sun" style="--dc:#B45309" title="일요일 · 주간 총정리 모닝 매거진 · 이도담 · 한도현"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-paper"/></svg><b>일</b><span class="tc" aria-hidden="true">SUN</span><span class="tl" aria-hidden="true">주간 매거진</span></button>
       </div>
       <div class="prog-panels">
-        <article class="prog-card" role="tabpanel" id="prog-mon" aria-labelledby="prog-tab-mon" data-day="mon" style="--dc:#2F6FED" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">📐</span> 월요일</span><span class="pc-fmt">1인 단독 마스터 해설</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「새벽 설계실 브리핑」</h3><p class="pc-tag">도면 한 장을 펴 놓고, 왜 그 자리에 그 설비가 있는지를 아침에 정리합니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/han-dohyeon.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>한도현</b><span class="pc-role">설계실 수석 브리퍼</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">낮고 또박또박, 도면을 짚듯 끊어 말합니다.</p><p class="pc-catch">“그림 한 장이면 충분합니다. 원리부터, 계통 순서대로.”</p></div></div></div><div class="pc-eps" data-eps-for="mon" data-weekday="월요일"></div><ul class="pc-feat"><li>계통도를 말로 다시 그립니다 — 수원에서 가압, 배관, 방출구까지 순서를 소리로 남깁니다.</li><li>수치가 나오면 표의 위치를 먼저 밝힙니다. 같은 숫자가 두 표에 붙는 자리를 가릅니다.</li><li>한 주의 첫 방송이라 결론을 먼저, 근거를 뒤에 붙입니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>브리핑에서 가장 자주 헷갈린 수치 두세 개를 도면 순서대로 이어 부릅니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-tue" aria-labelledby="prog-tab-tue" data-day="tue" style="--dc:#E23A2E" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">🚒</span> 화요일</span><span class="pc-fmt">2인 — 현장 기자 · 기술사 문답</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「현장 르포: 불타는 119」</h3><p class="pc-tag">출동 기록 한 장에서 시작해, 불이 왜 그렇게 번졌는지를 끝까지 따라갑니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/seo-jihun.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>서지훈</b><span class="pc-role">현장 르포 기자</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">빠른 호흡의 취재 화법, 현장을 되짚습니다.</p><p class="pc-catch">“현장은 늘 같은 자리에서 무너집니다. 그 자리를 찾아갑니다.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/choi-yunjae.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>최윤재</b><span class="pc-role">설비 감정 기술사</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-assistant-5</code></span></p><p class="pc-tone">차분하게 질문을 기준표로 되받습니다.</p><p class="pc-catch">“사진이 보여주는 건 결과입니다. 원인은 제가 짚죠.”</p></div></div></div><div class="pc-eps" data-eps-for="tue" data-weekday="화요일"></div><ul class="pc-feat"><li>도착, 첫 징후, 갈림길 — 세 장면만 남기고 사례를 재구성합니다(실명·업체명 없이).</li><li>기자가 모르는 척 묻고 기술사가 교정하는 구조라, 듣는 사람의 오답이 먼저 나옵니다.</li><li>사건에서 나온 기준 한 줄(방출시간·차압·유량)을 마지막에 다시 확인합니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>그날 사건의 수치를 사건이 진행된 순서대로 이어 부릅니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-wed" aria-labelledby="prog-tab-wed" data-day="wed" style="--dc:#F59E0B" tabindex="0"><div class="pc-top"><span class="pc-day"><span aria-hidden="true">🎯</span> 수요일</span><span class="pc-fmt">2인 — MC · 도전자 콩트</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「함정 깨기 퀴즈쇼」</h3><p class="pc-tag">오답을 부수는 게 목적입니다. 예외와 경계값을 웃으면서 몸에 붙입니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/park-sera.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>박세라</b><span class="pc-role">퀴즈쇼 MC</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">경쾌하게, 오답에 이유를 먼저 붙입니다.</p><p class="pc-catch">“틀려도 됩니다. 왜 틀렸는지는 가져가세요.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/jeong-haedeun.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>정해든</b><span class="pc-role">도전자</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">자신만만하게 함정에 빠졌다가 바로 납득.</p><p class="pc-catch">“이번엔 맞습니다… 아, 또 경계값이었네요.”</p></div></div></div><div class="pc-eps" data-eps-for="wed" data-weekday="수요일"></div><ul class="pc-feat"><li>오답 3개 이하 — 제시, 즉시 교정, 근거 한 문장, 한 줄 정리로 끝냅니다.</li><li>한 회차에 예외와 경계값을 딱 두 개만 끝까지 다룹니다.</li><li>웃음은 말투의 리듬에서만 나옵니다. 일상 잡담은 없습니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 틀린 함정의 숫자만 모아 정답 순서대로 부릅니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-thu" aria-labelledby="prog-tab-thu" data-day="thu" style="--dc:#7C3AED" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">⚖️</span> 목요일</span><span class="pc-fmt">1인 심층 분석</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「법령·설계 청문회」</h3><p class="pc-tag">조문이 왜 그렇게 쓰였는지, 설치 취지까지 증인석에 세웁니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/lim-jaehyeok.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>임재혁</b><span class="pc-role">기준 분석관</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-storyteller-9</code></span></p><p class="pc-tone">낮게 깔리되 문장 끝을 흐리지 않습니다.</p><p class="pc-catch">“숫자는 증거입니다. 왜 그 숫자인지가 판결입니다.”</p></div></div></div><div class="pc-eps" data-eps-for="thu" data-weekday="목요일"></div><ul class="pc-feat"><li>조문 번호와 개정 연혁은 읽지 않습니다. 취지와 설계의도만 다룹니다.</li><li>기준이 갈리는 지점 하나를 골라 끝까지 파고듭니다.</li><li>수치마다 &#x27;왜 이 값인가&#x27;를 한 줄로 남깁니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>그날 다툰 수치 하나를 판결문처럼 또박또박 불러 줍니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-fri" aria-labelledby="prog-tab-fri" data-day="fri" style="--dc:#DB2777" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">🌙</span> 금요일</span><span class="pc-fmt">2인 — 후배 · 선배 코칭 토크</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「수험생 심야 상담소」</h3><p class="pc-tag">이름은 심야, 듣는 건 아침 — 밤에 막힌 것을 아침에 풉니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/seo-dain.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>서다인</b><span class="pc-role">수험생 후배</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-assistant-3</code></span></p><p class="pc-tone">솔직하게 &#x27;이게 자꾸 헷갈려요&#x27;로 시작합니다.</p><p class="pc-catch">“헷갈리는 게 아니라, 아직 갈림길을 안 봤을 뿐이죠.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/oh-taejun.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>오태준</b><span class="pc-role">선배 기술사</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-storyteller-1</code></span></p><p class="pc-tone">편한 존댓말로 비유 하나, 확인 질문으로 닫습니다.</p><p class="pc-catch">“외우지 마세요. 나란히 놓고 비교하면 안 잊힙니다.”</p></div></div></div><div class="pc-eps" data-eps-for="fri" data-weekday="금요일"></div><ul class="pc-feat"><li>비슷한 두 설비를 표가 아니라 대화로 비교합니다.</li><li>암기 요령 대신 판단 순서를 알려 줍니다 — 무엇부터 확인하는지.</li><li>상담 톤은 둘 다 존댓말로 유지합니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 나란히 비교한 두 설비의 숫자를 짝으로 불러 줍니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-sat" aria-labelledby="prog-tab-sat" data-day="sat" style="--dc:#0D9488" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">🧮</span> 토요일</span><span class="pc-fmt">1인 집중 해설</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「단위·설계 감각 스튜디오」</h3><p class="pc-tag">숫자 뒤의 물리적 의미부터 — 단위가 말해 주는 설계 감각을 정리합니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/cha-suhyeon.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>차수현</b><span class="pc-role">단위·설계 감각 해설자</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-assistant-5</code></span></p><p class="pc-tone">차분하게 단위부터 짚고, 그 값이 뜻하는 바를 풀어 줍니다.</p><p class="pc-catch">“단위를 알면, 그 값이 왜 그런지가 보입니다.”</p></div></div></div><div class="pc-eps" data-eps-for="sat" data-weekday="토요일"></div><ul class="pc-feat"><li>기호와 단위를 하나씩 풀어, 그 값이 무엇을 재는지 밝힙니다.</li><li>같은 값을 단위만 바꿔 놓고 감각이 어떻게 달라지는지 봅니다.</li><li>복잡한 식 전개는 줄이고, 설계에서 만나는 자리(활동반경·높이·시간)로 옮겨 놓고 봅니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 다룬 단위와 그 값이 뜻하는 바를 짝으로 불러 줍니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-sun" aria-labelledby="prog-tab-sun" data-day="sun" style="--dc:#B45309" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">📰</span> 일요일</span><span class="pc-fmt">2인 — 주말 스페셜 (진행 · 패널)</span><span class="pc-slot">07:00 · 20~22분</span></div><h3 class="pc-title">「주간 총정리 모닝 매거진」</h3><p class="pc-tag">한 주에 지나간 설비들을 한자리에 놓고, 갈리는 자리만 다시 봅니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/lee-dodam.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>이도담</b><span class="pc-role">주말 매거진 진행</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">밝고 정돈된 진행, 한 주를 순서대로 짚습니다.</p><p class="pc-catch">“이번 주에 지나간 것, 오늘 한 장에 접어 드립니다.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/han-dohyeon.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>한도현</b><span class="pc-role">주간 패널 (설계실)</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">월요일 브리퍼가 그대로 패널로 — 계통 관점.</p><p class="pc-catch">“지난주 도면을 다시 펴 보죠. 어디서 갈렸는지 금방 보입니다.”</p></div></div></div><div class="pc-eps" data-eps-for="sun" data-weekday="일요일"></div><ul class="pc-feat"><li>월~토에 다룬 설비를 한 주제씩 한 문장으로 접습니다.</li><li>비슷한 설비끼리 갈리는 지점만 표로 세워 다시 확인합니다.</li><li>다음 주에 이어질 축을 예고로 남깁니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>한 주의 수치를 요일 순서대로 이어 부르는 긴 암기송입니다.</p></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-mon" aria-labelledby="prog-tab-mon" data-day="mon" style="--dc:#2F6FED" tabindex="0" hidden><div class="pc-top"><span class="pc-day">월요일</span><span class="pc-fmt">1인 단독 마스터 해설</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">새벽 설계실 브리핑</h3><p class="pc-tag">도면 한 장을 펴 놓고, 왜 그 자리에 그 설비가 있는지를 아침에 정리합니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/han-dohyeon.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>한도현</b><span class="pc-role">설계실 수석 브리퍼</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">낮고 또박또박, 도면을 짚듯 끊어 말합니다.</p><p class="pc-catch">“그림 한 장이면 충분합니다. 원리부터, 계통 순서대로.”</p></div></div></div><div class="pc-eps" data-eps-for="mon" data-weekday="월요일"></div><ul class="pc-feat"><li>계통도를 말로 다시 그립니다 — 수원에서 가압, 배관, 방출구까지 순서를 소리로 남깁니다.</li><li>수치가 나오면 표의 위치를 먼저 밝힙니다. 같은 숫자가 두 표에 붙는 자리를 가릅니다.</li><li>한 주의 첫 방송이라 결론을 먼저, 근거를 뒤에 붙입니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>브리핑에서 가장 자주 헷갈린 수치 두세 개를 도면 순서대로 이어 부릅니다.</p></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-tue" aria-labelledby="prog-tab-tue" data-day="tue" style="--dc:#E23A2E" tabindex="0" hidden><div class="pc-top"><span class="pc-day">화요일</span><span class="pc-fmt">2인 — 현장 기자 · 기술사 문답</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">현장 르포: 불타는 119</h3><p class="pc-tag">출동 기록 한 장에서 시작해, 불이 왜 그렇게 번졌는지를 끝까지 따라갑니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/seo-jihun.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>서지훈</b><span class="pc-role">현장 르포 기자</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">빠른 호흡의 취재 화법, 현장을 되짚습니다.</p><p class="pc-catch">“현장은 늘 같은 자리에서 무너집니다. 그 자리를 찾아갑니다.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/choi-yunjae.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>최윤재</b><span class="pc-role">설비 감정 기술사</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-assistant-5</code></span></p><p class="pc-tone">차분하게 질문을 기준표로 되받습니다.</p><p class="pc-catch">“사진이 보여주는 건 결과입니다. 원인은 제가 짚죠.”</p></div></div></div><div class="pc-eps" data-eps-for="tue" data-weekday="화요일"></div><ul class="pc-feat"><li>도착, 첫 징후, 갈림길 — 세 장면만 남기고 사례를 재구성합니다(실명·업체명 없이).</li><li>기자가 모르는 척 묻고 기술사가 교정하는 구조라, 듣는 사람의 오답이 먼저 나옵니다.</li><li>사건에서 나온 기준 한 줄(방출시간·차압·유량)을 마지막에 다시 확인합니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>그날 사건의 수치를 사건이 진행된 순서대로 이어 부릅니다.</p></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-wed" aria-labelledby="prog-tab-wed" data-day="wed" style="--dc:#F59E0B" tabindex="0"><div class="pc-top"><span class="pc-day">수요일</span><span class="pc-fmt">2인 — MC · 도전자 콩트</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">함정 깨기 퀴즈쇼</h3><p class="pc-tag">오답을 부수는 게 목적입니다. 예외와 경계값을 웃으면서 몸에 붙입니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/park-sera.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>박세라</b><span class="pc-role">퀴즈쇼 MC</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">경쾌하게, 오답에 이유를 먼저 붙입니다.</p><p class="pc-catch">“틀려도 됩니다. 왜 틀렸는지는 가져가세요.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/jeong-haedeun.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>정해든</b><span class="pc-role">도전자</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">자신만만하게 함정에 빠졌다가 바로 납득.</p><p class="pc-catch">“이번엔 맞습니다… 아, 또 경계값이었네요.”</p></div></div></div><div class="pc-eps" data-eps-for="wed" data-weekday="수요일"></div><ul class="pc-feat"><li>오답 3개 이하 — 제시, 즉시 교정, 근거 한 문장, 한 줄 정리로 끝냅니다.</li><li>한 회차에 예외와 경계값을 딱 두 개만 끝까지 다룹니다.</li><li>웃음은 말투의 리듬에서만 나옵니다. 일상 잡담은 없습니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 틀린 함정의 숫자만 모아 정답 순서대로 부릅니다.</p></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-thu" aria-labelledby="prog-tab-thu" data-day="thu" style="--dc:#7C3AED" tabindex="0" hidden><div class="pc-top"><span class="pc-day">목요일</span><span class="pc-fmt">1인 심층 분석</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">법령·설계 청문회</h3><p class="pc-tag">조문이 왜 그렇게 쓰였는지, 설치 취지까지 증인석에 세웁니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/lim-jaehyeok.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>임재혁</b><span class="pc-role">기준 분석관</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-storyteller-9</code></span></p><p class="pc-tone">낮게 깔리되 문장 끝을 흐리지 않습니다.</p><p class="pc-catch">“숫자는 증거입니다. 왜 그 숫자인지가 판결입니다.”</p></div></div></div><div class="pc-eps" data-eps-for="thu" data-weekday="목요일"></div><ul class="pc-feat"><li>조문 번호와 개정 연혁은 읽지 않습니다. 취지와 설계의도만 다룹니다.</li><li>기준이 갈리는 지점 하나를 골라 끝까지 파고듭니다.</li><li>수치마다 &#x27;왜 이 값인가&#x27;를 한 줄로 남깁니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>그날 다툰 수치 하나를 판결문처럼 또박또박 불러 줍니다.</p></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-fri" aria-labelledby="prog-tab-fri" data-day="fri" style="--dc:#DB2777" tabindex="0" hidden><div class="pc-top"><span class="pc-day">금요일</span><span class="pc-fmt">2인 — 후배 · 선배 코칭 토크</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">수험생 심야 상담소</h3><p class="pc-tag">이름은 심야, 듣는 건 아침 — 밤에 막힌 것을 아침에 풉니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/seo-dain.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>서다인</b><span class="pc-role">수험생 후배</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-assistant-3</code></span></p><p class="pc-tone">솔직하게 &#x27;이게 자꾸 헷갈려요&#x27;로 시작합니다.</p><p class="pc-catch">“헷갈리는 게 아니라, 아직 갈림길을 안 봤을 뿐이죠.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/oh-taejun.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>오태준</b><span class="pc-role">선배 기술사</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-storyteller-1</code></span></p><p class="pc-tone">편한 존댓말로 비유 하나, 확인 질문으로 닫습니다.</p><p class="pc-catch">“외우지 마세요. 나란히 놓고 비교하면 안 잊힙니다.”</p></div></div></div><div class="pc-eps" data-eps-for="fri" data-weekday="금요일"></div><ul class="pc-feat"><li>비슷한 두 설비를 표가 아니라 대화로 비교합니다.</li><li>암기 요령 대신 판단 순서를 알려 줍니다 — 무엇부터 확인하는지.</li><li>상담 톤은 둘 다 존댓말로 유지합니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 나란히 비교한 두 설비의 숫자를 짝으로 불러 줍니다.</p></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-sat" aria-labelledby="prog-tab-sat" data-day="sat" style="--dc:#0D9488" tabindex="0" hidden><div class="pc-top"><span class="pc-day">토요일</span><span class="pc-fmt">1인 집중 해설</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">단위·설계 감각 스튜디오</h3><p class="pc-tag">숫자 뒤의 물리적 의미부터 — 단위가 말해 주는 설계 감각을 정리합니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/cha-suhyeon.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>차수현</b><span class="pc-role">단위·설계 감각 해설자</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-assistant-5</code></span></p><p class="pc-tone">차분하게 단위부터 짚고, 그 값이 뜻하는 바를 풀어 줍니다.</p><p class="pc-catch">“단위를 알면, 그 값이 왜 그런지가 보입니다.”</p></div></div></div><div class="pc-eps" data-eps-for="sat" data-weekday="토요일"></div><ul class="pc-feat"><li>기호와 단위를 하나씩 풀어, 그 값이 무엇을 재는지 밝힙니다.</li><li>같은 값을 단위만 바꿔 놓고 감각이 어떻게 달라지는지 봅니다.</li><li>복잡한 식 전개는 줄이고, 설계에서 만나는 자리(활동반경·높이·시간)로 옮겨 놓고 봅니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 다룬 단위와 그 값이 뜻하는 바를 짝으로 불러 줍니다.</p></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-sun" aria-labelledby="prog-tab-sun" data-day="sun" style="--dc:#B45309" tabindex="0" hidden><div class="pc-top"><span class="pc-day">일요일</span><span class="pc-fmt">2인 — 주말 스페셜 (진행 · 패널)</span><span class="pc-slot">07:00 · 20~22분</span></div><h3 class="pc-title">주간 총정리 모닝 매거진</h3><p class="pc-tag">한 주에 지나간 설비들을 한자리에 놓고, 갈리는 자리만 다시 봅니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/lee-dodam.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>이도담</b><span class="pc-role">주말 매거진 진행</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">밝고 정돈된 진행, 한 주를 순서대로 짚습니다.</p><p class="pc-catch">“이번 주에 지나간 것, 오늘 한 장에 접어 드립니다.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/han-dohyeon.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>한도현</b><span class="pc-role">주간 패널 (설계실)</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">월요일 브리퍼가 그대로 패널로 — 계통 관점.</p><p class="pc-catch">“지난주 도면을 다시 펴 보죠. 어디서 갈렸는지 금방 보입니다.”</p></div></div></div><div class="pc-eps" data-eps-for="sun" data-weekday="일요일"></div><ul class="pc-feat"><li>월~토에 다룬 설비를 한 주제씩 한 문장으로 접습니다.</li><li>비슷한 설비끼리 갈리는 지점만 표로 세워 다시 확인합니다.</li><li>다음 주에 이어질 축을 예고로 남깁니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>한 주의 수치를 요일 순서대로 이어 부르는 긴 암기송입니다.</p></div></article>
       </div>
-      <p class="prog-note">🎙 같은 목소리 키는 음색도 같습니다 — 한 회차에 두 역할을 함께 세우지 않습니다. 이름·직함·목소리 키·프로필 정본은 <code>data/radio/programs.json</code>.
-      <p class="prog-arch-note">📦 <b>구버전 보관함</b> — 2026-12-17 새 요일별 편성 이전의 구버전 회차는 이 편성표에서 빼고, <b>📻 라디오 듣기</b> 화면 맨 아래 「📦 구버전 보관함」에 모아 두었습니다.</p>
+      <p class="prog-note">같은 목소리 키는 음색도 같습니다 — 한 회차에 두 역할을 함께 세우지 않습니다. 이름·직함·목소리 키·프로필 정본은 <code>data/radio/programs.json</code>.
+      <p class="prog-arch-note"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-archive"/></svg><span><b>구버전 보관함</b> — 2026-12-17 새 요일별 편성 이전의 회차는 이 편성표에서 빼고, <b>라디오 듣기</b> 화면의 「구버전 보관함」에 모아 두었습니다.</span></p>
     </div>
   </div>
   </div>
@@ -5028,7 +5093,7 @@
   })();
   </script>
   <script>
-  /* 라디오 안내 — 2026-12-16 (2차: 3화면 분리 · 요일↔회차 연동 · 진행자/가수 아바타)
+  /* 라디오 안내 — 2026-12-16 (3차: 편성표 라인 아이콘 · 다음 방송 카드 · 구버전 보관함 1~18편)
      ① 화면 전환: 📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 수치 암기송 — 한 번에 하나만 보인다.
         · 화면을 떠나면 그 화면의 소리는 멈춘다(다른 화면에서 소리만 나는 상태를 만들지 않는다).
         · 주소 고정 지원: #prog-thu · #song
@@ -5094,20 +5159,32 @@
       return e ? ((e.num ? e.num + "편" : "") + " · " + date + " (" + WD1[e.wd] + ")") : date;
     }
 
-    /* ── ①-b 구버전 보관함 (2026-12-16) ──────────────────────
-       · 새 요일 편성(FORMAT_START = 2026-12-17) 회차가 아직 없을 때는 가장 최신 회차 1편(18편)만
-         메인 「회차 목록」에 남기고 나머지(1~17편)는 듣기 화면 맨 아래 「📦 구버전 보관함」으로 모은다.
-       · 내일 19편(2026-12-17)이 들어오면 18편까지 자동으로 보관함에 들어간다.
+    /* ── ①-b 다음 방송 카드 · 구버전 보관함 (2026-12-16 3차) ──────────────
+       · 새 요일 편성(FORMAT_START = 2026-12-17) 회차가 아직 없으면(지금이 그때)
+         회차 목록 줄 대신 듣기 화면 맨 위에 「다음 방송」 카드를 세우고,
+         지난 회차는 전부 「구버전 보관함」에 모아 펼쳐 둔다(1~18편).
+       · 새 편성 회차가 들어오면 카드는 사라지고 그 회차가 메인 회차 목록에 서며,
+         보관함은 듣기 화면 맨 아래로 내려가 접힌 채로 남는다.
        · 회차 버튼(.ep-tab)은 DOM 그대로 옮겨 FX_RADIO 의 클릭·선택 동작을 그대로 쓴다. */
     var FRESH = EPS.filter(function (e) { return e.date >= FORMAT_START; });
+    var PRE = !FRESH.length;              /* 새 편성 회차가 아직 없음 = 새 시즌 전 */
     var MAIN_DATES = {};
-    if (FRESH.length) FRESH.forEach(function (e) { MAIN_DATES[e.date] = true; });
-    else if (EPS.length) MAIN_DATES[EPS[0].date] = true;
+    FRESH.forEach(function (e) { MAIN_DATES[e.date] = true; });
     EPS.forEach(function (e) { e.archive = !MAIN_DATES[e.date]; });
     var ARCH_EPS = EPS.filter(function (e) { return e.archive; });
     var ARCH_DATES = {};
     ARCH_EPS.forEach(function (e) { ARCH_DATES[e.date] = true; });
     var archWrap = null;
+
+    function ico(n) {
+      return '<svg class="ico" aria-hidden="true" focusable="false"><use href="#i-' + n + '"/></svg>';
+    }
+    function md(iso) { return iso.slice(5, 7) + "-" + iso.slice(8, 10); }
+    function relDay(iso) {
+      var t = new Date(); t.setHours(0, 0, 0, 0);
+      var gap = Math.round((dateObj(iso).getTime() - t.getTime()) / 86400000);
+      return gap === 0 ? "오늘" : gap === 1 ? "내일" : gap === 2 ? "모레" : gap === -1 ? "어제" : "";
+    }
 
     function archCountText() {
       var nums = ARCH_EPS.map(function (e) { return parseInt(e.num, 10); }).filter(function (n) { return n > 0; });
@@ -5116,23 +5193,78 @@
       return lo === hi ? "(" + lo + "편)" : "(" + lo + "~" + hi + "편)";
     }
 
+    /* 다음 방송 — 새 편성 첫 회차(2026-12-17 목요일)의 편성 정보를 요일 카드에서 그대로 읽는다 */
+    function nextInfo() {
+      var nums = EPS.map(function (e) { return parseInt(e.num, 10); }).filter(function (n) { return n > 0; });
+      var date = FORMAT_START, day = wdOf(date), card = cardOf(day);
+      var info = {
+        num: nums.length ? Math.max.apply(null, nums) + 1 : 1,
+        date: date, day: day, title: "", fmt: "", slot: "", cast: "", time: "07:00", length: ""
+      };
+      if (card) {
+        var t = card.querySelector(".pc-title"), f = card.querySelector(".pc-fmt");
+        var s = card.querySelector(".pc-slot"), nm = card.querySelector(".pc-nm b"), rl = card.querySelector(".pc-role");
+        if (t) info.title = t.textContent.trim();
+        if (f) info.fmt = f.textContent.trim();
+        if (s) info.slot = s.textContent.trim();
+        if (nm) info.cast = nm.textContent.trim() + (rl ? " " + rl.textContent.trim() : "");
+      }
+      var parts = info.slot.split("·");
+      info.time = (parts[0] || "07:00").trim();
+      info.length = (parts[1] || "").trim();
+      var rel = relDay(date);
+      info.when = (rel ? rel + " " : "") + md(date) + "(" + WD1[day] + ")";
+      return info;
+    }
+
+    /* 듣기 화면 맨 위 — 「다음 방송」 카드. 새 편성 회차가 아직 없을 때만 선다. */
+    function buildHome() {
+      var viewListen = document.getElementById("view-listen");
+      if (!viewListen || !PRE || document.getElementById("lnHome")) return;
+      var nx = nextInfo();
+      var meta = [nx.fmt, nx.length].filter(Boolean).join(" · ");
+      var home = document.createElement("div");
+      home.className = "ln-home";
+      home.id = "lnHome";
+      home.innerHTML =
+        '<article class="nx-card">' +
+          '<div class="nx-top"><span class="nx-k">NEXT UP</span>' +
+            '<span class="nx-t">' + ico("clock") + esc(nx.when) + " " + esc(nx.time) + '</span></div>' +
+          '<h2 class="nx-title"><span class="nx-n">제' + esc(nx.num) + '편</span> · ' + esc(nx.title || "새 시즌 첫 방송") + '</h2>' +
+          '<p class="nx-meta">' + (nx.cast ? '<b>' + esc(nx.cast) + '</b>' + (meta ? " · " : "") : "") + esc(meta) + '</p>' +
+          '<p class="nx-note">새 요일별 편성의 첫 방송입니다. ' + esc(nx.when) + " " + esc(nx.time) +
+            '에 이 화면에 올라오고, 그전까지는 아래 보관함에서 지난 ' + esc(String(ARCH_EPS.length)) + '편을 그대로 들을 수 있습니다.</p>' +
+        '</article>';
+      viewListen.insertBefore(home, viewListen.firstChild);
+      var epBar = document.getElementById("epBar");
+      if (epBar) epBar.hidden = true;        /* 회차 목록 줄은 보관함이 대신한다 */
+      /* 주소로 특정 회차(#ep-1216)를 연 경우가 아니면 회차 화면은 접어 두고 보관함부터 보여 준다 */
+      var hs = (window.location.hash || "").replace("#", "");
+      if (!/^ep-\d{4}$/.test(hs) || !document.getElementById(hs)) {
+        $$("section.ep").forEach(function (s) { s.setAttribute("hidden", ""); });
+      }
+      var rb = document.getElementById("roundBadge");
+      if (rb) rb.textContent = "다음 방송 · " + nx.num + "편 (" + md(nx.date) + ")";
+    }
+
     function buildArchive() {
       var viewListen = document.getElementById("view-listen");
       var epTabs = document.getElementById("epTabs");
       if (!viewListen || !epTabs || !ARCH_EPS.length || document.getElementById("epArch")) return;
+      var home = document.getElementById("lnHome");
       archWrap = document.createElement("div");
-      archWrap.className = "ep-arch";
+      archWrap.className = "ep-arch" + (home ? " is-home" : "");
       archWrap.id = "epArchWrap";
       archWrap.innerHTML =
-        '<details class="ea-box" id="epArch">' +
+        '<details class="ea-box" id="epArch"' + (home ? " open" : "") + '>' +
           '<summary>' +
-            '<span class="ea-ic" aria-hidden="true">📦</span>' +
+            '<span class="ea-ic" aria-hidden="true">' + ico("archive") + '</span>' +
             '<b class="ea-lb">구버전 보관함</b>' +
             '<span class="ea-n" id="epArchN">' + esc(archCountText()) + '</span>' +
-            '<span class="ea-hint">새 요일 편성 이전 · 눌러서 펼치기</span>' +
-            '<span class="ea-caret" aria-hidden="true">▾</span>' +
+            '<span class="ea-hint">' + (home ? "회차를 누르면 바로 재생" : "새 요일 편성 이전 · 눌러서 펼치기") + '</span>' +
+            '<span class="ea-caret" aria-hidden="true">' + ico("chevron") + '</span>' +
           '</summary>' +
-          '<p class="ea-desc">2026-12-17 새 요일별 편성 이전의 구버전 회차입니다. 회차를 누르면 그대로 재생되고, 대본과 문제도 모두 볼 수 있습니다.</p>' +
+          '<p class="ea-desc">새 요일별 편성(2026-12-17~) 이전에 만든 회차입니다. 회차를 누르면 그대로 재생되고, 대본과 문제도 모두 볼 수 있습니다.</p>' +
           '<div class="ea-list" id="epArchList" role="tablist" aria-label="구버전 회차 목록"></div>' +
         '</details>';
       var listEl = archWrap.querySelector("#epArchList");
@@ -5143,6 +5275,10 @@
         tab.classList.remove("on");
         tab.setAttribute("aria-selected", "false");
         tab.setAttribute("tabindex", "-1");
+        /* 보관함 회차는 누르는 즉시 그 회차가 재생된다(FX_RADIO 는 화면만 바꾼다) */
+        tab.addEventListener("click", function () { playEpisode(e.date); });
+        var dEl = tab.querySelector(".d");
+        if (dEl) dEl.textContent = md(e.date) + "(" + WD1[e.wd] + ")";
         var old = tab.querySelector(".rt-t");
         if (old) old.className = "ea-t";
         else {
@@ -5153,9 +5289,8 @@
         }
         listEl.appendChild(tab);
       });
-      viewListen.appendChild(archWrap);
+      if (home) home.appendChild(archWrap); else viewListen.appendChild(archWrap);
     }
-    buildArchive();
 
     function openArchive(scroll) {
       if (!archWrap) return;
@@ -5298,7 +5433,7 @@
         var pgName = pg ? pg.textContent.replace(/[「」]/g, "").trim() : "";
         box.innerHTML =
           (img ? '<span class="ep-mc-av"><img src="' + esc(img.getAttribute("src")) + '" alt="' + esc((nm ? nm.textContent : "") + " 프로필") + '" loading="lazy"></span>' : "") +
-          '<span class="ep-mc-tx"><span class="ep-mc-k">🎙 진행</span><b>' + esc(nm ? nm.textContent.trim() : "") + "</b> " +
+          '<span class="ep-mc-tx"><span class="ep-mc-k">' + ico("mic") + ' 진행</span><b>' + esc(nm ? nm.textContent.trim() : "") + "</b> " +
             esc(role ? role.textContent.trim() : "") + "</span>" +
           (pgName ? '<span class="ep-mc-pg">' + esc(pgName) + " · " + WD[day] + "</span>" : "");
       });
@@ -5308,13 +5443,13 @@
       var box = root ? $('.pc-eps[data-eps-for="' + day + '"]', root) : null;
       if (!box || box.getAttribute("data-built") === "1") return;
       var list = epsOf(day);
-      var head = '<div class="pc-eps-h"><span aria-hidden="true">📻</span> 이 요일 방송 <b>' + list.length + "회</b></div>";
+      var head = '<div class="pc-eps-h">' + ico("signal") + ' 이 요일 방송 <b>' + list.length + "회</b></div>";
       if (!list.length) {
         box.innerHTML = head +
           '<p class="pc-empty"><b>아직 이 요일 방송 회차가 없습니다</b>. ' +
           WD[day] + ' 첫 방송은 <b>' + pretty(firstBroadcast(day)) + "</b> 아침입니다." +
-          (ARCH_EPS.length ? " 새 편성 이전 구버전 회차는 「📦 구버전 보관함」에서 들을 수 있습니다." : "") + "</p>" +
-          (ARCH_EPS.length ? '<button type="button" class="pc-arch-link" data-arch-open><span aria-hidden="true">📦</span> 구버전 보관함 보기 <b>' + esc(archCountText()) + "</b></button>" : "");
+          (ARCH_EPS.length ? " 새 편성 이전 회차는 「구버전 보관함」에서 들을 수 있습니다." : "") + "</p>" +
+          (ARCH_EPS.length ? '<button type="button" class="pc-arch-link" data-arch-open>' + ico("archive") + ' 구버전 보관함 보기 <b>' + esc(archCountText()) + "</b></button>" : "");
       } else {
         var top = list[0];
         box.innerHTML = head +
@@ -5348,6 +5483,9 @@
       selectDay(startDay, { today: !!td });
       DAYS.forEach(fillDay);
       fillMc();
+      /* 새 편성 전이면 맨 위에 「다음 방송」 카드 + 1~18편 보관함(펼침), 새 편성 뒤에는 맨 아래 접힌 보관함 */
+      buildHome();
+      buildArchive();
       dayTabs.forEach(function (tb, i) {
         tb.addEventListener("click", function () {
           selectDay(tb.getAttribute("data-day"), { fill: true });
