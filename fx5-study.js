@@ -95,6 +95,35 @@
         }
       }
     });
+    addNextBar();
+  }
+
+  /* ── 이 단원, 바로 이어서 확인하기 (2026-12-16) ─────────────────
+     교안 본문(article.card)이 끝난 자리에 라디오·화안기·기술사·서술형 네 칸을 둔다.
+     회차마다 한 번만 넣고(지연 로드된 회차도 refresh 에서 같은 길로 들어온다),
+     날짜는 그 패널의 data-round-id 를 쓴다 — 라디오는 그날 회차(#ep-MMDD)로 바로 연다. */
+  function addNextBar() {
+    $$(".round-panel").forEach(function (panel) {
+      var art = panel.querySelector("article.card");
+      if (!art || !art.parentNode) return;
+      var next = art.nextElementSibling;
+      if (next && next.classList && next.classList.contains("fx5-next")) return;
+      var date = panel.getAttribute("data-round-id") || "";
+      var ep = date ? "#ep-" + date.slice(5).replace("-", "") : "";
+      var bar = document.createElement("div");
+      bar.className = "fx5-next";
+      bar.setAttribute("data-fx5-next", date);
+      bar.setAttribute("aria-label", "이 단원 바로 이어서 확인하기");
+      bar.innerHTML =
+        '<div class="fx5-next-head"><b>이 단원, 바로 이어서 확인하기</b><span>듣고 · 풀고 · 쓰기</span></div>' +
+        '<div class="fx5-next-acts">' +
+          '<a class="fx5-next-a" href="radio.html' + ep + '" title="이 단원의 아침 라디오 회차"><span aria-hidden="true">🎧</span>오늘 라디오</a>' +
+          '<a class="fx5-next-a fx5-next-a--fire" href="./" title="같은 주제의 화안기 30문제"><span aria-hidden="true">📝</span>화안기 30문제</a>' +
+          '<a class="fx5-next-a fx5-next-a--pe" href="pe.html" title="같은 주제의 기술사 30문제"><span aria-hidden="true">🎯</span>기술사 30문제</a>' +
+          '<a class="fx5-next-a" href="essay.html" title="그날 저녁 서술형 · 백지 재현"><span aria-hidden="true">✍️</span>저녁 서술형</a>' +
+        '</div>';
+      art.parentNode.insertBefore(bar, art.nextSibling);
+    });
   }
 
   function skelBox(u) {

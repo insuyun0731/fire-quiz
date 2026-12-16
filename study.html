@@ -686,6 +686,44 @@
     .sim-hub-bar--solo .shb-go { font-size: 10.6px; }
     .sim-hub-bar--solo .shb-tx b { color: var(--blue-d); }
     @media print { .sim-hub-bar { display: none !important; } }
+
+    /* ── 이 단원, 바로 이어서 확인하기 (2026-12-16) ──────────────
+       교안 끝에서 라디오·화안기·기술사·서술형으로 한 번에 넘어간다.
+       fx5-study.js 가 회차마다(지연 로드 포함) article.card 뒤에 끼워 넣는다. */
+    .fx5-next {
+      margin: 14px 0 4px; padding: 12px 13px 13px;
+      border: 1px solid var(--line); border-radius: 16px;
+      background: var(--card); box-shadow: var(--sh-1);
+    }
+    .fx5-next-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin-bottom: 9px; min-width: 0;
+    }
+    .fx5-next-head b {
+      font-size: 12.5px; font-weight: 900; letter-spacing: -.35px; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .fx5-next-head span { flex: 0 0 auto; font-size: 9.5px; font-weight: 800; color: var(--ink-3); letter-spacing: -.1px; }
+    .fx5-next-acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+    .fx5-next-a {
+      display: flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 9px 8px; border-radius: 11px; text-decoration: none;
+      font-size: 11.5px; font-weight: 900; letter-spacing: -.3px; text-align: center;
+      color: var(--ink); background: var(--card-soft); border: 1px solid var(--line);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: border-color .12s ease, background .12s ease, color .12s ease;
+    }
+    .fx5-next-a span[aria-hidden] { font-size: 12px; line-height: 1; }
+    .fx5-next-a:hover, .fx5-next-a:active { color: var(--blue-d); border-color: var(--blue-l2); background: var(--blue-l); }
+    .fx5-next-a--fire { color: #8A1F16; background: #FFF1EF; border-color: #F2C0B9; }
+    .fx5-next-a--fire:hover, .fx5-next-a--fire:active { color: #7A1A12; background: #FFE7E3; border-color: #EFB3AA; }
+    .fx5-next-a--pe { color: var(--blue-d); background: var(--blue-l); border-color: var(--blue-l2); }
+    html[data-theme="dark"] .fx5-next-a--fire { color: #FDBA74; background: #2A1512; border-color: #7C2D12; }
+    html[data-theme="dark"] .fx5-next-a--fire:hover, html[data-theme="dark"] .fx5-next-a--fire:active { background: #341A15; }
+    @media (max-width: 760px) {
+      .fx5-next-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media print { .fx5-next { display: none !important; } }
   </style>
 </head>
 <body>
@@ -20496,7 +20534,7 @@ html:not([data-theme="dark"]) #smk3 .exhtag{background:linear-gradient(180deg,#d
   </script>
   <script src="fx.js?v=53"></script>
   <script src="fx-offline.js?v=40"></script>
-  <script src="fx5-study.js?v=4" defer></script>
+  <script src="fx5-study.js?v=5" defer></script>
   <script src="assets/fx-ambient.js?v=5" defer></script>
 </body>
 </html>
