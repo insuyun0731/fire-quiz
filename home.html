@@ -430,6 +430,17 @@
       transition: border-color .12s ease, color .12s ease;
     }
     .hm-body .hm-today-link:hover { color: var(--blue-d); border-color: var(--blue-l2); }
+    /* '다음 단계 이어하기' 줄 — 12-16에 5단계 띠를 없애고 체크리스트 카드 안으로 옮겼다.
+       띠용 스타일(fx.css)은 밝은 뱌경을 전제해 글자가 흐Ï린다 — 이 카드 안에서만 맞춘다. */
+    .hm-body .hm-next {
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-2);
+    }
+    .hm-body .hm-next .fx5-continue-lead { color: var(--ink-2); }
+    .hm-body .hm-next .fx5-continue-lead b { color: var(--ink); }
+    .hm-body .hm-next .fx5-continue-btn { box-shadow: 0 2px 0 #B45309; }
+    @media (max-width: 520px) {
+      .hm-body .hm-next .fx5-continue-btn { width: 100%; justify-content: center; margin-left: 0; }
+    }
     /* 폰(520px 이하) — 복습 줄은 제목 아래 날짜, 단원 수는 숨겨 오른쪽 ↑ 버튼과 겹치지 않게 */
     @media (max-width: 520px) {
       .hm-body .hm-rev-a { flex-direction: column; align-items: flex-start; gap: 0; }
@@ -622,21 +633,10 @@
       <div class="hm-tile hm-tile--mini"><span>최장 기록</span><b id="hmTileLongest">0<u>일</u></b><em id="hmTileLongestSub">—</em></div>
     </section>
 
-    <!-- ── 오늘의 5단계 학습 루틴 ───────────────────────────────
-         웹툰 → 교안 → 라디오 → 60문제 → 서술형. 값은 아래 대시보드가
-         읽는 서버 회차·기기 체크를 그대로 쓴다(새 저장소 없음). -->
-    <section class="fx5-routine fx5-band" id="hmRoutine" aria-label="오늘의 5단계 학습 루틴">
-      <div class="fx5-routine-head">
-        <h2><span class="fx5-lamp" aria-hidden="true"></span>오늘의 5단계 루틴</h2>
-        <span class="fx5-routine-meta"><b id="hmRoutineDone">0</b> / 5 완료</span>
-      </div>
-      <ol class="fx5-steps" id="hmRoutineBar"></ol>
-      <div class="fx5-continue">
-        <span class="fx5-continue-lead" id="hmContinueLead">오늘의 순서를 확인하는 중…</span>
-        <span class="fx5-sync fx5-sync--dot" id="hm5Sync" title="서버 기록과 이 기기 체크의 동기화 상태"><i aria-hidden="true"></i><span>서버 확인 중</span></span>
-        <a class="fx5-continue-btn" id="hmContinue" href="study.html">오늘 남은 공부 이어하기 →</a>
-      </div>
-    </section>
+    <!-- ── 오늘의 5단계 학습 루틴 띠는 2026-12-16에 없앴다 ─────────────
+         바로 아래 '오늘의 공부 체크리스트'가 같은 다섯 가지(교안·라디오·화안기·
+         기술사·서술형)를 상태와 함께 이미 보여 주고 있어, 같은 목록이 두 번
+         쌓였다. '다음 단계 이어하기' 단추만 체크리스트 카드 안으로 옮겼다. -->
 
     <!-- 같은 날짜의 나머지 콘텐츠 (5단계 루틴과 겹치지 않는 것만 한 줄로) -->
     <nav class="fx5-cross fx5-cross--slim" id="hmCross" aria-label="같은 날짜 콘텐츠 바로가기">
@@ -667,6 +667,11 @@
           <ul class="hm-rev-list" id="hmRevList">
             <li class="hm-rev-row"><span class="hm-rev-k">3일 전</span><span class="hm-rev-tx">복습할 단원을 찾는 중…</span></li>
           </ul>
+        </div>
+
+        <div class="fx5-continue hm-next" id="hmNextRow">
+          <span class="fx5-continue-lead" id="hmContinueLead">오늘의 순서를 확인하는 중…</span>
+          <a class="fx5-continue-btn" id="hmContinue" href="study.html">오늘 남은 공부 이어하기 →</a>
         </div>
 
         <button class="hm-today-link" type="button" data-fx-weak-open>
@@ -1577,13 +1582,14 @@
     }
 
     function paintRoutine(m) {
+      /* 2026-12-16 — 5단계 띠(#hmRoutineBar)는 체크리스트와 겹쳐 없앴다.
+         띠가 없어도 '다음 단계 이어하기' 줄(#hmContinueLead/#hmContinue)은 꼭 채운다. */
       var bar = $("hmRoutineBar");
-      if (!bar) return;
       var st = routineState(m);
       var doneCount = st.filter(function (s) { return s.done; }).length;
       var nextIdx = -1;
       for (var i = 0; i < st.length; i++) { if (!st[i].done) { nextIdx = i; break; } }
-      bar.innerHTML = st.map(function (r, i) {
+      if (bar) bar.innerHTML = st.map(function (r, i) {
         var cls = "fx5-step" + (r.done ? " is-done" : "") + (i === nextIdx ? " is-now" : "");
         var state = r.done ? "✓ 완료" : (i === nextIdx ? "지금 여기" : "대기");
         return '<li class="' + cls + '">' +

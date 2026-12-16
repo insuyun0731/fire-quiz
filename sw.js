@@ -15,8 +15,8 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16t";   // 12-16t — 전 페이지 오류 점검·UI 다이어트(study_events 404 제거, 웹툰 확대 후 스크롤·금 B 카드 캐시, 기준 접기)
-                                  //         · 이전: 12-16s 홈 플래시카드·시험 D-day 편집
+const VERSION = "2026-12-16u";   // 12-16u — UI 다이어트 2차(홈 5단계 띠 ↔ 체크리스트 중복 제거·이어하기 이동, 서술형 안내문 축약)
+                                  //         · 이전: 12-16t 전 페이지 오류 점검(study_events 404·웹툰 확대 스크롤·카드 캐시·기준 접기)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
