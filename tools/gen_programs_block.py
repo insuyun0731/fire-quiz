@@ -280,7 +280,60 @@ def build_css() -> str:
     .song-spec {{ margin: 7px 2px 0; font-size: 10px; line-height: 1.6; color: var(--ink-3); }}
     .song-spec code, .se-spec code {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; background: var(--card-soft); border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 4px; }}
 
+    /* ③ 📦 구버전 보관함 — 새 요일 편성(2026-12-17) 이전 회차를 듣기 화면 맨 아래에 모아 둔다 */
+    .ep-arch {{ max-width: 720px; margin: 16px auto 28px; padding: 0 14px; }}
+    .ea-box {{
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      box-shadow: var(--sh-1); overflow: hidden;
+    }}
+    .ea-box > summary {{
+      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
+      padding: 11px 13px; font-family: inherit; -webkit-tap-highlight-color: transparent;
+    }}
+    .ea-box > summary::-webkit-details-marker {{ display: none; }}
+    .ea-box > summary:hover {{ background: var(--card-soft); }}
+    .ea-box > summary:focus-visible {{ outline: 3px solid var(--blue); outline-offset: -3px; border-radius: 14px; }}
+    .ea-ic {{ flex: 0 0 auto; font-size: 14px; line-height: 1; }}
+    .ea-lb {{ flex: 0 0 auto; font-size: 13.5px; font-weight: 900; letter-spacing: -.025em; color: var(--ink); }}
+    .ea-n {{ flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--ink-3); letter-spacing: -.01em; white-space: nowrap; }}
+    .ea-hint {{ display: none; margin-left: auto; font-size: 10px; font-weight: 700; color: var(--ink-3); white-space: nowrap; }}
+    .ea-caret {{ flex: 0 0 auto; margin-left: auto; font-size: 10px; color: var(--ink-3); transition: transform .15s; }}
+    .ea-box[open] .ea-caret {{ transform: rotate(180deg); }}
+    .ea-box[open] > summary {{ border-bottom: 1px dashed var(--line-2); }}
+    .ea-desc {{ margin: 0; padding: 9px 13px 0; font-size: 11px; line-height: 1.6; color: var(--ink-3); }}
+    .ea-list {{ display: grid; grid-template-columns: 1fr; gap: 6px; padding: 9px 11px 12px; }}
+    .ea-list .ep-tab {{
+      flex: none; min-width: 0; width: 100%;
+      flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px;
+      text-align: left; padding: 8px 10px; border-radius: 11px;
+    }}
+    .ea-list .ep-tab b {{ flex: 0 0 auto; font-size: 10.5px; white-space: nowrap; }}
+    .ea-list .ep-tab .d {{ flex: 0 0 auto; font-size: 12.5px; color: var(--ink-3); }}
+    .ea-list .ep-tab.on .d {{ color: rgba(255, 255, 255, .86); }}
+    .ea-t {{
+      min-width: 0; flex: 1 1 auto; font-size: 11.5px; font-weight: 700; line-height: 1.45;
+      color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }}
+    .ea-list .ep-tab:hover .ea-t {{ color: var(--blue-d); }}
+    .ea-list .ep-tab.on .ea-t {{ color: #fff; }}
+    /* 구버전 회차를 보는 동안 메인 「회차 목록」 줄에는 활성 칩이 없어 지금 회차 칸이 빈다 — 그 자리를 채운다 */
+    .rt-toggle .rt-now:empty::after {{ content: "구버전 회차 보는 중"; color: var(--ink-2); }}
+    .pc-arch-link {{
+      margin-top: 7px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-family: inherit;
+      font-size: 11px; font-weight: 800; letter-spacing: -.01em; color: var(--ink-2);
+      background: var(--card); border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 10px;
+      -webkit-tap-highlight-color: transparent;
+    }}
+    .pc-arch-link b {{ color: var(--ink); font-weight: 900; }}
+    .pc-arch-link:hover {{ color: var(--blue-d); border-color: var(--blue-l2); background: var(--blue-l); }}
+    .pc-arch-link:focus-visible {{ outline: 3px solid var(--dc, var(--blue)); outline-offset: 2px; }}
+    .prog-arch-note {{ margin: 7px 2px 0; font-size: 10.5px; line-height: 1.6; color: var(--ink-3); }}
+    .prog-arch-note b {{ color: var(--ink-2); }}
+
     @media (min-width: 560px) {{
+      .ea-list {{ grid-template-columns: 1fr 1fr; }}
+      .ea-hint {{ display: inline; }}
+      .ea-caret {{ margin-left: 0; }}
       .pc-cast {{ grid-template-columns: 1fr 1fr; }}
       .pc-cast > .pc-person:only-child {{ grid-column: 1 / -1; }}
       .pc-title {{ font-size: 18px; }}
@@ -302,9 +355,13 @@ def build_css() -> str:
       .sa-lyr {{ max-height: 210px; }}
       .sa-lyr-line {{ font-size: 12.5px; }}
       .song-list, .song-empty, .song-spec {{ max-width: 900px; }}
+      .ep-arch {{ max-width: calc(100% - 24px); padding: 0 16px; }}
+      .ea-lb {{ font-size: 15px; }}
+      .ea-t {{ font-size: 12px; }}
     }}
     @media (min-width: 1120px) {{
       .prog-bar {{ max-width: calc(100% - 32px); padding: 0 20px; }}
+      .ep-arch {{ max-width: calc(100% - 32px); padding: 0 20px; }}
       .prog-tab {{ padding: 9px 6px 8px; }}
       .prog-tab .tc {{ font-size: 10.5px; }}
       .sa-art {{ width: 132px; height: 132px; }}
@@ -380,7 +437,7 @@ def build_prog_view(data: dict) -> str:
         '          <h2 class="prog-h" id="progTitle"><span aria-hidden="true">📅</span> 요일별 편성표</h2>',
         f'          <span class="prog-today" id="progToday">오늘은 {esc(default_prog["weekday"])} · {esc(default_prog["title"])}</span>',
         '        </div>',
-        '        <p class="prog-sub">요일마다 방송도 진행자도 다릅니다. 요일을 누르면 아래에 그 요일 방송이, 그 아래에 그 요일에 나간 회차(날짜)가 서고, 날짜를 누르면 바로 그 회차가 재생됩니다.</p>',
+        '        <p class="prog-sub">요일마다 방송도 진행자도 다릅니다. 요일을 누르면 아래에 그 요일 방송이, 그 아래에 새 편성(2026-12-17~)으로 그 요일에 나간 회차(날짜)가 서고, 날짜를 누르면 바로 그 회차가 재생됩니다.</p>',
         '      </div>',
         '      <div class="prog-tabs" role="tablist" aria-label="요일별 라디오 편성">',
         "\n".join("        " + t for t in tabs),
@@ -389,6 +446,7 @@ def build_prog_view(data: dict) -> str:
         "\n".join("        " + p for p in panels),
         '      </div>',
         '      <p class="prog-note">🎙 같은 목소리 키는 음색도 같습니다 — 한 회차에 두 역할을 함께 세우지 않습니다. 이름·직함·목소리 키·프로필 정본은 <code>data/radio/programs.json</code>.',
+        '      <p class="prog-arch-note">📦 <b>구버전 보관함</b> — 2026-12-17 새 요일별 편성 이전의 구버전 회차는 이 편성표에서 빼고, <b>📻 라디오 듣기</b> 화면 맨 아래 「📦 구버전 보관함」에 모아 두었습니다.</p>',
         '    </div>',
         '  </div>',
         '  </div>',

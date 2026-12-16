@@ -65,6 +65,76 @@
       return e ? ((e.num ? e.num + "편" : "") + " · " + date + " (" + WD1[e.wd] + ")") : date;
     }
 
+    /* ── ①-b 구버전 보관함 (2026-12-16) ──────────────────────
+       · 새 요일 편성(FORMAT_START = 2026-12-17) 회차가 아직 없을 때는 가장 최신 회차 1편(18편)만
+         메인 「회차 목록」에 남기고 나머지(1~17편)는 듣기 화면 맨 아래 「📦 구버전 보관함」으로 모은다.
+       · 내일 19편(2026-12-17)이 들어오면 18편까지 자동으로 보관함에 들어간다.
+       · 회차 버튼(.ep-tab)은 DOM 그대로 옮겨 FX_RADIO 의 클릭·선택 동작을 그대로 쓴다. */
+    var FRESH = EPS.filter(function (e) { return e.date >= FORMAT_START; });
+    var MAIN_DATES = {};
+    if (FRESH.length) FRESH.forEach(function (e) { MAIN_DATES[e.date] = true; });
+    else if (EPS.length) MAIN_DATES[EPS[0].date] = true;
+    EPS.forEach(function (e) { e.archive = !MAIN_DATES[e.date]; });
+    var ARCH_EPS = EPS.filter(function (e) { return e.archive; });
+    var ARCH_DATES = {};
+    ARCH_EPS.forEach(function (e) { ARCH_DATES[e.date] = true; });
+    var archWrap = null;
+
+    function archCountText() {
+      var nums = ARCH_EPS.map(function (e) { return parseInt(e.num, 10); }).filter(function (n) { return n > 0; });
+      if (!nums.length) return "";
+      var lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums);
+      return lo === hi ? "(" + lo + "편)" : "(" + lo + "~" + hi + "편)";
+    }
+
+    function buildArchive() {
+      var viewListen = document.getElementById("view-listen");
+      var epTabs = document.getElementById("epTabs");
+      if (!viewListen || !epTabs || !ARCH_EPS.length || document.getElementById("epArch")) return;
+      archWrap = document.createElement("div");
+      archWrap.className = "ep-arch";
+      archWrap.id = "epArchWrap";
+      archWrap.innerHTML =
+        '<details class="ea-box" id="epArch">' +
+          '<summary>' +
+            '<span class="ea-ic" aria-hidden="true">📦</span>' +
+            '<b class="ea-lb">구버전 보관함</b>' +
+            '<span class="ea-n" id="epArchN">' + esc(archCountText()) + '</span>' +
+            '<span class="ea-hint">새 요일 편성 이전 · 눌러서 펼치기</span>' +
+            '<span class="ea-caret" aria-hidden="true">▾</span>' +
+          '</summary>' +
+          '<p class="ea-desc">2026-12-17 새 요일별 편성 이전의 구버전 회차입니다. 회차를 누르면 그대로 재생되고, 대본과 문제도 모두 볼 수 있습니다.</p>' +
+          '<div class="ea-list" id="epArchList" role="tablist" aria-label="구버전 회차 목록"></div>' +
+        '</details>';
+      var listEl = archWrap.querySelector("#epArchList");
+      ARCH_EPS.forEach(function (e) {
+        var tab = epTabs.querySelector('.ep-tab[data-ep="' + e.date + '"]');
+        if (!tab) return;
+        /* 메인 회차 목록의 활성 상태·키보드 순서를 정리하고 보관함 버튼으로 옮긴다 */
+        tab.classList.remove("on");
+        tab.setAttribute("aria-selected", "false");
+        tab.setAttribute("tabindex", "-1");
+        var old = tab.querySelector(".rt-t");
+        if (old) old.className = "ea-t";
+        else {
+          var tt = document.createElement("span");
+          tt.className = "ea-t";
+          tt.textContent = e.title || e.topic || "";
+          tab.appendChild(tt);
+        }
+        listEl.appendChild(tab);
+      });
+      viewListen.appendChild(archWrap);
+    }
+    buildArchive();
+
+    function openArchive(scroll) {
+      if (!archWrap) return;
+      var d = archWrap.querySelector("details");
+      if (d) d.open = true;
+      if (scroll) scrollToEl(archWrap);
+    }
+
     /* ── ② 화면 전환 ──────────────────────────────────────── */
     var rtabs = $$(".rtab");
     var viewEls = $$(".rview");
@@ -176,7 +246,8 @@
       if (opts.fill) fillDay(day);
     }
 
-    function epsOf(day) { return EPS.filter(function (e) { return e.wd === day; }); }
+    /* 요일별 편성표에는 새 편성(FORMAT_START~) 회차만 — 구버전 회차는 편성표에 섞지 않는다 */
+    function epsOf(day) { return EPS.filter(function (e) { return e.wd === day && !e.archive && e.date >= FORMAT_START; }); }
 
     /* 회차 화면(플레이어 옆)에 그 요일 진행자(MC)를 이름·직함·사진으로 붙인다.
        값은 요일 카드(.pc-person)에서 그대로 읽는다 — programs.json 한 곳만 고치면 따라온다. */
@@ -211,8 +282,10 @@
       var head = '<div class="pc-eps-h"><span aria-hidden="true">📻</span> 이 요일 방송 <b>' + list.length + "회</b></div>";
       if (!list.length) {
         box.innerHTML = head +
-          '<p class="pc-empty"><b>아직 이 요일 방송 회차가 없습니다</b>' +
-          WD[day] + ' 첫 방송은 <b>' + pretty(firstBroadcast(day)) + "</b> 아침입니다. 그 전까지는 다른 요일 회차를 들으세요.</p>";
+          '<p class="pc-empty"><b>아직 이 요일 방송 회차가 없습니다</b>. ' +
+          WD[day] + ' 첫 방송은 <b>' + pretty(firstBroadcast(day)) + "</b> 아침입니다." +
+          (ARCH_EPS.length ? " 새 편성 이전 구버전 회차는 「📦 구버전 보관함」에서 들을 수 있습니다." : "") + "</p>" +
+          (ARCH_EPS.length ? '<button type="button" class="pc-arch-link" data-arch-open><span aria-hidden="true">📦</span> 구버전 보관함 보기 <b>' + esc(archCountText()) + "</b></button>" : "");
       } else {
         var top = list[0];
         box.innerHTML = head +
@@ -285,6 +358,13 @@
       e.preventDefault();
       playEpisode(b.getAttribute("data-ep-play"));
     });
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-arch-open]") : null;
+      if (!b) return;
+      e.preventDefault();
+      showView("listen", { hash: "", scroll: false });
+      openArchive(true);
+    });
 
     /* 회차가 바뀌면 요일 탭·날짜 버튼·머리 뱃지·회차 목록 줄이 따라온다 */
     function syncDate(date) {
@@ -297,6 +377,15 @@
       $$(".pc-date").forEach(function (b) {
         b.classList.toggle("is-on", b.getAttribute("data-ep-play") === date);
       });
+      if (ARCH_DATES[date]) openArchive(false);
+      /* 구버전 회차를 보는 동안 메인 「회차 목록」 줄의 지금 회차 칸은 비우고, CSS(:empty::after)가
+         "구버전 회차 보는 중"을 대신 보여 준다 — 18편 라벨이 남아 있지 않게 한다. */
+      var epNow = document.querySelector("#epTabs .rt-toggle .rt-now");
+      if (epNow) {
+        var onChip = document.querySelector("#epTabs .ep-tab.on");
+        var lab = onChip ? (onChip.getAttribute("data-label") || "") : "";
+        if (epNow.textContent !== lab) epNow.textContent = lab;
+      }
       document.dispatchEvent(new CustomEvent("fx:radio-day", { detail: { date: date, day: day } }));
     }
     document.addEventListener("fx:radio-ep", function (e) {

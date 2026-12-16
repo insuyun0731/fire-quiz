@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16l";   // 12-16l — 상단 머리띠·탭 줄 재배치(fx.css?v=56, 고정 탭바 울타리 포함) · 이전: 12-16j 라디오 3화면 분리
+const VERSION = "2026-12-16m";   // 12-16m — 라디오 구버전 회차 보관함 분리(1~17편) · 이전: 12-16l 상단 머리띠·탭 줄 재배치
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

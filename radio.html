@@ -527,7 +527,60 @@
     .song-spec { margin: 7px 2px 0; font-size: 10px; line-height: 1.6; color: var(--ink-3); }
     .song-spec code, .se-spec code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9.5px; background: var(--card-soft); border: 1px solid var(--line-2); border-radius: 5px; padding: 1px 4px; }
 
+    /* ③ 📦 구버전 보관함 — 새 요일 편성(2026-12-17) 이전 회차를 듣기 화면 맨 아래에 모아 둔다 */
+    .ep-arch { max-width: 720px; margin: 16px auto 28px; padding: 0 14px; }
+    .ea-box {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      box-shadow: var(--sh-1); overflow: hidden;
+    }
+    .ea-box > summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px;
+      padding: 11px 13px; font-family: inherit; -webkit-tap-highlight-color: transparent;
+    }
+    .ea-box > summary::-webkit-details-marker { display: none; }
+    .ea-box > summary:hover { background: var(--card-soft); }
+    .ea-box > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: -3px; border-radius: 14px; }
+    .ea-ic { flex: 0 0 auto; font-size: 14px; line-height: 1; }
+    .ea-lb { flex: 0 0 auto; font-size: 13.5px; font-weight: 900; letter-spacing: -.025em; color: var(--ink); }
+    .ea-n { flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--ink-3); letter-spacing: -.01em; white-space: nowrap; }
+    .ea-hint { display: none; margin-left: auto; font-size: 10px; font-weight: 700; color: var(--ink-3); white-space: nowrap; }
+    .ea-caret { flex: 0 0 auto; margin-left: auto; font-size: 10px; color: var(--ink-3); transition: transform .15s; }
+    .ea-box[open] .ea-caret { transform: rotate(180deg); }
+    .ea-box[open] > summary { border-bottom: 1px dashed var(--line-2); }
+    .ea-desc { margin: 0; padding: 9px 13px 0; font-size: 11px; line-height: 1.6; color: var(--ink-3); }
+    .ea-list { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 9px 11px 12px; }
+    .ea-list .ep-tab {
+      flex: none; min-width: 0; width: 100%;
+      flex-direction: row; align-items: center; justify-content: flex-start; gap: 6px;
+      text-align: left; padding: 8px 10px; border-radius: 11px;
+    }
+    .ea-list .ep-tab b { flex: 0 0 auto; font-size: 10.5px; white-space: nowrap; }
+    .ea-list .ep-tab .d { flex: 0 0 auto; font-size: 12.5px; color: var(--ink-3); }
+    .ea-list .ep-tab.on .d { color: rgba(255, 255, 255, .86); }
+    .ea-t {
+      min-width: 0; flex: 1 1 auto; font-size: 11.5px; font-weight: 700; line-height: 1.45;
+      color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ea-list .ep-tab:hover .ea-t { color: var(--blue-d); }
+    .ea-list .ep-tab.on .ea-t { color: #fff; }
+    /* 구버전 회차를 보는 동안 메인 「회차 목록」 줄에는 활성 칩이 없어 지금 회차 칸이 빈다 — 그 자리를 채운다 */
+    .rt-toggle .rt-now:empty::after { content: "구버전 회차 보는 중"; color: var(--ink-2); }
+    .pc-arch-link {
+      margin-top: 7px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; font-family: inherit;
+      font-size: 11px; font-weight: 800; letter-spacing: -.01em; color: var(--ink-2);
+      background: var(--card); border: 1px solid var(--line-2); border-radius: 999px; padding: 5px 10px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pc-arch-link b { color: var(--ink); font-weight: 900; }
+    .pc-arch-link:hover { color: var(--blue-d); border-color: var(--blue-l2); background: var(--blue-l); }
+    .pc-arch-link:focus-visible { outline: 3px solid var(--dc, var(--blue)); outline-offset: 2px; }
+    .prog-arch-note { margin: 7px 2px 0; font-size: 10.5px; line-height: 1.6; color: var(--ink-3); }
+    .prog-arch-note b { color: var(--ink-2); }
+
     @media (min-width: 560px) {
+      .ea-list { grid-template-columns: 1fr 1fr; }
+      .ea-hint { display: inline; }
+      .ea-caret { margin-left: 0; }
       .pc-cast { grid-template-columns: 1fr 1fr; }
       .pc-cast > .pc-person:only-child { grid-column: 1 / -1; }
       .pc-title { font-size: 18px; }
@@ -549,9 +602,13 @@
       .sa-lyr { max-height: 210px; }
       .sa-lyr-line { font-size: 12.5px; }
       .song-list, .song-empty, .song-spec { max-width: 900px; }
+      .ep-arch { max-width: calc(100% - 24px); padding: 0 16px; }
+      .ea-lb { font-size: 15px; }
+      .ea-t { font-size: 12px; }
     }
     @media (min-width: 1120px) {
       .prog-bar { max-width: calc(100% - 32px); padding: 0 20px; }
+      .ep-arch { max-width: calc(100% - 32px); padding: 0 20px; }
       .prog-tab { padding: 9px 6px 8px; }
       .prog-tab .tc { font-size: 10.5px; }
       .sa-art { width: 132px; height: 132px; }
@@ -4739,7 +4796,7 @@
           <h2 class="prog-h" id="progTitle"><span aria-hidden="true">📅</span> 요일별 편성표</h2>
           <span class="prog-today" id="progToday">오늘은 수요일 · 함정 깨기 퀴즈쇼</span>
         </div>
-        <p class="prog-sub">요일마다 방송도 진행자도 다릅니다. 요일을 누르면 아래에 그 요일 방송이, 그 아래에 그 요일에 나간 회차(날짜)가 서고, 날짜를 누르면 바로 그 회차가 재생됩니다.</p>
+        <p class="prog-sub">요일마다 방송도 진행자도 다릅니다. 요일을 누르면 아래에 그 요일 방송이, 그 아래에 새 편성(2026-12-17~)으로 그 요일에 나간 회차(날짜)가 서고, 날짜를 누르면 바로 그 회차가 재생됩니다.</p>
       </div>
       <div class="prog-tabs" role="tablist" aria-label="요일별 라디오 편성">
         <button type="button" class="prog-tab" role="tab" id="prog-tab-mon" aria-controls="prog-mon" aria-selected="false" tabindex="-1" data-day="mon" style="--dc:#2F6FED" title="월요일 · 새벽 설계실 브리핑 · 한도현"><span class="wt" aria-hidden="true">📐</span><b>월</b><span class="tc" aria-hidden="true">설계실 브리핑</span></button>
@@ -4760,6 +4817,7 @@
         <article class="prog-card" role="tabpanel" id="prog-sun" aria-labelledby="prog-tab-sun" data-day="sun" style="--dc:#B45309" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">📰</span> 일요일</span><span class="pc-fmt">2인 — 주말 스페셜 (진행 · 패널)</span><span class="pc-slot">07:00 · 20~22분</span></div><h3 class="pc-title">「주간 총정리 모닝 매거진」</h3><p class="pc-tag">한 주에 지나간 설비들을 한자리에 놓고, 갈리는 자리만 다시 봅니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/lee-dodam.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>이도담</b><span class="pc-role">주말 매거진 진행</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">밝고 정돈된 진행, 한 주를 순서대로 짚습니다.</p><p class="pc-catch">“이번 주에 지나간 것, 오늘 한 장에 접어 드립니다.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/han-dohyeon.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>한도현</b><span class="pc-role">주간 패널 (설계실)</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">월요일 브리퍼가 그대로 패널로 — 계통 관점.</p><p class="pc-catch">“지난주 도면을 다시 펴 보죠. 어디서 갈렸는지 금방 보입니다.”</p></div></div></div><div class="pc-eps" data-eps-for="sun" data-weekday="일요일"></div><ul class="pc-feat"><li>월~토에 다룬 설비를 한 주제씩 한 문장으로 접습니다.</li><li>비슷한 설비끼리 갈리는 지점만 표로 세워 다시 확인합니다.</li><li>다음 주에 이어질 축을 예고로 남깁니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>한 주의 수치를 요일 순서대로 이어 부르는 긴 암기송입니다.</p></div></article>
       </div>
       <p class="prog-note">🎙 같은 목소리 키는 음색도 같습니다 — 한 회차에 두 역할을 함께 세우지 않습니다. 이름·직함·목소리 키·프로필 정본은 <code>data/radio/programs.json</code>.
+      <p class="prog-arch-note">📦 <b>구버전 보관함</b> — 2026-12-17 새 요일별 편성 이전의 구버전 회차는 이 편성표에서 빼고, <b>📻 라디오 듣기</b> 화면 맨 아래 「📦 구버전 보관함」에 모아 두었습니다.</p>
     </div>
   </div>
   </div>
@@ -5036,6 +5094,76 @@
       return e ? ((e.num ? e.num + "편" : "") + " · " + date + " (" + WD1[e.wd] + ")") : date;
     }
 
+    /* ── ①-b 구버전 보관함 (2026-12-16) ──────────────────────
+       · 새 요일 편성(FORMAT_START = 2026-12-17) 회차가 아직 없을 때는 가장 최신 회차 1편(18편)만
+         메인 「회차 목록」에 남기고 나머지(1~17편)는 듣기 화면 맨 아래 「📦 구버전 보관함」으로 모은다.
+       · 내일 19편(2026-12-17)이 들어오면 18편까지 자동으로 보관함에 들어간다.
+       · 회차 버튼(.ep-tab)은 DOM 그대로 옮겨 FX_RADIO 의 클릭·선택 동작을 그대로 쓴다. */
+    var FRESH = EPS.filter(function (e) { return e.date >= FORMAT_START; });
+    var MAIN_DATES = {};
+    if (FRESH.length) FRESH.forEach(function (e) { MAIN_DATES[e.date] = true; });
+    else if (EPS.length) MAIN_DATES[EPS[0].date] = true;
+    EPS.forEach(function (e) { e.archive = !MAIN_DATES[e.date]; });
+    var ARCH_EPS = EPS.filter(function (e) { return e.archive; });
+    var ARCH_DATES = {};
+    ARCH_EPS.forEach(function (e) { ARCH_DATES[e.date] = true; });
+    var archWrap = null;
+
+    function archCountText() {
+      var nums = ARCH_EPS.map(function (e) { return parseInt(e.num, 10); }).filter(function (n) { return n > 0; });
+      if (!nums.length) return "";
+      var lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums);
+      return lo === hi ? "(" + lo + "편)" : "(" + lo + "~" + hi + "편)";
+    }
+
+    function buildArchive() {
+      var viewListen = document.getElementById("view-listen");
+      var epTabs = document.getElementById("epTabs");
+      if (!viewListen || !epTabs || !ARCH_EPS.length || document.getElementById("epArch")) return;
+      archWrap = document.createElement("div");
+      archWrap.className = "ep-arch";
+      archWrap.id = "epArchWrap";
+      archWrap.innerHTML =
+        '<details class="ea-box" id="epArch">' +
+          '<summary>' +
+            '<span class="ea-ic" aria-hidden="true">📦</span>' +
+            '<b class="ea-lb">구버전 보관함</b>' +
+            '<span class="ea-n" id="epArchN">' + esc(archCountText()) + '</span>' +
+            '<span class="ea-hint">새 요일 편성 이전 · 눌러서 펼치기</span>' +
+            '<span class="ea-caret" aria-hidden="true">▾</span>' +
+          '</summary>' +
+          '<p class="ea-desc">2026-12-17 새 요일별 편성 이전의 구버전 회차입니다. 회차를 누르면 그대로 재생되고, 대본과 문제도 모두 볼 수 있습니다.</p>' +
+          '<div class="ea-list" id="epArchList" role="tablist" aria-label="구버전 회차 목록"></div>' +
+        '</details>';
+      var listEl = archWrap.querySelector("#epArchList");
+      ARCH_EPS.forEach(function (e) {
+        var tab = epTabs.querySelector('.ep-tab[data-ep="' + e.date + '"]');
+        if (!tab) return;
+        /* 메인 회차 목록의 활성 상태·키보드 순서를 정리하고 보관함 버튼으로 옮긴다 */
+        tab.classList.remove("on");
+        tab.setAttribute("aria-selected", "false");
+        tab.setAttribute("tabindex", "-1");
+        var old = tab.querySelector(".rt-t");
+        if (old) old.className = "ea-t";
+        else {
+          var tt = document.createElement("span");
+          tt.className = "ea-t";
+          tt.textContent = e.title || e.topic || "";
+          tab.appendChild(tt);
+        }
+        listEl.appendChild(tab);
+      });
+      viewListen.appendChild(archWrap);
+    }
+    buildArchive();
+
+    function openArchive(scroll) {
+      if (!archWrap) return;
+      var d = archWrap.querySelector("details");
+      if (d) d.open = true;
+      if (scroll) scrollToEl(archWrap);
+    }
+
     /* ── ② 화면 전환 ──────────────────────────────────────── */
     var rtabs = $$(".rtab");
     var viewEls = $$(".rview");
@@ -5147,7 +5275,8 @@
       if (opts.fill) fillDay(day);
     }
 
-    function epsOf(day) { return EPS.filter(function (e) { return e.wd === day; }); }
+    /* 요일별 편성표에는 새 편성(FORMAT_START~) 회차만 — 구버전 회차는 편성표에 섞지 않는다 */
+    function epsOf(day) { return EPS.filter(function (e) { return e.wd === day && !e.archive && e.date >= FORMAT_START; }); }
 
     /* 회차 화면(플레이어 옆)에 그 요일 진행자(MC)를 이름·직함·사진으로 붙인다.
        값은 요일 카드(.pc-person)에서 그대로 읽는다 — programs.json 한 곳만 고치면 따라온다. */
@@ -5182,8 +5311,10 @@
       var head = '<div class="pc-eps-h"><span aria-hidden="true">📻</span> 이 요일 방송 <b>' + list.length + "회</b></div>";
       if (!list.length) {
         box.innerHTML = head +
-          '<p class="pc-empty"><b>아직 이 요일 방송 회차가 없습니다</b>' +
-          WD[day] + ' 첫 방송은 <b>' + pretty(firstBroadcast(day)) + "</b> 아침입니다. 그 전까지는 다른 요일 회차를 들으세요.</p>";
+          '<p class="pc-empty"><b>아직 이 요일 방송 회차가 없습니다</b>. ' +
+          WD[day] + ' 첫 방송은 <b>' + pretty(firstBroadcast(day)) + "</b> 아침입니다." +
+          (ARCH_EPS.length ? " 새 편성 이전 구버전 회차는 「📦 구버전 보관함」에서 들을 수 있습니다." : "") + "</p>" +
+          (ARCH_EPS.length ? '<button type="button" class="pc-arch-link" data-arch-open><span aria-hidden="true">📦</span> 구버전 보관함 보기 <b>' + esc(archCountText()) + "</b></button>" : "");
       } else {
         var top = list[0];
         box.innerHTML = head +
@@ -5256,6 +5387,13 @@
       e.preventDefault();
       playEpisode(b.getAttribute("data-ep-play"));
     });
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-arch-open]") : null;
+      if (!b) return;
+      e.preventDefault();
+      showView("listen", { hash: "", scroll: false });
+      openArchive(true);
+    });
 
     /* 회차가 바뀌면 요일 탭·날짜 버튼·머리 뱃지·회차 목록 줄이 따라온다 */
     function syncDate(date) {
@@ -5268,6 +5406,15 @@
       $$(".pc-date").forEach(function (b) {
         b.classList.toggle("is-on", b.getAttribute("data-ep-play") === date);
       });
+      if (ARCH_DATES[date]) openArchive(false);
+      /* 구버전 회차를 보는 동안 메인 「회차 목록」 줄의 지금 회차 칸은 비우고, CSS(:empty::after)가
+         "구버전 회차 보는 중"을 대신 보여 준다 — 18편 라벨이 남아 있지 않게 한다. */
+      var epNow = document.querySelector("#epTabs .rt-toggle .rt-now");
+      if (epNow) {
+        var onChip = document.querySelector("#epTabs .ep-tab.on");
+        var lab = onChip ? (onChip.getAttribute("data-label") || "") : "";
+        if (epNow.textContent !== lab) epNow.textContent = lab;
+      }
       document.dispatchEvent(new CustomEvent("fx:radio-day", { detail: { date: date, day: day } }));
     }
     document.addEventListener("fx:radio-ep", function (e) {
