@@ -5139,16 +5139,23 @@ html[data-theme="dark"] .tab-btn.active > .fx-ico { color: var(--fx-gold-2); }
 .btn {
   background: linear-gradient(180deg, #FFFFFF 0%, #FAF4E9 100%) !important;
   border: 1px solid var(--fx-hair-2) !important;
-  color: var(--ink-2) !important;
+  /* 색은 원래 규칙을 따른다 — 여기서 color 를 못 박으면 .btn-dark(흰 글자)나
+     시뮬레이터 안 자체 색 단추(#smk3 .btn.on 등)의 글자색까지 덮어쓴다. */
   box-shadow: var(--fx-inner), var(--fx-lift) !important;
 }
 .btn:hover {
   background: linear-gradient(180deg, #FFFFFF 0%, #FFF6E4 100%) !important;
   border-color: var(--fx-gold-line) !important;
-  color: var(--ink) !important;
   transform: translateY(-1px);
   box-shadow: var(--fx-inner), 0 10px 20px -16px rgba(228, 161, 27, .85) !important;
 }
+.btn:not(.btn-primary):not(.btn-dark):not(.btn-warn):not(.btn-gold):not(.on):not(.danger):not(.play):not(.ghost):hover {
+  color: var(--ink) !important;
+}
+/* 진한 단추·경고 단추는 글자색을 확실히 */
+.btn-dark, .btn-dark:hover, .btn-dark:active { color: #fff !important; }
+.btn-warn { color: #3A2400 !important; }
+html[data-theme="dark"] .btn-dark { color: #EAF1FB !important; }
 .btn:active { transform: translateY(0) !important; box-shadow: inset 0 1px 2px rgba(23, 32, 47, .12) !important; }
 .btn:focus-visible, .nav-badge:focus-visible, .tab-btn:focus-visible,
 .rtab:focus-visible, a:focus-visible, .opt-label:has(input:focus-visible) {
