@@ -182,6 +182,11 @@
       color: #111827;
       box-shadow: var(--shadow-sm);
     }
+    /* 틀린 문제 카드의 단추 줄 — 폰에서는 2×2 로 가지런히 */
+    @media (max-width: 560px) {
+      .review-acts { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+      .review-acts .btn { width: 100%; margin: 0; }
+    }
 
 
     /* ── 회차 칩 ───────────────────────────────────────────── */
@@ -1138,7 +1143,8 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
       <div class="card">
         <div class="q-head" style="margin-bottom:4px;">
           <span style="font-weight:800; font-size:16px;">📌 틀린 문제 오답 복습</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+          <div class="review-acts" style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+            <button class="btn btn-outline btn-sm" type="button" data-fx-weak-open title="화안기·기술사에서 틀린 문제를 단원별로 모아 봅니다">🧭 약점 노트</button>
             <button class="btn btn-outline btn-sm" onclick="clearSolvedAll()" title="복습에서 다시 맞힌 문제를 한 번에 정리합니다">이미 맞힌 문제 일괄 정리</button>
             <button class="btn btn-outline btn-sm" onclick="clearSolvedReview()">맞힌 문제 비우기</button>
             <button class="btn btn-primary btn-sm" onclick="gradeReview()">복습 채점하기</button>
@@ -2545,6 +2551,23 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
       });
     }
 
+    /* ?review=1&round=… 로 들어온 회차 — 서버 동기화가 끝난 뒤 첫 renderReview 에서 맞춘다. */
+    let pendingReviewRound = "";
+    function applyPendingReviewRound(list) {
+      if (!pendingReviewRound) return;
+      const rounds = reviewRoundsOf(list || []);
+      let hit = rounds.find(r => r.round === pendingReviewRound);
+      if (!hit && /^\d{4}-\d{2}-\d{2}$/.test(pendingReviewRound)) {
+        hit = rounds.find(r => r.round.slice(0, 10) === pendingReviewRound);
+      }
+      if (hit) {
+        activeReviewRound = hit.round;
+        pendingReviewRound = "";
+      } else if (list && list.length) {
+        pendingReviewRound = "";   // 그 회차에 오답이 없으면 전체로 둔다
+      }
+    }
+
     function setReviewRound(encodedRound) {
       let round = "all";
       try {
@@ -2659,6 +2682,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
       const chipsWrap = document.getElementById("roundChips");
       const summaryEl = document.getElementById("roundSummary");
       const list = getWrongBank();
+      applyPendingReviewRound(list);
       solvedKeysInReview = new Set();
       reviewVisible = [];
 
@@ -3406,10 +3430,22 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
 
     maybeRestoreToday();     // 오늘 회차를 이미 풀었다면 비우지 않고 그 기록을 그대로 보여 준다
     initSync();
+    /* ?review=1 — 홈·약점 노트에서 [📌 틀린 문제] 탭으로 바로 들어온다.
+       &round=2026-12-16 오후 가 있으면 그 회차만 골라 둔다(날짜만 와도 그날 회차로). */
+    (function initReviewFromUrl() {
+      var q = null;
+      try { q = new URLSearchParams(location.search); } catch (e) { return; }
+      if (!q || q.get("review") !== "1") return;
+      /* 회차는 서버 기록이 도착한 뒤 renderReview 가 맞춘다(지금은 비어 있을 수 있다). */
+      pendingReviewRound = q.get("round") || "";
+      switchTab("review");
+    })();
     loadArchiveManifest();   // 🗂 지난 회차 복습 링크 — 아카이브 목록을 받아 한 달 기록을 다시 그린다
   </script>
   <script src="fx.js?v=53"></script>
   <script src="fx-offline.js?v=40"></script>
+  <!-- 내 오답 · 약점 노트 — 화안기·기술사 오답을 단원별로 모아 보기 (2026-12-16) -->
+  <script src="assets/fx-weak-note.js?v=1" defer></script>
   <script src="fx5-quiz-search.js?v=1" defer></script>
   <script src="assets/fx-ambient.js?v=5" defer></script>
 </body>
