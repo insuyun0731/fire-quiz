@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16j";   // 12-16j — 라디오 3화면 분리(듣기·요일 편성표·암기송)·요일↔회차 연동·진행자/가수 아바타 · 이전: 12-16i 요일 편성표 탭
+const VERSION = "2026-12-16k";   // 12-16k — 상단 머리띠·탭 줄 재배치(fx.css?v=55) · 이전: 12-16j 라디오 3화면 분리
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
