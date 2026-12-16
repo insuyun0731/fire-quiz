@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16c";   // 12-16c — 아침 교안 제20장(108)·시뮬레이터 + 🎧 라디오 18편(분말소화설비) 게시
+const VERSION = "2026-12-16d";   // 12-16d — 📝 기술사 30문제(12-16 오후·분말소화설비) 게시
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
