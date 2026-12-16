@@ -224,7 +224,7 @@
     ".card-h", ".sec-title", ".hm-sec-t", ".fx-side-t", ".fx-note-h",
     "#resultTitle", ".hist-review", ".archive-more-title", ".fx-calc-title",
     ".fxAmb-mode-btn", ".hm-fold-t", ".hm-util-go", "i",
-    "button", "summary", "legend", "h1", "h2", "h3", "h4"
+    "button", "a", "summary", "legend", "h1", "h2", "h3", "h4"
   ].join(",");
 
   function skip(el) {
