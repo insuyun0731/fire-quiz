@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16g";   // 12-16g — 집중 배경음 16곡→24곡(공부용 연주 8곡 추가) · 이전: 12-16f 저녁 서술형
+const VERSION = "2026-12-16h";   // 12-16h — 상단 탭 전 페이지 통일 + 시뮬레이터 날짜별(회차 목록) 정리 · 이전: 12-16g 집중 배경음 24곡
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
