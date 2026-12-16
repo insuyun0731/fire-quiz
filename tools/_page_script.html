@@ -103,7 +103,7 @@
       var date = FORMAT_START, day = wdOf(date), card = cardOf(day);
       var info = {
         num: nums.length ? Math.max.apply(null, nums) + 1 : 1,
-        date: date, day: day, title: "", fmt: "", slot: "", cast: "", time: "07:00", length: ""
+        date: date, day: day, title: "", fmt: "", slot: "", cast: "", time: "06:00", length: ""
       };
       if (card) {
         var t = card.querySelector(".pc-title"), f = card.querySelector(".pc-fmt");
@@ -114,7 +114,7 @@
         if (nm) info.cast = nm.textContent.trim() + (rl ? " " + rl.textContent.trim() : "");
       }
       var parts = info.slot.split("·");
-      info.time = (parts[0] || "07:00").trim();
+      info.time = (parts[0] || "06:00").trim();
       info.length = (parts[1] || "").trim();
       var rel = relDay(date);
       info.when = (rel ? rel + " " : "") + md(date) + "(" + WD1[day] + ")";
@@ -377,6 +377,32 @@
           '<span class="ep-mc-tx"><span class="ep-mc-k">' + ico("mic") + ' 진행</span><b>' + esc(nm ? nm.textContent.trim() : "") + "</b> " +
             esc(role ? role.textContent.trim() : "") + "</span>" +
           (pgName ? '<span class="ep-mc-pg">' + esc(pgName) + " · " + WD[day] + "</span>" : "");
+      });
+    }
+
+    /* 회차 플레이어의 진행자 줄 아래에 그날의 게스트 가수(수치 암기송) 배지를 붙인다.
+       data/radio/songs.json 의 date 가 section.ep[data-ep] 와 같은 곡만 — 곡이 없으면 아무것도 그리지 않는다.
+       사진은 artistAvatar, 없으면 가수 이름·장르로 만든 원형 SVG 가 그대로 뜬다. */
+    function fillGuest(items) {
+      if (!items || !items.length) return;
+      var byDate = {};
+      items.forEach(function (s) { if (s && s.date) byDate[s.date] = s; });
+      $$("section.ep").forEach(function (sec) {
+        var s = byDate[sec.getAttribute("data-ep") || ""];
+        var box = $(".ep-guest[data-guest]", sec);
+        if (!s) { if (box && box.parentNode) box.parentNode.removeChild(box); return; }
+        if (!box) {
+          var mc = $(".ep-mc[data-mc]", sec);
+          if (!mc) return;
+          box = document.createElement("div");
+          box.className = "ep-guest";
+          box.setAttribute("data-guest", "");
+          mc.parentNode.insertBefore(box, mc.nextSibling);
+        }
+        box.innerHTML =
+          '<span class="ep-mc-av"><img src="' + esc(artistArtUrl(s)) + '" alt="' + esc((s.artist || "가수") + " 프로필") + '" loading="lazy"></span>' +
+          '<span class="ep-mc-tx"><span class="ep-mc-k">' + ico("note") + ' 오늘의 가수</span><b>' + esc(s.artist || "가수 미정") + '</b> 「' + esc(s.title || "") + '」</span>' +
+          '<span class="ep-guest-pg">수치 암기송</span>';
       });
     }
 
@@ -778,6 +804,7 @@
 
     function render(items) {
       songs = items;
+      fillGuest(items);
       var n = items.length;
       if (c1) c1.textContent = String(n);
       if (c2) c2.textContent = n + "곡";

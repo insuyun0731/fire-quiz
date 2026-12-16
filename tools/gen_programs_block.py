@@ -586,7 +586,7 @@ def build_song_view(songs: dict) -> str:
         '              <span class="sa-who-av" id="saArtistAv" role="img" aria-label="가수 프로필"></span>',
         '              <span class="sa-who-tx">',
         '                <p class="sa-artist" id="saArtist">아직 가수 없음</p>',
-        f'                <p class="sa-artist-sub" id="saArtistSub">{esc(start)}(목) 07:00 · 라디오 19편 마지막</p>',
+        f'                <p class="sa-artist-sub" id="saArtistSub">{esc(start)}(목) 06:00 · 라디오 19편 마지막</p>',
         '              </span>',
         '            </div>',
         '            <p class="sa-chips" id="saChips"><span class="si-g" id="saGenre">장르 미정</span><span class="si-len" id="saLen">0:00</span></p>',
