@@ -33,6 +33,8 @@ import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "study.html"
 DST = ROOT / "data" / "study-sections.json"
+# 홈·오답노트가 읽는 가벼운 목록(회차·단원 이름만) — 같은 실행에서 함께 만든다
+DAYS = ROOT / "data" / "study-days.json"
 
 # 키워드 선별 문턱
 KW_DF = 12         # 이 말이 들어 있는 절이 이 수를 넘으면 '그 절만의 말'이 아니다
@@ -353,6 +355,32 @@ def build() -> dict:
     }
 
 
+def build_days(data: dict) -> dict:
+    """홈(3·7일 복습)·오답노트(단원 이름)가 쓰는 가벼운 사본.
+
+    data/study-sections.json 은 절 본문 메타까지 담아 500 KB가 넘는다.
+    홈은 회차 이름과 단원 번호·제목만 있으면 되므로 15 KB 짜리 목록을 따로 둔다.
+    """
+    rounds = []
+    for r in data.get("rounds", []):
+        rounds.append({
+            "round": r.get("round", ""),
+            "label": r.get("label", ""),
+            "topic": r.get("topic", []),
+            "units": [
+                {"num": s.get("num", ""), "id": s.get("id", ""), "title": s.get("title", "")}
+                for s in r.get("sections", [])
+            ],
+        })
+    return {
+        "schema": "fire-quiz/study-days@1",
+        "note": "홈·오답노트가 3·7일 복습과 단원 이름을 읽는 가벼운 목록. tools/build_study_sections.py 가 data/study-sections.json 과 함께 만든다.",
+        "generated": data.get("generated"),
+        "count": len(rounds),
+        "rounds": rounds,
+    }
+
+
 def main(argv: list[str]) -> int:
     data = build()
     if not data["count"]:
@@ -367,6 +395,7 @@ def main(argv: list[str]) -> int:
         print(f"전체 {data['count']}절 · {total/1024:.0f} KB (쓰지 않음)")
         return 0
     DST.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    DAYS.write_text(json.dumps(build_days(data), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     total = DST.stat().st_size
     print(f"저장 {DST.relative_to(ROOT)} · {data['count']}절 · {total/1024:.0f} KB")
     for r in data["rounds"]:

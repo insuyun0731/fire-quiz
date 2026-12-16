@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <title>🏠 홈 — 소방패스</title>
-  <meta name="description" content="오늘 공부한 시간, 제142회 필기 D-Day, 오늘의 학습 5종, 정답률 추이와 취약 분야를 한 화면에서." />
+  <meta name="description" content="오늘 공부한 시간, 제142회 필기 D-Day, 오늘의 공부 체크리스트와 3·7일 복습, 정답률 추이와 취약 분야를 한 화면에서." />
   <link rel="stylesheet" href="fx.css?v=56" />
   <style>
     /* ── 🧭 AI 팀 운영 가이드 배너 (홈 하단 · 공지 게시판 옆) ─────
@@ -369,11 +369,80 @@
       .hm-body .hm-utils { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .hm-body .hm-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+
+    /* ── ⑨ 오늘의 공부 체크리스트 · 3·7일 복습 (2026-12-16) ───────
+       한 카드 안에서 체크 5줄 → 복습 2줄 → 오답 노트 한 줄로 끝낸다.
+       박스를 더 늘리지 않고 기존 [오늘의 학습 5종] 자리를 그대로 쓴다. */
+    .hm-body .hm-checks { gap: 6px; }
+    .hm-body .hm-ck { padding: 7px 9px; gap: 9px; background: var(--card); }
+    .hm-body .hm-ck:hover { border-color: var(--line-2); }
+    .hm-body .hm-ck-box {
+      flex: 0 0 22px; width: 22px; height: 22px; border-radius: 7px; padding: 0;
+      display: grid; place-items: center; font: inherit; font-size: 11.5px; font-weight: 900; line-height: 1;
+      color: transparent; background: var(--card-soft); border: 1.5px solid var(--line-2);
+      transition: background .12s ease, border-color .12s ease, color .12s ease;
+    }
+    button.hm-ck-box { cursor: pointer; }
+    button.hm-ck-box:hover { border-color: var(--hm-gold); }
+    button.hm-ck-box:focus-visible, .hm-body .hm-today-link:focus-visible { outline: 2px solid var(--hm-gold); outline-offset: 2px; }
+    .hm-body .hm-ck.is-done .hm-ck-box { background: var(--green); border-color: var(--green-d); color: #fff; }
+    .hm-body .hm-ck-main {
+      flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px;
+      text-decoration: none; color: inherit;
+    }
+    .hm-body .hm-ck-main b {
+      font-size: 12.5px; font-weight: 900; letter-spacing: -.35px; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hm-body .hm-ck-main em {
+      font-style: normal; font-size: 10px; font-weight: 700; color: var(--ink-3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hm-body .hm-ck-main:hover b { color: var(--blue-d); }
+    .hm-body .hm-ck.is-done .hm-ck-main b { color: var(--ink-2); }
+
+    .hm-body .hm-rev { margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--line-2); }
+    .hm-body .hm-rev-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .hm-body .hm-rev-head b { font-size: 11.5px; font-weight: 900; letter-spacing: -.25px; color: var(--ink-2); }
+    .hm-body .hm-rev-head span { font-size: 9.5px; font-weight: 800; color: var(--ink-3); }
+    .hm-body .hm-rev-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+    .hm-body .hm-rev-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .hm-body .hm-rev-k {
+      flex: 0 0 auto; font-size: 9.5px; font-weight: 900; letter-spacing: -.1px; color: #6B4A0F;
+      background: #FFF4D8; border: 1px solid #E8CE94; border-radius: 999px; padding: 2px 7px; white-space: nowrap;
+    }
+    html[data-theme="dark"] .hm-body .hm-rev-k { color: #FCD34D; background: #2A2113; border-color: #5A4419; }
+    .hm-body .hm-rev-a { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 6px; text-decoration: none; }
+    .hm-body .hm-rev-a b {
+      min-width: 0; font-size: 12px; font-weight: 800; letter-spacing: -.3px; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .hm-body .hm-rev-a em { flex: 0 0 auto; font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--ink-3); white-space: nowrap; }
+    .hm-body .hm-rev-u { color: var(--ink-3); }
+    .hm-body .hm-rev-a:hover b { color: var(--blue-d); }
+    .hm-body .hm-rev-tx { font-size: 11px; font-weight: 700; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .hm-body .hm-today-link {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+      margin-top: 10px; padding: 8px 10px; border-radius: 11px; font: inherit;
+      font-size: 11.5px; font-weight: 900; letter-spacing: -.2px; color: var(--ink-2);
+      background: var(--card-soft); border: 1px solid var(--line); cursor: pointer;
+      transition: border-color .12s ease, color .12s ease;
+    }
+    .hm-body .hm-today-link:hover { color: var(--blue-d); border-color: var(--blue-l2); }
+    /* 폰(520px 이하) — 복습 줄은 제목 아래 날짜, 단원 수는 숨겨 오른쪽 ↑ 버튼과 겹치지 않게 */
+    @media (max-width: 520px) {
+      .hm-body .hm-rev-a { flex-direction: column; align-items: flex-start; gap: 0; }
+      .hm-body .hm-rev-a b { width: 100%; }
+      .hm-body .hm-rev-u { display: none; }
+    }
   </style>
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
   <!-- 집중 배경음 — 듣던 소리가 페이지·탭을 옮겨도 이어진다 (2026-12-11) -->
   <script src="assets/fx-ambient.js?v=5" defer></script>
+  <!-- 내 오답 · 약점 노트 — 화안기·기술사 오답을 한 화면에 (2026-12-16) -->
+  <script src="assets/fx-weak-note.js?v=1" defer></script>
   <!-- 글자 크기 3단계 — 소·중·대 (2026-12-11) -->
   <link rel="stylesheet" href="assets/fx-readability.css?v=6" />
   <script src="assets/fx-readability.js?v=3"></script>
@@ -489,16 +558,34 @@
     </nav>
 
     <div class="hm-grid">
-      <!-- ── 오늘의 학습 5종 ─────────────────────────────────── -->
-      <section class="hm-card hm-span-7" aria-label="오늘의 학습 5종">
+      <!-- ── 오늘의 공부 체크리스트 + 3·7일 복습 (2026-12-16) ────────
+           한 카드 안에서 끝낸다 — 교안·라디오는 이 기기 체크(방문·체크),
+           화안기·기술사·서술형은 서버 회차 기록을 그대로 읽는다(새 저장소 없음).
+           아래 복습 줄은 오늘에서 3일·7일 전 회차를 찾아 교안으로 바로 잇는다. -->
+      <section class="hm-card hm-span-7 hm-today" aria-label="오늘의 공부 체크리스트와 3·7일 복습">
         <div class="hm-card-head">
-          <h2><span>오늘의 학습 5종</span></h2>
+          <h2><span>오늘의 공부 체크리스트</span></h2>
           <span class="hm-card-meta"><b id="hmItemDone">0</b> / 5 완료</span>
         </div>
         <div class="hm-progress"><i id="hmItemBar"></i></div>
-        <ul class="hm-list" id="hmItems">
-          <li class="hm-item"><span class="hm-item-ic">🎧</span><span class="hm-item-body"><span class="hm-item-top"><b>라디오 MP3</b><em>오늘 회차</em></span><span class="hm-item-track"><i></i></span></span><span class="hm-item-state">…</span></li>
+        <ul class="hm-list hm-checks" id="hmItems">
+          <li><div class="hm-item hm-ck"><span class="hm-ck-box" aria-hidden="true">✓</span><a class="hm-ck-main" href="study.html"><b>교안 읽기</b><em>오늘의 공부</em></a><span class="hm-item-state">확인 중</span></div></li>
         </ul>
+
+        <div class="hm-rev">
+          <div class="hm-rev-head">
+            <b>3·7일 복습</b>
+            <span id="hmRevMeta">오늘 기준</span>
+          </div>
+          <ul class="hm-rev-list" id="hmRevList">
+            <li class="hm-rev-row"><span class="hm-rev-k">3일 전</span><span class="hm-rev-tx">복습할 단원을 찾는 중…</span></li>
+          </ul>
+        </div>
+
+        <button class="hm-today-link" type="button" data-fx-weak-open>
+          <span>내 오답 · 약점 노트</span>
+          <span aria-hidden="true">→</span>
+        </button>
       </section>
 
       <!-- ── 정답률 추이 ────────────────────────────────────── -->
@@ -682,6 +769,8 @@
     var EXAM_REG = { start: "2027-04-05", end: "2027-04-08" };
 
     var BASE_JSON = "../study-tracker/data/study-log.json";
+    var DAYS_JSON = "data/study-days.json";
+    var DAYS_STORE = "hm_days_v1";
     var SNAP_KEY = "hm_snapshot_v1";
     var LOCAL_DONE = "hm_done_v1";
 
@@ -771,12 +860,32 @@
         return r.ok ? r.json() : null;
       }).catch(function () { return null; });
     }
+    /* 3·7일 복습에 쓰는 회차·단원 목록(data/study-days.json · 약 15 KB).
+       한 번 받은 사본을 남겨 두어 오프라인에서도 복습 줄이 그려진다. */
+    function daysSnap() {
+      try {
+        var s = JSON.parse(localStorage.getItem(DAYS_STORE) || "null");
+        return s && s.rounds ? s : null;
+      } catch (e) { return null; }
+    }
+    function getDays() {
+      return fetch(DAYS_JSON, { cache: "no-store" }).then(function (r) {
+        return r.ok ? r.json() : null;
+      }).then(function (d) {
+        if (d && d.rounds) {
+          try { localStorage.setItem(DAYS_STORE, JSON.stringify(d)); } catch (e) {}
+          return d;
+        }
+        return daysSnap();
+      }).catch(function () { return daysSnap(); });
+    }
     function loadAll() {
       var one = function (k) { return getRow(k).catch(function () { return null; }); };
-      return Promise.all([one(K_STUDY), one(K_QUIZ), one(K_PE), one(K_ESSAY), getBase(), one(K_MEM), one(K_CORR)])
+      return Promise.all([one(K_STUDY), one(K_QUIZ), one(K_PE), one(K_ESSAY), getBase(), one(K_MEM), one(K_CORR), getDays()])
         .then(function (a) {
           return { study: a[0], quiz: a[1], pe: a[2], essay: a[3], base: a[4], memory: a[5],
-                   corr: correctionIndex(a[6]), at: Date.now(), live: !!(a[1] || a[2] || a[0]) };
+                   corr: correctionIndex(a[6]), days: a[7] || daysSnap(), at: Date.now(),
+                   live: !!(a[1] || a[2] || a[0]) };
         });
     }
 
@@ -816,7 +925,8 @@
     function saveSnap(st) {
       try {
         localStorage.setItem(SNAP_KEY, JSON.stringify({
-          at: st.at, study: st.study, quiz: st.quiz, pe: st.pe, essay: st.essay, base: st.base, memory: st.memory, corr: st.corr
+          at: st.at, study: st.study, quiz: st.quiz, pe: st.pe, essay: st.essay, base: st.base,
+          memory: st.memory, corr: st.corr, days: st.days
         }));
       } catch (e) {}
     }
@@ -1119,8 +1229,9 @@
       rounds.forEach(function (r) { scoreSum += r.score; totalSum += r.total; exclSum += r.excluded || 0; });
       var recent = rounds.slice(-8);
       var weak = weakOf(st);
+      var review = buildReview(st.days, today);
 
-      /* 오늘의 학습 5종 */
+      /* 오늘의 공부 체크리스트 5종 — 교안 → 라디오 → 화안기 → 기술사 → 서술형 */
       var items = [];
       function serverItem(id, icon, name, href, page, expect, extra) {
         var r = null;
@@ -1134,27 +1245,28 @@
           sub: r ? (r.score + "/" + r.total + " · " + Math.round(r.pct) + "%") : (expect + (extra ? " · " + extra : ""))
         });
       }
-      items.push({
-        id: "radio", icon: "🎧", name: "라디오 MP3", href: "radio.html?v=27", local: true,
-        done: isLocalDone("radio", today), pct: isLocalDone("radio", today) ? 100 : 0,
-        state: isLocalDone("radio", today) ? "완료" : "대기", sub: "오늘 회차 듣고 체크"
-      });
-      serverItem("quiz", "🔥", "화안기 30문제", "./?v=27", "quiz", "30문제 · 15분");
-      serverItem("pe", "📝", "기술사 30문제", "pe.html?v=27", "pe", "30문제 · 15분");
-      var essayDone = false;
-      ((st.essay && st.essay.marks) || []).forEach(function (m) {
-        if (m && m.done && String(m.key || m.round || "").slice(0, 10) === today) essayDone = true;
-      });      items.push({
-        id: "essay", icon: "✍️", name: "서술형", href: "essay.html?v=27", local: false,
-        done: essayDone, pct: essayDone ? 100 : 0,
-        state: essayDone ? "완료" : "미완료", sub: essayDone ? "답안 확인함" : "1문제 · 모범답안 비교"
-      });
       var docDone = isLocalDone("todaydoc", today) ||
         (window.FQOffline && FQOffline.docDoneToday && FQOffline.docDoneToday(today));
       items.push({
-        id: "todaydoc", icon: "📚", name: "오늘의 공부", href: "study.html?v=27", local: true,
+        id: "todaydoc", icon: "📚", name: "교안 읽기", href: "study.html#r-" + today, local: true,
         done: !!docDone, pct: docDone ? 100 : 0,
-        state: docDone ? "완료" : "대기", sub: "교안 읽고 체크"
+        state: docDone ? "완료" : "대기", sub: docDone ? "이 장 학습 완료로 체크됨" : "오늘 교안을 열면 자동 체크"
+      });
+      items.push({
+        id: "radio", icon: "🎧", name: "라디오 청취", href: "radio.html#ep-" + String(today).slice(5).replace("-", ""), local: true,
+        done: isLocalDone("radio", today), pct: isLocalDone("radio", today) ? 100 : 0,
+        state: isLocalDone("radio", today) ? "완료" : "대기", sub: isLocalDone("radio", today) ? "오늘 회차 청취됨" : "오늘 회차 듣고 체크"
+      });
+      serverItem("quiz", "🔥", "화안기 30문제", "./?round=" + today, "quiz", "30문제 · 15분");
+      serverItem("pe", "📝", "기술사 30문제", "pe.html?round=" + today, "pe", "30문제 · 15분");
+      var essayDone = false;
+      ((st.essay && st.essay.marks) || []).forEach(function (m) {
+        if (m && m.done && String(m.key || m.round || "").slice(0, 10) === today) essayDone = true;
+      });
+      items.push({
+        id: "essay", icon: "✍️", name: "저녁 서술형", href: "essay.html?v=27", local: false,
+        done: essayDone, pct: essayDone ? 100 : 0,
+        state: essayDone ? "완료" : "미완료", sub: essayDone ? "답안 확인함" : "1문제 · 모범답안 비교"
       });
 
       return {
@@ -1163,7 +1275,7 @@
         monthMin: monthMin, monthGoal: monthGoal, weekMin: weekMin, week: week,
         streak: streakOf(mins, today), longest: longest,
         exam: exam, rounds: rounds, overall: { score: scoreSum, total: totalSum, excluded: exclSum, pct: totalSum ? scoreSum / totalSum * 100 : null },
-        recent: recent, weak: weak, memory: memoryModel(st.memory, weak), items: items, at: st.at, live: st.live, snap: !!st.snap
+        recent: recent, weak: weak, review: review, memory: memoryModel(st.memory, weak), items: items, at: st.at, live: st.live, snap: !!st.snap
       };
     }
 
@@ -1296,27 +1408,69 @@
       }).join("");
     }
 
+    /* ── 3·7일 복습 ───────────────────────────────────────────
+       data/study-days.json 의 회차 목록에서 오늘 기준 3일·7일 전 회차를 찾는다.
+       그 날짜 회차가 비어 있으면(휴무·개편) 앞뒤 2일 안에서 가장 가까운 회차를 쓴다. */
+    function buildReview(days, today) {
+      var rounds = (days && days.rounds) || [];
+      var byDate = {};
+      rounds.forEach(function (r) {
+        if (r && isKey(r.round)) byDate[r.round] = r;
+      });
+      return [3, 7].map(function (n) {
+        var want = keyFromNum(dayNum(today) - n);
+        var hit = byDate[want] || null;
+        for (var k = 1; k <= 2 && !hit; k++) {
+          hit = byDate[keyFromNum(dayNum(want) - k)] || byDate[keyFromNum(dayNum(want) + k)] || null;
+        }
+        return {
+          days: n,
+          want: want,
+          date: hit ? hit.round : want,
+          label: hit ? String(hit.label || "") : "",
+          units: hit && Array.isArray(hit.units) ? hit.units.length : 0,
+          found: !!hit
+        };
+      });
+    }
+
+    function paintReview(m) {
+      var box = $("hmRevList");
+      if (!box) return;
+      var meta = $("hmRevMeta");
+      var found = (m.review || []).filter(function (r) { return r.found; }).length;
+      if (meta) meta.textContent = found ? found + "개 회차" : "회차 정보 없음";
+      box.innerHTML = (m.review || []).map(function (r) {
+        var tag = '<span class="hm-rev-k">' + r.days + '일 전</span>';
+        if (!r.found) {
+          return '<li class="hm-rev-row">' + tag +
+            '<span class="hm-rev-tx">' + h(r.want.slice(5).replace("-", ".")) + ' 교안이 없습니다</span></li>';
+        }
+        var short = r.label || (r.date + " 교안");
+        var sub = r.date.slice(5).replace("-", ".") + " (" + dowOf(r.date) + ")";
+        var units = r.units ? '<span class="hm-rev-u"> · ' + r.units + '단원</span>' : "";
+        return '<li class="hm-rev-row">' + tag +
+          '<a class="hm-rev-a" href="study.html#r-' + r.date + '" title="' + h(r.label || "") + '">' +
+            '<b>' + h(short) + '</b><em>' + h(sub) + units + '</em>' +
+          '</a></li>';
+      }).join("");
+    }
+
     function paintItems(m) {
       var done = m.items.filter(function (i) { return i.done; }).length;
       $("hmItemDone").textContent = String(done);
       $("hmItemBar").style.width = (done / m.items.length * 100) + "%";
-      var html = m.items.map(function (it) {
-        var body = '<span class="hm-item-ic" aria-hidden="true">' + it.icon + "</span>" +
-          '<span class="hm-item-body">' +
-            '<span class="hm-item-top"><b>' + h(it.name) + "</b><em>" + h(it.sub) + "</em></span>" +
-            '<span class="hm-item-track"><i style="width:' + (it.done ? 100 : 0) + '%"></i></span>' +
-          "</span>";
-        if (it.local) {
-          return '<li><div class="hm-item hm-item--local' + (it.done ? " is-done" : "") + '">' +
-            '<a class="hm-item-link" href="' + it.href + '">' + body + "</a>" +
-            '<button class="hm-tick" type="button" data-tick="' + it.id + '" aria-pressed="' + (it.done ? "true" : "false") +
-            '" title="이 기기에만 체크됩니다">' + (it.done ? "✓ 완료" : "체크") + "</button></div></li>";
-        }
-        var cls = "hm-item-state" + (it.done ? " is-done" : (it.state === "미응시" || it.state === "미완료" ? " is-miss" : ""));
-        return '<li><a class="hm-item' + (it.done ? " is-done" : "") + '" href="' + it.href + '">' + body +
-          '<span class="' + cls + '">' + (it.done ? "✓ 완료" : h(it.state)) + "</span></a></li>";
+      $("hmItems").innerHTML = m.items.map(function (it) {
+        var box = it.local
+          ? '<button type="button" class="hm-ck-box" data-tick="' + it.id + '" aria-pressed="' + (it.done ? "true" : "false") +
+            '" aria-label="' + h(it.name) + ' 완료 표시">✓</button>'
+          : '<span class="hm-ck-box" aria-hidden="true">✓</span>';
+        var miss = !it.done && (it.state === "미응시" || it.state === "미완료");
+        return '<li><div class="hm-item hm-ck' + (it.done ? " is-done" : "") + '">' + box +
+          '<a class="hm-ck-main" href="' + it.href + '"><b>' + h(it.name) + '</b><em>' + h(it.sub) + '</em></a>' +
+          '<span class="hm-item-state' + (it.done ? " is-done" : (miss ? " is-miss" : "")) + '">' +
+            (it.done ? "완료" : (miss ? "미응시" : "대기")) + '</span></div></li>';
       }).join("");
-      $("hmItems").innerHTML = html;
 
       var ticks = $("hmItems").querySelectorAll("[data-tick]");
       for (var i = 0; i < ticks.length; i++) {
@@ -1324,10 +1478,10 @@
           ev.preventDefault(); ev.stopPropagation();
           var id = this.getAttribute("data-tick");
           var on = this.getAttribute("aria-pressed") !== "true";
-          if (window.FQOffline) FQOffline.setDone(id === "radio" ? "radio" : "todaydoc", m.today, id, on);
+          if (window.FQOffline && FQOffline.setDone) FQOffline.setDone(id, m.today, id, on);
           else setLocalDone(id, m.today, on);
-          var st = window.__hmState;
-          if (st) render(st);
+          var st2 = window.__hmState;
+          if (st2) render(st2);
         });
       }
     }
@@ -1584,6 +1738,7 @@
       paintHero(m);
       paintTiles(m);
       paintItems(m);
+      paintReview(m);
       paintTrend(m);
       paintWeak(m);
       paintMemTop(m);
