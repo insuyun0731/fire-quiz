@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-17a";   // 12-17a — 🎨 예습 웹툰 12-17(목) 목 A·B 88컷씩 비공개 등록(20:00 공개) · 뷰어는 index.json 의 publish_at 으로 잠금
+const VERSION = "2026-12-17b";   // 12-17b — 화 A 0화 95컷 v2 재제작·썸네일 교체(sw 12-17b); 원래:  🎨 예습 웹툰 12-17(목) 목 A·B 88컷씩 비공개 등록(20:00 공개) · 뷰어는 index.json 의 publish_at 으로 잠금
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
