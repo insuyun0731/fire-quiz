@@ -738,6 +738,49 @@
     }
     .wt-series-home[hidden] { display: none !important; }
     .wt-sh-thumb { width: 104px !important; height: 139px !important; border-radius: 12px !important; font-size: 22px; }
+    /* 대표 그림 누르면 원본 크기로 크게 본다 (2026-12-16 사용자 요청) */
+    .wt-sh-thumb[data-pv-zoom] { cursor: zoom-in; }
+    .wt-sh-thumb[data-pv-zoom]::after {
+      content: "⤢"; position: absolute; right: 4px; bottom: 4px; z-index: 3;
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 18px; height: 18px; border-radius: 6px; font-size: 11px; font-weight: 900;
+      color: #fff; background: rgba(6, 12, 24, .62); border: 1px solid rgba(255, 255, 255, .28);
+    }
+    /* ── 대표 그림 확대 보기 (라이트박스) ─────────────────────── */
+    .pv-zoom {
+      position: fixed; inset: 0; z-index: 130; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) 14px calc(14px + env(safe-area-inset-bottom, 0px));
+      background: rgba(3, 6, 12, .97); overscroll-behavior: contain;
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    }
+    .pv-zoom[hidden] { display: none !important; }
+    .pv-zoom-body {
+      flex: 1 1 auto; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center;
+      overflow: auto; touch-action: auto; overscroll-behavior: auto; -webkit-overflow-scrolling: touch;
+      position: relative; z-index: 0;
+    }
+    .pv-zoom-body img {
+      display: block; max-width: 100%; max-height: 100%; width: auto; height: auto;
+      border-radius: 10px; background: #0b1220; box-shadow: 0 24px 70px -24px #000;
+    }
+    .pv-zoom-body.is-loading img { display: none; }
+    .pv-zoom-load { color: #cbd5e1; font-size: 12px; font-weight: 800; }
+    .pv-zoom-body:not(.is-loading) .pv-zoom-load { display: none; }
+    .pv-zoom-x {
+      position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: 12px; z-index: 3;
+      width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 15px; font-weight: 900; line-height: 1;
+      background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .3);
+    }
+    .pv-zoom-cap {
+      position: absolute; top: calc(18px + env(safe-area-inset-top, 0px)); left: 14px; right: 58px;
+      color: #e2e8f0; font-size: 11.5px; font-weight: 800; text-align: left; line-height: 1.4;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, .9); word-break: keep-all;
+      pointer-events: none;
+    }
+    .pv-zoom-cap b { color: #fff; }
     .wt-sh-body { min-width: 0; }
     .wt-sh-title {
       margin: 0; font-size: 17px; font-weight: 900; letter-spacing: -.55px; color: var(--ink);
@@ -1534,6 +1577,82 @@
     }, { passive: true });
     document.addEventListener("touchcancel", function () { epLockFrom = null; }, { passive: true });
 
+    /* ── 대표 그림 크게 보기 (라이트박스) — 2026-12-16 사용자 요청 ────
+       작품 홈의 대표 그림을 누르면 원본 파일(webtoons/thumbs/<key>.jpg →
+       cards/<key>.jpg → 0화 표지)을 그대로 받아 전체 화면으로 보여 준다.
+       · 닫기: ✕ · 배경(어두운 곳) 누르기 · Esc
+       · 그림은 화면 폭에 맞춰 띄우고, 손가락으로 벌려 더 확대할 수 있다. */
+    var zoomURL = "", zoomBusy = false;
+    function zoomBox() { return $("#pvZoom"); }
+    function zoomClose() {
+      var box = zoomBox();
+      if (!box || box.hidden) return;
+      box.hidden = true;
+      var im = $("#pvZoomImg");
+      if (im) { im.src = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"; im.alt = ""; }
+      if (zoomURL) { try { URL.revokeObjectURL(zoomURL); } catch (e) {} zoomURL = ""; }
+      try { document.documentElement.removeAttribute("data-pv-zoom-open"); } catch (e) {}
+    }
+    function zoomShowBlob(blob, cap) {
+      var box = zoomBox(), im = $("#pvZoomImg"), body = $("#pvZoomBody"), cp = $("#pvZoomCap");
+      if (!box || !im || !body) return;
+      if (zoomURL) { try { URL.revokeObjectURL(zoomURL); } catch (e) {} }
+      zoomURL = URL.createObjectURL(blob);
+      im.onload = function () { body.classList.remove("is-loading"); };
+      im.onerror = function () { zoomClose(); };
+      im.alt = cap || "";
+      im.src = zoomURL;
+      if (cp) cp.textContent = cap || "";
+      box.hidden = false;
+      try { document.documentElement.setAttribute("data-pv-zoom-open", "1"); } catch (e) {}
+    }
+    function zoomOpen(key) {
+      if (!key || zoomBusy) return;
+      var box = zoomBox();
+      if (!box) return;
+      zoomBusy = true;
+      var body = $("#pvZoomBody"), cp = $("#pvZoomCap");
+      if (body) body.classList.add("is-loading");
+      if (cp) cp.textContent = "그림을 불러오는 중…";
+      box.hidden = false;
+      var title = seriesTitleOf(key, seriesEps(key)) || "";
+      var cap = title ? "『" + title + "』 대표 그림" : "대표 그림";
+      var tries = [SERIES_THUMB_DIR + key + ".jpg", SERIES_CARD_DIR + key + ".jpg"];
+      function fallbackCover() {
+        var list = seriesEps(key), rep = list.length ? list[0] : null;
+        return (rep ? thumbPathOf(rep) : Promise.resolve("")).then(function (path) {
+          if (!path) throw new Error("no cover");
+          return readBlob(path);
+        }).then(function (b) { zoomShowBlob(b, cap); })
+          .catch(function () { zoomClose(); })
+          .then(function () { zoomBusy = false; });
+      }
+      function next(i) {
+        if (i >= tries.length) return fallbackCover();
+        return readBlob(tries[i]).then(function (b) { zoomShowBlob(b, cap); zoomBusy = false; },
+          function () { return next(i + 1); });
+      }
+      next(0);
+    }
+    document.addEventListener("click", function (ev) {
+      var z = ev.target && ev.target.closest ? ev.target.closest("[data-pv-zoom]") : null;
+      if (z) { ev.preventDefault(); ev.stopPropagation(); zoomOpen(z.getAttribute("data-pv-zoom")); return; }
+      var box = zoomBox();
+      if (!box || box.hidden) return;
+      if (ev.target && ev.target.closest && ev.target.closest("#pvZoomX")) { ev.preventDefault(); zoomClose(); return; }
+      /* ✕·그림이 아닌 곳(어두운 배경)을 누르면 닫는다 */
+      if (ev.target === box || (ev.target && ev.target.id === "pvZoomBody")) zoomClose();
+    }, true);
+    document.addEventListener("keydown", function (ev) {
+      var box = zoomBox();
+      if (!box || box.hidden) return;
+      if (ev.key === "Escape") { ev.preventDefault(); zoomClose(); return; }
+      var t = ev.target;
+      if ((ev.key === "Enter" || ev.key === " ") && t && t.getAttribute && t.getAttribute("data-pv-zoom")) {
+        ev.preventDefault(); zoomOpen(t.getAttribute("data-pv-zoom"));
+      }
+    }, true);
+
     /* ── 핀치 확대 상태 표시 (2026-12-16) ──
        확대 중에는 CSS 가 touch-action·overscroll-behavior 를 auto 로 풀어,
        확대한 그림을 상하·좌우로 자유롭게 밀어 볼 수 있게 한다(위 스타일 참고).
@@ -2000,7 +2119,10 @@
       var metaHtml = bits.map(function (b) {
         return '<span class="wt-sh-mt">' + esc(b) + "</span>";
       }).join('<span class="wt-sh-sep" aria-hidden="true"> · </span>');
-      return thumbHTML(null, "", "wt-sh-thumb", key, "home") +
+      var shThumb = thumbHTML(null, "", "wt-sh-thumb", key, "home")
+        .replace('<span class="wt-thumb wt-sh-thumb"',
+          '<span class="wt-thumb wt-sh-thumb" data-pv-zoom="' + esc(key) + '" role="button" tabindex="0" title="눌러서 원본 크기로 보기"');
+      return shThumb +
         '<div class="wt-sh-body">' +
           '<h3 class="wt-sh-title">' + esc(title) + "</h3>" +
           '<p class="wt-sh-meta">' + metaHtml + "</p>" +
@@ -4428,5 +4550,15 @@
     } catch (e) {}
   })();
   </script>
+
+  <!-- 대표 그림 크게 보기 (라이트박스) — 2026-12-16 사용자 요청 -->
+  <div class="pv-zoom" id="pvZoom" hidden role="dialog" aria-modal="true" aria-label="대표 그림 원본 크기로 보기">
+    <button type="button" class="pv-zoom-x" id="pvZoomX" aria-label="닫기">✕</button>
+    <div class="pv-zoom-body is-loading" id="pvZoomBody">
+      <span class="pv-zoom-load">그림을 불러오는 중…</span>
+      <img id="pvZoomImg" alt="" decoding="async" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" />
+    </div>
+    <p class="pv-zoom-cap" id="pvZoomCap"></p>
+  </div>
 </body>
 </html>

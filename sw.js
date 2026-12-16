@@ -15,8 +15,8 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16w";   // 12-16w — 웹툰 요일 A·B 카드: 0화 없는 자리도 눌러 작품 홈이 열린다(흐린 잠금 카드 해제)
-                                  //         · 이전: 12-16v 머리말 동기화 칩 하나로
+const VERSION = "2026-12-16x";   // 12-16x — 웹툰 작품 홈 대표 그림을 눌러 원본 크기로 보기(라이트박스: ✕·배경·Esc 닫기)
+                                  //         · 이전: 12-16w 요일 A·B 카드 잠금 해제(0화 없는 자리도 작품 홈으로)
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
