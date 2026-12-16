@@ -1,89 +1,313 @@
   <script>
-  /* 라디오 안내 — 2026-12-16
-     ① 서브 탭: 「요일별 편성표」 / 「수치 암기송」
-     ② 요일 탭: 월~일, 기본 선택 = 오늘 요일 (#prog-thu 고정 주소 지원)
-     ③ 암기송: data/radio/songs.json 을 읽어 음원 앱처럼 그린다.
-        앨범 자켓(cover 없으면 제목·가수·장르로 SVG 자동 생성) · 시크바 · 이전/다음/반복
-        · 싱크 가사(syncedLyrics 없으면 진행률 비례) · Media Session(잠금화면·알림창).
+  /* 라디오 안내 — 2026-12-16 (2차: 3화면 분리 · 요일↔회차 연동 · 진행자/가수 아바타)
+     ① 화면 전환: 📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 수치 암기송 — 한 번에 하나만 보인다.
+        · 화면을 떠나면 그 화면의 소리는 멈춘다(다른 화면에서 소리만 나는 상태를 만들지 않는다).
+        · 주소 고정 지원: #prog-thu · #song
+     ② 요일 탭: 월~일. 고른 요일 카드 아래에 그 요일에 나간 회차(날짜) 버튼을 만들고,
+        날짜를 누르면 「라디오 듣기」의 그 회차로 바뀌며 바로 재생한다.
+     ③ 역방향: 회차를 바꾸면(fx:radio-ep) 요일 탭·날짜 버튼·머리 뱃지·회차 목록 줄이 같이 따라온다.
+     ④ 암기송: data/radio/songs.json 을 읽어 음원 앱처럼 그린다(가수 프로필 아바타 포함).
         곡이 쌓이면 JSON 만 늘리면 되고 이 파일은 고치지 않는다. */
   (function () {
-    /* ── ① 서브 탭 ─────────────────────────────────────────── */
-    var sw = [].slice.call(document.querySelectorAll(".prog-switch .psw"));
-    var panes = [].slice.call(document.querySelectorAll(".prog > .pane"));
-    function showPane(id, focus) {
-      sw.forEach(function (b) {
-        var on = b.getAttribute("aria-controls") === id;
+    var DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+    var WD = { sun: "일요일", mon: "월요일", tue: "화요일", wed: "수요일", thu: "목요일", fri: "금요일", sat: "토요일" };
+    var WD1 = { sun: "일", mon: "월", tue: "화", wed: "수", thu: "목", fri: "금", sat: "토" };
+    /* 새 7요일 편성 첫 방송 — 이 날 이전 회차뿐인 요일은 '아직 회차 없음' 안내에 이 값을 쓴다 */
+    var FORMAT_START = "2026-12-17";
+    var WEEKDAY_NO = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+
+    function slice(n) { return Array.prototype.slice.call(n); }
+    function $(s, r) { return (r || document).querySelector(s); }
+    function $$(s, r) { return slice((r || document).querySelectorAll(s)); }
+    function esc(v) {
+      return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function dateObj(date) { return new Date(date + "T00:00:00"); }
+    function wdOf(date) { return DAYS[dateObj(date).getDay()]; }
+    function pretty(date) {
+      var d = dateObj(date);
+      return date + "(" + WD1[DAYS[d.getDay()]] + ")";
+    }
+    function firstBroadcast(day) {
+      var d = dateObj(FORMAT_START), want = WEEKDAY_NO[day];
+      while (d.getDay() !== want) d.setDate(d.getDate() + 1);
+      var m = d.getMonth() + 1, dd = d.getDate();
+      return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (dd < 10 ? "0" : "") + dd;
+    }
+
+    /* ── ① 회차 목록 (section.ep 날짜에서 만든다) ─────────────── */
+    var EPS = $$("section.ep").map(function (sec) {
+      var date = sec.getAttribute("data-ep") || "";
+      var tab = $('.ep-tab[data-ep="' + date + '"]');
+      var label = tab ? tab.getAttribute("data-label") || "" : "";
+      var num = (label.match(/(\d+)\s*편/) || [])[1] || "";
+      var tEl = $(".player-title", sec);
+      var title = tEl ? tEl.textContent.trim() : "";
+      title = title.replace(/^\s*\d+\s*편\.?\s*/, "").replace(/\s+/g, " ").trim();
+      var em = $(".cover h1 em", sec);
+      var topic = em ? em.textContent.trim() : "";
+      var a = $("audio", sec);
+      return {
+        date: date, num: num, title: title, topic: topic,
+        wd: date ? wdOf(date) : "", src: a ? (a.getAttribute("src") || "") : ""
+      };
+    }).filter(function (e) { return e.date; })
+      .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+
+    function epOf(date) {
+      for (var i = 0; i < EPS.length; i++) if (EPS[i].date === date) return EPS[i];
+      return null;
+    }
+    function labelOf(date) {
+      var e = epOf(date);
+      return e ? ((e.num ? e.num + "편" : "") + " · " + date + " (" + WD1[e.wd] + ")") : date;
+    }
+
+    /* ── ② 화면 전환 ──────────────────────────────────────── */
+    var rtabs = $$(".rtab");
+    var viewEls = $$(".rview");
+
+    function pauseEpisodes() {
+      $$("section.ep audio").forEach(function (a) {
+        if (!a.paused) { try { a.pause(); } catch (e) {} }
+      });
+    }
+    function pauseSongs() {
+      var a = document.getElementById("songAudio");
+      if (a && !a.paused) { try { a.pause(); } catch (e) {} }
+    }
+    function navH() {
+      var nav = document.querySelector(".pagenav.fx-navbar.is-on") || document.querySelector(".pagenav");
+      var top = document.querySelector(".topbar");
+      var h = 0;
+      if (nav) h += nav.getBoundingClientRect().height;
+      if (top) h = Math.max(h, top.getBoundingClientRect().height);
+      return h + 8;
+    }
+    function scrollToEl(el) {
+      if (!el) return;
+      var y = el.getBoundingClientRect().top + (window.pageYOffset || 0) - navH();
+      if (y < 0) y = 0;
+      try { window.scrollTo({ top: y, behavior: "smooth" }); } catch (e) { window.scrollTo(0, y); }
+    }
+    function setHash(h) {
+      try { history.replaceState(null, "", window.location.pathname + window.location.search + (h ? "#" + h : "")); } catch (e) {}
+    }
+
+    var view = "listen";
+    function showView(name, opts) {
+      opts = opts || {};
+      if (!document.getElementById("view-" + name)) name = "listen";
+      view = name;
+      viewEls.forEach(function (el) { el.hidden = el.id !== "view-" + name; });
+      rtabs.forEach(function (b) {
+        var on = b.getAttribute("aria-controls") === "view-" + name;
         b.classList.toggle("on", on);
         b.setAttribute("aria-selected", on ? "true" : "false");
         b.tabIndex = on ? 0 : -1;
-        if (on && focus) b.focus();
       });
-      panes.forEach(function (p) { p.hidden = p.id !== id; });
+      if (name !== "listen") pauseEpisodes();
+      if (name !== "song") pauseSongs();
+      if (!opts.keepHash) {
+        setHash(opts.hash !== undefined ? opts.hash : (name === "listen" ? "" : name));
+      }
+      if (opts.scroll) scrollToEl(document.getElementById("view-" + name));
     }
-    sw.forEach(function (b, i) {
-      b.addEventListener("click", function () { showPane(b.getAttribute("aria-controls")); });
+    rtabs.forEach(function (b, i) {
+      b.addEventListener("click", function () {
+        var name = (b.getAttribute("aria-controls") || "").replace("view-", "");
+        showView(name, { scroll: true });
+      });
       b.addEventListener("keydown", function (e) {
-        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-        var j = e.key === "ArrowRight" ? (i + 1) % sw.length : (i - 1 + sw.length) % sw.length;
+        var k = e.key, j = -1;
+        if (k === "ArrowRight") j = (i + 1) % rtabs.length;
+        else if (k === "ArrowLeft") j = (i - 1 + rtabs.length) % rtabs.length;
+        else if (k === "Home") j = 0;
+        else if (k === "End") j = rtabs.length - 1;
+        if (j < 0) return;
         e.preventDefault();
-        showPane(sw[j].getAttribute("aria-controls"), true);
+        var nb = rtabs[j];
+        showView((nb.getAttribute("aria-controls") || "").replace("view-", ""), { scroll: true });
+        nb.focus();
       });
     });
 
-    /* ── ② 요일 탭 ─────────────────────────────────────────── */
-    var root = document.getElementById("paneProg");
-    var tabs = root ? [].slice.call(root.querySelectorAll('[role="tab"]')) : [];
-    var cards = root ? [].slice.call(root.querySelectorAll('[role="tabpanel"]')) : [];
-    var chip = document.getElementById("progToday");
-    var DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-    var WD = { sun: "일요일", mon: "월요일", tue: "화요일", wed: "수요일", thu: "목요일", fri: "금요일", sat: "토요일" };
+    /* ── ③ 회차 목록 접이식 (fx.js 가 만드는 .rt-toggle 목록을 그대로 쓴다) ── */
+    var epTabs = document.getElementById("epTabs");
+    function setEpOpen(open) {
+      if (!epTabs) return;
+      epTabs.classList.toggle("is-open", !!open);
+      var head = epTabs.querySelector(".rt-toggle");
+      if (head) head.setAttribute("aria-expanded", open ? "true" : "false");
+    }
 
-    function tabOf(day) {
-      for (var i = 0; i < tabs.length; i++) if (tabs[i].getAttribute("data-day") === day) return tabs[i];
+    /* ── ④ 요일 탭 · 날짜 버튼 ─────────────────────────────── */
+    var root = document.getElementById("view-prog");
+    var dayTabs = root ? $$('.prog-tab[role="tab"]', root) : [];
+    var cards = root ? $$('.prog-card[role="tabpanel"]', root) : [];
+    var chip = document.getElementById("progToday");
+
+    function cardOf(day) {
+      for (var i = 0; i < cards.length; i++) if (cards[i].getAttribute("data-day") === day) return cards[i];
       return null;
     }
-    function selectDay(day, focus) {
+    function selectDay(day, opts) {
+      opts = opts || {};
       var found = false;
-      tabs.forEach(function (t) {
+      dayTabs.forEach(function (t) {
         var on = t.getAttribute("data-day") === day;
         if (on) found = true;
         t.classList.toggle("on", on);
         t.setAttribute("aria-selected", on ? "true" : "false");
         t.tabIndex = on ? 0 : -1;
-        if (on && focus) t.focus();
+        if (on && opts.focus) t.focus();
       });
       if (!found) return;
       cards.forEach(function (p) { p.hidden = p.getAttribute("data-day") !== day; });
-      root.setAttribute("data-selected", day);
-    }
-    if (tabs.length && cards.length) {
-      var todayDay = DAYS[new Date().getDay()];
-      var td = tabOf(todayDay);
-      if (td) {
-        tabs.forEach(function (t) { t.classList.toggle("is-today", t === td); });
-        var parts = (td.getAttribute("title") || "").split(" · ");
-        if (chip) chip.textContent = "오늘은 " + WD[todayDay] + (parts[1] ? " · " + parts[1] : "");
+      if (root) root.setAttribute("data-selected", day);
+      if (chip) {
+        var t = dayTabs.filter(function (x) { return x.getAttribute("data-day") === day; })[0];
+        var parts = (t && t.getAttribute("title") || "").split(" · ");
+        chip.textContent = (opts.today ? "오늘은 " + WD[day] : WD[day]) + (parts[1] ? " · " + parts[1] : "");
       }
-      var h = (window.location.hash || "").replace("#", "");
-      var start = h.indexOf("prog-") === 0 ? h.slice(5) : (td ? todayDay : cards[0].getAttribute("data-day"));
-      if (!tabOf(start)) start = td ? todayDay : cards[0].getAttribute("data-day");
-      selectDay(start);
-      tabs.forEach(function (tb, i) {
-        tb.addEventListener("click", function () { selectDay(tb.getAttribute("data-day")); });
+      if (opts.fill) fillDay(day);
+    }
+
+    function epsOf(day) { return EPS.filter(function (e) { return e.wd === day; }); }
+
+    /* 회차 화면(플레이어 옆)에 그 요일 진행자(MC)를 이름·직함·사진으로 붙인다.
+       값은 요일 카드(.pc-person)에서 그대로 읽는다 — programs.json 한 곳만 고치면 따라온다. */
+    function fillMc() {
+      $$("section.ep .ep-mc[data-mc]").forEach(function (box) {
+        var sec = box.closest("section.ep");
+        if (!sec) return;
+        var day = wdOf(sec.getAttribute("data-ep") || "");
+        var card = cardOf(day);
+        if (!card) return;
+        var person = card.querySelector(".pc-person");
+        if (!person) return;
+        var nm = person.querySelector(".pc-nm b");
+        var role = person.querySelector(".pc-role");
+        var img = person.querySelector(".pc-av img");
+        var dc = card.style.getPropertyValue("--dc");
+        if (dc) box.style.setProperty("--dc", dc.trim());
+        var pg = card.querySelector(".pc-title");
+        var pgName = pg ? pg.textContent.replace(/[「」]/g, "").trim() : "";
+        box.innerHTML =
+          (img ? '<span class="ep-mc-av"><img src="' + esc(img.getAttribute("src")) + '" alt="' + esc((nm ? nm.textContent : "") + " 프로필") + '" loading="lazy"></span>' : "") +
+          '<span class="ep-mc-tx"><span class="ep-mc-k">🎙 진행</span><b>' + esc(nm ? nm.textContent.trim() : "") + "</b> " +
+            esc(role ? role.textContent.trim() : "") + "</span>" +
+          (pgName ? '<span class="ep-mc-pg">' + esc(pgName) + " · " + WD[day] + "</span>" : "");
+      });
+    }
+
+    function fillDay(day) {
+      var box = root ? $('.pc-eps[data-eps-for="' + day + '"]', root) : null;
+      if (!box || box.getAttribute("data-built") === "1") return;
+      var list = epsOf(day);
+      var head = '<div class="pc-eps-h"><span aria-hidden="true">📻</span> 이 요일 방송 <b>' + list.length + "회</b></div>";
+      if (!list.length) {
+        box.innerHTML = head +
+          '<p class="pc-empty"><b>아직 이 요일 방송 회차가 없습니다</b>' +
+          WD[day] + ' 첫 방송은 <b>' + pretty(firstBroadcast(day)) + "</b> 아침입니다. 그 전까지는 다른 요일 회차를 들으세요.</p>";
+      } else {
+        var top = list[0];
+        box.innerHTML = head +
+          '<button type="button" class="pc-play" data-ep-play="' + top.date + '">' +
+            '<span class="pc-play-ic" aria-hidden="true">▶</span>' +
+            '<span class="pc-play-tx">' +
+              "<b>이 요일 최신 방송 듣기</b>" +
+              "<em>제" + (top.num || "?") + "편 · " + top.date + " · " + esc(top.topic || top.title) + "</em>" +
+            "</span>" +
+          "</button>" +
+          '<div class="pc-dates">' + list.map(function (e, i) {
+            return '<button type="button" class="pc-date' + (i === 0 ? " is-latest" : "") + '" data-ep-play="' + e.date + '"' +
+              ' title="' + esc("제" + (e.num || "?") + "편 · " + e.date + " · " + (e.title || "")) + '">' +
+              "<b>제" + (e.num || "?") + "편</b><span>" + e.date.slice(5) + "</span>" +
+              (i === 0 ? '<i class="pc-date-n">최신</i>' : "") +
+            "</button>";
+          }).join("") + "</div>";
+      }
+      box.setAttribute("data-built", "1");
+    }
+
+    if (dayTabs.length && cards.length) {
+      var todayDay = DAYS[new Date().getDay()];
+      var td = dayTabs.filter(function (t) { return t.getAttribute("data-day") === todayDay; })[0];
+      dayTabs.forEach(function (t) { t.classList.toggle("is-today", t === td); });
+      var startDay = td ? todayDay : (cards[0] && cards[0].getAttribute("data-day"));
+      if (chip && td) {
+        var p0 = (td.getAttribute("title") || "").split(" · ");
+        chip.textContent = "오늘은 " + WD[todayDay] + (p0[1] ? " · " + p0[1] : "");
+      }
+      selectDay(startDay, { today: !!td });
+      DAYS.forEach(fillDay);
+      fillMc();
+      dayTabs.forEach(function (tb, i) {
+        tb.addEventListener("click", function () {
+          selectDay(tb.getAttribute("data-day"), { fill: true });
+        });
         tb.addEventListener("keydown", function (e) {
           var k = e.key, j = -1;
-          if (k === "ArrowRight") j = (i + 1) % tabs.length;
-          else if (k === "ArrowLeft") j = (i - 1 + tabs.length) % tabs.length;
+          if (k === "ArrowRight") j = (i + 1) % dayTabs.length;
+          else if (k === "ArrowLeft") j = (i - 1 + dayTabs.length) % dayTabs.length;
           else if (k === "Home") j = 0;
-          else if (k === "End") j = tabs.length - 1;
+          else if (k === "End") j = dayTabs.length - 1;
           if (j < 0) return;
           e.preventDefault();
-          selectDay(tabs[j].getAttribute("data-day"), true);
+          selectDay(dayTabs[j].getAttribute("data-day"), { focus: true, fill: true });
         });
       });
     }
 
-    /* ── ③ 수치 암기송 (음원 앱) ───────────────────────────── */
+    /* 날짜 버튼 → 듣기 화면 그 회차로 전환 + 재생 */
+    function playEpisode(date) {
+      var api = window.FX_RADIO;
+      if (api && api.show) api.show(date, { keepHash: true });
+      showView("listen", { hash: "ep-" + date.slice(5, 7) + date.slice(8, 10) });
+      var sec = $('section.ep[data-ep="' + date + '"]');
+      if (!sec) return;
+      setEpOpen(false);
+      scrollToEl(sec);
+      var a = $("audio", sec);
+      if (a) {
+        try { a.pause(); a.currentTime = 0; } catch (e) {}
+        var p = a.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+    }
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-ep-play]") : null;
+      if (!b) return;
+      e.preventDefault();
+      playEpisode(b.getAttribute("data-ep-play"));
+    });
+
+    /* 회차가 바뀌면 요일 탭·날짜 버튼·머리 뱃지·회차 목록 줄이 따라온다 */
+    function syncDate(date) {
+      if (!date) return;
+      var day = wdOf(date);
+      if (dayTabs.length) {
+        var on = dayTabs.filter(function (t) { return t.getAttribute("data-day") === day; })[0];
+        if (on && !on.classList.contains("on")) selectDay(day, { today: on.classList.contains("is-today") });
+      }
+      $$(".pc-date").forEach(function (b) {
+        b.classList.toggle("is-on", b.getAttribute("data-ep-play") === date);
+      });
+      document.dispatchEvent(new CustomEvent("fx:radio-day", { detail: { date: date, day: day } }));
+    }
+    document.addEventListener("fx:radio-ep", function (e) {
+      syncDate(e.detail && e.detail.date);
+    });
+
+    /* 회차 칩을 직접 눌러도 목록은 한 줄로 접는다 */
+    $$(".ep-tab").forEach(function (t) {
+      t.addEventListener("click", function () { setEpOpen(false); });
+    });
+
+    /* ── ⑤ 수치 암기송 (음원 앱) ──────────────────────────── */
     var sa = document.getElementById("saPlayer");
     var audio = document.getElementById("songAudio");
     var list = document.getElementById("songList");
@@ -91,6 +315,8 @@
     var art = document.getElementById("saArt");
     var elTitle = document.getElementById("saTitle");
     var elArtist = document.getElementById("saArtist");
+    var elArtistAv = document.getElementById("saArtistAv");
+    var elArtistSub = document.getElementById("saArtistSub");
     var elGenre = document.getElementById("saGenre");
     var elLen = document.getElementById("saLen");
     var lyr = document.getElementById("saLyrics");
@@ -105,11 +331,6 @@
 
     var songs = [], idx = -1, repeat = false, dragging = false, lastLine = -2, lyrLines = [];
 
-    function esc(v) {
-      return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-      });
-    }
     function clock(sec) {
       var n = Math.round(Number(sec) || 0), m = Math.floor(n / 60), s = n % 60;
       return m + ":" + (s < 10 ? "0" : "") + s;
@@ -131,15 +352,17 @@
       for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
       return h >>> 0;
     }
+    function paletteOf(s) {
+      var h = hashOf((s.title || "") + "|" + (s.artist || "") + "|" + (s.genre || ""));
+      var pi = h % PALETTES.length;
+      for (var i = 0; i < GENRE_HINT.length; i++) if (GENRE_HINT[i][0].test(s.genre || "")) { pi = GENRE_HINT[i][1]; break; }
+      return { p: PALETTES[pi], h: h };
+    }
     function artUrl(s) {
       if (s.cover) {
         try { return new URL(s.cover, window.location.href).href; } catch (e) { return s.cover; }
       }
-      var genre = s.genre || "";
-      var h = hashOf((s.title || "") + "|" + (s.artist || "") + "|" + genre);
-      var pi = h % PALETTES.length;
-      for (var i = 0; i < GENRE_HINT.length; i++) if (GENRE_HINT[i][0].test(genre)) { pi = GENRE_HINT[i][1]; break; }
-      var p = PALETTES[pi];
+      var o = paletteOf(s), p = o.p, h = o.h;
       var cx = 40 + (h % 220), cy = 40 + ((h >> 5) % 220), r = 80 + ((h >> 9) % 80);
       var ch = String(s.artist || "").trim().charAt(0) || "♪";
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
@@ -154,16 +377,39 @@
         '</svg>';
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
-    function artCss(url) { return 'url("' + url.replace(/"/g, "%22") + '")'; }
+    /* 가수 프로필 — artistAvatar 가 있으면 그 파일, 없으면 이름·장르로 원형 SVG 를 만든다 */
+    function artistArtUrl(s) {
+      if (s.artistAvatar) {
+        try { return new URL(s.artistAvatar, window.location.href).href; } catch (e) { return s.artistAvatar; }
+      }
+      var o = paletteOf(s), p = o.p, h = o.h;
+      var name = String(s.artist || "").trim();
+      var ch = name.charAt(0) || "♪";
+      var mic = name
+        ? ""
+        : '<g opacity="0.9"><rect x="128" y="128" width="44" height="60" rx="22" fill="#fff" fill-opacity="0.92"/>' +
+          '<path d="M114 190a36 36 0 0 0 72 0" stroke="#fff" stroke-opacity="0.92" stroke-width="9" fill="none" stroke-linecap="round"/>' +
+          '<path d="M150 226v18" stroke="#fff" stroke-opacity="0.92" stroke-width="9" stroke-linecap="round"/></g>';
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
+        '<defs><radialGradient id="a" cx="0.32" cy="0.26" r="0.95">' +
+        '<stop offset="0" stop-color="' + p[0] + '"/><stop offset="1" stop-color="' + p[1] + '"/></radialGradient></defs>' +
+        '<rect width="300" height="300" fill="url(#a)"/>' +
+        '<circle cx="' + (60 + (h % 180)) + '" cy="' + (70 + ((h >> 7) % 160)) + '" r="' + (60 + ((h >> 13) % 60)) + '" fill="#ffffff" fill-opacity="0.12"/>' +
+        (mic || '<text x="150" y="205" text-anchor="middle" font-family="system-ui,-apple-system,\'Apple SD Gothic Neo\',sans-serif" ' +
+          'font-size="140" font-weight="900" fill="#ffffff" fill-opacity="0.94">' + esc(ch) + '</text>') +
+        '</svg>';
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+    function cssUrl(url) { return 'url("' + String(url).replace(/"/g, "%22") + '")'; }
     /* innerHTML 안에서는 속성 따옴표와 부딪히지 않게 &quot; 로 넣는다 */
-    function artAttr(url) {
+    function attrUrl(url) {
       var u = String(url).replace(/&/g, "&amp;").replace(/"/g, "%22").replace(/'/g, "%27");
       return 'background-image:url(&quot;' + u + '&quot;)';
     }
 
     /* Media Session — 잠금화면·알림창에 실제 음원 앱처럼 */
     function rasterize(url, cb) {
-      if (!/^data:image\/svg/.test(url)) { cb(url, /\\.png$/i.test(url) ? "image/png" : "image/jpeg"); return; }
+      if (!/^data:image\/svg/.test(url)) { cb(url, /\.png$/i.test(url) ? "image/png" : "image/jpeg"); return; }
       var img = new Image();
       img.onload = function () {
         try {
@@ -298,10 +544,15 @@
       if (i > songs.length - 1) i = repeat ? 0 : songs.length - 1;
       idx = i;
       var s = songs[i];
-      art.style.backgroundImage = artCss(artUrl(s));
+      art.style.backgroundImage = cssUrl(artUrl(s));
       art.classList.remove("is-preview");
       elTitle.textContent = s.title || "제목 없음";
-      elArtist.textContent = "🎤 " + (s.artist || "가수 미정");
+      if (elArtist) elArtist.textContent = s.artist || "가수 미정";
+      if (elArtistSub) elArtistSub.textContent = (s.episode ? "라디오 " + s.episode + "편 마지막" : "수치 암기송") + (s.date ? " · " + s.date : "");
+      if (elArtistAv) {
+        elArtistAv.style.backgroundImage = cssUrl(artistArtUrl(s));
+        elArtistAv.setAttribute("aria-label", (s.artist || "가수") + " 프로필");
+      }
       elGenre.textContent = s.genre || "장르 미정";
       elLen.textContent = clock(s.duration || 0);
       if (audio.getAttribute("src") !== s.file) {
@@ -329,8 +580,14 @@
       if (!n) {
         sa.classList.add("is-preview");
         art.classList.add("is-preview");
-        art.style.backgroundImage = artCss(artUrl({ title: "오늘의 수치 암기송", artist: "소방패스", genre: "기본" }));
+        art.style.backgroundImage = cssUrl(artUrl({ title: "오늘의 수치 암기송", artist: "", genre: "기본" }));
         elTitle.textContent = "첫 암기송을 준비 중입니다";
+        if (elArtist) elArtist.textContent = "아직 가수 없음";
+        if (elArtistSub) elArtistSub.textContent = "내일 첫 방송 마지막 코너에서 첫 곡이 나옵니다";
+        if (elArtistAv) {
+          elArtistAv.style.backgroundImage = cssUrl(artistArtUrl({}));
+          elArtistAv.setAttribute("aria-label", "가수 프로필 자리");
+        }
         elGenre.textContent = "장르 미정";
         elLen.textContent = "0:00";
         seek.disabled = true;
@@ -354,11 +611,12 @@
           .filter(Boolean).join(" · ");
         return '<li class="song-item" data-i="' + i + '">' +
           '<div class="si-top">' +
-            '<span class="si-art" style="' + artAttr(artUrl(s)) + '" role="img" aria-label="' + esc(s.title) + ' 앨범 자켓"></span>' +
+            '<span class="si-art" style="' + attrUrl(artUrl(s)) + '" role="img" aria-label="' + esc(s.title) + ' 앨범 자켓"></span>' +
             '<div class="si-txt">' +
               '<p class="si-t">' + esc(s.title) + '</p>' +
               '<p class="si-a">' +
-                '<span class="si-who">🎤 ' + esc(s.artist || "가수 미정") + '</span>' +
+                '<span class="si-who-av" style="' + attrUrl(artistArtUrl(s)) + '" role="img" aria-label="' + esc((s.artist || "가수") + " 프로필") + '"></span>' +
+                '<span class="si-who">' + esc(s.artist || "가수 미정") + '</span>' +
                 (s.genre ? '<span class="si-g">' + esc(s.genre) + '</span>' : '') +
                 (s.duration ? '<span class="si-len">' + clock(s.duration) + '</span>' : '') +
               '</p>' +
@@ -376,8 +634,8 @@
 
     audio.addEventListener("play", function () {
       label();
-      [].forEach.call(document.querySelectorAll("audio"), function (a) {
-        if (a !== audio && !a.paused) { try { a.pause(); } catch (e) {} }
+      $$("section.ep audio").forEach(function (a) {
+        if (!a.paused) { try { a.pause(); } catch (e) {} }
       });
     });
     document.addEventListener("play", function (e) {
@@ -469,5 +727,19 @@
         render(d && Array.isArray(d.songs) ? d.songs.filter(function (s) { return s && s.file; }) : []);
       })
       .catch(function () { render([]); });
+
+    /* ── ⑥ 들어온 주소에 맞춰 화면 정하기 ────────────────── */
+    (function () {
+      var h = (window.location.hash || "").replace("#", "");
+      if (h === "song") { showView("song", { keepHash: true }); return; }
+      if (h.indexOf("prog-") === 0) {
+        var day = h.slice(5);
+        if (dayTabs.length) selectDay(day, { fill: true });
+        showView("prog", { keepHash: true });
+        return;
+      }
+      showView("listen", { keepHash: true });
+      syncDate(window.FX_RADIO && window.FX_RADIO.current ? window.FX_RADIO.current() : (EPS[0] && EPS[0].date));
+    })();
   })();
   </script>

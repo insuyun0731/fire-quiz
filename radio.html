@@ -285,35 +285,16 @@
       .ep-hint { font-size: 12px; }
     }
     /* ══ PROG-CSS BEGIN ══ */
-    /* ── 라디오 안내 — 요일별 편성표 + 수치 암기송 (2026-12-16) ─────────
-       회차(날짜) 칩 아래, 최근 회차 카드 위. 위의 두 버튼(서브 탭)으로
-       요일 편성표와 암기송 플레이어를 오간다. 색은 fx.css 토큰만 쓴다. */
+    /* ── 라디오 3화면 — 요일별 편성표 · 수치 암기송 (2026-12-16 2차) ──────
+       📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 수치 암기송 을 한 번에 하나만 보여 준다.
+       상단 스위치(.rtabs)와 듣기 화면은 radio.html 정적 마크업이고, 여기서는 아래 두 화면의
+       카드 모양만 그린다. 색은 fx.css 토큰만 쓴다. */
+    .rview[hidden] { display: none !important; }
     .prog-bar { max-width: 720px; margin: 12px auto 0; padding: 0 14px; }
     .prog {
       background: var(--card); border: 1px solid var(--line); border-radius: 18px;
       box-shadow: var(--sh-1); padding: 11px 12px 11px; scroll-margin-top: 72px;
     }
-    .prog-switch { display: flex; gap: 5px; }
-    .psw {
-      flex: 1 1 0; min-width: 0; cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent;
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      font-size: 12px; font-weight: 900; letter-spacing: -.02em;
-      color: var(--ink-2); background: var(--card-soft);
-      border: 1.5px solid var(--line-2); border-radius: 11px; padding: 7px 8px;
-      box-shadow: 0 2px 0 var(--line-2);
-      transition: background .15s, color .15s, border-color .15s, box-shadow .15s, transform .08s;
-    }
-    .psw .psw-n {
-      font-size: 9.5px; font-weight: 900; line-height: 1.5;
-      background: var(--line-2); color: var(--ink-2); border-radius: 999px; padding: 0 5px; min-width: 15px; text-align: center;
-    }
-    .psw:hover { color: var(--blue-d); border-color: var(--blue-l2); background: var(--blue-l); }
-    .psw:active { transform: translateY(2px); box-shadow: none; }
-    .psw:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-    .psw.on { color: #fff; background: var(--blue-d); border-color: var(--blue-d); box-shadow: 0 2px 0 #1E40AF; }
-    .psw.on .psw-n { background: rgba(255, 255, 255, .26); color: #fff; }
-    .pane[hidden] { display: none !important; }
-    .pane { margin-top: 10px; }
 
     /* ① 요일별 편성표 */
     .prog-title-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; }
@@ -375,7 +356,9 @@
     .pc-av {
       flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
       background: var(--dc); color: #fff; font-size: 13px; font-weight: 900; line-height: 1;
+      overflow: hidden;
     }
+    .pc-av img { width: 100%; height: 100%; display: block; object-fit: cover; }
     .pc-body { min-width: 0; flex: 1 1 auto; }
     .pc-nm { margin: 0; display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
     .pc-nm b { font-size: 13.5px; font-weight: 900; letter-spacing: -.03em; color: var(--ink); }
@@ -429,8 +412,20 @@
       background: #F4B45C; border-radius: 5px; padding: 1px 5px;
     }
     .sa-meta { min-width: 0; flex: 1 1 auto; }
-    .sa-title { margin: 0; font-size: 14px; font-weight: 900; letter-spacing: -.03em; line-height: 1.35; color: #fff; }
-    .sa-artist { margin: 3px 0 0; font-size: 11.5px; font-weight: 700; color: #C6CEDD; }
+    .sa-title {
+      margin: 0; font-size: 14px; font-weight: 900; letter-spacing: -.03em; line-height: 1.35; color: #fff;
+      display: flex; align-items: center; gap: 7px;
+    }
+    /* 가수 프로필 — 이름 옆 원형 아바타 */
+    .sa-who { display: flex; align-items: center; gap: 8px; margin: 5px 0 0; min-width: 0; }
+    .sa-who-av {
+      flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
+      background-color: #333A48; background-size: cover; background-position: center;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+    }
+    .sa-who-tx { min-width: 0; }
+    .sa-artist { margin: 0; font-size: 11.5px; font-weight: 800; color: #E8ECF5; line-height: 1.3; }
+    .sa-artist-sub { margin: 2px 0 0; font-size: 9.5px; color: #9FA8BA; }
     .sa-chips { margin: 5px 0 0; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
     .si-g, .si-len { font-size: 9.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px; white-space: nowrap; }
     .si-g { color: #7C2D12; background: #FDF2E4; border: 1px solid #F0D9BD; }
@@ -497,7 +492,12 @@
     }
     .si-txt { min-width: 0; flex: 1 1 auto; }
     .si-t { margin: 0; font-size: 12px; font-weight: 900; letter-spacing: -.02em; color: var(--ink); line-height: 1.35; }
-    .si-a { margin: 3px 0 0; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .si-a { margin: 3px 0 0; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .si-who-av {
+      flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; overflow: hidden; order: -1;
+      background-color: #E7E2D6; background-size: cover; background-position: center;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .08);
+    }
     .si-who { font-size: 11px; font-weight: 900; color: var(--ink); letter-spacing: -.02em; }
     .si-m { margin: 3px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--ink-3); }
     .si-play {
@@ -538,7 +538,6 @@
       .prog-bar { max-width: calc(100% - 24px); padding: 0 16px; }
       .prog { padding: 13px 15px 13px; }
       .prog-h, .song-h { font-size: 15px; }
-      .psw { font-size: 13px; padding: 8px 10px; }
       .prog-tab { flex-direction: row; gap: 4px; padding: 7px 4px 6px; }
       .prog-tab .wt { font-size: 12px; }
       .prog-tab b { font-size: 14px; }
@@ -570,6 +569,165 @@
   <!-- 글자 크기 3단계 — 소·중·대 (2026-12-11) -->
   <link rel="stylesheet" href="assets/fx-readability.css?v=6" />
   <script src="assets/fx-readability.js?v=3"></script>
+  <style id="radio-views-css">
+    /* ── 라디오 3화면 셸 (2026-12-16 2차) ────────────────────────────
+       상단 스위치(📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 수치 암기송),
+       듣기 화면의 회차 목록 접이식 줄, 플레이어 옆 진행자 줄, 접이식 카드.
+       요일 카드 안의 회차 버튼(.pc-eps)은 페이지 스크립트가 채운다. */
+    .rtabs {
+      display: flex; gap: 5px; margin: 9px 0 0;
+      overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+    }
+    .rtabs::-webkit-scrollbar { display: none; }
+    .rtab {
+      flex: 1 1 0; min-width: 0; white-space: nowrap; cursor: pointer; font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      font-size: 12px; font-weight: 900; letter-spacing: -.02em; line-height: 1.2;
+      color: var(--ink-2); background: var(--card);
+      border: 1.5px solid var(--line-2); border-radius: 11px; padding: 8px 6px;
+      box-shadow: 0 2px 0 var(--line-2);
+      transition: background .15s, color .15s, border-color .15s, box-shadow .15s, transform .08s;
+    }
+    .rtab:hover { color: var(--blue-d); border-color: var(--blue-l2); background: var(--blue-l); }
+    .rtab:active { transform: translateY(2px); box-shadow: none; }
+    .rtab:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .rtab.on { color: #fff; background: var(--blue-d); border-color: var(--blue-d); box-shadow: 0 2px 0 #1E40AF; }
+    .rtab-ic { font-size: 12.5px; line-height: 1; }
+    .rtab-n {
+      font-size: 9.5px; font-weight: 900; line-height: 1.5;
+      background: var(--line-2); color: var(--ink-2); border-radius: 999px; padding: 0 5px; min-width: 15px; text-align: center;
+    }
+    .rtab.on .rtab-n { background: rgba(255, 255, 255, .26); color: #fff; }
+    @media (max-width: 400px) {
+      .rtab { font-size: 11px; padding: 8px 4px; gap: 3px; }
+      .rtab-ic { display: none; }
+    }
+    @media (min-width: 760px) {
+      .rtab { font-size: 13px; padding: 9px 10px; }
+    }
+
+    /* ── 듣기 화면: 회차 목록은 fx.js 가 접이식 세로 목록(.is-vlist/.rt-toggle)으로 만든다 ── */
+    .ep-slot { margin: 0; }
+    .ep-slot .ep-bar { max-width: none; margin: 10px 0 0; padding: 0; }
+    .ep-slot .ep-tabs { padding: 6px; }
+
+    /* ── 플레이어 옆 진행자(MC) 줄 ── */
+    .ep-mc {
+      display: flex; align-items: center; gap: 8px; margin: 8px 0 0;
+      background: var(--card-soft); border: 1px solid var(--line); border-radius: 12px;
+      padding: 6px 9px 6px 6px;
+    }
+    .ep-mc:empty { display: none; }
+    .ep-mc-av {
+      width: 38px; height: 38px; border-radius: 50%; overflow: hidden; flex: 0 0 auto;
+      background: var(--line-2); box-shadow: 0 3px 8px -4px rgba(15, 23, 42, .55), inset 0 0 0 1px rgba(15, 23, 42, .06);
+    }
+    .ep-mc-av img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .ep-mc-tx { min-width: 0; flex: 1 1 auto; font-size: 11.5px; line-height: 1.35; color: var(--ink-2);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ep-mc-tx .ep-mc-k { font-size: 9.5px; font-weight: 800; color: var(--ink-3); letter-spacing: .01em; margin-right: 3px; }
+    .ep-mc-tx b { font-size: 12.5px; font-weight: 900; color: var(--ink); letter-spacing: -.02em; }
+    .ep-mc-pg {
+      margin-left: auto; flex: 0 0 auto; font-size: 9.5px; font-weight: 800; letter-spacing: -.01em;
+      color: #fff; background: var(--dc, #475569); border-radius: 999px; padding: 2px 8px;
+      white-space: nowrap; max-width: 40%; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* ── 접이식 카드 (대본·MP3·숫자 지도) ── */
+    .fold { margin: 10px 0 0; }
+    .fold > summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center; gap: 7px;
+      padding: 10px 12px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 13px; box-shadow: var(--sh-1); color: var(--ink-2);
+      font-size: 12px; font-weight: 800; letter-spacing: -.01em;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .fold > summary::-webkit-details-marker { display: none; }
+    .fold > summary:hover { border-color: var(--line-2); }
+    .fold > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .fold .fold-n { font-size: 12px; font-weight: 900; color: var(--ink); white-space: nowrap; }
+    .fold .fold-t { min-width: 0; font-weight: 700; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fold .fold-i { margin-left: auto; font-style: normal; font-size: 10px; color: var(--ink-3); }
+    .fold[open] > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; color: var(--ink); }
+    .fold[open] > summary .fold-i { transform: rotate(180deg); }
+    .fold > .card {
+      margin-top: -1px !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important;
+    }
+    /* 플레이어 카드 안의 작은 접이식(MP3 내려받기) */
+    .fold-dl { margin: 8px 0 0; }
+    .fold-dl > summary {
+      padding: 7px 10px; font-size: 11px; border-radius: 11px; box-shadow: none;
+      background: var(--card-soft);
+    }
+    .fold-dl > summary .fold-i { display: none; }
+    .fold-dl .dl-row { margin-top: 8px; }
+    .fold-dl .player-hint { margin-top: 6px; }
+
+    /* 첫 화면: 숫자 지도 접기 */
+    .cover-more { margin: 8px 0 0; }
+    .cover-more > summary {
+      list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 800; letter-spacing: -.01em;
+      color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
+      border-radius: 999px; padding: 3px 10px;
+    }
+    .cover-more > summary::-webkit-details-marker { display: none; }
+    .cover-more > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    .cover-more .lede { margin-top: 8px; }
+    .player-label { display: none; }
+
+    /* 첫 화면 밀도 — 표지 제목·메타 알약 (2026-12-16 2차) */
+    .cover h1 { letter-spacing: -.04em; }
+    @media (max-width: 560px) {
+      .cover h1 { font-size: 23px; line-height: 1.28; }
+      .cover .eyebrow { font-size: 10px; }
+    }
+    .player-card .meta-row { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line-2); }
+    .fold-search { margin: 0; }
+    .fold-search > summary { padding: 9px 11px; }
+
+    /* ── 요일 카드 안의 회차(날짜) 버튼 ── */
+    .pc-eps { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line-2); }
+    .pc-eps-h { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; color: var(--ink-2); }
+    .pc-eps-h b { color: var(--dc, var(--blue-d)); }
+    .pc-play {
+      margin-top: 7px; width: 100%; display: flex; align-items: center; gap: 9px;
+      cursor: pointer; font-family: inherit; text-align: left;
+      background: var(--dc, var(--blue-d)); color: #fff; border: none; border-radius: 12px;
+      padding: 9px 11px; box-shadow: 0 2px 0 rgba(15, 23, 42, .18);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .pc-play:hover { filter: brightness(1.04); }
+    .pc-play:active { transform: translateY(1px); box-shadow: none; }
+    .pc-play:focus-visible { outline: 3px solid var(--dc, var(--blue)); outline-offset: 2px; }
+    .pc-play-ic { font-size: 12px; flex: 0 0 auto; }
+    .pc-play-tx { min-width: 0; display: block; }
+    .pc-play-tx b { display: block; font-size: 12.5px; font-weight: 900; letter-spacing: -.02em; }
+    .pc-play-tx em { display: block; margin-top: 2px; font-style: normal; font-size: 10.5px; opacity: .92; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pc-dates { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+    .pc-date {
+      cursor: pointer; font-family: inherit; display: inline-flex; align-items: baseline; gap: 4px;
+      padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line-2);
+      background: var(--card); color: var(--ink-2); font-size: 10.5px; font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .pc-date b { font-size: 11px; font-weight: 900; color: var(--ink); }
+    .pc-date:hover { border-color: var(--dc, var(--blue-l2)); color: var(--dc, var(--blue-d)); }
+    .pc-date:hover b { color: var(--dc, var(--blue-d)); }
+    .pc-date:focus-visible { outline: 3px solid var(--dc, var(--blue)); outline-offset: 2px; }
+    .pc-date.is-latest { border-color: var(--dc, var(--blue-l2)); }
+    .pc-date.is-latest b { color: var(--dc, var(--blue-d)); }
+    .pc-date.is-on { background: var(--dc, var(--blue-d)); border-color: var(--dc, var(--blue-d)); color: #fff; }
+    .pc-date.is-on b { color: #fff; }
+    .pc-date-n { font-style: normal; font-size: 9px; font-weight: 900; background: var(--dc, var(--blue-d)); color: #fff; border-radius: 5px; padding: 0 4px; }
+    .pc-date.is-on .pc-date-n { background: rgba(255, 255, 255, .26); }
+    .pc-empty {
+      margin: 7px 0 0; font-size: 11px; line-height: 1.6; color: var(--ink-3);
+      background: var(--card); border: 1px dashed var(--line-2); border-radius: 10px; padding: 8px 10px;
+    }
+    .pc-empty b { color: var(--ink); }
+  </style>
 </head>
 <body>
     <header class="topbar">
@@ -598,12 +756,19 @@
       <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
       <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
     </nav>
+
+    <div class="rtabs" role="tablist" aria-label="라디오 화면 전환">
+      <button type="button" class="rtab on" role="tab" id="rtab-listen" aria-controls="view-listen" aria-selected="true" tabindex="0"><span class="rtab-ic" aria-hidden="true">📻</span> 라디오 듣기</button>
+      <button type="button" class="rtab" role="tab" id="rtab-prog" aria-controls="view-prog" aria-selected="false" tabindex="-1"><span class="rtab-ic" aria-hidden="true">📅</span> 요일별 편성표</button>
+      <button type="button" class="rtab" role="tab" id="rtab-song" aria-controls="view-song" aria-selected="false" tabindex="-1"><span class="rtab-ic" aria-hidden="true">🎵</span> 수치 암기송 <span class="rtab-n" id="songCount">0</span></button>
+    </div>
     </div>
   </header>
 
+  <div class="rview" id="view-listen" role="tabpanel" aria-labelledby="rtab-listen">
   <!-- ══ 회차(날짜) 선택 — 누르면 그 회차 카드만 바뀐다 (2026-12-03) ══ -->
-  <div class="ep-bar">
-    <div class="ep-tabs" role="tablist" aria-label="라디오 회차(날짜) 선택">
+  <div class="ep-bar" id="epBar">
+    <div class="ep-tabs" id="epTabs" role="tablist" aria-label="라디오 회차(날짜) 선택">
 <button type="button" class="ep-tab on" role="tab" id="ep-tab-1216" aria-controls="ep-1216" aria-selected="true" tabindex="0" data-ep="2026-12-16" data-label="18편 · 2026-12-16" title="18편 · 2026-12-16 · 가루로 끊는 불꽃 — 세 식의 단위, 50과 45가 갈리는 자리 · 분말소화설비 NFTC 108"><b>18편</b><span class="d">12-16</span></button>
 <button type="button" class="ep-tab" role="tab" id="ep-tab-1215" aria-controls="ep-1215" aria-selected="false" tabindex="-1" data-ep="2026-12-15" data-label="17편 · 2026-12-15" title="17편 · 2026-12-15 · 얹히지 않는 거품 — 섞임과 부피가 갈리는 자리 · 포소화설비 NFTC 105"><b>17편</b><span class="d">12-15</span></button>
 <button type="button" class="ep-tab" role="tab" id="ep-tab-1214" aria-controls="ep-1214" aria-selected="false" tabindex="-1" data-ep="2026-12-14" data-label="16편 · 2026-12-14" title="16편 · 2026-12-14 · 연료면에 닿는 물 — 열두 개와 60분, 제어와 진압 사이 · 화재조기진압용 스프링클러설비 NFTC 103B"><b>16편</b><span class="d">12-14</span></button>
@@ -623,105 +788,24 @@
       <button type="button" class="ep-tab" role="tab" id="ep-tab-1130" aria-controls="ep-1130" aria-selected="false" tabindex="-1" data-ep="2026-11-30" data-label="2편 · 2026-11-30" title="2편 · 2026-11-30 — 초고층 건물의 연돌효과"><b>2편</b><span class="d">11-30</span></button>
       <button type="button" class="ep-tab" role="tab" id="ep-tab-1129" aria-controls="ep-1129" aria-selected="false" tabindex="-1" data-ep="2026-11-29" data-label="1편 · 2026-11-29" title="1편 · 2026-11-29 — 연소·폭발공학 · 소화약제 · 유체·건축방재"><b>1편</b><span class="d">11-29</span></button>
     </div>
-    <p class="ep-hint">📑 회차 목록을 펼치면 지난 회차가 날짜·편수·제목 순으로 이어집니다. 기본은 가장 최근 회차입니다.</p>
   </div>
 
-  <!-- ══ PROG-BEGIN ══ -->
-  <!-- 라디오 안내 — 요일별 편성표 · 수치 암기송 (정본 data/radio/programs.json · songs.json, tools/gen_programs_block.py 가 그린다) -->
-  <div class="prog-bar">
-    <div class="prog" id="progSched">
-      <div class="prog-switch" role="tablist" aria-label="라디오 안내 갈래">
-        <button type="button" class="psw on" role="tab" id="psw-prog" aria-controls="paneProg" aria-selected="true" tabindex="0"><span aria-hidden="true">📅</span> 요일별 편성표</button>
-        <button type="button" class="psw" role="tab" id="psw-song" aria-controls="paneSong" aria-selected="false" tabindex="-1"><span aria-hidden="true">🎵</span> 수치 암기송 <span class="psw-n" id="songCount">0</span></button>
-      </div>
-    <section class="pane" id="paneProg" role="tabpanel" aria-labelledby="psw-prog" tabindex="0">
-      <div class="prog-head">
-        <div class="prog-title-row">
-          <h2 class="prog-h" id="progTitle"><span aria-hidden="true">📅</span> 요일별 편성표</h2>
-          <span class="prog-today" id="progToday">오늘은 수요일 · 함정 깨기 퀴즈쇼</span>
-        </div>
-        <p class="prog-sub">요일마다 방송도 진행자도 다릅니다. 요일을 누르면 방송·아나운서·특징이 바뀌고, 매일 마지막은 「오늘의 수치 암기송」으로 끝납니다.</p>
-      </div>
-      <div class="prog-tabs" role="tablist" aria-label="요일별 라디오 편성">
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-mon" aria-controls="prog-mon" aria-selected="false" tabindex="-1" data-day="mon" style="--dc:#2F6FED" title="월요일 · 새벽 설계실 브리핑 · 한도현"><span class="wt" aria-hidden="true">📐</span><b>월</b><span class="tc" aria-hidden="true">설계실 브리핑</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-tue" aria-controls="prog-tue" aria-selected="false" tabindex="-1" data-day="tue" style="--dc:#E23A2E" title="화요일 · 현장 르포: 불타는 119 · 서지훈 · 최윤재"><span class="wt" aria-hidden="true">🚒</span><b>화</b><span class="tc" aria-hidden="true">현장 르포</span></button>
-        <button type="button" class="prog-tab on is-today" role="tab" id="prog-tab-wed" aria-controls="prog-wed" aria-selected="true" tabindex="0" data-day="wed" style="--dc:#F59E0B" title="수요일 · 함정 깨기 퀴즈쇼 · 박세라 · 정해든"><span class="wt" aria-hidden="true">🎯</span><b>수</b><span class="tc" aria-hidden="true">함정 퀴즈쇼</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-thu" aria-controls="prog-thu" aria-selected="false" tabindex="-1" data-day="thu" style="--dc:#7C3AED" title="목요일 · 법령·설계 청문회 · 임재혁"><span class="wt" aria-hidden="true">⚖️</span><b>목</b><span class="tc" aria-hidden="true">법령 청문회</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-fri" aria-controls="prog-fri" aria-selected="false" tabindex="-1" data-day="fri" style="--dc:#DB2777" title="금요일 · 수험생 심야 상담소 · 서다인 · 오태준"><span class="wt" aria-hidden="true">🌙</span><b>금</b><span class="tc" aria-hidden="true">심야 상담소</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-sat" aria-controls="prog-sat" aria-selected="false" tabindex="-1" data-day="sat" style="--dc:#0D9488" title="토요일 · 단위·설계 감각 스튜디오 · 차수현"><span class="wt" aria-hidden="true">🧮</span><b>토</b><span class="tc" aria-hidden="true">단위 감각</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-sun" aria-controls="prog-sun" aria-selected="false" tabindex="-1" data-day="sun" style="--dc:#B45309" title="일요일 · 주간 총정리 모닝 매거진 · 이도담 · 한도현"><span class="wt" aria-hidden="true">📰</span><b>일</b><span class="tc" aria-hidden="true">주간 매거진</span></button>
-      </div>
-      <div class="prog-panels">
-        <article class="prog-card" role="tabpanel" id="prog-mon" aria-labelledby="prog-tab-mon" data-day="mon" style="--dc:#2F6FED" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">📐</span> 월요일</span><span class="pc-fmt">1인 단독 마스터 해설</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「새벽 설계실 브리핑」</h3><p class="pc-tag">도면 한 장을 펴 놓고, 왜 그 자리에 그 설비가 있는지를 아침에 정리합니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true">한</span><div class="pc-body"><p class="pc-nm"><b>한도현</b><span class="pc-role">설계실 수석 브리퍼</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">낮고 또박또박, 도면을 짚듯 끊어 말합니다.</p><p class="pc-catch">“그림 한 장이면 충분합니다. 원리부터, 계통 순서대로.”</p></div></div></div><ul class="pc-feat"><li>계통도를 말로 다시 그립니다 — 수원에서 가압, 배관, 방출구까지 순서를 소리로 남깁니다.</li><li>수치가 나오면 표의 위치를 먼저 밝힙니다. 같은 숫자가 두 표에 붙는 자리를 가릅니다.</li><li>한 주의 첫 방송이라 결론을 먼저, 근거를 뒤에 붙입니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>브리핑에서 가장 자주 헷갈린 수치 두세 개를 도면 순서대로 이어 부릅니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-tue" aria-labelledby="prog-tab-tue" data-day="tue" style="--dc:#E23A2E" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">🚒</span> 화요일</span><span class="pc-fmt">2인 — 현장 기자 · 기술사 문답</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「현장 르포: 불타는 119」</h3><p class="pc-tag">출동 기록 한 장에서 시작해, 불이 왜 그렇게 번졌는지를 끝까지 따라갑니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true">서</span><div class="pc-body"><p class="pc-nm"><b>서지훈</b><span class="pc-role">현장 르포 기자</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">빠른 호흡의 취재 화법, 현장을 되짚습니다.</p><p class="pc-catch">“현장은 늘 같은 자리에서 무너집니다. 그 자리를 찾아갑니다.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true">최</span><div class="pc-body"><p class="pc-nm"><b>최윤재</b><span class="pc-role">설비 감정 기술사</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-assistant-5</code></span></p><p class="pc-tone">차분하게 질문을 기준표로 되받습니다.</p><p class="pc-catch">“사진이 보여주는 건 결과입니다. 원인은 제가 짚죠.”</p></div></div></div><ul class="pc-feat"><li>도착, 첫 징후, 갈림길 — 세 장면만 남기고 사례를 재구성합니다(실명·업체명 없이).</li><li>기자가 모르는 척 묻고 기술사가 교정하는 구조라, 듣는 사람의 오답이 먼저 나옵니다.</li><li>사건에서 나온 기준 한 줄(방출시간·차압·유량)을 마지막에 다시 확인합니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>그날 사건의 수치를 사건이 진행된 순서대로 이어 부릅니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-wed" aria-labelledby="prog-tab-wed" data-day="wed" style="--dc:#F59E0B" tabindex="0"><div class="pc-top"><span class="pc-day"><span aria-hidden="true">🎯</span> 수요일</span><span class="pc-fmt">2인 — MC · 도전자 콩트</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「함정 깨기 퀴즈쇼」</h3><p class="pc-tag">오답을 부수는 게 목적입니다. 예외와 경계값을 웃으면서 몸에 붙입니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true">박</span><div class="pc-body"><p class="pc-nm"><b>박세라</b><span class="pc-role">퀴즈쇼 MC</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">경쾌하게, 오답에 이유를 먼저 붙입니다.</p><p class="pc-catch">“틀려도 됩니다. 왜 틀렸는지는 가져가세요.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true">정</span><div class="pc-body"><p class="pc-nm"><b>정해든</b><span class="pc-role">도전자</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">자신만만하게 함정에 빠졌다가 바로 납득.</p><p class="pc-catch">“이번엔 맞습니다… 아, 또 경계값이었네요.”</p></div></div></div><ul class="pc-feat"><li>오답 3개 이하 — 제시, 즉시 교정, 근거 한 문장, 한 줄 정리로 끝냅니다.</li><li>한 회차에 예외와 경계값을 딱 두 개만 끝까지 다룹니다.</li><li>웃음은 말투의 리듬에서만 나옵니다. 일상 잡담은 없습니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 틀린 함정의 숫자만 모아 정답 순서대로 부릅니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-thu" aria-labelledby="prog-tab-thu" data-day="thu" style="--dc:#7C3AED" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">⚖️</span> 목요일</span><span class="pc-fmt">1인 심층 분석</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「법령·설계 청문회」</h3><p class="pc-tag">조문이 왜 그렇게 쓰였는지, 설치 취지까지 증인석에 세웁니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true">임</span><div class="pc-body"><p class="pc-nm"><b>임재혁</b><span class="pc-role">기준 분석관</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-storyteller-9</code></span></p><p class="pc-tone">낮게 깔리되 문장 끝을 흐리지 않습니다.</p><p class="pc-catch">“숫자는 증거입니다. 왜 그 숫자인지가 판결입니다.”</p></div></div></div><ul class="pc-feat"><li>조문 번호와 개정 연혁은 읽지 않습니다. 취지와 설계의도만 다룹니다.</li><li>기준이 갈리는 지점 하나를 골라 끝까지 파고듭니다.</li><li>수치마다 &#x27;왜 이 값인가&#x27;를 한 줄로 남깁니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>그날 다툰 수치 하나를 판결문처럼 또박또박 불러 줍니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-fri" aria-labelledby="prog-tab-fri" data-day="fri" style="--dc:#DB2777" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">🌙</span> 금요일</span><span class="pc-fmt">2인 — 후배 · 선배 코칭 토크</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「수험생 심야 상담소」</h3><p class="pc-tag">이름은 심야, 듣는 건 아침 — 밤에 막힌 것을 아침에 풉니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true">서</span><div class="pc-body"><p class="pc-nm"><b>서다인</b><span class="pc-role">수험생 후배</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-assistant-3</code></span></p><p class="pc-tone">솔직하게 &#x27;이게 자꾸 헷갈려요&#x27;로 시작합니다.</p><p class="pc-catch">“헷갈리는 게 아니라, 아직 갈림길을 안 봤을 뿐이죠.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true">오</span><div class="pc-body"><p class="pc-nm"><b>오태준</b><span class="pc-role">선배 기술사</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-storyteller-1</code></span></p><p class="pc-tone">편한 존댓말로 비유 하나, 확인 질문으로 닫습니다.</p><p class="pc-catch">“외우지 마세요. 나란히 놓고 비교하면 안 잊힙니다.”</p></div></div></div><ul class="pc-feat"><li>비슷한 두 설비를 표가 아니라 대화로 비교합니다.</li><li>암기 요령 대신 판단 순서를 알려 줍니다 — 무엇부터 확인하는지.</li><li>상담 톤은 둘 다 존댓말로 유지합니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 나란히 비교한 두 설비의 숫자를 짝으로 불러 줍니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-sat" aria-labelledby="prog-tab-sat" data-day="sat" style="--dc:#0D9488" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">🧮</span> 토요일</span><span class="pc-fmt">1인 집중 해설</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「단위·설계 감각 스튜디오」</h3><p class="pc-tag">숫자 뒤의 물리적 의미부터 — 단위가 말해 주는 설계 감각을 정리합니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true">차</span><div class="pc-body"><p class="pc-nm"><b>차수현</b><span class="pc-role">단위·설계 감각 해설자</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-assistant-5</code></span></p><p class="pc-tone">차분하게 단위부터 짚고, 그 값이 뜻하는 바를 풀어 줍니다.</p><p class="pc-catch">“단위를 알면, 그 값이 왜 그런지가 보입니다.”</p></div></div></div><ul class="pc-feat"><li>기호와 단위를 하나씩 풀어, 그 값이 무엇을 재는지 밝힙니다.</li><li>같은 값을 단위만 바꿔 놓고 감각이 어떻게 달라지는지 봅니다.</li><li>복잡한 식 전개는 줄이고, 설계에서 만나는 자리(활동반경·높이·시간)로 옮겨 놓고 봅니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 다룬 단위와 그 값이 뜻하는 바를 짝으로 불러 줍니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-sun" aria-labelledby="prog-tab-sun" data-day="sun" style="--dc:#B45309" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">📰</span> 일요일</span><span class="pc-fmt">2인 — 주말 스페셜 (진행 · 패널)</span><span class="pc-slot">07:00 · 20~22분</span></div><h3 class="pc-title">「주간 총정리 모닝 매거진」</h3><p class="pc-tag">한 주에 지나간 설비들을 한자리에 놓고, 갈리는 자리만 다시 봅니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true">이</span><div class="pc-body"><p class="pc-nm"><b>이도담</b><span class="pc-role">주말 매거진 진행</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">밝고 정돈된 진행, 한 주를 순서대로 짚습니다.</p><p class="pc-catch">“이번 주에 지나간 것, 오늘 한 장에 접어 드립니다.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true">한</span><div class="pc-body"><p class="pc-nm"><b>한도현</b><span class="pc-role">주간 패널 (설계실)</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">월요일 브리퍼가 그대로 패널로 — 계통 관점.</p><p class="pc-catch">“지난주 도면을 다시 펴 보죠. 어디서 갈렸는지 금방 보입니다.”</p></div></div></div><ul class="pc-feat"><li>월~토에 다룬 설비를 한 주제씩 한 문장으로 접습니다.</li><li>비슷한 설비끼리 갈리는 지점만 표로 세워 다시 확인합니다.</li><li>다음 주에 이어질 축을 예고로 남깁니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>한 주의 수치를 요일 순서대로 이어 부르는 긴 암기송입니다.</p></div></article>
-      </div>
-      <p class="prog-note">🎙 같은 목소리 키는 음색도 같습니다 — 한 회차에 두 역할을 함께 세우지 않습니다. 이름·직함·목소리 키 정본은 <code>data/radio/programs.json</code>.
-    </section>
-    <section class="pane" id="paneSong" role="tabpanel" aria-labelledby="psw-song" tabindex="0" hidden>
-      <h2 class="song-h"><span aria-hidden="true">🎵</span> 수치 암기송 모음 <span class="song-h-n" id="songCount2">0곡</span></h2>
-      <p class="song-sub">매일 아침 라디오 마지막 코너 「오늘의 수치 암기송」을 노래만 따로 모은 목록입니다. 회차마다 가수(예명)와 장르가 달라지고, 본편에서는 진행자가 그 가수를 소개한 뒤 노래가 나갑니다 — 여기에는 소개 멘트 없이 노래만 담았습니다. 앨범 자켓을 누르면 가사가 따라가는 플레이어가 열립니다.</p>
 
-      <div class="sa is-preview" id="saPlayer">
-        <div class="sa-main">
-          <div class="sa-art is-preview" id="saArt" role="img" aria-label="앨범 자켓"></div>
-          <div class="sa-meta">
-            <p class="sa-title" id="saTitle">첫 암기송을 준비 중입니다</p>
-            <p class="sa-artist" id="saArtist">2026-12-17(목) 07:00 · 라디오 19편 마지막</p>
-            <p class="sa-chips" id="saChips"><span class="si-g" id="saGenre">장르 미정</span><span class="si-len" id="saLen">0:00</span></p>
-          </div>
-        </div>
-        <div class="sa-seek">
-          <span class="sa-time" id="saCur">0:00</span>
-          <input type="range" id="saSeek" min="0" max="1000" value="0" step="1" aria-label="재생 위치" disabled>
-          <span class="sa-time" id="saDur">0:00</span>
-        </div>
-        <div class="sa-ctrl">
-          <button type="button" class="sa-ic" data-sp="prev" aria-label="이전 곡">⏮</button>
-          <button type="button" class="sa-ic sa-play" data-sp="play" id="spPlay" aria-label="재생">▶︎</button>
-          <button type="button" class="sa-ic" data-sp="next" aria-label="다음 곡">⏭</button>
-          <button type="button" class="sa-ic" data-sp="repeat" id="spRepeat" aria-pressed="false" aria-label="반복 재생">🔁</button>
-          <button type="button" class="sa-all" data-sp="playall">▶︎ 전체 연속 재생</button>
-        </div>
-        <div class="sa-lyr" id="saLyrics" aria-label="가사">
-          <p class="sa-lyr-empty" id="saLyrEmpty">내일 2026-12-17(목) 첫 곡부터 이 자리에서 가사가 흐르고, 지금 부르는 줄이 밝아집니다.</p>
-        </div>
-        <audio id="songAudio" preload="metadata"></audio>
-      </div>
-
-      <ul class="song-list" id="songList" hidden></ul>
-      <div class="song-empty" id="songEmpty">
-        <p class="se-t">첫 암기송은 2026-12-17 (목) 아침에 나옵니다</p>
-        <p class="se-d">그날부터 매일 한 곡씩 이 화면에 앨범으로 쌓입니다. 방송 마지막 코너를 그대로 따로 저장한 파일이라, 이동 중에는 암기송만 이어 들을 수 있습니다.</p>
-        <ul class="se-spec">
-          <li>회차마다 가수(예명)·보컬·장르가 달라집니다 — 요일에 고정된 가수는 없습니다.</li>
-          <li>한 곡 40~70초 — 그날 외우기 어려운 핵심 수치 2~4개만 담습니다.</li>
-          <li>가사는 방송 표기 그대로, 숫자와 단위까지 노래로 부릅니다.</li>
-          <li>파일 <code>audio/songs/YYYY-MM-DD.mp3</code> · 목록 <code>data/radio/songs.json</code></li>
-        </ul>
-      </div>
-      <p class="song-spec">🎧 곡이 쌓이면 이 목록이 자동으로 채워집니다 — 페이지를 고칠 필요 없이 파일과 목록 한 줄만 늘리면 됩니다.</p>
-    </section>
-    </div>
-  </div>
-  <!-- ══ PROG-END ══ -->
-
-  <!-- 🔍 라디오 검색 (2026-12-09 5차 13번) — 회차 제목과 마당 본문에서 찾는다 -->
+  <!-- 🔍 라디오 검색 (2026-12-09 5차 13번) — 첫 화면은 재생기부터. 검색은 한 줄로 접어 둔다 -->
   <div class="container" style="padding-top:8px;">
-    <div class="fx5-search" id="rdSearch">
-      <div class="fx5-search-box">
-        <span aria-hidden="true">🔍</span>
-        <input id="rdSearchQ" type="search" inputmode="search" autocomplete="off"
-               placeholder="회차·마당 키워드로 찾기 (예: 물분무, 600 ㎡, 교차회로)" aria-label="라디오 검색" />
-        <button type="button" class="fx5-search-clear" aria-label="검색어 지우기">✕</button>
+    <details class="fold fold-search">
+      <summary><span aria-hidden="true">🔍</span> <b class="fold-n">회차·마당 검색</b><span class="fold-t">회차 제목과 마당 본문에서 찾기</span><i class="fold-i" aria-hidden="true">▾</i></summary>
+      <div class="fx5-search" id="rdSearch">
+        <div class="fx5-search-box">
+          <span aria-hidden="true">🔍</span>
+          <input id="rdSearchQ" type="search" inputmode="search" autocomplete="off"
+                 placeholder="회차·마당 키워드로 찾기 (예: 물분무, 600 ㎡, 교차회로)" aria-label="라디오 검색" />
+          <button type="button" class="fx5-search-clear" aria-label="검색어 지우기">✕</button>
+        </div>
+        <span class="fx5-search-count" id="rdSearchCount">—</span>
       </div>
-      <span class="fx5-search-count" id="rdSearchCount">—</span>
-    </div>
-    <p class="fx5-search-none" id="rdSearchNone">맞는 마당이 없습니다. 검색어를 줄이거나 회차를 바꿔 보세요.</p>
+      <p class="fx5-search-none" id="rdSearchNone">맞는 마당이 없습니다. 검색어를 줄이거나 회차를 바꿔 보세요.</p>
+    </details>
   </div>
 
   <main class="container">
@@ -733,14 +817,41 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.18</span>
       <h1>가루로 끊는 불꽃<br/><em>세 식의 단위, 50과 45가 갈리는 자리</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         고체를 잘게 갈아 같은 질량의 면적을 늘리는 설비입니다.
         <b>1 ㎏이 만드는 136 ㎡</b>, <b>체적 1 ㎥당 0.60·0.36·0.24 ㎏</b>,
         <b>개구부 가산 4.5·2.7·1.8 ㎏/㎡</b>, <b>호스릴 저장량 50과 분당 방출량 45</b>,
         <b>질소 40 L/㎏과 10 L/㎏</b>, <b>충전비 0.8과 1.5</b>까지
         숫자마다 어느 표의 값이고 무엇을 막는 값인지 따라갑니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 18편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 18편 · 2026-12-16 · 질문-답변 (선히·인준)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-16" data-fx-report-label="라디오 18편 · 2026-12-16 · 가루로 끊는 불꽃" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">18편. 가루로 끊는 불꽃 — 분말소화설비 NFTC 108</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-16.mp3?v=1">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-16.mp3?v=1">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-16.mp3?v=1" download="소방기술사_라디오_18편_2026-12-16.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">21:52 · 7.5 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_18편_2026-12-16.mp3</p>
+      </div>
+      </details>
+      <div class="fq-radio-check">
+        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-16" aria-pressed="false">✓ 오늘 회차 들었어요</button>
+        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
+      </div>
       <div class="meta-row">
         <span class="meta-pill">18편</span>
         <span class="meta-pill">2026-12-16</span>
@@ -750,31 +861,10 @@
       </div>
     </article>
 
-    <!-- ══ 18편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 18편 · 2026-12-16 · 질문-답변 (선히·인준)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-16" data-fx-report-label="라디오 18편 · 2026-12-16 · 가루로 끊는 불꽃" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">18편. 가루로 끊는 불꽃 — 분말소화설비 NFTC 108</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-16.mp3?v=1">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-16.mp3?v=1">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-16.mp3?v=1" download="소방기술사_라디오_18편_2026-12-16.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">21:52 · 7.5 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_18편_2026-12-16.mp3</p>
-      </div>
-      <div class="fq-radio-check">
-        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-16" aria-pressed="false">✓ 오늘 회차 들었어요</button>
-        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 18편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">18편에서 다루는 것 — 질문 네 개로 여는 열 마당</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>18편에서 다루는 것 — 질문 네 개로 여는 열 마당</h2>
 
@@ -906,6 +996,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <article class="card quiz-card">
       <h2 class="sec-h"><span class="n">확인</span>듣고 바로 확인하는 3문항</h2>
@@ -971,14 +1062,41 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.17</span>
       <h1>얹히지 않는 거품<br/><em>섞임과 부피가 갈리는 자리</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         물을 공기로 부풀려 유면 위에 얹는 설비입니다.
         <b>팽창비 표의 두 줄과 20~80의 빈 구간</b>, <b>관포체적 1 ㎥당 1.25·0.31·0.18 L</b>,
         <b>8,000과 6,000을 바꿀 때의 25 %와 33.3 %</b>, <b>최대값을 쓰는 자리와 더하는 자리</b>,
         <b>2 × 2.1 × cos 45°가 만드는 2.96 m</b>까지
         숫자마다 무엇을 막으려고 생긴 값인지 따라갑니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 17편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 17편 · 2026-12-15 · 사례 스토리텔링 (선히·인준)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-15" data-fx-report-label="라디오 17편 · 2026-12-15 · 얹히지 않는 거품" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">17편. 얹히지 않는 거품 — 포소화설비 NFTC 105</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-15.mp3?v=1">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-15.mp3?v=1">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-15.mp3?v=1" download="소방기술사_라디오_17편_2026-12-15.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">22:57 · 7.9 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_17편_2026-12-15.mp3</p>
+      </div>
+      </details>
+      <div class="fq-radio-check">
+        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-15" aria-pressed="false">✓ 오늘 회차 들었어요</button>
+        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
+      </div>
       <div class="meta-row">
         <span class="meta-pill">17편</span>
         <span class="meta-pill">2026-12-15</span>
@@ -988,31 +1106,10 @@
       </div>
     </article>
 
-    <!-- ══ 17편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 17편 · 2026-12-15 · 사례 스토리텔링 (선히·인준)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-15" data-fx-report-label="라디오 17편 · 2026-12-15 · 얹히지 않는 거품" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">17편. 얹히지 않는 거품 — 포소화설비 NFTC 105</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-15.mp3?v=1">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-15.mp3?v=1">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-15.mp3?v=1" download="소방기술사_라디오_17편_2026-12-15.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">22:57 · 7.9 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_17편_2026-12-15.mp3</p>
-      </div>
-      <div class="fq-radio-check">
-        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-15" aria-pressed="false">✓ 오늘 회차 들었어요</button>
-        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 17편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">17편에서 다루는 것 — 한 현장을 따라가는 열한 마당</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>17편에서 다루는 것 — 한 현장을 따라가는 열한 마당</h2>
 
@@ -1155,6 +1252,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <article class="card quiz-card">
       <h2 class="sec-h"><span class="n">확인</span>듣고 바로 확인하는 3문항</h2>
@@ -1224,14 +1322,41 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.16</span>
       <h1>연료면에 닿는 물<br/><em>열두 개와 60분, 제어와 진압 사이</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         불이 붙은 연료 더미의 윗면을 젖게 해 연소를 끊는 설비입니다.
         <b>13.7 m 층고와 1,000분의 168</b>, <b>가장 먼 가지배관 3개에 각각 4개</b>,
         <b>수원의 60분과 비상전원의 20분</b>, <b>표가 요구하는 0.28 ㎫와 0.17 ㎫의 자리</b>,
         <b>반사판과 저장물 사이 914 ㎜</b>까지
         숫자마다 무엇을 막으려고 생긴 값인지 따라갑니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 16편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 16편 · 2026-12-14 · 비교·함정 대조 (선히·인준)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-14" data-fx-report-label="라디오 16편 · 2026-12-14 · 연료면에 닿는 물" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">16편. 연료면에 닿는 물 — 화재조기진압용 스프링클러설비</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-14.mp3?v=1">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-14.mp3?v=1">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-14.mp3?v=1" download="소방기술사_라디오_16편_2026-12-14.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">20:57 · 7.2 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_16편_2026-12-14.mp3</p>
+      </div>
+      </details>
+      <div class="fq-radio-check">
+        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-14" aria-pressed="false">✓ 오늘 회차 들었어요</button>
+        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
+      </div>
       <div class="meta-row">
         <span class="meta-pill">16편</span>
         <span class="meta-pill">2026-12-14</span>
@@ -1241,31 +1366,10 @@
       </div>
     </article>
 
-    <!-- ══ 16편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 16편 · 2026-12-14 · 비교·함정 대조 (선히·인준)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-14" data-fx-report-label="라디오 16편 · 2026-12-14 · 연료면에 닿는 물" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">16편. 연료면에 닿는 물 — 화재조기진압용 스프링클러설비</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-14.mp3?v=1">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-14.mp3?v=1">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-14.mp3?v=1" download="소방기술사_라디오_16편_2026-12-14.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">20:57 · 7.2 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_16편_2026-12-14.mp3</p>
-      </div>
-      <div class="fq-radio-check">
-        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-14" aria-pressed="false">✓ 오늘 회차 들었어요</button>
-        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 16편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">16편에서 다루는 것 — 나란히 놓고 보는 열 마당</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>16편에서 다루는 것 — 나란히 놓고 보는 열 마당</h2>
 
@@ -1396,6 +1500,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <article class="card quiz-card">
       <h2 class="sec-h"><span class="n">확인</span>듣고 바로 확인하는 3문항</h2>
@@ -1461,14 +1566,41 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.15</span>
       <h1>빼는 구멍은 위에, 넣는 구멍은 아래에<br/><em>거실 제연설비, 40,000과 45,000 사이</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         불이 난 거실에서 연기를 직접 빼내는 설비입니다.
         <b>배출량이 400 ㎡와 직경 40 m 원으로 갈리는 이유</b>, <b>제연경계의 폭 0.6 m와 수직거리 2 m가 서로를 조이는 값</b>,
         <b>배출구는 구역 각 부분에서 10 m, 유입구는 바닥 1.5 m</b>, <b>유입 순간 5 ㎧와 바닥 상향 1 ㎧</b>,
         <b>배출구별·유입구별 60 %와 합계 설계량</b>까지
         숫자마다 무엇을 막으려고 생긴 값인지 따라갑니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 15편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 15편 · 2026-12-13 · 호스트·게스트 대화 (선히·인준)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-13" data-fx-report-label="라디오 15편 · 2026-12-13 · 빼는 구멍은 위에, 넣는 구멍은 아래에" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">15편. 빼는 구멍은 위에, 넣는 구멍은 아래에 — 거실 제연설비</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-13.mp3?v=1">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-13.mp3?v=1">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-13.mp3?v=1" download="소방기술사_라디오_15편_2026-12-13.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">24:06 · 8.3 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_15편_2026-12-13.mp3</p>
+      </div>
+      </details>
+      <div class="fq-radio-check">
+        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-13" aria-pressed="false">✓ 오늘 회차 들었어요</button>
+        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
+      </div>
       <div class="meta-row">
         <span class="meta-pill">15편</span>
         <span class="meta-pill">2026-12-13</span>
@@ -1478,31 +1610,10 @@
       </div>
     </article>
 
-    <!-- ══ 15편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 15편 · 2026-12-13 · 호스트·게스트 대화 (선히·인준)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-13" data-fx-report-label="라디오 15편 · 2026-12-13 · 빼는 구멍은 위에, 넣는 구멍은 아래에" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">15편. 빼는 구멍은 위에, 넣는 구멍은 아래에 — 거실 제연설비</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-13.mp3?v=1">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-13.mp3?v=1">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-13.mp3?v=1" download="소방기술사_라디오_15편_2026-12-13.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">24:06 · 8.3 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_15편_2026-12-13.mp3</p>
-      </div>
-      <div class="fq-radio-check">
-        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-13" aria-pressed="false">✓ 오늘 회차 들었어요</button>
-        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 15편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">15편에서 다루는 것 — 묻고 답하는 아홉 마당</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>15편에서 다루는 것 — 묻고 답하는 아홉 마당</h2>
 
@@ -1633,6 +1744,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <article class="card quiz-card">
       <h2 class="sec-h"><span class="n">확인</span>듣고 바로 확인하는 3문항</h2>
@@ -1697,14 +1809,41 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.14</span>
       <h1>닫힌 문은 압력, 열린 문은 속도<br/><em>계단실·부속실 제연설비, 40 ㎩와 110 N 사이에서</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         연기를 빨아들이는 설비가 아니라, 공기로 문턱을 넘지 못하게 만드는 설비입니다.
         <b>40 ㎩는 하한이고 위쪽은 개방력 110 N이 누르는 이유</b>, <b>차압이 손잡이 힘에 더하는 몫 46.7 N을 실제 개방력으로 읽으면 안 되는 까닭</b>,
         <b>70 %가 열린 문이 아니라 닫힌 나머지 층의 값</b>, <b>거실 0.7 ㎧와 복도 0.5 ㎧</b>,
         <b>창문까지 세는 누설량과 0.058에서 117.438까지의 전개</b>, <b>나가는 길이 막히면 차압도 준다</b>는 데까지
         수치마다 무엇을 막으려고 생긴 값인지 따라갑니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 14편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 14편 · 2026-12-12 · 청취자·강사 질문-답변 (선히·인준)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-12" data-fx-report-label="라디오 14편 · 2026-12-12 · 닫힌 문은 압력, 열린 문은 속도" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">14편. 닫힌 문은 압력, 열린 문은 속도 — 특별피난계단의 계단실 및 부속실 제연설비</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-12.mp3?v=1">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-12.mp3?v=1">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-12.mp3?v=1" download="소방기술사_라디오_14편_2026-12-12.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">25:43 · 9.3 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_14편_2026-12-12.mp3</p>
+      </div>
+      </details>
+      <div class="fq-radio-check">
+        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-12" aria-pressed="false">✓ 오늘 회차 들었어요</button>
+        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
+      </div>
       <div class="meta-row">
         <span class="meta-pill">14편</span>
         <span class="meta-pill">2026-12-12</span>
@@ -1714,31 +1853,10 @@
       </div>
     </article>
 
-    <!-- ══ 14편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 14편 · 2026-12-12 · 청취자·강사 질문-답변 (선히·인준)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-12" data-fx-report-label="라디오 14편 · 2026-12-12 · 닫힌 문은 압력, 열린 문은 속도" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">14편. 닫힌 문은 압력, 열린 문은 속도 — 특별피난계단의 계단실 및 부속실 제연설비</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-12.mp3?v=1">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-12.mp3?v=1">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-12.mp3?v=1" download="소방기술사_라디오_14편_2026-12-12.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">25:43 · 9.3 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_14편_2026-12-12.mp3</p>
-      </div>
-      <div class="fq-radio-check">
-        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-12" aria-pressed="false">✓ 오늘 회차 들었어요</button>
-        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 14편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">14편에서 다루는 것 — 질문 하나에 마당 하나</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>14편에서 다루는 것 — 질문 하나에 마당 하나</h2>
 
@@ -1864,6 +1982,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <article class="card quiz-card">
       <h2 class="sec-h"><span class="n">확인</span>듣고 바로 확인하는 3문항</h2>
@@ -1928,14 +2047,41 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.13</span>
       <h1>소방대의 네 걸음<br/><em>송수구 65 ㎜에서 최상층 노즐 0.35 ㎫까지</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         소방대가 건물에 도착해 물을 밀어 넣는 순서를 그대로 따라갑니다 —
         송수구, 주배관, 방수구, 방수기구함, 펌프실, 전원실.
         <b>31 m와 70 m가 서로 다른 자리를 재는 이유</b>, <b>2,400 L/min이 노즐 방수량이 아닌 까닭</b>,
         <b>150 %와 175 %가 각각 다른 자리</b>, <b>0.35 ㎫이 모든 건물의 값이 아닌 이유</b>,
         <b>송수했는데 물이 안 올라올 때 먼저 볼 곳</b>까지, 기준이 왜 그렇게 정해졌는지로 잇습니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 13편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 13편 · 2026-12-11 · 1인 현장 브리핑 (인준)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-11" data-fx-report-label="라디오 13편 · 2026-12-11 · 소방대의 네 걸음 — 연결송수관설비" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">13편. 소방대의 네 걸음 — 연결송수관설비, 송수구 65 ㎜에서 최상층 노즐 0.35 ㎫까지</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-11.mp3?v=1">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-11.mp3?v=1">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-11.mp3?v=1" download="소방기술사_라디오_13편_2026-12-11.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">21:51 · 7.5 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_13편_2026-12-11.mp3</p>
+      </div>
+      </details>
+      <div class="fq-radio-check">
+        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-11" aria-pressed="false">✓ 오늘 회차 들었어요</button>
+        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
+      </div>
       <div class="meta-row">
         <span class="meta-pill">13편</span>
         <span class="meta-pill">2026-12-11</span>
@@ -1945,31 +2091,10 @@
       </div>
     </article>
 
-    <!-- ══ 13편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 13편 · 2026-12-11 · 1인 현장 브리핑 (인준)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-11" data-fx-report-label="라디오 13편 · 2026-12-11 · 소방대의 네 걸음 — 연결송수관설비" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">13편. 소방대의 네 걸음 — 연결송수관설비, 송수구 65 ㎜에서 최상층 노즐 0.35 ㎫까지</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-11.mp3?v=1">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-11.mp3?v=1">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-11.mp3?v=1" download="소방기술사_라디오_13편_2026-12-11.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">21:51 · 7.5 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_13편_2026-12-11.mp3</p>
-      </div>
-      <div class="fq-radio-check">
-        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-11" aria-pressed="false">✓ 오늘 회차 들었어요</button>
-        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 13편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">13편에서 다루는 것 — 소방대의 동선을 따라 열 마당</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>13편에서 다루는 것 — 소방대의 동선을 따라 열 마당</h2>
 
@@ -2110,6 +2235,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <article class="card quiz-card">
       <h2 class="sec-h"><span class="n">확인</span>듣고 바로 확인하는 3문항</h2>
@@ -2174,15 +2300,42 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.12</span>
       <h1>같은 숫자가 두 자리에 붙는 곳<br/><em>옥내소화전설비, 수원에서 노즐까지</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         수원은 몇 ㎥를 담고, 펌프는 어디서 심사하고, 노즐 선단에는 얼마가 남아야 하는지 —
         열 마당으로 잇습니다.
         <b>2.6 ㎥가 최다 설치층 두 개에서 멈추는 이유</b>, <b>옥상수조 3분의 1이 더하는 양인 까닭</b>,
         <b>0.17 ㎫과 0.7 ㎫이 한 시험의 아래위가 아닌 이유</b>, <b>140 %·150 %·175 %가 각각 다른 자리</b>,
         <b>물 20분과 전기 20분·연료 40분</b>, <b>호스 40 ㎜와 가지배관 40 ㎜</b>까지
         숫자마다 무엇을 막으려고 생긴 값인지 따라갑니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 12편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 12편 · 2026-12-10 · 진행자·해설자 2인 대조 (선히·인준)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-10" data-fx-report-label="라디오 12편 · 2026-12-10 · 같은 숫자가 두 자리에 붙는 곳" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">12편. 같은 숫자가 두 자리에 붙는 곳 — 옥내소화전설비, 수원에서 노즐까지</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-10.mp3?v=1">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-10.mp3?v=1">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-10.mp3?v=1" download="소방기술사_라디오_12편_2026-12-10.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">21:54 · 7.5 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_12편_2026-12-10.mp3</p>
+      </div>
+      </details>
+      <div class="fq-radio-check">
+        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-10" aria-pressed="false">✓ 오늘 회차 들었어요</button>
+        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
+      </div>
       <div class="meta-row">
         <span class="meta-pill">12편</span>
         <span class="meta-pill">2026-12-10</span>
@@ -2192,31 +2345,10 @@
       </div>
     </article>
 
-    <!-- ══ 12편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 12편 · 2026-12-10 · 진행자·해설자 2인 대조 (선히·인준)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-10" data-fx-report-label="라디오 12편 · 2026-12-10 · 같은 숫자가 두 자리에 붙는 곳" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">12편. 같은 숫자가 두 자리에 붙는 곳 — 옥내소화전설비, 수원에서 노즐까지</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-10.mp3?v=1">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-10.mp3?v=1">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-10.mp3?v=1" download="소방기술사_라디오_12편_2026-12-10.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">21:54 · 7.5 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_12편_2026-12-10.mp3</p>
-      </div>
-      <div class="fq-radio-check">
-        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-10" aria-pressed="false">✓ 오늘 회차 들었어요</button>
-        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 12편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">12편에서 다루는 것 — 수원에서 노즐까지 열 마당</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>12편에서 다루는 것 — 수원에서 노즐까지 열 마당</h2>
 
@@ -2356,6 +2488,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <article class="card quiz-card">
       <h2 class="sec-h"><span class="n">확인</span>듣고 바로 확인하는 3문항</h2>
@@ -2422,15 +2555,42 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.11</span>
       <h1>불을 먼저 알아채는 쪽<br/><em>네 단계로 이어지는 신호의 길</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         감지기가 무엇을 재는지, 어디까지를 한 덩어리로 자르는지, 어떤 신호를 화재로 인정하는지,
         그 신호가 소리와 빛으로 사람에게 닿는지 — 일곱 마당으로 잇습니다.
         <b>스포트형 열감지기가 8 m에서 끝나는 이유</b>, <b>20 m 이상에 남는 감지기</b>,
         <b>600 ㎡와 한 변 50 m</b>, <b>두 층 합계 500 ㎡</b>, <b>45 m가 계단에만 붙는 까닭</b>,
         <b>교차회로와 축적이 겹칠 때 무엇이 문제인지</b>, <b>종단저항이 도통시험을 위한 것이라는 말</b>까지
         숫자마다 무엇을 막으려고 생긴 값인지 따라갑니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 11편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 11편 · 2026-12-09 · 진행자·강사 2인 대화 (선히·인준)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-09" data-fx-report-label="라디오 11편 · 2026-12-09 · 불을 먼저 알아채는 쪽" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">11편. 불을 먼저 알아채는 쪽 — 자동화재탐지설비와 시각경보장치, 신호가 사람에게 닿기까지</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-09.mp3?v=1">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-09.mp3?v=1">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-09.mp3?v=1" download="소방기술사_라디오_11편_2026-12-09.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">20:06 · 6.9 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_11편_2026-12-09.mp3</p>
+      </div>
+      </details>
+      <div class="fq-radio-check">
+        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-09" aria-pressed="false">✓ 오늘 회차 들었어요</button>
+        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
+      </div>
       <div class="meta-row">
         <span class="meta-pill">11편</span>
         <span class="meta-pill">2026-12-09</span>
@@ -2440,31 +2600,10 @@
       </div>
     </article>
 
-    <!-- ══ 11편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 11편 · 2026-12-09 · 진행자·강사 2인 대화 (선히·인준)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-09" data-fx-report-label="라디오 11편 · 2026-12-09 · 불을 먼저 알아채는 쪽" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">11편. 불을 먼저 알아채는 쪽 — 자동화재탐지설비와 시각경보장치, 신호가 사람에게 닿기까지</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-09.mp3?v=1">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-09.mp3?v=1">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-09.mp3?v=1" download="소방기술사_라디오_11편_2026-12-09.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">20:06 · 6.9 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_11편_2026-12-09.mp3</p>
-      </div>
-      <div class="fq-radio-check">
-        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-09" aria-pressed="false">✓ 오늘 회차 들었어요</button>
-        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 11편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">11편에서 다루는 것 — 신호가 지나는 네 단계</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>11편에서 다루는 것 — 신호가 지나는 네 단계</h2>
 
@@ -2566,6 +2705,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <article class="card quiz-card">
       <h2 class="sec-h"><span class="n">확인</span>듣고 바로 확인하는 3문항</h2>
@@ -2632,15 +2772,42 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.10</span>
       <h1>30초를 위해<br/><em>일 년을 준비하는 설비</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         지하 주차장의 밤 한 건을 따라가며, 눈에 보이지 않는 준비를 여덟 마당으로 풉니다.
         <b>왜 이 자리에 물이 아니라 가루였는지</b>, 네 가지 가루 가운데 <b>차고·주차장에 제3종을 못 박은 이유</b>,
         색이 <b>두 갈래뿐</b>이라 담회색만 보고 종을 단정하면 틀리는 함정,
         가루를 흐르게 하는 <b>질소 40리터와 10리터</b>의 차이, <b>정압작동장치</b>가 기다리는 까닭,
         배관이 급소인 <b>2상 유동</b>, <b>세제곱미터당 0.60·0.36·0.24</b>와 <b>개구부 4.5·2.7·1.8</b>,
         그리고 <b>30초가 무엇의 상한인지</b>까지 따라갑니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 10편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 10편 · 2026-12-08 · 사례 스토리텔링 1인 낭독 (인준)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-08" data-fx-report-label="라디오 10편 · 2026-12-08 · 30초를 위해 일 년을 준비하는 설비" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">10편. 30초를 위해 일 년을 준비하는 설비 — 분말소화설비, 가루가 이기는 자리</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-08.mp3?v=1">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-08.mp3?v=1">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-08.mp3?v=1" download="소방기술사_라디오_10편_2026-12-08.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">30:34 · 10.5 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_10편_2026-12-08.mp3</p>
+      </div>
+      </details>
+      <div class="fq-radio-check">
+        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-08" aria-pressed="false">✓ 오늘 회차 들었어요</button>
+        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
+      </div>
       <div class="meta-row">
         <span class="meta-pill">10편</span>
         <span class="meta-pill">2026-12-08</span>
@@ -2650,31 +2817,10 @@
       </div>
     </article>
 
-    <!-- ══ 10편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 10편 · 2026-12-08 · 사례 스토리텔링 1인 낭독 (인준)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-08" data-fx-report-label="라디오 10편 · 2026-12-08 · 30초를 위해 일 년을 준비하는 설비" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">10편. 30초를 위해 일 년을 준비하는 설비 — 분말소화설비, 가루가 이기는 자리</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-08.mp3?v=1">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-08.mp3?v=1">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-08.mp3?v=1" download="소방기술사_라디오_10편_2026-12-08.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">30:34 · 10.5 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_10편_2026-12-08.mp3</p>
-      </div>
-      <div class="fq-radio-check">
-        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-08" aria-pressed="false">✓ 오늘 회차 들었어요</button>
-        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 10편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">10편에서 다루는 것 — 가루 하나에서 나온 조항들</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>10편에서 다루는 것 — 가루 하나에서 나온 조항들</h2>
 
@@ -2790,6 +2936,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <article class="card quiz-card">
       <h2 class="sec-h"><span class="n">확인</span>듣고 바로 확인하는 3문항</h2>
@@ -2857,14 +3004,41 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.09</span>
       <h1>가스는 불을 끄는 약이 아니라<br/><em>방을 맞추는 약이다</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         물을 뿌리면 기계가 상한다는 것만 알고, 나머지는 반만 믿고 있던 관리자의 여덟 가지 질문으로 내려갑니다.
         <b>왜 물 대신 가스인지</b>, 가스가 불을 끄는 <b>세 가지 길</b>이 왜 서로 다른 농도를 요구하는지,
         <b>사람이 있는 방</b>을 이산화탄소는 장소로 막고 할로겐은 농도로 막는 이유,
         <b>문틈과 과압</b>이 한 몸인 까닭, <b>40도와 55도·1.5와 1.1·25메가파스칼</b>이 무엇을 정한 값인지,
         <b>세제곱미터당 1.3과 2.7</b>, <b>7분과 10초</b>, 최대허용 설계농도 <b>10.5 %가 무영향 농도가 아니라는 함정</b>까지 따라갑니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 9편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 9편 · 2026-12-07 · 현장 Q&amp;A 2인 (인준·선희)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-07" data-fx-report-label="라디오 9편 · 2026-12-07 · 가스는 불을 끄는 약이 아니라 방을 맞추는 약이다" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">9편. 가스는 불을 끄는 약이 아니라 방을 맞추는 약이다 — 이산화탄소와 할로겐화합물·불활성기체, 여덟 자리</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-07.mp3?v=2">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-07.mp3?v=2">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-07.mp3?v=2" download="소방기술사_라디오_9편_2026-12-07.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">25:30 · 8.8 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_9편_2026-12-07.mp3</p>
+      </div>
+      </details>
+      <div class="fq-radio-check">
+        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-07" aria-pressed="false">✓ 오늘 회차 들었어요</button>
+        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
+      </div>
       <div class="meta-row">
         <span class="meta-pill">9편</span>
         <span class="meta-pill">2026-12-07</span>
@@ -2874,31 +3048,10 @@
       </div>
     </article>
 
-    <!-- ══ 9편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 9편 · 2026-12-07 · 현장 Q&amp;A 2인 (인준·선희)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-07" data-fx-report-label="라디오 9편 · 2026-12-07 · 가스는 불을 끄는 약이 아니라 방을 맞추는 약이다" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">9편. 가스는 불을 끄는 약이 아니라 방을 맞추는 약이다 — 이산화탄소와 할로겐화합물·불활성기체, 여덟 자리</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-07.mp3?v=2">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-07.mp3?v=2">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-07.mp3?v=2" download="소방기술사_라디오_9편_2026-12-07.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">25:30 · 8.8 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_9편_2026-12-07.mp3</p>
-      </div>
-      <div class="fq-radio-check">
-        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-07" aria-pressed="false">✓ 오늘 회차 들었어요</button>
-        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 9편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">9편에서 다루는 것 — 같은 가스, 다른 길</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>9편에서 다루는 것 — 같은 가스, 다른 길</h2>
 
@@ -3014,6 +3167,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <article class="card quiz-card">
       <h2 class="sec-h"><span class="n">확인</span>듣고 바로 확인하는 3문항</h2>
@@ -3077,14 +3231,41 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.08</span>
       <h1>물방울의 크기가 설비를 가른다<br/><em>물분무와 미분무, 열 가지 함정</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         이름이 한 글자 다른 두 설비를 나란히 놓고, <b>열 가지 함정</b>으로 내려갑니다.
         물분무에는 왜 입경 규정이 없고 미분무에만 있는지, 물 <b>한 킬로그램의 증발 잠열이 가열열의 6.7배</b>라는 사실이 왜 소화의 승부를 가르는지,
         <b>정비공장·터널·전기실</b>이 어느 기준의 대상인지, 물분무헤드를 <b>고압 전기기기에서 띄우는 거리</b>가 무엇을 정한 값인지,
         <b>50㎡ 하한이 붙는 대상</b>과 <b>20분이 뜻하는 것</b>, 같은 탱크에서 <b>37리터·20분과 20리터·30분</b>이 갈리는 이유,
         <b>기동한 가압송수장치를 자동으로 멈추지 않는 까닭</b>까지 따라갑니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 8편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 8편 · 2026-12-06 · 비교·함정 집중형 (선희)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-06" data-fx-report-label="라디오 8편 · 2026-12-06 · 물방울의 크기가 설비를 가른다 — 물분무와 미분무, 열 가지 함정" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">8편. 물방울의 크기가 설비를 가른다 — 물분무와 미분무, 열 가지 함정</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-06.mp3?v=1">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-06.mp3?v=1">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-06.mp3?v=1" download="소방기술사_라디오_8편_2026-12-06.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">22:57 · 8.3 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_8편_2026-12-06.mp3</p>
+      </div>
+      </details>
+      <div class="fq-radio-check">
+        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-06" aria-pressed="false">✓ 오늘 회차 들었어요</button>
+        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
+      </div>
       <div class="meta-row">
         <span class="meta-pill">8편</span>
         <span class="meta-pill">2026-12-06</span>
@@ -3094,31 +3275,10 @@
       </div>
     </article>
 
-    <!-- ══ 8편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 8편 · 2026-12-06 · 비교·함정 집중형 (선희)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-06" data-fx-report-label="라디오 8편 · 2026-12-06 · 물방울의 크기가 설비를 가른다 — 물분무와 미분무, 열 가지 함정" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">8편. 물방울의 크기가 설비를 가른다 — 물분무와 미분무, 열 가지 함정</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-06.mp3?v=1">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-06.mp3?v=1">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-06.mp3?v=1" download="소방기술사_라디오_8편_2026-12-06.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">22:57 · 8.3 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_8편_2026-12-06.mp3</p>
-      </div>
-      <div class="fq-radio-check">
-        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-06" aria-pressed="false">✓ 오늘 회차 들었어요</button>
-        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 8편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">8편에서 다루는 것 — 같은 물, 다른 입자</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>8편에서 다루는 것 — 같은 물, 다른 입자</h2>
 
@@ -3222,6 +3382,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <article class="card quiz-card">
       <h2 class="sec-h"><span class="n">확인</span>듣고 바로 확인하는 3문항</h2>
@@ -3260,15 +3421,42 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.07</span>
       <h1>거품이 덮는 시간<br/><em>포소화설비, 왜 물 대신 거품인가</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         유류 화재에 왜 물이 아니라 거품인지, <b>1인 강의 여덟 장</b>으로 내려갑니다.
         물이 가라앉고 퍼지지 않고 천칠백 배로 부푸는 이유에서 시작해,
         <b>팽창비가 설비를 가르는 저울</b>이 되는 까닭, 고발포의 <b>관포체적과 ㎥당 방출량</b>,
         포헤드의 <b>유효반경과 정사각 배치 2.97 m</b>, 네 가지 혼합방식이 <b>누가 약제를 움직이는가</b>로 갈리는 이유,
         방출구를 위에서 넣는가 아래에서 넣는가, 수용성 위험물에서 포의 <b>종류가 양보다 먼저</b>인 이유,
         그리고 <b>10분 수원과 20분 작동 조건</b>이 왜 다른 시간인지까지 따라갑니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 7편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 7편 · 2026-12-05 · 1인 강의 (인준)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-05" data-fx-report-label="라디오 7편 · 2026-12-05 · 거품이 덮는 시간 — 포소화설비, 왜 물 대신 거품인가" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">7편. 거품이 덮는 시간 — 포소화설비, 왜 물 대신 거품인가</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-05.mp3?v=1">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-05.mp3?v=1">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-05.mp3?v=1" download="소방기술사_라디오_7편_2026-12-05.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">23:35 · 8.5 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_7편_2026-12-05.mp3</p>
+      </div>
+      </details>
+      <div class="fq-radio-check">
+        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-05" aria-pressed="false">✓ 오늘 회차 들었어요</button>
+        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
+      </div>
       <div class="meta-row">
         <span class="meta-pill">7편</span>
         <span class="meta-pill">2026-12-05</span>
@@ -3278,31 +3466,10 @@
       </div>
     </article>
 
-    <!-- ══ 7편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 7편 · 2026-12-05 · 1인 강의 (인준)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-05" data-fx-report-label="라디오 7편 · 2026-12-05 · 거품이 덮는 시간 — 포소화설비, 왜 물 대신 거품인가" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">7편. 거품이 덮는 시간 — 포소화설비, 왜 물 대신 거품인가</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-05.mp3?v=1">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-05.mp3?v=1">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-05.mp3?v=1" download="소방기술사_라디오_7편_2026-12-05.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">23:35 · 8.5 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_7편_2026-12-05.mp3</p>
-      </div>
-      <div class="fq-radio-check">
-        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-05" aria-pressed="false">✓ 오늘 회차 들었어요</button>
-        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 7편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">7편에서 다루는 것 — 물을 부풀려 쓰는 기술</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>7편에서 다루는 것 — 물을 부풀려 쓰는 기술</h2>
 
@@ -3430,6 +3597,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <!-- ══ 7편 듣고 확인 ════════════════════════════════════ -->
     <article class="card quiz-card">
@@ -3469,14 +3637,41 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.06</span>
       <h1>물이 오는 시간<br/><em>네 가지 방식, 하나의 약속</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         스프링클러설비를 <b>2인 대담</b>으로 풀었습니다. 진행 인준이 묻고 해설 선희가 답하는 열 개의 장면으로,
         습식·건식·준비작동식·일제살수식이 <b>왜 네 가지로 갈라졌는지</b>를 조건과의 거래로 설명합니다.
         리타딩 체임버가 경보를 거르는 이유, 건식 클래퍼가 낮은 공기압으로 높은 수압을 받치는 <b>면적비의 지렛대</b>,
         준비작동식의 <b>교차회로 두 감지기</b>, 일제살수식이 구역을 통째로 여는 까닭,
         그리고 <b>80 L/min × 20분 = 1.6 ㎥ × 기준개수</b>·옥상 1/3·살수반경 2.1/2.3/1.7 m·정사각 2.97 m·교차배관 40 ㎜·수직배수배관 50 ㎜·유속 6/10 m/s·말단시험밸브까지 숫자의 이유를 따라갑니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 6편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 6편 · 2026-12-04 · 2인 대담 (진행 인준 · 해설 선희)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-04" data-fx-report-label="라디오 6편 · 2026-12-04 · 물이 오는 시간 — 네 가지 방식, 하나의 약속" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">6편. 물이 오는 시간 — 네 가지 방식, 하나의 약속</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-04.mp3?v=1">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-04.mp3?v=1">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-04.mp3?v=1" download="소방기술사_라디오_6편_2026-12-04.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">21:52 · 7.9 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_6편_2026-12-04.mp3</p>
+      </div>
+      </details>
+      <div class="fq-radio-check">
+        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-04" aria-pressed="false">✓ 오늘 회차 들었어요</button>
+        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
+      </div>
       <div class="meta-row">
         <span class="meta-pill">6편</span>
         <span class="meta-pill">2026-12-04</span>
@@ -3486,31 +3681,10 @@
       </div>
     </article>
 
-    <!-- ══ 6편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 6편 · 2026-12-04 · 2인 대담 (진행 인준 · 해설 선희)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-04" data-fx-report-label="라디오 6편 · 2026-12-04 · 물이 오는 시간 — 네 가지 방식, 하나의 약속" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">6편. 물이 오는 시간 — 네 가지 방식, 하나의 약속</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-04.mp3?v=1">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-04.mp3?v=1">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-04.mp3?v=1" download="소방기술사_라디오_6편_2026-12-04.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">21:52 · 7.9 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_6편_2026-12-04.mp3</p>
-      </div>
-      <div class="fq-radio-check">
-        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-04" aria-pressed="false">✓ 오늘 회차 들었어요</button>
-        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 6편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">6편에서 다루는 것 — 물과 공기의 거래</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>6편에서 다루는 것 — 물과 공기의 거래</h2>
 
@@ -3635,6 +3809,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <!-- ══ 6편 듣고 확인 ════════════════════════════════════ -->
     <article class="card quiz-card">
@@ -3673,14 +3848,41 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.05</span>
       <h1>연기의 두 얼굴<br/><em>빼내는 제연, 막는 제연</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         12층 사무빌딩의 하룻밤을 따라가는 <b>사례 스토리텔링</b>입니다.
         칠 층에서 야근하던 사람, 옥상에서 팬을 보던 엔지니어, 팔 년 전 이 건물을 설계한 기술사 —
         세 사람의 시선으로 <b>거실제연(빼내기)</b>과 <b>특별피난계단 부속실 제연(밀어넣기)</b>을 나란히 놓습니다.
         연기층과 제연경계, 배출구와 유입구의 짝, 차압과 방연풍속, 개방력 백십 뉴턴의 균형,
         그리고 준공 뒤에야 드러나는 성능까지 — <b>왜 그렇게 하는가</b>로 이어 붙였습니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 5편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 5편 · 2026-12-03 · 사례 스토리텔링 (1인 나레이션 · 인준)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-03" data-fx-report-label="라디오 5편 · 2026-12-03 · 연기의 두 얼굴 — 빼내는 제연, 막는 제연" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">5편. 연기의 두 얼굴 — 빼내는 제연, 막는 제연</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-03.mp3?v=2">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-03.mp3?v=2">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-03.mp3?v=2" download="소방기술사_라디오_5편_2026-12-03.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">19:42 · 7.1 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_5편_2026-12-03.mp3</p>
+      </div>
+      </details>
+      <div class="fq-radio-check">
+        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-03" aria-pressed="false">✓ 오늘 회차 들었어요</button>
+        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
+      </div>
       <div class="meta-row">
         <span class="meta-pill">5편</span>
         <span class="meta-pill">2026-12-03</span>
@@ -3690,31 +3892,10 @@
       </div>
     </article>
 
-    <!-- ══ 5편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 5편 · 2026-12-03 · 사례 스토리텔링 (1인 나레이션 · 인준)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-03" data-fx-report-label="라디오 5편 · 2026-12-03 · 연기의 두 얼굴 — 빼내는 제연, 막는 제연" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">5편. 연기의 두 얼굴 — 빼내는 제연, 막는 제연</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-03.mp3?v=2">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-03.mp3?v=2">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-03.mp3?v=2" download="소방기술사_라디오_5편_2026-12-03.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">19:42 · 7.1 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_5편_2026-12-03.mp3</p>
-      </div>
-      <div class="fq-radio-check">
-        <button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-03" aria-pressed="false">✓ 오늘 회차 들었어요</button>
-        <span class="fq-done-note">홈·다른 기기와 함께 표시됩니다</span>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 5편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">5편에서 다루는 것 — 한 건물, 두 개의 제연</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>5편에서 다루는 것 — 한 건물, 두 개의 제연</h2>
 
@@ -3807,6 +3988,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <!-- ══ 5편 듣고 확인 ════════════════════════════════════ -->
     <article class="card quiz-card">
@@ -3845,14 +4027,37 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.04</span>
       <h1>피난안전성 평가<br/><em>건물의 시간과 사람의 시간</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         에이셋과 알셋을 <b>여덟 개의 질문</b>으로 풀어낸 <b>21분 오디오</b>입니다.
         시험장에서 실제로 던져지는 질문을 순서대로 세우고, 질문마다 <b>답의 뼈대</b>를 말로 세웁니다.
         개념과 여섯 가지 인명안전기준, 산정 방법, 판정식, 미달 시 조치, 방화구획과의 연결,
         그리고 <b>25점 답안 목차와 감점 일곱 자리</b>까지 — <b>서술형 답안 그대로</b> 이어집니다.
         조문 번호와 계산식 없이, 귀로 들으며 시간축을 그리게 만들었습니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 4편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 4편 · 2026-12-02 · 현장 Q&amp;A·실전 구술 대비형 (질문 선희 / 해설 현수)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-02" data-fx-report-label="라디오 4편 · 2026-12-02 · 피난안전성 평가 — 에이셋과 알셋" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">4편. 피난안전성 평가 — 에이셋과 알셋, 여덟 개의 질문</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-02.mp3?v=1">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-02.mp3?v=1">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-02.mp3?v=1" download="소방기술사_라디오_4편_2026-12-02.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">21:43 · 7.5 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_4편_2026-12-02.mp3</p>
+      </div>
+      </details>
       <div class="meta-row">
         <span class="meta-pill">4편</span>
         <span class="meta-pill">2026-12-02</span>
@@ -3862,27 +4067,10 @@
       </div>
     </article>
 
-    <!-- ══ 4편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 4편 · 2026-12-02 · 현장 Q&amp;A·실전 구술 대비형 (질문 선희 / 해설 현수)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-02" data-fx-report-label="라디오 4편 · 2026-12-02 · 피난안전성 평가 — 에이셋과 알셋" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">4편. 피난안전성 평가 — 에이셋과 알셋, 여덟 개의 질문</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-02.mp3?v=1">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-02.mp3?v=1">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-02.mp3?v=1" download="소방기술사_라디오_4편_2026-12-02.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">21:43 · 7.5 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_4편_2026-12-02.mp3</p>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 4편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">4편에서 다루는 것 — 여덟 개의 질문</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>4편에서 다루는 것 — 여덟 개의 질문</h2>
 
@@ -3997,6 +4185,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <!-- ══ 4편 듣고 확인 ════════════════════════════════════ -->
     <article class="card quiz-card">
@@ -4035,14 +4224,37 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.03</span>
       <h1>옥내소화전 vs 스프링클러<br/><em>같은 물, 다른 설계 철학</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         두 수계 소화설비를 <b>나란히 놓고 비교</b>하며, 시험장에서 섞이기 쉬운
         <b>열 가지 함정</b>을 하나씩 짚는 <b>19분 오디오</b>입니다.
         역할의 차이부터 수원 산정 기준, 방수압의 기준점, 헤드와 다섯 가지 방식,
         방호 단위, 증설과 수리, 유지관리, 겸용과 송수구까지 — <b>서술형 답안 목차 그대로</b> 이어집니다.
         조문 번호와 계산식 없이, 귀로 들으며 비교축을 세우게 만들었습니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 3편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 3편 · 2026-12-01 · 비교·함정 집중형(서술형 주제·구어체)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-01" data-fx-report-label="라디오 3편 · 2026-12-01 · 옥내소화전 vs 스프링클러" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">3편. 옥내소화전설비와 스프링클러설비 — 같은 물, 다른 설계 철학과 열 가지 함정</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-12-01.mp3?v=1">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-12-01.mp3?v=1">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-12-01.mp3?v=1" download="소방기술사_라디오_3편_2026-12-01.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">19:06 · 6.6 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_3편_2026-12-01.mp3</p>
+      </div>
+      </details>
       <div class="meta-row">
         <span class="meta-pill">3편</span>
         <span class="meta-pill">2026-12-01</span>
@@ -4052,27 +4264,10 @@
       </div>
     </article>
 
-    <!-- ══ 3편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 3편 · 2026-12-01 · 비교·함정 집중형(서술형 주제·구어체)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-12-01" data-fx-report-label="라디오 3편 · 2026-12-01 · 옥내소화전 vs 스프링클러" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">3편. 옥내소화전설비와 스프링클러설비 — 같은 물, 다른 설계 철학과 열 가지 함정</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-12-01.mp3?v=1">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-12-01.mp3?v=1">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-12-01.mp3?v=1" download="소방기술사_라디오_3편_2026-12-01.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">19:06 · 6.6 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_3편_2026-12-01.mp3</p>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 3편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">3편에서 다루는 것 — 비교축 위의 열 가지 함정</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>3편에서 다루는 것 — 비교축 위의 열 가지 함정</h2>
 
@@ -4172,6 +4367,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <!-- ══ 3편 듣고 확인 ════════════════════════════════════ -->
     <article class="card quiz-card">
@@ -4209,13 +4405,36 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.02</span>
       <h1>초고층 연돌효과<br/><em>제연·피난을 무너뜨리는 압력</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         초고층 건축물의 <b>연돌효과(스택 이펙트)</b>를 정의와 중성대 개념부터 시작해,
         화재 시 제연설비의 <b>과압과 차압 부족</b>, 연기 이동, 피난 영향, 계획·설비·운영 대책, 상충관계와 한계까지
         <b>서술형 답안 목차 그대로</b> 풀어 말한 <b>19분 오디오</b>입니다.
         조문 번호와 계산식 없이, 귀로 들으며 답안 구조를 세울 수 있게 만들었습니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 2편 플레이어 ═════════════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 2편 · 2026-11-30 · 1인 강의(서술형 주제·구어체)</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-11-30" data-fx-report-label="라디오 2편 · 2026-11-30 · 초고층 건물의 연돌효과" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">2편. 초고층 건축물의 연돌효과 — 제연·피난 영향과 대책</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/2026-11-30.mp3?v=2">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/2026-11-30.mp3?v=2">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/2026-11-30.mp3?v=2" download="소방기술사_라디오_2편_2026-11-30.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">19:06 · 6.6 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_2편_2026-11-30.mp3</p>
+      </div>
+      </details>
       <div class="meta-row">
         <span class="meta-pill">2편</span>
         <span class="meta-pill">2026-11-30</span>
@@ -4225,27 +4444,10 @@
       </div>
     </article>
 
-    <!-- ══ 2편 플레이어 ═════════════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 2편 · 2026-11-30 · 1인 강의(서술형 주제·구어체)</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-11-30" data-fx-report-label="라디오 2편 · 2026-11-30 · 초고층 건물의 연돌효과" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">2편. 초고층 건축물의 연돌효과 — 제연·피난 영향과 대책</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/2026-11-30.mp3?v=2">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/2026-11-30.mp3?v=2">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/2026-11-30.mp3?v=2" download="소방기술사_라디오_2편_2026-11-30.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">19:06 · 6.6 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_2편_2026-11-30.mp3</p>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 2편 구성 ═════════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">2편에서 다루는 것</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>2편에서 다루는 것</h2>
 
@@ -4341,6 +4543,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <!-- ══ 2편 듣고 확인 ════════════════════════════════════ -->
     <article class="card quiz-card">
@@ -4379,12 +4582,35 @@
     <article class="card cover">
       <span class="eyebrow">소방기술사 라디오 · EP.01</span>
       <h1>연소·폭발공학 · 소화약제<br/>유체·건축방재 <em>핵심 정리</em></h1>
-      <p class="lede">
+      <details class="cover-more"><summary><span class="cm-ic" aria-hidden="true">📌</span> 이 회차 숫자 지도</summary><p class="lede">
         운전하거나 집안일하시면서 들을 수 있게 만든 <b>21분 오디오 정리</b>입니다.
         공식은 말로 풀어 읽었고, 중간에 <b>깜짝 문제 3문항</b>을 넣어 귀로 한 번 더 확인하게 했습니다.
         책을 펴지 않아도 됩니다.
-      </p>
+      </p></details>
       <div class="cover-rule"></div>
+    </article>
+
+    <!-- ══ 플레이어 + 다운로드 ══════════════════════════════ -->
+    <article class="card player-card">
+      <div class="player-label">🎙️ 1편 · 2026-11-29</div>
+      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-11-29" data-fx-report-label="라디오 1편 · 2026-11-29 · 연소·폭발공학 · 소화약제 · 유체·건축방재" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
+      <h2 class="player-title">1편. 연소·폭발공학 · 소화약제 · 유체·건축방재 핵심 정리</h2>
+      <div class="ep-mc" data-mc></div>
+      <div class="audio-wrap">
+        <audio controls preload="metadata" src="audio/fire-pe-radio-ep01.mp3">
+          이 브라우저에서는 오디오를 재생할 수 없습니다.
+          <a href="audio/fire-pe-radio-ep01.mp3">MP3 파일 내려받기</a>
+        </audio>
+      </div>
+      <details class="fold fold-dl"><summary><span aria-hidden="true">⬇️</span> MP3 내려받기 · 재생이 안 될 때</summary>
+      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
+      <div class="dl-row">
+        <a class="btn-dl" href="audio/fire-pe-radio-ep01.mp3" download="소방기술사_라디오_1편_2026-11-29.mp3">
+          ⬇️ MP3 다운로드 <span class="sub">21:08 · 7.3 MB</span>
+        </a>
+        <p class="dl-note">내려받은 파일: 소방기술사_라디오_1편_2026-11-29.mp3</p>
+      </div>
+      </details>
       <div class="meta-row">
         <span class="meta-pill">1편</span>
         <span class="meta-pill">2026-11-29</span>
@@ -4394,27 +4620,10 @@
       </div>
     </article>
 
-    <!-- ══ 플레이어 + 다운로드 ══════════════════════════════ -->
-    <article class="card player-card">
-      <div class="player-label">🎙️ 1편 · 2026-11-29</div>
-      <div class="fxr-row"><button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="radio" data-fx-report-round="2026-11-29" data-fx-report-label="라디오 1편 · 2026-11-29 · 연소·폭발공학 · 소화약제 · 유체·건축방재" data-fx-report-context="라디오 대본·해설의 오류">⚠️ 오류 신고</button></div>
-      <h2 class="player-title">1편. 연소·폭발공학 · 소화약제 · 유체·건축방재 핵심 정리</h2>
-      <div class="audio-wrap">
-        <audio controls preload="metadata" src="audio/fire-pe-radio-ep01.mp3">
-          이 브라우저에서는 오디오를 재생할 수 없습니다.
-          <a href="audio/fire-pe-radio-ep01.mp3">MP3 파일 내려받기</a>
-        </audio>
-      </div>
-      <p class="player-hint">재생이 안 되면 아래 버튼으로 파일을 내려받아 휴대폰 음악 앱에서 들으세요. 이동 중 오프라인 재생도 됩니다.</p>
-      <div class="dl-row">
-        <a class="btn-dl" href="audio/fire-pe-radio-ep01.mp3" download="소방기술사_라디오_1편_2026-11-29.mp3">
-          ⬇️ MP3 다운로드 <span class="sub">21:08 · 7.3 MB</span>
-        </a>
-        <p class="dl-note">내려받은 파일: 소방기술사_라디오_1편_2026-11-29.mp3</p>
-      </div>
-    </article>
+    <div class="ep-slot"></div>
 
     <!-- ══ 이번 편 구성 ═════════════════════════════════════ -->
+    <details class="fold fold-sec"><summary class="fold-sum"><b class="fold-n">🎬 구성 · 대본</b><span class="fold-t">1편에서 다루는 것</span><i class="fold-i" aria-hidden="true">▾</i></summary>
     <article class="card">
       <h2 class="sec-h"><span class="n">구성</span>1편에서 다루는 것</h2>
 
@@ -4481,6 +4690,7 @@
         </div>
       </div>
     </article>
+    </details>
 
     <!-- ══ 중간 퀴즈 ════════════════════════════════════════ -->
     <article class="card quiz-card">
@@ -4514,6 +4724,97 @@
     </section>
 
   </main>
+  </div><!-- /view-listen -->
+
+  <!-- ══ PROG-BEGIN ══ -->
+  <!-- 라디오 3화면 — 📅 요일별 편성표 · 🎵 수치 암기송 (정본 data/radio/programs.json · songs.json, tools/gen_programs_block.py 가 그린다) -->
+  <div class="rview" id="view-prog" role="tabpanel" aria-labelledby="rtab-prog" hidden>
+  <div class="prog-bar">
+    <div class="prog" id="progSched">
+      <div class="prog-head">
+        <div class="prog-title-row">
+          <h2 class="prog-h" id="progTitle"><span aria-hidden="true">📅</span> 요일별 편성표</h2>
+          <span class="prog-today" id="progToday">오늘은 수요일 · 함정 깨기 퀴즈쇼</span>
+        </div>
+        <p class="prog-sub">요일마다 방송도 진행자도 다릅니다. 요일을 누르면 아래에 그 요일 방송이, 그 아래에 그 요일에 나간 회차(날짜)가 서고, 날짜를 누르면 바로 그 회차가 재생됩니다.</p>
+      </div>
+      <div class="prog-tabs" role="tablist" aria-label="요일별 라디오 편성">
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-mon" aria-controls="prog-mon" aria-selected="false" tabindex="-1" data-day="mon" style="--dc:#2F6FED" title="월요일 · 새벽 설계실 브리핑 · 한도현"><span class="wt" aria-hidden="true">📐</span><b>월</b><span class="tc" aria-hidden="true">설계실 브리핑</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-tue" aria-controls="prog-tue" aria-selected="false" tabindex="-1" data-day="tue" style="--dc:#E23A2E" title="화요일 · 현장 르포: 불타는 119 · 서지훈 · 최윤재"><span class="wt" aria-hidden="true">🚒</span><b>화</b><span class="tc" aria-hidden="true">현장 르포</span></button>
+        <button type="button" class="prog-tab on is-today" role="tab" id="prog-tab-wed" aria-controls="prog-wed" aria-selected="true" tabindex="0" data-day="wed" style="--dc:#F59E0B" title="수요일 · 함정 깨기 퀴즈쇼 · 박세라 · 정해든"><span class="wt" aria-hidden="true">🎯</span><b>수</b><span class="tc" aria-hidden="true">함정 퀴즈쇼</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-thu" aria-controls="prog-thu" aria-selected="false" tabindex="-1" data-day="thu" style="--dc:#7C3AED" title="목요일 · 법령·설계 청문회 · 임재혁"><span class="wt" aria-hidden="true">⚖️</span><b>목</b><span class="tc" aria-hidden="true">법령 청문회</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-fri" aria-controls="prog-fri" aria-selected="false" tabindex="-1" data-day="fri" style="--dc:#DB2777" title="금요일 · 수험생 심야 상담소 · 서다인 · 오태준"><span class="wt" aria-hidden="true">🌙</span><b>금</b><span class="tc" aria-hidden="true">심야 상담소</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-sat" aria-controls="prog-sat" aria-selected="false" tabindex="-1" data-day="sat" style="--dc:#0D9488" title="토요일 · 단위·설계 감각 스튜디오 · 차수현"><span class="wt" aria-hidden="true">🧮</span><b>토</b><span class="tc" aria-hidden="true">단위 감각</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-sun" aria-controls="prog-sun" aria-selected="false" tabindex="-1" data-day="sun" style="--dc:#B45309" title="일요일 · 주간 총정리 모닝 매거진 · 이도담 · 한도현"><span class="wt" aria-hidden="true">📰</span><b>일</b><span class="tc" aria-hidden="true">주간 매거진</span></button>
+      </div>
+      <div class="prog-panels">
+        <article class="prog-card" role="tabpanel" id="prog-mon" aria-labelledby="prog-tab-mon" data-day="mon" style="--dc:#2F6FED" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">📐</span> 월요일</span><span class="pc-fmt">1인 단독 마스터 해설</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「새벽 설계실 브리핑」</h3><p class="pc-tag">도면 한 장을 펴 놓고, 왜 그 자리에 그 설비가 있는지를 아침에 정리합니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/han-dohyeon.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>한도현</b><span class="pc-role">설계실 수석 브리퍼</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">낮고 또박또박, 도면을 짚듯 끊어 말합니다.</p><p class="pc-catch">“그림 한 장이면 충분합니다. 원리부터, 계통 순서대로.”</p></div></div></div><div class="pc-eps" data-eps-for="mon" data-weekday="월요일"></div><ul class="pc-feat"><li>계통도를 말로 다시 그립니다 — 수원에서 가압, 배관, 방출구까지 순서를 소리로 남깁니다.</li><li>수치가 나오면 표의 위치를 먼저 밝힙니다. 같은 숫자가 두 표에 붙는 자리를 가릅니다.</li><li>한 주의 첫 방송이라 결론을 먼저, 근거를 뒤에 붙입니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>브리핑에서 가장 자주 헷갈린 수치 두세 개를 도면 순서대로 이어 부릅니다.</p></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-tue" aria-labelledby="prog-tab-tue" data-day="tue" style="--dc:#E23A2E" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">🚒</span> 화요일</span><span class="pc-fmt">2인 — 현장 기자 · 기술사 문답</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「현장 르포: 불타는 119」</h3><p class="pc-tag">출동 기록 한 장에서 시작해, 불이 왜 그렇게 번졌는지를 끝까지 따라갑니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/seo-jihun.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>서지훈</b><span class="pc-role">현장 르포 기자</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">빠른 호흡의 취재 화법, 현장을 되짚습니다.</p><p class="pc-catch">“현장은 늘 같은 자리에서 무너집니다. 그 자리를 찾아갑니다.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/choi-yunjae.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>최윤재</b><span class="pc-role">설비 감정 기술사</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-assistant-5</code></span></p><p class="pc-tone">차분하게 질문을 기준표로 되받습니다.</p><p class="pc-catch">“사진이 보여주는 건 결과입니다. 원인은 제가 짚죠.”</p></div></div></div><div class="pc-eps" data-eps-for="tue" data-weekday="화요일"></div><ul class="pc-feat"><li>도착, 첫 징후, 갈림길 — 세 장면만 남기고 사례를 재구성합니다(실명·업체명 없이).</li><li>기자가 모르는 척 묻고 기술사가 교정하는 구조라, 듣는 사람의 오답이 먼저 나옵니다.</li><li>사건에서 나온 기준 한 줄(방출시간·차압·유량)을 마지막에 다시 확인합니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>그날 사건의 수치를 사건이 진행된 순서대로 이어 부릅니다.</p></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-wed" aria-labelledby="prog-tab-wed" data-day="wed" style="--dc:#F59E0B" tabindex="0"><div class="pc-top"><span class="pc-day"><span aria-hidden="true">🎯</span> 수요일</span><span class="pc-fmt">2인 — MC · 도전자 콩트</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「함정 깨기 퀴즈쇼」</h3><p class="pc-tag">오답을 부수는 게 목적입니다. 예외와 경계값을 웃으면서 몸에 붙입니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/park-sera.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>박세라</b><span class="pc-role">퀴즈쇼 MC</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">경쾌하게, 오답에 이유를 먼저 붙입니다.</p><p class="pc-catch">“틀려도 됩니다. 왜 틀렸는지는 가져가세요.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/jeong-haedeun.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>정해든</b><span class="pc-role">도전자</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">자신만만하게 함정에 빠졌다가 바로 납득.</p><p class="pc-catch">“이번엔 맞습니다… 아, 또 경계값이었네요.”</p></div></div></div><div class="pc-eps" data-eps-for="wed" data-weekday="수요일"></div><ul class="pc-feat"><li>오답 3개 이하 — 제시, 즉시 교정, 근거 한 문장, 한 줄 정리로 끝냅니다.</li><li>한 회차에 예외와 경계값을 딱 두 개만 끝까지 다룹니다.</li><li>웃음은 말투의 리듬에서만 나옵니다. 일상 잡담은 없습니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 틀린 함정의 숫자만 모아 정답 순서대로 부릅니다.</p></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-thu" aria-labelledby="prog-tab-thu" data-day="thu" style="--dc:#7C3AED" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">⚖️</span> 목요일</span><span class="pc-fmt">1인 심층 분석</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「법령·설계 청문회」</h3><p class="pc-tag">조문이 왜 그렇게 쓰였는지, 설치 취지까지 증인석에 세웁니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/lim-jaehyeok.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>임재혁</b><span class="pc-role">기준 분석관</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-storyteller-9</code></span></p><p class="pc-tone">낮게 깔리되 문장 끝을 흐리지 않습니다.</p><p class="pc-catch">“숫자는 증거입니다. 왜 그 숫자인지가 판결입니다.”</p></div></div></div><div class="pc-eps" data-eps-for="thu" data-weekday="목요일"></div><ul class="pc-feat"><li>조문 번호와 개정 연혁은 읽지 않습니다. 취지와 설계의도만 다룹니다.</li><li>기준이 갈리는 지점 하나를 골라 끝까지 파고듭니다.</li><li>수치마다 &#x27;왜 이 값인가&#x27;를 한 줄로 남깁니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>그날 다툰 수치 하나를 판결문처럼 또박또박 불러 줍니다.</p></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-fri" aria-labelledby="prog-tab-fri" data-day="fri" style="--dc:#DB2777" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">🌙</span> 금요일</span><span class="pc-fmt">2인 — 후배 · 선배 코칭 토크</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「수험생 심야 상담소」</h3><p class="pc-tag">이름은 심야, 듣는 건 아침 — 밤에 막힌 것을 아침에 풉니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/seo-dain.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>서다인</b><span class="pc-role">수험생 후배</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-assistant-3</code></span></p><p class="pc-tone">솔직하게 &#x27;이게 자꾸 헷갈려요&#x27;로 시작합니다.</p><p class="pc-catch">“헷갈리는 게 아니라, 아직 갈림길을 안 봤을 뿐이죠.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/oh-taejun.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>오태준</b><span class="pc-role">선배 기술사</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-storyteller-1</code></span></p><p class="pc-tone">편한 존댓말로 비유 하나, 확인 질문으로 닫습니다.</p><p class="pc-catch">“외우지 마세요. 나란히 놓고 비교하면 안 잊힙니다.”</p></div></div></div><div class="pc-eps" data-eps-for="fri" data-weekday="금요일"></div><ul class="pc-feat"><li>비슷한 두 설비를 표가 아니라 대화로 비교합니다.</li><li>암기 요령 대신 판단 순서를 알려 줍니다 — 무엇부터 확인하는지.</li><li>상담 톤은 둘 다 존댓말로 유지합니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 나란히 비교한 두 설비의 숫자를 짝으로 불러 줍니다.</p></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-sat" aria-labelledby="prog-tab-sat" data-day="sat" style="--dc:#0D9488" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">🧮</span> 토요일</span><span class="pc-fmt">1인 집중 해설</span><span class="pc-slot">07:00 · 18~22분</span></div><h3 class="pc-title">「단위·설계 감각 스튜디오」</h3><p class="pc-tag">숫자 뒤의 물리적 의미부터 — 단위가 말해 주는 설계 감각을 정리합니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/cha-suhyeon.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>차수현</b><span class="pc-role">단위·설계 감각 해설자</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-assistant-5</code></span></p><p class="pc-tone">차분하게 단위부터 짚고, 그 값이 뜻하는 바를 풀어 줍니다.</p><p class="pc-catch">“단위를 알면, 그 값이 왜 그런지가 보입니다.”</p></div></div></div><div class="pc-eps" data-eps-for="sat" data-weekday="토요일"></div><ul class="pc-feat"><li>기호와 단위를 하나씩 풀어, 그 값이 무엇을 재는지 밝힙니다.</li><li>같은 값을 단위만 바꿔 놓고 감각이 어떻게 달라지는지 봅니다.</li><li>복잡한 식 전개는 줄이고, 설계에서 만나는 자리(활동반경·높이·시간)로 옮겨 놓고 봅니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 다룬 단위와 그 값이 뜻하는 바를 짝으로 불러 줍니다.</p></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-sun" aria-labelledby="prog-tab-sun" data-day="sun" style="--dc:#B45309" tabindex="0" hidden><div class="pc-top"><span class="pc-day"><span aria-hidden="true">📰</span> 일요일</span><span class="pc-fmt">2인 — 주말 스페셜 (진행 · 패널)</span><span class="pc-slot">07:00 · 20~22분</span></div><h3 class="pc-title">「주간 총정리 모닝 매거진」</h3><p class="pc-tag">한 주에 지나간 설비들을 한자리에 놓고, 갈리는 자리만 다시 봅니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/lee-dodam.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>이도담</b><span class="pc-role">주말 매거진 진행</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">밝고 정돈된 진행, 한 주를 순서대로 짚습니다.</p><p class="pc-catch">“이번 주에 지나간 것, 오늘 한 장에 접어 드립니다.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/han-dohyeon.svg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>한도현</b><span class="pc-role">주간 패널 (설계실)</span><span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">월요일 브리퍼가 그대로 패널로 — 계통 관점.</p><p class="pc-catch">“지난주 도면을 다시 펴 보죠. 어디서 갈렸는지 금방 보입니다.”</p></div></div></div><div class="pc-eps" data-eps-for="sun" data-weekday="일요일"></div><ul class="pc-feat"><li>월~토에 다룬 설비를 한 주제씩 한 문장으로 접습니다.</li><li>비슷한 설비끼리 갈리는 지점만 표로 세워 다시 확인합니다.</li><li>다음 주에 이어질 축을 예고로 남깁니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true">🎵</span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>한 주의 수치를 요일 순서대로 이어 부르는 긴 암기송입니다.</p></div></article>
+      </div>
+      <p class="prog-note">🎙 같은 목소리 키는 음색도 같습니다 — 한 회차에 두 역할을 함께 세우지 않습니다. 이름·직함·목소리 키·프로필 정본은 <code>data/radio/programs.json</code>.
+    </div>
+  </div>
+  </div>
+  <div class="rview" id="view-song" role="tabpanel" aria-labelledby="rtab-song" hidden>
+  <div class="prog-bar">
+    <div class="prog" id="songSched">
+      <h2 class="song-h"><span aria-hidden="true">🎵</span> 수치 암기송 모음 <span class="song-h-n" id="songCount2">0곡</span></h2>
+      <p class="song-sub">매일 아침 라디오 마지막 코너 「오늘의 수치 암기송」을 노래만 따로 모은 목록입니다. 회차마다 가수(예명)와 장르가 달라지고, 본편에서는 진행자가 그 가수를 소개한 뒤 노래가 나갑니다 — 여기에는 소개 멘트 없이 노래만 담았습니다.</p>
+
+      <div class="sa is-preview" id="saPlayer">
+        <div class="sa-main">
+          <div class="sa-art is-preview" id="saArt" role="img" aria-label="앨범 자켓"></div>
+          <div class="sa-meta">
+            <p class="sa-title" id="saTitle">첫 암기송을 준비 중입니다</p>
+            <div class="sa-who">
+              <span class="sa-who-av" id="saArtistAv" role="img" aria-label="가수 프로필"></span>
+              <span class="sa-who-tx">
+                <p class="sa-artist" id="saArtist">아직 가수 없음</p>
+                <p class="sa-artist-sub" id="saArtistSub">2026-12-17(목) 07:00 · 라디오 19편 마지막</p>
+              </span>
+            </div>
+            <p class="sa-chips" id="saChips"><span class="si-g" id="saGenre">장르 미정</span><span class="si-len" id="saLen">0:00</span></p>
+          </div>
+        </div>
+        <div class="sa-seek">
+          <span class="sa-time" id="saCur">0:00</span>
+          <input type="range" id="saSeek" min="0" max="1000" value="0" step="1" aria-label="재생 위치" disabled>
+          <span class="sa-time" id="saDur">0:00</span>
+        </div>
+        <div class="sa-ctrl">
+          <button type="button" class="sa-ic" data-sp="prev" aria-label="이전 곡">⏮</button>
+          <button type="button" class="sa-ic sa-play" data-sp="play" id="spPlay" aria-label="재생">▶︎</button>
+          <button type="button" class="sa-ic" data-sp="next" aria-label="다음 곡">⏭</button>
+          <button type="button" class="sa-ic" data-sp="repeat" id="spRepeat" aria-pressed="false" aria-label="반복 재생">🔁</button>
+          <button type="button" class="sa-all" data-sp="playall">▶︎ 전체 연속 재생</button>
+        </div>
+        <div class="sa-lyr" id="saLyrics" aria-label="가사">
+          <p class="sa-lyr-empty" id="saLyrEmpty">내일 2026-12-17(목) 첫 곡부터 이 자리에서 가사가 흐르고, 지금 부르는 줄이 밝아집니다.</p>
+        </div>
+        <audio id="songAudio" preload="metadata"></audio>
+      </div>
+
+      <ul class="song-list" id="songList" hidden></ul>
+      <div class="song-empty" id="songEmpty">
+        <p class="se-t">첫 암기송은 2026-12-17 (목) 아침에 나옵니다</p>
+        <p class="se-d">그날부터 매일 한 곡씩 이 화면에 앨범으로 쌓입니다. 방송 마지막 코너를 그대로 따로 저장한 파일이라, 이동 중에는 암기송만 이어 들을 수 있습니다.</p>
+        <ul class="se-spec">
+          <li>회차마다 가수(예명)·보컬·장르가 달라집니다 — 요일에 고정된 가수는 없습니다.</li>
+          <li>한 곡 40~70초 — 그날 외우기 어려운 핵심 수치 2~4개만 담습니다.</li>
+          <li>가사는 방송 표기 그대로, 숫자와 단위까지 노래로 부릅니다.</li>
+          <li>파일 <code>audio/songs/YYYY-MM-DD.mp3</code> · 목록 <code>data/radio/songs.json</code></li>
+        </ul>
+      </div>
+      <p class="song-spec">🎧 곡이 쌓이면 이 목록이 자동으로 채워집니다 — 페이지를 고칠 필요 없이 파일과 목록 한 줄만 늘리면 됩니다.</p>
+    </div>
+  </div>
+  </div>
+  <!-- ══ PROG-END ══ -->
   <script src="fx.js?v=53"></script>
   <script src="fx-offline.js?v=40"></script>
   <script id="fx5-radio" src="fx5-radio.js?v=5" defer></script>
@@ -4531,16 +4832,19 @@
   })();
   </script>
   <script>
-  /* 회차(날짜) 전환 — 2026-12-03: 위 날짜 버튼으로 한 회차만 표시한다.
-     · 기본값 = 가장 최근 회차(12-03), 주소 뒤 #ep-1202 처럼 고정 주소도 지원
+  /* 회차(날짜) 전환 — 2026-12-03, 2026-12-16(2차) 3화면 분리에 맞춰 정리
+     · 기본값 = 가장 최근 회차, 주소 뒤 #ep-1216 같은 고정 주소도 지원
      · 다른 회차로 넘어갈 때 재생 중이던 오디오는 멈춘다(위치 저장은 fx.js 몫)
-     · .ep-more(다른 회차) 버튼은 이 스크립트가 각 회차 끝에 붙인다 */
+     · 회차 목록(.ep-bar)은 지금 회차의 플레이어 바로 아래(.ep-slot)로 옮겨 붙인다 — 첫 화면에 재생기가 먼저 온다
+     · 바뀐 회차는 document 의 'fx:radio-ep' 이벤트로 알린다(요일 탭·날짜 버튼·뱃지가 따라온다) */
   (function () {
     var tabs = [].slice.call(document.querySelectorAll(".ep-tab"));
     var panels = [].slice.call(document.querySelectorAll("section.ep"));
     if (!tabs.length || !panels.length) return;
-    var bar = document.querySelector(".ep-bar");
+    var bar = document.getElementById("epBar") || document.querySelector(".ep-bar");
     var badge = document.getElementById("roundBadge");
+    var WD1 = ["일", "월", "화", "수", "목", "금", "토"];
+    var current = "";
 
     function pauseIn(el) {
       [].forEach.call(el.querySelectorAll("audio"), function (a) {
@@ -4555,17 +4859,40 @@
       try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
     }
 
-    function barTop() {
-      if (!bar) return 0;
-      return bar.getBoundingClientRect().top + (window.pageYOffset || 0) - 8;
+    function wdOf(date) {
+      var d = new Date(date + "T00:00:00");
+      return WD1[d.getDay()];
+    }
+
+    /* 회차 목록을 지금 회차의 플레이어 바로 아래로 옮긴다.
+       (.ep-slot 이 없는 새 회차는 플레이어 카드 뒤에 자리를 만들어 붙인다) */
+    function parkBar(sec) {
+      if (!bar || !sec) return;
+      var slot = sec.querySelector(".ep-slot");
+      if (!slot) {
+        slot = document.createElement("div");
+        slot.className = "ep-slot";
+        var pc = sec.querySelector(".player-card");
+        if (pc && pc.parentNode) pc.parentNode.insertBefore(slot, pc.nextSibling);
+        else sec.insertBefore(slot, sec.firstChild);
+      }
+      if (bar.parentNode !== slot) slot.appendChild(bar);
+    }
+
+    function topOf(sec) {
+      if (!sec) return 0;
+      var nav = document.querySelector(".pagenav.fx-navbar.is-on") || document.querySelector(".pagenav");
+      var navH = nav ? nav.getBoundingClientRect().height : 0;
+      var y = sec.getBoundingClientRect().top + (window.pageYOffset || 0) - navH - 8;
+      return y < 0 ? 0 : y;
     }
 
     function show(date, opts) {
       opts = opts || {};
-      var hit = false;
+      var hit = null;
       panels.forEach(function (p) {
         var on = p.getAttribute("data-ep") === date;
-        if (on) { hit = true; p.removeAttribute("hidden"); return; }
+        if (on) { hit = p; p.removeAttribute("hidden"); return; }
         if (!p.hasAttribute("hidden")) pauseIn(p);
         p.setAttribute("hidden", "");
       });
@@ -4575,46 +4902,22 @@
         t.classList.toggle("on", on);
         t.setAttribute("aria-selected", on ? "true" : "false");
         t.tabIndex = on ? 0 : -1;
-        if (on && badge && t.getAttribute("data-label")) badge.textContent = t.getAttribute("data-label");
+        if (on && badge) {
+          var lbl = t.getAttribute("data-label") || "";
+          badge.textContent = lbl ? lbl + " (" + wdOf(date) + ")" : date;
+        }
       });
+      current = date;
+      parkBar(hit);
       if (opts.scroll) {
-        /* 전환 직후 회차 버튼 줄이 화면에 남도록 — 상단 고정 탭바(.fx-navbar)가
-           떠 있으면 그 높이만큼 더 내려서 칩이 가려지지 않게 한다. */
-        var nav = document.querySelector(".pagenav.fx-navbar.is-on");
-        var navH = nav ? nav.getBoundingClientRect().height : 0;
-        var top = barTop() - navH - 8;
-        if (top < 0) top = 0;
+        var top = topOf(hit);
         if ((window.pageYOffset || 0) > top + 4) {
           try { window.scrollTo({ top: top, behavior: "smooth" }); }
           catch (e) { window.scrollTo(0, top); }
         }
       }
+      document.dispatchEvent(new CustomEvent("fx:radio-ep", { detail: { date: date } }));
       return true;
-    }
-
-    function buildMore() {
-      panels.forEach(function (p) {
-        if (p.querySelector(".ep-more")) return;
-        var box = document.createElement("div");
-        box.className = "ep-more";
-        var lbl = document.createElement("b");
-        lbl.textContent = "다른 회차";
-        box.appendChild(lbl);
-        tabs.forEach(function (t) {
-          if (t.getAttribute("data-ep") === p.getAttribute("data-ep")) return;
-          var b = document.createElement("button");
-          b.type = "button";
-          var d = t.querySelector(".d");
-          b.textContent = (t.querySelector("b") ? t.querySelector("b").textContent + " " : "") + (d ? d.textContent : "");
-          b.title = t.getAttribute("data-label") || "";
-          b.addEventListener("click", function () {
-            clearHash();
-            show(t.getAttribute("data-ep"), { scroll: true });
-          });
-          box.appendChild(b);
-        });
-        p.appendChild(box);
-      });
     }
 
     tabs.forEach(function (t) {
@@ -4654,98 +4957,324 @@
     }
     if (!start) start = tabs[0].getAttribute("data-ep");
     show(start);
-    buildMore();
-    /* #ep-1202 같은 고정 주소로 열면 브라우저가 그 카드로 스크롤해 회차 버튼이 화면 밖으로
-       올라간다 — 잠깐 뒤(상단 고정 탭바가 생긴 뒤) 버튼 줄이 보이는 자리로 다시 맞춘다. */
+
+    /* #ep-1202 같은 고정 주소로 열면 브라우저가 그 카드로 스크롤해 회차 목록이 화면 밖으로
+       올라간다 — 잠깐 뒤(상단 고정 탭바가 생긴 뒤) 회차 화면 맨 위로 다시 맞춘다. */
     if (h) window.setTimeout(function () { show(start, { scroll: true }); }, 140);
+
+    window.FX_RADIO = { show: show, current: function () { return current; }, tabs: tabs, panels: panels };
   })();
   </script>
   <script>
-  /* 라디오 안내 — 2026-12-16
-     ① 서브 탭: 「요일별 편성표」 / 「수치 암기송」
-     ② 요일 탭: 월~일, 기본 선택 = 오늘 요일 (#prog-thu 고정 주소 지원)
-     ③ 암기송: data/radio/songs.json 을 읽어 음원 앱처럼 그린다.
-        앨범 자켓(cover 없으면 제목·가수·장르로 SVG 자동 생성) · 시크바 · 이전/다음/반복
-        · 싱크 가사(syncedLyrics 없으면 진행률 비례) · Media Session(잠금화면·알림창).
+  /* 라디오 안내 — 2026-12-16 (2차: 3화면 분리 · 요일↔회차 연동 · 진행자/가수 아바타)
+     ① 화면 전환: 📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 수치 암기송 — 한 번에 하나만 보인다.
+        · 화면을 떠나면 그 화면의 소리는 멈춘다(다른 화면에서 소리만 나는 상태를 만들지 않는다).
+        · 주소 고정 지원: #prog-thu · #song
+     ② 요일 탭: 월~일. 고른 요일 카드 아래에 그 요일에 나간 회차(날짜) 버튼을 만들고,
+        날짜를 누르면 「라디오 듣기」의 그 회차로 바뀌며 바로 재생한다.
+     ③ 역방향: 회차를 바꾸면(fx:radio-ep) 요일 탭·날짜 버튼·머리 뱃지·회차 목록 줄이 같이 따라온다.
+     ④ 암기송: data/radio/songs.json 을 읽어 음원 앱처럼 그린다(가수 프로필 아바타 포함).
         곡이 쌓이면 JSON 만 늘리면 되고 이 파일은 고치지 않는다. */
   (function () {
-    /* ── ① 서브 탭 ─────────────────────────────────────────── */
-    var sw = [].slice.call(document.querySelectorAll(".prog-switch .psw"));
-    var panes = [].slice.call(document.querySelectorAll(".prog > .pane"));
-    function showPane(id, focus) {
-      sw.forEach(function (b) {
-        var on = b.getAttribute("aria-controls") === id;
+    var DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+    var WD = { sun: "일요일", mon: "월요일", tue: "화요일", wed: "수요일", thu: "목요일", fri: "금요일", sat: "토요일" };
+    var WD1 = { sun: "일", mon: "월", tue: "화", wed: "수", thu: "목", fri: "금", sat: "토" };
+    /* 새 7요일 편성 첫 방송 — 이 날 이전 회차뿐인 요일은 '아직 회차 없음' 안내에 이 값을 쓴다 */
+    var FORMAT_START = "2026-12-17";
+    var WEEKDAY_NO = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+
+    function slice(n) { return Array.prototype.slice.call(n); }
+    function $(s, r) { return (r || document).querySelector(s); }
+    function $$(s, r) { return slice((r || document).querySelectorAll(s)); }
+    function esc(v) {
+      return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function dateObj(date) { return new Date(date + "T00:00:00"); }
+    function wdOf(date) { return DAYS[dateObj(date).getDay()]; }
+    function pretty(date) {
+      var d = dateObj(date);
+      return date + "(" + WD1[DAYS[d.getDay()]] + ")";
+    }
+    function firstBroadcast(day) {
+      var d = dateObj(FORMAT_START), want = WEEKDAY_NO[day];
+      while (d.getDay() !== want) d.setDate(d.getDate() + 1);
+      var m = d.getMonth() + 1, dd = d.getDate();
+      return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (dd < 10 ? "0" : "") + dd;
+    }
+
+    /* ── ① 회차 목록 (section.ep 날짜에서 만든다) ─────────────── */
+    var EPS = $$("section.ep").map(function (sec) {
+      var date = sec.getAttribute("data-ep") || "";
+      var tab = $('.ep-tab[data-ep="' + date + '"]');
+      var label = tab ? tab.getAttribute("data-label") || "" : "";
+      var num = (label.match(/(\d+)\s*편/) || [])[1] || "";
+      var tEl = $(".player-title", sec);
+      var title = tEl ? tEl.textContent.trim() : "";
+      title = title.replace(/^\s*\d+\s*편\.?\s*/, "").replace(/\s+/g, " ").trim();
+      var em = $(".cover h1 em", sec);
+      var topic = em ? em.textContent.trim() : "";
+      var a = $("audio", sec);
+      return {
+        date: date, num: num, title: title, topic: topic,
+        wd: date ? wdOf(date) : "", src: a ? (a.getAttribute("src") || "") : ""
+      };
+    }).filter(function (e) { return e.date; })
+      .sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+
+    function epOf(date) {
+      for (var i = 0; i < EPS.length; i++) if (EPS[i].date === date) return EPS[i];
+      return null;
+    }
+    function labelOf(date) {
+      var e = epOf(date);
+      return e ? ((e.num ? e.num + "편" : "") + " · " + date + " (" + WD1[e.wd] + ")") : date;
+    }
+
+    /* ── ② 화면 전환 ──────────────────────────────────────── */
+    var rtabs = $$(".rtab");
+    var viewEls = $$(".rview");
+
+    function pauseEpisodes() {
+      $$("section.ep audio").forEach(function (a) {
+        if (!a.paused) { try { a.pause(); } catch (e) {} }
+      });
+    }
+    function pauseSongs() {
+      var a = document.getElementById("songAudio");
+      if (a && !a.paused) { try { a.pause(); } catch (e) {} }
+    }
+    function navH() {
+      var nav = document.querySelector(".pagenav.fx-navbar.is-on") || document.querySelector(".pagenav");
+      var top = document.querySelector(".topbar");
+      var h = 0;
+      if (nav) h += nav.getBoundingClientRect().height;
+      if (top) h = Math.max(h, top.getBoundingClientRect().height);
+      return h + 8;
+    }
+    function scrollToEl(el) {
+      if (!el) return;
+      var y = el.getBoundingClientRect().top + (window.pageYOffset || 0) - navH();
+      if (y < 0) y = 0;
+      try { window.scrollTo({ top: y, behavior: "smooth" }); } catch (e) { window.scrollTo(0, y); }
+    }
+    function setHash(h) {
+      try { history.replaceState(null, "", window.location.pathname + window.location.search + (h ? "#" + h : "")); } catch (e) {}
+    }
+
+    var view = "listen";
+    function showView(name, opts) {
+      opts = opts || {};
+      if (!document.getElementById("view-" + name)) name = "listen";
+      view = name;
+      viewEls.forEach(function (el) { el.hidden = el.id !== "view-" + name; });
+      rtabs.forEach(function (b) {
+        var on = b.getAttribute("aria-controls") === "view-" + name;
         b.classList.toggle("on", on);
         b.setAttribute("aria-selected", on ? "true" : "false");
         b.tabIndex = on ? 0 : -1;
-        if (on && focus) b.focus();
       });
-      panes.forEach(function (p) { p.hidden = p.id !== id; });
+      if (name !== "listen") pauseEpisodes();
+      if (name !== "song") pauseSongs();
+      if (!opts.keepHash) {
+        setHash(opts.hash !== undefined ? opts.hash : (name === "listen" ? "" : name));
+      }
+      if (opts.scroll) scrollToEl(document.getElementById("view-" + name));
     }
-    sw.forEach(function (b, i) {
-      b.addEventListener("click", function () { showPane(b.getAttribute("aria-controls")); });
+    rtabs.forEach(function (b, i) {
+      b.addEventListener("click", function () {
+        var name = (b.getAttribute("aria-controls") || "").replace("view-", "");
+        showView(name, { scroll: true });
+      });
       b.addEventListener("keydown", function (e) {
-        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-        var j = e.key === "ArrowRight" ? (i + 1) % sw.length : (i - 1 + sw.length) % sw.length;
+        var k = e.key, j = -1;
+        if (k === "ArrowRight") j = (i + 1) % rtabs.length;
+        else if (k === "ArrowLeft") j = (i - 1 + rtabs.length) % rtabs.length;
+        else if (k === "Home") j = 0;
+        else if (k === "End") j = rtabs.length - 1;
+        if (j < 0) return;
         e.preventDefault();
-        showPane(sw[j].getAttribute("aria-controls"), true);
+        var nb = rtabs[j];
+        showView((nb.getAttribute("aria-controls") || "").replace("view-", ""), { scroll: true });
+        nb.focus();
       });
     });
 
-    /* ── ② 요일 탭 ─────────────────────────────────────────── */
-    var root = document.getElementById("paneProg");
-    var tabs = root ? [].slice.call(root.querySelectorAll('[role="tab"]')) : [];
-    var cards = root ? [].slice.call(root.querySelectorAll('[role="tabpanel"]')) : [];
-    var chip = document.getElementById("progToday");
-    var DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-    var WD = { sun: "일요일", mon: "월요일", tue: "화요일", wed: "수요일", thu: "목요일", fri: "금요일", sat: "토요일" };
+    /* ── ③ 회차 목록 접이식 (fx.js 가 만드는 .rt-toggle 목록을 그대로 쓴다) ── */
+    var epTabs = document.getElementById("epTabs");
+    function setEpOpen(open) {
+      if (!epTabs) return;
+      epTabs.classList.toggle("is-open", !!open);
+      var head = epTabs.querySelector(".rt-toggle");
+      if (head) head.setAttribute("aria-expanded", open ? "true" : "false");
+    }
 
-    function tabOf(day) {
-      for (var i = 0; i < tabs.length; i++) if (tabs[i].getAttribute("data-day") === day) return tabs[i];
+    /* ── ④ 요일 탭 · 날짜 버튼 ─────────────────────────────── */
+    var root = document.getElementById("view-prog");
+    var dayTabs = root ? $$('.prog-tab[role="tab"]', root) : [];
+    var cards = root ? $$('.prog-card[role="tabpanel"]', root) : [];
+    var chip = document.getElementById("progToday");
+
+    function cardOf(day) {
+      for (var i = 0; i < cards.length; i++) if (cards[i].getAttribute("data-day") === day) return cards[i];
       return null;
     }
-    function selectDay(day, focus) {
+    function selectDay(day, opts) {
+      opts = opts || {};
       var found = false;
-      tabs.forEach(function (t) {
+      dayTabs.forEach(function (t) {
         var on = t.getAttribute("data-day") === day;
         if (on) found = true;
         t.classList.toggle("on", on);
         t.setAttribute("aria-selected", on ? "true" : "false");
         t.tabIndex = on ? 0 : -1;
-        if (on && focus) t.focus();
+        if (on && opts.focus) t.focus();
       });
       if (!found) return;
       cards.forEach(function (p) { p.hidden = p.getAttribute("data-day") !== day; });
-      root.setAttribute("data-selected", day);
-    }
-    if (tabs.length && cards.length) {
-      var todayDay = DAYS[new Date().getDay()];
-      var td = tabOf(todayDay);
-      if (td) {
-        tabs.forEach(function (t) { t.classList.toggle("is-today", t === td); });
-        var parts = (td.getAttribute("title") || "").split(" · ");
-        if (chip) chip.textContent = "오늘은 " + WD[todayDay] + (parts[1] ? " · " + parts[1] : "");
+      if (root) root.setAttribute("data-selected", day);
+      if (chip) {
+        var t = dayTabs.filter(function (x) { return x.getAttribute("data-day") === day; })[0];
+        var parts = (t && t.getAttribute("title") || "").split(" · ");
+        chip.textContent = (opts.today ? "오늘은 " + WD[day] : WD[day]) + (parts[1] ? " · " + parts[1] : "");
       }
-      var h = (window.location.hash || "").replace("#", "");
-      var start = h.indexOf("prog-") === 0 ? h.slice(5) : (td ? todayDay : cards[0].getAttribute("data-day"));
-      if (!tabOf(start)) start = td ? todayDay : cards[0].getAttribute("data-day");
-      selectDay(start);
-      tabs.forEach(function (tb, i) {
-        tb.addEventListener("click", function () { selectDay(tb.getAttribute("data-day")); });
+      if (opts.fill) fillDay(day);
+    }
+
+    function epsOf(day) { return EPS.filter(function (e) { return e.wd === day; }); }
+
+    /* 회차 화면(플레이어 옆)에 그 요일 진행자(MC)를 이름·직함·사진으로 붙인다.
+       값은 요일 카드(.pc-person)에서 그대로 읽는다 — programs.json 한 곳만 고치면 따라온다. */
+    function fillMc() {
+      $$("section.ep .ep-mc[data-mc]").forEach(function (box) {
+        var sec = box.closest("section.ep");
+        if (!sec) return;
+        var day = wdOf(sec.getAttribute("data-ep") || "");
+        var card = cardOf(day);
+        if (!card) return;
+        var person = card.querySelector(".pc-person");
+        if (!person) return;
+        var nm = person.querySelector(".pc-nm b");
+        var role = person.querySelector(".pc-role");
+        var img = person.querySelector(".pc-av img");
+        var dc = card.style.getPropertyValue("--dc");
+        if (dc) box.style.setProperty("--dc", dc.trim());
+        var pg = card.querySelector(".pc-title");
+        var pgName = pg ? pg.textContent.replace(/[「」]/g, "").trim() : "";
+        box.innerHTML =
+          (img ? '<span class="ep-mc-av"><img src="' + esc(img.getAttribute("src")) + '" alt="' + esc((nm ? nm.textContent : "") + " 프로필") + '" loading="lazy"></span>' : "") +
+          '<span class="ep-mc-tx"><span class="ep-mc-k">🎙 진행</span><b>' + esc(nm ? nm.textContent.trim() : "") + "</b> " +
+            esc(role ? role.textContent.trim() : "") + "</span>" +
+          (pgName ? '<span class="ep-mc-pg">' + esc(pgName) + " · " + WD[day] + "</span>" : "");
+      });
+    }
+
+    function fillDay(day) {
+      var box = root ? $('.pc-eps[data-eps-for="' + day + '"]', root) : null;
+      if (!box || box.getAttribute("data-built") === "1") return;
+      var list = epsOf(day);
+      var head = '<div class="pc-eps-h"><span aria-hidden="true">📻</span> 이 요일 방송 <b>' + list.length + "회</b></div>";
+      if (!list.length) {
+        box.innerHTML = head +
+          '<p class="pc-empty"><b>아직 이 요일 방송 회차가 없습니다</b>' +
+          WD[day] + ' 첫 방송은 <b>' + pretty(firstBroadcast(day)) + "</b> 아침입니다. 그 전까지는 다른 요일 회차를 들으세요.</p>";
+      } else {
+        var top = list[0];
+        box.innerHTML = head +
+          '<button type="button" class="pc-play" data-ep-play="' + top.date + '">' +
+            '<span class="pc-play-ic" aria-hidden="true">▶</span>' +
+            '<span class="pc-play-tx">' +
+              "<b>이 요일 최신 방송 듣기</b>" +
+              "<em>제" + (top.num || "?") + "편 · " + top.date + " · " + esc(top.topic || top.title) + "</em>" +
+            "</span>" +
+          "</button>" +
+          '<div class="pc-dates">' + list.map(function (e, i) {
+            return '<button type="button" class="pc-date' + (i === 0 ? " is-latest" : "") + '" data-ep-play="' + e.date + '"' +
+              ' title="' + esc("제" + (e.num || "?") + "편 · " + e.date + " · " + (e.title || "")) + '">' +
+              "<b>제" + (e.num || "?") + "편</b><span>" + e.date.slice(5) + "</span>" +
+              (i === 0 ? '<i class="pc-date-n">최신</i>' : "") +
+            "</button>";
+          }).join("") + "</div>";
+      }
+      box.setAttribute("data-built", "1");
+    }
+
+    if (dayTabs.length && cards.length) {
+      var todayDay = DAYS[new Date().getDay()];
+      var td = dayTabs.filter(function (t) { return t.getAttribute("data-day") === todayDay; })[0];
+      dayTabs.forEach(function (t) { t.classList.toggle("is-today", t === td); });
+      var startDay = td ? todayDay : (cards[0] && cards[0].getAttribute("data-day"));
+      if (chip && td) {
+        var p0 = (td.getAttribute("title") || "").split(" · ");
+        chip.textContent = "오늘은 " + WD[todayDay] + (p0[1] ? " · " + p0[1] : "");
+      }
+      selectDay(startDay, { today: !!td });
+      DAYS.forEach(fillDay);
+      fillMc();
+      dayTabs.forEach(function (tb, i) {
+        tb.addEventListener("click", function () {
+          selectDay(tb.getAttribute("data-day"), { fill: true });
+        });
         tb.addEventListener("keydown", function (e) {
           var k = e.key, j = -1;
-          if (k === "ArrowRight") j = (i + 1) % tabs.length;
-          else if (k === "ArrowLeft") j = (i - 1 + tabs.length) % tabs.length;
+          if (k === "ArrowRight") j = (i + 1) % dayTabs.length;
+          else if (k === "ArrowLeft") j = (i - 1 + dayTabs.length) % dayTabs.length;
           else if (k === "Home") j = 0;
-          else if (k === "End") j = tabs.length - 1;
+          else if (k === "End") j = dayTabs.length - 1;
           if (j < 0) return;
           e.preventDefault();
-          selectDay(tabs[j].getAttribute("data-day"), true);
+          selectDay(dayTabs[j].getAttribute("data-day"), { focus: true, fill: true });
         });
       });
     }
 
-    /* ── ③ 수치 암기송 (음원 앱) ───────────────────────────── */
+    /* 날짜 버튼 → 듣기 화면 그 회차로 전환 + 재생 */
+    function playEpisode(date) {
+      var api = window.FX_RADIO;
+      if (api && api.show) api.show(date, { keepHash: true });
+      showView("listen", { hash: "ep-" + date.slice(5, 7) + date.slice(8, 10) });
+      var sec = $('section.ep[data-ep="' + date + '"]');
+      if (!sec) return;
+      setEpOpen(false);
+      scrollToEl(sec);
+      var a = $("audio", sec);
+      if (a) {
+        try { a.pause(); a.currentTime = 0; } catch (e) {}
+        var p = a.play();
+        if (p && p.catch) p.catch(function () {});
+      }
+    }
+    document.addEventListener("click", function (e) {
+      var b = e.target.closest ? e.target.closest("[data-ep-play]") : null;
+      if (!b) return;
+      e.preventDefault();
+      playEpisode(b.getAttribute("data-ep-play"));
+    });
+
+    /* 회차가 바뀌면 요일 탭·날짜 버튼·머리 뱃지·회차 목록 줄이 따라온다 */
+    function syncDate(date) {
+      if (!date) return;
+      var day = wdOf(date);
+      if (dayTabs.length) {
+        var on = dayTabs.filter(function (t) { return t.getAttribute("data-day") === day; })[0];
+        if (on && !on.classList.contains("on")) selectDay(day, { today: on.classList.contains("is-today") });
+      }
+      $$(".pc-date").forEach(function (b) {
+        b.classList.toggle("is-on", b.getAttribute("data-ep-play") === date);
+      });
+      document.dispatchEvent(new CustomEvent("fx:radio-day", { detail: { date: date, day: day } }));
+    }
+    document.addEventListener("fx:radio-ep", function (e) {
+      syncDate(e.detail && e.detail.date);
+    });
+
+    /* 회차 칩을 직접 눌러도 목록은 한 줄로 접는다 */
+    $$(".ep-tab").forEach(function (t) {
+      t.addEventListener("click", function () { setEpOpen(false); });
+    });
+
+    /* ── ⑤ 수치 암기송 (음원 앱) ──────────────────────────── */
     var sa = document.getElementById("saPlayer");
     var audio = document.getElementById("songAudio");
     var list = document.getElementById("songList");
@@ -4753,6 +5282,8 @@
     var art = document.getElementById("saArt");
     var elTitle = document.getElementById("saTitle");
     var elArtist = document.getElementById("saArtist");
+    var elArtistAv = document.getElementById("saArtistAv");
+    var elArtistSub = document.getElementById("saArtistSub");
     var elGenre = document.getElementById("saGenre");
     var elLen = document.getElementById("saLen");
     var lyr = document.getElementById("saLyrics");
@@ -4767,11 +5298,6 @@
 
     var songs = [], idx = -1, repeat = false, dragging = false, lastLine = -2, lyrLines = [];
 
-    function esc(v) {
-      return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
-        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-      });
-    }
     function clock(sec) {
       var n = Math.round(Number(sec) || 0), m = Math.floor(n / 60), s = n % 60;
       return m + ":" + (s < 10 ? "0" : "") + s;
@@ -4793,15 +5319,17 @@
       for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
       return h >>> 0;
     }
+    function paletteOf(s) {
+      var h = hashOf((s.title || "") + "|" + (s.artist || "") + "|" + (s.genre || ""));
+      var pi = h % PALETTES.length;
+      for (var i = 0; i < GENRE_HINT.length; i++) if (GENRE_HINT[i][0].test(s.genre || "")) { pi = GENRE_HINT[i][1]; break; }
+      return { p: PALETTES[pi], h: h };
+    }
     function artUrl(s) {
       if (s.cover) {
         try { return new URL(s.cover, window.location.href).href; } catch (e) { return s.cover; }
       }
-      var genre = s.genre || "";
-      var h = hashOf((s.title || "") + "|" + (s.artist || "") + "|" + genre);
-      var pi = h % PALETTES.length;
-      for (var i = 0; i < GENRE_HINT.length; i++) if (GENRE_HINT[i][0].test(genre)) { pi = GENRE_HINT[i][1]; break; }
-      var p = PALETTES[pi];
+      var o = paletteOf(s), p = o.p, h = o.h;
       var cx = 40 + (h % 220), cy = 40 + ((h >> 5) % 220), r = 80 + ((h >> 9) % 80);
       var ch = String(s.artist || "").trim().charAt(0) || "♪";
       var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
@@ -4816,16 +5344,39 @@
         '</svg>';
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     }
-    function artCss(url) { return 'url("' + url.replace(/"/g, "%22") + '")'; }
+    /* 가수 프로필 — artistAvatar 가 있으면 그 파일, 없으면 이름·장르로 원형 SVG 를 만든다 */
+    function artistArtUrl(s) {
+      if (s.artistAvatar) {
+        try { return new URL(s.artistAvatar, window.location.href).href; } catch (e) { return s.artistAvatar; }
+      }
+      var o = paletteOf(s), p = o.p, h = o.h;
+      var name = String(s.artist || "").trim();
+      var ch = name.charAt(0) || "♪";
+      var mic = name
+        ? ""
+        : '<g opacity="0.9"><rect x="128" y="128" width="44" height="60" rx="22" fill="#fff" fill-opacity="0.92"/>' +
+          '<path d="M114 190a36 36 0 0 0 72 0" stroke="#fff" stroke-opacity="0.92" stroke-width="9" fill="none" stroke-linecap="round"/>' +
+          '<path d="M150 226v18" stroke="#fff" stroke-opacity="0.92" stroke-width="9" stroke-linecap="round"/></g>';
+      var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
+        '<defs><radialGradient id="a" cx="0.32" cy="0.26" r="0.95">' +
+        '<stop offset="0" stop-color="' + p[0] + '"/><stop offset="1" stop-color="' + p[1] + '"/></radialGradient></defs>' +
+        '<rect width="300" height="300" fill="url(#a)"/>' +
+        '<circle cx="' + (60 + (h % 180)) + '" cy="' + (70 + ((h >> 7) % 160)) + '" r="' + (60 + ((h >> 13) % 60)) + '" fill="#ffffff" fill-opacity="0.12"/>' +
+        (mic || '<text x="150" y="205" text-anchor="middle" font-family="system-ui,-apple-system,\'Apple SD Gothic Neo\',sans-serif" ' +
+          'font-size="140" font-weight="900" fill="#ffffff" fill-opacity="0.94">' + esc(ch) + '</text>') +
+        '</svg>';
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+    function cssUrl(url) { return 'url("' + String(url).replace(/"/g, "%22") + '")'; }
     /* innerHTML 안에서는 속성 따옴표와 부딪히지 않게 &quot; 로 넣는다 */
-    function artAttr(url) {
+    function attrUrl(url) {
       var u = String(url).replace(/&/g, "&amp;").replace(/"/g, "%22").replace(/'/g, "%27");
       return 'background-image:url(&quot;' + u + '&quot;)';
     }
 
     /* Media Session — 잠금화면·알림창에 실제 음원 앱처럼 */
     function rasterize(url, cb) {
-      if (!/^data:image\/svg/.test(url)) { cb(url, /\\.png$/i.test(url) ? "image/png" : "image/jpeg"); return; }
+      if (!/^data:image\/svg/.test(url)) { cb(url, /\.png$/i.test(url) ? "image/png" : "image/jpeg"); return; }
       var img = new Image();
       img.onload = function () {
         try {
@@ -4960,10 +5511,15 @@
       if (i > songs.length - 1) i = repeat ? 0 : songs.length - 1;
       idx = i;
       var s = songs[i];
-      art.style.backgroundImage = artCss(artUrl(s));
+      art.style.backgroundImage = cssUrl(artUrl(s));
       art.classList.remove("is-preview");
       elTitle.textContent = s.title || "제목 없음";
-      elArtist.textContent = "🎤 " + (s.artist || "가수 미정");
+      if (elArtist) elArtist.textContent = s.artist || "가수 미정";
+      if (elArtistSub) elArtistSub.textContent = (s.episode ? "라디오 " + s.episode + "편 마지막" : "수치 암기송") + (s.date ? " · " + s.date : "");
+      if (elArtistAv) {
+        elArtistAv.style.backgroundImage = cssUrl(artistArtUrl(s));
+        elArtistAv.setAttribute("aria-label", (s.artist || "가수") + " 프로필");
+      }
       elGenre.textContent = s.genre || "장르 미정";
       elLen.textContent = clock(s.duration || 0);
       if (audio.getAttribute("src") !== s.file) {
@@ -4991,8 +5547,14 @@
       if (!n) {
         sa.classList.add("is-preview");
         art.classList.add("is-preview");
-        art.style.backgroundImage = artCss(artUrl({ title: "오늘의 수치 암기송", artist: "소방패스", genre: "기본" }));
+        art.style.backgroundImage = cssUrl(artUrl({ title: "오늘의 수치 암기송", artist: "", genre: "기본" }));
         elTitle.textContent = "첫 암기송을 준비 중입니다";
+        if (elArtist) elArtist.textContent = "아직 가수 없음";
+        if (elArtistSub) elArtistSub.textContent = "내일 첫 방송 마지막 코너에서 첫 곡이 나옵니다";
+        if (elArtistAv) {
+          elArtistAv.style.backgroundImage = cssUrl(artistArtUrl({}));
+          elArtistAv.setAttribute("aria-label", "가수 프로필 자리");
+        }
         elGenre.textContent = "장르 미정";
         elLen.textContent = "0:00";
         seek.disabled = true;
@@ -5016,11 +5578,12 @@
           .filter(Boolean).join(" · ");
         return '<li class="song-item" data-i="' + i + '">' +
           '<div class="si-top">' +
-            '<span class="si-art" style="' + artAttr(artUrl(s)) + '" role="img" aria-label="' + esc(s.title) + ' 앨범 자켓"></span>' +
+            '<span class="si-art" style="' + attrUrl(artUrl(s)) + '" role="img" aria-label="' + esc(s.title) + ' 앨범 자켓"></span>' +
             '<div class="si-txt">' +
               '<p class="si-t">' + esc(s.title) + '</p>' +
               '<p class="si-a">' +
-                '<span class="si-who">🎤 ' + esc(s.artist || "가수 미정") + '</span>' +
+                '<span class="si-who-av" style="' + attrUrl(artistArtUrl(s)) + '" role="img" aria-label="' + esc((s.artist || "가수") + " 프로필") + '"></span>' +
+                '<span class="si-who">' + esc(s.artist || "가수 미정") + '</span>' +
                 (s.genre ? '<span class="si-g">' + esc(s.genre) + '</span>' : '') +
                 (s.duration ? '<span class="si-len">' + clock(s.duration) + '</span>' : '') +
               '</p>' +
@@ -5038,8 +5601,8 @@
 
     audio.addEventListener("play", function () {
       label();
-      [].forEach.call(document.querySelectorAll("audio"), function (a) {
-        if (a !== audio && !a.paused) { try { a.pause(); } catch (e) {} }
+      $$("section.ep audio").forEach(function (a) {
+        if (!a.paused) { try { a.pause(); } catch (e) {} }
       });
     });
     document.addEventListener("play", function (e) {
@@ -5131,6 +5694,20 @@
         render(d && Array.isArray(d.songs) ? d.songs.filter(function (s) { return s && s.file; }) : []);
       })
       .catch(function () { render([]); });
+
+    /* ── ⑥ 들어온 주소에 맞춰 화면 정하기 ────────────────── */
+    (function () {
+      var h = (window.location.hash || "").replace("#", "");
+      if (h === "song") { showView("song", { keepHash: true }); return; }
+      if (h.indexOf("prog-") === 0) {
+        var day = h.slice(5);
+        if (dayTabs.length) selectDay(day, { fill: true });
+        showView("prog", { keepHash: true });
+        return;
+      }
+      showView("listen", { keepHash: true });
+      syncDate(window.FX_RADIO && window.FX_RADIO.current ? window.FX_RADIO.current() : (EPS[0] && EPS[0].date));
+    })();
   })();
   </script>
 </body>

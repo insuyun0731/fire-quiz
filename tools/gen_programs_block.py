@@ -6,7 +6,12 @@ radio.html 의 스타일 블록(PROG-CSS)과 본문 마커(PROG-BEGIN/PROG-END),
     python3 tools/gen_programs_block.py            # radio.html 갱신
     python3 tools/gen_programs_block.py --check    # 지금 radio.html 과 같은지만 확인
 
-  ① 📅 요일별 편성표 — 빌드 때 HTML 로 박아 둔다(자바스크립트 없이도 보인다)
+2026-12-16(2차) — 화면을 3갈래로 완전히 분리했다(📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 수치 암기송).
+  · 상단 3탭 스위치(.rtabs)와 「라디오 듣기」 화면은 radio.html 정적 마크업이다.
+    · 이 파일은 「요일별 편성표」(#view-prog)와 「수치 암기송」(#view-song) 두 화면만 PROG 마커 자리에 그린다.
+  ① 📅 요일별 편성표 — 빌드 때 HTML 로 박아 둔다(자바스크립트 없이도 보인다).
+     요일 카드마다 `.pc-eps[data-eps-for]` 자리만 비워 두고, 그 요일에 방송된 회차(날짜) 버튼은
+     페이지 스크립트가 radio.html 의 section.ep 날짜에서 만들어 채운다.
   ② 🎵 수치 암기송  — 음원 앱 모양. 곡 목록은 페이지가 data/radio/songs.json 을 fetch 해 그린다.
      곡은 매일 파일과 JSON 한 줄만 늘리면 되고 radio.html 은 고치지 않는다.
 """
@@ -33,35 +38,16 @@ def esc(s: str) -> str:
 
 def build_css() -> str:
     return f"""{CSS_BEGIN}
-    /* ── 라디오 안내 — 요일별 편성표 + 수치 암기송 (2026-12-16) ─────────
-       회차(날짜) 칩 아래, 최근 회차 카드 위. 위의 두 버튼(서브 탭)으로
-       요일 편성표와 암기송 플레이어를 오간다. 색은 fx.css 토큰만 쓴다. */
+    /* ── 라디오 3화면 — 요일별 편성표 · 수치 암기송 (2026-12-16 2차) ──────
+       📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 수치 암기송 을 한 번에 하나만 보여 준다.
+       상단 스위치(.rtabs)와 듣기 화면은 radio.html 정적 마크업이고, 여기서는 아래 두 화면의
+       카드 모양만 그린다. 색은 fx.css 토큰만 쓴다. */
+    .rview[hidden] {{ display: none !important; }}
     .prog-bar {{ max-width: 720px; margin: 12px auto 0; padding: 0 14px; }}
     .prog {{
       background: var(--card); border: 1px solid var(--line); border-radius: 18px;
       box-shadow: var(--sh-1); padding: 11px 12px 11px; scroll-margin-top: 72px;
     }}
-    .prog-switch {{ display: flex; gap: 5px; }}
-    .psw {{
-      flex: 1 1 0; min-width: 0; cursor: pointer; font-family: inherit; -webkit-tap-highlight-color: transparent;
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      font-size: 12px; font-weight: 900; letter-spacing: -.02em;
-      color: var(--ink-2); background: var(--card-soft);
-      border: 1.5px solid var(--line-2); border-radius: 11px; padding: 7px 8px;
-      box-shadow: 0 2px 0 var(--line-2);
-      transition: background .15s, color .15s, border-color .15s, box-shadow .15s, transform .08s;
-    }}
-    .psw .psw-n {{
-      font-size: 9.5px; font-weight: 900; line-height: 1.5;
-      background: var(--line-2); color: var(--ink-2); border-radius: 999px; padding: 0 5px; min-width: 15px; text-align: center;
-    }}
-    .psw:hover {{ color: var(--blue-d); border-color: var(--blue-l2); background: var(--blue-l); }}
-    .psw:active {{ transform: translateY(2px); box-shadow: none; }}
-    .psw:focus-visible {{ outline: 3px solid var(--blue); outline-offset: 2px; }}
-    .psw.on {{ color: #fff; background: var(--blue-d); border-color: var(--blue-d); box-shadow: 0 2px 0 #1E40AF; }}
-    .psw.on .psw-n {{ background: rgba(255, 255, 255, .26); color: #fff; }}
-    .pane[hidden] {{ display: none !important; }}
-    .pane {{ margin-top: 10px; }}
 
     /* ① 요일별 편성표 */
     .prog-title-row {{ display: flex; align-items: center; justify-content: space-between; gap: 6px 8px; flex-wrap: wrap; }}
@@ -123,7 +109,9 @@ def build_css() -> str:
     .pc-av {{
       flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
       background: var(--dc); color: #fff; font-size: 13px; font-weight: 900; line-height: 1;
+      overflow: hidden;
     }}
+    .pc-av img {{ width: 100%; height: 100%; display: block; object-fit: cover; }}
     .pc-body {{ min-width: 0; flex: 1 1 auto; }}
     .pc-nm {{ margin: 0; display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }}
     .pc-nm b {{ font-size: 13.5px; font-weight: 900; letter-spacing: -.03em; color: var(--ink); }}
@@ -177,8 +165,20 @@ def build_css() -> str:
       background: #F4B45C; border-radius: 5px; padding: 1px 5px;
     }}
     .sa-meta {{ min-width: 0; flex: 1 1 auto; }}
-    .sa-title {{ margin: 0; font-size: 14px; font-weight: 900; letter-spacing: -.03em; line-height: 1.35; color: #fff; }}
-    .sa-artist {{ margin: 3px 0 0; font-size: 11.5px; font-weight: 700; color: #C6CEDD; }}
+    .sa-title {{
+      margin: 0; font-size: 14px; font-weight: 900; letter-spacing: -.03em; line-height: 1.35; color: #fff;
+      display: flex; align-items: center; gap: 7px;
+    }}
+    /* 가수 프로필 — 이름 옆 원형 아바타 */
+    .sa-who {{ display: flex; align-items: center; gap: 8px; margin: 5px 0 0; min-width: 0; }}
+    .sa-who-av {{
+      flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%; overflow: hidden;
+      background-color: #333A48; background-size: cover; background-position: center;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18);
+    }}
+    .sa-who-tx {{ min-width: 0; }}
+    .sa-artist {{ margin: 0; font-size: 11.5px; font-weight: 800; color: #E8ECF5; line-height: 1.3; }}
+    .sa-artist-sub {{ margin: 2px 0 0; font-size: 9.5px; color: #9FA8BA; }}
     .sa-chips {{ margin: 5px 0 0; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }}
     .si-g, .si-len {{ font-size: 9.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px; white-space: nowrap; }}
     .si-g {{ color: #7C2D12; background: #FDF2E4; border: 1px solid #F0D9BD; }}
@@ -245,7 +245,12 @@ def build_css() -> str:
     }}
     .si-txt {{ min-width: 0; flex: 1 1 auto; }}
     .si-t {{ margin: 0; font-size: 12px; font-weight: 900; letter-spacing: -.02em; color: var(--ink); line-height: 1.35; }}
-    .si-a {{ margin: 3px 0 0; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }}
+    .si-a {{ margin: 3px 0 0; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }}
+    .si-who-av {{
+      flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; overflow: hidden; order: -1;
+      background-color: #E7E2D6; background-size: cover; background-position: center;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .08);
+    }}
     .si-who {{ font-size: 11px; font-weight: 900; color: var(--ink); letter-spacing: -.02em; }}
     .si-m {{ margin: 3px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--ink-3); }}
     .si-play {{
@@ -286,7 +291,6 @@ def build_css() -> str:
       .prog-bar {{ max-width: calc(100% - 24px); padding: 0 16px; }}
       .prog {{ padding: 13px 15px 13px; }}
       .prog-h, .song-h {{ font-size: 15px; }}
-      .psw {{ font-size: 13px; padding: 8px 10px; }}
       .prog-tab {{ flex-direction: row; gap: 4px; padding: 7px 4px 6px; }}
       .prog-tab .wt {{ font-size: 12px; }}
       .prog-tab b {{ font-size: 14px; }}
@@ -310,7 +314,7 @@ def build_css() -> str:
 {CSS_END}"""
 
 
-def build_prog_pane(data: dict) -> str:
+def build_prog_view(data: dict) -> str:
     progs = data["programs"]
     end = data["endingCorner"]
     default_day = data.get("todayHint", "wed")
@@ -334,7 +338,9 @@ def build_prog_pane(data: dict) -> str:
         )
         cast = "".join(
             '<div class="pc-person">'
-            f'<span class="pc-av" aria-hidden="true">{esc(c["name"][0])}</span>'
+            '<span class="pc-av" aria-hidden="true">'
+            + (f'<img src="{esc(c["avatar"])}" alt="" loading="lazy">' if c.get("avatar") else esc(c["name"][0]))
+            + '</span>'
             '<div class="pc-body">'
             f'<p class="pc-nm"><b>{esc(c["name"])}</b><span class="pc-role">{esc(c["role"])}</span>'
             f'<span class="pc-voice" title="목소리 키"><span aria-hidden="true">🎙</span> <code>{esc(c["voice"])}</code></span></p>'
@@ -356,6 +362,7 @@ def build_prog_pane(data: dict) -> str:
             f'<h3 class="pc-title">「{esc(p["title"])}」</h3>'
             f'<p class="pc-tag">{esc(p["tagline"])}</p>'
             f'<div class="pc-cast">{cast}</div>'
+            f'<div class="pc-eps" data-eps-for="{p["day"]}" data-weekday="{esc(p["weekday"])}"></div>'
             f'<ul class="pc-feat">{feats}</ul>'
             '<div class="pc-end">'
             '<span class="pc-end-ic" aria-hidden="true">🎵</span>'
@@ -365,13 +372,15 @@ def build_prog_pane(data: dict) -> str:
         )
 
     return "\n".join([
-        '    <section class="pane" id="paneProg" role="tabpanel" aria-labelledby="psw-prog" tabindex="0">',
+        '  <div class="rview" id="view-prog" role="tabpanel" aria-labelledby="rtab-prog" hidden>',
+        '  <div class="prog-bar">',
+        '    <div class="prog" id="progSched">',
         '      <div class="prog-head">',
         '        <div class="prog-title-row">',
         '          <h2 class="prog-h" id="progTitle"><span aria-hidden="true">📅</span> 요일별 편성표</h2>',
         f'          <span class="prog-today" id="progToday">오늘은 {esc(default_prog["weekday"])} · {esc(default_prog["title"])}</span>',
         '        </div>',
-        '        <p class="prog-sub">요일마다 방송도 진행자도 다릅니다. 요일을 누르면 방송·아나운서·특징이 바뀌고, 매일 마지막은 「오늘의 수치 암기송」으로 끝납니다.</p>',
+        '        <p class="prog-sub">요일마다 방송도 진행자도 다릅니다. 요일을 누르면 아래에 그 요일 방송이, 그 아래에 그 요일에 나간 회차(날짜)가 서고, 날짜를 누르면 바로 그 회차가 재생됩니다.</p>',
         '      </div>',
         '      <div class="prog-tabs" role="tablist" aria-label="요일별 라디오 편성">',
         "\n".join("        " + t for t in tabs),
@@ -379,24 +388,34 @@ def build_prog_pane(data: dict) -> str:
         '      <div class="prog-panels">',
         "\n".join("        " + p for p in panels),
         '      </div>',
-        '      <p class="prog-note">🎙 같은 목소리 키는 음색도 같습니다 — 한 회차에 두 역할을 함께 세우지 않습니다. 이름·직함·목소리 키 정본은 <code>data/radio/programs.json</code>.',
-        '    </section>',
+        '      <p class="prog-note">🎙 같은 목소리 키는 음색도 같습니다 — 한 회차에 두 역할을 함께 세우지 않습니다. 이름·직함·목소리 키·프로필 정본은 <code>data/radio/programs.json</code>.',
+        '    </div>',
+        '  </div>',
+        '  </div>',
     ])
 
 
-def build_song_pane(songs: dict) -> str:
+def build_song_view(songs: dict) -> str:
     start = songs.get("startsAt", "2026-12-17")
     return "\n".join([
-        '    <section class="pane" id="paneSong" role="tabpanel" aria-labelledby="psw-song" tabindex="0" hidden>',
+        '  <div class="rview" id="view-song" role="tabpanel" aria-labelledby="rtab-song" hidden>',
+        '  <div class="prog-bar">',
+        '    <div class="prog" id="songSched">',
         '      <h2 class="song-h"><span aria-hidden="true">🎵</span> 수치 암기송 모음 <span class="song-h-n" id="songCount2">0곡</span></h2>',
-        '      <p class="song-sub">매일 아침 라디오 마지막 코너 「오늘의 수치 암기송」을 노래만 따로 모은 목록입니다. 회차마다 가수(예명)와 장르가 달라지고, 본편에서는 진행자가 그 가수를 소개한 뒤 노래가 나갑니다 — 여기에는 소개 멘트 없이 노래만 담았습니다. 앨범 자켓을 누르면 가사가 따라가는 플레이어가 열립니다.</p>',
+        '      <p class="song-sub">매일 아침 라디오 마지막 코너 「오늘의 수치 암기송」을 노래만 따로 모은 목록입니다. 회차마다 가수(예명)와 장르가 달라지고, 본편에서는 진행자가 그 가수를 소개한 뒤 노래가 나갑니다 — 여기에는 소개 멘트 없이 노래만 담았습니다.</p>',
         '',
         '      <div class="sa is-preview" id="saPlayer">',
         '        <div class="sa-main">',
         '          <div class="sa-art is-preview" id="saArt" role="img" aria-label="앨범 자켓"></div>',
         '          <div class="sa-meta">',
         '            <p class="sa-title" id="saTitle">첫 암기송을 준비 중입니다</p>',
-        f'            <p class="sa-artist" id="saArtist">{esc(start)}(목) 07:00 · 라디오 19편 마지막</p>',
+        '            <div class="sa-who">',
+        '              <span class="sa-who-av" id="saArtistAv" role="img" aria-label="가수 프로필"></span>',
+        '              <span class="sa-who-tx">',
+        '                <p class="sa-artist" id="saArtist">아직 가수 없음</p>',
+        f'                <p class="sa-artist-sub" id="saArtistSub">{esc(start)}(목) 07:00 · 라디오 19편 마지막</p>',
+        '              </span>',
+        '            </div>',
         '            <p class="sa-chips" id="saChips"><span class="si-g" id="saGenre">장르 미정</span><span class="si-len" id="saLen">0:00</span></p>',
         '          </div>',
         '        </div>',
@@ -430,25 +449,18 @@ def build_song_pane(songs: dict) -> str:
         '        </ul>',
         '      </div>',
         '      <p class="song-spec">🎧 곡이 쌓이면 이 목록이 자동으로 채워집니다 — 페이지를 고칠 필요 없이 파일과 목록 한 줄만 늘리면 됩니다.</p>',
-        '    </section>',
+        '    </div>',
+        '  </div>',
+        '  </div>',
     ])
 
 
 def build_html(data: dict, songs: dict) -> str:
-    songs_n = len([s for s in songs.get("songs", []) if s.get("file")])
     return "\n".join([
         HTML_BEGIN,
-        '  <!-- 라디오 안내 — 요일별 편성표 · 수치 암기송 (정본 data/radio/programs.json · songs.json, tools/gen_programs_block.py 가 그린다) -->',
-        '  <div class="prog-bar">',
-        '    <div class="prog" id="progSched">',
-        '      <div class="prog-switch" role="tablist" aria-label="라디오 안내 갈래">',
-        '        <button type="button" class="psw on" role="tab" id="psw-prog" aria-controls="paneProg" aria-selected="true" tabindex="0"><span aria-hidden="true">📅</span> 요일별 편성표</button>',
-        f'        <button type="button" class="psw" role="tab" id="psw-song" aria-controls="paneSong" aria-selected="false" tabindex="-1"><span aria-hidden="true">🎵</span> 수치 암기송 <span class="psw-n" id="songCount">{songs_n}</span></button>',
-        '      </div>',
-        build_prog_pane(data),
-        build_song_pane(songs),
-        '    </div>',
-        '  </div>',
+        '  <!-- 라디오 3화면 — 📅 요일별 편성표 · 🎵 수치 암기송 (정본 data/radio/programs.json · songs.json, tools/gen_programs_block.py 가 그린다) -->',
+        build_prog_view(data),
+        build_song_view(songs),
         HTML_END,
     ])
 

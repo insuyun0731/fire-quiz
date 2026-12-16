@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16i";   // 12-16i — 라디오 요일별 편성표·수치 암기송 탭 (programs.json·songs.json) · 이전: 12-16h 상단 탭 통일
+const VERSION = "2026-12-16j";   // 12-16j — 라디오 3화면 분리(듣기·요일 편성표·암기송)·요일↔회차 연동·진행자/가수 아바타 · 이전: 12-16i 요일 편성표 탭
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
