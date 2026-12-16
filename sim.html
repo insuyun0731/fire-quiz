@@ -13,7 +13,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <title>🎮 시뮬레이터 — 소방패스</title>
   <meta name="description" content="교안 속 시뮬레이터와 단독 시뮬레이터를 날짜·설비별로 모아 한 화면에서 엽니다." />
-  <link rel="stylesheet" href="fx.css?v=53" />
+  <link rel="stylesheet" href="fx.css?v=54" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
   <!-- 글자 크기 3단계 — 소·중·대 (다른 페이지와 같은 손잡이) -->
@@ -22,17 +22,15 @@
   <style>
     /* ══ 🎮 시뮬레이터 허브 — 이 페이지 전용 ═══════════════════════════
        fx.css 토큰만 쓴다(라이트 웜 아이보리 · 다크 네이비).
-       색을 직접 적지 않으므로 두 테마에서 같은 모양이 나온다. */
-    /* (배경은 fx.css 를 그대로 — 라이트 아이보리 · 다크 관제실 조명이 다른 페이지와 같게) */
-
-    /* 앱 아이콘은 36px 상자 안에 꼭 맞춘다 — 다른 페이지와 같은 머리줄 모양 */
+       날짜별 정리(2026-12-16): 다른 탭(오늘의 공부·라디오·서술형)과 같은
+       .round-tabs/.round-chip '회차 목록'으로 날짜를 고르고, 고른 날짜의
+       시뮬레이터만 단독 → 교안 속 순으로 가지런히 보여 준다. */
     .topbar .hub-logo {
       background: none !important; padding: 0; overflow: hidden;
       box-shadow: 0 6px 14px -8px rgba(11, 19, 43, .9), 0 0 0 1px rgba(15, 30, 54, .08) !important;
     }
     .topbar .hub-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
 
-    /* 헤더의 작은 상태 칩 — 몇 개가 등록돼 있는지 한눈에 */
     .sim-chip {
       flex: 0 0 auto; font-size: 10px; font-weight: 800; letter-spacing: -.1px;
       color: var(--ink-2); background: var(--card-soft);
@@ -40,10 +38,7 @@
       white-space: nowrap; max-width: 96px; overflow: hidden; text-overflow: ellipsis;
     }
 
-    .sim-main {
-      max-width: 1480px; margin: 0 auto;
-      padding: 12px 12px 64px;
-    }
+    .sim-main { max-width: 1480px; margin: 0 auto; padding: 12px 12px 64px; }
 
     /* ── 히어로 ───────────────────────────────────────────── */
     .sim-hero {
@@ -73,8 +68,11 @@
     .sim-stat b { font-size: 13px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
     .sim-stat em { font-style: normal; color: var(--ink-3); }
 
-    /* ── 고르기 칩 ─────────────────────────────────────────── */
-    .sim-tools { display: flex; align-items: center; gap: 6px; margin: 12px 0 0; overflow-x: auto; padding-bottom: 2px; }
+    /* ── 날짜 목록 (다른 탭의 '회차 목록'과 같은 부품) ───────── */
+    #simDates { margin: 12px 0 10px !important; }
+
+    /* ── 종류 고르기 칩 ───────────────────────────────────── */
+    .sim-tools { display: flex; align-items: center; gap: 6px; margin: 0 0 12px; overflow-x: auto; padding-bottom: 2px; }
     .sim-tools::-webkit-scrollbar { height: 0; }
     .sim-filter {
       flex: 0 0 auto; font-family: inherit; cursor: pointer;
@@ -98,31 +96,33 @@
     }
     .sim-filter.on .n { color: #fff; background: rgba(255, 255, 255, .22); }
 
-    /* ── 구역 ─────────────────────────────────────────────── */
-    .sim-sec { margin-top: 18px; }
-    .sim-sec-h { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; padding: 0 2px 8px; }
-    .sim-sec-h h2 { margin: 0; font-size: 14.5px; font-weight: 900; letter-spacing: -.4px; color: var(--ink); }
-    .sim-sec-h .sub { font-size: 10.5px; font-weight: 700; color: var(--ink-3); }
-
-    /* ── 회차(설비) 묶음 ───────────────────────────────────── */
-    .sim-group { margin-top: 12px; }
-    .sim-group:first-of-type { margin-top: 0; }
-    .sim-group-h {
-      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
-      padding: 0 2px 7px;
+    /* ── 고른 날짜 한 묶음 ─────────────────────────────────── */
+    .sim-day {
+      border: 1px solid var(--line); border-radius: 18px;
+      background: var(--card-soft); box-shadow: var(--sh-1);
+      padding: 13px 12px 12px;
     }
+    .sim-day-h { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 0 2px 11px; }
     .sim-date {
-      flex: 0 0 auto; font-size: 11px; font-weight: 900; letter-spacing: -.2px;
-      color: var(--blue-d); background: var(--blue-l); border: 1px solid var(--blue-l2);
-      border-radius: 9px; padding: 3px 7px; font-variant-numeric: tabular-nums;
+      flex: 0 0 auto; font-size: 12px; font-weight: 900; letter-spacing: -.2px;
+      color: #fff; background: linear-gradient(180deg, var(--blue), var(--blue-d));
+      border: 1px solid var(--blue-d); border-radius: 9px; padding: 3px 8px;
+      font-variant-numeric: tabular-nums;
     }
-    .sim-group-h b { font-size: 12.5px; font-weight: 900; color: var(--ink); letter-spacing: -.3px; }
-    .sim-std {
+    .sim-day-h b { font-size: 14px; font-weight: 900; color: var(--ink); letter-spacing: -.3px; }
+    .sim-day-h .sim-std {
       font-size: 9.5px; font-weight: 800; letter-spacing: .1px;
-      color: var(--ink-2); background: var(--card-soft); border: 1px solid var(--line);
+      color: var(--ink-2); background: var(--card); border: 1px solid var(--line);
       border-radius: 999px; padding: 2px 7px;
     }
-    .sim-cnt { margin-left: auto; font-size: 10px; font-weight: 800; color: var(--ink-3); }
+    .sim-cnt { margin-left: auto; font-size: 10.5px; font-weight: 800; color: var(--ink-3); }
+    .sim-sub { margin-top: 4px; }
+    .sim-sub + .sim-sub { margin-top: 13px; padding-top: 12px; border-top: 1px dashed var(--line-2); }
+    .sim-sub-h {
+      display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap;
+      padding: 0 2px 7px; font-size: 11.5px; font-weight: 900; letter-spacing: -.25px; color: var(--ink);
+    }
+    .sim-sub-h small { font-size: 10px; font-weight: 700; color: var(--ink-3); letter-spacing: 0; }
 
     /* ── 카드 ─────────────────────────────────────────────── */
     .sim-grid { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
@@ -160,7 +160,7 @@
       color: var(--ink); word-break: keep-all;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
-    .sim-sub {
+    .sim-sub-t {
       font-size: 11px; font-weight: 600; line-height: 1.55; color: var(--ink-2); word-break: keep-all;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
@@ -176,8 +176,6 @@
       color: #fff; background: linear-gradient(180deg, #F97316, #EA580C);
       border-radius: 999px; padding: 1px 6px;
     }
-
-    /* 단독 카드 — 같은 모양에 강조 띠만 다르게 */
     .sim-card--solo::before { background: linear-gradient(180deg, var(--green), var(--green-d)); }
     .sim-card--ext::before { background: linear-gradient(180deg, #8B5CF6, #6D28D9); }
     .sim-badge-file {
@@ -213,13 +211,11 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 10.5px; line-height: 1.6; color: var(--ink-2);
     }
-
     .sim-foot {
       margin: 20px 2px 0; font-size: 10.5px; line-height: 1.65; color: var(--ink-3); word-break: keep-all;
     }
     .sim-foot a { color: var(--blue-d); font-weight: 800; text-decoration: none; }
     .sim-foot a:hover { text-decoration: underline; }
-
     .sim-retry {
       margin-top: 8px; font-family: inherit; cursor: pointer;
       font-size: 11.5px; font-weight: 900; color: var(--blue-d);
@@ -231,19 +227,16 @@
       .sim-main { padding: 14px 16px 64px; }
       .sim-hero { padding: 18px 18px 15px; }
       .sim-hero h1 { font-size: 22px; }
+      .sim-day { padding: 15px 14px 13px; }
       .sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (min-width: 1180px) {
       .sim-main { padding: 16px 20px 72px; }
       .sim-hero h1 { font-size: 24px; }
       .sim-hero p { font-size: 13px; }
-      /* 시뮬레이터가 두세 개씩인 회차가 많아, 넓은 화면에서는 **회차 묶음을 두 단**으로 흠리고
-         그 안에서 카드를 두 개씩 나란히 둔다(한 줄에 카드 한 장이 남는 빈자리를 만들지 않는다) */
-      #lessonBox { column-count: 2; column-gap: 14px; }
-      #lessonBox .sim-group { margin: 0 0 14px; break-inside: avoid; -webkit-column-break-inside: avoid; }
-      .sim-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .sim-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
       .sim-title { font-size: 13.5px; }
-      .sim-sub { font-size: 11px; }
+      .sim-sub-t { font-size: 11.5px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .sim-card, .sim-go .ar { transition: none !important; }
@@ -285,8 +278,9 @@
       <span class="sim-eyebrow">Simulator hub</span>
       <h1 id="simHeroT">🎮 시뮬레이터 — <b>숫자가 어디서 오는지</b> 눈으로</h1>
       <p>
-        교안 속 시뮬레이터를 <b>날짜·설비별</b>로 모았습니다. 카드를 누르면 <b>오늘의 공부(교안)</b>의
-        그 시뮬레이터 자리로 바로 갑니다. 앞으로 지피티가 만드는 <b>단독 시뮬레이터</b>도 이 화면에 함께 쌓입니다.
+        교안 속·단독 시뮬레이터를 <b>날짜별</b>로 모았습니다. 위 <b>회차 목록</b>에서 날짜를 고르면
+        그날의 시뮬레이터만 가지런히 보입니다. 카드를 누르면 <b>오늘의 공부(교안)</b>의 그 시뮬레이터
+        자리로, 단독 파일은 시뮬레이터 화면으로 바로 갑니다.
       </p>
       <div class="sim-stats" id="simStats">
         <span class="sim-stat"><b id="stAll">—</b> 전체</span>
@@ -296,27 +290,17 @@
       </div>
     </section>
 
+    <!-- 날짜 목록 — 다른 탭의 '회차 목록'(.round-tabs)과 같은 부품.
+         fx.js 가 [📑 회차 목록] 토글을 앞에 붙이고 접었다 펼친다. -->
+    <div class="round-tabs sim-dates" id="simDates" role="tablist" aria-label="시뮬레이터 날짜 선택"></div>
+
     <div class="sim-tools" id="simFilters" role="group" aria-label="시뮬레이터 종류 고르기">
       <button type="button" class="sim-filter on" data-kind="all" aria-pressed="true">전체 <span class="n" id="nAll">—</span></button>
       <button type="button" class="sim-filter" data-kind="lesson" aria-pressed="false">📚 교안 속 <span class="n" id="nLesson">—</span></button>
       <button type="button" class="sim-filter" data-kind="solo" aria-pressed="false">🎯 단독 파일 <span class="n" id="nSolo">—</span></button>
     </div>
 
-    <section class="sim-sec" id="secSolo" aria-labelledby="secSoloT">
-      <div class="sim-sec-h">
-        <h2 id="secSoloT">🎯 단독 시뮬레이터</h2>
-        <span class="sub">한 파일로 완결된 시뮬레이터</span>
-      </div>
-      <div id="soloBox"></div>
-    </section>
-
-    <section class="sim-sec" id="secLesson" aria-labelledby="secLessonT">
-      <div class="sim-sec-h">
-        <h2 id="secLessonT">📚 교안 속 시뮬레이터</h2>
-        <span class="sub">누르면 교안의 그 자리로 이동합니다</span>
-      </div>
-      <div id="lessonBox"></div>
-    </section>
+    <section class="sim-date-panel" id="simPanel" aria-live="polite"></section>
 
     <p class="sim-foot">
       목록은 <code>sims/index.json</code> 한 파일에서 읽습니다 — 새 시뮬레이터를 올리면 이 화면의 카드도 함께 늘어납니다.
@@ -325,15 +309,18 @@
   </main>
 
   <script>
-  /* ══ 🎮 시뮬레이터 허브 — sims/index.json 을 읽어 카드를 그린다 (2026-12-15) ══
-     · 교안 속 시뮬레이터(lessons)는 study.html?sim=<id>#r-<날짜> 로 그 자리까지 점프한다.
-       (교안 쪽 ?sim= 처리가 지난 회차를 받아 온 뒤에도 찾도록 되어 있다)
-     · 단독(standalones)·외부(externals)는 index.json 에 항목을 더하면 그대로 뜬다.
-     · 파일을 못 읽으면(오프라인·경로 오류) 숨기지 않고 다시 시도 버튼을 보여 준다. */
+  /* ══ 🎮 시뮬레이터 허브 — sims/index.json 을 날짜별로 묶어 보여 준다 (2026-12-16 개편) ══
+     · 날짜(회차) 하나를 고르면 그날의 시뮬레이터만 보인다 — 기본은 가장 최근 날짜.
+     · 날짜 목록은 다른 탭(오늘의 공부·라디오·서술형)과 같은 .round-tabs 부품을 쓰고,
+       fx.js 가 [📑 회차 목록] 접기/펼치기를 붙인다.
+     · 그날 안에서는 🎯 단독 시뮬레이터 → 📚 교안 속 시뮬레이터 순으로 나눠 보여 준다.
+     · 교안 속 시뮬레이터는 study.html?sim=<id>#r-<날짜> 로 그 자리까지 점프한다.
+     · 딥링크: sim.html?date=YYYY-MM-DD 또는 sim.html#date-YYYY-MM-DD. */
   (function () {
     "use strict";
     var INDEX_URL = "sims/index.json";
-    var state = { kind: "all", data: null };
+    var WD = ["일", "월", "화", "수", "목", "금", "토"];
+    var state = { kind: "all", data: null, date: "", days: [] };
 
     function $(s, r) { return (r || document).querySelector(s); }
     function esc(s) {
@@ -341,13 +328,65 @@
         return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
       });
     }
-    /* 2026-12-15 → 12-15 */
     function md(date) {
       var m = String(date || "").match(/^\d{4}-(\d{2})-(\d{2})$/);
       return m ? m[1] + "-" + m[2] : String(date || "");
     }
+    function wd(date) {
+      var m = String(date || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return "";
+      var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      return "(" + WD[d.getDay()] + ")";
+    }
     function lessonHref(it) {
       return "study.html?sim=" + encodeURIComponent(it.id) + "#r-" + encodeURIComponent(it.date || "");
+    }
+
+    /* 날짜별 묶음 — 최신 날짜가 먼저 */
+    function buildDays(d) {
+      var map = {}, out = [];
+      function slot(date) {
+        var k = date || "0000-00-00";
+        if (!map[k]) { map[k] = { date: date || "", solo: [], lesson: [] }; out.push(map[k]); }
+        return map[k];
+      }
+      var i, it;
+      var solo = (d.standalones || []).concat(d.externals || []);
+      for (i = 0; i < solo.length; i++) { it = solo[i]; slot(it.date).solo.push(it); }
+      var les = (d.lessons || []).slice();
+      les.sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+      for (i = 0; i < les.length; i++) { it = les[i]; slot(it.date).lesson.push(it); }
+      out.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+      /* 그날 설비 이름(교안 회차 이름 우선, 없으면 단독 설비) */
+      for (i = 0; i < out.length; i++) {
+        var names = [], stds = [];
+        var src = out[i].lesson.concat(out[i].solo);
+        for (var j = 0; j < src.length; j++) {
+          var nm = out[i].lesson.length ? (src[j].round || "") : (src[j].equipment || src[j].round || "");
+          if (nm && names.indexOf(nm) < 0) names.push(nm);
+          var sd = src[j].std || "";
+          if (sd && stds.indexOf(sd) < 0) stds.push(sd);
+        }
+        out[i].names = names.join(" · ");
+        out[i].stds = stds.join(" · ");
+        out[i].total = out[i].solo.length + out[i].lesson.length;
+      }
+      return out;
+    }
+
+    function itemCount(day, kind) {
+      if (kind === "solo") return day.solo.length;
+      if (kind === "lesson") return day.lesson.length;
+      return day.total;
+    }
+    function visibleDays() {
+      var out = [];
+      for (var i = 0; i < state.days.length; i++) if (itemCount(state.days[i], state.kind) > 0) out.push(state.days[i]);
+      return out;
+    }
+    function dayOf(date) {
+      for (var i = 0; i < state.days.length; i++) if (state.days[i].date === date) return state.days[i];
+      return null;
     }
 
     function cardSolo(it) {
@@ -359,11 +398,10 @@
         '<span class="sim-card-top">' +
           '<span class="sim-badge-file">' + (isExt ? "외부 링크 ↗" : "단독 파일") + '</span>' +
           (it["new"] ? '<span class="sim-new">NEW</span>' : "") +
-          '<span class="sim-date">' + esc(md(it.date)) + '</span>' +
-          '<span class="sim-hint">' + esc(it.hint || "") + '</span>' +
+          (it.hint ? '<span class="sim-hint">' + esc(it.hint) + '</span>' : "") +
         '</span>' +
         '<b class="sim-title">' + esc(it.title || it.id) + '</b>' +
-        (it.sub ? '<span class="sim-sub">' + esc(it.sub) + '</span>' : "") +
+        (it.sub ? '<span class="sim-sub-t">' + esc(it.sub) + '</span>' : "") +
         '<span class="sim-go">' + (isExt ? "새 창에서 열기" : "열기") + ' <span class="ar" aria-hidden="true">→</span></span>' +
       '</a>';
     }
@@ -372,70 +410,98 @@
       return '<a class="sim-card" href="' + esc(lessonHref(it)) + '">' +
         '<span class="sim-card-top">' +
           (no ? '<span class="sim-no">' + esc(no) + '</span>' : "") +
-          '<span class="sim-hint">' + esc(it.hint || "") + '</span>' +
+          (it.hint ? '<span class="sim-hint">' + esc(it.hint) + '</span>' : "") +
         '</span>' +
         '<b class="sim-title">' + esc(it.title || it.id) + '</b>' +
-        (it.sub ? '<span class="sim-sub">' + esc(it.sub) + '</span>' : "") +
+        (it.sub ? '<span class="sim-sub-t">' + esc(it.sub) + '</span>' : "") +
         '<span class="sim-go">교안에서 열기 <span class="ar" aria-hidden="true">→</span></span>' +
       '</a>';
     }
 
-    /* 회차(날짜+설비)별로 묶는다 — 들어온 순서를 그대로 살린다 */
-    function groups(list) {
-      var out = [], map = {};
-      for (var i = 0; i < list.length; i++) {
-        var it = list[i], key = (it.date || "") + "|" + (it.round || "");
-        if (!map[key]) { map[key] = { date: it.date, round: it.round, std: it.std, items: [] }; out.push(map[key]); }
-        map[key].items.push(it);
-      }
-      return out;
-    }
-
-    function renderLessons() {
-      var box = $("#lessonBox");
-      var list = (state.data.lessons || []).slice();
-      if (!list.length) {
-        box.innerHTML = '<div class="sim-empty">교안 속 시뮬레이터가 아직 목록에 없습니다.</div>';
-        return;
-      }
-      var html = "", gs = groups(list);
-      for (var g = 0; g < gs.length; g++) {
-        var gr = gs[g];
-        html += '<article class="sim-group">' +
-          '<div class="sim-group-h">' +
-            '<span class="sim-date">' + esc(md(gr.date)) + '</span>' +
-            '<b>' + esc(gr.round || "교안") + '</b>' +
-            (gr.std ? '<span class="sim-std">' + esc(gr.std) + '</span>' : "") +
-            '<span class="sim-cnt">' + gr.items.length + '개</span>' +
-          '</div>' +
-          '<div class="sim-grid">';
-        for (var i = 0; i < gr.items.length; i++) {
-          html += cardLesson(gr.items[i], gr.items.length > 1 ? ("시뮬 " + (i + 1)) : "");
+    /* 날짜 칩 — .round-tabs/.round-chip (fx.js rtSync 가 토글을 앞에 붙인다) */
+    function renderDates() {
+      var box = $("#simDates");
+      if (!box) return;
+      var old = box.querySelectorAll(".round-chip");
+      for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+      var days = visibleDays();
+      for (var d = 0; d < days.length; d++) {
+        var day = days[d];
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "round-chip" + (day.date === state.date ? " active" : "");
+        b.setAttribute("role", "tab");
+        b.setAttribute("data-date", day.date);
+        b.setAttribute("aria-selected", day.date === state.date ? "true" : "false");
+        b.title = day.date + " " + wd(day.date) + (day.names ? " · " + day.names : "") + " · " + itemCount(day, state.kind) + "개";
+        b.appendChild(document.createTextNode(day.date + " " + wd(day.date)));
+        if (day.names) {
+          var t = document.createElement("span");
+          t.className = "rt-t";
+          t.textContent = day.names;
+          b.appendChild(t);
         }
-        html += '</div></article>';
+        var c = document.createElement("span");
+        c.className = "cnt";
+        c.textContent = itemCount(day, state.kind) + "개";
+        b.appendChild(c);
+        box.appendChild(b);
       }
+    }
+
+    function renderPanel() {
+      var box = $("#simPanel");
+      if (!box) return;
+      var day = dayOf(state.date);
+      if (!day || itemCount(day, state.kind) === 0) {
+        box.innerHTML = '<div class="sim-empty"><b>이 날짜에는 고른 종류의 시뮬레이터가 없습니다.</b> 위 회차 목록에서 다른 날짜를 골라 보세요.</div>';
+        return;
+      }
+      var showSolo = state.kind !== "lesson" && day.solo.length > 0;
+      var showLesson = state.kind !== "solo" && day.lesson.length > 0;
+      var html = '<article class="sim-day">' +
+        '<div class="sim-day-h">' +
+          '<span class="sim-date">' + esc(day.date) + ' ' + esc(wd(day.date)) + '</span>' +
+          (day.names ? '<b>' + esc(day.names) + '</b>' : "") +
+          (day.stds ? '<span class="sim-std">' + esc(day.stds) + '</span>' : "") +
+          '<span class="sim-cnt">' + esc(itemCount(day, state.kind)) + '개</span>' +
+        '</div>';
+      if (showSolo) {
+        html += '<section class="sim-sub" aria-label="단독 시뮬레이터">' +
+          '<div class="sim-sub-h">🎯 단독 시뮬레이터 <small>한 파일로 완결된 시뮬레이터</small></div>' +
+          '<div class="sim-grid">';
+        for (var i = 0; i < day.solo.length; i++) html += cardSolo(day.solo[i]);
+        html += '</div></section>';
+      }
+      if (showLesson) {
+        html += '<section class="sim-sub" aria-label="교안 속 시뮬레이터">' +
+          '<div class="sim-sub-h">📚 교안 속 시뮬레이터 <small>누르면 교안의 그 자리로 이동합니다</small></div>' +
+          '<div class="sim-grid">';
+        for (var j = 0; j < day.lesson.length; j++) {
+          html += cardLesson(day.lesson[j], day.lesson.length > 1 ? ("시뮬 " + (j + 1)) : "");
+        }
+        html += '</div></section>';
+      }
+      html += '</article>';
       box.innerHTML = html;
     }
 
-    function renderSolo() {
-      var box = $("#soloBox");
-      var solo = (state.data.standalones || []).concat(state.data.externals || []);
-      if (!solo.length) {
-        box.innerHTML =
-          '<div class="sim-empty">' +
-            '<b>아직 단독 시뮬레이터가 없습니다.</b> 지피티가 HTML 한 파일로 만든 시뮬레이터를 ' +
-            '<code>sims/</code> 폴더에 올리고 <code>sims/index.json</code> 의 <code>standalones</code> 에 ' +
-            '한 항목만 더하면 이 자리에 카드가 생깁니다.' +
-            '<details class="sim-howto"><summary>▸ 한 항목은 이렇게 적습니다</summary>' +
-            '<pre>' + esc('{\n  "id": "foam-3d",\n  "date": "2026-12-16",\n  "title": "고발포 3D — 채우는 시간",\n  "sub": "관포체적과 방출량을 바꿔 충전 높이를 봅니다",\n  "file": "sims/2026-12-16-foam-3d.html",\n  "equipment": "포소화설비",\n  "hint": "E 600 · 10분",\n  "new": true\n}') + '</pre>' +
-            '</details>' +
-          '</div>';
-        return;
+    function selectDate(date, silent) {
+      var days = visibleDays();
+      var ok = false;
+      for (var i = 0; i < days.length; i++) if (days[i].date === date) ok = true;
+      if (!ok) date = days.length ? days[0].date : "";
+      state.date = date;
+      var chips = document.querySelectorAll("#simDates .round-chip");
+      for (var c = 0; c < chips.length; c++) {
+        var on = chips[c].getAttribute("data-date") === date;
+        chips[c].classList.toggle("active", on);
+        chips[c].setAttribute("aria-selected", on ? "true" : "false");
       }
-      var html = '<div class="sim-grid">';
-      for (var i = 0; i < solo.length; i++) html += cardSolo(solo[i]);
-      html += '</div>';
-      box.innerHTML = html;
+      renderPanel();
+      if (!silent) {
+        try { history.replaceState(null, "", date ? "#date-" + date : location.pathname + location.search); } catch (e) {}
+      }
     }
 
     function counts() {
@@ -444,7 +510,6 @@
       var s = (d.standalones || []).length + (d.externals || []).length;
       return { all: l + s, lesson: l, solo: s };
     }
-
     function paintCounts() {
       var c = counts();
       $("#stAll").textContent = c.all;
@@ -455,9 +520,7 @@
       $("#nSolo").textContent = c.solo;
       var last = "";
       var list = (state.data.lessons || []).concat(state.data.standalones || [], state.data.externals || []);
-      for (var i = 0; i < list.length; i++) {
-        if (list[i].date && list[i].date > last) last = list[i].date;
-      }
+      for (var i = 0; i < list.length; i++) if (list[i].date && list[i].date > last) last = list[i].date;
       $("#stLast").textContent = last ? md(last) : "—";
       var chip = $("#simChip");
       if (chip) {
@@ -469,22 +532,23 @@
       document.title = "🎮 시뮬레이터 " + c.all + "개 — 소방패스";
     }
 
-    function applyFilter() {
-      var showLesson = state.kind === "all" || state.kind === "lesson";
-      var showSolo = state.kind === "all" || state.kind === "solo";
-      $("#secLesson").hidden = !showLesson;
-      $("#secSolo").hidden = !showSolo;
+    function applyFilter(keepDate) {
       var btns = document.querySelectorAll(".sim-filter");
       for (var i = 0; i < btns.length; i++) {
         var on = btns[i].getAttribute("data-kind") === state.kind;
         btns[i].classList.toggle("on", on);
         btns[i].setAttribute("aria-pressed", on ? "true" : "false");
       }
+      renderDates();
+      var days = visibleDays();
+      var still = false;
+      for (var k = 0; k < days.length; k++) if (days[k].date === state.date) still = true;
+      selectDate(still && keepDate !== false ? state.date : (days.length ? days[0].date : ""), true);
     }
 
     function fail(msg) {
-      $("#soloBox").innerHTML = "";
-      $("#lessonBox").innerHTML =
+      $("#simDates").innerHTML = "";
+      $("#simPanel").innerHTML =
         '<div class="sim-empty"><b>목록을 불러오지 못했습니다.</b> ' + esc(msg || "") +
         '<br />오프라인이거나 sims/index.json 경로가 바뀌었는지 확인해 주세요.' +
         '<br /><button type="button" class="sim-retry" id="simRetry">다시 시도</button></div>';
@@ -493,16 +557,27 @@
       $("#simBrandSub").textContent = "목록을 불러오지 못했습니다";
     }
 
+    function wantedDate() {
+      var m = String(location.hash || "").match(/date-(\d{4}-\d{2}-\d{2})/);
+      if (m) return m[1];
+      try {
+        var q = new URLSearchParams(location.search).get("date");
+        if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) return q;
+      } catch (e) {}
+      return "";
+    }
+
     function load() {
       if (typeof fetch !== "function") { fail("이 브라우저에서는 목록을 읽을 수 없습니다."); return; }
       fetch(INDEX_URL, { cache: "no-cache" })
         .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
         .then(function (d) {
           state.data = d || {};
-          renderSolo();
-          renderLessons();
+          state.days = buildDays(state.data);
+          state.date = wantedDate();
+          renderDates();
           paintCounts();
-          applyFilter();
+          applyFilter(true);
         })
         .catch(function (e) { fail(String(e && e.message || e || "")); });
     }
@@ -512,7 +587,13 @@
       var b = ev.target && ev.target.closest ? ev.target.closest(".sim-filter") : null;
       if (!b) return;
       state.kind = b.getAttribute("data-kind") || "all";
-      applyFilter();
+      applyFilter(true);
+    });
+    var db = document.getElementById("simDates");
+    if (db) db.addEventListener("click", function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest(".round-chip") : null;
+      if (!b) return;
+      selectDate("" + (b.getAttribute("data-date") || ""));
     });
 
     load();

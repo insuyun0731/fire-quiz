@@ -98,21 +98,6 @@
       border: 1px solid var(--primary-line); white-space: nowrap;
     }
 
-    .pagenav { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
-    .nav-badge {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 11px; font-weight: 700; color: #5b6472; text-decoration: none;
-      background: #ffffff; border: 1px solid var(--border);
-      padding: 4px 10px; border-radius: 999px;
-      transition: color 0.15s, border-color 0.15s, background 0.15s;
-    }
-    .nav-badge:hover, .nav-badge:active {
-      color: var(--primary-dark); border-color: var(--primary-line); background: var(--primary-soft);
-    }
-    .nav-badge.active {
-      background: var(--primary-soft); color: var(--primary-dark);
-      border-color: var(--primary-line); cursor: default;
-    }
 
     /* ── 회차 칩 ───────────────────────────────────────────── */
     .round-tabs {
@@ -313,8 +298,6 @@
       .brand-title { font-size: 14px; }
       .brand { gap: 5px; }
       .badge { font-size: 9.5px; padding: 2px 7px; }
-      .pagenav { gap: 5px; margin-top: 7px; }
-      .nav-badge { font-size: 10px; padding: 3px 8px; }
       .round-tabs { margin-top: 7px; padding-bottom: 4px; }
       .round-chip { font-size: 11.5px; padding: 5px 10px; }
       .container { padding: 0 12px; margin-top: 12px; }
@@ -599,7 +582,7 @@
   })();
 </script>
 
-  <link rel="stylesheet" href="fx.css?v=53" />
+  <link rel="stylesheet" href="fx.css?v=54" />
   <style>
     /* 교재 레이아웃 — 넓은 화면에서 읽기 폭을 지킨다 (fx.css 뒤에서 적용) */
     @media (min-width: 760px) {
@@ -664,10 +647,9 @@
     }
     .topbar .hub-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
     @media (max-width: 430px) {
-      .topbar { padding: 8px 11px 6px !important; }
+      /* 2026-12-16 상단 탭 통일 — .topbar 패딩은 다른 페이지와 같은 fx.css 값(11px 14px)을 그대로 쓴다 */
       .hub-top { gap: 8px; }
       .hub-brand em { font-size: 10px; }
-      .pagenav { margin: 6px -11px 0 !important; gap: 5px !important; padding: 2px 11px 4px !important; }
       .container { padding: 0 11px !important; margin-top: 10px !important; }
       .theme-toggle { flex: 0 0 auto; }
     }
@@ -728,6 +710,7 @@
       <a class="nav-badge" href="pe.html">📝 기술사</a>
       <a class="nav-badge" href="essay.html">✍️ 서술형</a>
       <a class="nav-badge" href="preview-private.html">🎨 예습 웹툰</a>
+      <a class="nav-badge" href="sim.html" title="시뮬레이터 모아보기 — 교안 속·단독 시뮬레이터를 한 화면에">🎮 시뮬레이터</a>
       <span class="nav-sep" aria-hidden="true"></span>
       <button type="button" class="nav-badge nav-badge--tool" data-fx-calc-open aria-label="계산기 열기" aria-haspopup="dialog" aria-expanded="false" aria-controls="fxCalc" title="계산기 (사칙·괄호·√·x²·log·ln)"><span aria-hidden="true">🧮</span> 계산기</button>
       <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
