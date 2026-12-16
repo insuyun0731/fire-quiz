@@ -15,7 +15,8 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16n";   // 12-16n — 라디오 요일 탭·카드 라인 아이콘 개편 · 다음 방송 카드 · 구버전 보관함 1~18편 · 이전: 12-16m
+const VERSION = "2026-12-16o";   // 12-16o — 학습동선 3종(교안 끝 바로가기·홈 오늘 체크리스트+3·7일 복습·내 오답 약점 노트)
+                                  //         · 이전: 12-16n 라디오 요일 탭·카드 라인 아이콘 개편 · 구버전 보관함 1~18편
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
@@ -54,6 +55,7 @@ const CORE_URLS = [
   "./data/study-sections.json",   // 📚 문제 해설 → 교안 절 모달 (2차 패치)
   "./data/nftc-clauses.json",     // § 조문 뱃지 → NFTC 원문 팝업 (3차 패치 · 오프라인에서도 열린다)
   "./data/study-units.json",      // 단원 메타 — 3줄 골격·숫자 짝·계산·개정 뱃지 (5차)
+  "./data/study-days.json",       // 홈 3·7일 복습·오답 노트 단원 이름 — 가벼운 회차 목록 (2026-12-16)
   "./data/study-rounds/2026-12-08.html",   // 지난 회차 교안 조각 — 교안이 그 회차를 열 때 fetch 로 채운다(2026-12-10 경량화)
   "./data/study-rounds/2026-12-07.html",
   "./data/study-rounds/2026-12-06.html",
@@ -74,6 +76,7 @@ const CORE_URLS = [
   "./assets/fx-ambient.js",        // 집중 배경음 위젯 (2026-12-10)
   "./assets/fx-readability.js",     // 글자 크기 3단계 손잡이 (2026-12-11)
   "./assets/fx-readability.css",    // 읽기 편한 글자 크기 규칙 (2026-12-11)
+  "./assets/fx-weak-note.js",       // 내 오답 · 약점 노트 패널 (2026-12-16)
   "./fx5-study.js",               // 교안 부품 (5차)
   "./fx5-quiz-search.js",         // 60문제 검색 (5차)
   "./fx.css",
