@@ -687,6 +687,9 @@
     .fold-search { margin: 0; }
     .fold-search > summary { padding: 9px 11px; }
 
+    /* 듣기 화면을 떠나 있으면 라디오 미니 플레이어는 감춘다 — 다른 화면에서 소리·버튼이 겹치지 않게 */
+    body.rv-away .fx5-rp-mini { display: none !important; }
+
     /* ── 요일 카드 안의 회차(날짜) 버튼 ── */
     .pc-eps { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--line-2); }
     .pc-eps-h { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; color: var(--ink-2); }
@@ -5075,6 +5078,7 @@
         b.setAttribute("aria-selected", on ? "true" : "false");
         b.tabIndex = on ? 0 : -1;
       });
+      document.body.classList.toggle("rv-away", name !== "listen");
       if (name !== "listen") pauseEpisodes();
       if (name !== "song") pauseSongs();
       if (!opts.keepHash) {
