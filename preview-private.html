@@ -2232,10 +2232,14 @@
         return '<li class="wt-work"><button type="button" class="' + cls + '" data-day="done" aria-label="' + esc(title + " — 완결 탭에서 보기") + '">' +
           thumb + body + '<span class="wt-work-go" aria-hidden="true">\u203a</span></button></li>';
       }
-      /* 아직 올린 회차가 없는 작품은 누를 수 없게 둔다(빈 목록을 열지 않는다) */
+      /* 아직 올린 회차가 없어도 누를 수 있게 둔다 — 눌러 들어가면 작품 홈(제목·장르·소개)과
+         '아직 올린 회차가 없습니다' 안내가 나온다. (2026-12-16 사용자: "웹툰 A·B 안 눌러짐",
+         "썸네일 투명" — 0화가 없는 자리를 흐린 잠금 카드로 두었기 때문) */
       if (!eps.length) {
-        return '<li class="wt-work"><div class="wt-work-btn is-soon" aria-label="' + esc(title + " — " + meta + newSay) + '">' +
-          thumb + body + newTag + '<span class="wt-work-go" aria-hidden="true">·</span></div></li>';
+        return '<li class="wt-work">' +
+          '<button type="button" class="' + cls + '" data-series="' + esc(key) + '" aria-label="' + esc(title + " — " + meta + newSay + " · 작품 소개") + '">' +
+            thumb + body + newTag + '<span class="wt-work-go" aria-hidden="true">\u203a</span>' +
+          "</button></li>";
       }
       return '<li class="wt-work">' +
         '<button type="button" class="' + cls + '" data-series="' + esc(key) + '" aria-label="' + esc(title + " — " + meta + newSay) + '">' +

@@ -15,8 +15,8 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16v";   // 12-16v — 머리말 동기화 칩 하나로(넓은 화면은 fx-offline 칩만)
-                                  //         · 이전: 12-16u 홈 5단계 띠 ↔ 체크리스트 중복 제거·서술형 안내문 축약
+const VERSION = "2026-12-16w";   // 12-16w — 웹툰 요일 A·B 카드: 0화 없는 자리도 눌러 작품 홈이 열린다(흐린 잠금 카드 해제)
+                                  //         · 이전: 12-16v 머리말 동기화 칩 하나로
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON
