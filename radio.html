@@ -4951,11 +4951,11 @@
       });
     }
 
-    var start = null;
+    var start = null, matched = false;
     var h = (window.location.hash || "").replace("#", "");
     if (h) {
       panels.forEach(function (p) {
-        if (p.id === h || p.getAttribute("data-ep") === h) start = p.getAttribute("data-ep");
+        if (p.id === h || p.getAttribute("data-ep") === h) { start = p.getAttribute("data-ep"); matched = true; }
       });
     }
     if (!start) start = tabs[0].getAttribute("data-ep");
@@ -4963,7 +4963,8 @@
 
     /* #ep-1202 같은 고정 주소로 열면 브라우저가 그 카드로 스크롤해 회차 목록이 화면 밖으로
        올라간다 — 잠깐 뒤(상단 고정 탭바가 생긴 뒤) 회차 화면 맨 위로 다시 맞춘다. */
-    if (h) window.setTimeout(function () { show(start, { scroll: true }); }, 140);
+    /* 회차 주소(#ep-1216)일 때만 다시 맞춘다 — #prog-thu · #song 같은 다른 화면 주소는 건드리지 않는다 */
+    if (matched) window.setTimeout(function () { show(start, { scroll: true }); }, 140);
 
     window.FX_RADIO = { show: show, current: function () { return current; }, tabs: tabs, panels: panels };
   })();
