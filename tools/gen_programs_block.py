@@ -357,8 +357,25 @@ def build_css() -> str:
     .nx-meta {{ margin: 6px 0 0; font-size: 11.5px; line-height: 1.6; color: #C6CEDD; }}
     .nx-meta b {{ color: #fff; font-weight: 800; }}
     .nx-note {{ margin: 9px 0 0; font-size: 11px; line-height: 1.65; color: #8FA0B8; }}
+    /* 구버전 보관함 — 2026-12-16(4차): 새 회차가 비었다고 화면 한가운데서 펼쳐 서지 않는다.
+       늘 접힌 채, 페이지 맨 아래 구석의 작고 조용한 바(점선 테두리 · 작은 글씨 · 낮은 대비)로만 남는다. */
     .ep-arch {{ max-width: 720px; margin: 16px auto 28px; padding: 0 14px; }}
-    .ep-arch.is-home {{ max-width: none; margin: 0; padding: 0; }}
+    .ep-arch.is-quiet {{ width: fit-content; max-width: min(420px, calc(100% - 76px)); margin: 16px 62px 22px auto; padding: 0; }}
+    .ep-arch.is-quiet .ea-box {{ background: transparent; border: 1px dashed var(--line-2); border-radius: 10px; }}
+    .ep-arch.is-quiet .ea-box > summary {{ padding: 7px 10px; gap: 6px; }}
+    .ep-arch.is-quiet .ea-box > summary:hover {{ background: var(--card-soft); border-radius: 10px; }}
+    .ep-arch.is-quiet .ea-ic .ico {{ width: 12px; height: 12px; }}
+    .ep-arch.is-quiet .ea-lb {{ font-size: 10.5px; font-weight: 700; color: var(--ink-3); }}
+    .ep-arch.is-quiet .ea-n {{ font-size: 9.5px; font-weight: 600; color: var(--ink-3); }}
+    .ep-arch.is-quiet .ea-hint {{ font-size: 9.5px; }}
+    .ep-arch.is-quiet .ea-caret .ico {{ width: 11px; height: 11px; }}
+    .ep-arch.is-quiet .ea-desc {{ padding: 8px 10px 0; font-size: 10.5px; }}
+    .ep-arch.is-quiet .ea-list {{ padding: 2px 10px 9px; }}
+    /* 눌러 펼친 동안에만 넓어진다(그때만 2열=넓은 화면 / 1열=좁은 화면) */
+    .ep-arch.is-quiet.is-open {{ width: auto; max-width: min(720px, calc(100% - 28px)); margin-left: auto; margin-right: 26px; }}
+    /* 새 편성 회차가 아직 없을 때 — 빈 화면 가운데에 검색 줄·보관함만 떠 있지 않게,
+       검색 줄과 보관함 바를 함께 화면 맨 아래로 내린다. 밀어 내리는 높이는 페이지 스크립트가 잰다. */
+    .ep-arch-push {{ flex: none; width: 100%; pointer-events: none; }}
     .ea-box {{ background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: none; }}
     .ea-box > summary {{
       list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;

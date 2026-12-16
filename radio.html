@@ -568,8 +568,25 @@
     .nx-meta { margin: 6px 0 0; font-size: 11.5px; line-height: 1.6; color: #C6CEDD; }
     .nx-meta b { color: #fff; font-weight: 800; }
     .nx-note { margin: 9px 0 0; font-size: 11px; line-height: 1.65; color: #8FA0B8; }
+    /* 구버전 보관함 — 2026-12-16(4차): 새 회차가 비었다고 화면 한가운데서 펼쳐 서지 않는다.
+       늘 접힌 채, 페이지 맨 아래 구석의 작고 조용한 바(점선 테두리 · 작은 글씨 · 낮은 대비)로만 남는다. */
     .ep-arch { max-width: 720px; margin: 16px auto 28px; padding: 0 14px; }
-    .ep-arch.is-home { max-width: none; margin: 0; padding: 0; }
+    .ep-arch.is-quiet { width: fit-content; max-width: min(420px, calc(100% - 76px)); margin: 16px 62px 22px auto; padding: 0; }
+    .ep-arch.is-quiet .ea-box { background: transparent; border: 1px dashed var(--line-2); border-radius: 10px; }
+    .ep-arch.is-quiet .ea-box > summary { padding: 7px 10px; gap: 6px; }
+    .ep-arch.is-quiet .ea-box > summary:hover { background: var(--card-soft); border-radius: 10px; }
+    .ep-arch.is-quiet .ea-ic .ico { width: 12px; height: 12px; }
+    .ep-arch.is-quiet .ea-lb { font-size: 10.5px; font-weight: 700; color: var(--ink-3); }
+    .ep-arch.is-quiet .ea-n { font-size: 9.5px; font-weight: 600; color: var(--ink-3); }
+    .ep-arch.is-quiet .ea-hint { font-size: 9.5px; }
+    .ep-arch.is-quiet .ea-caret .ico { width: 11px; height: 11px; }
+    .ep-arch.is-quiet .ea-desc { padding: 8px 10px 0; font-size: 10.5px; }
+    .ep-arch.is-quiet .ea-list { padding: 2px 10px 9px; }
+    /* 눌러 펼친 동안에만 넓어진다(그때만 2열=넓은 화면 / 1열=좁은 화면) */
+    .ep-arch.is-quiet.is-open { width: auto; max-width: min(720px, calc(100% - 28px)); margin-left: auto; margin-right: 26px; }
+    /* 새 편성 회차가 아직 없을 때 — 빈 화면 가운데에 검색 줄·보관함만 떠 있지 않게,
+       검색 줄과 보관함 바를 함께 화면 맨 아래로 내린다. 밀어 내리는 높이는 페이지 스크립트가 잰다. */
+    .ep-arch-push { flex: none; width: 100%; pointer-events: none; }
     .ea-box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: none; }
     .ea-box > summary {
       list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px;
@@ -5093,7 +5110,7 @@
   })();
   </script>
   <script>
-  /* 라디오 안내 — 2026-12-16 (3차: 편성표 라인 아이콘 · 다음 방송 카드 · 구버전 보관함 1~18편)
+  /* 라디오 안내 — 2026-12-16 (4차: 구버전 보관함을 늘 접힌 채 페이지 맨 아래 구석의 작은 바로)
      ① 화면 전환: 📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 수치 암기송 — 한 번에 하나만 보인다.
         · 화면을 떠나면 그 화면의 소리는 멈춘다(다른 화면에서 소리만 나는 상태를 만들지 않는다).
         · 주소 고정 지원: #prog-thu · #song
@@ -5159,12 +5176,12 @@
       return e ? ((e.num ? e.num + "편" : "") + " · " + date + " (" + WD1[e.wd] + ")") : date;
     }
 
-    /* ── ①-b 다음 방송 카드 · 구버전 보관함 (2026-12-16 3차) ──────────────
+    /* ── ①-b 다음 방송 카드 · 구버전 보관함 (2026-12-16 4차) ──────────────
        · 새 요일 편성(FORMAT_START = 2026-12-17) 회차가 아직 없으면(지금이 그때)
-         회차 목록 줄 대신 듣기 화면 맨 위에 「다음 방송」 카드를 세우고,
-         지난 회차는 전부 「구버전 보관함」에 모아 펼쳐 둔다(1~18편).
-       · 새 편성 회차가 들어오면 카드는 사라지고 그 회차가 메인 회차 목록에 서며,
-         보관함은 듣기 화면 맨 아래로 내려가 접힌 채로 남는다.
+         회차 목록 줄 대신 듣기 화면 맨 위에 「다음 방송」 카드를 세운다.
+       · 지난 회차는 전부 「구버전 보관함」에 모으되, 새 회차가 없다고 펼쳐 두지 않는다.
+         늘 접힌 채 듣기 화면 맨 아래 구석(오른쪽 · 작은 점선 바)에만 남고, 눌러 펼칠 때만 넓어진다.
+       · 새 편성 회차가 들어오면 카드는 사라지고 보관함은 자연스럽게 페이지 맨 아래로 내려간다.
        · 회차 버튼(.ep-tab)은 DOM 그대로 옮겨 FX_RADIO 의 클릭·선택 동작을 그대로 쓴다. */
     var FRESH = EPS.filter(function (e) { return e.date >= FORMAT_START; });
     var PRE = !FRESH.length;              /* 새 편성 회차가 아직 없음 = 새 시즌 전 */
@@ -5172,8 +5189,6 @@
     FRESH.forEach(function (e) { MAIN_DATES[e.date] = true; });
     EPS.forEach(function (e) { e.archive = !MAIN_DATES[e.date]; });
     var ARCH_EPS = EPS.filter(function (e) { return e.archive; });
-    var ARCH_DATES = {};
-    ARCH_EPS.forEach(function (e) { ARCH_DATES[e.date] = true; });
     var archWrap = null;
 
     function ico(n) {
@@ -5233,7 +5248,7 @@
           '<h2 class="nx-title"><span class="nx-n">제' + esc(nx.num) + '편</span> · ' + esc(nx.title || "새 시즌 첫 방송") + '</h2>' +
           '<p class="nx-meta">' + (nx.cast ? '<b>' + esc(nx.cast) + '</b>' + (meta ? " · " : "") : "") + esc(meta) + '</p>' +
           '<p class="nx-note">새 요일별 편성의 첫 방송입니다. ' + esc(nx.when) + " " + esc(nx.time) +
-            '에 이 화면에 올라오고, 그전까지는 아래 보관함에서 지난 ' + esc(String(ARCH_EPS.length)) + '편을 그대로 들을 수 있습니다.</p>' +
+            '에 이 화면에 올라오고, 그전까지는 화면 맨 아래 구석의 「구버전 보관함」을 펼치면 지난 ' + esc(String(ARCH_EPS.length)) + '편을 그대로 들을 수 있습니다.</p>' +
         '</article>';
       viewListen.insertBefore(home, viewListen.firstChild);
       var epBar = document.getElementById("epBar");
@@ -5253,10 +5268,11 @@
       if (!viewListen || !epTabs || !ARCH_EPS.length || document.getElementById("epArch")) return;
       var home = document.getElementById("lnHome");
       archWrap = document.createElement("div");
-      archWrap.className = "ep-arch" + (home ? " is-home" : "");
+      /* 늘 조용한 바로만 둔다 — 새 회차가 비었다고 펼쳐 두지 않는다(2026-12-16 4차) */
+      archWrap.className = "ep-arch is-quiet";
       archWrap.id = "epArchWrap";
       archWrap.innerHTML =
-        '<details class="ea-box" id="epArch"' + (home ? " open" : "") + '>' +
+        '<details class="ea-box" id="epArch">' +
           '<summary>' +
             '<span class="ea-ic" aria-hidden="true">' + ico("archive") + '</span>' +
             '<b class="ea-lb">구버전 보관함</b>' +
@@ -5289,8 +5305,44 @@
         }
         listEl.appendChild(tab);
       });
-      if (home) home.appendChild(archWrap); else viewListen.appendChild(archWrap);
+      viewListen.appendChild(archWrap);
+      var det = archWrap.querySelector("details");
+      if (det) {
+        /* 펼친 동안에만 넓힌다(닫히면 다시 작은 바로) */
+        det.addEventListener("toggle", function () {
+          archWrap.classList.toggle("is-open", det.open);
+          fitArchCorner();
+        });
+      }
+      /* 새 편성 회차가 아직 없어 회차 카드가 접혀 있으면, 검색 줄·보관함 바를 화면 맨 아래로 내린다 */
+      if (home) {
+        var push = document.createElement("div");
+        push.className = "ep-arch-push";
+        push.id = "epArchPush";
+        push.setAttribute("aria-hidden", "true");
+        var searchBox = viewListen.querySelector(".container");
+        if (searchBox && searchBox.parentNode === viewListen) viewListen.insertBefore(push, searchBox);
+        else viewListen.insertBefore(push, archWrap);
+        viewListen.classList.add("is-pre");
+        fitArchCorner();
+        window.setTimeout(fitArchCorner, 260);
+      }
     }
+
+    /* 보관함 바의 아래끝을 창 아래 끝 가까이에 앉힌다 — 남는 높이를 밀어 내리는 빈 칸으로 채운다.
+       (세로 flex + margin:auto 는 이 문서에서 듣지 않아, 높이를 재어 넣는 방식으로 둔다) */
+    function fitArchCorner() {
+      var vl = document.getElementById("view-listen");
+      var push = document.getElementById("epArchPush");
+      var wrap = document.getElementById("epArchWrap");
+      if (!vl || !push || !wrap || !vl.classList.contains("is-pre")) return;
+      push.style.height = "0px";
+      var absBottom = wrap.getBoundingClientRect().bottom + (window.pageYOffset || 0);
+      var h = Math.round(window.innerHeight - absBottom - 16);
+      push.style.height = (h > 0 ? h : 0) + "px";
+    }
+    window.addEventListener("resize", fitArchCorner);
+    window.addEventListener("orientationchange", fitArchCorner);
 
     function openArchive(scroll) {
       if (!archWrap) return;
@@ -5508,6 +5560,11 @@
       var api = window.FX_RADIO;
       if (api && api.show) api.show(date, { keepHash: true });
       showView("listen", { hash: "ep-" + date.slice(5, 7) + date.slice(8, 10) });
+      /* 회차 화면이 서면 듣기 화면은 원래 흐름으로 돌린다 — 밀어 두었던 빈 칸을 걷고, 보관함 바는 재생기 아래 맨 끝에 남긴다 */
+      var vl = document.getElementById("view-listen");
+      var push = document.getElementById("epArchPush");
+      if (vl && vl.classList.contains("is-pre")) vl.classList.remove("is-pre");
+      if (push) push.style.height = "0px";
       var sec = $('section.ep[data-ep="' + date + '"]');
       if (!sec) return;
       setEpOpen(false);
@@ -5544,7 +5601,8 @@
       $$(".pc-date").forEach(function (b) {
         b.classList.toggle("is-on", b.getAttribute("data-ep-play") === date);
       });
-      if (ARCH_DATES[date]) openArchive(false);
+      /* 보관함 회차를 연다고 보관함을 저절로 펼치지는 않는다 — 기본은 늘 접힘(2026-12-16 4차).
+         이미 펼쳐 둔 상태면 그대로 두고, 편성표의 「보관함 보기」 버튼만 openArchive 로 펼친다. */
       /* 구버전 회차를 보는 동안 메인 「회차 목록」 줄의 지금 회차 칸은 비우고, CSS(:empty::after)가
          "구버전 회차 보는 중"을 대신 보여 준다 — 18편 라벨이 남아 있지 않게 한다. */
       var epNow = document.querySelector("#epTabs .rt-toggle .rt-now");
