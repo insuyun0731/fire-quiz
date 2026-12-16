@@ -10,8 +10,8 @@
    · 모든 쓰기는 먼저 outbox 에 적고 화면은 즉시 바뀐다.
      온라인이면 곧바로 flush — client_event_id(UUID) 기준으로
      서버에서 중복을 무시하므로 여러 기기가 동시에 보내도 한 번만 남는다.
-   · 서버: study_events 테이블이 없으면(현재 없음) 기존 quiz_sync 의
-     yooninsu1_study_events_v1 행에 이벤트를 병합한다.
+   · 서버: Supabase `study_events` 테이블은 만들지 않기로 했으므로(현재도 없음)
+     쓰기는 기존 quiz_sync 의 yooninsu1_study_events_v1 행 하나에 병합한다.
      공부시간은 session_id 단위로 한 번만 더한다(양쪽 행 모두 적용표시).
    · 상태 칩: 온라인 · 동기화됨 / 오프라인 · 대기 N건 / 동기화 중
    · 라디오·오늘의 공부·서술형 완료 체크는 기기 간에 맞춰진다.
@@ -51,7 +51,7 @@
     ready: false,
     lastFlush: 0,
     error: "",
-    table: null,       // 'study_events' | 'quiz_sync'
+    table: "quiz_sync", // 저장 위치 — study_events 테이블은 두지 않는다(2026-12-16)
     persist: null
   };
   var dbPromise = null;
@@ -245,7 +245,7 @@
     var parts = [];
     if (st.error) parts.push("마지막 오류: " + st.error);
     if (st.lastFlush) parts.push("마지막 동기화 " + new Date(st.lastFlush).toLocaleTimeString("ko-KR"));
-    parts.push(st.table === "study_events" ? "저장: study_events" : "저장: quiz_sync");
+    parts.push("저장: quiz_sync");
     return parts.join(" · ");
   }
   function chipTargets() {
@@ -440,18 +440,12 @@
     });
   }
 
-  /** study_events 테이블이 있는지 한 번만 확인한다(지금은 없어서 quiz_sync 로 간다). */
+  /* 2026-12-16 — 예전에는 여기서 'study_events' 테이블이 있는지 GET 으로 한 번
+     찾아봤다. 그 테이블은 끝까지 만들지 않기로 했고(지금도 없음), 그 탐색 요청이
+     모든 페이지에서 404 를 하나씩 만들었다(브라우저 콘솔 오류). 쓰기 경로는
+     처음부터 quiz_sync 한 곳뿐이므로 탐색을 없앤다. */
   function probeTable() {
-    if (st.table) return Promise.resolve(st.table);
-    return withTimeout(function (signal) {
-      return fetch(API + "/study_events?select=client_event_id&limit=1", { headers: headers(), cache: "no-store", signal: signal });
-    }, 5000).then(function (res) {
-      st.table = (res && res.ok) ? "study_events" : "quiz_sync";
-      return st.table;
-    }).catch(function () {
-      st.table = "quiz_sync";
-      return st.table;
-    });
+    return Promise.resolve(st.table);
   }
 
   function mergeEvents(payload, incoming) {

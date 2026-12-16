@@ -15,8 +15,8 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-16s";   // 12-16s — 홈 ⚡ 3분 컷 핵심 수치 플래시카드 · 시험 D-day 편집 · 최근 7일 성취 요약
-                                  //         · 이전: 12-16r 라디오 구버전 보관함(늘 접힌 채 페이지 맨 아래 구석의 작은 바로)
+const VERSION = "2026-12-16t";   // 12-16t — 전 페이지 오류 점검·UI 다이어트(study_events 404 제거, 웹툰 확대 후 스크롤·금 B 카드 캐시, 기준 접기)
+                                  //         · 이전: 12-16s 홈 플래시카드·시험 D-day 편집
 const CORE = "fq-core-" + VERSION;   // 앱 껍데기(오프라인 첫 화면)
 const PAGE = "fq-page-" + VERSION;   // HTML 문서
 const ASSET = "fq-asset-" + VERSION; // CSS · JS · JSON

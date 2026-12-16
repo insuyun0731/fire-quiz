@@ -1026,7 +1026,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
           <b data-nq>화재안전기준 30문제</b>
           <em id="roundBadge" data-nq data-nq-min>2026-12-16 오후 · 30문제 · 15분</em>
         </div>
-        <span class="badge badge-sync" id="syncStatus" title="">☁️ 연결 중…</span>
+        <span class="badge badge-sync" id="syncStatus" title="" style="display:none">☁️ 동기화</span>
         <span class="hub-tools"></span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
@@ -1079,7 +1079,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
     <section id="viewToday">
       <section class="card intro-card" id="introSection">
         <h1 data-nq data-nq-min>🔥 화재안전기준 30문제 · 15분 (2026-12-16 오후)</h1>
-        <p data-nq>오늘 13:00 화안기 30문제입니다. <strong>분말소화설비 — 분말소화설비의 화재안전기술기준(NFTC 108, 시행 2023. 2. 10.)</strong> 단일 축으로, Q1~Q4는 왜 가루인가(화점에서 끊는 세 작용, 표면적과 지름, 차고·주차장 제3종의 지위, 필요량이 가장 적은 종), Q5~Q9는 세 방식(기준 단위가 갈리는 까닭, 방호공간 0.6 m, 둘 이상 구역의 최대값, 개구부 가산, 호스릴의 두 자리), Q10~Q16은 세 식(단가비 7.5의 지위, 벽면적비의 방향, 50과 45, 충전비의 정의, X·Y 표 읽기, 저장량 부족 판정, 1.1의 뜻), Q17~Q20은 가압·정압(여는 문의 크기, 주밸브, L과 g, 조정 상한과 설정압), Q21~Q25는 배관·청소(기준에 없는 셋, 청소장치, 별도 용기, 설치 조건, 축압식 강관), Q26~Q30은 기동·전원(방출지연스위치, 교차회로, 이중 개방의 두 기준선, 세 시간의 자리, 통기구의 높이)입니다. 12:10 검수를 원문과 다시 대조해 반영했습니다 — 전역방출이 여전히 밀폐를 전제한다는 점을 Q1에, 호스릴의 피난층과 개구부 15 %·5분의 1 미만을 Q9에 넣고, 7.5가 단가의 비(m)이며 법정 산정은 두 항의 합이라는 점을 Q10에, 30초의 분자가 기준 저장량이라는 점을 Q15에, 축압식 강관의 조건을 Q25에, 통기구의 높이 조건과 방출 전 폐쇄를 Q30에 반영했습니다. 시작하면 <strong>15분 타이머</strong>가 바로 작동합니다.</p>
+        <p data-nq>오늘 13:00 화안기 30문제입니다. <strong>분말소화설비(NFTC 108, 시행 2023. 2. 10.)</strong> 한 축으로 — 왜 가루인가, 세 방식, 세 식, 가압·배관·기동 — Q1부터 Q30까지 이어 붙였습니다. 시작하면 <strong>15분 타이머</strong>가 바로 작동합니다.</p>
         <div class="meta-row">
           <span class="meta-pill">⏱ 제한시간 15분</span>
           <span class="meta-pill" data-nq>📝 객관식 20 · 단답 10</span>
@@ -2455,7 +2455,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
         title: "✅ 오늘 회차 기록",
         score: Number(hit.score) || 0,
         spent: hit.spentSec,
-        note: "오늘 회차 점수 기록만 있고 답안은 어디에도 남아 있지 않아 해설을 복원하지 못했어요. [🔄 다시 풀기]를 누르면 새로 풀 수 있어요."
+        note: "오늘 점수만 남아 있어 해설은 볼 수 없습니다. [🔄 다시 풀기]를 누르면 해설까지 볼 수 있습니다."
       });
       return true;
     }
@@ -2980,6 +2980,10 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
     function setSyncStatus(kind, detail) {
       const el = document.getElementById("syncStatus");
       if (!el) return;
+      /* 이 페이지 자체 동기화 칩은 실제로 상태가 바뀔 때만 보인다.
+         첫 화면의 '연결 중…' 이 fx-offline 의 '온라인 · 동기화됨' 옆에
+         유령처럼 남던 것을 없앴다(2026-12-16). */
+      try { el.style.display = ""; } catch (e) {}
       const label = {
         syncing: "☁️ 동기화 중...",
         ok: "☁️ 동기화됨",
@@ -3413,7 +3417,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
     loadArchiveManifest();   // 🗂 지난 회차 복습 링크 — 아카이브 목록을 받아 한 달 기록을 다시 그린다
   </script>
   <script src="fx.js?v=53"></script>
-  <script src="fx-offline.js?v=40"></script>
+  <script src="fx-offline.js?v=41"></script>
   <!-- 내 오답 · 약점 노트 — 화안기·기술사 오답을 단원별로 모아 보기 (2026-12-16) -->
   <script src="assets/fx-weak-note.js?v=1" defer></script>
   <script src="fx5-quiz-search.js?v=1" defer></script>

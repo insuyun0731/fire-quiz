@@ -129,6 +129,19 @@
          가로 터치 제스처를 브라우저에 넘기지 않는다(touch-action: pan-y).
        · 세로 스크롤·핀치 확대는 그대로 쓸 수 있다. */
     #pvStory, #pvStory .wt-page, #pvStory .wt-cut { touch-action: pan-y pinch-zoom; overscroll-behavior-x: none; }
+    /* ── 핀치 확대 중에는 위 잠금을 풀어 준다 (2026-12-16 사용자 제보) ────
+       "확대하고 나서 스크롤이 안 먹는다"
+       · 원인 ① touch-action: pan-y pinch-zoom — 두 손가락 가로 밀기(확대한 화면
+         옆으로 옮기기)를 크로미움이 통째로 버린다(세로 두 손가락은 허용).
+       · 원인 ② overscroll-behavior-x: none — 스크롤 끝에서 넘김을 막는 값이라
+         확대한 화면을 더 밀어 볼 때 visual viewport 이동까지 멈춘다.
+       · 그래서 확대(visualViewport.scale > 1) 동안에만 html[data-pinch="1"] 을
+         달아 두 값을 auto 로 되돌린다. 축소 상태의 좌우 스와이프 잠금
+         (2026-12-12 지시)은 그대로다. */
+    html[data-pinch="1"] #pvStory,
+    html[data-pinch="1"] #pvStory .wt-page,
+    html[data-pinch="1"] #pvStory .wt-cut,
+    html[data-pinch="1"] .wt-viewer { touch-action: auto; overscroll-behavior: auto; }
     .pv-swipe-flash { position: fixed; left: 50%; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%) translateY(6px);
       z-index: 90; padding: 7px 14px; border-radius: 999px; background: rgba(15, 23, 42, .88); color: #fff;
       font-size: 12px; font-weight: 800; letter-spacing: -.02em; opacity: 0; pointer-events: none;
@@ -289,6 +302,22 @@
     .wt-end p { margin: 0 0 6px; font-size: 12.3px; line-height: 1.7; color: var(--ink-2); }
     .wt-end p:last-child { margin-bottom: 0; }
     .wt-end .src { font-size: 10.5px; line-height: 1.7; color: var(--ink-3); }
+    /* 이 화에 쓴 기준 — 기본 접힘 (2026-12-16 사용자 요청)
+       "기준 영역이 너무 길고 펼쳐져 있다" → 두 줄 요약만 보이고, 누르면 펼친다. */
+    .wt-std { margin: 0; }
+    .wt-std > summary { display: block; cursor: pointer; list-style: none; }
+    .wt-std > summary::-webkit-details-marker, .wt-std > summary::marker { display: none; content: ""; }
+    .wt-std-top { display: flex; align-items: baseline; gap: 8px; margin: 0 0 5px; }
+    .wt-std-top b { font-size: 14px; font-weight: 900; letter-spacing: -0.03em; }
+    .wt-std-tg { margin-left: auto; font-size: 11px; font-weight: 800; color: var(--blue-d); white-space: nowrap; }
+    .wt-std-tg::after { content: "더 보기 ›"; }
+    .wt-std[open] .wt-std-tg::after { content: "접기 ‹"; }
+    .wt-std-lead { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      font-size: 12.3px; line-height: 1.65; color: var(--ink-2); }
+    .wt-std[open] .wt-std-lead { display: none; }
+    .wt-std-body { margin: 10px 0 0; padding-top: 10px; border-top: 1px dashed var(--line); }
+    .wt-std-body p { margin: 0 0 6px; font-size: 12.3px; line-height: 1.7; color: var(--ink-2); }
+    .wt-std-body p:last-child { margin-bottom: 0; }
 
     /* ── 📚 이 화 시험포인트 · 비교표 모음 (2026-12-09 9차) ────────────
        컷 사이에 끼어 읽는 흐름을 끊던 🔍 시험 포인트·📊 비교표·원리 도해를
@@ -527,6 +556,15 @@
       justify-content: space-between; gap: 8px;
     }
     .pv-credits-row .pv-credits { margin-top: 0 !important; flex: 1 1 200px; }
+    /* 제작 기록 — 화면에 길게 펼치지 않고 접어 둔다 (2026-12-16)
+       파일 크기·검수 내역 같은 제작 메모는 읽는 사람에게 필요한 정보가 아니다. */
+    .wt-credits { flex: 1 1 200px; min-width: 0; }
+    .wt-credits > summary { cursor: pointer; font-size: 10.5px; font-weight: 700; color: var(--ink-3);
+      list-style: none; }
+    .wt-credits > summary::-webkit-details-marker, .wt-credits > summary::marker { display: none; content: ""; }
+    .wt-credits > summary::before { content: "▸ "; }
+    .wt-credits[open] > summary::before { content: "▾ "; }
+    .wt-credits .pv-credits { margin-top: 4px !important; font-size: 10.5px; line-height: 1.65; }
     .pv-imgfail { background: repeating-linear-gradient(45deg, #eef2f8, #eef2f8 10px, #e2e8f0 10px, #e2e8f0 20px); }
     /* 회차 목록 썸네일 — 토큰으로 받은 대표 그림 / 받기 전에는 A·B 글자 */
     .wt-thumb .wt-th-ph { display: block; line-height: 1; font-size: 17px; font-weight: 900; color: #9FB8DE; }
@@ -959,7 +997,7 @@
   </div>
 
   <script src="fx.js?v=53"></script>
-  <script src="fx-offline.js?v=40"></script>
+  <script src="fx-offline.js?v=41"></script>
   <script>
   /* ============================================================
      비공개 웹툰 뷰어 (preview-private.html)
@@ -1495,6 +1533,31 @@
       setTimeout(function () { window.__fxSwipeHandled = false; }, 400);
     }, { passive: true });
     document.addEventListener("touchcancel", function () { epLockFrom = null; }, { passive: true });
+
+    /* ── 핀치 확대 상태 표시 (2026-12-16) ──
+       확대 중에는 CSS 가 touch-action·overscroll-behavior 를 auto 로 풀어,
+       확대한 그림을 상하·좌우로 자유롭게 밀어 볼 수 있게 한다(위 스타일 참고).
+       · visualViewport.scale 은 핀치·더블탭 확대 모두 반영된다.
+       · resize·scroll 이벤트는 한 프레임에 한 번만 반영한다. */
+    (function () {
+      var vv = window.visualViewport;
+      if (!vv) return;
+      var raf = 0;
+      function sync() {
+        raf = 0;
+        var root = document.documentElement;
+        var on = (vv.scale || 1) > 1.01 ? "1" : "0";
+        if (root.getAttribute("data-pinch") !== on) root.setAttribute("data-pinch", on);
+      }
+      function queue() {
+        if (raf) return;
+        raf = window.requestAnimationFrame ? window.requestAnimationFrame(sync) : window.setTimeout(sync, 16);
+      }
+      vv.addEventListener("resize", queue);
+      vv.addEventListener("scroll", queue);
+      window.addEventListener("orientationchange", queue);
+      sync();
+    })();
     var epFlashEl = null, epFlashT = 0;
     function epFlash(msg) {
       if (!epFlashEl) {
@@ -1559,11 +1622,37 @@
        요일 목록 카드는 따로 webtoons/cards/<series>.jpg(배경·소품·실루엣 포스터)를 먼저 쓴다 (2026-12-10).
        둘 다 없으면 그 작품 0화 표지로 폴백한다. */
     var SERIES_THUMB_DIR = "webtoons/thumbs/";
-    var SERIES_THUMB_VER = "2026-12-16g";   /* 대표 표지를 갈아 끼우면 이 값을 올린다(2026-12-13e — 화 A·목 B 스틸컷 교체)
-                                               (12-13a — 화 A·목 B·금 A·토 B 4장 교체) */
+    var SERIES_THUMB_VER = "2026-12-16h";   /* 대표 표지를 갈아 끼우면 이 값을 올린다
+                                               (12-16h — 금 B 『오래된 찻집의 도면』 표지로 교체 · 캐시 키에 파일 sha 추가)
+                                               (12-13e — 화 A·목 B 스틸컷 교체) */
     var SERIES_CARD_DIR = "webtoons/cards/";
-    var SERIES_CARD_VER = "2026-12-16g";    /* 카드 그림을 갈아 끼우면 이 값을 올린다(12-13e — 화 A 방재실·목 B 출동 차고 카드로 교체)
-                                               (12-13a — 신작 4편 카드 교체 / 12-12a — 화 A·목 B·금 A·토 B 카드 교체) */
+    var SERIES_CARD_VER = "2026-12-16h";    /* 카드 그림을 갈아 끼우면 이 값을 올린다
+                                               (12-16h — 금 B 카드가 옛 『아케이드』 그림으로 보이던 문제 · 캐시 키에 파일 sha 추가)
+                                               (12-13e — 화 A 방재실·목 B 출동 차고 카드로 교체) */
+    /* 작품 카드·대표 표지의 폴더 sha — 같은 파일명으로 그림이 제자리 교체되면
+       sha 가 달라져 캐시 키가 바뀌된다. (버전 상수만으로는 누가 교체할 때마다
+       사람이 값을 올려야 해서, 2026-12-16 금 B 카드가 옛 그림으로 남았다) */
+    var seriesShaMemo = {};
+    function seriesDirSha(dir) {
+      if (seriesShaMemo[dir]) return Promise.resolve(seriesShaMemo[dir]);
+      return apiFetch(CONTENT + encPath(dir) + "?ref=" + BRANCH, false, S.token)
+        .then(function (res) { return res.json(); })
+        .then(function (list) {
+          var map = {};
+          (Array.isArray(list) ? list : []).forEach(function (f) {
+            if (f && f.path && f.sha) map[String(f.path)] = String(f.sha);
+          });
+          seriesShaMemo[dir] = map;
+          return map;
+        })
+        .catch(function () { seriesShaMemo[dir] = {}; return {}; });
+    }
+    function seriesFileKey(prefix, dir, key, fallbackVer) {
+      return seriesDirSha(dir).then(function (map) {
+        var sha = map[dir + key + ".jpg"] || "";
+        return prefix + "|" + key + "|" + (sha ? sha.slice(0, 12) + "-" + fallbackVer : fallbackVer);
+      });
+    }
     var thumbMemo = {};      /* epId → { blob, url } (이 화면에서 이미 만든 썸네일) */
     var thumbURLs = [];      /* 회수용 */
     var thumbQueue = [];
@@ -1664,16 +1753,17 @@
     /* 작품 대표 표지 — webtoons/thumbs/<key>.jpg → 실패하면 그 작품 0화 표지 */
     function seriesThumbPath(key) { return SERIES_THUMB_DIR + key + ".jpg"; }
     function seriesThumbLoad(key) {
-      var ck = "seriesthumb|" + key + "|" + SERIES_THUMB_VER;
-      return thumbCacheGet(ck).then(function (hit) {
-        if (hit) return hit;
-        return readBlob(seriesThumbPath(key)).then(function (big) {
-          var u = URL.createObjectURL(big);
-          return shrinkThumb(u).then(function (small) {
-            try { URL.revokeObjectURL(u); } catch (e) {}
-            thumbCachePut(ck, small);
-            return small;
-          }, function (err) { try { URL.revokeObjectURL(u); } catch (e) {} throw err; });
+      return seriesFileKey("seriesthumb", SERIES_THUMB_DIR, key, SERIES_THUMB_VER).then(function (ck) {
+        return thumbCacheGet(ck).then(function (hit) {
+          if (hit) return hit;
+          return readBlob(seriesThumbPath(key)).then(function (big) {
+            var u = URL.createObjectURL(big);
+            return shrinkThumb(u).then(function (small) {
+              try { URL.revokeObjectURL(u); } catch (e) {}
+              thumbCachePut(ck, small);
+              return small;
+            }, function (err) { try { URL.revokeObjectURL(u); } catch (e) {} throw err; });
+          });
         });
       }).catch(function () {
         var list = seriesEps(key);
@@ -1684,16 +1774,17 @@
     /* 요일 목록 카드 그림 — webtoons/cards/<key>.jpg → 없으면 thumbs/<key>.jpg → 0화 표지
        (캐시 키를 thumbs 와 따로 두어 한쪽 그림만 갈아도 서로 물러나지 않는다) */
     function seriesCardLoad(key) {
-      var ck = "seriescard|" + key + "|" + SERIES_CARD_VER;
-      return thumbCacheGet(ck).then(function (hit) {
-        if (hit) return hit;
-        return readBlob(SERIES_CARD_DIR + key + ".jpg").then(function (big) {
-          var u = URL.createObjectURL(big);
-          return shrinkThumb(u).then(function (small) {
-            try { URL.revokeObjectURL(u); } catch (e) {}
-            thumbCachePut(ck, small);
-            return small;
-          }, function (err) { try { URL.revokeObjectURL(u); } catch (e) {} throw err; });
+      return seriesFileKey("seriescard", SERIES_CARD_DIR, key, SERIES_CARD_VER).then(function (ck) {
+        return thumbCacheGet(ck).then(function (hit) {
+          if (hit) return hit;
+          return readBlob(SERIES_CARD_DIR + key + ".jpg").then(function (big) {
+            var u = URL.createObjectURL(big);
+            return shrinkThumb(u).then(function (small) {
+              try { URL.revokeObjectURL(u); } catch (e) {}
+              thumbCachePut(ck, small);
+              return small;
+            }, function (err) { try { URL.revokeObjectURL(u); } catch (e) {} throw err; });
+          });
         });
       }).catch(function () { return seriesThumbLoad(key); });
     }
@@ -3025,13 +3116,31 @@
       if (ep.standard || ep.next_ep || ep.credits || ep.review_sheet) {
         endHTML += '<article class="card">';
         if (ep.standard) {
-          endHTML += '<h2>이 화에 쓴 기준</h2><p>' + rich(ep.standard) + '</p>';
+          /* 두 줄 요약(첫 문장까지)만 보이고, 누르면 전문이 펼쳐진다 */
+          var stdPlain = String(ep.standard).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " ")
+            .replace(/\s+/g, " ").trim();
+          var lead = stdPlain;
+          var mSen = stdPlain.match(/^(.{30,86}?(?:다\.|\.|\?|!)\s)/);
+          if (mSen) lead = mSen[1].trim();
+          if (lead.length > 86) {
+            var cut = lead.slice(0, 86);
+            var sp = cut.lastIndexOf(" ");
+            if (sp > 50) cut = cut.slice(0, sp);
+            lead = cut.replace(/[\s,·]+$/, "") + "…";
+          }
+          endHTML += '<details class="wt-std"><summary>' +
+            '<span class="wt-std-top"><b>이 화에 쓴 기준</b><span class="wt-std-tg" aria-hidden="true"></span></span>' +
+            '<span class="wt-std-lead">' + esc(lead) + '</span></summary>' +
+            '<div class="wt-std-body"><p>' + rich(ep.standard) + '</p>' +
+            (ep.standard_src ? '<p class="src">' + rich(ep.standard_src) + '</p>' : '') +
+            '</div></details>';
+        } else if (ep.standard_src) {
+          endHTML += '<p class="src">' + rich(ep.standard_src) + '</p>';
         }
-        if (ep.standard_src) endHTML += '<p class="src">' + rich(ep.standard_src) + '</p>';
         if (ep.next_ep) endHTML += '<div class="next-ep">' + rich(ep.next_ep) + '</div>';
         if (ep.credits || ep.review_sheet) {
           endHTML += '<div class="pv-credits-row">';
-          if (ep.credits) endHTML += '<p class="src pv-credits">' + rich(ep.credits) + '</p>';
+          if (ep.credits) endHTML += '<details class="wt-credits"><summary>제작 기록</summary><p class="src pv-credits">' + rich(ep.credits) + '</p></details>';
           /* 📋 검수표 — 공통 모달(fx.js)을 쓴다. 데이터는 아래에서 window.FX_INSPECTION_REPORT 로 넘긴다. */
           endHTML += '<button type="button" class="fx-inspect-btn" data-inspection-btn aria-haspopup="dialog">📋 검수표 보기</button>';
           endHTML += '</div>';

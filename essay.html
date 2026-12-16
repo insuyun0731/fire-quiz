@@ -416,7 +416,7 @@
           <b data-nq>서술형 예상문제</b>
           <em id="roundBadge" data-nq>2026-12-16 저녁 · 서술 1 · 재현 2 · 25점(서술) · 재현 각 10점</em>
         </div>
-        <span class="badge badge-sync" id="syncStatus" title="">☁️ 연결 중…</span>
+        <span class="badge badge-sync" id="syncStatus" title="" style="display:none">☁️ 동기화</span>
         <span class="hub-tools"></span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
@@ -1045,6 +1045,10 @@
     function setSyncStatus(kind, detail) {
       const el = document.getElementById("syncStatus");
       if (!el) return;
+      /* 이 페이지 자체 동기화 칩은 실제로 상태가 바뀔 때만 보인다.
+         첫 화면의 '연결 중…' 이 fx-offline 의 '온라인 · 동기화됨' 옆에
+         유령처럼 남던 것을 없앴다(2026-12-16). */
+      try { el.style.display = ""; } catch (e) {}
       el.textContent = { syncing: "☁️ 동기화 중...", ok: "☁️ 동기화됨", error: "☁️ 오프라인", off: "☁️ 로컬 저장" }[kind] || "☁️ 동기화됨";
       el.className = "badge badge-sync" + (kind === "ok" ? " ok" : kind === "error" ? " error" : "");
       try { el.title = detail || ""; } catch (e) {}
@@ -1199,7 +1203,7 @@
     });
   </script>
   <script src="fx.js?v=53"></script>
-  <script src="fx-offline.js?v=40"></script>
+  <script src="fx-offline.js?v=41"></script>
   <script src="assets/fx-ambient.js?v=5" defer></script>
 </body>
 </html>

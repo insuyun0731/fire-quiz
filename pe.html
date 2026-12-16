@@ -1056,7 +1056,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
           <b data-nq>소방기술사 30문제</b>
           <em id="roundBadge" data-nq data-nq-min>2026-12-16 오후 · 30문제 · 15분</em>
         </div>
-        <span class="badge badge-sync" id="syncStatus" title="">☁️ 연결 중…</span>
+        <span class="badge badge-sync" id="syncStatus" title="" style="display:none">☁️ 동기화</span>
         <span class="hub-tools"></span>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="다크 모드로 바꾸기" aria-pressed="false">🌙</button>
       </div>
@@ -1109,7 +1109,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
     <section id="viewToday">
       <section class="card intro-card" id="introSection">
         <h1 data-nq data-nq-min>📝 소방기술사 30문제 · 15분 (2026-12-16 오후)</h1>
-        <p data-nq>오늘 13:00 기술사 30문제입니다. 같은 분말소화설비를 <strong>표면적이 정하는 소화 능력, 세 방식의 기준 단위가 갈리는 까닭, 세 식과 두 표의 짝, 두 충전비의 목적, 기준에 없는 값을 끌어오지 않는 태도</strong>로 물었습니다. Q1~Q4는 왜 가루인가(부촉매 작용, 60 %의 차이, 267 L의 지위, A·B·C급의 지위), Q5~Q9는 세 가지 방식(종단속도, 전역에만 자동폐쇄를 두는 까닭, 호스릴에 없는 규정, 밀폐가 식을 가르는 구조, 선택밸브), Q10~Q16은 세 식(충전비 0.8의 방향, 벽이 없을 때 단위량이 커지는 구조, 1.11분의 지위, 두 조항의 경합, 벽면적, 판정의 이름, 표의 오른쪽 끝), Q17~Q21은 가압·정압(집합관, 환산 기준, 축압식, 세 자리의 압력, 청소분의 가산), Q22~Q26은 배관·청소(비확관형, 전용, 퇴적을 단정하지 않는 태도, 동관의 견딤 압력, 체크밸브의 예외), Q27~Q30은 기동·전원(방송경보의 복구스위치, 두 충전비, 하부 기준선, 겹겹의 까닭)입니다. 문항은 모두 <strong>[AI 예상]</strong>이며, 12:10 검수를 원문과 다시 대조해 반영했습니다. 시작하면 <strong>15분 타이머</strong>가 바로 작동합니다.</p>
+        <p data-nq>오늘 13:00 기술사 30문제입니다. 같은 분말소화설비를 표면적·세 방식의 기준 단위·세 식과 두 표·가압·배관·전원 쪽에서 다시 물었습니다. 문항은 모두 <strong>[AI 예상]</strong>입니다. 시작하면 <strong>15분 타이머</strong>가 바로 작동합니다.</p>
         <div class="meta-row">
           <span class="meta-pill">⏱ 제한시간 15분</span>
           <span class="meta-pill">📝 객관식 14 · 단답 16</span>
@@ -2485,7 +2485,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
         title: "✅ 오늘 회차 기록",
         score: Number(hit.score) || 0,
         spent: hit.spentSec,
-        note: "오늘 회차 점수 기록만 있고 답안은 어디에도 남아 있지 않아 해설을 복원하지 못했어요. [🔄 다시 풀기]를 누르면 새로 풀 수 있어요."
+        note: "오늘 점수만 남아 있어 해설은 볼 수 없습니다. [🔄 다시 풀기]를 누르면 해설까지 볼 수 있습니다."
       });
       return true;
     }
@@ -3010,6 +3010,10 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
     function setSyncStatus(kind, detail) {
       const el = document.getElementById("syncStatus");
       if (!el) return;
+      /* 이 페이지 자체 동기화 칩은 실제로 상태가 바뀔 때만 보인다.
+         첫 화면의 '연결 중…' 이 fx-offline 의 '온라인 · 동기화됨' 옆에
+         유령처럼 남던 것을 없앴다(2026-12-16). */
+      try { el.style.display = ""; } catch (e) {}
       const label = {
         syncing: "☁️ 동기화 중...",
         ok: "☁️ 동기화됨",
@@ -3443,7 +3447,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
     loadArchiveManifest();   // 🗂 지난 회차 복습 링크 — 아카이브 목록을 받아 한 달 기록을 다시 그린다
   </script>
   <script src="fx.js?v=53"></script>
-  <script src="fx-offline.js?v=40"></script>
+  <script src="fx-offline.js?v=41"></script>
   <!-- 내 오답 · 약점 노트 — 화안기·기술사 오답을 단원별로 모아 보기 (2026-12-16) -->
   <script src="assets/fx-weak-note.js?v=1" defer></script>
   <script src="fx5-quiz-search.js?v=1" defer></script>
