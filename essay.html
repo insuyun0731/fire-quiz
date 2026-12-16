@@ -397,6 +397,11 @@
       .hub-top #fxNetChip { display: none !important; }
     }
     /* 상태 칩 둘을 나란히 붙이고, 집중 배경음 칩을 그 오른쪽(테마 단추 앞)에 둔다. */
+    /* 두 칩이 같이 보이면 머리말이 어수선하다 — fx-offline 칩(#fxNetChip)이 실제 상태를
+       계속 알려 주므로, 그 칩이 붙어 있을 때는 페이지 자체 칩을 감춘다(2026-12-16). */
+    @media (min-width: 480px) {
+      .hub-top:has(#fxNetChip) #syncStatus { display: none !important; }
+    }
     .hub-top #syncStatus, .hub-top #fxNetChip { order: 1; }
     .hub-top .fxAmb { order: 2; }
     .hub-top [data-theme-toggle] { order: 3; }
