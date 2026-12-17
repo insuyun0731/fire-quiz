@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 760" width="900" height="760" role="img" aria-label="삽화 1-4 온도 기둥 하나에서 세 값 — 아래에서 위로 메탄 발화온도 537도, 실제 화염온도가 놓이는 자리, 계산으로 얻은 단열 상한 약 2352도 세 눈금을 놓고 그 사이의 여백을 해리와 열손실 두 몫으로 표시한 개념도">
+  <title>삽화 1-4 · 온도 기둥 하나에서 세 값</title>
+  <style>
+    .plate { fill:#F7FAFC; }
+    .frame { fill:none; stroke:#DCE4EF; stroke-width:2; }
+    text { font-family:'Noto Sans KR','Malgun Gothic','Apple SD Gothic Neo',sans-serif; fill:#16233B; }
+    .h { font-size:29px; font-weight:800; letter-spacing:-0.6px; }
+    .sub { font-size:19px; font-weight:600; fill:#5A6B84; }
+    .lab { font-size:22px; font-weight:800; }
+    .sm { font-size:17px; font-weight:600; fill:#5A6B84; }
+    .tiny { font-size:15.5px; font-weight:600; fill:#7C8BA1; }
+    .val { font-size:26px; font-weight:800; }
+    .ln { fill:none; stroke:#16233B; stroke-width:2.6; }
+    .ln-soft { fill:none; stroke:#9AA9BE; stroke-width:1.8; }
+  </style>
+
+  <defs>
+    <linearGradient id="col" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#8CCBD6"/>
+      <stop offset="0.4" stop-color="#F59E0B"/>
+      <stop offset="1" stop-color="#DC2626"/>
+    </linearGradient>
+  </defs>
+
+  <rect class="plate" x="1" y="1" width="898" height="758" rx="18"/>
+  <rect class="frame" x="1" y="1" width="898" height="758" rx="18"/>
+
+  <text class="h" x="44" y="62">삽화 1-4 · 온도 기둥 하나에서 세 값</text>
+  <text class="sub" x="44" y="94">메탄–공기 · 발화온도와 화염온도는 같은 값이 아니다</text>
+
+  <!-- 기둥 -->
+  <rect x="290" y="120" width="40" height="570" rx="6" fill="url(#col)" opacity="0.92"/>
+  <line class="ln" x1="310" y1="120" x2="310" y2="690"/>
+  <text class="tiny" x="272" y="700" text-anchor="end">0 ℃</text>
+  <line class="ln-soft" x1="278" y1="690" x2="310" y2="690"/>
+
+  <!-- 계산 상한 -->
+  <line x1="310" y1="152" x2="470" y2="152" stroke="#B42318" stroke-width="2.6" stroke-dasharray="8 6"/>
+  <text class="val" x="486" y="146" fill="#B42318">2,352 ℃</text>
+  <text class="lab" x="486" y="180" font-size="19">계산 상한 — 단열화염온도</text>
+  <text class="tiny" x="486" y="206">8,570 ÷ (10.52 × 0.35) = 2,327.5 K 상승 + 기준 25 ℃</text>
+
+  <!-- 여백의 두 몫 -->
+  <g>
+    <path class="ln-soft" d="M396 158 v188" stroke-dasharray="5 5"/>
+    <path d="M396 158 l-5 11 h10 z" fill="#9AA9BE"/>
+    <path d="M396 346 l-5 -11 h10 z" fill="#9AA9BE"/>
+    <text class="tiny" x="410" y="246" text-anchor="start" style="fill:#B42309;font-weight:800">해리</text>
+    <text class="tiny" x="410" y="272" text-anchor="start" style="fill:#B42309;font-weight:800">열손실</text>
+  </g>
+
+  <!-- 실제 화염 -->
+  <line class="ln-soft" x1="310" y1="352" x2="470" y2="352" stroke-dasharray="4 5"/>
+  <g transform="translate(310,352)">
+    <path d="M0 -46 C 19 -22, 29 -6, 29 10 C 29 27, 15 39, 0 39 C -15 39, -29 27, -29 10 C -29 -6, -19 -22, 0 -46 Z" fill="#F59E0B" stroke="#B45309" stroke-width="2"/>
+    <path d="M0 -16 C 9 -2, 13 4, 13 12 C 13 22, 6 28, 0 28 C -6 28, -13 22, -13 12 C -13 4, -9 -2, 0 -16 Z" fill="#FDE68A"/>
+  </g>
+  <text class="lab" x="486" y="346" font-size="19">실제 화염온도</text>
+  <text class="tiny" x="486" y="372">계산값보다 낮다 — 얼마나 낮은지는 조건에 따라 다르다</text>
+  <text class="tiny" x="486" y="394">(화염 크기·복사·체류시간·주변 온도)</text>
+
+  <!-- 발화온도 -->
+  <line x1="310" y1="575" x2="470" y2="575" stroke="#B45309" stroke-width="2.6"/>
+  <text class="val" x="486" y="570" fill="#B45309">537 ℃</text>
+  <text class="lab" x="486" y="600" font-size="19">발화온도</text>
+  <text class="tiny" x="486" y="626">불이 붙기 시작하는 온도 — 화염온도가 아니다</text>
+
+  <line class="ln-soft" x1="44" y1="716" x2="856" y2="716"/>
+  <text class="tiny" x="44" y="740">· 두 몫 — 해리(CO₂·H₂O가 다시 갈라지며 열을 먹는다)와 열손실(복사·전도·대류). 그래서 계산값은 언제나 상한이다.</text>
+</svg>
