@@ -890,6 +890,19 @@
   <!-- 글자 크기 3단계 — 소·중·대 (2026-12-11) -->
   <link rel="stylesheet" href="assets/fx-readability.css?v=6" />
   <script src="assets/fx-readability.js?v=3"></script>
+
+<style>
+.wt-d3 .wt-page { padding-bottom: 0; }
+.wt-d3 .wt-d3-breath { padding-top: clamp(12px,4vw,37px); }
+.wt-d3 .wt-d3-long { padding-top: clamp(19px,7vw,58px); }
+.wt-d3 .wt-d3-tight { padding-top: 0; }
+.wt-d3-line { position: relative; box-sizing:border-box; z-index:2; width:fit-content; max-width:80%; margin:10px auto 10px 7%; border:1px solid #cbbca6; border-radius: 17px; padding:.5em .83em; background:#fff7e8; color:#24202a; line-height:1.5; font-size:clamp(13px,2.7vw,20px); }
+.wt-d3-line.wt-d3-right { margin-left:auto; margin-right:7%; }
+.wt-d3-line b { display:block; color:#805044; font-size:.79em; font-weight:800; }
+.wt-d3-overlay { position:absolute; max-width:39%; margin:0 0 0 5%; left:0; font-size:clamp(12px,2.5vw,18px); }
+.wt-d3-overlay.wt-d3-right { left:auto; right:5%; margin:0; }
+.wt-d3-sfx { position:absolute; z-index:1; pointer-events:none; color:#fff3d7; font:italic 900 clamp(16px,4vw,34px)/1.1 system-ui,sans-serif; text-shadow:1px 2px 4px #141923,0 0 4px #141923; transform:rotate(-8deg); }
+</style>
 </head>
 <body id="top">
   <header class="topbar">
@@ -2174,7 +2187,7 @@
     /* "sat-b-codename-zero" → "sat-b" (요일·A/B 칸) */
     function baseSeriesOf(key) {
       var s = String(key || "");
-      if (s === "fri-d") return s;
+      if (/^(mon|tue|wed|thu|fri|sat|sun)-d$/.test(s)) return s;
       /* 접미사 없는 요일 키는 그 요일 A 자리다 (2026-12-16) */
       if (/^(mon|tue|wed|thu|fri|sat|sun)$/.test(s)) return s + "-a";
       var m = s.match(/^(mon|tue|wed|thu|fri|sat|sun)[-_]([ab])/);
@@ -2213,7 +2226,7 @@
     function seriesOf(ep) {
       if (!ep) return "";
       var s = String(ep.series || "").toLowerCase().replace(/_/g, "-").trim();
-      if (s === "fri-d") return s;
+      if (/^(mon|tue|wed|thu|fri|sat|sun)-d$/.test(s)) return s;
       /* 2026-12-16 — 새 A라인업은 접미사 없는 요일 키(mon·wed·thu·fri·sat·sun)를 쓴다 */
       if (/^(mon|tue|wed|thu|fri|sat|sun)$/.test(s)) return s;
       var m = s.match(/^(mon|tue|wed|thu|fri|sat|sun)[-_]([ab])(?:[-_].+)?$/);
@@ -2518,8 +2531,9 @@
           if (dk) { cards.push(workCardHtml(dk, S.day, { done: true, jumpDone: true })); return; }
           cards.push(workCardHtml(key, S.day));
         });
-        // 공개 시각을 지난 금요일 D 회차가 있을 때만 기존 A·B 카드 뒤에 표시한다.
-        if (S.day === "fri" && seriesEps("fri-d").length) cards.push(workCardHtml("fri-d", "fri"));
+        // 등록되고 열린 D 회차가 있을 때만 기존 A·B 카드 뒤에 추가한다.
+        var dKey = S.day + "-d";
+        if (seriesEps(dKey).length) cards.push(workCardHtml(dKey, S.day));
         html = cards.join("");
         headText = dayName(S.day) + "요일 작품";
         subText = "카드를 누르면 그 작품의 회차 목록";
@@ -3125,6 +3139,8 @@
       var coverSrc = typeof cover === "string" ? cover : cover.src;
 
       var story = $("#pvStory");
+      var dScroll = ep.dScroll === "v3";
+      story.classList.toggle("wt-d3", dScroll);
       var frag = document.createDocumentFragment();
       var items = [];
 
@@ -3148,8 +3164,7 @@
         if (ep.subtitle) { var sub = el("p", "cover-sub"); sub.textContent = ep.subtitle; cin.appendChild(sub); }
         if (ep.byline) { var by = el("p", "cover-by"); by.textContent = ep.byline; cin.appendChild(by); }
         fig.appendChild(cimg);
-        fig.appendChild(scrim);
-        fig.appendChild(cin);
+        if (!dScroll || cover.bakedTitle !== true) { fig.appendChild(scrim); fig.appendChild(cin); }
         frag.appendChild(fig);
         items.push({ img: cimg, path: resolveSrc(base, coverSrc) });
       }
@@ -3171,13 +3186,37 @@
         img.loading = idx < 3 ? "eager" : "lazy";
         img.decoding = "async";
         box.appendChild(img);
+        var dRest = dScroll && /^(breath|long|tight)$/.test(cut.dRest || "") ? cut.dRest : "";
+        if (dRest) sec.classList.add("wt-d3-" + dRest);
+        var dAfter = [];
         (cut.narrations || []).forEach(function (n) {
+          if (dScroll && /^(before|after|overlay)$/.test(n.dPlace || "")) {
+            var aside = el("aside", "wt-d3-line wt-d3-" + (n.dSide === "right" ? "right" : "left"));
+            if (n.dPlace === "overlay") aside.classList.add("wt-d3-overlay");
+            if (n.speaker) { var nm = el("b"); nm.textContent = n.speaker; aside.appendChild(nm); }
+            var msg = el("span"); msg.innerHTML = rich(n.text); aside.appendChild(msg);
+            if (n.dPlace === "before") sec.appendChild(aside);
+            if (n.dPlace === "after") dAfter.push(aside);
+            if (n.dPlace === "overlay") {
+              var y = Math.max(35, Math.min(72, Number(n.dY) || 56));
+              aside.style.top = y + "%";
+              box.appendChild(aside);
+            }
+            return;
+          }
           var p = el("p", "wt-narr");
           p.innerHTML = rich(n.text);
           var st = toCss(n.style);
           if (st) p.setAttribute("style", st);
           box.appendChild(p);
         });
+        if (dScroll && cut.dSfx && typeof cut.dSfx.text === "string") {
+          var snd = el("span", "wt-d3-sfx");
+          snd.textContent = cut.dSfx.text.slice(0,16);
+          snd.style.left = Math.max(9, Math.min(80, Number(cut.dSfx.x) || 55)) + "%";
+          snd.style.top = Math.max(12, Math.min(86, Number(cut.dSfx.y) || 55)) + "%";
+          box.appendChild(snd);
+        }
         (cut.bubbles || []).forEach(function (b) {
           var d = el("div", "wt-b " + (b.cls || "t-dc"));
           d.innerHTML = rich(b.text);
@@ -3199,6 +3238,7 @@
         box.setAttribute("data-cut-no", cutNo);
         box.appendChild(cno);
         sec.appendChild(box);
+        dAfter.forEach(function (line) { sec.appendChild(line); });
         /* 정정 배지 — 그림 안 글자를 다시 뜨지 않고 바른 값만 알린다 */
         if (cut.errata) {
           var er = typeof cut.errata === "string" ? { text: cut.errata } : cut.errata;
@@ -4258,7 +4298,7 @@
 
         var hasSerial = S.eps.some(function (e) { return kindOf(e) === "serial"; });
         S.tab = (wantTab === "pilot" || !hasSerial) ? "pilot" : "serial";
-        if (wantSeries === "fri-d" || /^(mon|tue|wed|thu|fri|sat|sun)[-_][ab](?:[-_].+)?$/.test(wantSeries)) {
+        if (/^(mon|tue|wed|thu|fri|sat|sun)-d$/.test(wantSeries) || /^(mon|tue|wed|thu|fri|sat|sun)[-_][ab](?:[-_].+)?$/.test(wantSeries)) {
           S.series = wantSeries;
           S.day = isDoneGroup(wantSeries) ? DONE_TAB.k : (dayKeyOfSeries(wantSeries) || "all");
         }
