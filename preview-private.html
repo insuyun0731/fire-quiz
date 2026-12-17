@@ -167,6 +167,9 @@
     /* 표지 */
     .wt-cover { position: relative; margin: 0 0 10px; overflow: hidden; line-height: 0; background: #0b1220; }
     .wt-cover img { display: block; width: 100%; height: auto; }
+    .wt-cover-heading { margin: 0 0 13px; padding: 1px 7px 5px; color: var(--ink); overflow-wrap: anywhere; }
+    .wt-cover-heading h1 { margin: 0; font-size: clamp(16px, 4.4vw, 23px); font-weight: 850; line-height: 1.35; }
+    .wt-cover-heading span { display: block; color: var(--ink-3); font-size: 11px; font-weight: 700; margin-top: 3px; }
     .wt-cover .cover-scrim {
       position: absolute; inset: 0; z-index: 1;
       background: linear-gradient(180deg, rgba(8, 20, 44, 0.72) 0%, rgba(8, 20, 44, 0.42) 16%, rgba(8, 20, 44, 0.06) 30%, rgba(8, 20, 44, 0) 46%);
@@ -3193,8 +3196,15 @@
         if (ep.subtitle) { var sub = el("p", "cover-sub"); sub.textContent = ep.subtitle; cin.appendChild(sub); }
         if (ep.byline) { var by = el("p", "cover-by"); by.textContent = ep.byline; cin.appendChild(by); }
         fig.appendChild(cimg);
-        if (!dScroll || cover.bakedTitle !== true) { fig.appendChild(scrim); fig.appendChild(cin); }
+        var abIntro = isIntroEp(ep) && /^(mon|tue|wed|thu|fri|sat|sun)(?:-[ab](?:-[a-z0-9]+)*)?$/i.test(String(ep.series || ""));
+        if (!abIntro && (!dScroll || cover.bakedTitle !== true)) { fig.appendChild(scrim); fig.appendChild(cin); }
         frag.appendChild(fig);
+        if (abIntro) {
+          var heading = el("div", "wt-cover-heading");
+          var cleanTitle = el("h1"); cleanTitle.innerHTML = rich(cover.title || ep.seriesTitle || ep.title || ""); heading.appendChild(cleanTitle);
+          var zero = el("span"); zero.textContent = "0화 · 작품 소개"; heading.appendChild(zero);
+          frag.appendChild(heading);
+        }
         items.push({ img: cimg, path: resolveSrc(base, coverSrc) });
       }
 
