@@ -27,6 +27,10 @@ header:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-
 #eExperiment .eStat small{color:#e3e9fb;display:block}#eExperiment .eStat strong{display:block;color:var(--accent-card);font-size:clamp(1.05rem,3.1vw,1.5rem);font-variant-numeric:tabular-nums}#eExperiment .eStat span{color:#d9e2f6;font-size:.8rem}
 #eExperiment .eCaption,#eExperiment .eCompare{color:#e3ecff;font-size:.92em;margin:.5em 0}#eExperiment .eCompare{border-left:4px solid var(--teal);padding-left:10px}
 #eExperiment input[type=range]{width:100%;min-height:40px;accent-color:var(--teal)}#eExperiment [hidden]{display:none!important}#eExperiment .workpad{color:#112b3e;background:#eefbff;padding:10px;border-radius:8px}#eExperiment details>summary{color:#adf5e8}
+</style><style id="e1-onart-v3">#storyBoard .storyArt{position:relative;container-type:inline-size}#storyBoard .eOnArt{position:absolute;inset:0;pointer-events:none}#storyBoard .eOnArt .eSpeech{position:absolute;left:var(--bx);top:var(--by);width:var(--bw);display:block;box-sizing:border-box;margin:0;padding:.42em .55em;background:#f8efff;color:#211537;border:1px solid #714994;border-radius:1.15em .85em 1.1em .9em;font:680 clamp(10px,2.3cqw,21px)/1.22 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;box-shadow:0 0 0 1px #0002,0 .15em .4em #15132675}
+#storyBoard .eOnArt .eSpeech b{display:block;color:#623d86;font-size:.71em;margin-bottom:.13em}#storyBoard .eOnArt[data-speaker="강도현"] .eSpeech{background:#fff3de;color:#362514;border-color:#9d6227;border-radius:.40em .70em .45em .65em}#storyBoard .eOnArt[data-speaker="강도현"] .eSpeech b{color:#78471c}
+#storyBoard .eOnArt .eSpeech i{position:absolute;background:inherit;width:.75em;height:.72em;clip-path:polygon(0 0,100% 0,50% 100%);z-index:-1}#storyBoard .eOnArt [data-tail="down"] i{bottom:-.45em;right:14%}#storyBoard .eOnArt [data-tail="up"] i{top:-.45em;left:24%;transform:rotate(180deg)}#storyBoard .eOnArt [data-tail="left"] i{left:-.42em;top:44%;transform:rotate(90deg)}#storyBoard .eOnArt [data-tail="right"] i{right:-.42em;top:44%;transform:rotate(-90deg)}
+#storyBoard .eOnArt .ePanelSfx{position:absolute;left:var(--fx);top:var(--fy);margin:0;color:#ffe1a0;text-shadow:0 1px 4px #10141b,1px 1px #282219;font:850 italic clamp(11px,3.2cqw,29px)/1 system-ui;transform:rotate(-8deg)}
 </style><div class="eNav" aria-label="학습 바로가기"><a href="#story">웹툰 읽기</a><a href="#eExperiment">산소 수치 비교 실험</a><a href="#eAnswer">3분 답안</a><a href="#eAppendix">전체 원리·도해</a></div>
 <section id="story" class="story pane"><small>오리지널 연재 · E 정식 1화</small><h2>작동의 증거 · 보이지 않는 증거</h2><p>같은 시료의 분석표 두 장. 검증반은 숫자부터 믿지 않습니다.</p><details><summary>웹툰 음성 보기</summary><div class="viewTools"><button id="eListen">E 1화 해설 재생</button><button id="webAll">교안 보충 해설</button><button id="webPause" disabled>일시정지</button><button id="webStop">정지</button></div><p id="webStatus" aria-live="polite"></p></details><div class="storyCards" id="storyBoard"></div></section>
 <section class="story pane eExperiment" id="eExperiment">
@@ -405,7 +409,7 @@ const bridge=[
 const art=(i,title,key)=>{const div=document.createElement('div');div.className='storyArt';const src=window.narrationPack[key]?.[i];if(src){const pic=document.createElement('img');pic.src=src;pic.alt=title;pic.loading='lazy';div.append(pic)}else{div.classList.add('draftArt');div.textContent='미제작 원화 · 콘티'}return div};
 const speech=(who,words)=>{const q=document.createElement('p');q.className='eSpeech';const b=document.createElement('b');b.textContent=who;q.append(b,document.createTextNode(words));return q};
 const listen=(n)=>{const b=document.createElement('button');b.dataset.ecast=n;b.type='button';b.textContent='컷 해설 듣기';b.onclick=()=>window.playEditionCut(n);b.disabled=!Object.hasOwn(window.narrationPack.audio,'e'+(n+1));return b;};
-// Dialogue lives in the dedicated comic gutter, never on top of artwork.
+// Each plate is independently mapped to its quiet area; close-ups without a face use a name, not an ambiguous tail.
 const note=[
 ['관측과 결론','같은 대상을 비교한다면 먼저 시료 식별과 채취 조건을 맞춥니다. 값이 다르다는 사실만으로 원인을 결정하지 않습니다.'],
 ['자료 계통','채취 → 분석 → 환산 → 기록. 차이가 어느 단계에서 생겼는지 분리합니다.'],
@@ -426,12 +430,19 @@ const note=[
 ];
 const addNote=(c,i)=>{const d=document.createElement('details');d.className='eNotes';const s=document.createElement('summary');s.textContent=note[i][0];const p=document.createElement('p');p.textContent=note[i][1];d.append(s,p);c.append(d);};
 const cue=Object.freeze({1:['사각','기록지 끝을 넘기는 소리'],5:['드르륵','기록철이 선반에서 빠져나오는 소리'],15:['툭','봉투 위에 태그가 내려앉는 소리']});
+const placement=[[48,17,26,"left"],[55,75,41,"up"],[68,6,29,"left"],[39,5,32,"down"],[3,10,22,"right"],[57,7,38,"left"],[4,64,31,"right"],[24,72,53,"up"],[61,23,34,"left"],[8,21,39,"none"],[42,5,25,"right"],[10,36,35,"right"],[47,5,41,"left"],[43,47,24,"none"],[40,13,25,"left"],[71,55,26,"none"]];
+const soundAt={1:[9,70],5:[5,21],15:[59,47]};
 function applyCaption(fig,index,who,words){
- const q=speech(who,words);q.dataset.dialogueIndex=index;
- const wrap=document.createElement('div');wrap.className='eSpeechGutter';wrap.dataset.speaker=who;wrap.append(q);
- const f=cue[index];if(f){const a=document.createElement('span');a.className='ePanelSfx';a.textContent=f[0];a.setAttribute('aria-label',f[1]);wrap.classList.add('hasSfx');wrap.prepend(a);}
-
- fig.after(wrap);
+ const [x,y,w,tail]=placement[index],q=speech(who,words);
+ q.dataset.dialogueIndex=index;q.dataset.tail=tail;
+ q.style.setProperty('--bx',x+'%');q.style.setProperty('--by',y+'%');q.style.setProperty('--bw',w+'%');
+ if(tail!=='none'){const t=document.createElement('i');t.setAttribute('aria-hidden','true');q.append(t);}
+ const wrap=document.createElement('div');wrap.className='eOnArt';wrap.dataset.speaker=who;wrap.append(q);
+ const f=cue[index];if(f){const a=document.createElement('span');a.className='ePanelSfx';a.textContent=f[0];a.setAttribute('aria-label',f[1]);const [fx,fy]=soundAt[index];a.style.setProperty('--fx',fx+'%');a.style.setProperty('--fy',fy+'%');wrap.prepend(a);}
+ fig.append(wrap);
+ const fit=()=>{const inset=fig.clientHeight>0?Math.max(4,fig.clientHeight*.035):4;const top=Math.min(fig.clientHeight-q.offsetHeight-inset,fig.clientHeight*y/100);if(fig.clientHeight&&q.offsetHeight)q.style.top=Math.max(inset,top)+'px';};
+ if(typeof ResizeObserver==='function'){const obs=new ResizeObserver(fit);obs.observe(fig);obs.observe(q);}
+ const pic=fig.querySelector('img');if(pic&&!pic.complete)pic.addEventListener('load',fit,{once:true});requestAnimationFrame(fit);
 }
 const mains=[...board.querySelectorAll('article')];
 for(const [i,c] of mains.entries()){
