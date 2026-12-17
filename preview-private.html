@@ -2034,6 +2034,7 @@
       "wed-b": "1mm의 법정",
       "thu-b": "무인섬 연구소: 에덴",
       "fri-b": "오래된 찻집의 도면",
+      "fri-d": "영하의 열장부",
       "sat-b": "챔피언스 엔지니어",
       "sun-b": "심해기지 아비스",
       /* 🏁 완결 탭 — 구 14편 */
@@ -2076,6 +2077,7 @@
       "tue-b": { genre: "심야 대공간 미스터리", desc: "자정부터 새벽 6시까지만 문을 여는 거대 백화점 미드나잇. 손님이 사라진 층마다 조명·에스컬레이터·제연창이 혼자 움직이고, 심야 방재실 5인이 그 이상 신호의 이유를 쫓는다." },
       "wed-b": { genre: "화재감식 · 법정 추리", desc: "서초동 작은 화재감식실 '1mm'. 잿더미에서 찾아낸 1mm 구리선과 탄화 깊이가 법정에서 설계 오류를 입증한다. 불은 모든 걸 태워도 흔적은 남긴다." },
       "thu-b": { genre: "고립 서바이벌", desc: "망망대해 한가운데 외딴섬 연구 단지 에덴. 폭풍으로 보급선이 끊기면 남은 것은 저장된 물과 포소화약제, 전력, 산소뿐. 구조대 도착까지 36시간을 버틴다." },
+      "fri-d": { genre: "극지 기록 미스터리", desc: "2043년 북극의 기록 보존팀. 서로 다른 시각을 가리키는 기록지 두 장에서 사건이 시작된다." },
       "fri-b": { genre: "레트로 건축 · 전통시장 리모델링", desc: "1960년대 골목과 50년 된 전통시장 끝, 오래된 한옥 찻집 '여울'. 건축사무소 '오래된 도면'이 대들보와 기와 처마, 노후 전기설비를 살리며 오늘의 화재안전을 다시 짜 넣는다." },
       "sat-b": { genre: "프로 공학 토너먼트", desc: "대형 실내 경기장 챔피언스 아레나. 실제 크기 모형 빌딩과 배관·펌프·제연 덕트가 세워지고, 팀 아르고의 5인이 제한 시간 안에 설비와 계산으로 시나리오를 돌파한다." },
       "sun-b": { genre: "심해 3,000 m 스릴러", desc: "서태평양 수심 3,000 m 해저 연구기지 아비스. 구조선까지 36시간, 창밖은 칠흑 같은 심해. 12개 모듈의 산소·압력·전력이 한정 자원이다." },
@@ -2172,6 +2174,7 @@
     /* "sat-b-codename-zero" → "sat-b" (요일·A/B 칸) */
     function baseSeriesOf(key) {
       var s = String(key || "");
+      if (s === "fri-d") return s;
       /* 접미사 없는 요일 키는 그 요일 A 자리다 (2026-12-16) */
       if (/^(mon|tue|wed|thu|fri|sat|sun)$/.test(s)) return s + "-a";
       var m = s.match(/^(mon|tue|wed|thu|fri|sat|sun)[-_]([ab])/);
@@ -2210,6 +2213,7 @@
     function seriesOf(ep) {
       if (!ep) return "";
       var s = String(ep.series || "").toLowerCase().replace(/_/g, "-").trim();
+      if (s === "fri-d") return s;
       /* 2026-12-16 — 새 A라인업은 접미사 없는 요일 키(mon·wed·thu·fri·sat·sun)를 쓴다 */
       if (/^(mon|tue|wed|thu|fri|sat|sun)$/.test(s)) return s;
       var m = s.match(/^(mon|tue|wed|thu|fri|sat|sun)[-_]([ab])(?:[-_].+)?$/);
@@ -2514,6 +2518,8 @@
           if (dk) { cards.push(workCardHtml(dk, S.day, { done: true, jumpDone: true })); return; }
           cards.push(workCardHtml(key, S.day));
         });
+        // 공개 시각을 지난 금요일 D 회차가 있을 때만 기존 A·B 카드 뒤에 표시한다.
+        if (S.day === "fri" && seriesEps("fri-d").length) cards.push(workCardHtml("fri-d", "fri"));
         html = cards.join("");
         headText = dayName(S.day) + "요일 작품";
         subText = "카드를 누르면 그 작품의 회차 목록";
@@ -4259,7 +4265,7 @@
 
         var hasSerial = S.eps.some(function (e) { return kindOf(e) === "serial"; });
         S.tab = (wantTab === "pilot" || !hasSerial) ? "pilot" : "serial";
-        if (/^(mon|tue|wed|thu|fri|sat|sun)[-_][ab](?:[-_].+)?$/.test(wantSeries)) {
+        if (wantSeries === "fri-d" || /^(mon|tue|wed|thu|fri|sat|sun)[-_][ab](?:[-_].+)?$/.test(wantSeries)) {
           S.series = wantSeries;
           S.day = isDoneGroup(wantSeries) ? DONE_TAB.k : (dayKeyOfSeries(wantSeries) || "all");
         }
