@@ -13,10 +13,32 @@ header:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-
 @media(max-width:600px){.storyCards{grid-template-columns:1fr}#labCanvas{height:clamp(240px,72vw,360px)}} 
 #storyBoard{display:grid;grid-template-columns:minmax(0,1fr);max-width:980px;margin-inline:auto;gap:14px}.storyCard{position:relative}.eSpeech{margin:10px 0;border-radius:18px;border:1px solid var(--line);padding:8px 12px;display:flex;gap:10px}.eSpeech b{white-space:nowrap;color:var(--accent)}details>summary{cursor:pointer;padding:10px 2px;font-weight:700}.eNav{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.eNav a{background:var(--paper);border-radius:10px;padding:10px 13px;font-weight:700}.eFigure{padding:20px;background:#223b43;color:#fff1da;border-radius:14px;margin:12px 0}.eFigure .meter{color:#a4ead9}.eTokens{display:flex;flex-wrap:wrap;gap:6px}.eTokens span{background:#305d5c;padding:8px 10px;border-radius:9px}#eWater{background:#496b91}#eAnswer textarea{width:100%;display:block;font:inherit;margin:8px 0;padding:9px;border:1px solid var(--line);border-radius:10px}#eAppendix .voice-row{margin:7px 0}#labPlus,#labMinus,[data-voicecut]{display:none}.eSpectrum{display:flex;width:100%;height:24px;overflow:hidden;border:1px solid #95bdc0;border-radius:7px;margin-top:10px;background:#182d36}.eSpectrum i{display:block;height:100%;flex:0 0 auto;transition:width .18s ease}.eSpectrum i:nth-child(1){background:#7be6cb}.eSpectrum i:nth-child(2){background:#4b7e77}.eSpectrum i:nth-child(3){background:#7eaeea}.storyCard [data-ecast]{min-height:44px}.storyCard [data-ecast][aria-pressed=true]{background:var(--accent);color:var(--paper)}</style>
 <main id="home"><header><small>야간 검증반 / E 정식 1화</small><span class="tag">금요일 · 사건 검증 보고</span><h1>연소의 성질</h1><p><b>E 1화 · 보이지 않는 증거</b><br>무엇이 불을 시작하고 이어지게 하는지, 어떻게 공기량과 열을 계산하는지, 결과로 무엇이 남는지 다룹니다.</p></header>
-<div class="eNav" aria-label="학습 바로가기"><a href="#story">웹툰 읽기</a><a href="#eExperiment">공기비 계산 실험</a><a href="#eAnswer">3분 답안</a><a href="#eAppendix">전체 원리·도해</a></div>
+<style id="e1-color-v2">
+#eExperiment{--teal:#61e9d5;--violet:#aa93ff;--gold:#ffd16b;--blue:#7ebdff;background:#111b35;color:#f6f8ff;border:1px solid #506390;border-radius:22px;overflow:hidden;box-shadow:0 14px 36px #101d3930}
+#eExperiment h2{color:#fff;margin:.35em 0}.eKicker{display:inline-block;background:#273558;color:#8ef2e6;border:1px solid #507a91;padding:4px 10px;border-radius:999px;letter-spacing:.05em;font-weight:800}
+#eExperiment .eFigure{background:linear-gradient(137deg,#233665,#192342 57%,#26294c);color:white;box-shadow:inset 0 1px #ffffff20}
+#eExperiment .eMode,#eExperiment .eToggle{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}#eExperiment button{min-height:44px;background:#283a65;color:#fff;border:1px solid #8196bf;border-radius:10px;padding:8px 12px}
+#eExperiment button[aria-pressed=true]{background:var(--teal);color:#092b2b;border-color:var(--teal);font-weight:800}#eExperiment button:focus-visible,#eExperiment input:focus-visible,#eExperiment summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#eExperiment .eLegend{display:flex;flex-wrap:wrap;gap:10px 14px;margin:12px 0;color:#e9efff;font-size:.88em}#eExperiment .eLegend i{display:inline-block;width:.78em;height:.78em;border-radius:3px;margin-right:5px;background:var(--sw)}
+#eExperiment .eSpectrum{height:32px;border-color:#6c80ac;background:#131c35;background-image:repeating-linear-gradient(135deg,transparent 0 5px,#ffffff18 5px 7px);margin:10px 0}
+#eExperiment .eSpectrum i:nth-child(1){background:var(--gold)}#eExperiment .eSpectrum i:nth-child(2){background:var(--violet)}#eExperiment .eSpectrum i:nth-child(3){background:var(--blue)}
+#eExperiment .eMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;margin:12px 0}
+#eExperiment .eStat{border:1px solid #6274a5;border-top:3px solid var(--accent-card);background:#19284d;border-radius:12px;padding:10px;min-width:0}
+#eExperiment .eStat small{color:#e3e9fb;display:block}#eExperiment .eStat strong{display:block;color:var(--accent-card);font-size:clamp(1.05rem,3.1vw,1.5rem);font-variant-numeric:tabular-nums}#eExperiment .eStat span{color:#d9e2f6;font-size:.8rem}
+#eExperiment .eCaption,#eExperiment .eCompare{color:#e3ecff;font-size:.92em;margin:.5em 0}#eExperiment .eCompare{border-left:4px solid var(--teal);padding-left:10px}
+#eExperiment input[type=range]{width:100%;min-height:40px;accent-color:var(--teal)}#eExperiment [hidden]{display:none!important}#eExperiment .workpad{color:#112b3e;background:#eefbff;padding:10px;border-radius:8px}#eExperiment details>summary{color:#adf5e8}
+</style><div class="eNav" aria-label="학습 바로가기"><a href="#story">웹툰 읽기</a><a href="#eExperiment">산소 수치 비교 실험</a><a href="#eAnswer">3분 답안</a><a href="#eAppendix">전체 원리·도해</a></div>
 <section id="story" class="story pane"><small>오리지널 연재 · E 정식 1화</small><h2>작동의 증거 · 보이지 않는 증거</h2><p>같은 시료의 분석표 두 장. 검증반은 숫자부터 믿지 않습니다.</p><details><summary>웹툰 음성 보기</summary><div class="viewTools"><button id="eListen">E 1화 해설 재생</button><button id="webAll">교안 보충 해설</button><button id="webPause" disabled>일시정지</button><button id="webStop">정지</button></div><p id="webStatus" aria-live="polite"></p></details><div class="storyCards" id="storyBoard"></div></section>
-<section class="story pane eExperiment" id="eExperiment"><small>컷 사이의 짧은 실험 · 교안 1.4 이론공기량과 공기비</small><h2>물까지 세면 무엇이 바뀔까요?</h2><p>같은 시료입니다. 기록 방식을 바꾸기 전에 산소량과 산소 농도 중 무엇이 달라질지 생각해 보세요.</p><div id="eFigure" class="eFigure"><b>배기가스 분석표</b><div class="eTokens"><span>잔류 산소</span><span>그 외 건조 성분</span><span id="eWater" hidden>수증기 포함</span></div><div class="eSpectrum" role="img" aria-label="같은 척도로 표시한 잔류 산소, 그 외 건조 성분, 수증기"><i id="eOxBar"></i><i id="eDryBar"></i><i id="eWaterBar"></i></div><p id="eAmount"></p><p class="meter" id="eReport" aria-live="polite"></p></div><div class="controls" aria-label="배기가스 기록 기준"><button id="eDry" type="button">건식</button><button id="eWet" type="button">습식</button><button id="eResume" hidden type="button">9컷부터 해설 이어듣기</button></div><details><summary>계산·원리·설계 판단</summary><p id="eWorking" class="workpad"></p><p class="small">같은 교안 예제와 동일한 표준상태 기준입니다. 표의 막대는 같은 척도에서 분모를 비교합니다.</p><p><b>원리:</b> 성분 비율은 분자와 분모가 같은 체적 기준이어야 합니다. 이 예제에서 물을 포함하면 전체 체적만 커집니다.</p><p><b>기술사 포인트:</b> 서로 다른 기준의 농도를 그대로 비교하거나 건식 기준 식에 습식 측정값을 대입하지 않습니다. 같은 시료를 같은 기준으로 바꾼 뒤 판단합니다. 고정 교안 예제이며 현장 운전 기준이 아닙니다.</p></details></section>
-<section class="story pane" id="eAnswer"><small>교안을 덮고 쓰는 3분</small><h2>같은 시료, 다른 산소 농도</h2><p>습식 산소 농도가 건식보다 낮게 기록된 이유를 <b>분자·분모·결과</b>로 나눠 설명하고, 두 분석표의 수치를 비교할 때 확인할 조건을 한 줄로 쓰세요.</p><label for="eAnswerInput">답안 연습</label><textarea id="eAnswerInput" rows="4" placeholder="먼저 종이에 쓰셔도 됩니다. 입력 내용은 저장하거나 보내지 않습니다."></textarea><div class="controls"><button id="eAnswerCheck">채점 기준 보기</button><button id="eAnswerReset">비우기</button></div><details id="eMark"><summary>채점 기준</summary><ol><li>같은 시료에서 산소량은 그대로라고 썼는가.</li><li>습식에서는 수증기가 전체 체적에 포함돼 분모가 커진다고 썼는가.</li><li>비교 전 건식/습식 기준을 일치시킨다고 썼는가.</li></ol></details></section>
+<section class="story pane eExperiment" id="eExperiment">
+<small class="eKicker">컷 사이 실험 · 교안 1.4</small><h2>산소 수치가 바뀌었다. 공기도 달라졌을까?</h2><p>표시 기준과 실제 공기량을 한 번에 하나씩 바꿔 보세요. 수치가 달라지기 전에 <b>남은 산소량</b>도 달라질지 먼저 예측해 봅니다.</p>
+<div class="eMode" aria-label="비교할 변수"><button type="button" id="eModeBasis" aria-pressed="true">A · 기록 기준 바꾸기</button><button type="button" id="eModeAir" aria-pressed="false">B · 공급 공기량 바꾸기</button></div>
+<div id="eBasisGroup"><p class="eCaption">공급 공기량은 그대로입니다. 전체 부피에 수증기를 넣을지만 바꿉니다.</p><div class="eToggle"><button id="eDry" type="button" aria-pressed="true">건식 · 수증기 제외</button><button id="eWet" type="button" aria-pressed="false">습식 · 수증기 포함</button></div></div>
+<div id="eAirGroup" hidden><label for="eAirLambda"><b>공기비 λ</b> <output id="eLambdaValue" for="eAirLambda"></output></label><input id="eAirLambda" type="range" min="1" max="1.65" value="1.38" step="0.01"><p class="eCaption">λ = 실제 공급 공기량 ÷ 이론공기량(무차원), 연료 1 kg 기준. 이 비교의 산소 표시 기준은 건식으로 고정합니다.</p></div>
+<div id="eFigure" class="eFigure"><b id="eBarTitle">배기가스 성분의 절대 체적 비교</b><div class="eLegend"><span><i style="--sw:var(--gold)"></i>남은 산소</span><span><i style="--sw:var(--violet)"></i>그 외 건조 성분</span><span><i style="--sw:var(--blue)"></i>수증기</span></div><div class="eSpectrum" role="img" aria-labelledby="eBarTitle"><i id="eOxBar"></i><i id="eDryBar"></i><i id="eWaterBar"></i></div><p class="eCaption">막대의 최대 길이는 두 비교에서 같은 체적 축을 씁니다.</p>
+<div class="eMetrics" aria-live="polite"><div class="eStat" style="--accent-card:var(--gold)"><small>남은 산소량</small><strong id="eAmount"></strong><span>Nm³/kg · 분자</span></div><div class="eStat" style="--accent-card:var(--violet)"><small>기준에 따른 전체 체적</small><strong id="eTotal"></strong><span>Nm³/kg · 분모</span></div><div class="eStat" style="--accent-card:var(--teal)"><small id="eReportLabel">건식 산소 농도</small><strong id="eReport"></strong><span>vol% · 체적 비율</span></div></div><p id="eCompare" class="eCompare"></p></div>
+<div class="controls"><button id="eResetCompare" type="button">처음으로</button><button id="eResume" hidden type="button">9컷부터 해설 이어듣기</button></div>
+<details><summary>공식 · 대입 · 적용 조건</summary><p>표시 산소 농도 = 남은 산소량 ÷ 기준에 따른 전체 체적 × 100</p><p id="eWorking" class="workpad"></p><p id="eActualAir"></p><p>교안과 같은 고정 연료, 같은 표준 상태, 공급 공기 산소 21 vol% 및 완전연소를 가정합니다. 공기 부족·CO 생성량·현장 최적 공기량은 이 모형으로 판단하지 않습니다.</p></details></section>
+<section class="story pane" id="eAnswer"><small>교안을 덮고 쓰는 3분</small><h2>같은 숫자 변화, 다른 원인</h2><p><b>A: 건식에서 습식으로만 바꿀 때</b>와 <b>B: 동일한 건식 기준에서 공기량을 늘릴 때</b>, 남은 산소량과 전체 체적이 각각 어떻게 바뀌는지 쓰고 두 분석표를 비교할 조건을 한 줄로 정리하세요.</p><label for="eAnswerInput">답안 연습</label><textarea id="eAnswerInput" rows="4" placeholder="먼저 종이에 쓰셔도 됩니다. 입력 내용은 저장하거나 보내지 않습니다."></textarea><div class="controls"><button id="eAnswerCheck">채점 기준 보기</button><button id="eAnswerReset">비우기</button></div><details id="eMark"><summary>채점 기준</summary><ol><li>A: 남은 산소량은 같고, 수증기 때문에 분모가 커져 표시 농도만 낮아진다.</li><li>B: 같은 연료의 완전연소 모형에서 공급 공기가 늘면 남은 산소량과 건식 전체 체적이 모두 달라진다.</li><li>두 수치를 비교하기 전에 건식·습식 기준과 체적 환산 상태를 맞춘다.</li></ol></details></section>
 <details class="story" id="eAppendix"><summary>연소의 성질 · 전체 여섯 절과 출처</summary><div class="pane"><h2>기술사 답안에서 나눠 볼 세 질문</h2><ol><li><b>왜 시작하고 이어지는가?</b> 연소의 조건, 외부 점화와 내부 발열, 연소범위의 개념을 구분합니다.</li><li><b>얼마의 공기와 열을 계산하는가?</b> 이론공기량·공기비는 기준과 단위를, 단열화염온도는 가정과 계산값의 한계를 확인합니다.</li><li><b>연소 뒤에 무엇이 남는가?</b> 생성물과 열·가시성·독성은 별개로 판단합니다.</li></ol></div>
 <nav id="tabs" aria-label="교안 여섯 절"></nav><div class="layout"><section class="pane"><small id="section"></small><h2 id="heading"></h2><div class="viewTools" aria-label="검증대 보기"><button id="lab3Btn" type="button">3D 검증대</button><button id="lab2Btn" type="button">개념 단면도</button><button id="labHome" aria-label="3D 기본 시점" type="button">시점 초기화</button><button id="labPlus" aria-label="3D 확대" type="button">＋</button><button id="labMinus" aria-label="3D 축소" type="button">−</button><a class="anchor" href="#story">이야기 ↓</a></div><div id="lab3d" hidden><canvas id="labCanvas" aria-label="검증대 입체 모형: 두 검증 인물과 현재 실험"></canvas><p id="labStatus"></p></div><div id="view"></div><div id="controls" class="controls"></div><div class="transport"><button id="prev">← 이전</button><button id="play" aria-label="무음 장면 재생">재생</button><button id="next">다음 →</button><button id="reset">처음</button><select id="speed" aria-label="장면 재생 속도"><option value="1">1배속</option><option value="2">2배속</option></select><input id="seek" type="range" min="0" max="5" value="0" aria-label="장면 이동"><span id="progress"></span></div><p class="small">진행 바는 학습 장면 번호입니다. 실제 화재 경과시간이 아닙니다.</p></section>
 <section class="pane"><small>야간 검증반 · 사건 기록</small><h3 id="summary"></h3><ul class="cause" id="cause"></ul><p class="facts" id="readout" aria-live="polite"></p><div id="workpad" class="workpad"></div><p id="scope" class="small"></p><details><summary>출처 및 적용 범위</summary><p><a href="https://www.osha.gov/etools/evacuation-plans-procedures/emergency-standards/portable-extinguishers/about">OSHA 연소 모형</a> · <a href="https://www.usfa.fema.gov/gallery/pictographs/pictograph98.html">USFA 유성걸레 안전 안내</a> · <a href="https://www.cantera.org/3.2/userguide/flame-temperature.html">Cantera 단열화염온도</a> · <a href="https://www.nist.gov/publications/use-combustion-effluent-data-tenability-assessment">NIST 피난 가능조건</a></p><p>기술 근거이며 국내 법정 설치 판정이나 실제 화재 예측 도구가 아닙니다.</p></details><div class="voice-row"><button id="guideAll">해설과 함께 따라보기</button><button id="sceneVoice">이 장면만 듣기</button><button id="voicePause" disabled>가이드 일시정지</button><button id="voiceStop">음성 정지</button></div><p class="small" id="voiceStatus" aria-live="polite">현장 가이드와 작품 해설은 별도 AI 합성 음성입니다.</p><div class="voice-row"><button id="soundscape" aria-pressed="false">배경음 켜기</button><button id="theme">화면 색 전환</button></div><p class="small">잔잔한 합성 배경음입니다. 경보음이나 현장 녹음이 아닙니다.</p></section></div></details><section class="pane story eNext" aria-label="다음 화 예고"><small>다음 화 예고 · 교안 계획</small><h2>12/19 · 제2장 연소의 형태</h2><p>같은 연료인데, 불꽃의 모양은 왜 다를까요? 야간 검증반이 두 기록을 놓고 연료와 공기가 언제 만났는지부터 확인합니다.</p></section><audio id="narrator" preload="none" hidden></audio><p class="small">기술사 학습용입니다. 현장 운전 또는 피난 가능 여부를 판정하지 않습니다.</p></main>
@@ -420,21 +442,42 @@ for(const [i,c] of mains.entries()){
 }
 const heroArt=window.narrationPack.panels[0];
 if(heroArt)document.querySelector('#home header').style.setProperty('--e-hero-art','url('+heroArt+')');
-const q=inverseDryOxygen(), wetBase=q.dryBase+q.excess+q.water, dryBase=q.dryBase+q.excess;
+const q=inverseDryOxygen();
 const nf=(n,d=3)=>n.toFixed(d);
-function paint(isWet){
- const total=isWet?wetBase:dryBase;
+const eScale=q.dryBase+q.A0*0.65+q.water;
+let eMode='basis',eWetMode=false;
+function eNumbers(mode,wet,lambda) {
+ const lam=mode==='basis'?q.lambda:Math.max(1,Math.min(1.65,lambda));
+ const excess=mode==='basis'?q.excess:q.A0*(lam-1);
+ const oxygenLeft=mode==='basis'?q.oxygenLeft:0.21*excess;
+ const dry=q.dryBase+excess;
+ const water=mode==='basis'&&wet?q.water:0;
+ const total=dry+water;
+ return {lambda:lam,air:q.A0+excess,oxygenLeft,dry,water,total,percent:100*oxygenLeft/total};
+}
+function paint(){
+ const basis=eMode==='basis', isWet=basis&&eWetMode;
+ const r=eNumbers(eMode,eWetMode,Number(U('eAirLambda').value));
+ U('eModeBasis').setAttribute('aria-pressed',String(basis));U('eModeAir').setAttribute('aria-pressed',String(!basis));
+ U('eBasisGroup').hidden=!basis;U('eAirGroup').hidden=basis;
  U('eDry').setAttribute('aria-pressed',String(!isWet));U('eWet').setAttribute('aria-pressed',String(isWet));
  U('eFigure').dataset.wet=String(isWet);
- U('eWater').hidden=!isWet;
- U('eOxBar').style.width=(100*q.oxygenLeft/wetBase)+'%';
- U('eDryBar').style.width=(100*(dryBase-q.oxygenLeft)/wetBase)+'%';
- U('eWaterBar').style.width=(isWet?100*q.water/wetBase:0)+'%';
- U('eReport').textContent=(isWet?'습식':'건식')+' 산소 '+nf(isWet?q.wetO2Percent:q.dryO2Percent,2)+' vol%';
- U('eAmount').textContent='남은 산소 '+nf(q.oxygenLeft)+' / 전체 '+nf(total)+' Nm³/kg';
- U('eWorking').textContent=nf(q.oxygenLeft)+' ÷ '+nf(total)+' × 100 = '+nf(isWet?q.wetO2Percent:q.dryO2Percent,2)+' vol%';
+ U('eOxBar').style.width=(100*r.oxygenLeft/eScale)+'%';
+ U('eDryBar').style.width=(100*(r.dry-r.oxygenLeft)/eScale)+'%';
+ U('eWaterBar').style.width=(100*r.water/eScale)+'%';
+ U('eReportLabel').textContent=(isWet?'습식':'건식')+' 산소 농도';
+ U('eReport').textContent=nf(r.percent,2);
+ U('eAmount').textContent=nf(r.oxygenLeft);U('eTotal').textContent=nf(r.total);
+ U('eWorking').textContent=nf(r.oxygenLeft)+' ÷ '+nf(r.total)+' × 100 ≈ '+nf(r.percent,2)+' vol%';
+ U('eActualAir').textContent='실제 공급 공기 '+nf(r.air)+' Nm³/kg · 이론공기량 '+nf(q.A0)+' Nm³/kg · 공기비 λ '+nf(r.lambda);
+ U('eLambdaValue').textContent=nf(r.lambda,2);
+ U('eCompare').textContent=basis?'기록 방식만 변경 · 남은 산소와 공급 공기량은 그대로입니다.':'공급 공기량만 변경 · 건식 기준을 고정해도 남은 산소량과 전체 체적이 변합니다.';
 }
-U('eDry').onclick=()=>paint(false);U('eWet').onclick=()=>paint(true);paint(false);
+U('eModeBasis').onclick=()=>{eMode='basis';paint()};U('eModeAir').onclick=()=>{eMode='air';paint()};
+U('eDry').onclick=()=>{eWetMode=false;paint()};U('eWet').onclick=()=>{eWetMode=true;paint()};
+U('eAirLambda').oninput=paint;
+U('eResetCompare').onclick=()=>{eMode='basis';eWetMode=false;U('eAirLambda').value='1.38';paint()};
+paint();
 U('eListen').onclick=()=>{U('eResume').hidden=true;window.playEditionCut(0,true)};U('eResume').onclick=()=>{U('eResume').hidden=true;window.playEditionCut(8,true);board.querySelector('[data-ecast="8"]').closest('article').scrollIntoView({block:'nearest'});};
 const a=U('eAnswerInput');U('eAnswerReset').onclick=()=>{a.value='';a.focus()}; U('eAnswerCheck').onclick=()=>{U('eMark').open=true;U('eMark').scrollIntoView({block:'nearest'});};
 })();
