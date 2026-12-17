@@ -499,6 +499,9 @@
   function nmLayout(nav) {
     var st = nav && nav.__fxMore;
     if (!st || st.busy) return;
+    /* 2026-12-17 — 꾹 눌러 탭을 끌고 있는 동안에는 다시 그리지 않는다.
+       (칩을 옮기는 순간 ResizeObserver 가 깨어나는 바람에 원래 순서로 돌아가던 문제) */
+    if (nav.__fxDrag) return;
     st.busy = true;
     try {
       /* 2026-12-14 — 상단바를 여섯 개로 못박는다.
@@ -526,10 +529,19 @@
       var wide = (window.innerWidth || 0) >= NM_WIDE;
       st.dirty = false;
 
-      for (k = 0; k < NM_ORDER.length; k++) {
-        for (i = 0; i < items.length; i++) {
-          if (keep.indexOf(items[i]) >= 0) continue;
-          if (navKind(items[i]) === NM_ORDER[k]) { keep.push(items[i]); break; }
+      /* 2026-12-17 — 꾹 눌러 정해 둔 순서가 있으면 폰에서도 그 앞 다섯을 세운다.
+         (저장된 순서는 이 기기의 모든 페이지가 함께 쓰므로 상단바는 여전히 통일된다) */
+      if (navOrderRead().length) {
+        for (i = 0; i < items.length && keep.length < NM_ORDER.length; i++) {
+          if (items[i] === st.btn) continue;
+          keep.push(items[i]);
+        }
+      } else {
+        for (k = 0; k < NM_ORDER.length; k++) {
+          for (i = 0; i < items.length; i++) {
+            if (keep.indexOf(items[i]) >= 0) continue;
+            if (navKind(items[i]) === NM_ORDER[k]) { keep.push(items[i]); break; }
+          }
         }
       }
 
@@ -655,8 +667,12 @@
 
   function initNavMore() {
     var navs = document.querySelectorAll(".pagenav");
+    var saved = navOrderRead();
     for (var i = 0; i < navs.length; i++) {
+      /* 2026-12-17 — 꾹 눌러 바꾼 탭 순서를 nmInit 이 굳히기 **전에** 먼저 세운다 */
+      if (saved.length) navSortByKeys(navs[i], saved);
       nmInit(navs[i]);
+      navWireSort(navs[i]);
       nmLayout(navs[i]);
     }
     if (nmUi.bound) return;
@@ -717,6 +733,271 @@
         }
       } catch (e) {}
     }
+  }
+
+  /* ══ 꾹 눌러 끌기 — 터치·S펜·마우스 공용 (2026-12-17) ══════════════════════
+     윤인수 님: "탭이나 메뉴를 꾹 눌러서 자리를 옮길 수 있게 해 달라".
+     · 400ms 동안 거의 움직이지 않고 누르고 있으면 '집기' — 그때부터 끌면
+       순서가 바뀐다. 그 전에 9px 넘게 움직이면 그냥 스크롤·누르기로 보고 취소한다.
+     · 집은 뒤에는 touchmove 기본동작을 막는다 — pointermove 의 preventDefault 만으로는
+       크롬이 이미 잡은 스크롤을 놓지 않아, 손가락으로 끌면 화면이 함께 내려간다.
+     · 집은 뒤 손을 떼면 따라오는 click 을 한 번 삼켜, 링크가 눌려 페이지가 넘어가는 것을 막는다. */
+  var lpUi = { block: null };
+  function lpTouchBlock(e) { e.preventDefault(); }
+  function lpBegin() {
+    if (lpUi.block) return;
+    lpUi.block = lpTouchBlock;
+    document.addEventListener("touchmove", lpUi.block, { passive: false });
+  }
+  function lpStop() {
+    if (!lpUi.block) return;
+    document.removeEventListener("touchmove", lpUi.block, { passive: false });
+    lpUi.block = null;
+  }
+
+  /** 한 요소(또는 root 안의 pick 요소들)를 꾹 눌러 끄는 제스처
+      opt = { ms, pick, skip, onStart(node, ev), onMove(node, ev, dx, dy), onEnd(node, ev, moved) } */
+  function lpPress(root, opt) {
+    if (!root || !root.addEventListener) return;
+    var ms = opt.ms == null ? 400 : opt.ms;
+    var cur = null, timer = 0;
+    function nodeOf(ev) {
+      if (!opt.pick) return root;
+      var t = ev.target && ev.target.closest ? ev.target.closest(opt.pick) : null;
+      return (t && root.contains(t)) ? t : null;
+    }
+    function stopTimer() { if (timer) { clearTimeout(timer); timer = 0; } }
+
+    root.addEventListener("pointerdown", function (ev) {
+      if (ev.pointerType === "mouse" && ev.button !== 0) return;
+      var node = nodeOf(ev);
+      if (!node) return;
+      if (opt.skip && opt.skip(node, ev)) return;
+      stopTimer();
+      cur = { node: node, id: ev.pointerId, x: ev.clientX, y: ev.clientY, on: false, moved: false, ev: ev };
+      if (ms <= 0) { fire(); return; }
+      timer = setTimeout(fire, ms);
+    }, true);
+
+    function fire() {
+      timer = 0;
+      if (!cur) return;
+      cur.on = true;
+      try { cur.node.setPointerCapture(cur.id); } catch (e) {}
+      lpBegin();
+      try { if (navigator.vibrate) navigator.vibrate(14); } catch (e) {}
+      if (opt.onStart) opt.onStart(cur.node, cur.ev);
+    }
+
+    document.addEventListener("pointermove", function (ev) {
+      if (!cur || ev.pointerId !== cur.id) return;
+      if (!cur.on) {
+        if (Math.abs(ev.clientX - cur.x) > 9 || Math.abs(ev.clientY - cur.y) > 9) { stopTimer(); cur = null; }
+        return;
+      }
+      cur.moved = true;
+      ev.preventDefault();
+      if (opt.onMove) opt.onMove(cur.node, ev, ev.clientX - cur.x, ev.clientY - cur.y);
+    }, { passive: false });
+
+    function fin(ev) {
+      if (!cur) return;
+      if (ev && ev.pointerId != null && ev.pointerId !== cur.id) return;
+      stopTimer();
+      var node = cur.node, was = cur.on, moved = cur.moved;
+      cur = null;
+      lpStop();
+      if (!was) return;
+      var stop = function (e) { e.preventDefault(); e.stopPropagation(); };
+      document.addEventListener("click", stop, true);
+      setTimeout(function () { document.removeEventListener("click", stop, true); }, 420);
+      if (opt.onEnd) opt.onEnd(node, ev, moved);
+    }
+    document.addEventListener("pointerup", fin, true);
+    document.addEventListener("pointercancel", fin, true);
+  }
+
+  /** root 안의 pick 요소들을 꾹 눌러 끌어 순서를 바꾼다 (같은 줄이면 좌우, 줄이 다르면 위아래) */
+  function lpSort(root, opt) {
+    if (!root || root.__fxLpSort) return;
+    root.__fxLpSort = true;
+    var isItem = opt.isItem || function (c) { return !!(c.getAttribute && c.getAttribute("data-drag") != null); };
+    lpPress(root, {
+      ms: opt.ms == null ? 420 : opt.ms,
+      pick: opt.pick,
+      skip: opt.skip,
+      onStart: function (node) { node.classList.add("fx-lp-drag"); if (opt.onStart) opt.onStart(node); },
+      onMove: function (node, ev) {
+        var box = opt.box ? opt.box(node) : node.parentNode;
+        if (!box) return;
+        var kids = [], i, c;
+        for (i = 0; i < box.children.length; i++) {
+          c = box.children[i];
+          if (c === node || !isItem(c)) continue;
+          kids.push(c);
+        }
+        var best = null, bd = 1e9;
+        for (i = 0; i < kids.length; i++) {
+          var r = kids[i].getBoundingClientRect();
+          var d = Math.abs(ev.clientX - (r.left + r.width / 2)) + Math.abs(ev.clientY - (r.top + r.height / 2));
+          if (d < bd) { bd = d; best = kids[i]; }
+        }
+        if (!best) return;
+        var rr = best.getBoundingClientRect(), nr = node.getBoundingClientRect();
+        var sameRow = Math.abs(rr.top - nr.top) < Math.min(rr.height, nr.height) * 0.7;
+        var after = sameRow ? (ev.clientX > rr.left + rr.width / 2) : (ev.clientY > rr.top + rr.height / 2);
+        try { box.insertBefore(node, after ? best.nextSibling : best); } catch (e) {}
+        if (opt.onMove) opt.onMove(node, box);
+      },
+      onEnd: function (node, ev, moved) {
+        node.classList.remove("fx-lp-drag");
+        if (opt.onEnd) opt.onEnd(node, moved);
+      }
+    });
+  }
+
+  /** 짧은 안내 한 줄 (fq-toast 재사용) */
+  function fxSay(msg, ms) {
+    if (!document.body) return;
+    var el = document.getElementById("fxSay");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "fxSay";
+      el.className = "fq-toast";
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add("show");
+    if (fxSay._t) clearTimeout(fxSay._t);
+    fxSay._t = setTimeout(function () { el.classList.remove("show"); }, ms || 2200);
+  }
+
+  /* ══ 상단 탭 — 꾹 눌러 순서 바꾸기 (2026-12-17) ═══════════════════════════
+     탭 칩을 400ms 꾹 누른 뒤 끌면 자리가 바뀌고, 그 순서를 localStorage 에 남긴다.
+     · 자리는 칩마다 붙는 안정된 열쇠(navKeyOf)로 적는다 — 파일명·역할이 그대로다.
+     · 첫 화면에서 nmInit 이 순서를 굳히기 전에 저장된 순서를 먼저 적용한다.
+     · 화면 위에 떠 있는 고정 탭바(.fx-navbar 복제본)도 같은 순서로 맞춘다. */
+  var NAVORD = "fx_nav_order_v1";
+  var navOrderUi = { bound: false };
+
+  function navKeyOf(el) {
+    if (!el || !el.classList) return "";
+    if (el.__fxNavKey) return el.__fxNavKey;
+    var k = "";
+    if (el.classList.contains("nav-badge--home")) k = "home";
+    else if (el.classList.contains("nav-badge--study")) k = "study";
+    else if (el.hasAttribute("data-fx-st")) k = "timer";
+    else if (el.hasAttribute("data-fx-calc-open")) k = "calc";
+    else if (el.hasAttribute("data-fx-aihub-open")) k = "aihub";
+    else {
+      var href = String(el.getAttribute("href") || "");
+      if (href) {
+        href = href.split("#")[0].split("?")[0].replace(/^https?:\/\/[^/]+\//, "").replace(/^\.\//, "").replace(/\/+$/, "");
+        k = "h:" + (href || "root");
+      } else {
+        k = "t:" + String(el.textContent || "").replace(/\s+/g, "").slice(0, 14);
+      }
+    }
+    el.__fxNavKey = k;
+    return k;
+  }
+
+  function navOrderRead() {
+    try {
+      var a = JSON.parse(localStorage.getItem(NAVORD) || "[]");
+      return Array.isArray(a) ? a.filter(function (k) { return typeof k === "string" && k; }) : [];
+    } catch (e) { return []; }
+  }
+  function navOrderWrite(keys) {
+    try { localStorage.setItem(NAVORD, JSON.stringify(keys || [])); } catch (e) {}
+  }
+  function navIsChip(c) {
+    if (!c || !c.classList) return false;
+    if (c.classList.contains("nav-sep")) return false;
+    if (c.classList.contains("fx-nav-row")) return false;
+    if (c.hasAttribute("data-fx-more")) return false;
+    return c.classList.contains("nav-badge") || c.classList.contains("fx-st");
+  }
+  /** 저장된 열쇠 순서대로 칩을 다시 세운다. 모르는 칩은 뒤에 그대로 둔다. */
+  function navSortByKeys(box, keys) {
+    if (!box || !keys || !keys.length) return false;
+    var items = [], i, c;
+    for (i = 0; i < box.children.length; i++) {
+      c = box.children[i];
+      if (navIsChip(c)) items.push(c);
+    }
+    if (items.length < 2) return false;
+    var dec = [];
+    for (i = 0; i < items.length; i++) {
+      var at = keys.indexOf(navKeyOf(items[i]));
+      dec.push({ el: items[i], at: at < 0 ? 1e6 : at, i: i });
+    }
+    dec.sort(function (a, b) { return a.at - b.at || a.i - b.i; });
+    var frag = document.createDocumentFragment();
+    for (i = 0; i < dec.length; i++) frag.appendChild(dec[i].el);
+    box.appendChild(frag);
+    /* 구분선은 페이지 탭과 도구 단추 사이로 다시 */
+    var sep = box.querySelector(".nav-sep");
+    if (sep) {
+      var firstTool = null;
+      for (i = 0; i < dec.length; i++) if (dec[i].el.classList.contains("nav-badge--tool")) { firstTool = dec[i].el; break; }
+      if (firstTool) { sep.hidden = false; box.insertBefore(sep, firstTool); }
+      else sep.hidden = true;
+    }
+    return true;
+  }
+  function navBoxOf(nav) { return nmRowBox(nav) || nav; }
+  /** 지금 탭 줄에 보이는 순서 + ⋯ 안 순서를 통째로 저장한다 */
+  function navSaveOrder(nav) {
+    if (!nav) return;
+    var box = navBoxOf(nav), st = nav.__fxMore, els = [], keys = [], i, c;
+    for (i = 0; i < box.children.length; i++) {
+      c = box.children[i];
+      if (navIsChip(c)) els.push(c);
+    }
+    if (st && st.panel) {
+      for (i = 0; i < st.panel.children.length; i++) {
+        c = st.panel.children[i];
+        if (navIsChip(c)) els.push(c);
+      }
+    }
+    for (i = 0; i < els.length; i++) keys.push(navKeyOf(els[i]));
+    navOrderWrite(keys);
+    if (st) { st.order = els; st.sig = ""; }
+    /* 화면 위 고정 탭바(복제본)도 같은 순서로 */
+    var clones = document.querySelectorAll(".pagenav.fx-navbar");
+    for (i = 0; i < clones.length; i++) navSortByKeys(navBoxOf(clones[i]), keys);
+    fxSay("탭 순서를 저장했습니다 · 꾹 눌러 끌면 다시 바꿀 수 있어요");
+  }
+  /** 탭 칩에 꾹 눌러 끌기 배선 (줄이 다시 그려져도 살아 있도록 한 번만) */
+  function navWireSort(nav) {
+    if (!nav || nav.__fxNavSort) return;
+    nav.__fxNavSort = true;
+    var row = navBoxOf(nav);
+    /* <a> 는 기본으로 끌어 옮기기(drag & drop)가 걸려 있다 — 그러면 포인터 이벤트가
+       끊겨 꾹 눌러 끌기가 먹지 않는다. 모든 칩에서 브라우저 기본 끌기를 꺼 둔다. */
+    var chips = row.querySelectorAll(".nav-badge, .fx-st");
+    for (var ci = 0; ci < chips.length; ci++) chips[ci].setAttribute("draggable", "false");
+    lpSort(row, {
+      pick: ".nav-badge, .fx-st",
+      isItem: navIsChip,
+      skip: function (node) { return node.hasAttribute("data-fx-more"); },
+      onStart: function () {
+        nav.__fxDrag = true;
+        if (nav.__fxDragT) clearTimeout(nav.__fxDragT);
+        /* 어떤 이유로든 끝 신호를 놓쳐도 12초 뒤에는 다시 그릴 수 있게 */
+        nav.__fxDragT = setTimeout(function () { nav.__fxDrag = false; nav.__fxDragT = 0; }, 12000);
+        fxSay("끌어서 자리를 옮기세요", 1200);
+      },
+      onEnd: function (node, moved) {
+        if (nav.__fxDragT) { clearTimeout(nav.__fxDragT); nav.__fxDragT = 0; }
+        nav.__fxDrag = false;
+        if (moved) navSaveOrder(nav);
+        else fxSay("꾹 누른 채로 끌면 탭 순서가 바뀝니다", 1800);
+      }
+    });
   }
 
   /* ── ⏱ 초소형 공부 타이머 (상단 탭바 · ⏱️ 공부시간 바로 옆) ──────
@@ -1898,6 +2179,8 @@
       btns[i].setAttribute("aria-expanded", calcUi.open ? "true" : "false");
     }
     if (calcUi.open) calcRender();
+    /* 2026-12-17 — 필기 패널 메뉴의 [계산기] 단추도 같은 상태를 칠하게 알린다 */
+    try { document.dispatchEvent(new CustomEvent("fx:calc", { detail: { open: !!calcUi.open } })); } catch (e) {}
   }
 
   function initCalc() {
@@ -5218,6 +5501,10 @@
     }
     var note = document.querySelector("[data-fx-hide-note]");
     if (note) note.hidden = !on;
+    /* 2026-12-17 — 필기 패널의 [수치 가리기] 메뉴도 같은 상태를 칠한다 */
+    try {
+      document.dispatchEvent(new CustomEvent("fx:hidenum", { detail: { on: !!on } }));
+    } catch (e) {}
   }
 
   function hideMount() {
@@ -5885,6 +6172,13 @@
   FX.scanClauses = clauseScan;
   FX.openClause = clauseOpen;
   FX.hideNumbers = hideApply;
+  FX.hideNumbersOn = hideToggled;
+  FX.openCalc = calcOpen;                                     /* 2026-12-17 — 필기 패널 [계산기] 메뉴 */
+  FX.calcIsOpen = function () { return !!calcUi.open; };
+  /* 2026-12-17 — 필기(fx-pen) 쪽에서 쓰는 꾹 눌러 끌기·안내 도구 */
+  FX.lpPress = lpPress;
+  FX.lpSort = lpSort;
+  FX.say = fxSay;
   FX.openFlashcards = fcOpen;
   FX.weakClauses = weakCounts;
   FX.timerPull = stPull;
@@ -6831,6 +7125,9 @@
   var LS_ZOOM = "fx_pen_zoom_v1";
   var LS_ER = "fx_pen_er_v1";          /* 지우개 크기(반지름 px) */
   var LS_STICKY = "fx_sticky_v1";      /* 페이지(경로)별 포스트잇 */
+  var LS_PANEL = "fx_pen_panel_v1";    /* 2026-12-17 — 필기도구 패널 자리 {l,t} */
+  var LS_TAB = "fx_pen_tab_v1";        /* 2026-12-17 — 필기탭 자리 {x,y} */
+  var LS_MENU = "fx_pen_menu_v1";      /* 2026-12-17 — 필기 패널 메뉴 줄 순서 */
   var SYNC = "yooninsu1_study_pen_v1";
   var REST = "https://rodxhpayhngqnovhkvdu.supabase.co/rest/v1/quiz_sync";
   var ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
@@ -6858,6 +7155,9 @@
 
   var st = {
     on: false, hide: false,
+    fold: false,           /* 2026-12-17 — 도구 패널을 접었나(필기 모드는 그대로) */
+    panelPos: null,        /* 패널을 끌어 옮긴 자리 {l,t} — 없으면 화면 아래 가운데 */
+    tabPos: null,          /* 필기탭을 끌어 옮긴 자리 {x,y} — 없으면 오른쪽 가장자리 */
     tool: "pen", color: COLORS[5], size: 2,
     rounds: {},            /* roundId → { at, strokes: [ {b,sig,t,c,w,pts,pv} ] } */
     at: 0, drawing: null, barrel: false, eraseMode: false,
@@ -6866,7 +7166,8 @@
   };
 
   var canvas = null, ctx = null, bar = null, noteEl = null, btn = null, hintEl = null;
-  var floatBtn = null;   /* 오른쪽 아래 플로팅 ✏️ 필기 — 스크롤과 무관하게 1탭 */
+  var tabBtn = null;     /* 2026-12-17 — 오른쪽 가장자리 필기탭(상단 필기메뉴를 대신한다) */
+  var gripBtn = null, menuRow = null;
   var dpr = 1, W = 0, H = 0, frame = 0, saveT = 0, syncT = 0;
   var penSeenAt = 0, lastPointerType = "";
   /* 배럴(사이드 버튼)은 호버에서 감지해 두고, 터치 순간 buttons 비트가 빠지는
@@ -6899,6 +7200,105 @@
     return n;
   }
   function nowMs() { return Date.now(); }
+
+  /* ══ 2026-12-17 · 필기탭·패널 — 자리 기억 · 접기 · 메뉴 ══════════════
+     · 필기탭: 오른쪽 가장자리에서 시작. 꾹 눌러 끌면 옮겨지고 그 자리를 기억한다.
+     · 패널: 아래 가운데에서 시작. ⠿ 를 꾹 끌면 자유롭게 옮겨 다닌다(짧게 누르면 처음 자리로).
+     · 메뉴 줄: 항목을 꾹 끌어 순서를 바꾸고 localStorage 에 남긴다. */
+  function lpDrag(root, opt) {
+    if (window.FX && window.FX.lpPress) window.FX.lpPress(root, opt);
+  }
+  function lpSortRow(root, opt) {
+    if (window.FX && window.FX.lpSort) window.FX.lpSort(root, opt);
+  }
+  function say(msg) {
+    if (window.FX && window.FX.say) window.FX.say(msg);
+  }
+
+  function readTabPos() {
+    try {
+      var o = JSON.parse(localStorage.getItem(LS_TAB) || "null");
+      if (o && isFinite(o.x) && isFinite(o.y)) st.tabPos = { x: Number(o.x), y: Number(o.y) };
+    } catch (e) {}
+  }
+  function saveTabPos() {
+    try { localStorage.setItem(LS_TAB, JSON.stringify(st.tabPos || {})); } catch (e) {}
+  }
+  function placeTab(p, quiet) {
+    if (!tabBtn) return;
+    var vw = window.innerWidth || 360, vh = window.innerHeight || 640;
+    var w = tabBtn.offsetWidth || 46, h = tabBtn.offsetHeight || 74;
+    if (!p) {
+      tabBtn.style.left = "auto";
+      tabBtn.style.right = "0px";
+      tabBtn.style.top = Math.round(vh * 0.32) + "px";
+      tabBtn.style.bottom = "auto";
+      return;
+    }
+    var x = Math.max(2, Math.min(vw - w - 2, Number(p.x) || 0));
+    var y = Math.max(2, Math.min(vh - h - 2, Number(p.y) || 0));
+    st.tabPos = { x: Math.round(x), y: Math.round(y) };
+    tabBtn.style.left = Math.round(x) + "px";
+    tabBtn.style.right = "auto";
+    tabBtn.style.top = Math.round(y) + "px";
+    tabBtn.style.bottom = "auto";
+    if (!quiet) saveTabPos();
+  }
+
+  function readPanelPos() {
+    try {
+      var o = JSON.parse(localStorage.getItem(LS_PANEL) || "null");
+      if (o && isFinite(o.l) && isFinite(o.t)) st.panelPos = { l: Number(o.l), t: Number(o.t) };
+    } catch (e) {}
+  }
+  function savePanelPos() {
+    try {
+      if (st.panelPos) localStorage.setItem(LS_PANEL, JSON.stringify(st.panelPos));
+      else localStorage.removeItem(LS_PANEL);
+    } catch (e) {}
+  }
+  function placePanel(l, t, quiet) {
+    if (!bar) return;
+    var vw = window.innerWidth || 360, vh = window.innerHeight || 640;
+    var w = bar.offsetWidth || 260, h = bar.offsetHeight || 120;
+    var x = Math.max(4, Math.min(Math.max(4, vw - w - 4), Math.round(Number(l) || 0)));
+    var y = Math.max(4, Math.min(Math.max(4, vh - h - 4), Math.round(Number(t) || 0)));
+    st.panelPos = { l: x, t: y };
+    bar.classList.add("fx-pen-floatpos");
+    bar.style.left = x + "px";
+    bar.style.top = y + "px";
+    bar.style.right = "auto";
+    bar.style.bottom = "auto";
+    if (!quiet) savePanelPos();
+  }
+  function resetPanelPos() {
+    if (!bar) return;
+    st.panelPos = null;
+    savePanelPos();
+    bar.classList.remove("fx-pen-floatpos");
+    bar.style.left = "";
+    bar.style.top = "";
+    bar.style.right = "";
+    bar.style.bottom = "";
+    say("도구 창을 처음 자리(화면 아래 가운데)로 되돌렸습니다");
+  }
+
+  /** 패널 접기/펼치기 — 접어도 필기 모드(st.on)는 그대로라 화면에 그대로 쓴다 */
+  function setFold(f) {
+    st.fold = !!f;
+    paint();
+    if (!st.fold) {
+      if (st.panelPos) placePanel(st.panelPos.l, st.panelPos.t, true);
+      publishBarHeight();
+      window.setTimeout(publishBarHeight, 80);
+    }
+  }
+
+  /** 화면 폭·높이가 바뀌어도 탭·패널이 화면 밖으로 나가지 않게 */
+  function clampFloats() {
+    if (tabBtn) placeTab(st.tabPos, true);
+    if (bar && st.panelPos && !st.fold) placePanel(st.panelPos.l, st.panelPos.t, true);
+  }
   function roundOf(p) { return p.getAttribute("data-round-id") || "unknown"; }
   function panels() {
     var out = [], list = document.querySelectorAll(".round-panel");
@@ -7811,25 +8211,68 @@
     ".fx-notes{display:contents}",
     "@media (max-width:480px){.fx-sticky{width:216px}.fx-sticky-ta{min-height:88px;font-size:13px}}",
 
-    /* 오른쪽 아래 플로팅 필기 단추 — 필기 모드가 꺼져 있을 때만 보인다(켜면 도구 바가 맡는다).
-       ↑/↓ 단추(.fx-jump, 높이 88px) 위에 서서 서로 가리지 않는다. */
-    ".fx-pen-float{position:fixed;right:12px;bottom:calc(116px + env(safe-area-inset-bottom,0px));z-index:60;",
-    "display:none;align-items:center;gap:5px;height:40px;padding:0 14px 0 12px;border-radius:999px;cursor:pointer;",
-    "font:inherit;font-size:12.5px;font-weight:900;letter-spacing:-.3px;line-height:1;color:#4A2B00;",
-    "background:linear-gradient(180deg,#FFE49B,#FBBF24);border:1.5px solid #F59E0B;",
-    "box-shadow:0 3px 0 #D97706,0 10px 22px -12px rgba(180,83,9,.9);-webkit-tap-highlight-color:transparent}",
-    ".fx-pen-float.on{display:inline-flex}",
-    ".fx-pen-float:active{transform:translateY(1px)}",
-    "html[data-theme=dark] .fx-pen-float{color:#1C1917;background:linear-gradient(180deg,#FDE68A,#FBBF24);border-color:#FCD34D;",
-    "box-shadow:0 3px 0 #B45309,0 10px 22px -12px rgba(0,0,0,.9)}",
-    "@media (max-width:400px){.fx-pen-float{right:10px;bottom:calc(108px + env(safe-area-inset-bottom,0px));height:38px;padding:0 12px 0 10px;font-size:12px}}",
+    /* ── 2026-12-17 · 필기탭 (오른쪽 가장자리 탭) ────────────────────────
+       윤인수 님: "상단 필기메뉴는 없애도 된다 — 필기탭을 눌러 도구를 펼치고,
+       접어도(접힌 상태에서도) 화면 위에 필기가 되어야 한다".
+       · 탭은 늘 화면에 떠 있다(오른쪽 가장자리 32% 높이에서 시작).
+       · 누르면 도구 패널이 펼쳐지고, 다시 누르면 접힌다 — 필기 모드는 그대로.
+       · 꾹 눌러 끌면 탭이 손끝을 따라 움직이고, 그 자리를 기억한다. */
+    ".fx-pen-tab{position:fixed;right:0;top:32%;z-index:60;display:flex;flex-direction:column;",
+    "align-items:center;justify-content:center;gap:4px;box-sizing:border-box;width:46px;padding:10px 0 11px;",
+    "border-radius:15px 0 0 15px;border:1.5px solid #F59E0B;border-right:0;cursor:grab;",
+    "font:inherit;font-size:10.5px;font-weight:900;letter-spacing:-.3px;line-height:1;color:#4A2B00;",
+    "background:linear-gradient(180deg,#FFE49B,#FBBF24);touch-action:pan-y;user-select:none;-webkit-user-select:none;",
+    "box-shadow:-3px 2px 14px -6px rgba(180,83,9,.75);-webkit-tap-highlight-color:transparent;",
+    "transition:box-shadow .12s ease, background .12s ease}",
+    ".fx-pen-tab .fx-pen-tab-ic{font-size:18px;line-height:1;pointer-events:none}",
+    ".fx-pen-tab .fx-pen-tab-tx{pointer-events:none}",
+    ".fx-pen-tab .fx-pen-tab-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;",
+    "background:#DC2626;box-shadow:0 0 0 2px #fff;display:none}",
+    ".fx-pen-tab.is-on{background:linear-gradient(180deg,#93C5FD,#3B82F6);border-color:#1D4ED8;color:#fff;",
+    "box-shadow:-3px 2px 16px -6px rgba(29,78,216,.85)}",
+    ".fx-pen-tab.is-on .fx-pen-tab-dot{display:block}",
+    ".fx-pen-tab.is-fold .fx-pen-tab-dot{animation:fxPenPulse 1.6s ease-in-out infinite}",
+    ".fx-pen-tab.fx-lp-hold{box-shadow:-3px 2px 18px -4px rgba(29,78,216,.95),0 0 0 3px rgba(37,99,235,.28)}",
+    "@keyframes fxPenPulse{0%,100%{opacity:1}50%{opacity:.32}}",
+    "html[data-theme=dark] .fx-pen-tab{color:#1C1917;background:linear-gradient(180deg,#FDE68A,#FBBF24);border-color:#FCD34D}",
+    "html[data-theme=dark] .fx-pen-tab.is-on{color:#fff;background:linear-gradient(180deg,#2563EB,#1D4ED8);border-color:#3B82F6}",
+    "@media print{.fx-pen-tab{display:none!important}}",
+
+    /* ── 필기 패널 — 접기/펼치기 · 자리 옮기기 · 메뉴 줄 ── */
+    ".fx-pen-bar.fx-pen-floatpos{z-index:62}",
+    ".fx-pen-grip{appearance:none;border:0;background:transparent;cursor:grab;font:inherit;",
+    "font-size:14px;font-weight:900;line-height:1;color:#94A3B8;flex:0 0 auto;width:22px;height:38px;",
+    "display:inline-flex;align-items:center;justify-content:center;border-radius:8px;touch-action:none;",
+    "-webkit-tap-highlight-color:transparent}",
+    ".fx-pen-grip:hover{background:#EFF6FF;color:#1D4ED8}",
+    "html[data-theme=dark] .fx-pen-grip{color:#64748B}",
+    ".fx-pen-menu{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center;max-width:100%;",
+    "padding-top:6px;border-top:1px solid #E2E8F0}",
+    "html[data-theme=dark] .fx-pen-menu{border-top-color:#2C3B52}",
+    ".fx-pen-m{appearance:none;border:1.5px solid #E2E8F0;background:#F8FAFC;cursor:pointer;font:inherit;",
+    "display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 9px;border-radius:10px;line-height:1;",
+    "font-size:11px;font-weight:800;letter-spacing:-.3px;color:#334155;white-space:nowrap;flex:0 0 auto;",
+    "touch-action:none;-webkit-tap-highlight-color:transparent}",
+    ".fx-pen-m:hover{background:#EFF6FF;border-color:#BFDBFE}",
+    ".fx-pen-m[aria-pressed=true]{border-color:#2563EB;background:#EFF6FF;color:#1D4ED8}",
+    ".fx-pen-m .fx-pen-m-ic{font-size:12px;line-height:1;pointer-events:none}",
+    ".fx-pen-m .fx-pen-m-tx{pointer-events:none}",
+    "html[data-theme=dark] .fx-pen-m{background:#1E293B;border-color:#334155;color:#CBD5E1}",
+    "html[data-theme=dark] .fx-pen-m[aria-pressed=true]{background:#1E3A8A;border-color:#3B82F6;color:#DBEAFE}",
+    "@media (max-width:480px){.fx-pen-m .fx-pen-m-tx{display:none}.fx-pen-m{width:34px;height:28px;padding:0;justify-content:center}}",
+    "@media (max-width:760px){.fx-pen-m .fx-pen-m-tx{font-size:10px}}",
+    ".fx-pen-bar .fx-lp-drag{opacity:.55;outline:2px dashed #2563EB;outline-offset:1px;border-radius:11px}",
+    ".nav-badge.fx-lp-drag,.fx-st.fx-lp-drag{opacity:.6;outline:2px dashed #2563EB;outline-offset:2px;",
+    "transform:scale(.97);box-shadow:0 6px 16px -8px rgba(29,78,216,.9)!important}",
+    /* 필기탭이 있는 교안에서는 상단 탭의 계산기 단추를 숨긴다 — 계산기는 필기 패널 메뉴로 옮겼다 */
+    "html.fx-pen-ui .pagenav [data-fx-calc-open]{display:none!important}",
     ".fx-pen-hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));",
     "z-index:64;padding:8px 12px;border-radius:12px;background:rgba(17,24,39,.92);color:#fff;",
     "font-family:inherit;font-size:12px;font-weight:700;line-height:1.4;text-align:center;",
-    "max-width:calc(100vw - 28px);box-shadow:0 10px 22px -12px rgba(0,0,0,.7);display:none}",
+    "max-width:calc(100vw - 28px);box-shadow:0 10px 22px -12px rgba(0,0,0,.7);display:none;pointer-events:none}",
     ".fx-pen-hint.on{display:block}",
     "html.fx-pen-on .fx-jump{display:none!important}",
-    "@media print{.fx-pen-bar,.fx-pen-layer,.fx-pen-hint,.fx-pen-btn,.fx-pen-float,.fx-er-float,.fx-er-ring,.fx-sticky{display:none!important}}"
+    "@media print{.fx-pen-bar,.fx-pen-layer,.fx-pen-hint,.fx-pen-btn,.fx-pen-float,.fx-pen-tab,.fx-er-float,.fx-er-ring,.fx-sticky{display:none!important}}"
   ].join("");
 
   function injectCss() {
@@ -7840,37 +8283,68 @@
     (document.head || document.documentElement).appendChild(s);
   }
 
-  function buildButton() {
-    btn = el("button", "fx-pen-btn");
-    btn.type = "button";
-    btn.setAttribute("aria-pressed", "false");
-    btn.setAttribute("aria-label", "필기 모드 켜기");
-    btn.title = "S펜 필기 모드 (갤탭)";
-    btn.innerHTML = '<span aria-hidden="true">✏️</span><span class="fx-pen-tx">필기</span>';
-    btn.addEventListener("click", function (ev) { ev.preventDefault(); setOn(!st.on); });
-    var host = document.querySelector(".topbar .hub-tools") || document.querySelector(".hub-tools");
-    if (host) host.appendChild(btn);
-    else {
-      var top = document.querySelector(".topbar .hub-top") || document.querySelector(".hub-top");
-      if (top) top.appendChild(btn);
-    }
-  }
+  /* ── 2026-12-17 · 필기탭 ──────────────────────────────────────
+     상단 필기메뉴(.fx-pen-btn)는 없앴다(윤인수 님: "상단 필기메뉴는 없애도 된다").
+     대신 오른쪽 가장자리에 필기탭을 세운다.
+       · 누르면 도구 패널이 펼쳐지고, 한 번 더 누르면 접힌다 — 접어도 필기 모드는
+         그대로라 화면 위에 그대로 쓸 수 있다(패널만 숨는다).
+       · 꾹(400ms) 누른 채 끌면 탭이 손끝을 따라 움직이고, 그 자리를 기억한다. */
+  function buildTab() {
+    if (tabBtn) return;
+    tabBtn = el("button", "fx-pen-tab");
+    tabBtn.type = "button";
+    tabBtn.setAttribute("aria-pressed", "false");
+    tabBtn.setAttribute("aria-label", "필기탭 — 눌러서 필기 도구 펼치기");
+    tabBtn.title = "필기 — 눌러서 도구 펼치기·접기 · 꾹 눌러 끌면 자리 이동";
+    tabBtn.innerHTML = '<span class="fx-pen-tab-dot" aria-hidden="true"></span>' +
+      '<span class="fx-pen-tab-ic" aria-hidden="true">✏️</span>' +
+      '<span class="fx-pen-tab-tx">필기</span>';
+    document.body.appendChild(tabBtn);
+    readTabPos();
+    placeTab(st.tabPos);
 
-  /* 오른쪽 아래 플로팅 ✏️ 필기 — 상단 도구 줄을 찾지 못해도, 스크롤을 내려도 1탭으로 켠다.
-     2026-12-14(4차) 윤인수 님: "필기 단추가 위쪽에만 있어 스크롤 내리면 안 보인다". */
-  function buildFloatBtn() {
-    if (floatBtn) return;
-    floatBtn = el("button", "fx-pen-float");
-    floatBtn.type = "button";
-    floatBtn.setAttribute("aria-label", "필기 모드 켜기");
-    floatBtn.title = "필기 모드 켜기 (S펜)";
-    floatBtn.innerHTML = '<span aria-hidden="true">✏️</span><span class="fx-pen-float-tx">필기</span>';
-    floatBtn.addEventListener("click", function (ev) {
+    /* 짧게 누르면 — 필기 켜기 / 패널 펼치기·접기 */
+    tabBtn.addEventListener("click", function (ev) {
       ev.preventDefault();
       ev.stopPropagation();
-      setOn(!st.on);
+      tapTab();
     });
-    document.body.appendChild(floatBtn);
+
+    /* 꾹 눌러 끌기 — 탭 자리 이동 */
+    var from = null;
+    lpDrag(tabBtn, {
+      ms: 400,
+      onStart: function (node) {
+        node.classList.add("fx-lp-hold");
+        var r = node.getBoundingClientRect();
+        from = { x: r.left, y: r.top };
+      },
+      onMove: function (node, ev, dx, dy) {
+        if (!from) return;
+        placeTab({ x: from.x + dx, y: from.y + dy }, true);
+      },
+      onEnd: function (node, ev, moved) {
+        node.classList.remove("fx-lp-hold");
+        if (!moved) { tapTab(); return; }          /* 꾹 눌렀다 그냥 떼면 — 그대로 펼치기/접기 */
+        var p = st.tabPos;
+        if (p) { saveTabPos(); fxHint("필기탭 자리를 저장했습니다"); }
+      }
+    });
+  }
+
+  /** 탭 한 번 — 꺼져 있으면 켜고, 켜져 있으면 패널을 접었다 편다 */
+  function tapTab() {
+    if (!st.on) { setOn(true); setFold(false); return; }
+    setFold(!st.fold);
+    if (!st.fold) fxHint("도구를 펼쳤습니다");
+    else fxHint("도구를 접었습니다 — 필기는 그대로 쓸 수 있어요");
+  }
+
+  function fxHint(msg) {
+    st.note = msg;
+    st.noteUntil = nowMs() + 2000;
+    paintNote();
+    say(msg);
   }
 
   function buildLayer() {
@@ -7926,8 +8400,14 @@
     bar.setAttribute("role", "toolbar");
     bar.setAttribute("aria-label", "필기 도구");
 
-    /* ── 1줄: 도구 4종 + 지우개 · 색 · 되돌리기 · 숨기기 · 닫기 ── */
+    /* ── 1줄: [⠿ 자리이동] · 도구 5종 · 색 · 포스트잇 · 되돌리기 · 숮기기 · [⌄ 접기] · [✕ 끄기] ── */
     var row1 = el("div", "fx-pen-row");
+    gripBtn = el("button", "fx-pen-grip", "⠿");
+    gripBtn.type = "button";
+    gripBtn.setAttribute("aria-label", "도구 창 자리 옮기기 — 꾹 눌러 끌기 / 짧게 누르면 처음 자리로");
+    gripBtn.title = "꾹 눌러 끌면 창이 따라옵니다 · 짧게 누르면 처음 자리로";
+    row1.appendChild(gripBtn);
+    row1.appendChild(el("span", "fx-pen-sep"));
     TOOLS.forEach(function (t, i) {
       var b = el("button", "fx-pen-t");
       b.type = "button";
@@ -7976,9 +8456,18 @@
     eye.addEventListener("click", function (ev) { ev.preventDefault(); setHide(!st.hide); });
     row1.appendChild(eye);
 
+    /* ⌄ 접기 — 도구만 숨긴다. 필기 모드는 그대로라 접힌 채로도 화면에 쓴다 */
+    var foldB = el("button", "fx-pen-t", "⌄");
+    foldB.type = "button";
+    foldB.setAttribute("data-fold", "");
+    foldB.setAttribute("aria-label", "도구 접기 — 접어도 필기는 그대로 쓸 수 있습니다");
+    foldB.title = "도구 접기 (필기는 그대로) — 필기탭을 누르면 다시 펴집니다";
+    foldB.addEventListener("click", function (ev) { ev.preventDefault(); setFold(true); say("도구를 접었습니다 — 필기탭을 누르면 다시 펴집니다"); });
+    row1.appendChild(foldB);
+
     var off = el("button", "fx-pen-t", "✕");
-    off.type = "button"; off.setAttribute("aria-label", "필기 도구 닫기 — 그린 필기는 그대로 남습니다");
-    off.title = "도구 바 닫기 (그린 필기는 남습니다)";
+    off.type = "button"; off.setAttribute("aria-label", "필기 끄기 — 그린 필기는 그대로 남습니다");
+    off.title = "필기 끄기 (그린 필기는 남습니다)";
     off.addEventListener("click", function (ev) { ev.preventDefault(); setOn(false); });
     row1.appendChild(off);
     bar.appendChild(row1);
@@ -8030,12 +8519,150 @@
     row2.appendChild(zoomBtn);
     bar.appendChild(row2);
 
+    /* ── 3줄: 메뉴 — 2026-12-17 · 윤인수 님 "필기탭 안에 계산기·수치 가리기도 같이 넣고,
+       꾹 눌러 위치를 옮길 수 있게". 각 항목을 400ms 꾹 누른 채 끌면 순서가 바뀐다. */
+    menuRow = el("div", "fx-pen-row fx-pen-menu");
+    menuRow.setAttribute("data-fx-pen-menu", "");
+    buildMenu(menuRow);
+    bar.appendChild(menuRow);
+
     noteEl = el("span", "fx-pen-note", "");
     bar.appendChild(noteEl);
     document.body.appendChild(bar);
 
-    hintEl = el("div", "fx-pen-hint", "S펜으로 쓰세요 · 손가락 한 개로 스크롤 · 사이드 버튼은 지우개");
+    /* ⠿ — 꾹 끌면 창 이동 / 짧게 누르면 처음 자리로 */
+    if (gripBtn) {
+      var from = null, moved = false;
+      lpDrag(gripBtn, {
+        ms: 120,
+        onStart: function () {
+          var r = bar.getBoundingClientRect();
+          from = { l: r.left, t: r.top };
+          placePanel(from.l, from.t, true);      /* 지금 자리를 굳힌다 */
+          moved = false;
+        },
+        onMove: function (node, ev, dx, dy) {
+          if (!from) return;
+          moved = true;
+          placePanel(from.l + dx, from.t + dy, true);
+        },
+        onEnd: function (node, ev, wasMoved) {
+          if (wasMoved || moved) {
+            savePanelPos();
+            say("도구 창 자리를 저장했습니다 · ⠿ 를 짧게 누르면 처음 자리로");
+          } else resetPanelPos();
+        }
+      });
+      gripBtn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        resetPanelPos();
+      });
+    }
+
+    /* 메뉴 줄 — 꾹 눌러 끌어 순서 바꾸기 */
+    lpSortRow(menuRow, {
+      pick: "[data-key]",
+      isItem: function (c) { return !!(c.getAttribute && c.getAttribute("data-key")); },
+      onStart: function () { say("끌어서 메뉴 자리를 바꾸세요"); },
+      onEnd: function (node, moved) {
+        if (!moved) return;
+        saveMenuOrder(menuRow);
+        say("메뉴 순서를 저장했습니다");
+      }
+    });
+
+    hintEl = el("div", "fx-pen-hint", "S펜으로 쓰세요 · 필기탭을 누르면 도구가 접히고 펴집니다 · 꾹 누르면 자리 이동");
     document.body.appendChild(hintEl);
+  }
+
+  /* ══ 필기 패널 메뉴 (2026-12-17) ══════════════════════════════════
+     계산기·수치 가리기를 이 패널로 옮기고, 자주 쓰는 것을 한 줄에 모았다.
+     항목은 꾹 눌러 끌어 순서를 바꿀 수 있고(localStorage), 그 순서는 다음에 그대로다. */
+  var MENU = [
+    { k: "calc", ico: "🧮", tx: "계산기", title: "계산기 — 사칙·괄호·√·x²·log·ln", run: menuCalc },
+    { k: "hide", ico: "🙈", tx: "수치 가리기", title: "핵심 수치 가리기 — 교안의 법정 수치를 불러로 가린다", run: menuHide },
+    { k: "ai", ico: "💡", tx: "AI 해설", title: "AI 심화 해설 모음", run: menuAiHub },
+    { k: "sticky", ico: "📌", tx: "포스트잇", title: "포스트잇 추가 — 메모 카드를 띄웁니다", run: function () { addSticky(); } },
+    { k: "undo", ico: "↶", tx: "되돌리기", title: "한 획 되돌리기", run: function () { undo(); } },
+    { k: "eye", ico: "👁", tx: "숨기기", title: "필기 숨기기(읽기·스크롤 모드)", run: function () { setHide(!st.hide); } }
+  ];
+
+  function menuOrderRead() {
+    try {
+      var a = JSON.parse(localStorage.getItem(LS_MENU) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
+  }
+  function buildMenu(box) {
+    var keys = menuOrderRead();
+    var list = MENU.slice();
+    if (keys.length) {
+      list = list.map(function (m, i) {
+        var at = keys.indexOf(m.k);
+        return { m: m, at: at < 0 ? 999 : at, i: i };
+      }).sort(function (a, b) { return a.at - b.at || a.i - b.i; })
+        .map(function (d) { return d.m; });
+    }
+    list.forEach(function (m) {
+      var b = el("button", "fx-pen-m");
+      b.type = "button";
+      b.setAttribute("data-key", m.k);
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", m.tx);
+      b.title = m.title + " — 꾹 누른 채 끌면 자리 이동";
+      b.innerHTML = '<span class="fx-pen-m-ic" aria-hidden="true">' + m.ico + '</span>' +
+        '<span class="fx-pen-m-tx">' + m.tx + "</span>";
+      b.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (m.run) m.run(b);
+      });
+      box.appendChild(b);
+    });
+  }
+  function saveMenuOrder(box) {
+    var keys = [], bs = box.querySelectorAll("[data-key]");
+    for (var i = 0; i < bs.length; i++) keys.push(bs[i].getAttribute("data-key"));
+    try { localStorage.setItem(LS_MENU, JSON.stringify(keys)); } catch (e) {}
+  }
+  /** 메뉴 항목의 켜짐·꺼짐 표시를 지금 상태에 맞춘다 */
+  function syncMenu() {
+    if (!menuRow) return;
+    var hideOn = false;
+    try { hideOn = document.documentElement.classList.contains("fx-hide-num"); } catch (e) {}
+    var b = menuRow.querySelector('[data-key="hide"]');
+    if (b) {
+      b.setAttribute("aria-pressed", hideOn ? "true" : "false");
+      var t = b.querySelector(".fx-pen-m-tx");
+      if (t) t.textContent = hideOn ? "수치 ON" : "수치 가리기";
+    }
+    var e2 = menuRow.querySelector('[data-key="eye"]');
+    if (e2) e2.setAttribute("aria-pressed", st.hide ? "true" : "false");
+    var c2 = menuRow.querySelector('[data-key="calc"]');
+    if (c2) c2.setAttribute("aria-pressed", (window.FX && window.FX.calcIsOpen && window.FX.calcIsOpen()) ? "true" : "false");
+  }
+
+  function menuCalc() {
+    if (window.FX && window.FX.openCalc) {
+      var open = window.FX.calcIsOpen ? window.FX.calcIsOpen() : false;
+      window.FX.openCalc(!open);
+    } else {
+      var b = document.querySelector("[data-fx-calc-open]");
+      if (b) b.click();
+    }
+    syncMenu();
+  }
+  function menuHide() {
+    var on = false;
+    try { on = document.documentElement.classList.contains("fx-hide-num"); } catch (e) {}
+    if (window.FX && window.FX.hideNumbers) window.FX.hideNumbers(!on);
+    syncMenu();
+    say(!on ? "수치 가리기 ON — 가린 수치를 누르면 하나씩 보입니다" : "수치 가리기 OFF");
+  }
+  function menuAiHub() {
+    var b = document.querySelector("[data-fx-aihub-open]");
+    if (b) b.click();
   }
 
   /* ══ 플로팅 지우개 패널 ══════════════════════════════════════════
@@ -8375,7 +9002,9 @@
   function publishBarHeight() {
     try {
       var de = document.documentElement;
-      if (st.on && bar && bar.classList.contains("on")) {
+      /* 2026-12-17 — 창을 끌어 옮겼으면 화면 아래에 붙어 있지 않으니,
+         배경음 미니 바를 비켜 세우지 않는다 */
+      if (st.on && bar && bar.classList.contains("on") && !bar.classList.contains("fx-pen-floatpos")) {
         var hh = Math.round(bar.getBoundingClientRect().height);
         if (hh > 0) de.style.setProperty("--fx-pen-bar-h", hh + "px");
       } else de.style.removeProperty("--fx-pen-bar-h");
@@ -8396,14 +9025,20 @@
       canvas.style.display = vis ? "block" : "none";
     }
     armPen();
-    if (floatBtn) {
-      var showFloat = !st.on;
-      floatBtn.classList.toggle("on", showFloat);
-      floatBtn.setAttribute("aria-hidden", showFloat ? "false" : "true");
-      floatBtn.tabIndex = showFloat ? 0 : -1;
+    /* 2026-12-17 — 상단 필기단추는 없앴다. 대신 오른쪽 가장자리 필기탭이 상태를 보여 준다.
+       꺼짐 = 노란 탭 / 켜짐 = 파란 탭 / 접힘 = 빨간 점이 깜박인다. */
+    if (tabBtn) {
+      tabBtn.classList.toggle("is-on", !!st.on);
+      tabBtn.classList.toggle("is-fold", !!(st.on && st.fold));
+      tabBtn.setAttribute("aria-pressed", st.on ? "true" : "false");
+      tabBtn.setAttribute("aria-label", !st.on ? "필기탭 — 필기 켜기" :
+        (st.fold ? "필기탭 — 도구 펼치기 (필기 중)" : "필기탭 — 도구 접기 (필기 중)"));
+      var tx = tabBtn.querySelector(".fx-pen-tab-tx");
+      if (tx) tx.textContent = !st.on ? "필기" : (st.fold ? "필기중" : "필기");
     }
     if (bar) {
-      bar.classList.toggle("on", st.on);
+      /* 접힘(fold)은 필기 모드와 다르다 — 접어도 손은 그대로 화면 위에서 글을 쓴다 */
+      bar.classList.toggle("on", !!(st.on && !st.fold));
       var ts = bar.querySelectorAll("[data-tool]");
       for (var i = 0; i < ts.length; i++) {
         ts[i].setAttribute("aria-pressed", ts[i].getAttribute("data-tool") === st.tool ? "true" : "false");
@@ -8424,6 +9059,7 @@
         eye.textContent = st.hide ? "🙈" : "👁";
         eye.title = st.hide ? "필기 다시 보기" : "필기 숨기기 (읽기 모드)";
       }
+      syncMenu();
       paintSize();
     }
     syncErFloat();
@@ -8450,7 +9086,7 @@
     } catch (e) {}
   }
   function stickBar() {
-    if (!bar || !st.on || st.zoom === 1) {
+    if (!bar || !st.on || st.zoom === 1 || bar.classList.contains("fx-pen-floatpos")) {
       if (stickY && bar) { bar.style.transform = ""; stickY = 0; }
       return;
     }
@@ -8473,14 +9109,18 @@
     st.on = !!on;
     if (st.on) {
       document.documentElement.classList.add("fx-pen-on");
+      st.fold = false;              /* 켜면 먼저 도구를 펼친다 — 접기는 그 다음에 사용자가 */
       if (hintEl) {
         hintEl.classList.add("on");
-        setTimeout(function () { hintEl.classList.remove("on"); }, 4200);
+        setTimeout(function () { hintEl.classList.remove("on"); }, 4600);
       }
       if (st.tool === "er") showErFloat();
       sizeCanvas();
+      paint();
+      if (st.panelPos) placePanel(st.panelPos.l, st.panelPos.t, true);
     } else {
       document.documentElement.classList.remove("fx-pen-on");
+      st.fold = false;
       st.drawing = null;
       st.eraseMode = false;
       if (snapT) { clearTimeout(snapT); snapT = 0; }
@@ -8510,7 +9150,7 @@
     return !!n;
   }
   function isInteractive(t) {
-    return !!(t && t.closest && t.closest("a, button, input, select, textarea, summary, label, .sim-wrap, .topbar, .fx-pen-bar, .fx-er-float, .fx-sticky, [role=button], [contenteditable]"));
+    return !!(t && t.closest && t.closest("a, button, input, select, textarea, summary, label, .sim-wrap, .topbar, .fx-pen-bar, .fx-pen-tab, .fx-er-float, .fx-sticky, [role=button], [contenteditable]"));
   }
   function bindPenGlobal() {
     /* ① contextmenu — S펜을 최근(600ms) 만졌거나 펜 포인터면 막는다. 안드로이드 삼성
@@ -8618,10 +9258,13 @@
     try { localStorage.removeItem(LS_ZOOM); } catch (e) {}
 
     injectCss();
-    buildButton();
+    /* 2026-12-17 — 상단 필기메뉴 대신 필기탭. 상단 탭의 계산기 단추는 패널 메뉴로 옮겼으니
+       이 화면에서는 감춘다(fx-pen-ui). */
+    document.documentElement.classList.add("fx-pen-ui");
+    readPanelPos();
+    buildTab();
     buildLayer();
     buildBar();
-    buildFloatBtn();
     buildRing();
     buildErFloat();
     notes = readSticky();
@@ -8629,6 +9272,19 @@
     bindWindow();
     bindPenGlobal();
     paint();
+    if (st.panelPos && st.on) placePanel(st.panelPos.l, st.panelPos.t, true);
+    /* 2026-12-17 — 교안 상단 [수치 가리기] 가 바뀌면 필기 패널 메뉴도 같은 상태로 */
+    document.addEventListener("fx:hidenum", function () { syncMenu(); });
+    document.addEventListener("fx:calc", function () { syncMenu(); });
+    /* 2026-12-17 — '새 버전' 배너가 뒤늦게 뜨면 도구 창이 그 밑에 깔려 누를 수 없다.
+       배너가 붙는 순간 --fx-upd-h 를 다시 재서 창을 그 위로 올린다. */
+    try {
+      if (window.MutationObserver) {
+        new MutationObserver(function () { checkUpdBanner(); }).observe(document.body, { childList: true });
+      }
+    } catch (e) {}
+    window.setTimeout(checkUpdBanner, 1200);
+    window.setTimeout(checkUpdBanner, 4000);
     if (st.zoom !== 1) applyZoom(st.zoom, true);
 
     /* 서버(다른 기기)와 합친다 — 폰에서 본 필기가 갤탭에 그대로 */
@@ -8669,7 +9325,7 @@
         if (st.zoom !== 1) stickBar();
       }, 100);
     }, { passive: true });
-    window.addEventListener("resize", function () { sizeCanvas(); drawLater(); publishBarHeight(); checkUpdBanner(); clampNotes(); }, { passive: true });
+    window.addEventListener("resize", function () { sizeCanvas(); drawLater(); publishBarHeight(); checkUpdBanner(); clampNotes(); clampFloats(); }, { passive: true });
     window.addEventListener("orientationchange", function () { setTimeout(function () { sizeCanvas(); drawLater(); }, 200); });
     window.addEventListener("pagehide", function () {
       if (noteSaveT) saveSticky(true);
