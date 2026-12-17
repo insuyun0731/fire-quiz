@@ -2938,7 +2938,7 @@
         var bm = bmOf(epId);
         body = bm.map(function (b) {
           return '<div class="row"><a href="#' + esc(b.id) + '" data-wt-jump="' + esc(b.id) + '"><b>' + esc(b.label || b.id) + '</b></a> <button type="button" class="wt-bmbtn on" data-wt-bm-del="' + esc(b.id) + '">빼기</button></div>';
-        }).join("") || '<p class="fx5-search-none on">아직 북마크한 컷이 없습니다. 컷 아래 ⭐ 를 눌러 남겨 두세요.</p>';
+        }).join("") || '<p class="fx5-search-none on">아직 저장된 북마크가 없습니다.</p>';
       }
       p.hidden = !head;
       p.innerHTML = head ? '<div class="wt-panel-h">' + esc(head) + '</div><div class="wt-panel-b">' + body + "</div>" : "";
@@ -3212,20 +3212,13 @@
           }
         }
         frag.appendChild(sec);
-        /* ⭐ 컷 북마크 + 연관 설비 비교 (25번) */
-        var cutBar = el("div", "wt-cut-bar");
-        var cutId = sec.id;
-        var cutLabel = cut.act && cut.act.title ? cut.act.title : (cut.alt ? String(cut.alt).slice(0, 34) : cutId);
-        var bmBtn = el("button", "wt-bmbtn" + (bmHas(ep.id || S.curId, cutId) ? " on" : ""));
-        bmBtn.type = "button";
-        bmBtn.setAttribute("data-wt-bm", cutId);
-        bmBtn.setAttribute("data-wt-bm-label", cutLabel);
-        bmBtn.setAttribute("aria-pressed", bmHas(ep.id || S.curId, cutId) ? "true" : "false");
-        bmBtn.textContent = bmHas(ep.id || S.curId, cutId) ? "⭐ 북마크됨" : "⭐ 북마크";
-        cutBar.appendChild(bmBtn);
+        /* 컷 아래에는 실제 연결된 비교 링크만 그린다. 기존 북마크는 위 도구에서 열 수 있다. */
         var rel = relLinks(cut, ep);
-        if (rel) cutBar.appendChild(rel);
-        frag.appendChild(cutBar);
+        if (rel) {
+          var cutBar = el("div", "wt-cut-bar");
+          cutBar.appendChild(rel);
+          frag.appendChild(cutBar);
+        }
         /* 📚 2026-12-09 9차 — 컷 사이에 끼어들던 🔍 시험 포인트·📊 비교표·원리 도해·
            한 줄 설명은 그림 위에 붙이지 않는다. 읽는 흐름을 끊지 않도록
            회차 맨 아래 「📚 이 화 시험포인트 · 비교표 모음」 한자리로 모은다. */
@@ -4406,18 +4399,6 @@
         ev.preventDefault();
         var cnoOn = document.body.classList.toggle("wt-show-cno");
         try { localStorage.setItem("fx_wt_cno", cnoOn ? "on" : "off"); } catch (e) {}
-        paintTools(S.ep || { cuts: [] });
-        return;
-      }
-      var bm = ev.target.closest ? ev.target.closest("[data-wt-bm]") : null;
-      if (bm) {
-        ev.preventDefault();
-        var epId = (S.ep && (S.ep.id || S.curId)) || S.curId;
-        var cutId = bm.getAttribute("data-wt-bm");
-        var added = bmToggle(epId, cutId, bm.getAttribute("data-wt-bm-label"));
-        bm.classList.toggle("on", added);
-        bm.setAttribute("aria-pressed", added ? "true" : "false");
-        bm.textContent = added ? "⭐ 북마크됨" : "⭐ 북마크";
         paintTools(S.ep || { cuts: [] });
         return;
       }
