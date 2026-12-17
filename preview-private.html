@@ -901,6 +901,33 @@
 .wt-d3-line b { display:block; color:#805044; font-size:.79em; font-weight:800; }
 .wt-d3-overlay { position:absolute; max-width:39%; margin:0 0 0 5%; left:0; font-size:clamp(12px,2.5vw,18px); }
 .wt-d3-overlay.wt-d3-right { left:auto; right:5%; margin:0; }
+
+/* D 0화 레터링: 좌표는 그림 내부 비율, 원본 파일은 그대로 유지. */
+.wt-d3-lettered .wt-cut { isolation:isolate; }
+.wt-d3-letter { --paper:#fff7e9; --ink:#2c2631; --edge:#744c45; --curve:8% 10% 8% 10% / 18% 20% 18% 20%; position:absolute; box-sizing:border-box; z-index:3; margin:0; padding:.38em .58em .42em; color:var(--ink); background:var(--paper); border:1px solid var(--edge); border-radius:var(--curve); font:680 clamp(11px,3.22cqw,22px)/1.27 system-ui,sans-serif; word-break:keep-all; overflow-wrap:anywhere; box-shadow:0 1px 6px #16111c42; }
+.wt-d3-letter .wt-d3-who { display:block; color:var(--edge); font-size:.70em; font-weight:850; margin:0 0 .15em; }
+.wt-d3-letter--narr { --paper:#241b23eb; --ink:#fff8ed; --edge:#deb58c; border-radius:.22em; border-left:.18em solid var(--edge); font-weight:620; }
+.wt-d3-letter--curious { --paper:#fff8e5; --edge:#80613a; --curve:40% 43% 35% 37% / 30% 35% 33% 36%; padding-left:.72em;padding-right:.72em; }
+.wt-d3-letter--firm { --paper:#fff6e8; --edge:#91483e; --curve: .21em .47em .21em .47em; }
+.wt-d3-letter--precise { --paper:#edf7f2; --edge:#356258; --curve:.56em .23em .55em .23em; }
+.wt-d3-letter--warm { --paper:#fff0ee; --edge:#875165; --curve:.85em .6em .85em .65em; }
+.wt-d3-letter--calm { --paper:#f0f4ff; --edge:#4a5c83; --curve:.33em .62em .42em .55em; }
+.wt-d3-letter--thought { --paper:#fff8e9; --edge:#967355; --curve:.72em .83em .63em .78em; font-style:italic; }
+.wt-d3-tail { position:absolute; width:.95em; height:.8em; background:var(--edge); clip-path:polygon(0 0,100% 0,80% 100%); bottom:-.74em; left:var(--tail,55%); pointer-events:none; }
+.wt-d3-tail::after { content:""; position:absolute; inset:0 1px 2px; background:var(--paper); clip-path:polygon(0 0,100% 0,81% 100%); }
+.wt-d3-letter[data-tail="dl"] .wt-d3-tail {transform:scaleX(-1)}
+.wt-d3-letter[data-tail="ur"] .wt-d3-tail,.wt-d3-letter[data-tail="ul"] .wt-d3-tail { top:-.74em;bottom:auto; transform:scaleY(-1) }
+.wt-d3-letter[data-tail="ul"] .wt-d3-tail { transform:scale(-1,-1) }
+.wt-d3-letter[data-tail="left"] .wt-d3-tail { top:57%;bottom:auto;left:-.7em;transform:rotate(90deg) }
+.wt-d3-letter[data-tail="right"] .wt-d3-tail { top:47%;bottom:auto;left:auto;right:-.7em;transform:rotate(-90deg) }
+.wt-d3-letter[data-tail="thought"] .wt-d3-tail { width:.5em;height:.48em;border-radius:50%;border:1px solid var(--edge);background:var(--paper);clip-path:none; }
+.wt-d3-letter[data-tail="thought"] .wt-d3-tail::after { content:none; }
+.wt-d3-lettered .wt-d3-sfx { z-index:2; line-height:1.04; white-space:nowrap; font-size:clamp(13px,5cqw,32px); }
+.wt-d3-lettered .wt-d3-sfx--signal { color:#ffdd83; letter-spacing:.10em; transform:rotate(-8deg); }
+.wt-d3-lettered .wt-d3-sfx--mechanical { color:#dcf3fb; font-style:normal; letter-spacing:-.08em; transform:rotate(-6deg); }
+.wt-d3-lettered .wt-d3-sfx--soft { color:#fae6c8; font-family:serif; font-size:clamp(11px,3.8cqw,24px); font-weight:740; transform:rotate(-13deg); }
+.wt-d3-lettered .wt-d3-sfx--wind { font-size:clamp(13px,4.5cqw,28px); color:#e6f4ff; letter-spacing:.11em; transform:rotate(-15deg); }
+
 .wt-d3-sfx { position:absolute; z-index:1; pointer-events:none; color:#fff3d7; font:italic 900 clamp(16px,4vw,34px)/1.1 system-ui,sans-serif; text-shadow:1px 2px 4px #141923,0 0 4px #141923; transform:rotate(-8deg); }
 </style>
 </head>
@@ -3141,6 +3168,8 @@
       var story = $("#pvStory");
       var dScroll = ep.dScroll === "v3";
       story.classList.toggle("wt-d3", dScroll);
+      var dLettered = dScroll && ep.dLettering === 1;
+      story.classList.toggle("wt-d3-lettered", dLettered);
       var frag = document.createDocumentFragment();
       var items = [];
 
@@ -3190,6 +3219,25 @@
         if (dRest) sec.classList.add("wt-d3-" + dRest);
         var dAfter = [];
         (cut.narrations || []).forEach(function (n) {
+          if (dLettered && n.letter) {
+            var spec = n.letter;
+            var tone = /^(narr|curious|firm|precise|warm|calm|thought)$/.test(spec.tone) ? spec.tone : "narr";
+            var tail = /^(dl|dr|ul|ur|left|right|thought)$/.test(spec.tail) ? spec.tail : "";
+            var ink = el("aside", "wt-d3-letter wt-d3-letter--" + tone);
+            var width = Math.max(19, Math.min(78, Number(spec.w) || 44));
+            ink.style.width = width + "%";
+            ink.style.left = Math.max(3, Math.min(97-width, Number(spec.x) || 3)) + "%";
+            ink.style.top = Math.max(3, Math.min(87, Number(spec.y) || 3)) + "%";
+            ink.style.setProperty("--tail", Math.max(12, Math.min(82, Number(spec.t) || 50)) + "%");
+            if (tail) {
+              ink.dataset.tail = tail;
+              var nib = el("i", "wt-d3-tail"); nib.setAttribute("aria-hidden","true"); ink.appendChild(nib);
+            }
+            if (n.speaker) { var who = el("b", "wt-d3-who"); who.textContent = n.speaker; ink.appendChild(who); }
+            var word = el("span"); word.innerHTML = rich(n.text); ink.appendChild(word);
+            box.appendChild(ink);
+            return;
+          }
           if (dScroll && /^(before|after|overlay)$/.test(n.dPlace || "")) {
             var aside = el("aside", "wt-d3-line wt-d3-" + (n.dSide === "right" ? "right" : "left"));
             if (n.dPlace === "overlay") aside.classList.add("wt-d3-overlay");
@@ -3211,7 +3259,8 @@
           box.appendChild(p);
         });
         if (dScroll && cut.dSfx && typeof cut.dSfx.text === "string") {
-          var snd = el("span", "wt-d3-sfx");
+          var fxKind = /^(signal|mechanical|soft|wind)$/.test(cut.dSfx.kind) ? cut.dSfx.kind : "";
+          var snd = el("span", "wt-d3-sfx" + (dLettered && fxKind ? " wt-d3-sfx--" + fxKind : ""));
           snd.textContent = cut.dSfx.text.slice(0,16);
           snd.style.left = Math.max(9, Math.min(80, Number(cut.dSfx.x) || 55)) + "%";
           snd.style.top = Math.max(12, Math.min(86, Number(cut.dSfx.y) || 55)) + "%";
