@@ -87,6 +87,19 @@ def main():
                 page.on("console", lambda m: errs.append("console:" + m.text) if m.type == "error" else None)
                 page.goto(base + "/study.html", wait_until="load", timeout=60000)
                 page.wait_for_timeout(1800)
+                # loading="lazy" 삽화는 화면에 들어와야 받는다 — 패널을 끝까지 훑어 모두 받게 한다
+                page.evaluate("""async () => {
+                    const p = document.querySelector('.round-panel[data-round-id=\"2026-12-18\"]');
+                    if (!p) return;
+                    const top = p.getBoundingClientRect().top + scrollY;
+                    for (let y = top; y < top + p.scrollHeight; y += 600) {
+                        scrollTo(0, y);
+                        await new Promise(r => setTimeout(r, 90));
+                    }
+                    await Promise.all([...p.querySelectorAll('img')].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+                    scrollTo(0, 0);
+                }""")
+                page.wait_for_timeout(800)
                 a = page.evaluate(STUDY_AUDIT)
                 a.update({"width": width, "theme": theme, "errors": errs[:4]})
                 body = page.evaluate("document.body.textContent")
@@ -162,6 +175,18 @@ def main():
     print("\nPROBLEMS:", len(report["problems"]))
     for x in report["problems"]:
         print(" -", x)
+    with open(os.path.join(OUT, "report.json"), "w", encoding="utf-8") as f:
+        json.dump(report, f, ensure_ascii=False, indent=1)
+    print("\n요약")
+    for a in report["study"]:
+        print(" %d/%s panel=%s card=%s container=%s secs=%d imgs=%d tabs=%d chips=%d" % (
+            a["width"], a["theme"], (a["panel"] or {}).get("w"), (a["card"] or {}).get("w"),
+            (a["container"] or {}).get("w"), len(a["secIds"]), len(a["imgs"]), len(a["tabs"]), len(a["chips"])))
+        print("    tabs:", [t["t"] for t in a["tabs"]])
+    for s in report["sim"]:
+        print(" sim %d: %s canvases=%d buttons=%d sw=%d audio=%s err=%s" % (
+            s["width"], s["title"], s["canvases"], s["buttons"], s["scrollWidth"], s["audio"], s["errors"]))
+    print(" notes:", report["notes"])
 
 
 if __name__ == "__main__":
