@@ -6664,7 +6664,7 @@
     });
     const preserved = new Set(['home.html','study-tracker','study.html','radio.html','index.html','pe.html','essay.html','preview-private.html','sim.html']);
     // Ancillary routes (e.g. staff pages) stay visible through the tools tray.
-    const tray = document.createElement('details'); tray.className='ed-tools'; tray.dataset.noSwipe=''; 
+    const tray = document.createElement('details'); tray.className='ed-tools'; tray.dataset.noSwipe='';
     const summary = document.createElement('summary'); summary.textContent='도구';
     const trayBody = document.createElement('div'); trayBody.className='ed-tools-panel';
     const tracker = original.find(a=>a.classList.contains('nav-badge--study'));
@@ -6743,7 +6743,7 @@
         const media=matchMedia('(min-width: 1100px)');
         shell.open=media.matches;
         const syncOpen=e=>{shell.open=e.matches;const old=main.querySelector('#fx5TocHost details');if(old)old.open=e.matches;}; if(media.addEventListener)media.addEventListener('change',syncOpen);
-        let lastPanel=null,lastHeads=null,queued=false;
+        let lastPanel=null,lastHeads=null,activeToc=null,queued=false;
         function decorate(panel) {
           panel.querySelectorAll('a.sim-jump[href],a[href^="sims/"][data-sim-round]').forEach(a=>{
             if(a.dataset.edEmbed)return;
@@ -6773,8 +6773,8 @@
           if(legacyDetails && legacyToc.parentElement!==main) {
             shell.after(legacyToc);
             legacyToc.classList.add('ed-canonical-toc');
-            legacyDetails.open=media.matches;
           }
+          if(legacyDetails&&legacyDetails!==activeToc){legacyDetails.open=activeToc?activeToc.open:media.matches;activeToc=legacyDetails;}
           shell.hidden=!!legacyDetails||!heads.length;
           if(p!==lastPanel||sig!==lastHeads){
             lastPanel=p;lastHeads=sig;ol.replaceChildren();
