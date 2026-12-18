@@ -187,7 +187,7 @@
        2026-12-05: 탭 순서는 페이지 그대로 [홈 → 공부시간 → 학습 6 → 보조 도구] 이고,
        그중 앞의 두 탭만 띠 밖에 세워 스크롤과 상관없이 남겨 둔다.
        2026-12-07: 타이머를 오른쪽 끝에서 lead 로 옮겼다(스크롤·400px 에서 잘리지 않게). */
-    var navShow = splitFixedNav(bar);   // ?v=27 — 탭 띠 가로 이동(터치·드래그·휠) 배선
+    var navShow = bar.dataset.edReady ? null : splitFixedNav(bar);   // ?v=27 — 탭 띠 가로 이동(터치·드래그·휠) 배선
 
     var on = false;
     var queued = false;
@@ -666,7 +666,8 @@
   }
 
   function initNavMore() {
-    var navs = document.querySelectorAll(".pagenav");
+    var navs = document.querySelectorAll(".pagenav:not([data-ed-ready])");
+    if (!navs.length) return;
     var saved = navOrderRead();
     for (var i = 0; i < navs.length; i++) {
       /* 2026-12-17 — 꾹 눌러 바꾼 탭 순서를 nmInit 이 굳히기 **전에** 먼저 세운다 */
@@ -6615,18 +6616,15 @@
     root.dataset.editorial = theme === 'mint' ? 'mint' : 'journal';
     document.body.dataset.edPage = here.replace(/\.html$/, '');
     const base = document.currentScript && document.currentScript.src || location.href;
-    const css = document.createElement('link');
-    css.rel = 'stylesheet'; css.href = new URL('assets/editorial-ui.css?v=6', base).href;
-    document.head.append(css);
+    // Shared skin is already loaded by fx.css before paint.
     document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(link=>{
       link.href=new URL(link.rel==='icon'?'icons/sobang-v6-192.png':'icons/sobang-v6-touch.png',base).href;
       if (link.rel==='icon') link.sizes='192x192';
     });
     document.querySelectorAll('.hub-logo img').forEach(img=>{img.src=new URL('icons/sobang-v6-192.png',base).href;});
-    nav.dataset.edReady = '1';
     const routes = [
-      ['home.html','홈','home'], ['preview-private.html','웹툰','comic'],
-      ['study.html','강의','lecture'], ['radio.html','듣기','listen'],
+      ['home.html','홈','home'], ['study.html','강의','lecture'], ['radio.html','듣기','listen'],
+      ['preview-private.html','웹툰','comic'],
       ['index.html','문제풀이','quiz'], ['home.html#learning-record','학습기록','record']
     ];
     const paths = {home:'M3 10l9-7 9 7v10H4V10m5 10v-6h6v6',comic:'M3 4h18v13H9l-5 4v-4H3zm4 5h10m-10 4h6',lecture:'M4 5h7a2 2 0 012 2v13a4 4 0 00-4-3H4zm16 0h-4a3 3 0 00-3 2m0 13a4 4 0 014-3h3V5',listen:'M4 13v-1a8 8 0 0116 0v1M4 13h4v6H4zm12 0h4v6h-4z',quiz:'M5 3h14v18H5zm3 6 2 2 4-4m-6 9h8',record:'M4 20h17M7 16v-4m5 4V8m5 8V4'};
@@ -6665,7 +6663,7 @@
     const preserved = new Set(['home.html','study-tracker','study.html','radio.html','index.html','pe.html','essay.html','preview-private.html','sim.html']);
     // Ancillary routes (e.g. staff pages) stay visible through the tools tray.
     const tray = document.createElement('details'); tray.className='ed-tools'; tray.dataset.noSwipe='';
-    const summary = document.createElement('summary'); summary.textContent='도구';
+    const summary = document.createElement('summary'); summary.textContent='학습 도구';
     const trayBody = document.createElement('div'); trayBody.className='ed-tools-panel';
     const tracker = original.find(a=>a.classList.contains('nav-badge--study'));
     if (tracker) {
@@ -6675,16 +6673,25 @@
     [...nav.querySelectorAll(':scope > button, :scope > .nav-sep')].forEach(n=>{ if(n.classList.contains('nav-sep')) n.remove(); else trayBody.append(n); });
     tray.append(summary,trayBody);
     nav.prepend(links);
+    nav.dataset.edReady = '1';
     nav.insertAdjacentElement('afterend',tray);
     document.addEventListener('pointerdown',e=>{if(tray.open&&!tray.contains(e.target))tray.open=false;});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tray.open){tray.open=false;summary.focus();}});
     if (quiz) {
       const sub=document.createElement('nav'); sub.className='ed-quiz'; sub.setAttribute('aria-label','문제 유형');
-      [['index.html','화재안전기준'],['pe.html','기술사 기출'],['essay.html','서술형'],['review.html','오답 복습']].forEach(([ref,label])=>{
+      [['index.html','화재안전기준'],['pe.html','기술사'],['essay.html','서술형'],['review.html','오답 복습']].forEach(([ref,label])=>{
         const a=document.createElement('a');a.href=ref;a.textContent=label;
         if(here===ref)a.setAttribute('aria-current','page'); sub.append(a);
       });
       tray.insertAdjacentElement('afterend',sub);
+    }
+    const top=document.querySelector('.topbar .hub-top');
+    if(top){
+      const badge=top.querySelector('.hub-logo');
+      if(badge && !badge.querySelector('img')){
+        const mark=document.createElement('img');mark.src=new URL('icons/sobang-v6-192.png',base).href;mark.width=38;mark.height=38;mark.alt='';
+        badge.replaceChildren(mark);
+      }
     }
     if (here==='home.html') {
       const stats=document.querySelector('.hm-tiles');
@@ -6700,7 +6707,7 @@
       if (hero&&today) {
         const overview=document.createElement('div');overview.className='ed-hm-overview';
         hero.before(overview);const lead=document.createElement('section');lead.className='ed-study-lead';
-        lead.innerHTML='<span class="ed-kicker">소방기술사 스터디</span><h1>오늘의 학습</h1><p>교안으로 원리를 이해하고, 문제로 확인하세요.</p><div class="ed-primary-actions"><a href="study.html">오늘의 강의 <span aria-hidden="true">›</span></a><a href="index.html">문제풀이 <span aria-hidden="true">›</span></a></div>';
+        lead.innerHTML='<span class="ed-kicker">소방기술사 스터디</span><h1>오늘의 학습</h1><p>한 장의 교안에서 시작해, 문제로 이해를 확인하세요.</p><div class="ed-primary-actions"><a href="study.html">오늘의 강의 <span aria-hidden="true">›</span></a><a href="index.html">문제풀이 <span aria-hidden="true">›</span></a></div>';
         overview.append(lead,today);
         const rec=document.querySelector('#learning-record');if(rec)rec.insertBefore(hero,stats);
         else overview.append(hero);

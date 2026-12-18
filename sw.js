@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-18-sobang-v6";   // 12-18b — 🎧 라디오 20편(제1장 연소의 성질) 게시 · 24분 22초 + 암기송 「다섯과 열다섯」(윤슬)
+const VERSION = "2026-12-19-sobang-atlas";   // 12-18b — 🎧 라디오 20편(제1장 연소의 성질) 게시 · 24분 22초 + 암기송 「다섯과 열다섯」(윤슬)
                                   //         · 이전: 12-18a 📚 아침 교안 제1장 「연소의 성질」(삽화 6컷) + 단독 시뮬레이터 『보이지 않는 증거』
                                   //         · 이전: 12-17j ✏️ 필기탭(접어도 필기 유지)·필기 패널 메뉴(계산기·수치 가리기)·꾹 눌러 탭/메뉴 자리 이동
                                   //         · 이전: 12-17i 🔥 화안기 30문제(12-17 오후·간이·ESFR 스프링클러설비) 게시
@@ -97,8 +97,10 @@ const CORE_URLS = [
   "./fx5-quiz-search.js",         // 60문제 검색 (5차)
   "./fx.css",
   "./assets/editorial-ui.css",
+  "./assets/atlas-archive.webp",
+  "./assets/atlas-studio.webp",
+  "./assets/atlas-worktable.webp",
   "./fx.js",
-  "./assets/editorial-ui.css",
   "./icons/sobang-v6-192.png",
   "./icons/sobang-v6-512.png",
   "./icons/sobang-v6-512-mask.png",
