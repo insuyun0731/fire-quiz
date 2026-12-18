@@ -534,10 +534,11 @@
   </style>
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
+  <script src="assets/fx-syncns.js?v=1"></script>
   <!-- 집중 배경음 — 듣던 소리가 페이지·탭을 옮겨도 이어진다 (2026-12-11) -->
   <script src="assets/fx-ambient.js?v=5" defer></script>
   <!-- 내 오답 · 약점 노트 — 화안기·기술사 오답을 한 화면에 (2026-12-16) -->
-  <script src="assets/fx-weak-note.js?v=1" defer></script>
+  <script src="assets/fx-weak-note.js?v=2" defer></script>
   <!-- ⚡ 3분 컷 핵심 수치 플래시카드 — 라디오 회차 numbers·trap (2026-12-16) -->
   <script src="assets/fx-flashcard.js?v=1" defer></script>
   <!-- 글자 크기 3단계 — 소·중·대 (2026-12-11) -->
@@ -860,8 +861,8 @@
   </noscript>
 
   <script src="assets/fx-icons.js?v=1"></script>
-  <script src="fx.js?v=55"></script>
-  <script src="fx-offline.js?v=41"></script>
+  <script src="fx.js?v=56"></script>
+  <script src="fx-offline.js?v=42"></script>
   <script>
   /* ============================================================
      🏠 홈 대시보드 — 기록을 읽어 화면을 그린다
@@ -875,12 +876,13 @@
     var SYNC_KEY = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
     var REST = SYNC_URL + "/rest/v1/quiz_sync";
 
-    var K_STUDY = "yooninsu1_study_tracker_v1";
-    var K_QUIZ  = "yooninsu1_fire_quiz_v1";
-    var K_PE    = "yooninsu1_fire_pe_v1";
-    var K_ESSAY = "yooninsu1_fire_essay_v1";
-    var K_MEM   = "yooninsu1_study_memory_v1";
-    var K_CORR  = "yooninsu1_corrections_v1";   // Phase 4 — 무효·정정된 문항(통계 왜곡 방지)
+    var sk = window.fxSyncKey || function (k) { return k; };
+    var K_STUDY = sk("yooninsu1_study_tracker_v1");
+    var K_QUIZ  = sk("yooninsu1_fire_quiz_v1");
+    var K_PE    = sk("yooninsu1_fire_pe_v1");
+    var K_ESSAY = sk("yooninsu1_fire_essay_v1");
+    var K_MEM   = sk("yooninsu1_study_memory_v1");
+    var K_CORR  = sk("yooninsu1_corrections_v1");   // Phase 4 — 무효·정정된 문항(통계 왜곡 방지)
 
     /* 시험 정보 기본값 — 트래커(payload.exam)에 값이 있으면 그쪽을 쓴다.
        2027년 국가기술자격 검정시행공고(공고 제2026-195호) 기준:

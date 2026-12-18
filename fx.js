@@ -8,6 +8,35 @@
 (function () {
   "use strict";
 
+  /* ── 테스트 네임스페이스 훅 (?syncns=test_) ─────────────────
+     assets/fx-syncns.js 와 같은 내용이다. 이 파일만 불러오는 페이지
+     (라디오·교안·계산기 등)에서도 같은 안전장치가 동작하도록 여기에도
+     둔다. 값이 없으면 원래 키 yooninsu1_* 그대로 돌려준다. */
+  if (typeof window.fxSyncKey !== "function") {
+    (function () {
+      var KEY = "fx_syncns", RE = /^[a-z0-9_]{1,16}$/i, ns = "";
+      try {
+        var m = /[?&]syncns=([^&#]*)/.exec(location.search || "");
+        if (m) {
+          var v = "";
+          try { v = decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) { v = ""; }
+          if (v === "") { try { sessionStorage.removeItem(KEY); } catch (e2) {} }
+          else if (RE.test(v)) { ns = v; try { sessionStorage.setItem(KEY, ns); } catch (e3) {} }
+          else { try { ns = sessionStorage.getItem(KEY) || ""; } catch (e4) { ns = ""; } if (!RE.test(ns)) ns = ""; }
+        } else {
+          try { ns = sessionStorage.getItem(KEY) || ""; } catch (e5) { ns = ""; }
+          if (!RE.test(ns)) ns = "";
+        }
+      } catch (e) { ns = ""; }
+      window.FX_SYNC_NS = ns;
+      window.fxSyncKey = function (key) {
+        if (!ns || typeof key !== "string") return key;
+        if (key.indexOf(ns) === 0) return key;
+        return ns + key;
+      };
+    })();
+  }
+
   /* ── 다크 모드 ─────────────────────────────────────────── */
   var THEME_KEY = "fx_theme";
   function readTheme() {
@@ -1011,7 +1040,7 @@
   var ST_STORE = "fx_study_timer_v1";
   var ST_SUPABASE = "https://rodxhpayhngqnovhkvdu.supabase.co";
   var ST_ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
-  var ST_SYNC = "yooninsu1_study_tracker_v1";
+  var ST_SYNC = fxSyncKey("yooninsu1_study_tracker_v1");
   var ST_REST = ST_SUPABASE + "/rest/v1/quiz_sync";
   // undo = 초기화 직전 상태(되돌리기용, 메모리에만 6초 보관)
   var stUi = { saving: false, note: "", noteUntil: 0, timer: null, bound: false, undo: null };
@@ -2306,7 +2335,7 @@
        틀린 문제 탭은 window.fxAIWrongItem 에서 읽음). */
   var AI_SUPABASE = "https://rodxhpayhngqnovhkvdu.supabase.co";
   var AI_ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
-  var AI_SYNC = "yooninsu1_ai_explain_requests_v1";
+  var AI_SYNC = fxSyncKey("yooninsu1_ai_explain_requests_v1");
   var AI_REST = AI_SUPABASE + "/rest/v1/quiz_sync";
   var AI_STORE = "fx_ai_explain_req_v1";
   var AI_ANS_STORE = "fx_ai_explain_ans_v1";
@@ -4542,7 +4571,7 @@
      · 오프라인이면 이 기기에 큐로 쌓아 두고 연결되면 자동으로 보낸다.
      ============================================================ */
   var ER_REST = AI_REST;
-  var ER_SYNC = "yooninsu1_error_reports_v1";
+  var ER_SYNC = fxSyncKey("yooninsu1_error_reports_v1");
   var ER_STORE = "fx_error_reports_v1";
   var ER_REASONS = ["정답이 틀림", "해설이 틀림", "지문·보기가 이상함", "근거·조문이 다름", "오탈자·표기", "기타"];
   var erUi = { bound: false, el: null, ctx: null, opener: null, busy: false, mo: false };
@@ -5315,7 +5344,7 @@
 
   /* ③ 기기 간 이어달리기 — 같은 Supabase quiz_sync 테이블의 별도 행
      (공부시간 트래커 행 yooninsu1_study_tracker_v1 은 건드리지 않는다) */
-  var ST_META_SYNC = "yooninsu1_study_timer_v1";
+  var ST_META_SYNC = fxSyncKey("yooninsu1_study_timer_v1");
   var stMeta = { lastPush: 0, pulling: false, applied: 0 };
 
   function stMetaHeaders() {
@@ -7322,7 +7351,7 @@
   var LS_PANEL = "fx_pen_panel_v1";    /* 2026-12-17 — 필기도구 패널 자리 {l,t} */
   var LS_TAB = "fx_pen_tab_v1";        /* 2026-12-17 — 필기탭 자리 {x,y} */
   var LS_MENU = "fx_pen_menu_v1";      /* 2026-12-17 — 필기 패널 메뉴 줄 순서 */
-  var SYNC = "yooninsu1_study_pen_v1";
+  var SYNC = fxSyncKey("yooninsu1_study_pen_v1");
   var REST = "https://rodxhpayhngqnovhkvdu.supabase.co/rest/v1/quiz_sync";
   var ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
 

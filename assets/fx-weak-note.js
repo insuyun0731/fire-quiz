@@ -21,10 +21,11 @@
   var SYNC_URL = "https://rodxhpayhngqnovhkvdu.supabase.co";
   var SYNC_KEY = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
   var REST = SYNC_URL + "/rest/v1/quiz_sync";
+  function fxsync(key) { return window.fxSyncKey ? window.fxSyncKey(key) : key; }
 
   var STORES = [
-    { page: "index", name: "화안기", href: "./?review=1", localKey: "fire_quiz_wrong_v1", syncKey: "yooninsu1_fire_quiz_v1" },
-    { page: "pe", name: "기술사", href: "pe.html?review=1", localKey: "fire_pe_wrong_v1", syncKey: "yooninsu1_fire_pe_v1" }
+    { page: "index", name: "화안기", href: "./?review=1", localKey: "fire_quiz_wrong_v1", syncKey: fxsync("yooninsu1_fire_quiz_v1") },
+    { page: "pe", name: "기술사", href: "pe.html?review=1", localKey: "fire_pe_wrong_v1", syncKey: fxsync("yooninsu1_fire_pe_v1") }
   ];
   var SECTIONS_URL = "data/study-days.json?v=1";
   var SECTIONS_STORE = "fxwn_days_v1";

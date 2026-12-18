@@ -511,6 +511,7 @@
   <link rel="stylesheet" href="fx.css?v=58" />
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
+  <script src="assets/fx-syncns.js?v=1"></script>
   <!-- 집중 배경음 — 듣던 소리가 페이지·탭을 옮겨도 이어진다 (2026-12-11) -->
   <script src="assets/fx-ambient.js?v=5" defer></script>
   <!-- 글자 크기 3단계 — 소·중·대 (2026-12-11) -->
@@ -577,7 +578,7 @@
     const state = { manifest: null, roundKey: "", page: "index", data: null, record: null, mode: "none", corr: null };
 
     /* Phase 4 — 오류로 무효·정정된 문항. 통계(점수)와 카드 표시에 함께 반영한다. */
-    const CORR_URL = "https://rodxhpayhngqnovhkvdu.supabase.co/rest/v1/quiz_sync?sync_key=eq.yooninsu1_corrections_v1&select=payload";
+    const CORR_URL = "https://rodxhpayhngqnovhkvdu.supabase.co/rest/v1/quiz_sync?sync_key=eq." + encodeURIComponent(window.fxSyncKey ? window.fxSyncKey("yooninsu1_corrections_v1") : "yooninsu1_corrections_v1") + "&select=payload";
     const CORR_KEY = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
     async function fetchCorrections() {
       const res = await fetch(CORR_URL, {
@@ -997,7 +998,7 @@
     boot();
   </script>
   <script src="assets/fx-icons.js?v=1"></script>
-  <script src="fx.js?v=55"></script>
-  <script src="fx-offline.js?v=40"></script>
+  <script src="fx.js?v=56"></script>
+  <script src="fx-offline.js?v=42"></script>
 </body>
 </html>

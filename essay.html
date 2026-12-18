@@ -408,6 +408,7 @@
   </style>
   <script>try{var t=localStorage.getItem("fx_theme");if(t==="dark")document.documentElement.dataset.theme="dark";}catch(e){}</script>
   <script src="auth-gate.js?v=35"></script>
+  <script src="assets/fx-syncns.js?v=1"></script>
   <!-- 글자 크기 3단계 — 소·중·대 (2026-12-11) -->
   <link rel="stylesheet" href="assets/fx-readability.css?v=6" />
   <script src="assets/fx-readability.js?v=3"></script>
@@ -1033,7 +1034,7 @@
     // ---------- ☁️ Supabase 동기화 (fire_essay_*) ----------
     const SYNC_URL = "https://rodxhpayhngqnovhkvdu.supabase.co";
     const SYNC_ANON_KEY = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
-    const SYNC_KEY = "yooninsu1_fire_essay_v1";
+    const SYNC_KEY = (window.fxSyncKey ? window.fxSyncKey("yooninsu1_fire_essay_v1") : "yooninsu1_fire_essay_v1");
     const SYNC_ENDPOINT = SYNC_URL + "/rest/v1/quiz_sync";
     const SYNC_PULL_MIN_INTERVAL_MS = 20000;
 
@@ -1207,8 +1208,8 @@
     });
   </script>
   <script src="assets/fx-icons.js?v=1"></script>
-  <script src="fx.js?v=55"></script>
-  <script src="fx-offline.js?v=41"></script>
+  <script src="fx.js?v=56"></script>
+  <script src="fx-offline.js?v=42"></script>
   <script src="assets/fx-ambient.js?v=5" defer></script>
 </body>
 </html>

@@ -21,11 +21,15 @@
 (function () {
   "use strict";
 
+  /* ── 테스트 네임스페이스 훅 (?syncns=test_) — fx.js 가 먼저 정의한다.
+     없으면 원래 키 yooninsu1_* 를 그대로 쓴다. */
+  function fxsync(key) { return window.fxSyncKey ? window.fxSyncKey(key) : key; }
+
   var BUILD = "p2-2026-12-03.4";
   var API = "https://rodxhpayhngqnovhkvdu.supabase.co/rest/v1";
   var ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
-  var EV_ROW = "yooninsu1_study_events_v1";     // 이벤트 로그(대체 경로)
-  var STUDY_ROW = "yooninsu1_study_tracker_v1"; // 공부시간 원본(트래커와 공유)
+  var EV_ROW = fxsync("yooninsu1_study_events_v1");     // 이벤트 로그(대체 경로)
+  var STUDY_ROW = fxsync("yooninsu1_study_tracker_v1"); // 공부시간 원본(트래커와 공유)
   var DB_NAME = "fq-offline";
   var DB_VER = 1;
   var DL_CACHE = "fq-dl";          // 사용자가 고른 다운로드(버전과 무관하게 유지)
