@@ -761,7 +761,7 @@
     .ep-mc-person .ep-mc-tx { white-space: normal; }
     .ep-play-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
     .ep-play-main { min-height: 44px; cursor: pointer; touch-action: manipulation; }
-    .ep-play-status, .sa-lyr-review { font-size: .8rem; line-height: 1.5; }
+    .ep-play-status { font-size: .8rem; line-height: 1.5; }
     @media (max-width: 480px) { .ep-mc-pg { margin-left: 0; max-width: 100%; } }
     .ep-mc-av {
       width: 38px; height: 38px; border-radius: 50%; overflow: hidden; flex: 0 0 auto;
@@ -5489,7 +5489,6 @@
         <div class="sa-lyr" id="saLyrics" aria-label="가사">
           <p class="sa-lyr-empty" id="saLyrEmpty">내일 2026-12-17(목) 첫 곡부터 이 자리에서 가사가 흐르고, 지금 부르는 줄이 밝아집니다.</p>
         </div>
-        <p id="songPlaybackStatus" class="ep-play-status" role="status" aria-live="polite"></p>
         <audio id="songAudio" preload="metadata"></audio>
       </div>
 
@@ -6373,7 +6372,7 @@
       function on(a, fn) { try { ms.setActionHandler(a, fn); } catch (e) {} }
       on("play", function () {
         if (idx < 0) { if (songs.length) playAt(0); return; }
-        playSong();
+        var p = audio.play(); if (p && p.catch) p.catch(function () {});
       });
       on("pause", function () { audio.pause(); });
       on("previoustrack", function () { if (songs.length) playAt(idx <= 0 ? songs.length - 1 : idx - 1); });
@@ -6396,6 +6395,8 @@
       var t = audio.currentTime || 0, d = audio.duration || 0, n = lyrLines.length, k = -1;
       if (lyrLines[0].t !== null) {
         for (var i = 0; i < n; i++) { if (t + 0.12 >= lyrLines[i].t) k = i; else break; }
+      } else if (d > 0) {
+        k = Math.min(n - 1, Math.floor((t / d) * n));
       }
       if (!force && k === lastLine) return;
       lastLine = k;
@@ -6406,14 +6407,7 @@
       lyr.innerHTML = "";
       lyrLines = [];
       lastLine = -2;
-      var review = s.date === "2026-12-18" && /(?:^|\/)2026-12-18\.mp3(?:[?#]|$)/.test(s.file || "");
-      if (review) {
-        var note = document.createElement("p");
-        note.className = "sa-lyr-review";
-        note.textContent = "음원과 가사·숫자 발음 재검수 중입니다. 아래는 원고이며, 실제 재생 가사와 다를 수 있습니다.";
-        lyr.appendChild(note);
-      }
-      var sync = !review && Array.isArray(s.syncedLyrics)
+      var sync = Array.isArray(s.syncedLyrics)
         ? s.syncedLyrics.filter(function (x) { return x && x.text && x.time !== undefined && x.time !== null; })
         : [];
       var plain = String(s.lyrics || "").split("\n").map(function (t) { return t.trim(); }).filter(Boolean);
@@ -6437,7 +6431,10 @@
           var p = document.createElement("p");
           p.className = "sa-lyr-line";
           p.textContent = text;
+          p.setAttribute("role", "button");
+          p.tabIndex = 0;
           lyr.appendChild(p);
+          lyrLines.push({ t: null, el: p });
         });
       } else {
         lyr.innerHTML = '<p class="sa-lyr-empty">이 곡의 가사가 아직 등록되지 않았습니다.</p>';
@@ -6495,21 +6492,11 @@
       mark(i);
       if (autoplay) {
         setSession(s);
-        playSong();
+        var p = audio.play();
+        if (p && p.catch) p.catch(function () {});
       }
     }
     function playAt(i) { load(i, true); }
-    var songStatus = document.getElementById("songPlaybackStatus");
-    function songPlaybackError() {
-      if (songStatus) songStatus.textContent = "곡을 재생하지 못했습니다. 다시 시도하거나 곡 목록에서 MP3를 내려받아 주세요.";
-    }
-    function playSong() {
-      if (songStatus) songStatus.textContent = "";
-      if (audio.error) { try { audio.load(); } catch (_) {} }
-      startAudio(audio, songPlaybackError);
-    }
-    audio.addEventListener("error", songPlaybackError);
-    audio.addEventListener("playing", function () { if (songStatus) songStatus.textContent = ""; });
 
     function render(items) {
       songs = items;
@@ -6610,7 +6597,8 @@
         if (idx < 0 || !audio.getAttribute("src")) playAt(0);
         else {
           setSession(songs[idx]);
-          playSong();
+          var p = audio.play();
+          if (p && p.catch) p.catch(function () {});
         }
       } else audio.pause();
     });
@@ -6636,12 +6624,17 @@
       for (var k = 0; k < lyrLines.length; k++) if (lyrLines[k].el === p) { i = k; break; }
       if (i < 0) return;
       var target = lyrLines[i].t;
-      if (target === null) return;
+      if (target === null) {
+        var d = audio.duration || 0;
+        if (!d) return;
+        target = (i / lyrLines.length) * d;
+      }
       if (idx < 0) load(0, false);
       seekTo(target + 0.02);
       if (audio.paused) {
         setSession(songs[idx]);
-        playSong();
+        var pr = audio.play();
+        if (pr && pr.catch) pr.catch(function () {});
       }
     });
     [].forEach.call(document.querySelectorAll("[data-sp]"), function (b) {
