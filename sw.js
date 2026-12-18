@@ -96,12 +96,16 @@ const CORE_URLS = [
   "./fx5-study.js",               // 교안 부품 (5차)
   "./fx5-quiz-search.js",         // 60문제 검색 (5차)
   "./fx.css",
+  "./assets/editorial-ui.css",
   "./fx.js",
   "./auth-gate.js",
   "./fx-offline.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",
+  "./icons/study-pass-v5-192.png",
+  "./icons/study-pass-v5-512.png",
+  "./icons/study-pass-v5-touch.png",
 ];
 
 const NET_TIMEOUT = 5000;    // 이 시간 안에 응답이 없으면 캐시로 넘어간다

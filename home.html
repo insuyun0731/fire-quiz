@@ -1094,6 +1094,16 @@
         var v2 = e[k2];
         m[k2] = num(v2 && typeof v2 === "object" ? v2.minutes : v2);
       }
+      // Match study-tracker totals while respecting each day's auto-exclusion.
+      var auto = (state.study && state.study.autoEntries) || {};
+      var excluded = (state.study && state.study.autoExcluded) || {};
+      for (var k3 in auto) {
+        if (!Object.prototype.hasOwnProperty.call(auto, k3) || !isKey(k3)) continue;
+        if (Object.prototype.hasOwnProperty.call(excluded, k3) && !(excluded[k3] && excluded[k3].off)) continue;
+        var v3 = auto[k3];
+        var autoMin = Math.round(num(v3 && typeof v3 === "object" ? v3.minutes : v3));
+        if (autoMin > 0) m[k3] = Math.round(num(m[k3])) + autoMin;
+      }
       return m;
     }
     function goalMap(state) {

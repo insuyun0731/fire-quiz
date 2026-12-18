@@ -6605,6 +6605,200 @@
     window.addEventListener("offline", mark);
   }
 
+  /* Study editorial redesign: presentation only, no changes to user data or publisher inputs. */
+  function initEditorialUI() {
+    const nav = document.querySelector('.topbar .pagenav') || document.querySelector('.pagenav');
+    if (!nav || nav.dataset.edReady) return false;
+    const root = document.documentElement;
+    const here = location.pathname.split('/').pop() || 'index.html';
+    const theme = new URLSearchParams(location.search).get('design');
+    root.dataset.editorial = theme === 'mint' ? 'mint' : 'journal';
+    document.body.dataset.edPage = here.replace(/\.html$/, '');
+    const base = document.currentScript && document.currentScript.src || location.href;
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = new URL('assets/editorial-ui.css?v=1', base).href;
+    document.head.append(css);
+    document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(link=>{
+      link.href=new URL(link.rel==='icon'?'icons/study-pass-v5-192.png':'icons/study-pass-v5-touch.png',base).href;
+      if (link.rel==='icon') link.sizes='192x192';
+    });
+    document.querySelectorAll('.hub-logo img').forEach(img=>{img.src=new URL('icons/study-pass-v5-192.png',base).href;});
+    nav.dataset.edReady = '1';
+    const routes = [
+      ['home.html','홈','home'], ['preview-private.html','예습 웹툰','comic'],
+      ['study.html','강의','lecture'], ['radio.html','듣기','listen'],
+      ['index.html','문제풀이','quiz'], ['home.html#learning-record','학습기록','record']
+    ];
+    const paths = {home:'M3 10l9-7 9 7v10H4V10m5 10v-6h6v6',comic:'M3 4h18v13H9l-5 4v-4H3zm4 5h10m-10 4h6',lecture:'M4 5h7a2 2 0 012 2v13a4 4 0 00-4-3H4zm16 0h-4a3 3 0 00-3 2m0 13a4 4 0 014-3h3V5',listen:'M4 13v-1a8 8 0 0116 0v1M4 13h4v6H4zm12 0h4v6h-4z',quiz:'M5 3h14v18H5zm3 6 2 2 4-4m-6 9h8',record:'M4 20h17M7 16v-4m5 4V8m5 8V4'};
+    function icon(key){
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns,'svg'); svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('aria-hidden','true');
+      const path = document.createElementNS(ns,'path'); path.setAttribute('d',paths[key]); svg.append(path); return svg;
+    }
+    const original = [...nav.children].filter(a => a.matches('a.nav-badge[href]'));
+    const match = a => {
+      const u = new URL(a.href);
+      return u.pathname.endsWith('/') ? 'index.html' : u.pathname.split('/').pop();
+    };
+    const quiz = ['index.html','pe.html','essay.html','review.html','calc.html'].includes(here);
+    const comic = /^preview.*\.html$/.test(here);
+    const links = document.createDocumentFragment();
+    function makeLink(route, label, key){
+      const link = document.createElement('a');
+      link.className = 'nav-badge ed-link ed-link--' + key;
+      if (key==='home') link.classList.add('nav-badge--home');
+      if (key==='record') link.classList.add('nav-badge--study');
+      link.href = route;
+      if (theme === 'mint') {
+        const u = new URL(route,location.href); u.searchParams.set('design','mint');
+        link.href = u.pathname + u.search + u.hash;
+      }
+      link.append(icon(key),document.createTextNode(label)); return link;
+    }
+    routes.forEach(([route,label,key]) => {
+      const a = makeLink(route,label,key);
+      if (here === route || key === 'quiz' && quiz || key === 'comic' && comic) {
+        a.classList.add('on'); a.setAttribute('aria-current','page');
+      }
+      links.append(a);
+    });
+    const preserved = new Set(['home.html','study-tracker','study.html','radio.html','index.html','pe.html','essay.html','preview-private.html','sim.html']);
+    // Ancillary routes (e.g. staff pages) stay visible through the tools tray.
+    const tray = document.createElement('details'); tray.className='ed-tools'; tray.dataset.noSwipe='';
+    const summary = document.createElement('summary'); summary.textContent='도구';
+    const trayBody = document.createElement('div'); trayBody.className='ed-tools-panel';
+    const tracker = original.find(a=>a.classList.contains('nav-badge--study'));
+    if (tracker) {
+      const a=tracker.cloneNode(true); a.classList.remove('on','active'); a.removeAttribute('aria-current'); trayBody.append(a);
+    }
+    original.forEach(a=>{ if (!preserved.has(match(a)) && !a.classList.contains('nav-badge--study')) trayBody.append(a); else a.remove(); });
+    [...nav.querySelectorAll(':scope > button, :scope > .nav-sep')].forEach(n=>{ if(n.classList.contains('nav-sep')) n.remove(); else trayBody.append(n); });
+    tray.append(summary,trayBody);
+    nav.prepend(links);
+    nav.insertAdjacentElement('afterend',tray);
+    document.addEventListener('pointerdown',e=>{if(tray.open&&!tray.contains(e.target))tray.open=false;});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tray.open){tray.open=false;summary.focus();}});
+    if (quiz) {
+      const sub=document.createElement('nav'); sub.className='ed-quiz'; sub.setAttribute('aria-label','문제 유형');
+      [['index.html','화재안전기준'],['pe.html','기술사 기출'],['essay.html','서술형'],['review.html','오답 복습']].forEach(([ref,label])=>{
+        const a=document.createElement('a');a.href=ref;a.textContent=label;
+        if(here===ref)a.setAttribute('aria-current','page'); sub.append(a);
+      });
+      tray.insertAdjacentElement('afterend',sub);
+    }
+    if (here==='home.html') {
+      const stats=document.querySelector('.hm-tiles');
+      if(stats)stats.id='learning-record';
+      const box=document.querySelector('.hm-today .hm-card-head h2');
+      if(box) box.textContent='오늘의 학습 순서';
+      const hero=document.querySelector('.hm-hero'), today=document.querySelector('.hm-today');
+      if (hero&&today) {
+        const overview=document.createElement('div');overview.className='ed-hm-overview';
+        hero.before(overview);overview.append(hero,today);
+        const next=today.querySelector('.hm-next');const list=today.querySelector('#hmItems');
+        if(next&&list)list.before(next);
+      }
+      function recordCurrent(){
+        const on=location.hash==='#learning-record';
+        document.querySelectorAll('.pagenav[data-ed-ready] .ed-link--home,.pagenav[data-ed-ready] .ed-link--record,.fx-nav-more .ed-link--home,.fx-nav-more .ed-link--record').forEach(link=>{
+          const active=on?link.classList.contains('ed-link--record'):link.classList.contains('ed-link--home');
+          if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+          link.classList.toggle('on',active);
+        });
+      }
+      addEventListener('hashchange',recordCurrent);requestAnimationFrame(recordCurrent);
+      if(stats&&location.hash==='#learning-record')requestAnimationFrame(()=>stats.scrollIntoView());
+
+      const recordLink=tracker&&tracker.cloneNode(true);
+      if(stats&&recordLink){
+        recordLink.className='ed-record-link';recordLink.textContent='공부시간 상세 기록 ↗';
+        stats.insertAdjacentElement('afterend',recordLink);
+      }
+      const pct=document.querySelector('#hmRingPct');
+      if(pct){
+        const bar=document.createElement('progress');bar.className='ed-goal';bar.max=100;bar.setAttribute('aria-label','오늘 공부시간 목표 진행률');
+        pct.closest('.hm-hero-main').querySelector('.hm-hero-txt').append(bar);
+        const update=()=>{const n=Number((pct.textContent.match(/\d+/)||[0])[0]);bar.value=Math.max(0,Math.min(100,n));};
+        update();new MutationObserver(update).observe(pct,{childList:true,subtree:true,characterData:true});
+      }
+    }
+    if (here==='study.html') {
+      const main=document.querySelector('main');
+      if(main) {
+        const shell=document.createElement('details');shell.className='ed-study-toc';
+        const label=document.createElement('summary');label.textContent='이 강의 목차';
+        const ol=document.createElement('ol');shell.append(label,ol);
+        const toolbar=document.createElement('div');toolbar.className='ed-read-tools';
+        const focus=document.createElement('button');focus.type='button';focus.className='ed-focus-btn';focus.textContent='집중 읽기';focus.setAttribute('aria-pressed','false');toolbar.append(focus);
+        focus.addEventListener('click',()=>{
+          let on=root.classList.toggle('ed-focus');
+          focus.setAttribute('aria-pressed',String(on));focus.textContent=on?'집중 읽기 끝내기':'집중 읽기';
+        });
+        const archive=main.querySelector('.sim-hub-bar');
+        if(archive){
+          const item=document.createElement('a');item.href=archive.getAttribute('href');item.textContent='시뮬 보관함';
+          toolbar.append(item); archive.replaceWith(toolbar);
+        } else main.prepend(toolbar);
+        toolbar.insertAdjacentElement('afterend',shell);
+        const media=matchMedia('(min-width: 1100px)');
+        shell.open=media.matches;
+        const syncOpen=e=>{shell.open=e.matches;const old=main.querySelector('#fx5TocHost details');if(old)old.open=e.matches;}; if(media.addEventListener)media.addEventListener('change',syncOpen);
+        let lastPanel=null,lastHeads=null,activeToc=null,queued=false;
+        function decorate(panel) {
+          panel.querySelectorAll('a.sim-jump[href],a[href^="sims/"][data-sim-round]').forEach(a=>{
+            if(a.dataset.edEmbed)return;
+            const u=new URL(a.href);if(u.origin!==location.origin||!u.pathname.includes('/sims/')||!u.pathname.endsWith('.html'))return;
+            a.dataset.edEmbed='1';
+            const group=document.createElement('details');group.className='ed-inline-sim';
+            const t=document.createElement('summary');t.textContent='이 절에서 시뮬레이션 열기';
+            const body=document.createElement('div');group.append(t,body);
+            a.insertAdjacentElement('afterend',group);
+            group.addEventListener('toggle',()=>{
+              if(group.open&&!body.firstChild){
+                const frame=document.createElement('iframe');frame.title='교안 절의 시뮬레이션'; frame.src=u.href;
+                frame.allowFullscreen=true; frame.setAttribute('allow','fullscreen');body.append(frame);
+              }
+            });
+          });
+        }
+        function update(){
+          queued=false;
+          // Legacy rounds use hidden and .hidden; this never chooses a different date.
+          const p=main.querySelector('.round-panel:not([hidden]):not(.hidden)');
+          if(!p){shell.hidden=true;return;}
+          const heads=[...p.querySelectorAll('h2,h3')].filter(x=>x.textContent.trim()&&!x.closest('details,.fx-ln-post')).slice(0,32);
+          const sig=heads.map(x=>x.textContent.trim()).join('|');
+          const legacyToc=main.querySelector('#fx5TocHost');
+          const legacyDetails=legacyToc&&legacyToc.querySelector('details');
+          if(legacyDetails && legacyToc.parentElement!==main) {
+            shell.after(legacyToc);
+            legacyToc.classList.add('ed-canonical-toc');
+          }
+          if(legacyDetails&&legacyDetails!==activeToc){legacyDetails.open=activeToc?activeToc.open:media.matches;activeToc=legacyDetails;}
+          shell.hidden=!!legacyDetails||!heads.length;
+          if(p!==lastPanel||sig!==lastHeads){
+            lastPanel=p;lastHeads=sig;ol.replaceChildren();
+            heads.forEach((head,i)=>{
+              const li=document.createElement('li');const a=document.createElement('a');
+              if(!head.id)head.id='ed-lesson-'+(p.dataset.roundId||'day')+'-'+(i+1);
+              a.href='#'+head.id; a.textContent=head.textContent.trim().replace(/\s+/g,' ');
+              a.addEventListener('click',()=>{if(!media.matches)shell.open=false;});
+              li.append(a);ol.append(li);
+            });
+          }
+          decorate(p);
+        }
+        const observer=new MutationObserver(mutations=>{
+          if(!mutations.some(m=>m.target===main||m.target.closest?.('.round-panel,#fx5TocHost')))return;
+          if(!queued){queued=true;requestAnimationFrame(update);}
+        });
+        observer.observe(main,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']});
+        update();
+      }
+    }
+    return true;
+  }
+
   function boot() {
     initTheme();
     initModelToggle();
@@ -6613,7 +6807,7 @@
     initStudyTimer();   // 탭바의 초소형 공부 타이머 — 복제(initStickyNav) 전에 넣어야 고정 탭바에도 함께 복사된다
     initCalc();         // 🧮 계산기 버튼도 같은 이유로 복제 전에 넣는다
     initAIHub();        // 💡 AI 해설 모음 버튼 — 🧮 옆(고정 탭바에도 함께 복제된다)
-    initSimNav();       // 🎮 시뮬레이터 탭 — 페이지 HTML 을 고치지 않고 탭 줄에 끼운다(2026-12-15)
+    if (!initEditorialUI()) initSimNav(); // legacy fallback
     initStudySections(); // 📚 오늘의 공부 해당 절 보기 — 해설 옆 칩 + 모달
     initAIExplain();    // 💡 추가 AI 해설 요청·📖 AI 답변 보기 (문제가 그려진 뒤 MutationObserver 가 채운다)
     initErrorReport();  // ⚠️ 오류 신고 — 문제 카드마다 작은 버튼(Phase 4)
