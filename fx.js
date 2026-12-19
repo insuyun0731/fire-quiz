@@ -7864,7 +7864,7 @@
   function forgetBarrel() { barrelSeenAt = 0; barrelSeenBy = null; }
   function markBarrel(e) {
     if (!isPenPtr(e) || contactPen === e.pointerId) return;
-    if (barrelBits(e)) { barrelSeenAt = nowMs(); barrelSeenBy = e.pointerId; }
+    if (barrelBits(e) || (e.type === "pointerdown" && barrelChanged(e))) { barrelSeenAt = nowMs(); barrelSeenBy = e.pointerId; }
     else if (barrelChanged(e)) forgetBarrel(); // a reported hover release
   }
   function hasBarrel(e) {
@@ -7875,30 +7875,15 @@
     if (isPenPtr(e)) penSeenAt = nowMs();
   }
 
-  /* ── 펜/손가락 — 필기 모드가 켜져 있는 동안 레이어가 **늘** 손을 받는다 ─────
-     2026-12-14(4차) 갤탭 실사용(윤인수 님): "필기 모드에서 S펜으로 글씨를 쓰려
-     하면 화면이 스크롤로 내려간다".
-     원인: 3차에서 레이어 기본을 pointer-events:none · touch-action:pan-x pan-y
-     pinch-zoom 으로 두고 펜이 **호버한 뒤에만** JS 로 잠깐 펜을 받게 했다. 그런데
-     크롬 PWA 에서 S펜은 호버 없이 닿고, 브라우저 컴포지터는 손가락이 닿는 순간
-     touch-action:pan-y 를 보고 스크롤을 먼저 가져간다 — JS 가 pointerdown 에서
-     아무리 "이제 펜 받는다"로 바꿔도 이미 시작된 터치에는 효력이 없다.
-     고침: 필기 모드(st.on && !st.hide)일 때는 .live 가 **pointer-events:auto ·
-     touch-action:none**(CSS). 그래서 S펜은 첫 획부터 100% 캔버스에 그려지고
-     브라우저가 그 터치를 스크롤로 가로채지 않는다.
-     대신 손가락 스크롤을 우리가 직접 한다 — 한 손가락 드래그면 onMove 가
-     window.scrollBy(0, prevY - clientY), 두 손가락 이상이면 아무것도 하지 않는다.
-     · 펜이 닿아 있는 동안(2500ms)의 손바닥 터치는 긋지도, 스크롤하지도 않는다. */
-  var PAGE_TOUCH = "pan-x pan-y pinch-zoom";
+  /* 캔버스는 그림만 표시한다. 실제 버튼은 브라우저가 직접 눌러 주고,
+     필기 영역에만 touch-action을 미리 지정해 호버 없는 첫 획도 받는다. */
   var penArmed = false;
-  /* armPen() 은 이제 "필기 모드 상태를 CSS 클래스로 맞춘다"만 한다.
-     (호버 타이머로 펜을 잡았다 놓는 구조는 없앴다 — 호버 없이 닿는 S펜이 기준) */
   function armPen() {
     if (!canvas) return;
     var live = penArmAllowed();
     if (live === penArmed) return;
     penArmed = live;
-    canvas.classList.toggle("pen-arm", live);
+    document.documentElement.classList.toggle("fx-pen-input-on", live);
   }
   function penArmAllowed() { return !!(st.on && !st.hide); }
   /* 지우개 반지름 — 펜 굵기와 무관한 별도 3단 */
@@ -8093,7 +8078,7 @@
       }
     }
     if (st.eraseMode) {
-      if (isPenPtr(e) && tipDown(e)) eraseTravel(e.clientX, e.clientY);
+      if ((isPenPtr(e) && tipDown(e)) || (!isPenPtr(e) && (e.buttons & 1))) eraseTravel(e.clientX, e.clientY);
       return;
     }
     var d = st.drawing;
@@ -8313,16 +8298,10 @@
     "border-color:#FCD34D;box-shadow:0 2px 0 #B45309}",
     "@media (max-width:480px){.fx-pen-btn .fx-pen-tx{display:none}.fx-pen-btn{padding:0 7px}}",
 
-    /* 필기 레이어 — 필기 모드가 꺼져 있으면 보이기만 하고(획은 남는다) 손은 100% 통과.
-       2026-12-14(4차) 갤탭: 필기 모드 동안은 .live 가 **pointer-events:auto ·
-       touch-action:none**. 그래야 호버 없이 닿는 S펜이 첫 획부터 그려지고,
-       브라우저가 그 터치를 스크롤로 가로지 않는다.
-       손가락 스크롤은 fx.js 가 scrollBy 로 직접한다(touchDown/touchMove). */
-    ".fx-pen-layer{position:fixed;left:0;top:0;z-index:15;touch-action:pan-x pan-y pinch-zoom;display:none;pointer-events:none;will-change:transform}",
+    ".fx-pen-layer{position:fixed;left:0;top:0;z-index:15;display:none;pointer-events:none!important;will-change:transform}",
     ".fx-pen-layer.on{display:block}",
-    ".fx-pen-layer.live{pointer-events:auto;touch-action:none;cursor:crosshair}",
-    ".fx-pen-layer.live.pen-arm{pointer-events:auto}",
-
+    "html.fx-pen-input-on :is(.round-panel,.container){touch-action:none}",
+    
     /* 도구 바 — body 직속 · 화면 하단 고정 (스크롤·확대와 무관) */
     ".fx-pen-bar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;",
     "bottom:calc(10px + env(safe-area-inset-bottom,0px) + var(--fx-upd-h,0px));z-index:62;display:none;",
@@ -8605,18 +8584,7 @@
     document.body.appendChild(canvas);
     ctx = canvas.getContext("2d");
     sizeCanvas();
-    canvas.addEventListener("pointerdown", onDown);
-    canvas.addEventListener("pointermove", onMove);
-    canvas.addEventListener("pointerup", onUp);
-    canvas.addEventListener("pointercancel", onUp);
-    canvas.addEventListener("pointerleave", function (e) {
-      if (st.drawing || st.eraseMode) onUp(e);
-      if (isPenPtr(e)) armPen(false);      /* 펜이 화면을 떠났다 — 손가락은 늘 통과 */
-    });
-    canvas.addEventListener("pointerout", function (e) {
-      if (isPenPtr(e) && !e.relatedTarget) armPen(false);
-    });
-    /* 두 손가락 스크롤·핀치 가로채기(bindTouch)는 2026-12-14(3차)에 없앴다. */
+    /* document captures ink; the fixed canvas never intercepts ordinary taps. */
   }
 
   function setTool(t, quiet) {
@@ -9331,104 +9299,95 @@
   }
   function setHide(h) { st.hide = !!h; if (st.hide) armPen(false); paint(); }
 
-  /* ── S펜 배럴: 우클릭 메뉴 차단 · 꺼진 상태에서 원터치로 필기 모드 ── */
+  /* Separate native controls from ink without synthesizing clicks. */
   function inContent(t) {
-    var n = t && t.closest ? t.closest(".round-panel, .container") : null;
-    return !!n;
+    return !!(t && t.closest && t.closest(".round-panel,.container"));
   }
   function isInteractive(t) {
-    return !!(t && t.closest && t.closest("a, button, input, select, textarea, summary, label, .sim-wrap, .topbar, .fx-pen-bar, .fx-pen-tab, .fx-er-float, .fx-sticky, [role=button], [contenteditable]"));
+    return !!(t && t.closest && t.closest("a,button,input,select,textarea,summary,label,video,audio,iframe,[tabindex],.fx-hide-num .fx-kv,.sim-wrap,.topbar,.fx-pen-bar,.fx-pen-tab,.fx-er-float,.fx-sticky,[role=button],[role=tab],[role=radio],[role=checkbox],[contenteditable]"));
   }
   function bindPenGlobal() {
-    /* ① contextmenu — S펜을 최근(600ms) 만졌거나 펜 포인터면 막는다. 안드로이드 삼성
-       브라우저/크롬에서 사이드 버튼 누른 채 탭하면 뜨는 우클릭 메뉴를 없앤다.
-       마우스 우클릭·손가락 길게 누르기는 그대로 둔다. */
-    document.addEventListener("contextmenu", function (e) {
-      var recent = penSeenAt && (nowMs() - penSeenAt) < 600;
-      if (!recent && !isPenPtr(e)) return;
+    var inkPointer = null, blockedPalm = Object.create(null);
+    function eligible(e) { return inContent(e.target) && !isInteractive(e.target); }
+    function begin(e) {
+      if (inkPointer !== null && inkPointer !== e.pointerId) return;
+      if (isPenPtr(e) && !tipDown(e)) { markBarrel(e); return; }
+      if (!isPenPtr(e) && e.button !== 0) return;
+      inkPointer = e.pointerId;
       e.preventDefault();
       e.stopPropagation();
-    }, true);
-
-    /* ② 호버(pointermove/pointerover) 중 S펜 배럴 상태 캐싱 + 펜이 감지되는 동안만 레이어가 펜을 받는다 */
-
-    function engageBarrel(e) {
-      if (!inContent(e.target) || isInteractive(e.target) || !tipDown(e) || !hasBarrel(e)) return false;
-      e.preventDefault();
-      e.stopPropagation();
-      st.hide = false;
-      setOn(true);
-      st.barrel = true; contactPen = e.pointerId; barrelReported = barrelBits(e);
-      forgetBarrel();
-      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-      __rid = (anchorAt(e.clientX, e.clientY) || {}).rid || "";
-      beginErase(e.clientX, e.clientY);
-      return true;
+      onDown(e);
     }
-    document.addEventListener("pointermove", function (e) {
-      lastPointerType = e.pointerType || "mouse";
-      if (!isPenPtr(e)) return;
-      penSeenAt = nowMs();
-      if (!st.on && engageBarrel(e)) return;
-      markBarrel(e);
-      /* S펜이 호버하는 동안에만 레이어가 펜을 받는다(지우개 링·배럴 감지).
-         touch-action 은 펜이 실제로 닿기 전에는 건드리지 않는다 — 손가락 스크롤·
-         핀치 줌은 늘 브라우저 기본 그대로. */
-      if (penArmAllowed()) armPen(true, !!(st.drawing || st.eraseMode));
-      /* 지우개 도구로 호버만 해도 링이 펜을 따라온다 */
-      if (st.on && !st.hide && !st.eraseMode && st.tool === "er") ringAt(e.clientX, e.clientY);
+    document.addEventListener("contextmenu", function (e) {
+      if (!isPenPtr(e) && !(lastPointerType === "pen" && penSeenAt && nowMs()-penSeenAt < 600)) return;
+      e.preventDefault();
+      e.stopPropagation();
     }, true);
     document.addEventListener("pointerover", function (e) {
-      if (!isPenPtr(e)) return;
-      lastPointerType = e.pointerType;
-      penSeenAt = nowMs();
-      markBarrel(e);
-      if (penArmAllowed()) armPen(true, !!(st.drawing || st.eraseMode));
+      if (isPenPtr(e)) markBarrel(e);
     }, true);
-
-    /* ③ 필기 모드에서 S펜이 닿는 순간 —
-       ⓐ 더블탭 호출은 없앴다: 갤탭에서는 S펜 더블탭이 삼성 노트를 여는 시스템
-          단축키라, 우리 필기 모드가 켜지기 전에 노트 앱이 먼저 열렸다.
-          필기 모드는 ✏️ 버튼으로만 켜고, 배럴(사이드) 버튼을 누른 채 톡 만 보조로 허용한다.
-       ⓑ 필기 모드 ON 인데 호버 없이 바로 닿은 펜 — document 캡처에서 첫 점부터
-          이어받아 onDown 으로 넘긴다(레이어가 아직 펜을 받기 전이어도 끊기지 않게). */
     document.addEventListener("pointerdown", function (e) {
       lastPointerType = e.pointerType || "mouse";
-      /* 손가락 — 레이어가 직접 받아 touchDown/touchMove 가 스크롤한다(2026-12-14 4차).
-         여기서는 펜 판정만 건너뛴다. */
-      if (e.pointerType === "touch") return;
-      if (!isPenPtr(e)) return;
-      penSeenAt = nowMs();
-
-      if (!st.on) {
-        if (!engageBarrel(e)) markBarrel(e);
+      if (e.pointerType === "touch") {
+        if (penArmAllowed() && (st.drawing || st.eraseMode)) {
+          blockedPalm[e.pointerId] = true;
+          e.preventDefault(); e.stopPropagation();
+        } else if (penArmAllowed() && eligible(e)) touchDown(e);
         return;
       }
-      if (st.hide) { armPen(false); return; }
-
-      /* 필기 모드 ON — 펜이 닿는 순간부터 레이어가 펜을 받는다 */
-      armPen(true, true);
-      if (e.target === canvas) return;                 /* 레이어가 직접 받았다 — onDown 이 처리 */
-      if (isInteractive(e.target) || !inContent(e.target)) return;
-      e.preventDefault();
-      e.stopPropagation();
-      onDown(e);                                       /* 첫 획부터 끊김 없이 */
+      if (isPenPtr(e)) {
+        penSeenAt = nowMs();
+        markBarrel(e);
+        if (eligible(e) && tipDown(e) && !st.on && !st.hide && hasBarrel(e)) setOn(true);
+      }
+      if (penArmAllowed() && eligible(e)) begin(e);
     }, true);
-
-    /* 펜을 떼면 레이어는 곧바로 손을 놓는다 — 곧이어 오는 손가락 스크롤·핀치가 바로 된다.
-       (바로 뒤따르는 contextmenu 차단을 위해 penSeenAt 은 남겨 둔다.) */
-    document.addEventListener("pointerup", function (e) {
+    document.addEventListener("pointermove", function (e) {
       lastPointerType = e.pointerType || "mouse";
+      if (e.pointerType === "touch") {
+        if (penArmAllowed()) touchMove(e);
+        return;
+      }
+      if (inkPointer === e.pointerId) { onMove(e); return; }
       if (!isPenPtr(e)) return;
       penSeenAt = nowMs();
-      /* 레이어가 아닌 곳에서 펜이 떼진 경우(배럴 원터치 등)도 획·지우개를 확실히 닫는다 */
-      if (e.target !== canvas && (st.drawing || st.eraseMode)) { try { onUp(e); } catch (err) {} }
-      armPen(false);
+      markBarrel(e);
+      if (eligible(e) && tipDown(e) && hasBarrel(e) && !st.hide) {
+        if (!st.on) setOn(true);
+        if (penArmAllowed()) { begin(e); return; }
+      }
+      if (penArmAllowed() && eligible(e) && !tipDown(e) && (st.tool === "er" || hasBarrel(e))) ringAt(e.clientX,e.clientY);
+      else if (inkPointer === null) ringHide();
+    }, true);
+    function end(e) {
+      if (e.pointerType === "touch") { touchUp(e); return; }
+      if (isPenPtr(e)) penSeenAt = nowMs();
+      if (inkPointer === e.pointerId) { inkPointer = null; onUp(e); }
+      else if (isPenPtr(e)) { forgetBarrel(); if (inkPointer === null) ringHide(); }
+    }
+    document.addEventListener("pointerup", function (e) {
+      if (blockedPalm[e.pointerId]) {
+        e.preventDefault(); e.stopPropagation();
+        // Chromium's native pointer click follows pointerup in the same dispatch cycle.
+        setTimeout(function () { delete blockedPalm[e.pointerId]; }, 0);
+      }
+      end(e);
+    }, true);
+    document.addEventListener("click", function (e) {
+      if (e.pointerType === "touch" && blockedPalm[e.pointerId]) {
+        e.preventDefault(); e.stopImmediatePropagation();
+      }
     }, true);
     document.addEventListener("pointercancel", function (e) {
-      if (isPenPtr(e) && e.target !== canvas) onUp(e);
-      armPen(false);
+      delete blockedPalm[e.pointerId]; end(e);
     }, true);
+    document.addEventListener("lostpointercapture", function (e) {
+      if (e.target === canvas && inkPointer === e.pointerId) end(e);
+    }, true);
+    window.addEventListener("blur", function () {
+      if (inkPointer !== null) { inkPointer = null; onUp(); }
+      touchUp(); forgetBarrel(); ringHide(); blockedPalm = Object.create(null);
+    });
   }
 
   /* ── 시작 ─────────────────────────────────────────────── */
