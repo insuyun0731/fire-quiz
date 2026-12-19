@@ -1103,6 +1103,7 @@
         '<span class="fx-st-ico" data-fx-st-ico aria-hidden="true">▶</span>' +
         '<span class="fx-st-clock" data-fx-st-clock>00:00</span>' +
       '</button>' +
+      '<span class="fx-st-signal" aria-hidden="true"><i></i><i></i><i></i></span>' +
       '<span class="fx-st-extra">' +
         '<button type="button" class="fx-st-save" data-fx-st-save title="지금까지 한 시간을 공부시간 기록에 더합니다" hidden>저장</button>' +
         '<button type="button" class="fx-st-undo" data-fx-st-undo title="초기화한 시간을 되돌립니다" hidden>되돌리기</button>' +
@@ -6693,17 +6694,13 @@
     const tracker = original.find(a=>a.classList.contains('nav-badge--study') && a.href.includes('/study-tracker/'));
     const trackerHref=tracker ? tracker.href : new URL('../study-tracker/',location.href).href;
     const routes = [
-      ['home.html','홈','home'], [trackerHref,'공부시간','clock'], ['study.html','강의','lecture'], ['radio.html','듣기','listen'],
-      ['preview-private.html','웹툰','comic'],
-      ['index.html','문제풀이','quiz']
+      ['home.html','홈','home'], ['radio.html','듣기','listen'], ['study.html','강의','lecture'],
+      ['index.html','문제풀이','quiz'], ['preview-private.html','웹툰','comic'], [trackerHref,'공부시간','clock']
     ];
     const glyphs={
       home:['M2.9 20.6v-9.2L12 3.5l9.1 7.9v9.2H2.9z','M9 20.5v-5.2a3 3 0 0 1 6 0v5.2','M7 9.3 12 5l5 4.3'],
       lecture:['M12 5.8c-2.8-2-6.1-2.5-9-1.6v14c2.9-.8 6.2-.4 9 1.7 2.8-2.1 6.1-2.5 9-1.7v-14c-2.9-.9-6.2-.4-9 1.6z','M12 5.8V20M6 8.5c1.3 0 2.4.3 3.5 1M6 12c1.3 0 2.4.3 3.5 1m5-3.5c1.1-.7 2.2-1 3.5-1','M14.5 13c1.1-.7 2.2-1 3.5-1'],
       listen:['M3.2 13v-1a8.8 8.8 0 0 1 17.6 0v1m-17.6-.4h2.3a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-3.4a2 2 0 0 1 1.2-2zM20.8 12.6h-2.3a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2H20a2 2 0 0 0 2-2v-3.4a2 2 0 0 0-1.2-2z','M9.8 13.8v2.4m4.4-2.4v2.4','M12 12.3v5.4'],
-      comic:['M7 3.8h12a2 2 0 0 1 2 2v12.4M4.7 6.6h11.7a1.8 1.8 0 0 1 1.8 1.8v11a1.8 1.8 0 0 1-1.8 1.8H4.7a1.8 1.8 0 0 1-1.8-1.8v-11a1.8 1.8 0 0 1 1.8-1.8Z','M3 15h15M10.5 15v6.1','M10.5 9.1v3.5m-1.75-1.75h3.5m-7.2 7.15h3m4.5 0h3'],
-      calc:['M6 3.5h12a1.8 1.8 0 0 1 1.8 1.8v13.4a1.8 1.8 0 0 1-1.8 1.8H6a1.8 1.8 0 0 1-1.8-1.8V5.3A1.8 1.8 0 0 1 6 3.5Z','M7.5 7h9v3h-9zM8 13.5h.5m3.25 0h.5m3.25 0h.5','M8 17h.5m3.25 0h.5m3.25 0h.5'],
-      explain:['M4.5 5.5h15a1.8 1.8 0 0 1 1.8 1.8v9a1.8 1.8 0 0 1-1.8 1.8h-6.6l-4.35 3v-3H4.5a1.8 1.8 0 0 1-1.8-1.8v-9a1.8 1.8 0 0 1 1.8-1.8Z','M6.8 14.5h9.9M6.8 11.7h3.2','M15.4 7.6v4.4m-2.2-2.2h4.4'],
       clock:['M5.9 5.9a8.65 8.65 0 1 1-.1.1z','M12 7.4v5.2l3.2 1.75','M10 2.2h4m4.2 2.6 1.7-1.45'],
       quiz:['M8 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3','M9 3h6v4H9zM8 17h8','M8 12.7l2.1 2.1L16 9.5'],
       record:['M3.5 4v15.4c0 .7.4 1.1 1.1 1.1H21','M8 17v-4m5 4V9m5 8V6','M7.2 9.5 12 6l3.2 1.6 4.5-4.2m-2.2-.3 2.5-.1-.1 2.5']
@@ -6711,6 +6708,23 @@
     function icon(key){
       const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
       svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('sp-nav-glyph');
+      if (key==='comic' || key==='explain') {
+        const art = key==='comic' ? [
+          ['comic-stack','M6.1 5.4 18.7 3c.8-.15 1.5.4 1.65 1.2l2.1 12.2c.1.8-.4 1.6-1.2 1.7l-1.95.35'],
+          ['comic-paper','M4.1 5.5h12.8c1 0 1.9.85 1.9 1.9v11.55c0 1.05-.9 1.9-1.9 1.9H4.1c-1.05 0-1.9-.85-1.9-1.9V7.4c0-1.05.85-1.9 1.9-1.9Z'],
+          ['comic-mint','M5 8.25h5.2v5.35H5Z'],
+          ['comic-coral','M11.85 8.25h4.2v9.95h-4.2Z'],
+          ['comic-spark','M7.6 9.15v3.5M5.85 10.9h3.5'],
+          ['comic-ink','M5 15.75h5.2M5 18h3.4M13.1 13.35l1.65-1.2']
+        ] : [
+          ['explain-bulb','M8 16.6c0-1.8-.65-2.45-1.6-3.35a6.2 6.2 0 1 1 9.2-1.05c-.85 1.05-1.6 2.2-1.6 4.4Z'],
+          ['explain-core','M9 16.4v-4.7l2 1.05 2-1.05v4.7M8.9 19h4.2m-3.2 2h2.2'],
+          ['explain-star','M19 2.2l.8 2.45L22.2 5.5l-2.4.8-.8 2.45-.85-2.45-2.35-.8 2.35-.85Z']
+        ];
+        svg.setAttribute('class','sp-nav-glyph '+(key==='comic'?'sp-comic-glyph':'sp-explain-glyph'));
+        art.forEach(([cls,d])=>{const p=document.createElementNS(ns,'path');p.setAttribute('class',cls);p.setAttribute('d',d);svg.append(p);});
+        return svg;
+      }
       glyphs[key].forEach((d,i)=>{
         const path=document.createElementNS(ns,'path');path.setAttribute('d',d);
         path.classList.add(i===0?'sp-glyph-frame':i===2?'sp-glyph-accent':'sp-glyph-detail');svg.append(path);
@@ -6744,17 +6758,16 @@
     });
     const replaced = new Set(['home.html','study-tracker','study.html','radio.html','index.html','pe.html','essay.html','preview-private.html','sim.html']);
     const timer = nav.querySelector('[data-fx-st]');
-    const ops = document.createElement('div'); ops.className='ed-direct-controls';
-    function control(selector, label, key) {
-      const b=nav.querySelector(selector);
-      if(!b)return;
-      const name=document.createElement('span');name.textContent=label;
-      b.className='ed-direct-control ed-direct--'+key;
-      b.replaceChildren(icon(key),name);
-      ops.append(b);
+    const calc=nav.querySelector('[data-fx-calc-open]');
+    if(calc)calc.remove();  // the already initialized calculator opens from the pencil case
+    const explain=nav.querySelector('[data-fx-aihub-open]');
+    if(explain){
+      explain.className='ed-explain-button';
+      explain.setAttribute('aria-label','AI 해설 모음 열기');
+      explain.title='AI 해설 모음';
+      explain.replaceChildren(icon('explain'));
+      links.append(explain);
     }
-    control('[data-fx-calc-open]','계산기','calc');
-    control('[data-fx-aihub-open]','해설','explain');
     const extra=document.createElement('div');extra.className='ed-direct-links';
     original.forEach(a=>{
       const name=match(a);
@@ -6771,7 +6784,6 @@
     nav.prepend(links);
     const workbar=document.createElement('div');workbar.className='ed-workbar';
     if(timer)workbar.append(timer);
-    if(ops.childElementCount)workbar.append(ops);
     if(workbar.childElementCount)nav.append(workbar);
     nav.dataset.edReady = '1';
     if (extra.childElementCount) {
