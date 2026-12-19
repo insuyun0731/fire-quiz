@@ -845,6 +845,7 @@
 
     /* 듣기 화면을 떠나 있으면 라디오 미니 플레이어는 감춘다 — 다른 화면에서 소리·버튼이 겹치지 않게 */
     body.rv-away .fx5-rp-mini { display: none !important; }
+    .pagenav.fx-navbar > #songNow.song-now { grid-column: 1/-1 !important; min-width:0; margin:0; }
 
     /* ── 요일 카드 안의 회차(날짜) 버튼 ── */
     .pc-eps { margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--line); }
@@ -6277,6 +6278,25 @@
     var nowWords = document.getElementById("songNowWords");
     var nowLine = document.getElementById("songNowLine");
     var nowProgress = document.getElementById("songNowProgress");
+    function dockSongHeader() {
+      var fixed=document.querySelector(".pagenav.fx-navbar[data-ed-ready]");
+      if(!nowCard || !fixed)return;
+      var place=document.createComment("song-now home");
+      nowCard.before(place);
+      function placeCard(){
+        if(fixed.classList.contains("is-on") && document.body.classList.contains("rv-song")){
+          if(nowCard.parentNode!==fixed)fixed.appendChild(nowCard);
+        } else if(nowCard.previousSibling!==place) {
+          place.after(nowCard);
+        }
+      }
+      var changes=new MutationObserver(placeCard);
+      changes.observe(fixed,{attributes:true,attributeFilter:["class"]});
+      changes.observe(document.body,{attributes:true,attributeFilter:["class"]});
+      placeCard();
+    }
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",dockSongHeader,{once:true});
+    else dockSongHeader();
     function updateNow(k) {
       if (!nowCard) return;
       var s = songs[idx];
