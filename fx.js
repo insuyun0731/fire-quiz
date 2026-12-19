@@ -7616,8 +7616,17 @@
     var v=penViewport();
     sizePenPanel(bar,v);
     bar.dataset.side=st.tabPos.side;
-    if(v.compact)bar.style.removeProperty("top");
-    else {
+    if(v.compact){
+      bar.style.removeProperty("top");
+      if(bar.classList.contains("on")) {
+        var top=bar.getBoundingClientRect().top;
+        var th=tabBtn.offsetHeight, eh=quickEraser&&!quickEraser.hidden?quickEraser.offsetHeight+5:0;
+        var desired=Math.round(v.top+v.height*st.tabPos.ratio);
+        var y=Math.max(v.top+5,Math.min(desired,top-th-eh-6));
+        tabBtn.style.top=Math.round(y)+"px";
+        if(quickEraser&&!quickEraser.hidden)quickEraser.style.top=Math.round(y+th+5)+"px";
+      }
+    } else {
       var tab=tabBtn.getBoundingClientRect();
       var y=Math.max(v.top+12,Math.min(tab.top,v.top+v.height-bar.offsetHeight-12));
       bar.style.top=Math.round(y)+"px";
@@ -7633,7 +7642,7 @@
     placeTab({side:p.side==="left"?"right":"left",ratio:p.ratio});
     saveTabPos();
   }
-  function setFold(f) { st.fold=!!f; paint(); }
+  function setFold(f) { st.fold=!!f; paint(); if(st.fold)placeTab(st.tabPos); }
   function clampFloats() { placeTab(st.tabPos); placeErFloat(); }
   function roundOf(p) {
     if (!quizPen) return p.getAttribute("data-round-id") || "unknown";
