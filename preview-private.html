@@ -1637,7 +1637,7 @@
         e.status === "ready" && review.ids.has(e.id);
     }
     function configureReview(m) {
-      if (new URLSearchParams(location.search).get("review") !== "today" || !m) return;
+      if (!m) return;
       var until = Date.parse(m.until);
       var span = until - Date.now();
       if (!Number.isFinite(span) || span <= 0 || span > 86400000) return;
@@ -2792,7 +2792,6 @@
     function stateUrl(st) {
       var q = [];
       function add(k, v) { q.push(encodeURIComponent(k) + "=" + encodeURIComponent(v)); }
-      if (reviewActive()) add("review", "today");
       if (st.ep) add("ep", st.ep);
       if (st.listOpen) add("list", "1");
       if (st.tab === "pilot") add("tab", "pilot");
