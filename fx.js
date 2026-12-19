@@ -6665,7 +6665,7 @@
           a.title = "오프라인 — 공부시간 트래커는 연결되면 열립니다";
         } else {
           a.removeAttribute("data-offline");
-          a.title = "공부시간 트래커로 이동";
+          a.title = "집중실로 이동";
         }
       });
     }
@@ -6695,7 +6695,7 @@
     const trackerHref=tracker ? tracker.href : new URL('../study-tracker/',location.href).href;
     const routes = [
       ['home.html','홈','home'], ['radio.html','듣기','listen'], ['study.html','강의','lecture'],
-      ['index.html','문제풀이','quiz'], ['preview-private.html','웹툰','comic'], [trackerHref,'공부시간','clock']
+      ['index.html','문제풀이','quiz'], ['preview-private.html','웹툰','comic'], [trackerHref,'집중실','clock']
     ];
     const glyphs={
       home:['M2.9 20.6v-9.2L12 3.5l9.1 7.9v9.2H2.9z','M9 20.5v-5.2a3 3 0 0 1 6 0v5.2','M7 9.3 12 5l5 4.3'],
