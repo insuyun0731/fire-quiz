@@ -7386,6 +7386,7 @@
     { id: "p4", label: "형광 파랑", ico: "🔵", tool: "hi",  color: "#8CD3FF", size: 7 }
   ];
   var SIZE_MIN = 0.5, SIZE_MAX = 30;
+  var DEFAULT_WIDTH = { pen:2, cal:3, hi:7, line:2 };
   var ZOOM_MIN = 1.0, ZOOM_MAX = 3;
   var SNAP_MS = 500;          /* 끝에서 이만큼 머무르면 직선 보정 */
   var PEN_GRACE_MS = 2500;    /* 펜이 닿은 뒤 이 시간 동안은 손바닥을 무시 */
@@ -7394,7 +7395,7 @@
     on: false, hide: false,
     fold: false,           /* 2026-12-17 — 도구 패널을 접었나(필기 모드는 그대로) */
     tabPos: null,          /* 필기탭을 끌어 옮긴 자리 {x,y} — 없으면 오른쪽 가장자리 */
-    tool: "pen", color: COLORS[5], size: 2,
+    tool: "pen", penTool: "pen", color: COLORS[5], size: 2, widths: Object.assign({}, DEFAULT_WIDTH),
     rounds: {},            /* roundId → { at, strokes: [ {b,sig,t,c,w,pts,pv} ] } */
     at: 0, drawing: null, barrel: false, eraseMode: false,
     undo: [], syncAt: 0, note: "", noteUntil: 0, bound: false,
@@ -7402,6 +7403,7 @@
   };
 
   var canvas = null, ctx = null, bar = null, noteEl = null, btn = null, hintEl = null;
+  var quickEraser = null;
   var tabBtn = null;     /* 2026-12-17 — 오른쪽 가장자리 필기탭(상단 필기메뉴를 대신한다) */
   var menuRow = null, swapBtn = null;
   var dpr = 1, W = 0, H = 0, frame = 0, saveT = 0, syncT = 0;
@@ -7474,6 +7476,11 @@
     var y=Math.max(upper,Math.min(Math.max(upper,h-tabBtn.offsetHeight-24),Math.round(h*st.tabPos.ratio)));
     tabBtn.dataset.side=st.tabPos.side;
     tabBtn.style.top=y+"px";
+    if (quickEraser) {
+      var below = y + tabBtn.offsetHeight + 5;
+      quickEraser.dataset.side = st.tabPos.side;
+      quickEraser.style.top = (below + 44 <= h - 5 ? below : Math.max(6,y-49)) + "px";
+    }
     placeDockPanel();
   }
   function placeDockPanel() {
@@ -7743,6 +7750,30 @@
     c.globalAlpha = 1;
   }
 
+  // Sweep the tilted nib between samples, including sparse fast pen movement.
+  function paintNib(c, a, b, w0, w1) {
+    var cs = Math.cos(-.62), sn = Math.sin(-.62);
+    var dx = b[0]-a[0], dy=b[1]-a[1], len=Math.hypot(dx,dy);
+    var major0=Math.max(1.2,w0*1.9), minor0=Math.max(.8,w0*.62);
+    var major1=Math.max(1.2,w1*1.9), minor1=Math.max(.8,w1*.62);
+    if (len > .01) {
+      var u=(-dy*cs+dx*sn)/len, v=(dy*sn+dx*cs)/len;
+      function edge(major,minor) {
+        var h=Math.hypot(major*u,minor*v);
+        var x=major*major*u/h, y=minor*minor*v/h;
+        return [x*cs-y*sn,x*sn+y*cs];
+      }
+      var e0=edge(major0,minor0), e1=edge(major1,minor1);
+      c.beginPath();
+      c.moveTo(a[0]+e0[0],a[1]+e0[1]); c.lineTo(a[0]-e0[0],a[1]-e0[1]);
+      c.lineTo(b[0]-e1[0],b[1]-e1[1]); c.lineTo(b[0]+e1[0],b[1]+e1[1]);
+      c.closePath(); c.fill();
+    }
+    c.beginPath();
+    c.ellipse(b[0],b[1],major1,minor1,-.62,0,Math.PI*2);
+    c.fill();
+  }
+
   /** 한 획 — pts 는 화면 좌표 배열 */
   function paintStroke(c, s, pts) {
     if (!pts || !pts.length) return null;
@@ -7755,24 +7786,10 @@
       return;
     }
     if (s.t === "cal") {
-      /* 캘리그래피 — 비스듬한 타원 팁을 찍어 나간다 */
-      var step = Math.max(1.5, (Number(s.w) || 2) * 0.7);
-      var last = pts[0];
-      c.save();
-      for (var q = 0; q < pts.length; q++) {
-        var pt = pts[q];
-        if (q) {
-          var dx = pt[0] - last[0], dy = pt[1] - last[1];
-          var d = Math.sqrt(dx * dx + dy * dy);
-          if (d < step) continue;
-        }
-        var wv = widthAt(s, q);
-        c.beginPath();
-        c.ellipse(pt[0], pt[1], Math.max(1.2, wv * 1.9), Math.max(0.8, wv * 0.62), -0.62, 0, Math.PI * 2);
-        c.fill();
-        last = pt;
+      for (var q=0;q<pts.length;q++) {
+        var prev=Math.max(0,q-1);
+        paintNib(c,pts[prev],pts[q],widthAt(s,prev),widthAt(s,q));
       }
-      c.restore();
       resetCTX(c);
       return;
     }
@@ -8064,7 +8081,9 @@
       var released = !reported && (barrelChanged(e) || (barrelReported && (e.buttons & 1) !== 0));
       if (st.barrel && released) {
         st.barrel = false; st.eraseMode = false; barrelReported = false; lastErase = null;
-        forgetBarrel(); ringHide(); paint();
+        forgetBarrel(); ringHide();
+        if (st.tool !== "er") hideErFloat();
+        paint();
         if (st.tool !== "er" && tipDown(e)) onDown(e);
         else if (st.tool === "er" && tipDown(e)) beginErase(e.clientX, e.clientY);
         return;
@@ -8104,10 +8123,8 @@
     ctx2.setTransform(dpr, 0, 0, dpr, 0, OVERSCAN * dpr);
     styleOf(ctx2, d.s);
     if (d.s.t === "cal") {
-      ctx2.beginPath();
-      var wv = widthAt(d.s, d.s.pts.length - 1);
-      ctx2.ellipse(e.clientX, e.clientY, Math.max(1.2, wv * 1.9), Math.max(0.8, wv * 0.62), -0.62, 0, Math.PI * 2);
-      ctx2.fill();
+      var qi=d.s.pts.length-1;
+      paintNib(ctx2,p1,project(d.s.pts[qi],rect),widthAt(d.s,qi-1),widthAt(d.s,qi));
     } else {
       ctx2.lineWidth = widthAt(d.s, d.s.pts.length - 1);
       ctx2.beginPath();
@@ -8125,6 +8142,7 @@
     forgetBarrel(); ringHide();
     if (st.eraseMode) {
       st.eraseMode = false;
+      if (st.tool !== "er") hideErFloat();
       paint();
       return;
     }
@@ -8499,6 +8517,12 @@
     ".fx-pen-tab[data-side=left]{left:0;right:auto;border-radius:0 15px 15px 0;border-left:0;border-right:1px solid}",
     ".fx-pen-tab[data-side=right]{right:0;left:auto}",
     ".fx-pen-tab{touch-action:none}",
+    ".fx-er-quick{position:fixed;right:2px;z-index:61;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:12px;border:1px solid #9baabd;background:#f6f8fb;color:#234063;box-shadow:0 3px 10px #0f172a25;cursor:pointer;touch-action:manipulation}",
+    ".fx-er-quick[data-side=left]{left:2px;right:auto}",
+    ".fx-er-quick[hidden]{display:none!important}",
+    "html[data-theme=dark] .fx-er-quick{background:#24334a;color:#dbeafe;border-color:#5c7290}",
+    ".fx-er-quick[aria-pressed=true],html[data-theme=dark] .fx-er-quick[aria-pressed=true]{background:#1d4ed8;color:white;border-color:#93c5fd}",
+    "@media print{.fx-er-quick{display:none!important}}",
     ".fx-pen-bar[data-side]{bottom:auto;margin:0;width:min(298px,calc(100vw - 62px));max-height:calc(100dvh - 24px);overflow:auto;justify-content:flex-start}",
     ".fx-pen-bar[data-side=left]{left:50px;right:auto}",
     ".fx-pen-bar[data-side=right]{right:50px;left:auto}",
@@ -8561,6 +8585,13 @@
     tabBtn.title="탭: 도구 열기 · 드래그: 왼쪽/오른쪽 도킹";
     tabBtn.innerHTML='<span class="fx-pen-tab-dot" aria-hidden="true"></span><span class="fx-pen-tab-ic" aria-hidden="true">'+penIcon("pen")+'</span><span class="fx-pen-tab-tx">필기</span>';
     document.body.appendChild(tabBtn);
+    quickEraser=el("button","fx-er-quick");
+    quickEraser.type="button"; quickEraser.hidden=true;
+    quickEraser.innerHTML=penIcon("er");
+    quickEraser.addEventListener("click",function () {
+      if (st.tool==="er") setTool(st.penTool); else setTool("er");
+    });
+    document.body.appendChild(quickEraser);
     readTabPos(); placeTab(st.tabPos);
     var start=null, blockClick=false;
     tabBtn.addEventListener("pointerdown",function(e){
@@ -8626,6 +8657,10 @@
 
   function setTool(t, quiet) {
     if (!t) return;
+    if (Object.prototype.hasOwnProperty.call(DEFAULT_WIDTH,t)) {
+      st.penTool=t;
+      st.size=st.widths[t];
+    } else if (t!=="er") return;
     st.tool = t;
     if (t === "er") st.hide = false;
     saveTool();
@@ -8637,7 +8672,7 @@
 
   function saveTool() {
     try {
-      localStorage.setItem(LS_TOOL, JSON.stringify({ tool: st.tool, color: st.color, size: st.size }));
+      localStorage.setItem(LS_TOOL, JSON.stringify({ tool: st.tool, penTool: st.penTool, color: st.color, size: st.size, widths: st.widths }));
     } catch (e) {}
   }
   function readTool() {
@@ -8648,7 +8683,18 @@
       if (!o || typeof o !== "object") return;
       if (o.tool && TOOLS.some(function (t) { return t.id === o.tool; })) st.tool = o.tool;
       if (o.color && /^#[0-9A-Fa-f]{3,8}$/.test(o.color)) st.color = o.color;
-      if (o.size != null) st.size = Math.max(SIZE_MIN, Math.min(SIZE_MAX, Number(o.size) || 2));
+      if (Object.prototype.hasOwnProperty.call(DEFAULT_WIDTH,o.penTool)) st.penTool=o.penTool;
+      if (st.tool!=="er") st.penTool=st.tool;
+      if (o.widths && typeof o.widths==="object") {
+        Object.keys(DEFAULT_WIDTH).forEach(function (k) {
+          var v=Number(o.widths[k]);
+          if (Number.isFinite(v) && v>=SIZE_MIN) st.widths[k]=Math.min(SIZE_MAX,v);
+        });
+      } else if (o.size != null) {
+        var old=Number(o.size);
+        if (Number.isFinite(old) && old>=SIZE_MIN) st.widths[st.penTool]=Math.min(SIZE_MAX,old);
+      }
+      st.size=st.widths[st.penTool];
     } catch (e) {}
   }
 
@@ -8716,10 +8762,7 @@
     rangeEl.setAttribute("aria-label", "펜 굵기 (0.5~30px)");
     sizeOut = el("span", "fx-pen-num", "2px");
     function onRange() {
-      st.size = Math.max(SIZE_MIN, Math.min(SIZE_MAX, Number(rangeEl.value) || 2));
-      if (st.tool === "er") setTool("pen", true);
-      paintSize();
-      saveTool();
+      setSize(Number(rangeEl.value));
     }
     rangeEl.addEventListener("input", onRange);
     rangeEl.addEventListener("change", onRange);
@@ -8880,7 +8923,7 @@
     x.type = "button";
     x.setAttribute("aria-label", "지우개 닫기 — 펜으로 돌아가기");
     x.title = "닫고 펜으로 돌아가기";
-    x.addEventListener("click", function (ev) { ev.preventDefault(); setTool("pen"); });
+    x.addEventListener("click", function (ev) { ev.preventDefault(); setTool(st.penTool); });
     hd.appendChild(x);
     erEl.appendChild(hd);
 
@@ -8922,7 +8965,7 @@
     pen.type = "button";
     pen.setAttribute("data-er-pen", "");
     pen.title = "지우개 닫고 펜으로 돌아가기";
-    pen.addEventListener("click", function (ev) { ev.preventDefault(); setTool("pen"); });
+    pen.addEventListener("click", function (ev) { ev.preventDefault(); setTool(st.penTool); });
     row2.appendChild(pen);
     erEl.appendChild(row2);
 
@@ -9177,13 +9220,16 @@
     var i = sizeDot.firstChild;
     if (i) { i.style.width = d + "px"; i.style.height = d + "px"; i.style.background = st.color; }
     if (sizeOut) sizeOut.textContent = (Math.round(st.size * 10) / 10) + "px";
-    if (rangeEl && Number(rangeEl.value) !== st.size) rangeEl.value = String(st.size);
+    if (rangeEl) {
+      rangeEl.disabled=st.tool==="er";
+      if (Number(rangeEl.value) !== st.size) rangeEl.value = String(st.size);
+    }
   }
 
   function applyPreset(p) {
-    st.tool = p.tool;
+    st.widths[p.tool]=p.size;
+    setTool(p.tool,true);
     st.color = p.color;
-    st.size = p.size;
     st.hide = false;
     saveTool();
     paint();
@@ -9228,6 +9274,13 @@
         (st.fold ? "필기탭 — 도구 펼치기 (필기 중)" : "필기탭 — 도구 접기 (필기 중)"));
       var tx = tabBtn.querySelector(".fx-pen-tab-tx");
       if (tx) tx.textContent = !st.on ? "필기" : (st.fold ? "필기중" : "필기");
+    }
+    if (quickEraser) {
+      var erActive=st.tool==="er" || st.eraseMode;
+      quickEraser.hidden=!st.on;
+      quickEraser.setAttribute("aria-pressed",String(erActive));
+      quickEraser.setAttribute("aria-label",erActive ? "빠른 지우개 끄기" : "빠른 지우개 켜기");
+      quickEraser.title=erActive ? "이전 펜으로 돌아가기" : "빠른 지우개";
     }
     if (bar) {
       /* 접힘(fold)은 필기 모드와 다르다 — 접어도 손은 그대로 화면 위에서 글을 쓴다 */
@@ -9325,13 +9378,14 @@
   }
   function setColor(c) {
     st.color = c;
-    if (st.tool === "er") st.tool = "pen";
+    if (st.tool === "er") setTool(st.penTool,true);
     saveTool();
     paint();
   }
   function setSize(v) {
+    if (!Number.isFinite(v) || st.tool==="er") return;
     st.size = Math.max(SIZE_MIN, Math.min(SIZE_MAX, Math.round(v * 10) / 10));
-    if (st.tool === "er") st.tool = "pen";
+    st.widths[st.tool]=st.size;
     saveTool();
     paint();
   }
@@ -9540,7 +9594,7 @@
 
   function api() {
     return {
-      version: "2.1",
+      version: "2.2",
       on: function (v) { setOn(v !== false); },
       off: function () { setOn(false); },
       isOn: function () { return st.on; },
