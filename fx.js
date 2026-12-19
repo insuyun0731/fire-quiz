@@ -8224,10 +8224,12 @@
       var r = st.rounds[a.rid];
       if (r && r.strokes.length) r.strokes.pop();
     } else {
+      var restoredAt = nowMs();
       for (var i = a.items.length - 1; i >= 0; i--) {
         var it = a.items[i];
         if (!st.rounds[it.rid]) st.rounds[it.rid] = { at: 0, strokes: [] };
         st.rounds[it.rid].strokes.splice(Math.min(it.i, st.rounds[it.rid].strokes.length), 0, it.s);
+        st.rounds[it.rid].at = restoredAt;
       }
     }
     __rid = a.rid || (a.items && a.items[0] && a.items[0].rid) || "";
@@ -8273,6 +8275,41 @@
     st.noteUntil = nowMs() + 1800;
     paintNote();
     return n;
+  }
+
+  /* Main tray: scope to the displayed lecture or the active problem set. */
+  function menuClearInk() {
+    if (st.drawing || st.eraseMode) return;
+    var ps = panels(), ids = [];
+    if (quizPen) {
+      ids = Array.from(new Set(ps.map(roundOf)));
+    } else if (ps.length) {
+      var score = -Infinity, active = ps[0];
+      ps.forEach(function (p) {
+        var r = p.getBoundingClientRect();
+        var h = Math.min(innerHeight, r.bottom) - Math.max(0, r.top);
+        if (h > score) { score = h; active = p; }
+      });
+      ids = [roundOf(active)];
+    }
+    ids = ids.filter(function (id) {
+      var r = st.rounds[id]; return !!(r && r.strokes && r.strokes.length);
+    });
+    if (!ids.length) { fxHint("지울 필기가 없습니다"); return; }
+    var label = quizPen ? "이 문제 세트" : "현재 강의";
+    if (!window.confirm(label + "의 필기를 모두 지울까요?\n답안과 포스트잇은 그대로 남습니다. '되돌리기'로 복구할 수 있습니다.")) return;
+    var items = [], at = nowMs();
+    ids.forEach(function (rid) {
+      var r = st.rounds[rid];
+      r.strokes.forEach(function (stroke, i) { items.push({rid:rid,i:i,s:stroke}); });
+      r.strokes = [];
+      r.at = at;
+    });
+    st.undo.push({type:"del",items:items});
+    if (st.undo.length > 40) st.undo.shift();
+    __rid = ids[0];
+    markChanged();
+    fxHint("필기 " + items.length + "획 지웠습니다 · ↶ 되돌리기");
   }
 
   /* ── 두 손가락: 넘기기 + 핀치 확대 ──────────────────────────
@@ -8513,7 +8550,7 @@
   }
 
   function penIcon(key) {
-    var d = {pen:"M4 20l4-1 11-11-3-3L5 16zM14 7l3 3", cal:"M6 16l10-12 4 4L8 19zM7 17c-1-1-4 0-4 4 2 0 5-1 5-3", hi:"M6 15l9-10 4 4-9 10zM6 15l-2 4 4-1m3 3h8",line:"M5 19L19 5M5 17v2h2m10-14h2v2",er:"M4 14l9-9 6 6-8 8H8zM8 10l7 7m-4 2h9",undo:"M9 6L4 11l5 5M4 11h10a5 5 0 015 5",eye:"M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5zm9 0h.01",hidden:"M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5zm1 7L20 5",calc:"M6 4h12v16H6zm3 4h6m-6 4h.01m3 0h.01m3 0h.01m-6 4h.01m3 0h.01m3 0h.01",hide:"M4 7h16M4 12h7m5 0h4M4 17h16",ai:"M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z",sticky:"M5 4h14v10l-5 5H5zm9 15v-5h5",fold:"M4 12h16",off:"M6 6l12 12M18 6L6 18"}[key];
+    var d = {pen:"M4 20l4-1 11-11-3-3L5 16zM14 7l3 3", cal:"M6 16l10-12 4 4L8 19zM7 17c-1-1-4 0-4 4 2 0 5-1 5-3", hi:"M6 15l9-10 4 4-9 10zM6 15l-2 4 4-1m3 3h8",line:"M5 19L19 5M5 17v2h2m10-14h2v2",er:"M4 14l9-9 6 6-8 8H8zM8 10l7 7m-4 2h9",undo:"M9 6L4 11l5 5M4 11h10a5 5 0 015 5",clear:"M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7",eye:"M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5zm9 0h.01",hidden:"M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5zm1 7L20 5",calc:"M6 4h12v16H6zm3 4h6m-6 4h.01m3 0h.01m3 0h.01m-6 4h.01m3 0h.01m3 0h.01",hide:"M4 7h16M4 12h7m5 0h4M4 17h16",ai:"M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z",sticky:"M5 4h14v10l-5 5H5zm9 15v-5h5",fold:"M4 12h16",off:"M6 6l12 12M18 6L6 18"}[key];
     return '<svg class="sp-pen-glyph" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/><path class="sp-pen-accent" d="M18 21h3"/></svg>';
   }
   function buildTab() {
@@ -8742,7 +8779,8 @@
     { k: "ai", ico: "💡", tx: "AI 해설", title: "AI 심화 해설 모음", run: menuAiHub },
     { k: "sticky", ico: "📌", tx: "포스트잇", title: "포스트잇 추가 — 메모 카드를 띄웁니다", run: function () { addSticky(); } },
     { k: "undo", ico: "↶", tx: "되돌리기", title: "한 획 되돌리기", run: function () { undo(); } },
-    { k: "eye", ico: "👁", tx: "숨기기", title: "필기 숨기기(읽기·스크롤 모드)", run: function () { setHide(!st.hide); } }
+    { k: "eye", ico: "👁", tx: "숨기기", title: "필기 숨기기(읽기·스크롤 모드)", run: function () { setHide(!st.hide); } },
+    { k: "clear", tx: "전체 지우기", title: "현재 강의·문제 세트의 필기만 지우기", run: menuClearInk }
   ];
 
   function menuOrderRead() {
