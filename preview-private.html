@@ -1816,7 +1816,8 @@
     function seriesFileKey(prefix, dir, key, fallbackVer) {
       return seriesDirSha(dir).then(function (map) {
         var sha = map[dir + key + ".jpg"] || "";
-        return prefix + "|" + key + "|" + (sha ? sha.slice(0, 12) + "-" + fallbackVer : fallbackVer);
+        if (sha) S.sha[dir + key + ".jpg"] = sha;
+        return prefix + "|" + key + "|cover-hd-v1|" + (sha ? sha.slice(0, 12) + "-" + fallbackVer : fallbackVer);
       });
     }
     var thumbMemo = {};      /* epId → { blob, url } (이 화면에서 이미 만든 썸네일) */
@@ -1881,35 +1882,41 @@
       }).catch(function () { return ""; });
     }
     /* 큰 표지 → 144×192 JPEG (회차 줄 54×72 · 작품 카드 72×96 의 2배). 캔버스로 줄여 캐시에 남긴다. */
-    function shrinkThumb(url) {
+    function shrinkThumb(url, high) {
       return new Promise(function (resolve, reject) {
         var im = new Image();
         im.decoding = "async";
         im.onload = function () {
           try {
-            var W = 144, H = 192;   /* 54×72(회차 줄) · 72×96(작품 카드) @2x */
+            var W = 144, H = 192;
+            if (high) {
+              var fit = Math.min(1, 600 / im.naturalWidth, 800 / im.naturalHeight);
+              W = Math.max(1, Math.round(im.naturalWidth * fit));
+              H = Math.max(1, Math.round(im.naturalHeight * fit));
+            }
             var cv = document.createElement("canvas");
             cv.width = W; cv.height = H;
             var g = cv.getContext("2d");
             var sc = Math.max(W / (im.naturalWidth || W), H / (im.naturalHeight || H));
             var dw = (im.naturalWidth || W) * sc, dh = (im.naturalHeight || H) * sc;
+            if (high) { g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; }
             g.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
-            cv.toBlob(function (b) { b ? resolve(b) : reject(new Error("toBlob")); }, "image/jpeg", 0.76);
+            cv.toBlob(function (b) { b ? resolve(b) : reject(new Error("toBlob")); }, "image/jpeg", high ? 0.9 : 0.76);
           } catch (e) { reject(e); }
         };
         im.onerror = function () { reject(new Error("thumb image")); };
         im.src = url;
       });
     }
-    function thumbLoad(ep) {
-      var key = thumbCacheKey(ep);
+    function thumbLoad(ep, high) {
+      var key = thumbCacheKey(ep) + (high ? "|cover-hd-v1" : "");
       return thumbCacheGet(key).then(function (hit) {
         if (hit) return hit;
         return thumbPathOf(ep).then(function (path) {
           if (!path) return null;
           return readBlob(path).then(function (big) {
             var u = URL.createObjectURL(big);
-            return shrinkThumb(u)
+            return shrinkThumb(u, high)
               .then(function (small) { try { URL.revokeObjectURL(u); } catch (e) {} thumbCachePut(key, small); return small; },
                     function (err) { try { URL.revokeObjectURL(u); } catch (e) {} throw err; });
           });
@@ -1924,7 +1931,7 @@
           if (hit) return hit;
           return readBlob(seriesThumbPath(key)).then(function (big) {
             var u = URL.createObjectURL(big);
-            return shrinkThumb(u).then(function (small) {
+            return shrinkThumb(u, true).then(function (small) {
               try { URL.revokeObjectURL(u); } catch (e) {}
               thumbCachePut(ck, small);
               return small;
@@ -1934,7 +1941,7 @@
       }).catch(function () {
         var list = seriesEps(key);
         var rep = list.length ? list[0] : null;
-        return rep ? thumbLoad(rep) : null;
+        return rep ? thumbLoad(rep, true) : null;
       });
     }
     /* 요일 목록 카드 그림 — webtoons/cards/<key>.jpg → 없으면 thumbs/<key>.jpg → 0화 표지
@@ -1945,7 +1952,7 @@
           if (hit) return hit;
           return readBlob(SERIES_CARD_DIR + key + ".jpg").then(function (big) {
             var u = URL.createObjectURL(big);
-            return shrinkThumb(u).then(function (small) {
+            return shrinkThumb(u, true).then(function (small) {
               try { URL.revokeObjectURL(u); } catch (e) {}
               thumbCachePut(ck, small);
               return small;
@@ -2192,7 +2199,7 @@
       var k = String(ep.kind || "").toLowerCase();
       if (k === "intro") return true;
       if (ep.episode_no != null && Number(ep.episode_no) === 0) return true;
-      return /intro[-_](mon|tue|wed|thu|fri|sat|sun)[-_](a|b)/i.test(String(ep.id || ""));
+      return /(?:^|[-_])intro[-_](mon|tue|wed|thu|fri|sat|sun)(?:[-_][a-d])?$/i.test(String(ep.id || ""));
     }
     /* 🏁 완결 작품 — index.json 의 completed: true 또는 status: "completed"
        (2026-12-12 윤인수 님 · 토 B 『코드네임 제로』·금 A 『지하 3층 탈출기』·화 A 『비상사태』를 완결 탭으로)
@@ -2218,7 +2225,7 @@
     /* "sat-b-codename-zero" → "sat-b" (요일·A/B 칸) */
     function baseSeriesOf(key) {
       var s = String(key || "");
-      if (/^(mon|tue|wed|thu|fri|sat|sun)-d$/.test(s)) return s;
+      if (/^(mon|tue|wed|thu|fri|sat|sun)-[cd]$/.test(s)) return s;
       /* 접미사 없는 요일 키는 그 요일 A 자리다 (2026-12-16) */
       if (/^(mon|tue|wed|thu|fri|sat|sun)$/.test(s)) return s + "-a";
       var m = s.match(/^(mon|tue|wed|thu|fri|sat|sun)[-_]([ab])/);
@@ -2227,7 +2234,7 @@
     /* 요일 칸의 작품 키 — A는 새 A라인업 키(접미사 없음), B는 요일-b (2026-12-16) */
     var A_SLOT_KEY = { mon: "mon", tue: "tue-a", wed: "wed", thu: "thu", fri: "fri", sat: "sat", sun: "sun" };
     function slotKey(day, ab) {
-      if (ab === "b") return day + "-b";
+      if (/^[b-d]$/.test(ab)) return day + "-" + ab;
       return A_SLOT_KEY[day] || (day + "-a");
     }
     function doneGroupForBase(base) {
@@ -2249,6 +2256,8 @@
       for (var i = 0; i < list.length; i++) {
         var t = String(list[i].seriesTitle || "").replace(/[『』]/g, "").trim();
         if (t) return t;
+        var fromIntro = isIntroEp(list[i]) && String(list[i].title || "").match(/^『([^』]+)』/);
+        if (fromIntro) return fromIntro[1];
       }
       var base = baseSeriesOf(key);
       return SERIES_TITLE[key] || SERIES_TITLE[base] || "";
@@ -2257,7 +2266,7 @@
     function seriesOf(ep) {
       if (!ep) return "";
       var s = String(ep.series || "").toLowerCase().replace(/_/g, "-").trim();
-      if (/^(mon|tue|wed|thu|fri|sat|sun)-d$/.test(s)) return s;
+      if (/^(mon|tue|wed|thu|fri|sat|sun)-[cd]$/.test(s)) return s;
       /* 2026-12-16 — 새 A라인업은 접미사 없는 요일 키(mon·wed·thu·fri·sat·sun)를 쓴다 */
       if (/^(mon|tue|wed|thu|fri|sat|sun)$/.test(s)) return s;
       var m = s.match(/^(mon|tue|wed|thu|fri|sat|sun)[-_]([ab])(?:[-_].+)?$/);
@@ -2387,7 +2396,8 @@
         ? ((done ? "완결 " : "최신 ") + String(serial[0].date || "").slice(5).replace("-", ".") + " · " + (serial[0].title || ""))
         : (done ? "0화 소개만 있습니다" : "첫 화를 준비하고 있습니다");
       /* 요일 목록 카드 = webtoons/cards/<key>.jpg → thumbs/<key>.jpg → 0화 표지 */
-      var thumb = thumbHTML(rep, "", "wt-work-thumb", key, "card");
+      var ab = baseSeriesOf(key).split("-")[1] || "";
+      var thumb = thumbHTML(rep, ab.toUpperCase(), "wt-work-thumb", key, "card");
       var body = '<span class="wt-work-body">' +
             '<span class="wt-work-name">' + esc(title) + "</span>" +
             '<span class="wt-work-meta">' + esc(meta) + "</span>" +
@@ -2553,18 +2563,15 @@
            (2026-12-14 윤인수 님: "각 웹툰탭 아래 완결 문구 빼고" — 카드 아래에 붙던
             "완결 · 00툰 — 완결 탭에서 다시 볼 수 있습니다" 안내줄은 없앴다. */
         var cards = [];
-        ["a", "b"].forEach(function (ab) {
+        ["a", "b", "c", "d"].forEach(function (ab) {
           var key = slotKey(S.day, ab);
           if (seriesEps(key).length) { cards.push(workCardHtml(key, S.day)); return; }
-          /* 이 자리에 새 작품이 등록돼 있으면(제목·그림만 있고 0화 전) 그 작품 카드를 세운다 */
+          if (ab === "c" || ab === "d") return;   // 공개 회차가 없는 작품의 표지·제목은 요청하지 않는다.
           if (SERIES_TITLE[key]) { cards.push(workCardHtml(key, S.day)); return; }
           var dk = doneGroupForBase(S.day + "-" + ab);
           if (dk) { cards.push(workCardHtml(dk, S.day, { done: true, jumpDone: true })); return; }
           cards.push(workCardHtml(key, S.day));
         });
-        // 등록되고 열린 D 회차가 있을 때만 기존 A·B 카드 뒤에 추가한다.
-        var dKey = S.day + "-d";
-        if (seriesEps(dKey).length) cards.push(workCardHtml(dKey, S.day));
         html = cards.join("");
         headText = dayName(S.day) + "요일 작품";
         subText = "카드를 누르면 그 작품의 회차 목록";
@@ -4370,8 +4377,7 @@
         /* 공개 시각 전 회차는 잠긴다 — 목록·기본 선택·직접 링크에서 모두 */
         S.locked = S.eps.filter(function (e) { return !isPublic(e); });
         var opened = S.eps.filter(isPublic);
-        if (opened.length) S.eps = opened;
-        else S.locked = [];
+        S.eps = opened;
         /* 검수용 컷 번호 배지 기억 */
         try { if (localStorage.getItem("fx_wt_cno") === "on") document.body.classList.add("wt-show-cno"); } catch (e) {}
         if (!S.eps.length) return showEmpty();
@@ -4392,7 +4398,7 @@
 
         var hasSerial = S.eps.some(function (e) { return kindOf(e) === "serial"; });
         S.tab = (wantTab === "pilot" || !hasSerial) ? "pilot" : "serial";
-        if (/^(mon|tue|wed|thu|fri|sat|sun)-d$/.test(wantSeries) || /^(mon|tue|wed|thu|fri|sat|sun)[-_][ab](?:[-_].+)?$/.test(wantSeries)) {
+        if (/^(mon|tue|wed|thu|fri|sat|sun)(?:-[a-d](?:-.+)?)?$/.test(wantSeries) && seriesEps(wantSeries).length) {
           S.series = wantSeries;
           S.day = isDoneGroup(wantSeries) ? DONE_TAB.k : (dayKeyOfSeries(wantSeries) || "all");
         }
@@ -4405,7 +4411,12 @@
           if (hit) want = hit.id;
         }
 
-        if (want && epById(want)) {
+        if (want && lockedById(want)) {
+          S.listOpen = true;
+          setList(true, false);
+          setStatus(lockText(lockedById(want)));
+          recordState("replace");
+        } else if (want && epById(want)) {
           /* ?ep= 직접 진입 — 해당 회차 뷰어를 바로 연다 */
           openEpisode(want);
           if (wantList) setList(true, false);
