@@ -2118,6 +2118,10 @@
        · 완결 작품은 월~일 요일 탭에는 서지 않고(새 연재와 섞이지 않게),
          완결 탭에서만 작품 카드 → 회차 목록으로 열린다. */
     var DONE_TAB = { k: "done", n: "완결" };
+    // 숨기는 것은 완결 서가 카드와 그 바로가기뿐. 기존 회차·검색·직접 링크는 보존.
+    var DONE_SHELF_HIDDEN = new Set(["sat-b-codename-zero","tue-a-harbor-night","fri-a-completed",
+                                      "fri-b-completed","thu-b-completed","tue-a-completed"]);
+
     var DAY_BY_IDX = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
     /* 14종 공식 시리즈명 — 이 제목만 화면에 보여 준다 */
     /* 14종 공식 시리즈명 — 이 제목만 화면에 보여 준다
@@ -2297,7 +2301,7 @@
     }
     function doneGroupForBase(base) {
       var keys = Object.keys(doneKeyMap());
-      for (var i = 0; i < keys.length; i++) if (baseSeriesOf(keys[i]) === base) return keys[i];
+      for (var i = 0; i < keys.length; i++) if (!DONE_SHELF_HIDDEN.has(keys[i]) && baseSeriesOf(keys[i]) === base) return keys[i];
       return "";
     }
     /* 한 요일 자리의 완결 작품 전부 (예: 화 A — 비상사태·하버 나이트)
@@ -2499,7 +2503,7 @@
       (S.eps || []).forEach(function (e) {
         if (kindOf(e) !== "serial" || !isDoneEp(e)) return;
         var k = seriesOf(e);
-        if (!k) return;
+        if (!k || DONE_SHELF_HIDDEN.has(k)) return;
         (map[k] = map[k] || []).push(e);
       });
       Object.keys(map).forEach(function (k) {

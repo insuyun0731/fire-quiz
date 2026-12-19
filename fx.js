@@ -1098,7 +1098,7 @@
     /* 2026-12-14 — 저장·되돌리기·초기화를 한 묶음(.fx-st-extra)으로 감싼다.
        폰(≤480px)에서는 이 묶음이 타이머 **위로 떠서** 여섯 개 상단바가 한 줄을 지킨다. */
     wrap.innerHTML =
-      '<span class="fx-st-label">공부 타이머</span>' +
+      '<span class="fx-st-label"><i aria-hidden="true"></i><span>집중 타이머</span><small data-fx-st-status>대기 중</small></span>' +
       '<button type="button" class="fx-st-toggle" data-fx-st-toggle aria-pressed="false">' +
         '<span class="fx-st-ico" data-fx-st-ico aria-hidden="true">▶</span>' +
         '<span class="fx-st-clock" data-fx-st-clock>00:00</span>' +
@@ -1179,6 +1179,9 @@
       var ico = w.querySelector("[data-fx-st-ico]");
       var clockEl = w.querySelector("[data-fx-st-clock]");
       var save = w.querySelector("[data-fx-st-save]");
+      var status = w.querySelector("[data-fx-st-status]");
+      var phase = s.running ? "집중 중" : (ms >= 1000 ? "일시정지" : "대기 중");
+      if (status && status.textContent !== phase) status.textContent = phase;
       var canUndo = !!(stUi.undo && Date.now() < stUi.undo.until);
       var cls = "fx-st" + (s.running ? " is-run" : "") + (note ? " is-note" : "") + (canUndo ? " is-undo" : "");
       if (w.className !== cls) w.className = cls;
@@ -6686,16 +6689,22 @@
       if (link.rel==='icon') link.sizes='192x192';
     });
     document.querySelectorAll('.hub-logo img').forEach(img=>{img.src=new URL('icons/sobang-v8-192.png',base).href;});
+    const original = [...nav.children].filter(a => a.matches('a.nav-badge[href]'));
+    const tracker = original.find(a=>a.classList.contains('nav-badge--study') && a.href.includes('/study-tracker/'));
+    const trackerHref=tracker ? tracker.href : new URL('../study-tracker/',location.href).href;
     const routes = [
-      ['home.html','홈','home'], ['study.html','강의','lecture'], ['radio.html','듣기','listen'],
+      ['home.html','홈','home'], [trackerHref,'공부시간','clock'], ['study.html','강의','lecture'], ['radio.html','듣기','listen'],
       ['preview-private.html','웹툰','comic'],
-      ['index.html','문제풀이','quiz'], ['home.html#learning-record','학습기록','record']
+      ['index.html','문제풀이','quiz']
     ];
     const glyphs={
       home:['M2.9 20.6v-9.2L12 3.5l9.1 7.9v9.2H2.9z','M9 20.5v-5.2a3 3 0 0 1 6 0v5.2','M7 9.3 12 5l5 4.3'],
       lecture:['M12 5.8c-2.8-2-6.1-2.5-9-1.6v14c2.9-.8 6.2-.4 9 1.7 2.8-2.1 6.1-2.5 9-1.7v-14c-2.9-.9-6.2-.4-9 1.6z','M12 5.8V20M6 8.5c1.3 0 2.4.3 3.5 1M6 12c1.3 0 2.4.3 3.5 1m5-3.5c1.1-.7 2.2-1 3.5-1','M14.5 13c1.1-.7 2.2-1 3.5-1'],
       listen:['M3.2 13v-1a8.8 8.8 0 0 1 17.6 0v1m-17.6-.4h2.3a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-3.4a2 2 0 0 1 1.2-2zM20.8 12.6h-2.3a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2H20a2 2 0 0 0 2-2v-3.4a2 2 0 0 0-1.2-2z','M9.8 13.8v2.4m4.4-2.4v2.4','M12 12.3v5.4'],
-      comic:['M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z','M6 9h6m-6 4h10','M16.2 7.9v3.4m-1.7-1.7H18'],
+      comic:['M7 3.8h12a2 2 0 0 1 2 2v12.4M4.7 6.6h11.7a1.8 1.8 0 0 1 1.8 1.8v11a1.8 1.8 0 0 1-1.8 1.8H4.7a1.8 1.8 0 0 1-1.8-1.8v-11a1.8 1.8 0 0 1 1.8-1.8Z','M3 15h15M10.5 15v6.1','M10.5 9.1v3.5m-1.75-1.75h3.5m-7.2 7.15h3m4.5 0h3'],
+      calc:['M6 3.5h12a1.8 1.8 0 0 1 1.8 1.8v13.4a1.8 1.8 0 0 1-1.8 1.8H6a1.8 1.8 0 0 1-1.8-1.8V5.3A1.8 1.8 0 0 1 6 3.5Z','M7.5 7h9v3h-9zM8 13.5h.5m3.25 0h.5m3.25 0h.5','M8 17h.5m3.25 0h.5m3.25 0h.5'],
+      explain:['M4.5 5.5h15a1.8 1.8 0 0 1 1.8 1.8v9a1.8 1.8 0 0 1-1.8 1.8h-6.6l-4.35 3v-3H4.5a1.8 1.8 0 0 1-1.8-1.8v-9a1.8 1.8 0 0 1 1.8-1.8Z','M6.8 14.5h9.9M6.8 11.7h3.2','M15.4 7.6v4.4m-2.2-2.2h4.4'],
+      clock:['M5.9 5.9a8.65 8.65 0 1 1-.1.1z','M12 7.4v5.2l3.2 1.75','M10 2.2h4m4.2 2.6 1.7-1.45'],
       quiz:['M8 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3','M9 3h6v4H9zM8 17h8','M8 12.7l2.1 2.1L16 9.5'],
       record:['M3.5 4v15.4c0 .7.4 1.1 1.1 1.1H21','M8 17v-4m5 4V9m5 8V6','M7.2 9.5 12 6l3.2 1.6 4.5-4.2m-2.2-.3 2.5-.1-.1 2.5']
     };
@@ -6707,7 +6716,6 @@
         path.classList.add(i===0?'sp-glyph-frame':i===2?'sp-glyph-accent':'sp-glyph-detail');svg.append(path);
       });return svg;
     }
-    const original = [...nav.children].filter(a => a.matches('a.nav-badge[href]'));
     const match = a => {
       const u = new URL(a.href);
       return u.pathname.endsWith('/') ? 'index.html' : u.pathname.split('/').pop();
@@ -6719,9 +6727,9 @@
       const link = document.createElement('a');
       link.className = 'nav-badge ed-link ed-link--' + key;
       if (key==='home') link.classList.add('nav-badge--home');
-      if (key==='record') link.classList.add('nav-badge--study');
+      if (key==='clock') link.classList.add('nav-badge--study');
       link.href = route;
-      if (theme === 'mint') {
+      if (theme === 'mint' && key !== 'clock') {
         const u = new URL(route,location.href); u.searchParams.set('design','mint');
         link.href = u.pathname + u.search + u.hash;
       }
@@ -6734,30 +6742,50 @@
       }
       links.append(a);
     });
-    const preserved = new Set(['home.html','study-tracker','study.html','radio.html','index.html','pe.html','essay.html','preview-private.html','sim.html']);
-    // Ancillary routes (e.g. staff pages) stay visible through the tools tray.
-    const tray = document.createElement('details'); tray.className='ed-tools'; tray.dataset.noSwipe='';
-    const summary = document.createElement('summary'); summary.textContent='학습 도구';
-    const trayBody = document.createElement('div'); trayBody.className='ed-tools-panel';
-    const tracker = original.find(a=>a.classList.contains('nav-badge--study'));
-    if (tracker) {
-      const a=tracker.cloneNode(true); a.classList.remove('on','active'); a.removeAttribute('aria-current'); trayBody.append(a);
+    const replaced = new Set(['home.html','study-tracker','study.html','radio.html','index.html','pe.html','essay.html','preview-private.html','sim.html']);
+    const timer = nav.querySelector('[data-fx-st]');
+    const ops = document.createElement('div'); ops.className='ed-direct-controls';
+    function control(selector, label, key) {
+      const b=nav.querySelector(selector);
+      if(!b)return;
+      const name=document.createElement('span');name.textContent=label;
+      b.className='ed-direct-control ed-direct--'+key;
+      b.replaceChildren(icon(key),name);
+      ops.append(b);
     }
-    original.forEach(a=>{ if (!preserved.has(match(a)) && !a.classList.contains('nav-badge--study')) trayBody.append(a); else a.remove(); });
-    [...nav.querySelectorAll(':scope > button, :scope > .nav-sep')].forEach(n=>{ if(n.classList.contains('nav-sep')) n.remove(); else trayBody.append(n); });
-    tray.append(summary,trayBody);
+    control('[data-fx-calc-open]','계산기','calc');
+    control('[data-fx-aihub-open]','해설','explain');
+    const extra=document.createElement('div');extra.className='ed-direct-links';
+    original.forEach(a=>{
+      const name=match(a);
+      if(a!==tracker && name==='sim.html' && here==='home.html'){
+        a.className='ed-utility-link';a.textContent='시뮬레이터 보관함 ↗';extra.append(a);
+      } else if (a!==tracker && !replaced.has(name) && !a.classList.contains('nav-badge--study')){
+        a.className='ed-utility-link';extra.append(a);
+      } else a.remove();
+    });
+    nav.querySelectorAll(':scope > button, :scope > .nav-sep').forEach(n=>{
+      if(n.classList.contains('nav-sep'))n.remove();
+      else {n.classList.add('ed-utility-link');extra.append(n);}
+    });
     nav.prepend(links);
+    const workbar=document.createElement('div');workbar.className='ed-workbar';
+    if(timer)workbar.append(timer);
+    if(ops.childElementCount)workbar.append(ops);
+    if(workbar.childElementCount)nav.append(workbar);
     nav.dataset.edReady = '1';
-    nav.insertAdjacentElement('afterend',tray);
-    document.addEventListener('pointerdown',e=>{if(tray.open&&!tray.contains(e.target))tray.open=false;});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tray.open){tray.open=false;summary.focus();}});
+    if (extra.childElementCount) {
+      const target=document.querySelector('.hm-foot');
+      if(target)target.append(extra);
+      else nav.insertAdjacentElement('afterend',extra);
+    }
     if (quiz) {
       const sub=document.createElement('nav'); sub.className='ed-quiz'; sub.setAttribute('aria-label','문제 유형');
       [['index.html','화재안전기준'],['pe.html','기술사'],['essay.html','서술형'],['review.html','오답 복습']].forEach(([ref,label])=>{
         const a=document.createElement('a');a.href=ref;a.textContent=label;
         if(here===ref)a.setAttribute('aria-current','page'); sub.append(a);
       });
-      tray.insertAdjacentElement('afterend',sub);
+      nav.insertAdjacentElement('afterend',sub);
     }
     const top=document.querySelector('.topbar .hub-top');
     if(top){
@@ -6771,8 +6799,8 @@
       const stats=document.querySelector('.hm-tiles');
       if(stats){
         const rec=document.createElement('section');rec.id='learning-record';rec.className='ed-record-block';
-        const title=document.createElement('h2');title.textContent='학습기록';
-        stats.before(rec);rec.append(title,stats);
+        rec.setAttribute('aria-label','홈 학습 현황');
+        stats.before(rec);rec.append(stats);
         const strip=document.querySelector('.hm-strip');if(strip)rec.append(strip);
       }
       const box=document.querySelector('.hm-today .hm-card-head h2');
@@ -6788,22 +6816,8 @@
         const next=today.querySelector('.hm-next');const list=today.querySelector('#hmItems');
         if(next&&list)list.before(next);
       }
-      function recordCurrent(){
-        const on=location.hash==='#learning-record';
-        document.querySelectorAll('.pagenav[data-ed-ready] .ed-link--home,.pagenav[data-ed-ready] .ed-link--record,.fx-nav-more .ed-link--home,.fx-nav-more .ed-link--record').forEach(link=>{
-          const active=on?link.classList.contains('ed-link--record'):link.classList.contains('ed-link--home');
-          if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
-          link.classList.toggle('on',active);
-        });
-      }
-      addEventListener('hashchange',recordCurrent);requestAnimationFrame(recordCurrent);
       if(stats&&location.hash==='#learning-record')requestAnimationFrame(()=>document.querySelector('#learning-record')?.scrollIntoView());
 
-      const recordLink=tracker&&tracker.cloneNode(true);
-      if(stats&&recordLink){
-        recordLink.className='ed-record-link';recordLink.textContent='공부시간 상세 기록 ↗';
-        stats.insertAdjacentElement('afterend',recordLink);
-      }
       const pct=document.querySelector('#hmRingPct');
       if(pct){
         const bar=document.createElement('progress');bar.className='ed-goal';bar.max=100;bar.setAttribute('aria-label','오늘 공부시간 목표 진행률');
@@ -8615,7 +8629,7 @@
     ".nav-badge.fx-lp-drag,.fx-st.fx-lp-drag{opacity:.6;outline:2px dashed #2563EB;outline-offset:2px;",
     "transform:scale(.97);box-shadow:0 6px 16px -8px rgba(29,78,216,.9)!important}",
     /* 필기탭이 있는 교안에서는 상단 탭의 계산기 단추를 숨긴다 — 계산기는 필기 패널 메뉴로 옮겼다 */
-    "html.fx-pen-ui .pagenav [data-fx-calc-open]{display:none!important}",
+    "html.fx-pen-ui .pagenav [data-fx-calc-open]:not(.ed-direct-control){display:none!important}",
     ".fx-pen-hint{position:fixed;left:50%;transform:translateX(-50%);top:calc(64px + env(safe-area-inset-top,0px));",
     "z-index:64;padding:8px 12px;border-radius:12px;background:rgba(17,24,39,.92);color:#fff;",
     "font-family:inherit;font-size:12px;font-weight:700;line-height:1.4;text-align:center;",
@@ -8634,6 +8648,8 @@
   }
 
   function penIcon(key) {
+    if(key==="case")return '<svg class="sp-pen-glyph sp-case-glyph" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path class="sp-case-body" d="M4.8 9.1c1.1-1.5 3.7-2.2 7.2-2.2s6.1.7 7.2 2.2l1.9 2.7v5.9c0 1.8-1.4 3.2-3.2 3.2H6.1c-1.8 0-3.2-1.4-3.2-3.2v-5.9z"/><path d="M3 12h18M6.2 17.7h11.6M9 7.1l.55-2.6a1 1 0 0 1 1-.8h2.9a1 1 0 0 1 1 .8L15 7.1"/><path class="sp-pen-accent" d="M16.2 12v2.6m-1.15 0h2.3M6.4 15.5h3.2"/></svg>';
+
     var d = {pen:"M4 20l4-1 11-11-3-3L5 16zM14 7l3 3", cal:"M6 16l10-12 4 4L8 19zM7 17c-1-1-4 0-4 4 2 0 5-1 5-3", hi:"M6 15l9-10 4 4-9 10zM6 15l-2 4 4-1m3 3h8",line:"M5 19L19 5M5 17v2h2m10-14h2v2",er:"M4 14l9-9 6 6-8 8H8zM8 10l7 7m-4 2h9",undo:"M9 6L4 11l5 5M4 11h10a5 5 0 015 5",clear:"M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7",eye:"M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5zm9 0h.01",hidden:"M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5zm1 7L20 5",calc:"M6 4h12v16H6zm3 4h6m-6 4h.01m3 0h.01m3 0h.01m-6 4h.01m3 0h.01m3 0h.01",hide:"M4 7h16M4 12h7m5 0h4M4 17h16",ai:"M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z",sticky:"M5 4h14v10l-5 5H5zm9 15v-5h5",fold:"M4 12h16",off:"M6 6l12 12M18 6L6 18"}[key];
     return '<svg class="sp-pen-glyph" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/><path class="sp-pen-accent" d="M18 21h3"/></svg>';
   }
@@ -8643,7 +8659,7 @@
     tabBtn.type="button";
     tabBtn.setAttribute("aria-controls","fx-pen-toolbox");
     tabBtn.title="탭: 도구 열기 · 드래그: 왼쪽/오른쪽 도킹";
-    tabBtn.innerHTML='<span class="fx-pen-tab-dot" aria-hidden="true"></span><span class="fx-pen-tab-ic" aria-hidden="true">'+penIcon("pen")+'</span><span class="fx-pen-tab-tx">필기</span>';
+    tabBtn.innerHTML='<span class="fx-pen-tab-dot" aria-hidden="true"></span><span class="fx-pen-tab-ic" aria-hidden="true">'+penIcon("case")+'</span><span class="fx-pen-tab-tx">필통</span>';
     document.body.appendChild(tabBtn);
     quickEraser=el("button","fx-er-quick");
     quickEraser.type="button"; quickEraser.hidden=true;
@@ -8761,11 +8777,13 @@
   function buildBar() {
     bar = el("div", "fx-pen-bar");
     bar.setAttribute("role", "toolbar");
-    bar.setAttribute("aria-label", "필기 도구");
+    bar.setAttribute("aria-label", "필통 · 필기 도구");
 
     bar.id="fx-pen-toolbox";
     var head=el("div","fx-pen-head");
-    var title=el("strong","","필기 도구");head.appendChild(title);
+    var cap=el("div","fx-case-brand");
+    cap.innerHTML=penIcon("case")+'<div><strong>필통</strong><small data-fx-case-current>볼펜</small></div>';
+    head.appendChild(cap);
     swapBtn=el("button","fx-pen-swap","왼쪽으로");swapBtn.type="button";
     swapBtn.addEventListener("click",dockOtherSide);head.appendChild(swapBtn);
     bar.appendChild(head);
@@ -8774,7 +8792,7 @@
       var caption=el("h3","",label);
       var row=el("div","fx-pen-row "+(cls||""));section.append(caption,row);bar.appendChild(section);return row;
     }
-    var row1=group("도구","fx-pen-tools");
+    var row1=group("펜 선택","fx-pen-tools");
     TOOLS.forEach(function (t, i) {
       var b = el("button", "fx-pen-t");
       b.type = "button";
@@ -8841,7 +8859,7 @@
 
     /* ── 3줄: 메뉴 — 2026-12-17 · 윤인수 님 "필기탭 안에 계산기·수치 가리기도 같이 넣고,
        꾹 눌러 위치를 옮길 수 있게". 각 항목을 400ms 꾹 누른 채 끌면 순서가 바뀐다. */
-    menuRow = group("편집 및 학습","fx-pen-menu");
+    menuRow = group("편집 · 학습","fx-pen-menu");
     menuRow.setAttribute("data-fx-pen-menu", "");
     buildMenu(menuRow);
     var foot=el("div","fx-pen-footer");
@@ -8869,7 +8887,7 @@
       }
     });
 
-    hintEl = el("div", "fx-pen-hint", "S펜으로 쓰세요 · 필기탭을 누르면 도구가 접히고 펴집니다 · 끌면 왼쪽·오른쪽 자리 이동");
+    hintEl = el("div", "fx-pen-hint", "S펜으로 쓰세요 · 필통을 누르면 도구가 접히고 펴집니다 · 끌면 왼쪽·오른쪽 자리 이동");
     document.body.appendChild(hintEl);
   }
 
@@ -9280,6 +9298,9 @@
     var i = sizeDot.firstChild;
     if (i) { i.style.width = d + "px"; i.style.height = d + "px"; i.style.background = st.color; }
     if (sizeOut) sizeOut.textContent = (Math.round(st.size * 10) / 10) + "px";
+    var current=bar && bar.querySelector("[data-fx-case-current]");
+    var chosen=TOOLS.find(function(t){return t.id===st.tool;});
+    if(current && chosen) current.textContent=chosen.label+(st.tool==="er"?"":" · "+st.size+"px");
     if (rangeEl) {
       rangeEl.disabled=st.tool==="er";
       if (Number(rangeEl.value) !== st.size) rangeEl.value = String(st.size);
@@ -9330,10 +9351,10 @@
       tabBtn.setAttribute("aria-expanded",String(st.on && !st.fold));
       tabBtn.classList.toggle("is-fold", !!(st.on && st.fold));
       tabBtn.setAttribute("aria-pressed", st.on ? "true" : "false");
-      tabBtn.setAttribute("aria-label", !st.on ? "필기탭 — 필기 켜기" :
-        (st.fold ? "필기탭 — 도구 펼치기 (필기 중)" : "필기탭 — 도구 접기 (필기 중)"));
+      tabBtn.setAttribute("aria-label", !st.on ? "필통 — 필기 켜기" :
+        (st.fold ? "필통 — 도구 펼치기 (필기 중)" : "필통 — 도구 접기 (필기 중)"));
       var tx = tabBtn.querySelector(".fx-pen-tab-tx");
-      if (tx) tx.textContent = !st.on ? "필기" : (st.fold ? "필기중" : "필기");
+      if (tx) tx.textContent = "필통";
     }
     if (quickEraser) {
       var erActive=st.tool==="er" || st.eraseMode;
@@ -9345,6 +9366,9 @@
     if (bar) {
       /* 접힘(fold)은 필기 모드와 다르다 — 접어도 손은 그대로 화면 위에서 글을 쓴다 */
       bar.classList.toggle("on", !!(st.on && !st.fold));
+      var current=bar.querySelector("[data-fx-case-current]");
+      var chosen=TOOLS.find(function(t){return t.id===st.tool;});
+      if(current && chosen) current.textContent=chosen.label+(st.tool==="er"?"":" · "+st.size+"px");
       var ts = bar.querySelectorAll("[data-tool]");
       for (var i = 0; i < ts.length; i++) {
         ts[i].setAttribute("aria-pressed", ts[i].getAttribute("data-tool") === st.tool ? "true" : "false");
