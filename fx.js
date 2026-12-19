@@ -6753,6 +6753,15 @@
         update();new MutationObserver(update).observe(pct,{childList:true,subtree:true,characterData:true});
       }
     }
+    if (comic) {
+      const list=document.getElementById('pvList');
+      if(list && !list.querySelector('.ed-comic-library')) {
+        const lead=document.createElement('header');lead.className='ed-comic-library';
+        const title=document.createElement('b');title.textContent='웹툰 서가';
+        const copy=document.createElement('span');copy.textContent='요일을 고르고 표지를 누르면 작품과 회차를 볼 수 있어요.';
+        lead.append(title,copy);list.prepend(lead);
+      }
+    }
     if (here==='study.html') {
       const main=document.querySelector('main');
       if(main) {
@@ -7339,12 +7348,15 @@
 (function () {
   "use strict";
   if (window.FXPen) return;
-  /* 교안(오늘의 공부)에서만 — 회차 패널이 있어도 절(.ch-sec)이 없는 계산문제
-     페이지(calc.html)에는 붙이지 않는다. */
-  var root = document.querySelector(".round-panel .ch-sec") ? document.querySelector(".round-panel") : null;
+  var penPage = location.pathname.split("/").pop() || "index.html";
+  var quizPen = /^(index|pe|essay|review|calc)\.html$/.test(penPage);
+  var root = quizPen ? document.querySelector("main.container") :
+    (document.querySelector(".round-panel .ch-sec") ? document.querySelector(".round-panel") : null);
   if (!root) return;
-
-  var LS = "fx_pen_v1";
+  var PANEL_SEL = !quizPen || penPage === "calc.html" ? ".round-panel[data-round-id]" :
+    'main .card[id^="q-card-"], main .card[id^="rev-card-"][data-key], #essayWrap .essay-card[data-key]';
+  // Quiz notes live on this device in an independent store; never touch study ink or quiz answers.
+  var LS = quizPen ? "fx_quiz_pen_v1" : "fx_pen_v1";
   var LS_TOOL = "fx_pen_tool_v1";
   var LS_ZOOM = "fx_pen_zoom_v1";
   var LS_ER = "fx_pen_er_v1";          /* 지우개 크기(반지름 px) */
@@ -7355,7 +7367,9 @@
   var REST = "https://rodxhpayhngqnovhkvdu.supabase.co/rest/v1/quiz_sync";
   var ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
 
-  var BLOCK_SEL = "p, li, h1, h2, h3, h4, table, figure, .fbox, .sum-box, .ch-toc, .checks, .traps, .fig-box, .note-line, .exam-box, .case-box, .card";
+  var BLOCK_SEL = quizPen
+    ? ".q-text, .essay-topic, .prompt, .opt-label, .q-head, .explain, p, li, h2, h3, figure, table, .calc-topic"
+    : "p, li, h1, h2, h3, h4, table, figure, .fbox, .sum-box, .ch-toc, .checks, .traps, .fig-box, .note-line, .exam-box, .case-box, .card";
   var COLORS = ["#FFD400", "#FF9DC0", "#8CD3FF", "#7BE3A8", "#E11D48", "#111827"];
   var TOOLS = [
     { id: "pen",  label: "볼펜",       ico: "✒️" },
@@ -7477,14 +7491,26 @@
   }
   function setFold(f) { st.fold=!!f; paint(); }
   function clampFloats() { placeTab(st.tabPos); }
-  function roundOf(p) { return p.getAttribute("data-round-id") || "unknown"; }
+  function roundOf(p) {
+    if (!quizPen) return p.getAttribute("data-round-id") || "unknown";
+    var explicit = p.getAttribute("data-key") || p.getAttribute("data-round-id") || "";
+    var badge = document.getElementById("roundBadge");
+    var stamp = (badge && badge.textContent || "").match(/\d{4}-\d{2}-\d{2}(?:\s*(?:오전|오후|저녁))?/);
+    var q = p.querySelector(".q-text, .essay-topic, .calc-topic");
+    var prompt = q ? q.textContent.replace(/\s+/g, " ").trim() : "";
+    // Content key prevents a new release that reuses Q1/Q2 from showing yesterday's ink.
+    var h = 2166136261;
+    for (var i = 0; i < prompt.length; i++) h = Math.imul(h ^ prompt.charCodeAt(i), 16777619);
+    var track = penPage === "review.html" ? new URLSearchParams(location.search).get("p") || "index" : "";
+    return ["quiz", penPage, track, explicit ? "" : (stamp && stamp[0] || ""), explicit || p.id, (h>>>0).toString(36)].join(":");
+  }
   function panels() {
-    var out = [], list = document.querySelectorAll(".round-panel");
+    var out = [], list = document.querySelectorAll(PANEL_SEL);
     for (var i = 0; i < list.length; i++) if (list[i].offsetParent !== null) out.push(list[i]);
     return out;
   }
   function blocksOf(p) {
-    var list = p.querySelectorAll(BLOCK_SEL), out = [], i;
+    var list = p.querySelectorAll(BLOCK_SEL), out = quizPen ? [p] : [], i;
     for (i = 0; i < list.length; i++) {
       var r = list[i].getBoundingClientRect();
       if (r.width < 8 || r.height < 6) continue;
@@ -7493,6 +7519,7 @@
     return out;
   }
   function sigOf(el2) {
+    if (quizPen && el2.matches(PANEL_SEL)) return "@question";
     var t = (el2.textContent || "").replace(/\s+/g, "");
     return t.slice(0, 28);
   }
@@ -7542,10 +7569,12 @@
     paintNote();
   }
   function queueSync() {
+    if (quizPen) return;
     if (syncT) clearTimeout(syncT);
     syncT = setTimeout(pushRemote, 1500);
   }
   function pushRemote() {
+    if (quizPen) return;
     syncT = 0;
     var headers = { "apikey": ANON, "Authorization": "Bearer " + ANON, "Content-Type": "application/json" };
     window.fetch(REST + "?sync_key=eq." + encodeURIComponent(SYNC) + "&select=sync_key,payload", {
@@ -7635,14 +7664,14 @@
     for (i = 0; i < list.length; i++) {
       var t = list[i];
       if (!t || t === canvas || (bar && bar.contains(t)) || (hintEl && t === hintEl) || (btn && t === btn)) continue;
-      if (t.closest && t.closest(".round-panel")) { node = t; break; }
+      if (t.closest && t.closest(PANEL_SEL)) { node = t; break; }
     }
     if (!node) return null;
-    var p = node.closest(".round-panel");
+    var p = node.closest(PANEL_SEL);
     if (!p) return null;
     var anc = node;
     while (anc && anc !== p && !(anc.matches && anc.matches(BLOCK_SEL))) anc = anc.parentElement;
-    if (!anc || anc === p) anc = p.querySelector(".card") || p;
+    if (!anc || anc === p) anc = quizPen ? p : (p.querySelector(".card") || p);
     var blocks = blocksOf(p);
     var b = blocks.indexOf(anc);
     if (b < 0) { blocks.push(anc); b = blocks.length - 1; }
@@ -7657,7 +7686,7 @@
     if (sig) {
       for (var i = 0; i < blocks.length; i++) if (sigOf(blocks[i]) === sig) return blocks[i];
     }
-    return cand || null;
+    return quizPen && sig ? null : cand || null;
   }
   function project(pt, rect) {
     return [rect.left + pt[0] * rect.width, rect.top + pt[1] * rect.height];
@@ -8187,8 +8216,9 @@
 
   /* 지금 보고 있는 회차 id — __rid 가 없거나 사라졌으면 화면의 회차로 */
   function curRid() {
-    if (__rid && st.rounds[__rid]) return __rid;
     var ps = panels();
+    if (__rid && st.rounds[__rid] && (!quizPen || ps.some(function(p){return roundOf(p)===__rid;}))) return __rid;
+    if (quizPen) ps = ps.filter(function(p){var r=p.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;});
     for (var i = 0; i < ps.length; i++) {
       var rid = roundOf(ps[i]);
       var r = st.rounds[rid];
@@ -8719,7 +8749,7 @@
   }
   function buildMenu(box) {
     var keys = menuOrderRead();
-    var list = MENU.slice();
+    var list = quizPen ? MENU.filter(function (m) { return m.k !== "hide"; }) : MENU.slice();
     if (keys.length) {
       list = list.map(function (m, i) {
         var at = keys.indexOf(m.k);
@@ -8747,6 +8777,10 @@
   function saveMenuOrder(box) {
     var keys = [], bs = box.querySelectorAll("[data-key]");
     for (var i = 0; i < bs.length; i++) keys.push(bs[i].getAttribute("data-key"));
+    if (quizPen) {
+      var saved = menuOrderRead(), hide = saved.indexOf("hide");
+      if (hide >= 0) keys.splice(Math.min(hide, keys.length), 0, "hide");
+    }
     try { localStorage.setItem(LS_MENU, JSON.stringify(keys)); } catch (e) {}
   }
   /** 메뉴 항목의 켜짐·꺼짐 표시를 지금 상태에 맞춘다 */
@@ -8830,7 +8864,7 @@
     var clr = el("button", "fx-er-btn", "획 전체 지우기");
     clr.type = "button";
     clr.setAttribute("data-er-clear", "");
-    clr.title = "이번 회차의 필기를 한 번에 지움 — ↶ 로 되돌릴 수 있음";
+    clr.title = (quizPen ? "현재 문항의 필기 지우기" : "이번 회차의 필기를 한 번에 지움") + " — ↶로 되돌릴 수 있음";
     clr.addEventListener("click", function (ev) { ev.preventDefault(); clearRound(); });
     row2.appendChild(clr);
 
@@ -9402,6 +9436,15 @@
     window.setTimeout(checkUpdBanner, 4000);
     if (st.zoom !== 1) applyZoom(st.zoom, true);
 
+    if (quizPen) {
+      if (typeof MutationObserver !== "undefined") {
+        new MutationObserver(drawLater).observe(root, {
+          childList:true, subtree:true, attributes:true, attributeFilter:["hidden","class"]
+        });
+      }
+      window.FXPen = api();
+      return;
+    }
     /* 서버(다른 기기)와 합친다 — 폰에서 본 필기가 갤탭에 그대로 */
     var headers = { "apikey": ANON, "Authorization": "Bearer " + ANON };
     window.fetch(REST + "?sync_key=eq." + encodeURIComponent(SYNC) + "&select=sync_key,payload", { headers: headers, cache: "no-store" })
@@ -9452,7 +9495,7 @@
       if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) { e.preventDefault(); undo(); }
     });
     document.addEventListener("click", function (ev) {
-      var b = ev.target && ev.target.closest ? ev.target.closest("[data-fx-txt], .round-chip, .fx-round-item, .round-tabs button, .round-tabs a") : null;
+      var b = ev.target && ev.target.closest ? ev.target.closest(".fxTxt-btn, [data-fx-txt], .round-chip, .fx-round-item, .round-tabs button, .round-tabs a") : null;
       if (b) setTimeout(function () { drawLater(); }, 260);
     }, true);
     window.addEventListener("online", function () { if (mergedAt() > (st.syncAt || 0)) queueSync(); });
