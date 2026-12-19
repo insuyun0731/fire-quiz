@@ -20,7 +20,7 @@
     var dark = document.documentElement.dataset.theme === "dark";
     var btns = document.querySelectorAll("[data-theme-toggle]");
     for (var i = 0; i < btns.length; i++) {
-      btns[i].textContent = dark ? "☀️" : "🌙";
+      btns[i].innerHTML='<svg aria-hidden="true" class="sp-settings-glyph" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+(dark?'M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42M6.35 17.65l-1.42 1.42M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0z':'M19.4 16.6c-8.6 3.2-14.9-5.5-10.1-12.1a8.6 8.6 0 1 0 10.1 12.1zM17 4v4m-2-2h4m1.5 4v2m-1-1h2')+'"/></svg>';
       btns[i].setAttribute("aria-label", dark ? "라이트 모드로 바꾸기" : "다크 모드로 바꾸기");
       btns[i].setAttribute("title", dark ? "라이트 모드로 바꾸기" : "다크 모드로 바꾸기");
       btns[i].setAttribute("aria-pressed", dark ? "true" : "false");
@@ -6618,20 +6618,30 @@
     const base = document.currentScript && document.currentScript.src || location.href;
     // Shared skin is already loaded by fx.css before paint.
     document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(link=>{
-      link.href=new URL(link.rel==='icon'?'icons/sobang-v6-192.png':'icons/sobang-v6-touch.png',base).href;
+      link.href=new URL(link.rel==='icon'?'icons/sobang-v8-192.png':'icons/sobang-v8-touch.png',base).href;
       if (link.rel==='icon') link.sizes='192x192';
     });
-    document.querySelectorAll('.hub-logo img').forEach(img=>{img.src=new URL('icons/sobang-v6-192.png',base).href;});
+    document.querySelectorAll('.hub-logo img').forEach(img=>{img.src=new URL('icons/sobang-v8-192.png',base).href;});
     const routes = [
       ['home.html','홈','home'], ['study.html','강의','lecture'], ['radio.html','듣기','listen'],
       ['preview-private.html','웹툰','comic'],
       ['index.html','문제풀이','quiz'], ['home.html#learning-record','학습기록','record']
     ];
-    const paths = {home:'M3 10l9-7 9 7v10H4V10m5 10v-6h6v6',comic:'M3 4h18v13H9l-5 4v-4H3zm4 5h10m-10 4h6',lecture:'M4 5h7a2 2 0 012 2v13a4 4 0 00-4-3H4zm16 0h-4a3 3 0 00-3 2m0 13a4 4 0 014-3h3V5',listen:'M4 13v-1a8 8 0 0116 0v1M4 13h4v6H4zm12 0h4v6h-4z',quiz:'M5 3h14v18H5zm3 6 2 2 4-4m-6 9h8',record:'M4 20h17M7 16v-4m5 4V8m5 8V4'};
+    const glyphs={
+      home:['M2.9 20.6v-9.2L12 3.5l9.1 7.9v9.2H2.9z','M9 20.5v-5.2a3 3 0 0 1 6 0v5.2','M7 9.3 12 5l5 4.3'],
+      lecture:['M12 5.8c-2.8-2-6.1-2.5-9-1.6v14c2.9-.8 6.2-.4 9 1.7 2.8-2.1 6.1-2.5 9-1.7v-14c-2.9-.9-6.2-.4-9 1.6z','M12 5.8V20M6 8.5c1.3 0 2.4.3 3.5 1M6 12c1.3 0 2.4.3 3.5 1m5-3.5c1.1-.7 2.2-1 3.5-1','M14.5 13c1.1-.7 2.2-1 3.5-1'],
+      listen:['M3.2 13v-1a8.8 8.8 0 0 1 17.6 0v1m-17.6-.4h2.3a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-3.4a2 2 0 0 1 1.2-2zM20.8 12.6h-2.3a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2H20a2 2 0 0 0 2-2v-3.4a2 2 0 0 0-1.2-2z','M9.8 13.8v2.4m4.4-2.4v2.4','M12 12.3v5.4'],
+      comic:['M4 5h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-9l-5 4v-4H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z','M6 9h6m-6 4h10','M16.2 7.9v3.4m-1.7-1.7H18'],
+      quiz:['M8 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3','M9 3h6v4H9zM8 17h8','M8 12.7l2.1 2.1L16 9.5'],
+      record:['M3.5 4v15.4c0 .7.4 1.1 1.1 1.1H21','M8 17v-4m5 4V9m5 8V6','M7.2 9.5 12 6l3.2 1.6 4.5-4.2m-2.2-.3 2.5-.1-.1 2.5']
+    };
     function icon(key){
-      const ns = 'http://www.w3.org/2000/svg';
-      const svg = document.createElementNS(ns,'svg'); svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('aria-hidden','true');
-      const path = document.createElementNS(ns,'path'); path.setAttribute('d',paths[key]); svg.append(path); return svg;
+      const ns='http://www.w3.org/2000/svg', svg=document.createElementNS(ns,'svg');
+      svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.classList.add('sp-nav-glyph');
+      glyphs[key].forEach((d,i)=>{
+        const path=document.createElementNS(ns,'path');path.setAttribute('d',d);
+        path.classList.add(i===0?'sp-glyph-frame':i===2?'sp-glyph-accent':'sp-glyph-detail');svg.append(path);
+      });return svg;
     }
     const original = [...nav.children].filter(a => a.matches('a.nav-badge[href]'));
     const match = a => {
@@ -6689,7 +6699,7 @@
     if(top){
       const badge=top.querySelector('.hub-logo');
       if(badge && !badge.querySelector('img')){
-        const mark=document.createElement('img');mark.src=new URL('icons/sobang-v6-192.png',base).href;mark.width=38;mark.height=38;mark.alt='';
+        const mark=document.createElement('img');mark.src=new URL('icons/sobang-v8-192.png',base).href;mark.width=38;mark.height=38;mark.alt='';
         badge.replaceChildren(mark);
       }
     }
@@ -8455,7 +8465,7 @@
 
   function penIcon(key) {
     var d = {pen:"M4 20l4-1 11-11-3-3L5 16zM14 7l3 3", cal:"M6 16l10-12 4 4L8 19zM7 17c-1-1-4 0-4 4 2 0 5-1 5-3", hi:"M6 15l9-10 4 4-9 10zM6 15l-2 4 4-1m3 3h8",line:"M5 19L19 5M5 17v2h2m10-14h2v2",er:"M4 14l9-9 6 6-8 8H8zM8 10l7 7m-4 2h9",undo:"M9 6L4 11l5 5M4 11h10a5 5 0 015 5",eye:"M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5zm9 0h.01",hidden:"M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5zm1 7L20 5",calc:"M6 4h12v16H6zm3 4h6m-6 4h.01m3 0h.01m3 0h.01m-6 4h.01m3 0h.01m3 0h.01",hide:"M4 7h16M4 12h7m5 0h4M4 17h16",ai:"M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z",sticky:"M5 4h14v10l-5 5H5zm9 15v-5h5",fold:"M4 12h16",off:"M6 6l12 12M18 6L6 18"}[key];
-    return '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>';
+    return '<svg class="sp-pen-glyph" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/><path class="sp-pen-accent" d="M18 21h3"/></svg>';
   }
   function buildTab() {
     if (tabBtn) return;
