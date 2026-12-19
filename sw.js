@@ -35,7 +35,10 @@ const DL = "fq-dl";
 /* 집중 배경음(연주 BGM) — 라디오 회차처럼 날짜가 바뀌어도 지우지 않도록 따로 둔다.
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
-const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM];
+// Only the reusable UI assets use a warm fast path. Content keeps network-first.
+const SHELL_REV = "2026-12-19-ui-fast-9";
+const SHELL = "fq-shell-" + SHELL_REV;
+const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 
 const SCOPE = self.registration.scope; // https://insuyun0731.github.io/fire-quiz/
 const abs = (p) => new URL(p, SCOPE).href;
@@ -127,25 +130,57 @@ function norm(href) {
   return u.href;
 }
 
-/* ── 설치: 앱 껍데기 미리 받아 두기 ───────────────────────────── */
+const SHELL_FILES = new Set(["fx.css", "fx.js", "assets/editorial-ui.css"]);
+const shellChecked = new Map();
+const shellPending = new Map();
+function fillShell(cache, key) {
+  if (shellPending.has(key)) return shellPending.get(key);
+  shellChecked.set(key, Date.now());
+  const url = new URL(key);
+  url.searchParams.set("shell", SHELL_REV);
+  const pending = fetchWithTimeout(new Request(url, { cache: "no-cache" }), 4500)
+    .then(async (res) => {
+      if (!res || !res.ok) return null;
+      try { await cache.put(key, res.clone()); } catch (_) {}
+      return res;
+    }).catch(() => null).finally(() => shellPending.delete(key));
+  shellPending.set(key, pending);
+  return pending;
+}
+async function shellResponse(event, url) {
+  const cache = await caches.open(SHELL);
+  const key = norm(url);
+  const hit = await cache.match(key);
+  if (hit) {
+    if (Date.now() - (shellChecked.get(key) || 0) > 60000) event.waitUntil(fillShell(cache, key));
+    return hit;
+  }
+  const result = await fillShell(cache, key);
+  return result ? result.clone() : networkFirstResponse(event.request, url);
+}
+
+/* On an update, keep the already downloaded lessons and media. On a fresh
+   install retain the previous offline coverage, but warm it in small batches. */
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    (async () => {
-      const cache = await caches.open(CORE);
-      await Promise.all(
-        CORE_URLS.map(async (p) => {
-          const url = abs(p);
+  event.waitUntil((async () => {
+    const shell = await caches.open(SHELL);
+    await Promise.all([...SHELL_FILES].map(p => fillShell(shell, abs(p))));
+    const core = await caches.open(CORE);
+    if (!(await core.match(abs("offline.html"))) || !(await core.match(abs("home.html")))) {
+      const paths = CORE_URLS.filter(p => !SHELL_FILES.has(p.slice(2)));
+      for (let i=0;i<paths.length;i+=8) {
+        await Promise.all(paths.slice(i,i+8).map(async p => {
+          const key = norm(abs(p));
           try {
-            const res = await fetch(new Request(url, { cache: "reload" }));
-            if (res && res.ok) await cache.put(norm(url), res.clone());
-          } catch (_) {
-            /* 하나 못 받아도 설치를 막지 않는다 */
-          }
-        })
-      );
-      await self.skipWaiting();
-    })()
-  );
+            if (await core.match(key)) return;
+            const res = await fetchWithTimeout(new Request(abs(p), {cache:"default"}), NET_TIMEOUT);
+            if (res && res.ok) await core.put(key,res);
+          } catch (_) {}
+        }));
+      }
+    }
+    await self.skipWaiting();
+  })());
 });
 
 /* ── 활성화: 옛 버전 캐시 정리 + 용량 관리 ────────────────────── */
@@ -193,6 +228,13 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;        // Supabase·외부 CDN 통과
 
   const path = url.pathname.toLowerCase();
+  const scoped = url.href.startsWith(SCOPE) &&
+    SHELL_FILES.has(url.pathname.slice(new URL(SCOPE).pathname.length));
+  if (scoped && (req.destination === "script" || req.destination === "style")) {
+    event.respondWith(shellResponse(event, url));
+    return;
+  }
+
 
   // 집중 배경음(audio/bgm/*.mp3) — 회차 MP3 와 달리 날짜가 없고 잘 바뀌지 않는다.
   //   회차용 mediaResponse 로 보내면 trimMedia 가 '날짜 없는 파일'로 보고 지워 버리므로

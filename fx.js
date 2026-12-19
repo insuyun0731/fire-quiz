@@ -3964,7 +3964,8 @@
   }
 
   function initStudySections() {
-    secLoad();
+    // Quizzes lazily load this corpus when chips are rendered.
+    if (document.querySelector("[data-fx-sec-open]")) secLoad();
     if (document.body && !document.body.__fxSecBound) {
       document.body.__fxSecBound = true;
       document.addEventListener("click", function (ev) {
@@ -6906,8 +6907,7 @@
         .register(new URL("sw.js", base).href, { scope: "./", updateViaCache: "none" })
         .then(function (reg) {
           window.__fxPWA = reg;
-          // 하루에도 여러 번 내용이 바뀌므로 열 때마다 새 워커가 있는지 확인한다
-          try { reg.update(); } catch (e) {}
+          // Browser navigation checks for SW updates; the worker still fetches lesson data from the network.
           /* 새 버전이 설치되면 알린다 — 워커가 skipWaiting 으로 바로 활성화되므로
              이미 열어 둔 탭은 옛 JS 로 계속 돌 수 있다(2026-12-10). */
           var hadController = !!navigator.serviceWorker.controller;
