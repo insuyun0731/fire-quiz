@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-19-pen-tools-21";   // 12-19-essay — 저녁 서술형 2026-12-19 저녁(제2장 연소의 형태) 게시 · 이전: 2026-12-19-quiz
+const VERSION = "2026-12-19-key-back-22";   // 12-19-essay — 저녁 서술형 2026-12-19 저녁(제2장 연소의 형태) 게시 · 이전: 2026-12-19-quiz
                                   //         · 이전: 12-18b 🎧 라디오 20편(제1장 연소의 성질) 게시 · 24분 22초 + 암기송 「다섯과 열다섯」(윤슬)
                                   //         · 이전: 12-18a 📚 아침 교안 제1장 「연소의 성질」(삽화 6컷) + 단독 시뮬레이터 『보이지 않는 증거』
                                   //         · 이전: 12-17j ✏️ 필기탭(접어도 필기 유지)·필기 패널 메뉴(계산기·수치 가리기)·꾹 눌러 탭/메뉴 자리 이동
@@ -37,7 +37,7 @@ const DL = "fq-dl";
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
 // Only the reusable UI assets use a warm fast path. Content keeps network-first.
-const SHELL_REV = "2026-12-19-pen-clear-20";
+const SHELL_REV = "2026-12-19-key-back-22";
 const SHELL = "fq-shell-" + SHELL_REV;
 const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 
@@ -140,6 +140,8 @@ const LEGACY_ICONS = Object.freeze(Object.assign(Object.create(null), {
   "icons/sobang-v6-512.png":"sobang-v8-512.png", "icons/sobang-v6-512-mask.png":"sobang-v8-512-mask.png",
   "icons/sobang-v6-touch.png":"sobang-v8-touch.png"
 }));
+const BACK_PATHS = new Set(["home.html","study.html","radio.html","index.html","pe.html","essay.html"]);
+const BACK_GRACE_MS = 275;
 const ENTRY_REV = "11";
 const ENTRY_PATHS = new Set(["home.html", "study.html"]);
 function entryRequestUrl(url) {
@@ -303,6 +305,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // Only ordinary main-page history traversals may reuse the previously visited document.
+  // Reloads, first opens, private viewers and query-based routes keep the normal strategy.
+  if (req.mode === "navigate" && req.isHistoryNavigation === true && !url.search &&
+      url.href.startsWith(SCOPE) && BACK_PATHS.has(url.pathname.slice(new URL(SCOPE).pathname.length))) {
+    const fast = historyDocument(req, url);
+    event.respondWith(fast.then(x => x.response));
+    event.waitUntil(fast.then(x => x.refresh).catch(() => {}));
+    return;
+  }
+
   // HTML·JS·CSS·JSON — 온라인이면 항상 최신
   const networkFirst =
     req.mode === "navigate" ||
@@ -318,6 +330,29 @@ self.addEventListener("fetch", (event) => {
   // 그 밖의 같은 사이트 요청도 최신 우선으로
   event.respondWith(networkFirstResponse(req, url));
 });
+
+async function historyDocument(req, url) {
+  const cache = await caches.open(PAGE);
+  const key = norm(url);
+  const hit = await cache.match(key);
+  const work = fetchWithTimeout(new Request(entryRequestUrl(url), {
+    method:"GET", headers:req.headers, credentials:"same-origin", cache:"no-store", mode:"cors"
+  }), NET_TIMEOUT);
+  const refresh = work.then(async res => {
+    if (res && res.ok && !res.redirected) {
+      try { await cache.put(key, res.clone()); } catch (_) {}
+    }
+  });
+  let timer;
+  const res = hit ? await Promise.race([work,new Promise(resolve => {
+    timer = setTimeout(() => resolve(null), BACK_GRACE_MS);
+  })]) : await work;
+  clearTimeout(timer);
+  if (res && res.status !== 0) return {response:res, refresh};
+  if (hit) return {response:hit, refresh};
+  return {response:(await fromCore(key)) || (await fromDownloads(url)) || (await caches.match(abs("./offline.html"))) ||
+    new Response("오프라인입니다. 연결 후 다시 시도해 주세요.", {status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}}), refresh};
+}
 
 /* ── Network-First (HTML·JS·CSS·JSON) ─────────────────────────── */
 async function networkFirstResponse(req, url) {

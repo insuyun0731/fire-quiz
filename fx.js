@@ -1001,6 +1001,15 @@
     });
   }
 
+  // Contenteditable also covers the sticky-note and rich text fields, including IME composition.
+  function keyboardEditing(ev) {
+    if (ev.isComposing || ev.keyCode === 229 || ev.key === "Process") return true;
+    var t = ev.target;
+    return !!(t && (t.isContentEditable || (t.closest && t.closest(
+      "input, textarea, select, [role=textbox], [role=combobox], [role=spinbutton], [role=slider]"
+    ))));
+  }
+
   /* ── ⏱ 초소형 공부 타이머 (상단 탭바 · ⏱️ 공부시간 바로 옆) ──────
      2026-12-02 · ?v=14 / ?v=25 에 ↺ 초기화(되돌리기 포함) 추가
      · 상태: localStorage["fx_study_timer_v1"] = { running, startedAt, accumulatedMs }
@@ -1133,17 +1142,16 @@
     window.addEventListener("storage", function (ev) {
       if (!ev || ev.key === ST_STORE) { stRender(); stWakeSync(stRead().running); }
     });
-    /* 19번 (2026-12-08) — Space 키로 타이머 시작/정지
-       입력창·버튼·링크에 포커스가 있을 때는 브라우저 기본 동작(스크롤·버튼 누름)을 건드리지 않는다. */
+    // The dedicated Space shortcut wins over a focused navigation tab, not other controls.
     document.addEventListener("keydown", function (ev) {
-      if (ev.code !== "Space" && ev.key !== " ") return;
-      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.code !== "Space" && ev.key !== " " && ev.key !== "Spacebar") return;
+      if (ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey || keyboardEditing(ev)) return;
+      if (document.documentElement.classList.contains("fx-auth-locked") || swipeOverlay()) return;
       var t = ev.target;
-      if (t && t.closest) {
-        if (t.closest("input, textarea, select, [contenteditable=''], [contenteditable='true'], button, a, summary, [role='button'], [role='textbox']")) return;
-      }
+      var control = t && t.closest && t.closest("button, a[href], summary, [role='button'], [role='tab'], [role='link']");
+      if (control && !control.matches(".pagenav a.nav-badge, .ed-quiz a, .round-chip, .round-tabs button, .round-tabs a")) return;
+      ev.preventDefault();  // suppress both scroll and native tab activation, including key repeat
       if (ev.repeat) return;
-      ev.preventDefault();     // 페이지 스크롤 방지
       stToggle();
       stNote(stRead().running ? "Space · 시작" : "Space · 일시정지", 1600);
     });
@@ -1867,7 +1875,6 @@
       for (var i = 0; i < items.length; i++) savePos(items[i]);
     }
     window.addEventListener("pagehide", saveAll);
-    window.addEventListener("beforeunload", saveAll);
     document.addEventListener("visibilitychange", function () {
       if (document.visibilityState === "hidden") saveAll();
     });
@@ -2175,9 +2182,22 @@
   function calcOpen(open) {
     var p = calcParts();
     if (!p) return;
+    var was = calcUi.open, focused = document.activeElement;
     calcUi.open = !!open;
-    if (calcUi.open) p.box.removeAttribute("hidden");
-    else p.box.setAttribute("hidden", "hidden");
+    if (calcUi.open) {
+      p.box.removeAttribute("hidden");
+      if (!was) {
+        calcUi.returnFocus = focused;
+        p.box.focus({preventScroll:true});
+      }
+    } else {
+      p.box.setAttribute("hidden", "hidden");
+      if (was && p.box.contains(focused) && calcUi.returnFocus &&
+          calcUi.returnFocus.isConnected && calcUi.returnFocus.focus) {
+        calcUi.returnFocus.focus({preventScroll:true});
+      }
+      calcUi.returnFocus = null;
+    }
     try { document.body.classList.toggle("fx-calc-on", calcUi.open); } catch (e) {}
     var btns = document.querySelectorAll("[data-fx-calc-open]");
     for (var i = 0; i < btns.length; i++) {
@@ -2220,6 +2240,7 @@
       var box = document.createElement("div");
       box.className = "fx-calc";
       box.id = "fxCalc";
+      box.tabIndex = -1;
       box.setAttribute("role", "dialog");
       box.setAttribute("aria-label", "팝업 계산기");
       box.setAttribute("hidden", "hidden");
@@ -2270,10 +2291,11 @@
     });
 
     document.addEventListener("keydown", function (ev) {
-      if (!calcUi.open) return;
+      if (!calcUi.open || ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || keyboardEditing(ev)) return;
       var t = ev.target;
-      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !(t.closest && t.closest(".fx-calc"))) return;
+      if (ev.key !== "Escape" && (!t || !t.closest || !t.closest(".fx-calc"))) return;
       var k = ev.key;
+      if (k === "Enter" && t && t.closest && t.closest("button")) return;
       var map = {
         "*": "mul", "x": "mul", "X": "mul", "/": "div", "+": "add", "-": "sub",
         "(": "(", ")": ")", ".": ".", "=": "eq", "Enter": "eq",
@@ -6447,6 +6469,43 @@
     return false;
   }
 
+  // Native back keeps ownership of the history stack. Only show status, never issue another back.
+  function initHistoryFeedback() {
+    var nav = window.navigation;
+    var toast, timer;
+    function show(text, delay) {
+      if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "fx-back-feedback";
+        toast.setAttribute("role","status");
+        toast.style.cssText = "position:fixed;z-index:99;left:50%;bottom:calc(26px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%);max-width:85vw;pointer-events:none;padding:8px 14px;border-radius:999px;background:#1f2d45;color:#fff;font:600 13px/1.4 system-ui;box-shadow:0 2px 12px #11182740;white-space:nowrap";
+        document.body.appendChild(toast);
+      }
+      toast.textContent = text;
+      toast.hidden = false;
+      clearTimeout(timer);
+      timer = setTimeout(clear, delay);
+    }
+    function clear() {
+      clearTimeout(timer);
+      if (toast) toast.hidden = true;
+    }
+    if (!nav || !nav.addEventListener) return;
+    nav.addEventListener("navigate", function (e) {
+      if (e.navigationType !== "traverse" || !nav.currentEntry || !e.destination ||
+          e.destination.index < 0 || e.destination.index >= nav.currentEntry.index) return;
+      var from = new URL(location.href);
+      var to = new URL(e.destination.url);
+      if (from.origin !== to.origin || !to.pathname.startsWith(from.pathname.replace(/[^/]*$/, ""))) return;
+      show("← 이전 화면으로 이동 중", 1500);
+      if (e.signal) e.signal.addEventListener("abort", clear, {once:true});
+    });
+    nav.addEventListener("navigateerror", clear);
+    nav.addEventListener("navigatesuccess", clear);
+    window.addEventListener("pagehide", clear);
+    window.addEventListener("pageshow", clear);
+  }
+
   function swipeMain() { return document.querySelector("main") || document.body; }
 
   function swipeClear() {
@@ -6859,6 +6918,7 @@
     initJumpButtons();   // ⬆⬇ 맨 위·맨 아래 — 전 페이지 공통 (2026-12-10)
     initFlashcards();    // ⚡ 30초 암기 카드 + 오답 약점 표시 (2026-12-08 4차)
     initStickyNav();
+    initHistoryFeedback();
     initSwipe();        // 👆 좌우 스와이프로 탭 넘기기 (2026-12-10)
     initStudyTrackerLink(); // ⏱️ 공부시간 탭 — 오프라인일 때 안내 (2026-12-10)
     initRadio();
