@@ -36,7 +36,7 @@ const DL = "fq-dl";
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
 // Only the reusable UI assets use a warm fast path. Content keeps network-first.
-const SHELL_REV = "2026-12-19-ui-first-frame-10";
+const SHELL_REV = "2026-12-19-ui-entry-11";
 const SHELL = "fq-shell-" + SHELL_REV;
 const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 
@@ -131,6 +131,32 @@ function norm(href) {
 }
 
 const SHELL_FILES = new Set(["fx.css", "fx.js", "assets/editorial-ui.css"]);
+const ENTRY_REV = "11";
+const ENTRY_PATHS = new Set(["home.html", "study.html"]);
+function entryRequestUrl(url) {
+  const updated = new URL(url);
+  const relative = updated.pathname.slice(new URL(SCOPE).pathname.length);
+  if (updated.href.startsWith(SCOPE) && ENTRY_PATHS.has(relative)) {
+    updated.searchParams.set("__fq_entry", ENTRY_REV);
+  }
+  return updated.href;
+}
+async function warmEntryDocuments(core) {
+  const pages = await caches.open(PAGE);
+  await Promise.all([...ENTRY_PATHS].map(async path => {
+    const key = abs(path);
+    try {
+      const res = await fetchWithTimeout(new Request(entryRequestUrl(key), {cache:"no-store"}), 4500);
+      if (!res || !res.ok) return;
+      const reader = res.clone().body.getReader();
+      const first = await reader.read();
+      reader.cancel().catch(() => {});
+      const prefix = first.value ? new TextDecoder().decode(first.value) : "";
+      if (!prefix.includes('name="fq-entry-revision" content="' + ENTRY_REV + '"')) return;
+      await Promise.all([core.put(key,res.clone()),pages.put(key,res)]);
+    } catch (_) {}
+  }));
+}
 const shellChecked = new Map();
 const shellPending = new Map();
 function fillShell(cache, key) {
@@ -164,8 +190,11 @@ async function shellResponse(event, url) {
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const shell = await caches.open(SHELL);
-    await Promise.all([...SHELL_FILES].map(p => fillShell(shell, abs(p))));
     const core = await caches.open(CORE);
+    await Promise.all([
+      ...[...SHELL_FILES].map(p => fillShell(shell, abs(p))),
+      warmEntryDocuments(core)
+    ]);
     if (!(await core.match(abs("offline.html"))) || !(await core.match(abs("home.html")))) {
       const paths = CORE_URLS.filter(p => !SHELL_FILES.has(p.slice(2)));
       for (let i=0;i<paths.length;i+=8) {
@@ -281,7 +310,7 @@ async function networkFirstResponse(req, url) {
 
   let res = null;
   try {
-    const fresh = new Request(req.url, {
+    const fresh = new Request(isDoc ? entryRequestUrl(url) : req.url, {
       method: "GET",
       headers: req.headers,
       credentials: "same-origin",

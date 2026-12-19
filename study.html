@@ -2,6 +2,18 @@
 <html lang="ko" data-fxt="1">
 <head>
   <meta charset="UTF-8" />
+  <meta name="fq-entry-revision" content="11" />
+  <script>try{if(localStorage.getItem("fx_theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+  <style>
+    html[data-fxt="1"]{background:#f4efe7}
+    html[data-fxt="1"][data-theme="dark"]{background:#191722}
+    @media (scripting:enabled){
+      html[data-fxt="1"]:not([data-editorial]):not(.fx-auth-locked) body{
+        opacity:0;visibility:hidden;animation:fq-entry-recovery 0s 12s forwards;
+      }
+      @keyframes fq-entry-recovery{to{opacity:1;visibility:visible}}
+    }
+  </style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- PWA: 홈 화면 앱 설치 · 오프라인 캐시 -->
   <link rel="manifest" href="manifest.json" />
@@ -582,7 +594,7 @@
   })();
 </script>
 
-  <link rel="stylesheet" href="fx.css?v=58" />
+  <link rel="stylesheet" href="fx.css?v=59" />
   <style>
     /* 교재 레이아웃 — 넓은 화면에서 읽기 폭을 지킨다 (fx.css 뒤에서 적용) */
     @media (min-width: 760px) {
