@@ -7596,14 +7596,37 @@
     }
     placeDockPanel();
   }
+  function penViewport() {
+    var v=window.visualViewport, w=window.innerWidth||360, h=window.innerHeight||640;
+    var vw=v&&v.width||w, vh=v&&v.height||h, x=v&&v.offsetLeft||0, y=v&&v.offsetTop||0;
+    return {width:vw,height:vh,left:Math.max(0,x),top:Math.max(0,y),
+      right:Math.max(0,w-vw-x),bottom:Math.max(0,h-vh-y),
+      compact:vw<600 || (w<950 && vh<510 && matchMedia("(pointer:coarse)").matches)};
+  }
+  function sizePenPanel(el,v) {
+    el.dataset.layout=v.compact?"compact":"docked";
+    el.style.setProperty("--pen-visible-left",Math.ceil(v.left)+"px");
+    el.style.setProperty("--pen-visible-right",Math.ceil(v.right)+"px");
+    el.style.setProperty("--pen-visible-bottom",Math.ceil(v.bottom)+"px");
+    el.style.setProperty("--pen-visible-height",Math.floor(v.height)+"px");
+    el.style.setProperty("--pen-visible-width",Math.floor(v.width)+"px");
+  }
   function placeDockPanel() {
     if (!bar || !tabBtn || !st.tabPos) return;
-    var h=window.innerHeight||640;
+    var v=penViewport();
+    sizePenPanel(bar,v);
     bar.dataset.side=st.tabPos.side;
-    var tab=tabBtn.getBoundingClientRect();
-    var y=Math.max(12,Math.min(tab.top, h-bar.offsetHeight-12));
-    bar.style.top=Math.round(y)+"px";
-    if(swapBtn)swapBtn.textContent=st.tabPos.side==="left"?"오른쪽으로 ⇥":"⇤ 왼쪽으로";
+    if(v.compact)bar.style.removeProperty("top");
+    else {
+      var tab=tabBtn.getBoundingClientRect();
+      var y=Math.max(v.top+12,Math.min(tab.top,v.top+v.height-bar.offsetHeight-12));
+      bar.style.top=Math.round(y)+"px";
+    }
+    if(swapBtn){
+      var other=st.tabPos.side==="left"?"오른쪽":"왼쪽";
+      swapBtn.textContent=v.compact?"탭 "+other:(other==="오른쪽"?"오른쪽으로 ⇥":"⇤ 왼쪽으로");
+      swapBtn.setAttribute("aria-label","필통 탭을 "+other+"으로 이동");
+    }
   }
   function dockOtherSide() {
     var p=st.tabPos;
@@ -8755,7 +8778,14 @@
     cap.innerHTML=penIcon("case")+'<div><strong>필통</strong><small data-fx-case-current>볼펜</small></div>';
     head.appendChild(cap);
     swapBtn=el("button","fx-pen-swap","왼쪽으로");swapBtn.type="button";
-    swapBtn.addEventListener("click",dockOtherSide);head.appendChild(swapBtn);
+    swapBtn.addEventListener("click",dockOtherSide);
+    var headActions=el("div","fx-pen-head-actions");
+    headActions.appendChild(swapBtn);
+    var close=el("button","fx-pen-close","×");
+    close.type="button";
+    close.setAttribute("aria-label","필통 접기");
+    close.addEventListener("click",function(){setFold(true);tabBtn.focus({preventScroll:true});});
+    headActions.appendChild(close);head.appendChild(headActions);
     bar.appendChild(head);
     function group(label, cls) {
       var section=el("section","fx-pen-group");
@@ -9031,14 +9061,16 @@
     if(!erEl || !erEl.classList.contains("on"))return;
     erEl.dataset.side=st.tabPos && st.tabPos.side || "right";
     var bars=document.querySelectorAll(".topbar,.fx-navbar.is-on");
-    var bottom=12,h=innerHeight||640;
+    var v=penViewport();
+    sizePenPanel(erEl,v);
+    var bottom=v.top+12,h=v.top+v.height;
     for(var i=0;i<bars.length;i++){
       var r=bars[i].getBoundingClientRect();
       if(r.top<h && r.bottom>bottom)bottom=Math.min(h,r.bottom);
     }
     // Long quiz headers must not push the eraser palette down over the main writing area.
-    var upperLimit=Math.max(56,Math.round(h*.28));
-    erEl.style.top=Math.round(Math.max(10,Math.min(bottom+8,upperLimit,h-erEl.offsetHeight-10)))+"px";
+    var upperLimit=v.top+Math.max(48,Math.round(v.height*.23));
+    erEl.style.top=Math.round(Math.max(v.top+8,Math.min(bottom+8,upperLimit,h-erEl.offsetHeight-8)))+"px";
     if(hintEl)hintEl.classList.remove("on");
   }
   function hideErFloat() {
@@ -9635,7 +9667,16 @@
       }, 100);
     }, { passive: true });
     window.addEventListener("resize", function () { sizeCanvas(); drawLater(); publishBarHeight(); checkUpdBanner(); clampNotes(); clampFloats(); }, { passive: true });
-    window.addEventListener("orientationchange", function () { setTimeout(function () { sizeCanvas(); drawLater(); }, 200); });
+    var penFitFrame=0;
+    function fitVisualPen() {
+      if(penFitFrame) return;
+      penFitFrame=requestAnimationFrame(function(){penFitFrame=0;clampFloats();});
+    }
+    if(window.visualViewport) {
+      window.visualViewport.addEventListener("resize",fitVisualPen,{passive:true});
+      window.visualViewport.addEventListener("scroll",fitVisualPen,{passive:true});
+    }
+    window.addEventListener("orientationchange", function () { setTimeout(function () { sizeCanvas(); drawLater(); clampFloats(); }, 200); });
     window.addEventListener("pagehide", function () {
       finishStroke();
       if (noteSaveT) saveSticky(true);
