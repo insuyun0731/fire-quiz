@@ -1629,6 +1629,34 @@
        cards/<key>.jpg → 0화 표지)을 그대로 받아 전체 화면으로 보여 준다.
        · 닫기: ✕ · 배경(어두운 곳) 누르기 · Esc
        · 그림은 화면 폭에 맞춰 띄우고, 손가락으로 벌려 더 확대할 수 있다. */
+    var review = null;
+    function reviewActive() { return !!(review && Date.now() < review.until); }
+    function reviewArt(key) { return reviewActive() && review.art[key] || null; }
+    function reviewEpisode(e) {
+      return reviewActive() && e && e.kind === "intro" && e.episode_no === 0 &&
+        e.status === "ready" && review.ids.has(e.id);
+    }
+    function configureReview(m) {
+      if (new URLSearchParams(location.search).get("review") !== "today" || !m) return;
+      var until = Date.parse(m.until);
+      var span = until - Date.now();
+      if (!Number.isFinite(span) || span <= 0 || span > 86400000) return;
+      var art = Object.create(null);
+      (Array.isArray(m.covers) ? m.covers : []).forEach(function (x) {
+        if (!x || !/^(mon|tue|wed|thu|fri|sat|sun)-d$/.test(x.key) || typeof x.title !== "string") return;
+        if (!x.thumb || !x.still) return;
+        var prefix = "webtoons/references/series-d-v5/v2/" + x.key;
+        if (x.thumb.path !== prefix + "-thumb.jpg" || x.still.path !== prefix + "-still.jpg") return;
+        if (![x.thumb.sha, x.still.sha].every(function (sha) { return /^[a-f0-9]{40}$/.test(sha); })) return;
+        art[x.key] = x;
+      });
+      review = { until: until, art: art, ids: new Set(Array.isArray(m.episodes) ? m.episodes : []) };
+      window.setTimeout(function () {
+        var u = new URL(location.href);
+        u.searchParams.delete("review");
+        location.replace(u.href);
+      }, span + 100);
+    }
     var zoomURL = "", zoomBusy = false;
     function zoomBox() { return $("#pvZoom"); }
     function zoomClose() {
@@ -1655,6 +1683,8 @@
     }
     function zoomOpen(key) {
       if (!key || zoomBusy) return;
+      var stillOnly = /:still$/.test(key);
+      key = key.replace(/:still$/, "");
       var box = zoomBox();
       if (!box) return;
       zoomBusy = true;
@@ -1663,8 +1693,14 @@
       if (cp) cp.textContent = "그림을 불러오는 중…";
       box.hidden = false;
       var title = seriesTitleOf(key, seriesEps(key)) || "";
-      var cap = title ? "『" + title + "』 대표 그림" : "대표 그림";
-      var tries = [SERIES_THUMB_DIR + key + ".jpg", SERIES_CARD_DIR + key + ".jpg"];
+      var cap = (title ? "『" + title + "』 " : "") + (stillOnly ? "스틸컷" : "썸네일");
+      var art = reviewArt(key);
+      var tries = stillOnly ? [SERIES_CARD_DIR + key + ".jpg"] : [seriesThumbPath(key), SERIES_CARD_DIR + key + ".jpg"];
+      if (art) {
+        var item = stillOnly ? art.still : art.thumb;
+        S.sha[item.path] = item.sha;
+        tries = [item.path];
+      }
       function fallbackCover() {
         var list = seriesEps(key), rep = list.length ? list[0] : null;
         return (rep ? thumbPathOf(rep) : Promise.resolve("")).then(function (path) {
@@ -1675,7 +1711,10 @@
           .then(function () { zoomBusy = false; });
       }
       function next(i) {
-        if (i >= tries.length) return fallbackCover();
+        if (i >= tries.length) {
+          if (!stillOnly && !art) return fallbackCover();
+          zoomClose(); zoomBusy = false; return;
+        }
         return readBlob(tries[i]).then(function (b) { zoomShowBlob(b, cap); zoomBusy = false; },
           function () { return next(i + 1); });
       }
@@ -1925,7 +1964,21 @@
     }
     /* 작품 대표 표지 — webtoons/thumbs/<key>.jpg → 실패하면 그 작품 0화 표지 */
     function seriesThumbPath(key) { return SERIES_THUMB_DIR + key + ".jpg"; }
+    function reviewCoverLoad(item) {
+      S.sha[item.path] = item.sha;
+      var key = "review-cover-hd-v1|" + item.sha;
+      return thumbCacheGet(key).then(function (hit) {
+        if (hit) return hit;
+        return readBlob(item.path).then(function (big) {
+          var u = URL.createObjectURL(big);
+          return shrinkThumb(u, true).finally(function () { URL.revokeObjectURL(u); })
+            .then(function (small) { thumbCachePut(key, small); return small; });
+        });
+      });
+    }
     function seriesThumbLoad(key) {
+      var art = reviewArt(key);
+      if (art) return reviewCoverLoad(art.thumb);
       return seriesFileKey("seriesthumb", SERIES_THUMB_DIR, key, SERIES_THUMB_VER).then(function (ck) {
         return thumbCacheGet(ck).then(function (hit) {
           if (hit) return hit;
@@ -1947,6 +2000,8 @@
     /* 요일 목록 카드 그림 — webtoons/cards/<key>.jpg → 없으면 thumbs/<key>.jpg → 0화 표지
        (캐시 키를 thumbs 와 따로 두어 한쪽 그림만 갈아도 서로 물러나지 않는다) */
     function seriesCardLoad(key) {
+      var art = reviewArt(key);
+      if (art) return reviewCoverLoad(art.still);
       return seriesFileKey("seriescard", SERIES_CARD_DIR, key, SERIES_CARD_VER).then(function (ck) {
         return thumbCacheGet(ck).then(function (hit) {
           if (hit) return hit;
@@ -2168,7 +2223,7 @@
       var bits = [];
       if (dn) bits.push(dn + "요일");
       if (m.genre) bits.push(m.genre);
-      bits.push(done ? "완결" : (serialN ? serialN + "화 연재 중" : "0화 소개"));
+      bits.push(reviewArt(key) ? "완성 그림 미리보기" : (done ? "완결" : (serialN ? serialN + "화 연재 중" : "0화 소개")));
       if (done && serialN) bits.push(serialN + "화");
       var metaHtml = bits.map(function (b) {
         return '<span class="wt-sh-mt">' + esc(b) + "</span>";
@@ -2181,6 +2236,9 @@
           '<h3 class="wt-sh-title">' + esc(title) + "</h3>" +
           '<p class="wt-sh-meta">' + metaHtml + "</p>" +
           (m.desc ? '<p class="wt-sh-desc">' + esc(m.desc) + "</p>" : "") +
+          (reviewActive() ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+            '<button type="button" class="pv-btn pv-btn--ghost" data-pv-zoom="' + esc(key) + '">썸네일 원본</button>' +
+            '<button type="button" class="pv-btn pv-btn--ghost" data-pv-zoom="' + esc(key) + ':still">스틸컷 원본</button></div>' : "") +
         "</div>";
     }
     function dayKeyOf(date) {
@@ -2252,6 +2310,8 @@
     }
     /* 작품 제목 — 회차의 seriesTitle → 고정 시리즈명 → 요일 작품 */
     function seriesTitleOf(key, eps) {
+      var art = reviewArt(key);
+      if (art) return art.title;
       var list = eps || [];
       for (var i = 0; i < list.length; i++) {
         var t = String(list[i].seriesTitle || "").replace(/[『』]/g, "").trim();
@@ -2383,6 +2443,7 @@
       var intro = eps.filter(isIntroEp);
       var rep = eps.length ? eps[0] : null;           /* 0화 소개가 있으면 그 표지 */
       var title = seriesTitleOf(key, eps) || (dayName(day) + " 작품");
+      var isArt = !!reviewArt(key);
       var meta;
       if (done) {
         meta = "완결";
@@ -2395,6 +2456,10 @@
       var latest = serial.length
         ? ((done ? "완결 " : "최신 ") + String(serial[0].date || "").slice(5).replace("-", ".") + " · " + (serial[0].title || ""))
         : (done ? "0화 소개만 있습니다" : "첫 화를 준비하고 있습니다");
+      if (isArt) { meta = "완성 그림 · 오늘 확인용"; latest = "썸네일·스틸컷 보기"; }
+      else if (intro.some(function (e) { return reviewEpisode(e) && !isPublic(e); })) {
+        meta = "0화 · 오늘 확인용"; latest = "정식 공개 일정 유지";
+      }
       /* 요일 목록 카드 = webtoons/cards/<key>.jpg → thumbs/<key>.jpg → 0화 표지 */
       var ab = baseSeriesOf(key).split("-")[1] || "";
       var thumb = thumbHTML(rep, ab.toUpperCase(), "wt-work-thumb", key, "card");
@@ -2545,7 +2610,7 @@
                   (eps.length ? (asc ? " · 0화부터" : " · 최신 화부터") : "");
         countText = eps.length + "건";
         showNone = !eps.length;
-        noneText = "아직 올린 회차가 없습니다. 첫 화·0화가 올라오면 여기에 나옵니다.";
+        noneText = reviewArt(S.series) ? "완성된 썸네일과 스틸컷만 표시합니다. 0화는 아직 공개하지 않았습니다." : "아직 올린 회차가 없습니다. 첫 화·0화가 올라오면 여기에 나옵니다.";
         if (back) back.hidden = false;
         homeHtml = seriesHomeHtml(S.series, eps);
       } else if (S.tab === "serial" && S.day === "done") {
@@ -2565,7 +2630,7 @@
         var cards = [];
         ["a", "b", "c", "d"].forEach(function (ab) {
           var key = slotKey(S.day, ab);
-          if (seriesEps(key).length) { cards.push(workCardHtml(key, S.day)); return; }
+          if (seriesEps(key).length || reviewArt(key)) { cards.push(workCardHtml(key, S.day)); return; }
           if (ab === "c" || ab === "d") return;   // 공개 회차가 없는 작품의 표지·제목은 요청하지 않는다.
           if (SERIES_TITLE[key]) { cards.push(workCardHtml(key, S.day)); return; }
           var dk = doneGroupForBase(S.day + "-" + ab);
@@ -2574,7 +2639,7 @@
         });
         html = cards.join("");
         headText = dayName(S.day) + "요일 작품";
-        subText = "카드를 누르면 그 작품의 회차 목록";
+        subText = reviewActive() ? "오늘 확인용 · 카드를 누르면 회차와 완성 그림을 볼 수 있습니다" : "카드를 누르면 그 작품의 회차 목록";
         countText = cards.length + "작품";
         if (back) back.hidden = true;
       } else if (S.tab === "pilot") {
@@ -2727,6 +2792,7 @@
     function stateUrl(st) {
       var q = [];
       function add(k, v) { q.push(encodeURIComponent(k) + "=" + encodeURIComponent(v)); }
+      if (reviewActive()) add("review", "today");
       if (st.ep) add("ep", st.ep);
       if (st.listOpen) add("list", "1");
       if (st.tab === "pilot") add("tab", "pilot");
@@ -4363,6 +4429,7 @@
       setStatus("저장소 확인 중…");
 
       readJSON("webtoons/index.json").then(function (idx) {
+        configureReview(idx.today_review);
         S.globalVer = String(idx.updated_at || idx.version || "0");
         S.ver = S.globalVer;
         S.eps = sortEps((idx.episodes || []).map(function (e) {
@@ -4375,8 +4442,9 @@
         });
         if (real.length) S.eps = real;
         /* 공개 시각 전 회차는 잠긴다 — 목록·기본 선택·직접 링크에서 모두 */
-        S.locked = S.eps.filter(function (e) { return !isPublic(e); });
-        var opened = S.eps.filter(isPublic);
+        var listed = function (e) { return isPublic(e) || reviewEpisode(e); };
+        S.locked = S.eps.filter(function (e) { return !listed(e); });
+        var opened = S.eps.filter(listed);
         S.eps = opened;
         /* 검수용 컷 번호 배지 기억 */
         try { if (localStorage.getItem("fx_wt_cno") === "on") document.body.classList.add("wt-show-cno"); } catch (e) {}
@@ -4398,7 +4466,7 @@
 
         var hasSerial = S.eps.some(function (e) { return kindOf(e) === "serial"; });
         S.tab = (wantTab === "pilot" || !hasSerial) ? "pilot" : "serial";
-        if (/^(mon|tue|wed|thu|fri|sat|sun)(?:-[a-d](?:-.+)?)?$/.test(wantSeries) && seriesEps(wantSeries).length) {
+        if (/^(mon|tue|wed|thu|fri|sat|sun)(?:-[a-d](?:-.+)?)?$/.test(wantSeries) && (seriesEps(wantSeries).length || reviewArt(wantSeries))) {
           S.series = wantSeries;
           S.day = isDoneGroup(wantSeries) ? DONE_TAB.k : (dayKeyOfSeries(wantSeries) || "all");
         }
