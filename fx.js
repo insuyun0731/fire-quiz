@@ -1103,7 +1103,7 @@
         '<span class="fx-st-ico" data-fx-st-ico aria-hidden="true">▶</span>' +
         '<span class="fx-st-clock" data-fx-st-clock>00:00</span>' +
       '</button>' +
-      '<span class="fx-st-signal" aria-hidden="true"><i></i><i></i><i></i></span>' +
+      '<span class="fx-st-signal" aria-hidden="true"><svg viewBox="0 0 320 38" preserveAspectRatio="none" focusable="false"><path d="M0 27 C36 32 58 9 90 17 S135 34 165 23 S209 7 237 15 S283 33 320 18"/><path d="M0 19 C41 3 56 29 89 22 S138 8 167 19 S211 29 244 19 S291 5 320 22"/><path d="M0 28 C44 19 67 25 101 29 S155 23 179 27 S221 34 254 27 S296 19 320 26"/></svg></span>' +
       '<span class="fx-st-extra">' +
         '<button type="button" class="fx-st-save" data-fx-st-save title="지금까지 한 시간을 공부시간 기록에 더합니다" hidden>저장</button>' +
         '<button type="button" class="fx-st-undo" data-fx-st-undo title="초기화한 시간을 되돌립니다" hidden>되돌리기</button>' +
@@ -6785,6 +6785,9 @@
     const workbar=document.createElement('div');workbar.className='ed-workbar';
     if(timer)workbar.append(timer);
     if(workbar.childElementCount)nav.append(workbar);
+    // Exam progress belongs below the shared navigation, never above it.
+    const stats = nav.parentElement?.querySelector(':scope > .hub-stats');
+    if (stats && stats.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING) nav.after(stats);
     nav.dataset.edReady = '1';
     if (extra.childElementCount) {
       const target=document.querySelector('.hm-foot');
@@ -6822,6 +6825,38 @@
         const overview=document.createElement('div');overview.className='ed-hm-overview';
         hero.before(overview);const lead=document.createElement('section');lead.className='ed-study-lead';
         lead.innerHTML='<span class="ed-kicker">소방기술사 스터디</span><h1>오늘의 학습</h1><p>한 장의 교안에서 시작해, 문제로 이해를 확인하세요.</p><div class="ed-primary-actions"><a href="study.html">오늘의 강의 <span aria-hidden="true">›</span></a><a href="index.html">문제풀이 <span aria-hidden="true">›</span></a></div>';
+        const todayHeading=lead.querySelector('h1'), todayCopy=lead.querySelector('p'), todayLink=lead.querySelector('.ed-primary-actions a');
+        const dateKst=()=>new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);
+        const localAsset=(path,pattern)=>{
+          if(typeof path!=='string'||!pattern.test(path))return null;
+          const dir=new URL('./',base), u=new URL(path,dir);return u.origin===dir.origin&&u.pathname.startsWith(dir.pathname)?u:null;
+        };
+        let seenLessonDate='';
+        function updateHomeLesson(force){
+          const d=dateKst();if(!force&&d===seenLessonDate)return;seenLessonDate=d;
+          fetch(new URL('data/home-lesson.json',base),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('manifest');return r.json()}).then(meta=>{
+            if(d!==seenLessonDate||d!==dateKst()) return;
+            const row=meta?.schema==='fire-quiz/home-lesson@1' ? meta.lessons?.[d] : null;
+            const href=localAsset(row?.href,/^(?:study\.html|special\/[a-z0-9-]+\.html)(?:#[a-zA-Z0-9_-]+)?$/);
+            lead.querySelector('.ed-today-figure')?.remove();
+            if(!href||typeof row.title!=='string'||!row.title.trim()){
+              lead.classList.remove('ed-has-cover');todayHeading.textContent='오늘의 학습';
+              todayCopy.textContent='오늘 공개된 교안이 아직 없습니다.';todayLink.href='study.html';todayLink.textContent='강의 목록 ›';return;
+            }
+            todayHeading.textContent=row.title.trim().slice(0,120);
+            todayCopy.textContent=d+' · '+(row.kind==='특별강의'?'특별강의':'정규 교안');
+            todayLink.href=href.href;todayLink.textContent='교안 열기 ›';
+            const src=localAsset(row.image,/^assets\/(?:study|home-lesson)\/[a-zA-Z0-9/_-]+\.(?:svg|webp|png|jpe?g)$/i);
+            if(!src)return;
+            const fig=document.createElement('figure');fig.className='ed-today-figure';
+            const img=document.createElement('img');img.src=src.href;img.alt=String(row.alt||row.title).slice(0,170);img.decoding='async';
+            img.addEventListener('error',()=>{fig.remove();lead.classList.remove('ed-has-cover');},{once:true});
+            fig.append(img);todayCopy.after(fig);lead.classList.add('ed-has-cover');
+          }).catch(()=>{if(d!==seenLessonDate)return;todayCopy.textContent='오늘 교안 정보를 확인하지 못했습니다.';});
+        }
+        updateHomeLesson(true);
+        window.addEventListener('pageshow',()=>updateHomeLesson(false));
+        document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateHomeLesson(true);});
         overview.append(lead,today);
         const rec=document.querySelector('#learning-record');if(rec)rec.insertBefore(hero,stats);
         else overview.append(hero);

@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-19-ink-safety-25";   // 12-19-essay — 저녁 서술형 2026-12-19 저녁(제2장 연소의 형태) 게시 · 이전: 2026-12-19-quiz
+const VERSION = "2026-12-19-focus-rail-26";   // 12-19-essay — 저녁 서술형 2026-12-19 저녁(제2장 연소의 형태) 게시 · 이전: 2026-12-19-quiz
                                   //         · 이전: 12-18b 🎧 라디오 20편(제1장 연소의 성질) 게시 · 24분 22초 + 암기송 「다섯과 열다섯」(윤슬)
                                   //         · 이전: 12-18a 📚 아침 교안 제1장 「연소의 성질」(삽화 6컷) + 단독 시뮬레이터 『보이지 않는 증거』
                                   //         · 이전: 12-17j ✏️ 필기탭(접어도 필기 유지)·필기 패널 메뉴(계산기·수치 가리기)·꾹 눌러 탭/메뉴 자리 이동
@@ -37,7 +37,7 @@ const DL = "fq-dl";
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
 // Only the reusable UI assets use a warm fast path. Content keeps network-first.
-const SHELL_REV = "2026-12-19-ink-safety-25";
+const SHELL_REV = "2026-12-19-focus-rail-26";
 const SHELL = "fq-shell-" + SHELL_REV;
 const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 
@@ -67,6 +67,7 @@ const CORE_URLS = [
   "./data/study-sections.json",   // 📚 문제 해설 → 교안 절 모달 (2차 패치)
   "./data/nftc-clauses.json",     // § 조문 뱃지 → NFTC 원문 팝업 (3차 패치 · 오프라인에서도 열린다)
   "./data/study-units.json",      // 단원 메타 — 3줄 골격·숫자 짝·계산·개정 뱃지 (5차)
+  "./data/home-lesson.json",      // Verified published lesson card only
   "./data/study-days.json",       // 홈 3·7일 복습·오답 노트 단원 이름 — 가벼운 회차 목록 (2026-12-16)
   "./data/study-rounds/2026-12-08.html",   // 지난 회차 교안 조각 — 교안이 그 회차를 열 때 fetch 로 채운다(2026-12-10 경량화)
   "./data/study-rounds/2026-12-07.html",
@@ -131,7 +132,7 @@ function norm(href) {
   return u.href;
 }
 
-const SHELL_FILES = new Set(["fx.css", "fx.js", "assets/editorial-ui.css", "assets/fx-readability.css", "assets/fx-readability.js"]);
+const SHELL_FILES = new Set(["fx.css", "fx.js", "assets/editorial-ui.css", "assets/fx-readability.css", "assets/fx-readability.js", "assets/fx-ambient.js", "fx-offline.js"]);
 const LEGACY_ICONS = Object.freeze(Object.assign(Object.create(null), {
   "icons/icon-192.png":"sobang-v8-192.png", "icons/icon-512.png":"sobang-v8-512.png",
   "icons/icon-maskable-512.png":"sobang-v8-512-mask.png", "icons/apple-touch-icon.png":"sobang-v8-touch.png",

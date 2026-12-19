@@ -73,6 +73,10 @@
     { id: "rainlofi",  group: "cafe",    label: "빗소리 로파이", emoji: "☔", file: BGM_DIR + "rain-lofi.mp3",      note: "Rain Lofi · 2:26" },
     { id: "cafegtr",   group: "cafe",    label: "아침 카페 기타", emoji: "🎸", file: BGM_DIR + "cafe-guitar.mp3",    note: "Morning Cafe Guitar · 2:22" },
     { id: "bossa",     group: "cafe",    label: "보사노바",     emoji: "🌴", file: BGM_DIR + "bossa-study.mp3",    note: "Bossa Study · 2:31" },
+    { id: "maple-window", group: "cafe", label: "빗방울 창가", emoji: "☕", file: BGM_DIR + "maple-window.mp3", note: "빗방울 창가 · 1:24", fresh: true },
+    { id: "warm-margin", group: "cafe", label: "따뜻한 책갈피", emoji: "☕", file: BGM_DIR + "warm-margin.mp3", note: "따뜻한 책갈피 · 1:16", fresh: true },
+    { id: "cafe-afterglow", group: "cafe", label: "해 질 녘 카페", emoji: "☕", file: BGM_DIR + "cafe-afterglow.mp3", note: "해 질 녘 카페 · 1:19", fresh: true },
+    { id: "terrace-letters", group: "cafe", label: "테라스에 쓴 편지", emoji: "☕", file: BGM_DIR + "terrace-letters.mp3", note: "테라스에 쓴 편지 · 1:11", fresh: true },
     /* 🎹 클래식 · 어쿠스틱 (6) */
     { id: "piano",     group: "classic", label: "피아노",       emoji: "🎹", file: BGM_DIR + "calm-piano.mp3",     note: "Piano Beauty · 1:48" },
     { id: "guitar",    group: "classic", label: "도서관 기타",  emoji: "🎸", file: BGM_DIR + "library-guitar.mp3", note: "Library Guitar · 2:26" },
@@ -82,6 +86,10 @@
     { id: "flute",     group: "classic", label: "숲 플루트",    emoji: "🌿", file: BGM_DIR + "forest-flute.mp3",   note: "Forest Flute · 2:27" },
     { id: "feltpiano", group: "classic", label: "펠트 피아노",  emoji: "☁️", file: BGM_DIR + "felt-piano.mp3",     note: "Felt Piano · 2:23" },
     { id: "harp",      group: "classic", label: "하프 현악",    emoji: "🎵", file: BGM_DIR + "harp-strings.mp3",   note: "Harp Strings · 2:29" },
+    { id: "cedar-path", group: "classic", label: "삼나무 오솔길", emoji: "🌿", file: BGM_DIR + "cedar-path.mp3", note: "삼나무 오솔길 · 1:21", fresh: true },
+    { id: "paper-boat", group: "classic", label: "종이배의 산책", emoji: "🌿", file: BGM_DIR + "paper-boat.mp3", note: "종이배의 산책 · 1:23", fresh: true },
+    { id: "lamplit-room", group: "classic", label: "스탠드 아래 작은 방", emoji: "🌿", file: BGM_DIR + "lamplit-room.mp3", note: "스탠드 아래 작은 방 · 1:28", fresh: true },
+    { id: "wind-over-bridge", group: "classic", label: "다리를 건너는 바람", emoji: "🌿", file: BGM_DIR + "wind-over-bridge.mp3", note: "다리를 건너는 바람 · 1:22", fresh: true },
     /* 🌙 딥 포커스 · 앰비언트 (5) */
     { id: "ambient",   group: "focus",   label: "앰비언트",     emoji: "🌙", file: BGM_DIR + "ambient-piano.mp3",  note: "Meditative · 2:55" },
     { id: "deepfocus", group: "focus",   label: "딥 포커스",    emoji: "🧠", file: BGM_DIR + "deep-focus.mp3",     note: "Deep Focus · 2:27" },
@@ -90,7 +98,11 @@
     { id: "rainpiano", group: "focus",   label: "빗소리 피아노", emoji: "🌧️", file: BGM_DIR + "rain-piano.mp3",     note: "Rain Piano · 2:27" },
     { id: "space",     group: "focus",   label: "우주 앰비언트", emoji: "🌌", file: BGM_DIR + "space-ambient.mp3",  note: "Space Ambient · 2:31" },
     { id: "alpha",     group: "focus",   label: "알파 로즈",    emoji: "🎛️", file: BGM_DIR + "alpha-rhodes.mp3",   note: "Alpha Rhodes · 2:24" },
-    { id: "vinyldawn", group: "focus",   label: "새벽 도서관",  emoji: "🌅", file: BGM_DIR + "vinyl-dawn.mp3",    note: "Dawn Library · 2:26" }
+    { id: "vinyldawn", group: "focus",   label: "새벽 도서관",  emoji: "🌅", file: BGM_DIR + "vinyl-dawn.mp3",    note: "Dawn Library · 2:26" },
+    { id: "faint-constellation", group: "focus", label: "희미한 별자리", emoji: "🌙", file: BGM_DIR + "faint-constellation.mp3", note: "희미한 별자리 · 1:37", fresh: true },
+    { id: "blue-depth", group: "focus", label: "푸른 수심", emoji: "🌙", file: BGM_DIR + "blue-depth.mp3", note: "푸른 수심 · 1:41", fresh: true },
+    { id: "first-light", group: "focus", label: "첫 빛의 결", emoji: "🌙", file: BGM_DIR + "first-light.mp3", note: "첫 빛의 결 · 1:33", fresh: true },
+    { id: "empty-reading-room", group: "focus", label: "고요한 열람실", emoji: "🌙", file: BGM_DIR + "empty-reading-room.mp3", note: "고요한 열람실 · 1:32", fresh: true }
   ];
 
   /* ── 채널 2: 환경음·백색소음 ────────────────────────────────────
@@ -1208,6 +1220,7 @@
         b.setAttribute("data-track", k.id);
         b.setAttribute("aria-pressed", "false");
         b.title = k.note;
+        if (k.fresh) b.classList.add("fxAmb-new");
         b.appendChild(el("em", null, k.emoji));
         b.appendChild(document.createTextNode(k.label));
         b.addEventListener("click", function () { setTrack(k.id); });

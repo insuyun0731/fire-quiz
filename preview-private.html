@@ -2414,6 +2414,26 @@
       for (var i = 0; i < asc.length; i++) if (asc[i].id === ep.id) return i + 1;
       return 0;
     }
+
+    // Display convention: keep the work name, episode badge and episode title in separate fields.
+    // The original manifest, deep links, numbering and published artwork remain unchanged.
+    function introTitleParts(ep) {
+      var original = String(ep.title || "").trim();
+      var m = original.match(/^(?:『([^』]+)』|《([^》]+)》)\s*(?:제\s*)?0\s*화(?:\s*[—–:·-]\s*(.*))?$/u);
+      var name = String(ep.seriesTitle || (m && (m[1] || m[2])) || "").replace(/^[『《]|[』》]$/g, "").trim();
+      var subtitle = m ? String(m[3] || "").trim() : "";
+      if (!subtitle && !m && original !== name && !/^(?:제\s*)?0\s*화(?:\s*[—–:·-])?\s*$/u.test(original) && !/^(?:작품|인물)\s*소개$/.test(original)) subtitle = original;
+      if (/^(?:작품 소개|작품과 인물|프롤로그)$/.test(subtitle)) subtitle = "";
+      return { name: name, subtitle: subtitle };
+    }
+    function listTitleOf(ep, inSeries) {
+      if (!inSeries) return ep.title || ep.id;
+      if (isIntroEp(ep)) return introTitleParts(ep).subtitle || "작품 소개";
+      var original = String(ep.title || ep.id || "");
+      // Strip a series/number prefix only when the row already has its own episode chip.
+      var m = original.match(/^(?:『[^』]+』|《[^》]+》)\s*(?:제\s*)?\d+\s*화\s*[—–:·-]\s*(.+)$/u);
+      return m ? m[1] : original;
+    }
     function rowHtml(ep, o) {
       o = o || {};
       var ab = o.noAb ? "" : epAb(ep);
@@ -2430,7 +2450,7 @@
           '<span class="wt-li-body">' +
             '<span class="wt-li-top"><span class="wt-li-ep' + (o.intro ? " is-zero" : "") + '">' + esc(chip) + "</span>" +
               '<span class="wt-li-date">' + esc(ep.date || "") + (isNew ? ' <span class="wt-li-new">NEW</span>' : "") + "</span></span>" +
-            '<span class="wt-li-title">' + esc(ep.title || ep.id) + "</span>" +
+            '<span class="wt-li-title">' + esc(listTitleOf(ep, o.noAb === true)) + "</span>" +
             '<span class="wt-li-sub">' + esc(ep.subtitle || ep.roundBadge || "") + "</span>" +
           "</span>" +
           '<span class="wt-li-meta">' + badge + (on ? '<span class="wt-li-badge">보는 중</span>' : "") + "</span>" +
@@ -3275,13 +3295,17 @@
         if (ep.subtitle) { var sub = el("p", "cover-sub"); sub.textContent = ep.subtitle; cin.appendChild(sub); }
         if (ep.byline) { var by = el("p", "cover-by"); by.textContent = ep.byline; cin.appendChild(by); }
         fig.appendChild(cimg);
-        var abIntro = isIntroEp(ep) && /^(mon|tue|wed|thu|fri|sat|sun)(?:-[ab](?:-[a-z0-9]+)*)?$/i.test(String(ep.series || ""));
-        if (!abIntro && (!dScroll || cover.bakedTitle !== true)) { fig.appendChild(scrim); fig.appendChild(cin); }
+        var isIntro = isIntroEp(ep);
+        if (!isIntro && (!dScroll || cover.bakedTitle !== true)) { fig.appendChild(scrim); fig.appendChild(cin); }
         frag.appendChild(fig);
-        if (abIntro) {
+        if (isIntro) {
           var heading = el("div", "wt-cover-heading");
-          var cleanTitle = el("h1"); cleanTitle.innerHTML = rich(cover.title || ep.seriesTitle || ep.title || ""); heading.appendChild(cleanTitle);
-          var zero = el("span"); zero.textContent = "0화 · 작품 소개"; heading.appendChild(zero);
+          var part = introTitleParts(ep);
+          var cleanTitle = el("h1");
+          if (part.name) cleanTitle.textContent = part.name;
+          else cleanTitle.innerHTML = rich(cover.title || ep.title || "");
+          heading.appendChild(cleanTitle);
+          var zero = el("span"); zero.textContent = "0화 · " + (part.subtitle || "작품 소개"); heading.appendChild(zero);
           frag.appendChild(heading);
         }
         items.push({ img: cimg, path: resolveSrc(base, coverSrc) });

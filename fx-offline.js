@@ -233,7 +233,7 @@
     if (st.pending > 0) return "⏳ 동기화 대기 " + st.pending + "건";
     if (st.error) return "⚠️ 동기화 확인 필요";
     if (!st.ready) return "☁️ 확인 중";
-    return "☁️ 온라인 · 동기화됨";
+    return "온라인 · 동기화됨";
   }
   function chipClass() {
     if (st.syncing) return "is-busy";
@@ -261,7 +261,10 @@
   function paintChip() {
     var text = chipText(), cls = chipClass(), title = chipTitle();
     chipTargets().forEach(function (el) {
-      if (el.textContent !== text) el.textContent = text;
+      var visible = st.syncing ? "동기화 중" : (!st.online ? (st.pending ? "오프라인 " + st.pending + "건" : "오프라인") :
+        (st.pending ? "대기 " + st.pending + "건" : (st.error ? "확인 필요" : (st.ready ? "동기화됨" : "확인 중"))));
+      var tone = st.syncing ? "busy" : (!st.online || st.pending || st.error ? "warn" : (st.ready ? "ready" : "wait"));
+      if (el.textContent !== visible) el.textContent = visible;
       var base = el.getAttribute("data-fq-base");
       if (!base) {
         base = el.className.replace(/\s*(is-(ok|warn|busy)|hm-chip--(ok|warn|off))\b/g, "");
@@ -273,8 +276,9 @@
       } else if (base.indexOf("badge-sync") >= 0) {
         extra = cls === "is-ok" ? "ok" : (cls === "is-warn" ? "error" : "");
       }
-      el.className = base + " " + extra;
-      el.setAttribute("title", title);
+      el.className = base + " " + extra + " fq-sync-short";
+      el.dataset.syncTone = tone;
+      el.setAttribute("title", text + (title ? " · " + title : ""));
       el.setAttribute("aria-label", text);
     });
   }
