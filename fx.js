@@ -7408,7 +7408,8 @@
   var penSeenAt = 0, lastPointerType = "";
   /* 배럴(사이드 버튼)은 호버에서 감지해 두고, 터치 순간 buttons 비트가 빠지는
      브라우저를 보완한다 — 450ms 안이면 '버튼 누른 채 터치'로 본다. */
-  var barrelSeenAt = 0, BARREL_GRACE_MS = 450;
+  var barrelSeenAt = 0, barrelSeenBy = null, BARREL_GRACE_MS = 550;
+  var contactPen = null, barrelReported = false, lastErase = null;
   /* 2026-12-14(3차) 갤탭 — 더블탭으로 필기 모드를 케던 길은 없앴다.
      삼성 노트의 시스템 단축키(S펜 더블탭)와 부딪혀 노트 앱이 먼저 열렸다.
      필기 모드는 ✏️ 버튼 또는 배럴(사이드 버튼) 누른 채 톡 으로만 켜진다. */
@@ -7854,20 +7855,21 @@
   function isPenPtr(e) {
     return !!e && (e.pointerType === "pen" || e.pointerType === "eraser");
   }
-  function isBarrel(e) {
-    return !!e && (e.pointerType === "eraser" || (e.buttons & 32) !== 0 || (e.buttons & 2) !== 0 || e.button === 5 || e.button === 2);
+  function barrelBits(e) { return !!e && (e.pointerType === "eraser" || (e.buttons & 34) !== 0); }
+  function barrelChanged(e) { return e.button === 2 || e.button === 5; }
+  function tipDown(e) {
+    return (e.buttons & 1) !== 0 || Number(e.pressure) > 0 ||
+      (e.type === "pointerdown" && e.button === 0);
   }
+  function forgetBarrel() { barrelSeenAt = 0; barrelSeenBy = null; }
   function markBarrel(e) {
-    if (!isPenPtr(e)) return;
-    if (isBarrel(e)) { barrelSeenAt = nowMs(); return; }
-    /* buttons === 0(펜이 화면에서 떠 있음)에는 지우지 않는다.
-       호버에서 잡은 배럴을 지워 버리면 '사이드 버튼 누른 채 터치'가 일반 터치로
-       떨어져 지우개가 안 먹는다. 실제 펜 드래그(buttons 1, 배럴 없음)가 시작될
-       때만 정리한다. */
-    if (e.buttons === 1) barrelSeenAt = 0;
+    if (!isPenPtr(e) || contactPen === e.pointerId) return;
+    if (barrelBits(e)) { barrelSeenAt = nowMs(); barrelSeenBy = e.pointerId; }
+    else if (barrelChanged(e)) forgetBarrel(); // a reported hover release
   }
   function hasBarrel(e) {
-    return isBarrel(e) || (isPenPtr(e) && (nowMs() - barrelSeenAt) < BARREL_GRACE_MS);
+    return barrelBits(e) || (e.type === "pointerdown" && barrelChanged(e) && tipDown(e)) ||
+      (barrelSeenBy === e.pointerId && nowMs() - barrelSeenAt < BARREL_GRACE_MS);
   }
   function penNow(e) {
     if (isPenPtr(e)) penSeenAt = nowMs();
@@ -7950,13 +7952,24 @@
     ringEl.classList.remove("on");
   }
 
+  function eraseTravel(x, y) {
+    var radius = erRad(), last = lastErase;
+    if (last) {
+      var dx = x - last[0], dy = y - last[1];
+      var steps = Math.min(14, Math.ceil(Math.hypot(dx, dy) / Math.max(4, radius * .7)));
+      for (var i = 1; i < steps; i++) eraseAt(last[0] + dx*i/steps, last[1] + dy*i/steps, radius);
+    }
+    lastErase = [x, y];
+    ringAt(x, y);
+    eraseAt(x, y, radius);
+  }
   function beginErase(x, y) {
+    lastErase = null;
     st.eraseMode = true;
     st.drawing = null;
     showErFloat();
-    ringAt(x, y);
     paint();
-    eraseAt(x, y, erRad());
+    eraseTravel(x, y);
   }
 
   /* ── 손가락 스크롤 — 레이어가 touch-action:none 이므로 우리가 직접 스크롤한다 ──
@@ -8009,18 +8022,24 @@
     penNow(e);
     if (e.pointerType === "touch") { touchDown(e); return; }   /* 손가락은 긋지 않는다 — 대신 스크롤 */
     if (!st.hide && st.on) {
+      if (isPenPtr(e)) {
+        // A hover-side-button event can be reported as down, without tip contact.
+        if (!tipDown(e)) { markBarrel(e); return; }
+        contactPen = e.pointerId;
+        barrelReported = barrelBits(e);
+      }
       if (hasRendered && Math.abs((window.scrollY || window.pageYOffset || 0) - renderScrollY) > 0.5) drawAll();
       /* 사이드 버튼(배럴) 또는 eraser 포인터면 도구와 무관하게 지우개 */
       if (isPenPtr(e) && hasBarrel(e)) {
         e.preventDefault();
         try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
         st.barrel = true;
-        barrelSeenAt = 0;
+        forgetBarrel();
         __rid = (anchorAt(e.clientX, e.clientY) || {}).rid || "";
         beginErase(e.clientX, e.clientY);
         return;
       }
-      if (e.button != null && e.button > 0) return;
+      if (e.type === "pointerdown" && e.button != null && e.button > 0) return;
       var a = anchorAt(e.clientX, e.clientY);
       if (!a) return;
       e.preventDefault();
@@ -8045,23 +8064,38 @@
   function onMove(e) {
     lastPointerType = e.pointerType || "mouse";
     penNow(e);
-    markBarrel(e);
     if (e.pointerType === "touch") { touchMove(e); return; }
-    /* 배럴을 누른 채 문지르면 계속 지운다 */
-    if (isPenPtr(e) && hasBarrel(e) && !st.eraseMode) {
-      if (!st.on || st.hide) return;
-      e.preventDefault();
-      st.barrel = true;
-      barrelSeenAt = 0;
-      beginErase(e.clientX, e.clientY);
-      return;
+    if (isPenPtr(e)) {
+      // Some Android stylus drivers send only move when the tip contacts
+      // after the side button was already down in hover.
+      if (contactPen !== e.pointerId) {
+        if (tipDown(e) && st.on && !st.hide) { onDown(e); return; }
+        if (st.on && !st.hide && (st.tool === "er" || hasBarrel(e))) ringAt(e.clientX, e.clientY);
+        else ringHide();
+        return; // hover must never erase
+      }
+      var reported = barrelBits(e);
+      if (reported) barrelReported = true;
+      var released = !reported && (barrelChanged(e) || (barrelReported && (e.buttons & 1) !== 0));
+      if (st.barrel && released) {
+        st.barrel = false; st.eraseMode = false; barrelReported = false; lastErase = null;
+        forgetBarrel(); ringHide(); paint();
+        if (st.tool !== "er" && tipDown(e)) onDown(e);
+        else if (st.tool === "er" && tipDown(e)) beginErase(e.clientX, e.clientY);
+        return;
+      }
+      if (reported && !st.eraseMode && st.on && !st.hide && tipDown(e)) {
+        finishStroke();
+        e.preventDefault();
+        st.barrel = true;
+        beginErase(e.clientX, e.clientY);
+        return;
+      }
     }
     if (st.eraseMode) {
-      if (isPenPtr(e) && (st.barrel || hasBarrel(e) || st.tool === "er")) { ringAt(e.clientX, e.clientY); eraseAt(e.clientX, e.clientY, erRad()); }
+      if (isPenPtr(e) && tipDown(e)) eraseTravel(e.clientX, e.clientY);
       return;
     }
-    /* 지우개 도구를 고른 채 펜을 떼고 움직여도 링이 따라온다 */
-    if (isPenPtr(e) && st.on && !st.hide && st.tool === "er") { ringAt(e.clientX, e.clientY); return; }
     var d = st.drawing;
     if (!d) return;
     var dx = e.clientX - d.lastX, dy = e.clientY - d.lastY;
@@ -8102,14 +8136,17 @@
 
   function onUp(e) {
     if (e && e.pointerType === "touch") { touchUp(e); return; }
-    st.barrel = false;
-    barrelSeenAt = 0;
-    ringHide();
+    st.barrel = false; contactPen = null; barrelReported = false; lastErase = null;
+    forgetBarrel(); ringHide();
     if (st.eraseMode) {
       st.eraseMode = false;
       paint();
       return;
     }
+    finishStroke();
+  }
+
+  function finishStroke() {
     var d = st.drawing;
     if (!d) return;
     if (snapT) { clearTimeout(snapT); snapT = 0; }
@@ -8168,19 +8205,18 @@
         var rect = blk.getBoundingClientRect();
         var near = false;
         var lim = rad + Math.max(2, (Number(s.w) || 2) * 1.6);
-        if (s.t === "line" && s.pts.length > 1) {
-          /* 직선은 선분과의 거리로 */
-          var p1 = project(s.pts[0], rect), p2 = project(s.pts[s.pts.length - 1], rect);
-          var vx = p2[0] - p1[0], vy = p2[1] - p1[1];
-          var L = vx * vx + vy * vy;
-          var t = L ? Math.max(0, Math.min(1, ((x - p1[0]) * vx + (y - p1[1]) * vy) / L)) : 0;
-          var cx = p1[0] + t * vx, cy = p1[1] + t * vy;
-          near = Math.hypot(cx - x, cy - y) < lim;
-        } else {
-          for (var k = 0; k < s.pts.length && !near; k++) {
-            var p = project(s.pts[k], rect);
-            if (Math.abs(p[0] - x) < lim && Math.abs(p[1] - y) < lim) near = true;
+        // Test stroke segments as well as samples. Sparse long straight
+        // strokes are erasable anywhere along their visible path.
+        var prior = null;
+        for (var k = 0; k < s.pts.length && !near; k++) {
+          var cur = project(s.pts[k], rect);
+          if (!prior) near = Math.hypot(cur[0] - x, cur[1] - y) < lim;
+          else {
+            var vx = cur[0] - prior[0], vy = cur[1] - prior[1], len2 = vx*vx + vy*vy;
+            var t = len2 ? Math.max(0, Math.min(1, ((x-prior[0])*vx + (y-prior[1])*vy)/len2)) : 0;
+            near = Math.hypot(prior[0]+t*vx-x,prior[1]+t*vy-y) < lim;
           }
+          prior = cur;
         }
         if (near) {
           removed.push({ rid: rid, i: j, s: s });
@@ -9316,10 +9352,24 @@
 
     /* ② 호버(pointermove/pointerover) 중 S펜 배럴 상태 캐싱 + 펜이 감지되는 동안만 레이어가 펜을 받는다 */
 
+    function engageBarrel(e) {
+      if (!inContent(e.target) || isInteractive(e.target) || !tipDown(e) || !hasBarrel(e)) return false;
+      e.preventDefault();
+      e.stopPropagation();
+      st.hide = false;
+      setOn(true);
+      st.barrel = true; contactPen = e.pointerId; barrelReported = barrelBits(e);
+      forgetBarrel();
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      __rid = (anchorAt(e.clientX, e.clientY) || {}).rid || "";
+      beginErase(e.clientX, e.clientY);
+      return true;
+    }
     document.addEventListener("pointermove", function (e) {
       lastPointerType = e.pointerType || "mouse";
       if (!isPenPtr(e)) return;
       penSeenAt = nowMs();
+      if (!st.on && engageBarrel(e)) return;
       markBarrel(e);
       /* S펜이 호버하는 동안에만 레이어가 펜을 받는다(지우개 링·배럴 감지).
          touch-action 은 펜이 실제로 닿기 전에는 건드리지 않는다 — 손가락 스크롤·
@@ -9350,23 +9400,8 @@
       if (!isPenPtr(e)) return;
       penSeenAt = nowMs();
 
-      /* 필기 모드 OFF — 배럴(사이드) 버튼을 누른 채 톡 → 필기 모드 + 바로 지우개 */
       if (!st.on) {
-        if (!inContent(e.target) || isInteractive(e.target)) return;
-        /* 주의 — 여기서 markBarrel() 을 먼저 부르면 buttons=1 로 떨어지는 순간
-           호버에서 잡아 둔 배럴이 지워진다. 판정(hasBarrel)을 먼저 한다. */
-        if (!hasBarrel(e)) return;
-        e.preventDefault();
-        e.stopPropagation();
-        st.hide = false;
-        setOn(true);
-        st.barrel = true;
-        barrelSeenAt = 0;
-        armPen(true, true);
-        __rid = (anchorAt(e.clientX, e.clientY) || {}).rid || "";
-        beginErase(e.clientX, e.clientY);
-        st.note = "🧽 지우개"; st.noteUntil = nowMs() + 1400;
-        paintNote();
+        if (!engageBarrel(e)) markBarrel(e);
         return;
       }
       if (st.hide) { armPen(false); return; }
@@ -9390,7 +9425,10 @@
       if (e.target !== canvas && (st.drawing || st.eraseMode)) { try { onUp(e); } catch (err) {} }
       armPen(false);
     }, true);
-    document.addEventListener("pointercancel", function () { armPen(false); }, true);
+    document.addEventListener("pointercancel", function (e) {
+      if (isPenPtr(e) && e.target !== canvas) onUp(e);
+      armPen(false);
+    }, true);
   }
 
   /* ── 시작 ─────────────────────────────────────────────── */
