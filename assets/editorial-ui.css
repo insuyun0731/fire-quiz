@@ -183,11 +183,15 @@ html[data-fxt="1"]{
  --ed-wash:var(--atlas-tint);--ed-shadow:var(--atlas-shadow);--ed-amber:var(--atlas-tint)
 }
 html[data-fxt="1"] body{background:var(--atlas-paper)!important;color:var(--atlas-ink)}
+/* Keep the first paint in the current theme while the legacy document is
+   enhanced. The auth screen is independent; never hide it. */
 @media (scripting:enabled){
- html[data-fxt="1"] .topbar .pagenav:not([data-ed-ready]){
-  visibility:hidden; min-height:56px; animation:atlas-nav-fallback 0s 8s forwards;
+ html[data-fxt="1"]{background:var(--atlas-paper)}
+ html[data-fxt="1"]:not([data-editorial]):not(.fx-auth-locked) body{
+  opacity:0; visibility:hidden;
+  animation:sp-start-fallback 0s 12s forwards;
  }
- @keyframes atlas-nav-fallback{to{visibility:visible}}
+ @keyframes sp-start-fallback{to{opacity:1;visibility:visible}}
 }
 html[data-fxt="1"]:root .topbar{
  background:var(--atlas-panel)!important;border-block-end:1px solid var(--atlas-line)!important;
@@ -254,12 +258,6 @@ html[data-fxt="1"] .fx-pen-tab[data-side].is-on{background:#62445c;border-color:
 }
 @media print{
  html[data-fxt="1"] :is(.topbar .hub-top,.ed-study-lead){background:white!important;color:black!important;box-shadow:none}
-}
-/* Reserve the reading area while the home layout is being assembled. */
-@media (scripting:enabled){
- html[data-fxt="1"]:not([data-editorial]) .hm-shell:not(:has(.ed-study-lead)){
-  visibility:hidden; animation:atlas-nav-fallback 0s 8s forwards;
- }
 }
 html[data-fxt="1"] .pagenav[data-ed-ready] .fx-st [data-fx-st-toggle]{
  background:var(--atlas-tint)!important;color:var(--atlas-accent)!important;
