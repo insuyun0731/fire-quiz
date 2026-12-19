@@ -36,7 +36,7 @@ const DL = "fq-dl";
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
 // Only the reusable UI assets use a warm fast path. Content keeps network-first.
-const SHELL_REV = "2026-12-19-ui-entry-11";
+const SHELL_REV = "2026-12-19-ui-polish-12";
 const SHELL = "fq-shell-" + SHELL_REV;
 const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 
@@ -130,7 +130,15 @@ function norm(href) {
   return u.href;
 }
 
-const SHELL_FILES = new Set(["fx.css", "fx.js", "assets/editorial-ui.css"]);
+const SHELL_FILES = new Set(["fx.css", "fx.js", "assets/editorial-ui.css", "assets/fx-readability.css", "assets/fx-readability.js"]);
+const LEGACY_ICONS = Object.freeze(Object.assign(Object.create(null), {
+  "icons/icon-192.png":"sobang-v8-192.png", "icons/icon-512.png":"sobang-v8-512.png",
+  "icons/icon-maskable-512.png":"sobang-v8-512-mask.png", "icons/apple-touch-icon.png":"sobang-v8-touch.png",
+  "icons/study-pass-v5-192.png":"sobang-v8-192.png", "icons/study-pass-v5-512.png":"sobang-v8-512.png",
+  "icons/study-pass-v5-touch.png":"sobang-v8-touch.png", "icons/sobang-v6-192.png":"sobang-v8-192.png",
+  "icons/sobang-v6-512.png":"sobang-v8-512.png", "icons/sobang-v6-512-mask.png":"sobang-v8-512-mask.png",
+  "icons/sobang-v6-touch.png":"sobang-v8-touch.png"
+}));
 const ENTRY_REV = "11";
 const ENTRY_PATHS = new Set(["home.html", "study.html"]);
 function entryRequestUrl(url) {
@@ -257,6 +265,15 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;        // Supabase·외부 CDN 통과
 
   const path = url.pathname.toLowerCase();
+  if (url.href.startsWith(SCOPE)) {
+    const iconPath = url.pathname.slice(new URL(SCOPE).pathname.length);
+    const icon = LEGACY_ICONS[iconPath];
+    if (icon && req.destination === "image") {
+      const modern = new URL(abs("icons/" + icon));
+      event.respondWith(staleWhileRevalidate(new Request(modern), modern));
+      return;
+    }
+  }
   const scoped = url.href.startsWith(SCOPE) &&
     SHELL_FILES.has(url.pathname.slice(new URL(SCOPE).pathname.length));
   if (scoped && (req.destination === "script" || req.destination === "style")) {

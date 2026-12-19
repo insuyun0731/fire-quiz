@@ -1089,6 +1089,7 @@
     /* 2026-12-14 — 저장·되돌리기·초기화를 한 묶음(.fx-st-extra)으로 감싼다.
        폰(≤480px)에서는 이 묶음이 타이머 **위로 떠서** 여섯 개 상단바가 한 줄을 지킨다. */
     wrap.innerHTML =
+      '<span class="fx-st-label">공부 타이머</span>' +
       '<button type="button" class="fx-st-toggle" data-fx-st-toggle aria-pressed="false">' +
         '<span class="fx-st-ico" data-fx-st-ico aria-hidden="true">▶</span>' +
         '<span class="fx-st-clock" data-fx-st-clock>00:00</span>' +
@@ -1177,7 +1178,10 @@
         /* 2026-12-17 — 타이머 단추도 공통 SVG 아이콘으로(assets/fx-icons.js).
            아이콘 모듈이 없으면 예전 이모지로 그대로 떨어진다. */
         var ic = note ? "checkCircle" : (s.running ? "pause" : "play");
-        ico.innerHTML = (window.FXIcon && FXIcon.has(ic)) ? FXIcon.html(ic) : (note ? "✅" : (s.running ? "⏸" : "▶"));
+        if (ico.dataset.icon !== ic) {
+          ico.dataset.icon = ic;
+          ico.innerHTML = (window.FXIcon && FXIcon.has(ic)) ? FXIcon.html(ic) : (note ? "✅" : (s.running ? "⏸" : "▶"));
+        }
       }
       if (clockEl && clockEl.textContent !== shown) clockEl.textContent = shown;
       if (toggle) {

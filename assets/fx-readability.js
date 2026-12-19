@@ -6,7 +6,7 @@
 
    · 머리말에 [가 가 가] 손잡이를 붙인다 — 소(0) · 중(1) · 대(2)
    · 고른 단계는 localStorage(fx_text_size_v1) 에 남아 모든 탭·페이지에 같이 적용된다.
-   · 실제 크기 규칙은 assets/fx-readability.css 가 맡는다(html[data-fxt]).
+   · 실제 크기 규칙은 assets/fx-readability.css 가 맡는다(html[data-fxt-size]).
    · 이 파일은 문서 맨 앞에서 바로 실행되어, 화면이 그려지기 전에 단계를 정한다.
    ============================================================ */
 (function () {
@@ -34,7 +34,7 @@
   function apply(level) {
     cur = level;
     var root = document.documentElement;
-    root.setAttribute("data-fxt", String(level));
+    root.setAttribute("data-fxt-size", String(level));
     var btns = document.querySelectorAll(".fxTxt-btn");
     for (var i = 0; i < btns.length; i++) {
       var on = Number(btns[i].getAttribute("data-fxt")) === level;
