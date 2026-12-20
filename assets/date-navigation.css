@@ -15,3 +15,21 @@ body[data-editorial] .ed-special-menu{display:grid;grid-template-columns:minmax(
 body[data-editorial] .ed-essay-body-tools .progress-row{margin:10px 0!important}
 body[data-editorial] .ed-essay-body-tools>.fx5-search{margin:10px 0!important}
 .ed-special-menu a[aria-current=page]{outline:1px solid currentColor;outline-offset:-2px}
+
+/* Keep the reader control flush with the cover, with one option per row. */
+html:root body[data-ed-page=study] main .ed-special-bar:has(.lesson-date-picker){margin:0;padding:0;background:none;border:0;box-shadow:none}
+.lesson-date-picker{box-sizing:border-box;width:100%;min-width:0;margin:0;padding:0;border:1px solid var(--ed-line,#d9cebe);border-bottom:0;border-radius:13px 13px 0 0;color:var(--ed-ink,CanvasText);background:var(--ed-card,Canvas)}
+.lesson-date-picker>summary{display:flex;justify-content:flex-start;align-items:center;gap:.5rem;min-height:44px;padding:.38rem .8rem;line-height:1.3;list-style:none;cursor:pointer;font-size:.88rem;font-weight:750}
+.lesson-date-picker>summary::-webkit-details-marker{display:none}
+.lesson-date-picker>summary::after{content:"";display:block;width:8px;height:8px;flex:none;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);margin-inline:.25rem}
+.lesson-date-picker[open]>summary::after{transform:translateY(2px) rotate(225deg)}
+.lesson-date-picker .lesson-date-menu{display:block;margin:0;padding:.12rem .65rem .4rem;border-top:1px solid var(--ed-line,#d9cebe);max-height:min(50dvh,380px);overflow:auto}
+.lesson-date-menu .nav-date-month{padding:.58rem .35rem .3rem;font-size:.73rem}
+html:root body[data-ed-page=study] .lesson-date-menu a{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;margin:0;min-height:44px;width:100%;padding:.42rem .55rem;border-radius:7px;text-decoration:none;overflow-wrap:anywhere;line-height:1.3}
+.lesson-date-menu a small{font-size:.73rem;font-weight:600;opacity:.8}
+.lesson-date-menu a strong{font-size:.91rem}
+.ed-special-bar .lesson-date-picker>a.ed-special-back{display:flex;width:100%;margin:0;padding:.45rem .85rem;border:0;border-top:1px solid var(--ed-line,#d9cebe);border-radius:0;font-size:.8rem}
+.lesson-date-picker :focus-visible{outline:2px solid #43968d;outline-offset:-3px}
+.radio-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+
+@media(max-width:440px){body:has(> .fx-pen-tab[data-side=left]) .lesson-date-picker>summary{padding-inline-start:2.6rem}}

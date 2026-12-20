@@ -918,7 +918,7 @@
     }
     .pc-empty b { color: var(--ink-2); }
   </style>
-<link rel="stylesheet" href="assets/date-navigation.css?v=1" /></head>
+<link rel="stylesheet" href="assets/date-navigation.css?v=2" /></head>
 <body>
     <header class="topbar">
     <div class="topbar-inner">
@@ -948,7 +948,6 @@
     </nav>
 
     <nav class="rtabs radio-shortcuts" aria-label="듣기 메뉴">
-      <button type="button" class="rtab radio-home" id="rtab-listen" aria-controls="view-listen" hidden><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4.6 9.4a10 10 0 0 1 14.8 0M7.6 12.6a6 6 0 0 1 8.8 0M10.6 15.8a2.1 2.1 0 0 1 2.8 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor" stroke="none"/></svg></span> 최신 듣기</button>
       <button type="button" class="rtab" id="rtab-prog" aria-controls="view-prog"><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.4"/><path d="M3.6 9.6h16.8M8.2 3.4v3.4M15.8 3.4v3.4"/></svg></span> 편성표</button>
       <button type="button" class="rtab" id="rtab-song" aria-controls="view-song"><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9.4 17.2V5.6l9.2-1.8v11.4"/><circle cx="6.6" cy="18" r="2.6"/><circle cx="15.8" cy="16.6" r="2.6"/></svg></span> 암기송 <span class="rtab-n" id="songCount">0</span></button>
     </nav>
@@ -965,7 +964,7 @@
     </div>
   </header>
 
-  <div class="rview" id="view-listen" role="tabpanel" aria-labelledby="rtab-listen">
+  <div class="rview" id="view-listen" role="region" aria-label="라디오 방송">
   <!-- ══ 회차(날짜) 선택 — 누르면 그 회차 카드만 바뀐다 (2026-12-03) ══ -->
   <div class="ep-bar" id="epBar">
     <div class="ep-tabs" id="epTabs" role="tablist" aria-label="라디오 회차(날짜) 선택">
@@ -5471,7 +5470,7 @@
   <!-- ══ PROG-BEGIN ══ -->
   <!-- 라디오 3화면 — 📅 요일별 편성표 · 🎵 수치 암기송 (정본 data/radio/programs.json · songs.json, tools/gen_programs_block.py 가 그린다) -->
   <svg class="fx-sprite" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;overflow:hidden"><symbol id="i-blueprint" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M3.5 9.2h17M9.2 9.2v10.3M12.6 13h4.6M12.6 16h3"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c3 3.4 4.8 6 4.8 8.6a4.8 4.8 0 0 1-9.6 0c0-1.7.7-3.2 1.7-4.5.4 1.2 1 2 2 2.5-.3-2.6.2-4.5 1.1-6.6z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r="0.8" fill="currentColor" stroke="none"/></symbol><symbol id="i-clause" viewBox="0 0 24 24"><path d="M6.2 3.5h7.6l4 4v13H6.2z"/><path d="M13.8 3.5v4h4"/><path d="M9.2 11.6h5.6M9.2 15.1h4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 13.4A8.2 8.2 0 0 1 10.6 4 8.2 8.2 0 1 0 20 13.4z"/></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><rect x="3" y="8.6" width="18" height="6.8" rx="1.6"/><path d="M7.2 8.6v2.8M10.8 8.6v3.6M14.4 8.6v2.8M18 8.6v3.6"/></symbol><symbol id="i-paper" viewBox="0 0 24 24"><path d="M4.5 5.5h11.8v14H6.7a2.2 2.2 0 0 1-2.2-2.2z"/><path d="M16.3 8.4h3.2v9.1a2 2 0 0 1-2 2h-1.2"/><path d="M7.6 9.4h5.8M7.6 12.6h5.8M7.6 15.8h3.6"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.4"/><path d="M3.6 9.6h16.8M8.2 3.4v3.4M15.8 3.4v3.4"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9.4" y="3.4" width="5.2" height="9.2" rx="2.6"/><path d="M6.6 11.4a5.4 5.4 0 0 0 10.8 0M12 16.8v3.6M9.6 20.4h4.8"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M9.4 17.2V5.6l9.2-1.8v11.4"/><circle cx="6.6" cy="18" r="2.6"/><circle cx="15.8" cy="16.6" r="2.6"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><path d="M4.6 9.4a10 10 0 0 1 14.8 0M7.6 12.6a6 6 0 0 1 8.8 0M10.6 15.8a2.1 2.1 0 0 1 2.8 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor" stroke="none"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect x="3.4" y="7.6" width="17.2" height="12.6" rx="1.8"/><path d="M2.6 4.4h18.8v3.2H2.6z"/><path d="M9.6 12.4h4.8"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 1.9"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6.6 9.4l5.4 5.4 5.4-5.4"/></symbol></svg>
-  <div class="rview" id="view-prog" role="tabpanel" aria-labelledby="rtab-prog" hidden>
+  <div class="rview" id="view-prog" role="region" aria-labelledby="rtab-prog" hidden>
   <div class="prog-bar">
     <div class="prog" id="progSched">
       <div class="prog-head">
@@ -5504,7 +5503,7 @@
     </div>
   </div>
   </div>
-  <div class="rview" id="view-song" role="tabpanel" aria-labelledby="rtab-song" hidden>
+  <div class="rview" id="view-song" role="region" aria-labelledby="rtab-song" hidden>
   <div class="prog-bar">
     <div class="prog" id="songSched">
       <h2 class="song-h"><span aria-hidden="true">🎵</span> 수치 암기송 모음 <span class="song-h-n" id="songCount2">0곡</span></h2>
@@ -6024,8 +6023,7 @@
       rtabs.forEach(function (b) {
         var on = b.getAttribute("aria-controls") === "view-" + name;
         b.classList.toggle("on", on);
-        if(b.id==='rtab-listen')b.hidden=name==='listen';
-        if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
+        b.setAttribute('aria-expanded',on?'true':'false');
       });
       document.body.classList.toggle("rv-away", name !== "listen");
       document.body.classList.toggle("rv-song", name === "song");
@@ -6039,9 +6037,7 @@
     rtabs.forEach(function (b, i) {
       b.addEventListener("click", function () {
         var name = (b.getAttribute("aria-controls") || "").replace("view-", "");
-        if(name==='listen'){var latest=document.querySelector('#epTabs [data-ep]:not([hidden])');if(latest&&latest.dataset.ep!==window.FX_RADIO?.current())window.FX_RADIO?.show(latest.dataset.ep);}
-        showView(name);
-        if(name==='listen')document.getElementById('rtab-prog')?.focus();
+        if(name===view){showView('listen');syncDate(window.FX_RADIO?.current());}else showView(name);
       });
       b.addEventListener("keydown", function (e) {
         var keys=['ArrowRight','ArrowLeft','Home','End'];if(!keys.includes(e.key))return;

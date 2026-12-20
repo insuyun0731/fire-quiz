@@ -6859,9 +6859,9 @@
       wrap.hidden=!selected&&!auto;
       main.prepend(wrap);
       const bar=document.createElement('header');bar.className='ed-special-bar';
-      const groups=document.createElement('details');groups.className='ed-lesson-picker';
+      const groups=document.createElement('details');groups.className='lesson-date-picker';
       const label=document.createElement('summary');label.textContent='강의 날짜 선택';
-      const menu=document.createElement('nav');menu.className='ed-special-menu';menu.setAttribute('aria-label','공개 교안 회차');
+      const menu=document.createElement('nav');menu.className='lesson-date-menu';menu.setAttribute('aria-label','공개 교안 회차');
       groups.append(label,menu);bar.append(groups);wrap.append(bar);
       const status=document.createElement('p');status.className='ed-special-status';status.setAttribute('role','status');wrap.append(status);
       if(auto||explicit){document.body.dataset.edSpecial='pending';status.textContent='교안 확인 중…';wrap.hidden=false;}else status.hidden=true;
@@ -6917,7 +6917,7 @@
           const u=new URL(id?embeddedLessonURL(id):'study.html',base);u.searchParams.set('date',day);link.href=u.href;
           const dateLine=document.createElement('small');dateLine.textContent=dateFmt.format(new Date(day+'T00:00:00+09:00'))+' · '+(lesson.kind||'정규 교안');
           const title=document.createElement('strong');title.textContent=lesson.title.trim();link.append(dateLine,title);
-          if((id? id===selected:!selected&&lesson===published.find(([d])=>d===chosenDay)?.[1])&&(!chosenDay||day===chosenDay)){link.setAttribute('aria-current','page');label.textContent=dateFmt.format(new Date(day+'T00:00:00+09:00'))+' · 날짜 선택';}
+          if((id? id===selected:!selected&&lesson===published.find(([d])=>d===chosenDay)?.[1])&&(!chosenDay||day===chosenDay)){link.setAttribute('aria-current','page');label.textContent='강의 날짜 · '+dateFmt.format(new Date(day+'T00:00:00+09:00'));}
           menu.append(link);
         }
         wrap.hidden=!selected&&!lessons.length;
