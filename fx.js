@@ -6819,33 +6819,54 @@
       return u.href;
     }
     function initSpecialLessons(main) {
-      const requested=new URLSearchParams(location.search).get('lesson')||'';
-      const selected=/^sp-\d{2}$/.test(requested) ? requested : '';
+      const params=new URLSearchParams(location.search);
+      const requested=params.get('lesson')||'';
+      let selected=/^sp-\d{2}$/.test(requested) ? requested : '';
+      const auto=!params.has('lesson')&&params.get('view')!=='regular'&&!location.hash;
       const today=new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);
       const wrap=document.createElement('section');
       wrap.className='ed-special-lessons';
       wrap.setAttribute('aria-label','특별강의');
-      wrap.hidden=!selected;
+      wrap.hidden=!selected&&!auto;
       main.prepend(wrap);
       const bar=document.createElement('header');bar.className='ed-special-bar';
       const label=document.createElement('b');label.textContent='특별강의';
       const menu=document.createElement('nav');menu.className='ed-special-menu';menu.setAttribute('aria-label','특별강의 회차');
       bar.append(label,menu);wrap.append(bar);
-      if(selected){
-        document.body.dataset.edSpecial=selected;
-        const back=document.createElement('a');back.className='ed-special-back';back.href=new URL('study.html',base).href;
-        back.textContent='정규 강의 목록';bar.append(back);
+      const status=document.createElement('p');status.className='ed-special-status';status.setAttribute('role','status');wrap.append(status);
+      if(auto||selected){document.body.dataset.edSpecial='pending';status.textContent='공개 교안 확인 중…';}else status.hidden=true;
+      function showRegular(){
+        delete document.body.dataset.edSpecial;status.hidden=true;
       }
-      const status=document.createElement('p');status.className='ed-special-status';status.setAttribute('role','status');
-      if(selected){status.textContent='교안 불러오는 중…';wrap.append(status);}
-      const fallback=msg=>{if(selected){status.hidden=false;status.textContent=msg;}};
+      function activateSpecial(id){
+        document.body.dataset.edSpecial=id;
+        const back=document.createElement('a');back.className='ed-special-back';
+        const library=new URL('study.html',base);library.searchParams.set('view','regular');back.href=library.href;
+        back.textContent='정규 강의 목록';bar.append(back);
+        status.hidden=false;status.textContent='교안 불러오는 중…';
+      }
+      const fallback=msg=>{
+        if(selected){status.hidden=false;status.textContent=msg;return;}
+        showRegular();wrap.hidden=!menu.childElementCount;
+      };
       fetch(new URL('data/home-lesson.json',base),{cache:'no-cache'}).then(res=>{
         if(!res.ok)throw Error('manifest');return res.json();
       }).then(data=>{
         if(data?.schema!=='fire-quiz/home-lesson@1')throw Error('schema');
-        const lessons=Object.entries(data.lessons||{}).filter(([day,v])=>
-          /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&v?.kind==='특별강의'&&specialLessonId(v.href)&&typeof v.title==='string'&&v.title.trim()
+        const published=Object.entries(data.lessons||{}).filter(([day,v])=>
+          /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&typeof v?.title==='string'&&v.title.trim()&&
+          ((v.kind==='특별강의'&&specialLessonId(v.href))||(v.kind==='정규 교안'&&/^study\.html(?:#r-\d{4}-\d{2}-\d{2})?$/.test(v.href)))
         ).sort(([a],[b])=>b.localeCompare(a));
+        const lessons=published.filter(([,v])=>v.kind==='특별강의');
+        if(auto){
+          const recent=published[0];
+          if(recent?.[1].kind==='특별강의')selected=specialLessonId(recent[1].href);
+          else if(recent?.[1].kind==='정규 교안'){
+            const day=recent[1].href.match(/#r-(\d{4}-\d{2}-\d{2})$/)?.[1]||recent[0];
+            if(typeof window.setRound==='function'&&main.querySelector('.round-panel[data-round-id="'+day+'"]'))window.setRound(day);
+          }
+        }
+        if(selected)activateSpecial(selected);else showRegular();
         for(const [day,lesson] of lessons){
           const id=specialLessonId(lesson.href);
           const link=document.createElement('a');link.href=specialLessonURL(id);
@@ -6945,7 +6966,7 @@
           todaySpecial='';syncTodayLessonLink();
           grid.querySelector('.ed-today-figure')?.remove();grid.querySelector('.ed-frontpage-brief')?.remove();lead.classList.remove('ed-has-cover');
           kicker.textContent='오늘의 학습';todayHeading.textContent='오늘의 학습';todayCopy.textContent=copy;
-          todayLink.href='study.html';todayLink.textContent='강의 목록 ›';renderedDate='';
+          todayLink.href='study.html?view=regular';todayLink.textContent='강의 목록 ›';renderedDate='';
         }
         function updateHomeLesson(force){
           const d=dateKst();if(!force&&d===seenLessonDate)return;

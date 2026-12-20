@@ -25,10 +25,54 @@ nav{display:flex;flex-wrap:wrap}.small{font-size:.84rem}figure svg{height:auto;b
 .depth-table :is(th,td):first-child{width:32%}
 .depth-plot svg{height:auto}
 @media(max-width:410px){.depth-table :is(th,td){padding:5px 6px}}
+
+.module-banner{border-block:1px solid var(--line);padding:12px 0 8px;margin:12px 0 17px;display:grid;gap:3px}
+.module-banner span{font-size:13px;letter-spacing:.045em;color:var(--accent);font-weight:780}
+.module-banner strong{font-size:clamp(16px,3vw,22px)}
+.module-banner p,.module-note{margin:0;color:var(--muted);font-size:14px}
+.module-orientation{background:var(--plate);padding:clamp(10px,2.5vw,20px);border-radius:11px;margin:0 0 18px}
+.module-orientation h3{margin:0 0 6px}.module-orientation ol{padding-left:1.45rem;margin:0 0 11px}
+.module-route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:9px 0}
+.module-route a{display:grid;min-height:44px;padding:6px 8px;background:var(--card);border:1px solid var(--line);border-radius:7px;font-size:14px;text-decoration:none}
+.module-diagram svg{border:1px solid #c9baa5}
+.depth-callout ol{padding-left:1.35em;margin:.3em 0}.depth-callout li{margin:.25em 0}
+@media(max-width:540px){.module-route{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body><main id="top"><nav aria-label="공부사이트"><a href="../home.html">홈</a><a href="../study.html">강의</a></nav><section id="SP-01" data-date="12/20"><div class="small">12/20 06:00 KST · SP-01 · 화재성장</div><h2>뜨겁다는 말만으로는 화재의 크기를 알 수 없다</h2>
 
 
-<p class="lead">온도 · 열방출률(HRR) · 누적 에너지를 분리하고, t² 모델이 무엇을 가정하는지 읽는다.</p><div class="depth-start"><b>오늘의 학습 순서</b><p>먼저 <a href="#growth-title">배율을 움직여</a> 그림을 읽습니다. 이어서 <a href="#depth-reverse">출력에서 시간 역산</a>과 <a href="#depth-data">측정표 해석</a>까지 하고, 마지막에 <a href="#depth-answer">25점 답안</a>을 써 봅니다.</p></div><h3>1. 온도, 출력, 누적량은 다른 질문이다</h3><p>온도 T는 특정 위치의 열적 상태이고, 열방출률 Q̇는 화재 전체가 단위 시간에 방출하는 에너지다. 단위는 kW = kJ/s다. 작은 화염과 넓은 화염 일부에서 같은 온도가 측정되더라도, 화재 전체 출력이 같다고 볼 수 없다. 열유속 q″는 또 다르다. 어떤 표면의 단위 면적에 들어오는 열전달률로, 단위는 kW/m²다. 같은 HRR이라도 위치·차폐·열전달 방식에 따라 표면이 받는 열유속은 달라진다.</p><h3>2. 그래프에서 높이와 넓이를 구분한다</h3><p>세로축이 Q̇(kW), 가로축이 t(s)일 때 곡선의 높이는 그때의 출력이고, 시간 구간 아래 면적은 그동안 방출한 에너지다. 식의 단위도 이를 보여 준다.</p><p class="formula">E = 시간 구간의 Q̇(t)를 적분 &nbsp; | &nbsp; kW × s = kJ</p><p>가상 예시: 60초 동안 100 kW가 일정하면 100 × 60 = 6,000 kJ(6 MJ)다. 같은 시간에 0에서 200 kW까지 직선으로 증가하면 삼각형 면적은 1/2 × 60 × 200 = 6,000 kJ다. 누적 에너지는 같지만 60초 시점 출력은 후자가 두 배다. 곡선 면적이 같다는 이유로 감지 시점이나 노출 조건도 같다고 결론 내리면 안 된다.</p><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 384" role="img" aria-label="시간에 따른 순간 출력과 누적 에너지의 차이">
+<div class="module-banner">
+ <span>기초 모듈 · 첫 회차 수준</span><strong>화재성장 · 계산·도해·25점 답안</strong>
+ <p>특별강의 SP-01 심화 정리. 정규 연재의 회차 번호와는 별개입니다.</p>
+</div>
+<section class="module-orientation" aria-label="첫 회차 학습 설계" id="lesson-plan">
+ <h3>이 한 회를 끝내고 할 수 있어야 하는 것</h3>
+ <ol><li>온도, 열방출률, 누적 방출 에너지, 표면 열유속을 기호와 단위로 구별한다.</li><li>t² 성장의 계수와 목표 시간을 양방향으로 계산하고, 성장에서 일정 출력으로 넘어가면 구간을 나눈다.</li><li>측정 자료와 모형을 구분해 답하고, 25점 답안에서 식·조건·해석을 분리한다.</li></ol>
+ <div class="module-route" aria-label="권장 공부 순서"><a href="#depth-basics">개념·도해 <b>8분</b></a><a href="#depth-time">성장 계산 <b>10분</b></a><a href="#depth-data">자료·반례 <b>10분</b></a><a href="#depth-answer">답안·채점 <b>12분</b></a></div>
+ <p class="module-note">총 40분은 풀이를 포함한 권장 시간입니다. 25점형에 사용할 실제 시간은 시험과 본인 속도에 맞춰 조정하세요.</p>
+</section>
+<p class="lead">온도 · 열방출률(HRR) · 누적 에너지를 분리하고, t² 모델이 무엇을 가정하는지 읽는다.</p><div class="depth-start"><b>오늘의 학습 순서</b><p>먼저 <a href="#growth-title">배율을 움직여</a> 그림을 읽습니다. 이어서 <a href="#depth-reverse">출력에서 시간 역산</a>과 <a href="#depth-data">측정표 해석</a>까지 하고, 마지막에 <a href="#depth-answer">25점 답안</a>을 써 봅니다.</p></div><h3 id="depth-basics">1. 온도, 출력, 누적량은 다른 질문이다</h3><p>온도 T는 특정 위치의 열적 상태이고, 열방출률 Q̇는 화재 전체가 단위 시간에 방출하는 에너지다. 단위는 kW = kJ/s다. 작은 화염과 넓은 화염 일부에서 같은 온도가 측정되더라도, 화재 전체 출력이 같다고 볼 수 없다. 열유속 q″는 또 다르다. 어떤 표면의 단위 면적에 들어오는 열전달률로, 단위는 kW/m²다. 같은 HRR이라도 위치·차폐·열전달 방식에 따라 표면이 받는 열유속은 달라진다.</p><figure class="module-diagram">
+<svg viewBox="0 0 700 304" role="img" aria-label="서로 다른 두 가상 불꽃의 한 지점 온도는 같을 수 있다. 불 전체의 출력과 오른쪽 벽에 도달하는 단위 면적당 전달률은 별도 관측량이다.">
+<defs><pattern id="module-wall" width="20" height="16" patternUnits="userSpaceOnUse"><path d="M0 0H20M0 8H20M10 0V8M3 8V16" fill="none" stroke="#526176" stroke-opacity=".34"/></pattern><marker id="module-direction" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#915337"/></marker></defs>
+<rect width="700" height="304" rx="12" fill="#f6efe2"/>
+<g fill="none" stroke="#bbaa92"><rect x="26" y="32" width="313" height="238" rx="10"/><rect x="360" y="32" width="314" height="238" rx="10"/></g>
+<path d="M44 212H321M378 212H656" stroke="#506074" stroke-width="2"/>
+<g fill="url(#module-wall)" stroke="#627382"><rect x="270" y="96" width="34" height="116"/><rect x="605" y="96" width="34" height="116"/></g>
+<g fill="#d47a42" stroke="#954830" stroke-width="2">
+<path d="M84 211 C60 195 76 177 79 155 C81 173 91 169 93 143 C109 165 118 184 110 199 Q104 212 84 211Z"/>
+<path d="M430 211 C401 192 420 170 425 147 C430 170 441 168 441 130 C464 149 467 175 476 173 C485 165 482 157 490 144 C501 160 517 191 501 203 Q483 216 430 211Z"/>
+</g>
+<g fill="#f9d287"><path d="M88 209Q79 196 96 177Q111 201 96 210Z"/><path d="M449 208Q435 193 455 162Q477 182 473 202L488 208Z"/></g>
+<g stroke="#915337" stroke-width="3" stroke-dasharray="7 5" marker-end="url(#module-direction)"><path d="M129 169L261 151"/><path d="M525 169L596 151"/></g>
+<g fill="#214e62" stroke="#fdf7ee" stroke-width="2"><circle cx="96" cy="168" r="6"/><circle cx="454" cy="168" r="6"/></g>
+<g font-family="system-ui,Noto Sans KR,sans-serif" font-weight="760">
+<text x="44" y="66" font-size="23" fill="#313e53">가상의 화재 A</text><text x="378" y="66" font-size="23" fill="#313e53">가상의 화재 B</text>
+<text x="110" y="133" font-size="21" fill="#214e62">측정점 T</text><text x="471" y="125" font-size="21" fill="#214e62">측정점 T</text>
+<text x="170" y="148" font-size="19" fill="#83482b">벽으로 전달</text><text x="523" y="141" font-size="19" fill="#83482b">벽으로 전달</text>
+<text x="50" y="249" font-size="19" fill="#313e53">불 전체: Q̇ (kW)</text><text x="378" y="249" font-size="19" fill="#313e53">벽면 단위 면적: q″ (kW/m²)</text>
+</g></svg>
+<figcaption><strong>네 가지 질문 중 세 가지를 같은 장면에 놓고 읽기.</strong> 파란 점은 국소 온도, 불 전체의 방출률은 Q̇, 벽에 도달하는 단위 면적당 전달률은 q″입니다. 화살표 길이와 불꽃 크기는 개념 표현이며, 어느 벽의 열유속이 더 큰지 수치로 정한 그림이 아닙니다. 누적 에너지는 다음 절의 시간 그래프에서 읽습니다.</figcaption>
+</figure>
+<h3>2. 그래프에서 높이와 넓이를 구분한다</h3><p>세로축이 Q̇(kW), 가로축이 t(s)일 때 곡선의 높이는 그때의 출력이고, 시간 구간 아래 면적은 그동안 방출한 에너지다. 식의 단위도 이를 보여 준다.</p><p class="formula">E = 시간 구간의 Q̇(t)를 적분 &nbsp; | &nbsp; kW × s = kJ</p><p>가상 예시: 60초 동안 100 kW가 일정하면 100 × 60 = 6,000 kJ(6 MJ)다. 같은 시간에 0에서 200 kW까지 직선으로 증가하면 삼각형 면적은 1/2 × 60 × 200 = 6,000 kJ다. 누적 에너지는 같지만 60초 시점 출력은 후자가 두 배다. 곡선 면적이 같다는 이유로 감지 시점이나 노출 조건도 같다고 결론 내리면 안 된다.</p><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 384" role="img" aria-label="시간에 따른 순간 출력과 누적 에너지의 차이">
   <defs>
     <marker id="sp01-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#394b62"/></marker>
     <pattern id="sp01-area" patternUnits="userSpaceOnUse" width="12" height="12"><path d="M-4 12L12-4M4 16L16 4" stroke="#477182" stroke-opacity=".24" stroke-width="1.5"/></pattern>
@@ -82,7 +126,7 @@ nav{display:flex;flex-wrap:wrap}.small{font-size:.84rem}figure svg{height:auto;b
 </div>
 <p class="growth-note">기준은 성장 1배 시점입니다. 두 배율의 기준량은 서로 다르며, 색칠 면적의 범위는 0부터 선택 시점까지입니다. 그래프는 온도나 피난 가능 여부를 나타내지 않습니다.</p>
 <noscript><p>상호작용을 사용할 수 없어 2배 시점의 그림을 표시합니다. 시간 1·2·3·4배에 따라 순간 출력은 1·4·9·16배, 누적 에너지는 1·8·27·64배입니다.</p></noscript>
-</div><h3>3. t²는 성장 구간을 대신하는 모델이다</h3><p>Q̇ = αt²에서 t는 모델의 성장 기준점 이후 시간(s), α는 성장계수(kW/s²)다. α가 같으면 30초에서 60초로 시간은 2배지만 출력은 4배다. 성장 시작부터의 누적 에너지는 (1/3) × αt³이므로 같은 비교에서 8배다. 단위 검산: (kW/s²) × s³ = kW·s = kJ. 그래프의 기울기 2αt는 ‘출력이 얼마나 빨리 늘어나는지’이며, 출력 자체가 아니다.</p><p>화재 전체를 제곱 곡선으로 보는 것이 아니다. 점화와 모델 성장 기점이 항상 일치하지 않고, 연료 상태·산소 공급·방호설비 작동에 따라 이후 곡선이 달라진다. 성장계수는 설계 시나리오 가정이지 모든 실제 화재의 고유값이 아니다.</p><h3>오개념 점검 · 흔히 바꿔 쓰는 표현</h3><p>“같은 온도라 같은 규모” → 측정 위치와 HRR을 분리한다. “HRR이 4배라 누적열도 4배” → 같은 성장계수에서 평가 시각을 2배로 잡았다면 적분 결과는 8배다. “출력이 두 배라 모든 물체가 두 배로 가열” → 표면 열유속, 노출시간과 열손실을 따로 봐야 한다.</p><h3>4. 숫자로 끝까지 풀기: 성장계수를 먼저 고정한다</h3>
+</div><h3 id="depth-time">3. t²는 성장 구간을 대신하는 모델이다</h3><p>Q̇ = αt²에서 t는 모델의 성장 기준점 이후 시간(s), α는 성장계수(kW/s²)다. α가 같으면 30초에서 60초로 시간은 2배지만 출력은 4배다. 성장 시작부터의 누적 에너지는 (1/3) × αt³이므로 같은 비교에서 8배다. 단위 검산: (kW/s²) × s³ = kW·s = kJ. 그래프의 기울기 2αt는 ‘출력이 얼마나 빨리 늘어나는지’이며, 출력 자체가 아니다.</p><p>화재 전체를 제곱 곡선으로 보는 것이 아니다. 점화와 모델 성장 기점이 항상 일치하지 않고, 연료 상태·산소 공급·방호설비 작동에 따라 이후 곡선이 달라진다. 성장계수는 설계 시나리오 가정이지 모든 실제 화재의 고유값이 아니다.</p><h3>오개념 점검 · 흔히 바꿔 쓰는 표현</h3><p>“같은 온도라 같은 규모” → 측정 위치와 HRR을 분리한다. “HRR이 4배라 누적열도 4배” → 같은 성장계수에서 평가 시각을 2배로 잡았다면 적분 결과는 8배다. “출력이 두 배라 모든 물체가 두 배로 가열” → 표면 열유속, 노출시간과 열손실을 따로 봐야 한다.</p><h3>4. 숫자로 끝까지 풀기: 성장계수를 먼저 고정한다</h3>
 <p><strong>조건.</strong> 가상의 열방출률 곡선이 60초 동안 Q̇ = αt²를 따른다고 놓고, α = 0.05 kW/s²로 둡니다. 이 값은 계산을 위한 가정이지 연료 등급이나 법정 수치가 아닙니다. 비교할 시간은 성장 기점부터 30초, 60초입니다.</p>
 <ol class="work-example"><li><strong>공식.</strong> 순간 열방출률 Q̇ = αt². 성장 시작부터의 누적 에너지 E = (1/3) × αt³.</li><li><strong>대입.</strong> 30초: Q̇ = 0.05 × 30² = <strong>45 kW</strong>, E = 0.05 × 30³ ÷ 3 = <strong>450 kJ</strong>. 60초: Q̇ = 0.05 × 60² = <strong>180 kW</strong>, E = 0.05 × 60³ ÷ 3 = <strong>3,600 kJ</strong>.</li><li><strong>검산.</strong> 시간은 2배, 순간 출력은 180 ÷ 45 = 4배, 누적 에너지는 3,600 ÷ 450 = 8배입니다. 또 E(60)의 구간 평균 출력은 3,600 ÷ 60 = <strong>60 kW</strong>여서 마지막 순간 출력 180 kW보다 작습니다.</li></ol>
 <p><strong>30초부터 60초까지만 묻는다면?</strong> 이미 30초 이전에 방출한 에너지를 빼야 합니다. 3,600 − 450 = <strong>3,150 kJ</strong>이고, 이 구간의 평균은 3,150 ÷ 30 = <strong>105 kW</strong>입니다. 성장 시작부터의 누적값과 특정 구간의 에너지는 같은 질문이 아닙니다.</p>
@@ -124,6 +168,16 @@ nav{display:flex;flex-wrap:wrap}.small{font-size:.84rem}figure svg{height:auto;b
 <div class="depth-table"><table><caption>같은 기록을 서로 다른 시계로 읽기</caption><thead><tr><th scope="col">사건 기록 시각</th><th scope="col">성장 모델 경과</th><th scope="col">해석</th></tr></thead><tbody><tr><td>0초</td><td>모델 구간 전</td><td>기록 시작. 열방출률을 0으로 확정하는 근거가 아님</td></tr><tr><td>20초</td><td>0초</td><td>이 교육 모델에서 설정한 성장 기점</td></tr><tr><td>80초</td><td>60초</td><td>모델식의 시간은 60초</td></tr></tbody></table></div>
 <p>성장계수를 비교할 때도 마찬가지입니다. 한 사람은 첫 신고 시점, 다른 사람은 관측 곡선의 성장 시작점을 썼다면, 계산값 차이 중에 <strong>시각 기준의 차이</strong>가 섞여 있습니다. 답안을 쓰기 전에 “어느 시각을 0으로 삼았는가?”를 먼저 적으세요.</p>
 
+<div class="depth-callout">
+ <b>설계 검토에 옮겨 쓰기 · 제출 전에 확인할 네 줄</b>
+ <ol>
+  <li><strong>무엇을 비교하는가:</strong> 순간 출력, 비교 시간 동안의 누적, 표면 노출 가운데 질문이 무엇인지 먼저 적는다.</li>
+  <li><strong>같은 시계를 쓰는가:</strong> 발화 추정, 측정 시작, 성장 모델 기점이 다르다면 각각의 사건 시각과 경과 시간을 표로 분리한다.</li>
+  <li><strong>어디까지 성장식이 유효한가:</strong> 사용한 α, 적용 시작과 끝, 이후 거동의 별도 가정을 남긴다. 모델의 최고 출력과 기록에서 관측된 최고 출력도 구별한다.</li>
+  <li><strong>이 계산만으로 모르는 것:</strong> 국소 온도와 벽면 노출, 감지 반응, 피난 조건은 따로 평가한다. 수치 하나로 실제 안전을 판정하지 않는다.</li>
+ </ol>
+ <p>위 네 줄은 <strong>보고서 설명 틀</strong>이지 특정 대상의 법정 기준이나 현장 대응 절차가 아닙니다.</p>
+</div>
 <h3>10. 그림과 조건으로 여섯 가지 흔한 오답을 거른다</h3>
 <div class="depth-table"><table><caption>화재성장 문제에서 가장 자주 뒤섞이는 질문</caption><thead><tr><th scope="col">오답 패턴</th><th scope="col">판정 기준</th></tr></thead><tbody>
 <tr><td>기울기가 곧 열방출률이다.</td><td>그 시점의 높이가 열방출률(kW)입니다. 기울기는 열방출률의 시간 변화(kW/s)입니다.</td></tr>
@@ -134,6 +188,7 @@ nav{display:flex;flex-wrap:wrap}.small{font-size:.84rem}figure svg{height:auto;b
 <tr><td>기록에 남은 최대값이 실제 최고 출력이다.</td><td>측정 간격·구간을 봅니다. 사이에 관측되지 않은 변화가 있을 수 있고, 주어진 자료 바깥은 확정하지 않습니다.</td></tr>
 </tbody></table></div>
 <h3>11. 스스로 확인 · 답을 보기 전에 한 줄로 적기</h3>
+<p>풀이를 덮고 한 줄씩 답합니다. 틀린 이유를 ‘단위·시간 기준·구간·식 선택’ 중 하나로 표시하고 같은 유형을 다시 푸세요. 6문제 중 5문제 이상을 근거까지 설명하면 다음 25점 문제로 넘어가는 것을 권장합니다.</p>
 <details><summary>문제 1. 같은 성장계수에서 시간이 3배가 됐습니다. 두 배율은?</summary><p>순간 출력은 3² = <strong>9배</strong>, 성장 시작부터의 누적은 3³ = <strong>27배</strong>입니다. 선택한 새 시점까지의 누적이지, 이전 시점부터 새 시점까지의 구간값이 아닙니다.</p></details>
 <details><summary>문제 2. α가 절반이고 경과시간이 같다면?</summary><p>Q̇와 E 모두 α에 비례하므로 <strong>각각 절반</strong>입니다. 시간 2배 비교에서 나온 4배·8배를 α에 적용하면 틀립니다.</p></details>
 <details><summary>문제 3. 측정한 온도가 같으면 두 화재의 규모도 같습니까?</summary><p>아닙니다. 측정 위치의 온도는 국소 상태이고, 규모를 비교할 HRR은 화재 전체 출력입니다. 표면 노출을 묻는 문제라면 어떤 표면이 얼마만큼의 열을 받는지 또 구분해야 합니다.</p></details>
@@ -142,6 +197,7 @@ nav{display:flex;flex-wrap:wrap}.small{font-size:.84rem}figure svg{height:auto;b
 <details><summary>문제 5. 10~30초 사이에 출력이 30 kW에서 70 kW까지 직선으로 변했다면?</summary><p>구간 에너지는 (30 + 70) ÷ 2 × (30 − 10) = <strong>1,000 kJ</strong>입니다. 처음부터의 누적값인지 이 구간의 값인지 먼저 확인합니다.</p></details>
 <details><summary>문제 6. 60초 기록에서 성장 경과가 45초라고 주어졌다면?</summary><p>성장 기점은 이 기록 시계에서 <strong>15초</strong>입니다. Q̇ 식에 넣는 모델 경과는 60초가 아니라 45초입니다.</p></details>
 <h3 id="depth-answer">12. 기술사형 답안 · 25점 채점 기준</h3>
+<p><strong>권장 12분:</strong> 조건 밑줄 2분 → 계산 5분 → 적용 한계 서술 3분 → 부호·단위·구간 검산 2분. 기존 기출 원문이 아니라 오늘 개념을 섞은 연습문제입니다.</p>
 <p>교육용 곡선이 기록 10초에 성장 모델을 시작합니다. 성장 경과 40초에서 Q̇는 80 kW이고, 경과 60초까지 t² 성장 후 30초 동안 180 kW가 유지됩니다. ① α와 성장 경과 60초의 출력을 구하고, ② 성장 경과 30~90초의 구간 에너지를 계산하세요. ③ 기록 시각 55초와 성장 경과 시각의 차이, 열방출률만으로 표면 열유속을 정할 수 없는 이유를 각각 설명하세요.</p>
 <details><summary>풀이와 부분점수 보기</summary>
 <ol>
