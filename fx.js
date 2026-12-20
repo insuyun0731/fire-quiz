@@ -6911,7 +6911,10 @@
           const theme=root.dataset.theme==='dark'?'dark':'light';
           frame.style.colorScheme=theme;
           const docRoot=frame.contentDocument?.documentElement;
-          if(docRoot)docRoot.dataset.edEmbeddedTheme=theme;
+          if(docRoot){
+            docRoot.dataset.edEmbeddedTheme=theme;
+            docRoot.dataset.edEmbeddedSize=root.dataset.fxtSize||"1";
+          }
         };
         function fit(){
           cancelAnimationFrame(queued);
@@ -6923,7 +6926,7 @@
           });
         }
         syncTheme();
-        new MutationObserver(()=>{syncTheme();fit();}).observe(root,{attributes:true,attributeFilter:['data-theme']});
+        new MutationObserver(()=>{syncTheme();fit();}).observe(root,{attributes:true,attributeFilter:['data-theme','data-fxt-size']});
         frame.addEventListener('load',()=>{
           const doc=frame.contentDocument;
           const story=doc?.querySelector('main');
@@ -6933,6 +6936,20 @@
           const css=doc.createElement('style');
           css.textContent=regularTrial?'html,body{margin:0!important;min-height:0!important}main{max-width:none!important;margin:0!important}':'html,body{margin:0!important;min-height:0!important;background:transparent!important}main{max-width:none!important;margin:0!important;padding:0!important}main>nav,main a.back[href="#top"]{display:none!important}main>section{margin:0!important}';
           if(!regularTrial)css.textContent+=':root[data-ed-embedded-theme=light]{color-scheme:light;--page:#edf3f7;--card:#fff;--ink:#142e40;--muted:#3e5a6c;--line:#cbdde6;--accent:#0b6277;--plate:#edf7fb;--fig:#f0f8fc}:root[data-ed-embedded-theme=dark]{color-scheme:dark;--page:#0d1b26;--card:#182b3b;--ink:#eff6fa;--muted:#bdcfdf;--line:#4a6274;--accent:#9be1f4;--plate:#213e51;--fig:#223747}';
+          css.textContent+=`@media screen{
+            html[data-ed-embedded-size="0"]{font-size:14.4px!important;--ed-lesson-scale:.9}
+            html[data-ed-embedded-size="2"]{font-size:18.56px!important;--ed-lesson-scale:1.16}
+            html:is([data-ed-embedded-size="0"],[data-ed-embedded-size="2"]) body{
+              font-size:calc(${regularTrial?'16px':'17px'} * var(--ed-lesson-scale))!important;
+            }
+            @media(max-width:470px){
+              html:is([data-ed-embedded-size="0"],[data-ed-embedded-size="2"]) body{
+                font-size:calc(${regularTrial?'15px':'16px'} * var(--ed-lesson-scale))!important;
+              }
+            }
+            html:is([data-ed-embedded-size="0"],[data-ed-embedded-size="2"]) :is(math[display=block],.formula){font-size:.98rem}
+            html:is([data-ed-embedded-size="0"],[data-ed-embedded-size="2"]) p:has(>math[display=block]){max-width:100%;overflow-x:auto}
+          }`;
           doc.head.append(css);
           syncTheme();
           status.hidden=true;frame.hidden=false;fit();
