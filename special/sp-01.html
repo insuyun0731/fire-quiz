@@ -3,7 +3,108 @@
 @media(prefers-color-scheme:dark){:root{--page:#0d1b26;--card:#182b3b;--ink:#eff6fa;--muted:#bdcfdf;--line:#4a6274;--accent:#9be1f4;--plate:#213e51}}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:17px/1.72 system-ui,'Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:920px;margin:auto;padding:clamp(12px,3.5vw,44px)}header{background:#123c50;color:#fff;padding:clamp(24px,6vw,54px);border-radius:25px}h1{font-size:clamp(32px,7vw,59px);line-height:1.13;margin:8px 0 15px;letter-spacing:-.055em}header p{margin:0}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(178px,100%),1fr));gap:10px;margin:18px 0}nav a,.back{border-radius:12px;text-decoration:none;padding:12px 14px;background:var(--card);border:1px solid var(--line);color:var(--accent);font-weight:700}nav small{display:block;color:var(--muted);font-weight:500}section{background:var(--card);border-radius:22px;padding:clamp(18px,5vw,53px);margin:19px 0 28px;scroll-margin-top:14px;border:1px solid var(--line)}h2{margin:4px 0;font-size:clamp(25px,4.4vw,41px);line-height:1.25;letter-spacing:-.045em}h3{margin:32px 0 8px;font-size:clamp(19px,2.6vw,23px);line-height:1.4}p{margin:10px 0 15px}.small{font-size:13px;font-weight:750;letter-spacing:.05em;color:var(--accent)}.lead{padding:14px 18px;background:var(--plate);border-radius:12px;margin-top:18px;font-weight:600}figure{margin:18px 0;padding:12px;border:1px solid var(--line);border-radius:12px;break-inside:avoid}svg{display:block;width:100%;background:var(--fig);border-radius:8px}figcaption{font-size:14px;color:var(--muted);margin-top:10px}.formula,.calc{padding:14px 17px;border-left:4px solid var(--accent);background:var(--plate);border-radius:8px}.formula{font-size:19px;font-weight:650}.calc label{font-weight:700}.calc input{display:block;width:100%;min-height:36px;accent-color:var(--accent)}details{border-top:1px solid var(--line);padding-top:12px;margin:24px 0;color:var(--muted)}a{color:var(--accent)}summary{cursor:pointer}.back{display:inline-block}a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #f19642;outline-offset:2px}@media print{nav,.back,.calc input{display:none}section{break-before:page}}
 
-nav{display:flex;flex-wrap:wrap}.small{font-size:.84rem}figure svg{height:auto;background:#f0f8fc}</style></head><body><main id="top"><nav aria-label="공부사이트"><a href="../home.html">홈</a><a href="../study.html">강의</a></nav><section id="SP-01" data-date="12/20"><div class="small">12/20 06:00 KST · SP-01 · 화재성장</div><h2>뜨겁다는 말만으로는 화재의 크기를 알 수 없다</h2>
+nav{display:flex;flex-wrap:wrap}.small{font-size:.84rem}figure svg{height:auto;background:#f0f8fc}
+.growth-tool{margin:26px 0;padding:clamp(10px,3vw,28px);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:15px;background:var(--plate)}
+.growth-tool h3{margin:6px 0 10px}.growth-kicker{font-weight:800;color:var(--accent);font-size:13px}
+.growth-tool svg{width:100%;height:auto}.growth-controls{margin-top:13px}.growth-controls label{font-weight:780;display:flex;justify-content:space-between}
+.growth-controls input{display:block;width:100%;height:42px;margin:2px 0;accent-color:var(--accent);touch-action:pan-y}
+.growth-controls small,.growth-note{font-size:14px;color:var(--muted)}
+.growth-results,.sp-pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
+.growth-results > div,.sp-pairs > div{border:1px solid var(--line);border-radius:9px;background:var(--card);padding:10px 12px;min-width:0}
+.growth-results strong{display:block;color:var(--accent);font-size:clamp(20px,5vw,29px);font-variant-numeric:tabular-nums}
+.growth-note{margin:10px 0 0}.sp-pairs p{margin:.2rem 0}.work-example{padding-inline-start:1.45em}.work-example li{margin-bottom:.55em}
+@media(max-width:410px){.growth-tool p,.work-example,.sp-pairs{font-size:15px}.sp-pairs > div{padding:8px}}
+</style></head><body><main id="top"><nav aria-label="공부사이트"><a href="../home.html">홈</a><a href="../study.html">강의</a></nav><section id="SP-01" data-date="12/20"><div class="small">12/20 06:00 KST · SP-01 · 화재성장</div><h2>뜨겁다는 말만으로는 화재의 크기를 알 수 없다</h2>
 
 
-<p class="lead">온도 · 열방출률(HRR) · 누적 에너지를 분리하고, t² 모델이 무엇을 가정하는지 읽는다.</p><h3>1. 온도, 출력, 누적량은 다른 질문이다</h3><p>온도 T는 특정 위치의 열적 상태이고, 열방출률 Q̇는 화재 전체가 단위 시간에 방출하는 에너지다. 단위는 kW = kJ/s다. 작은 화염과 넓은 화염 일부에서 같은 온도가 측정되더라도, 화재 전체 출력이 같다고 볼 수 없다. 열유속 q″는 또 다르다. 어떤 표면의 단위 면적에 들어오는 열전달률로, 단위는 kW/m²다. 같은 HRR이라도 위치·차폐·열전달 방식에 따라 표면이 받는 열유속은 달라진다.</p><h3>2. 그래프에서 높이와 넓이를 구분한다</h3><p>세로축이 Q̇(kW), 가로축이 t(s)일 때 곡선의 높이는 그때의 출력이고, 시간 구간 아래 면적은 그동안 방출한 에너지다. 식의 단위도 이를 보여 준다.</p><p class="formula">E = ∫ Q̇(t) dt   /   kW × s = kJ</p><p>가상 예시: 60초 동안 100 kW가 일정하면 100 × 60 = 6,000 kJ(6 MJ)다. 같은 시간에 0에서 200 kW까지 직선으로 증가하면 삼각형 면적은 ½ × 60 × 200 = 6,000 kJ다. 누적 에너지는 같지만 60초 시점 출력은 후자가 두 배다. 곡선 면적이 같다는 이유로 감지 시점이나 노출 조건도 같다고 결론 내리면 안 된다.</p><figure><svg viewBox="0 0 600 236" role="img" aria-label="출력의 높이와 에너지의 넓이" fill="#23445b" font-size="15"><path d="M75 24V195H523" fill="none" stroke="#28445a" stroke-width="2"/><path d="M76 195Q280 195 468 43V195Z" fill="#a6dded"/><path d="M76 195Q280 195 468 43" fill="none" stroke="#0a728c" stroke-width="5"/><line x1="468" y1="45" x2="468" y2="195" stroke="#a04b19" stroke-width="3" stroke-dasharray="5 5"/><text x="12" y="29">HRR</text><text x="482" y="44">순간 출력</text><text x="307" y="172">면적 = 누적 에너지</text><text x="459" y="221">시간 →</text></svg><figcaption><strong>출력의 높이와 에너지의 넓이</strong><br>곡선은 개념도입니다. 같은 성장계수의 상대값만 비교하며 실제 연료나 온도를 예측하지 않습니다.</figcaption></figure><div class="calc"><label for="t">시간 배율 <output id="tval">2</output>×</label><input id="t" type="range" min="1" max="4" value="2" step="1"><p>1배 시점 대비 순간 출력 <strong id="outs">4배</strong> · 누적 에너지 <strong id="ens">8배</strong></p><small>α가 같고 둘 다 0부터 같은 방식으로 성장한다는 가정입니다.</small></div><h3>3. t²는 성장 구간을 대신하는 모델이다</h3><p>Q̇ = αt²에서 t는 모델의 성장 기준점 이후 시간(s), α는 성장계수(kW/s²)다. α가 같으면 30초에서 60초로 시간은 2배지만 출력은 4배다. 성장 시작부터의 누적 에너지는 αt³/3이므로 같은 비교에서 8배다. 단위 검산: (kW/s²) × s³ = kW·s = kJ. 그래프의 기울기 2αt는 ‘출력이 얼마나 빨리 늘어나는지’이며, 출력 자체가 아니다.</p><p>화재 전체를 제곱 곡선으로 보는 것이 아니다. 점화와 모델 성장 기점이 항상 일치하지 않고, 연료 상태·산소 공급·방호설비 작동에 따라 이후 곡선이 달라진다. 성장계수는 설계 시나리오 가정이지 모든 실제 화재의 고유값이 아니다.</p><h3>4. 흔히 바꿔 쓰는 표현</h3><p>“같은 온도라 같은 규모” → 측정 위치와 HRR을 분리한다. “HRR이 4배라 누적열도 4배” → 같은 성장계수에서 평가 시각을 2배로 잡았다면 적분 결과는 8배다. “출력이 두 배라 모든 물체가 두 배로 가열” → 표면 열유속, 노출시간과 열손실을 따로 봐야 한다.</p><h3>스스로 확인</h3><p>같은 α로 시작한 두 시점 20초와 60초를 비교하면 HRR 비는? 누적열량 비는? → 시간비가 3이므로 HRR은 9배, 성장 시작부터의 누적량은 27배다. 여기서 27배는 ‘20~60초 구간의 에너지’가 아니라 ‘0~60초와 0~20초를 비교한 비’다.</p><details><summary>참고 원문</summary><ul><li><a href="https://www.nist.gov/el/fire-research-division-73300/firegov-fire-service/fire-dynamics" target="_blank" rel="noopener noreferrer">NIST Fire Dynamics</a></li><li><a href="https://pages.nist.gov/cfast/" target="_blank" rel="noopener noreferrer">NIST CFAST 기술참조</a></li></ul></details><a class="back" href="#top">맨 위로 ↑</a></section></main></body></html>
+<p class="lead">온도 · 열방출률(HRR) · 누적 에너지를 분리하고, t² 모델이 무엇을 가정하는지 읽는다.</p><h3>1. 온도, 출력, 누적량은 다른 질문이다</h3><p>온도 T는 특정 위치의 열적 상태이고, 열방출률 Q̇는 화재 전체가 단위 시간에 방출하는 에너지다. 단위는 kW = kJ/s다. 작은 화염과 넓은 화염 일부에서 같은 온도가 측정되더라도, 화재 전체 출력이 같다고 볼 수 없다. 열유속 q″는 또 다르다. 어떤 표면의 단위 면적에 들어오는 열전달률로, 단위는 kW/m²다. 같은 HRR이라도 위치·차폐·열전달 방식에 따라 표면이 받는 열유속은 달라진다.</p><h3>2. 그래프에서 높이와 넓이를 구분한다</h3><p>세로축이 Q̇(kW), 가로축이 t(s)일 때 곡선의 높이는 그때의 출력이고, 시간 구간 아래 면적은 그동안 방출한 에너지다. 식의 단위도 이를 보여 준다.</p><p class="formula">E = ∫ Q̇(t) dt   /   kW × s = kJ</p><p>가상 예시: 60초 동안 100 kW가 일정하면 100 × 60 = 6,000 kJ(6 MJ)다. 같은 시간에 0에서 200 kW까지 직선으로 증가하면 삼각형 면적은 ½ × 60 × 200 = 6,000 kJ다. 누적 에너지는 같지만 60초 시점 출력은 후자가 두 배다. 곡선 면적이 같다는 이유로 감지 시점이나 노출 조건도 같다고 결론 내리면 안 된다.</p><figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 384" role="img" aria-label="시간에 따른 순간 출력과 누적 에너지의 차이">
+  <defs>
+    <marker id="sp01-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#394b62"/></marker>
+    <pattern id="sp01-area" patternUnits="userSpaceOnUse" width="12" height="12"><path d="M-4 12L12-4M4 16L16 4" stroke="#477182" stroke-opacity=".24" stroke-width="1.5"/></pattern>
+    <linearGradient id="sp01-bg" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fcf7ef"/><stop offset="1" stop-color="#f0e6d5"/></linearGradient>
+  </defs>
+  <rect width="720" height="384" rx="4" fill="url(#sp01-bg)"/>
+  <path d="M34 42H686M34 343H686" stroke="#b7a88e"/>
+  <g fill="#343b4a" font-family="system-ui,Noto Sans KR,sans-serif">
+    <text x="36" y="30" font-size="17" font-weight="800" letter-spacing="3">화재역학 · 개념도</text>
+    <text x="685" y="30" font-size="16" text-anchor="end" font-weight="750" fill="#824b2d">SP–01</text>
+    <text x="77" y="86" font-size="21" font-weight="750">열방출률</text>
+    <text x="689" y="367" font-size="16" fill="#57505a" text-anchor="end">개념을 위한 상대 비교</text>
+    <text x="615" y="324" font-size="21" font-weight="720">시간</text>
+  </g>
+  <path d="M105 119H642M105 171H642M105 223H642M105 275H642" stroke="#c4b8a8" stroke-opacity=".64" stroke-dasharray="4 6"/>
+  <path d="M105 291Q304 291 503 105V291Z" fill="#bad6d5"/>
+  <path d="M105 291Q304 291 503 105V291Z" fill="url(#sp01-area)"/>
+  <path d="M105 291V103M105 291H651" fill="none" stroke="#394b62" stroke-width="2.8" marker-end="url(#sp01-arrow)"/>
+  <path d="M105 291Q304 291 503 105" fill="none" stroke="#234d5a" stroke-width="5.6" stroke-linecap="round"/>
+  <path d="M503 291V105" stroke="#995936" stroke-width="4" stroke-dasharray="8 5"/>
+  <circle cx="503" cy="105" r="8" fill="#a85635" stroke="#fff8ed" stroke-width="3"/>
+  <path d="M512 105H549M447 247L417 271H378" fill="none" stroke="#6b4a39" stroke-width="1.7"/>
+  <g font-family="system-ui,Noto Sans KR,sans-serif" font-weight="820" font-size="22">
+    <text x="556" y="112" fill="#844b31">순간 출력</text>
+    <text x="454" y="238" fill="#244852" text-anchor="end">누적 에너지</text>
+  </g>
+</svg><figcaption><strong>출력의 높이와 에너지의 넓이</strong><br>곡선은 개념도입니다. 같은 성장계수의 상대값만 비교하며 실제 연료나 온도를 예측하지 않습니다.</figcaption></figure><div class="growth-tool" aria-labelledby="growth-title">
+<div class="growth-kicker">조작형 도해 · 성장 구간의 상대 비교</div>
+<h3 id="growth-title">시간을 움직이면, 점과 넓이가 함께 바뀝니다</h3>
+<p>성장계수 α는 하나로 고정합니다. 회색은 비교에 쓰는 0~4배 구간, 구리색 점은 선택한 시점, 청록색 면은 성장 시작부터 그 시점까지의 누적 에너지입니다. 세로축과 가로축의 눈금은 조작 중에도 고정됩니다.</p>
+<svg id="growth-graph" viewBox="0 0 640 320" role="img" aria-label="시간 2배, 순간 출력 4배, 누적 에너지 8배">
+<rect width="640" height="320" rx="10" fill="#f4ecdd"/>
+<g fill="none" stroke="#b9b1aa" stroke-width="1" stroke-dasharray="4 5"><path d="M68 48H580M68 100H580M68 152H580M68 204H580"/><path d="M196 48V256M324 48V256M452 48V256M580 48V256"/></g>
+<path id="growth-area" d="M68 256 Q196 256 324 204 L324 256Z" fill="#90c4c4" fill-opacity=".66"/>
+<path d="M68 256 Q324 256 580 48" fill="none" stroke="#616c7d" stroke-width="3" stroke-dasharray="7 7"/>
+<path id="growth-curve" d="M68 256 Q196 256 324 204" fill="none" stroke="#286472" stroke-width="5" stroke-linecap="round"/>
+<path d="M68 40V256H598" fill="none" stroke="#37465c" stroke-width="2.5"/>
+<line id="growth-stem" x1="324" y1="256" x2="324" y2="204" stroke="#a85a35" stroke-width="3" stroke-dasharray="5 5"/>
+<circle id="growth-dot" cx="324" cy="204" r="8" fill="#a85a35" stroke="#fff7ea" stroke-width="3"/>
+<g fill="#303c4e" font-size="20" font-family="system-ui,Noto Sans KR,sans-serif" font-weight="650">
+<text x="13" y="29">출력 배율</text>
+<text x="47" y="56" text-anchor="middle">16</text><text x="47" y="108" text-anchor="middle">12</text><text x="47" y="159" text-anchor="middle">8</text><text x="47" y="211" text-anchor="middle">4</text>
+<text x="68" y="282" text-anchor="middle">0</text><text x="196" y="282" text-anchor="middle">1</text><text x="324" y="282" text-anchor="middle">2</text><text x="452" y="282" text-anchor="middle">3</text><text x="580" y="282" text-anchor="middle">4</text>
+<text x="598" y="307" text-anchor="end">시간 배율</text></g>
+</svg>
+<div class="growth-controls">
+<label for="t">시간 배율 <output id="tval" for="t">2배</output></label>
+<input id="t" type="range" min="1" max="4" value="2" step="1" aria-describedby="growth-help" aria-valuetext="2배">
+<small id="growth-help">슬라이더를 밀거나 방향키로 1~4배를 선택합니다.</small>
+<div class="growth-results" role="status" aria-live="polite"><div>순간 출력<strong id="outs">4배</strong></div><div>누적 에너지<strong id="ens">8배</strong></div></div>
+</div>
+<p class="growth-note">기준은 성장 1배 시점입니다. 두 배율의 기준량은 서로 다르며, 색칠 면적의 범위는 0부터 선택 시점까지입니다. 그래프는 온도나 피난 가능 여부를 나타내지 않습니다.</p>
+<noscript><p>상호작용을 사용할 수 없어 2배 시점의 그림을 표시합니다. 시간 1·2·3·4배에 따라 순간 출력은 1·4·9·16배, 누적 에너지는 1·8·27·64배입니다.</p></noscript>
+</div><h3>3. t²는 성장 구간을 대신하는 모델이다</h3><p>Q̇ = αt²에서 t는 모델의 성장 기준점 이후 시간(s), α는 성장계수(kW/s²)다. α가 같으면 30초에서 60초로 시간은 2배지만 출력은 4배다. 성장 시작부터의 누적 에너지는 αt³/3이므로 같은 비교에서 8배다. 단위 검산: (kW/s²) × s³ = kW·s = kJ. 그래프의 기울기 2αt는 ‘출력이 얼마나 빨리 늘어나는지’이며, 출력 자체가 아니다.</p><p>화재 전체를 제곱 곡선으로 보는 것이 아니다. 점화와 모델 성장 기점이 항상 일치하지 않고, 연료 상태·산소 공급·방호설비 작동에 따라 이후 곡선이 달라진다. 성장계수는 설계 시나리오 가정이지 모든 실제 화재의 고유값이 아니다.</p><h3>오개념 점검 · 흔히 바꿔 쓰는 표현</h3><p>“같은 온도라 같은 규모” → 측정 위치와 HRR을 분리한다. “HRR이 4배라 누적열도 4배” → 같은 성장계수에서 평가 시각을 2배로 잡았다면 적분 결과는 8배다. “출력이 두 배라 모든 물체가 두 배로 가열” → 표면 열유속, 노출시간과 열손실을 따로 봐야 한다.</p><h3>4. 숫자로 끝까지 풀기: 성장계수를 먼저 고정한다</h3>
+<p><strong>조건.</strong> 가상의 열방출률 곡선이 60초 동안 Q̇ = αt²를 따른다고 놓고, α = 0.05 kW/s²로 둡니다. 이 값은 계산을 위한 가정이지 연료 등급이나 법정 수치가 아닙니다. 비교할 시간은 성장 기점부터 30초, 60초입니다.</p>
+<ol class="work-example"><li><strong>공식.</strong> 순간 열방출률 Q̇ = αt². 성장 시작부터의 누적 에너지 E = αt³/3.</li><li><strong>대입.</strong> 30초: Q̇ = 0.05 × 30² = <strong>45 kW</strong>, E = 0.05 × 30³ ÷ 3 = <strong>450 kJ</strong>. 60초: Q̇ = 0.05 × 60² = <strong>180 kW</strong>, E = 0.05 × 60³ ÷ 3 = <strong>3,600 kJ</strong>.</li><li><strong>검산.</strong> 시간은 2배, 순간 출력은 180 ÷ 45 = 4배, 누적 에너지는 3,600 ÷ 450 = 8배입니다. 또 E(60)의 구간 평균 출력은 3,600 ÷ 60 = <strong>60 kW</strong>여서 마지막 순간 출력 180 kW보다 작습니다.</li></ol>
+<p><strong>30초부터 60초까지만 묻는다면?</strong> 이미 30초 이전에 방출한 에너지를 빼야 합니다. 3,600 − 450 = <strong>3,150 kJ</strong>이고, 이 구간의 평균은 3,150 ÷ 30 = <strong>105 kW</strong>입니다. 성장 시작부터의 누적값과 특정 구간의 에너지는 같은 질문이 아닙니다.</p>
+<h3>5. 같은 마지막 출력이 같은 누적 에너지를 뜻하지 않는다</h3>
+<p>가상의 곡선 A는 60초 동안 180 kW가 일정하고, B는 위의 t² 곡선으로 60초에 처음 180 kW에 이릅니다. 마지막 순간의 출력은 똑같지만 A의 면적은 직사각형, B의 면적은 곡선 아래 영역입니다.</p>
+<div class="sp-pairs"><div><b>A · 일정 출력</b><p>180 × 60 = <strong>10,800 kJ</strong></p></div><div><b>B · t² 성장</b><p>180 × 60 ÷ 3 = <strong>3,600 kJ</strong></p></div></div>
+<p>같은 끝점을 보고 앞의 이력을 추정하면 3배 차이를 놓칩니다. 여기서 ⅓은 <strong>0부터 성장한 이상적인 t² 곡선</strong>의 적분 결과입니다. 직선 증가에는 ½, 일정 출력에는 1을 쓰며, 임의의 시간 구간에 ⅓을 그대로 쓰면 안 됩니다.</p>
+<h3>6. 변화 조건이 바뀌면 계산 구간도 끊는다</h3>
+<p>60초까지는 위와 같이 성장하지만, 그 뒤 20초간 교육용으로 180 kW에 머문다고 따로 가정해 보겠습니다. 80초에서 Q̇는 <strong>180 kW</strong>이고 누적은 성장 구간 3,600 kJ에 이후 180 × 20 = 3,600 kJ를 더해 <strong>7,200 kJ</strong>입니다. 80초까지 한 α로 외삽했다면 320 kW가 나오지만, 여기서는 60초 뒤의 가정을 바꿨으므로 쓸 수 없습니다.</p>
+<p>실제 성장 곡선을 비교할 때는 시간 0의 정의와 성장 중 조건이 같은지 먼저 확인합니다. 같은 시계 시각이어도 모델 성장 기점이 다르면 t가 다릅니다. 열방출률은 화재 전체 출력이고, 특정 표면에 도달하는 열유속과 그 표면의 온도는 위치·열전달·재료에 따라 달라집니다. 전체 HRR을 목표 면적으로 나눠 표면 열유속이라고 할 수 없습니다. 해당 표면에 들어오는 열전달률과 그 기준 면적이 별도로 확인돼야 합니다.</p>
+<h3>7. 스스로 확인 · 답을 보기 전에 한 줄로 적기</h3>
+<details><summary>문제 1. 같은 성장계수에서 시간이 3배가 됐습니다. 두 배율은?</summary><p>순간 출력은 3² = <strong>9배</strong>, 성장 시작부터의 누적은 3³ = <strong>27배</strong>입니다. 선택한 새 시점까지의 누적이지, 이전 시점부터 새 시점까지의 구간값이 아닙니다.</p></details>
+<details><summary>문제 2. α가 절반이고 경과시간이 같다면?</summary><p>Q̇와 E 모두 α에 비례하므로 <strong>각각 절반</strong>입니다. 시간 2배 비교에서 나온 4배·8배를 α에 적용하면 틀립니다.</p></details>
+<details><summary>문제 3. 측정한 온도가 같으면 두 화재의 규모도 같습니까?</summary><p>아닙니다. 측정 위치의 온도는 국소 상태이고, 규모를 비교할 HRR은 화재 전체 출력입니다. 표면 노출을 묻는 문제라면 어떤 표면이 얼마만큼의 열을 받는지 또 구분해야 합니다.</p></details>
+<details><summary>서술형. t² 성장 모델에서 출력과 누적의 차이, 적용 조건을 설명하세요.</summary><p>① Q̇는 시간당 방출 에너지(kW), E는 방출 에너지(kJ)로 정의합니다. ② 같은 증가 구간에서 Q̇ = αt², E(0→t) = αt³/3임을 씁니다. ③ α·시간 기준점·적용 구간을 적고, 성장 조건이 변한 뒤에는 한 곡선을 외삽할 수 없음을 설명합니다.</p></details>
+<details><summary>참고 원문</summary><ul><li><a href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1041r1.pdf#page=56" target="_blank" rel="noopener noreferrer">NIST CFAST User’s Guide · t² 성장 모델</a></li><li><a href="https://www.nist.gov/el/fire-research-division-73300/firegov-fire-service/fire-dynamics" target="_blank" rel="noopener noreferrer">NIST Fire Dynamics</a></li><li><a href="https://pages.nist.gov/cfast/" target="_blank" rel="noopener noreferrer">NIST CFAST 기술참조</a></li></ul></details><a class="back" href="#top">맨 위로 ↑</a></section></main>
+<script>
+(function(){
+const range=document.getElementById("t"), area=document.getElementById("growth-area"), curve=document.getElementById("growth-curve"), dot=document.getElementById("growth-dot"), stem=document.getElementById("growth-stem"), graph=document.getElementById("growth-graph");
+function redraw(){
+  const t=Number(range.value), rate=t*t, energy=rate*t;
+  const x=68+128*t, y=256-13*rate, middle=(68+x)/2;
+  const line="M68 256 Q"+middle+" 256 "+x+" "+y;
+  curve.setAttribute("d",line);
+  area.setAttribute("d",line+" L"+x+" 256Z");
+  dot.setAttribute("cx",x);dot.setAttribute("cy",y);
+  stem.setAttribute("x1",x);stem.setAttribute("x2",x);stem.setAttribute("y2",y);
+  document.getElementById("tval").value=t+"배";
+  document.getElementById("outs").textContent=rate+"배";document.getElementById("ens").textContent=energy+"배";
+  range.setAttribute("aria-valuetext",t+"배");
+  graph.setAttribute("aria-label","시간 "+t+"배, 순간 출력 "+rate+"배, 누적 에너지 "+energy+"배");
+}
+range.addEventListener("input",redraw);range.addEventListener("change",redraw);redraw();
+})();
+</script>
+</body></html>

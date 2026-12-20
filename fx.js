@@ -6824,35 +6824,59 @@
       if (hero&&today) {
         const overview=document.createElement('div');overview.className='ed-hm-overview';
         hero.before(overview);const lead=document.createElement('section');lead.className='ed-study-lead';
-        lead.innerHTML='<span class="ed-kicker">소방기술사 스터디</span><h1>오늘의 학습</h1><p>한 장의 교안에서 시작해, 문제로 이해를 확인하세요.</p><div class="ed-primary-actions"><a href="study.html">오늘의 강의 <span aria-hidden="true">›</span></a><a href="index.html">문제풀이 <span aria-hidden="true">›</span></a></div>';
-        const todayHeading=lead.querySelector('h1'), todayCopy=lead.querySelector('p'), todayLink=lead.querySelector('.ed-primary-actions a');
+        lead.classList.add('ed-frontpage');
+        lead.innerHTML='<header class="ed-frontpage-mast"><span>소방패스 학습신문</span><time></time></header><div class="ed-frontpage-grid"><div class="ed-frontpage-story"><span class="ed-kicker">오늘의 학습</span><h1>오늘의 학습</h1><p class="ed-frontpage-deck">오늘 공개된 교안과 핵심 개념을 확인하세요.</p><div class="ed-primary-actions"><a href="study.html">강의 목록 ›</a><a href="index.html">문제풀이 ›</a></div></div></div>';
+        const todayHeading=lead.querySelector('h1'), todayCopy=lead.querySelector('.ed-frontpage-deck'), todayLink=lead.querySelector('.ed-primary-actions a');
+        const todayLine=lead.querySelector('time'), kicker=lead.querySelector('.ed-kicker'), grid=lead.querySelector('.ed-frontpage-grid');
         const dateKst=()=>new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);
+        const weekdayFmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',weekday:'long'});
         const localAsset=(path,pattern)=>{
           if(typeof path!=='string'||!pattern.test(path))return null;
           const dir=new URL('./',base), u=new URL(path,dir);return u.origin===dir.origin&&u.pathname.startsWith(dir.pathname)?u:null;
         };
-        let seenLessonDate='';
+        let seenLessonDate='', editionSeq=0, renderedDate='';
+        function clearFrontpage(copy){
+          grid.querySelector('.ed-today-figure')?.remove();grid.querySelector('.ed-frontpage-brief')?.remove();lead.classList.remove('ed-has-cover');
+          kicker.textContent='오늘의 학습';todayHeading.textContent='오늘의 학습';todayCopy.textContent=copy;
+          todayLink.href='study.html';todayLink.textContent='강의 목록 ›';renderedDate='';
+        }
         function updateHomeLesson(force){
-          const d=dateKst();if(!force&&d===seenLessonDate)return;seenLessonDate=d;
+          const d=dateKst();if(!force&&d===seenLessonDate)return;
+          const seq=++editionSeq;seenLessonDate=d;
+          todayLine.dateTime=d;todayLine.textContent=d.replace(/-/g,'.')+' '+weekdayFmt.format(new Date(d+'T00:00:00+09:00'));
+          if (renderedDate && renderedDate!==d) clearFrontpage('오늘 공개된 교안을 확인하는 중입니다.');
           fetch(new URL('data/home-lesson.json',base),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('manifest');return r.json()}).then(meta=>{
-            if(d!==seenLessonDate||d!==dateKst()) return;
+            if(seq!==editionSeq||d!==dateKst())return;
             const row=meta?.schema==='fire-quiz/home-lesson@1' ? meta.lessons?.[d] : null;
             const href=localAsset(row?.href,/^(?:study\.html|special\/[a-z0-9-]+\.html)(?:#[a-zA-Z0-9_-]+)?$/);
-            lead.querySelector('.ed-today-figure')?.remove();
             if(!href||typeof row.title!=='string'||!row.title.trim()){
-              lead.classList.remove('ed-has-cover');todayHeading.textContent='오늘의 학습';
-              todayCopy.textContent='오늘 공개된 교안이 아직 없습니다.';todayLink.href='study.html';todayLink.textContent='강의 목록 ›';return;
+              clearFrontpage('오늘 공개된 교안이 아직 없습니다.');return;
             }
+            renderedDate=d;
+            kicker.textContent=row.kind==='특별강의'?'오늘의 특별강의':'오늘의 정규 강의';
             todayHeading.textContent=row.title.trim().slice(0,120);
-            todayCopy.textContent=d+' · '+(row.kind==='특별강의'?'특별강의':'정규 교안');
-            todayLink.href=href.href;todayLink.textContent='교안 열기 ›';
+            const alt=typeof row.alt==='string'?row.alt.trim().slice(0,170):'';
+            const custom=typeof row.summary==='string'?row.summary.trim().slice(0,240):'';
+            const sentence=t=>t+(/[.?!。]$/.test(t)?'':'.');
+            todayCopy.textContent=custom||row.title.trim().slice(0,120)+'의 핵심 원리와 적용 조건을 교안에서 확인합니다.';
+            todayLink.href=href.href;todayLink.textContent='교안 읽기 ›';
+            const previous=grid.querySelector('.ed-today-figure');
+            grid.querySelector('.ed-frontpage-brief')?.remove();
             const src=localAsset(row.image,/^assets\/(?:study|home-lesson)\/[a-zA-Z0-9/_-]+\.(?:svg|webp|png|jpe?g)$/i);
-            if(!src)return;
+            if(src&&previous?.querySelector('img')?.src===src.href)return;
+            previous?.remove();lead.classList.remove('ed-has-cover');
+            const caption=alt?'그림에서 볼 것: '+sentence(alt):'교안의 대표 삽화입니다.';
+            const textBrief=()=>{
+              if(!alt)return;
+              const note=document.createElement('p');note.className='ed-frontpage-brief';note.textContent=sentence(alt);todayCopy.after(note);
+            };
+            if(!src){textBrief();return;}
             const fig=document.createElement('figure');fig.className='ed-today-figure';
-            const img=document.createElement('img');img.src=src.href;img.alt=String(row.alt||row.title).slice(0,170);img.decoding='async';
-            img.addEventListener('error',()=>{fig.remove();lead.classList.remove('ed-has-cover');},{once:true});
-            fig.append(img);todayCopy.after(fig);lead.classList.add('ed-has-cover');
-          }).catch(()=>{if(d!==seenLessonDate)return;todayCopy.textContent='오늘 교안 정보를 확인하지 못했습니다.';});
+            const img=document.createElement('img');img.alt=alt||row.title;img.decoding='async';img.fetchPriority='high';
+            const cap=document.createElement('figcaption');cap.textContent=caption;
+            img.addEventListener('error',()=>{if(!fig.isConnected)return;fig.remove();lead.classList.remove('ed-has-cover');textBrief();},{once:true});
+            fig.append(img,cap);grid.append(fig);lead.classList.add('ed-has-cover');img.src=src.href;
+          }).catch(()=>{if(seq!==editionSeq||d!==dateKst()||renderedDate===d)return;clearFrontpage('오늘 교안 정보를 확인하지 못했습니다.');});
         }
         updateHomeLesson(true);
         window.addEventListener('pageshow',()=>updateHomeLesson(false));
