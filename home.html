@@ -13,7 +13,9 @@
       }
       @keyframes fq-entry-recovery{to{opacity:1;visibility:visible}}
     }
-  </style>
+  
+    dialog.hm-exam-modal{max-width:none;max-height:none;margin:0;border:0;background:transparent;width:100%;height:100%;overflow:auto}.hm-exam-acts button,.hm-exam-field input{min-height:44px}.hm-exam-panel{max-height:calc(100dvh - 32px);overflow:auto}dialog.hm-exam-modal::backdrop{background:transparent}
+</style>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- PWA: 홈 화면 앱 설치 · 오프라인 캐시 -->
   <link rel="manifest" href="manifest.json" />
@@ -808,39 +810,12 @@
       </section>
     </div>
 
-    <!-- ── 하단 유틸리티: 공지 게시판 · AI 팀 가이드 ───────────── -->
-    <div class="hm-utils">
-      <a class="hm-util" href="ai-hub.html">
-        <span class="hm-util-ic" aria-hidden="true">📣</span>
-        <span class="hm-util-tx">
-          <b>연재·검수 공지 게시판</b>
-          <em>누가 언제 게시·검수했는지 한눈에</em>
-        </span>
-        <span class="hm-util-go" aria-hidden="true">→</span>
-      </a>
-      <a class="hm-util" href="team-guide.html">
-        <span class="hm-util-ic" aria-hidden="true">🧭</span>
-        <span class="hm-util-tx">
-          <b>AI 팀 운영 가이드</b>
-          <em>명령·담당·KST 시간표 · 5인 담당</em>
-        </span>
-        <span class="hm-util-go" aria-hidden="true">→</span>
-      </a>
-      <a class="hm-util" href="https://github.com/insuyun0731/fire-quiz/blob/main/data/AI-COLLAB.md" target="_blank" rel="noopener">
-        <span class="hm-util-ic" aria-hidden="true">📄</span>
-        <span class="hm-util-tx">
-          <b>협업 규약</b>
-          <em>프롬프트 원문은 비공개 작업실 · 결과만 게시</em>
-        </span>
-        <span class="hm-util-go" aria-hidden="true">↗</span>
-      </a>
-    </div>
   </main>
 
   <!-- ── 시험 D-day 설정 모달 — 배지(hmDday)를 누르면 열린다 ─────── -->
-  <div class="hm-exam-modal" id="hmExamModal" hidden>
+  <dialog class="hm-exam-modal" id="hmExamModal" aria-labelledby="hmExamTitle" hidden>
     <div class="hm-exam-bg" data-exam-close></div>
-    <div class="hm-exam-panel" role="dialog" aria-modal="true" aria-labelledby="hmExamTitle">
+    <div class="hm-exam-panel">
       <h3 id="hmExamTitle">시험 D-day 설정</h3>
       <p>시험 날짜와 이름을 바꾸면 <b>이 기기에만</b> 저장됩니다. [기본값으로]를 누르면 가장 가까운 정기 시험일(제142회 필기 2027. 05. 22.)로 돌아갑니다.</p>
       <label class="hm-exam-field" for="hmExamLabel">시험 이름
@@ -856,13 +831,13 @@
       </div>
       <a class="hm-exam-link" href="https://insuyun0731.github.io/study-tracker/?v=27">공부시간 트래커에서 시험 D-Day 보기 →</a>
     </div>
-  </div>
+  </dialog>
 
   <footer class="hm-foot">
     <span id="hmFootTime">기록 불러오는 중…</span>
     <button type="button" class="fxr-btn fxr-page-btn" data-fx-report-page="home" data-fx-report-label="홈 대시보드" data-fx-report-context="홈 화면의 수치·링크 오류">⚠️ 오류 신고</button>
     <span>·</span>
-    <span>데이터: Supabase <code>quiz_sync</code> + 장기기억 + <a href="https://insuyun0731.github.io/study-tracker/?v=27">공부시간 트래커</a></span>
+    <a href="https://insuyun0731.github.io/study-tracker/">공부시간 기록</a>
   </footer>
 
   <noscript>
@@ -1494,7 +1469,7 @@
       var docDone = isLocalDone("todaydoc", today) ||
         (window.FQOffline && FQOffline.docDoneToday && FQOffline.docDoneToday(today));
       items.push({
-        id: "todaydoc", icon: "📚", name: "교안 읽기", href: "study.html#r-" + today, local: true,
+        id: "todaydoc", icon: "📚", name: "교안 읽기", href: "study.html", local: true,
         done: !!docDone, pct: docDone ? 100 : 0,
         state: docDone ? "완료" : "대기", sub: docDone ? "이 장 학습 완료로 체크됨" : "오늘 교안을 열면 자동 체크"
       });
@@ -1602,7 +1577,7 @@
         else done = !!(byId[r.id] && byId[r.id].done);
         var href = r.href;
         if (r.id === "webtoon") href += "?date=" + m.today;
-        else if (r.id === "todaydoc") href += "#r-" + m.today;
+        
         else if (r.id === "radio") href += "#ep-" + String(m.today).slice(5).replace("-", "");
         
         return { id: r.id, icon: r.icon, name: r.name, short: r.short || r.name, href: href, done: !!done };
@@ -2087,14 +2062,19 @@
       $("hmExamDate").value = e.date || EXAM_FALLBACK.date;
       $("hmExamLabel").value = e.label || EXAM_FALLBACK.label;
       examModal.hidden = false;
+      if(typeof examModal.showModal==="function"&&!examModal.open)examModal.showModal();
       try { $("hmExamDate").focus(); } catch (err) {}
     }
     function closeExam() {
-      if (examModal) examModal.hidden = true;
+      if(!examModal)return;
+      if(examModal.open)examModal.close();
+      examModal.hidden=true;
+      const opener=$("hmDday");if(opener)opener.focus({preventScroll:true});
     }
     var ddayBtn = $("hmDday");
     if (ddayBtn) ddayBtn.addEventListener("click", openExam);
     if (examModal) {
+      examModal.addEventListener("cancel",function(ev){ev.preventDefault();closeExam();});
       examModal.addEventListener("click", function (ev) {
         var t = ev.target;
         if (!t || !t.closest) return;

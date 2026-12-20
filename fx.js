@@ -6756,7 +6756,7 @@
       }
       links.append(a);
     });
-    const replaced = new Set(['home.html','study-tracker','study.html','radio.html','objective.html','index.html','pe.html','essay.html','preview-private.html','sim.html']);
+    const replaced = new Set(['home.html','study-tracker','study.html','radio.html','objective.html','index.html','pe.html','essay.html','preview-private.html','sim.html','team-guide.html','ai-hub.html','review.html']);
     const timer = nav.querySelector('[data-fx-st]');
     const calc=nav.querySelector('[data-fx-calc-open]');
     if(calc)calc.remove();  // the already initialized calculator opens from the pencil case
@@ -6810,8 +6810,14 @@
         badge.replaceChildren(mark);
       }
     }
+    const isCourseId=id=>/^12w-d(?:0[1-9]|[1-6]\d|7[0-2])$/.test(id);
+    const isEmbeddedId=id=>/^(?:sp-\d{2}|v5-l001)$/.test(id)||isCourseId(id);
     function embeddedLessonId(path) {
-      return typeof path==='string' ? path.match(/^(?:special\/(sp-\d{2})|regular\/(v5-l001|12w-d01))\.html(?:#[a-zA-Z0-9_-]+)?$/)?.slice(1,3).find(Boolean) || '' : '';
+      if(typeof path!=='string')return '';
+      const match=path.match(/^(special|regular)\/([a-z0-9-]+)\.html(?:#[a-zA-Z0-9_-]+)?$/);
+      if(!match)return '';
+      const [,folder,id]=match;
+      return (folder==='special'?/^sp-\d{2}$/.test(id):id==='v5-l001'||isCourseId(id))?id:'';
     }
     function embeddedLessonURL(id) {
       const u=new URL('study.html',base);
@@ -6821,7 +6827,8 @@
     function initEmbeddedLessons(main) {
       const params=new URLSearchParams(location.search);
       const requested=params.get('lesson')||'';
-      let selected=/^(?:sp-\d{2}|v5-l001|12w-d01)$/.test(requested) ? requested : '';
+      const explicit=params.has('lesson');
+      let selected=isEmbeddedId(requested)?requested:'';
       const auto=!params.has('lesson')&&params.get('view')!=='regular'&&!location.hash;
       const today=new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);
       const wrap=document.createElement('section');
@@ -6834,7 +6841,7 @@
       const menu=document.createElement('nav');menu.className='ed-special-menu';menu.setAttribute('aria-label','공개 교안 회차');
       bar.append(label,menu);wrap.append(bar);
       const status=document.createElement('p');status.className='ed-special-status';status.setAttribute('role','status');wrap.append(status);
-      if(auto||selected){document.body.dataset.edSpecial='pending';status.textContent='공개 교안 확인 중…';}else status.hidden=true;
+      if(auto||explicit){document.body.dataset.edSpecial='pending';status.textContent='교안 확인 중…';wrap.hidden=false;}else status.hidden=true;
       function showRegular(){
         delete document.body.dataset.edSpecial;status.hidden=true;
       }
@@ -6846,7 +6853,7 @@
         status.hidden=false;status.textContent='교안 불러오는 중…';
       }
       const fallback=msg=>{
-        if(selected){status.hidden=false;status.textContent=msg;return;}
+        if(explicit||selected){wrap.hidden=false;document.body.dataset.edSpecial='unavailable';status.hidden=false;status.textContent=msg;const a=document.createElement('a');a.href=new URL('study.html',base).href;a.textContent='최신 강의 보기';status.append(' ',a);return;}
         showRegular();wrap.hidden=!menu.childElementCount;
       };
       fetch(new URL('data/home-lesson.json',base),{cache:'no-cache'}).then(res=>{
@@ -6855,11 +6862,11 @@
         if(data?.schema!=='fire-quiz/home-lesson@1')throw Error('schema');
         const published=[...Object.entries(data.featured||{}),...Object.entries(data.lessons||{})].filter(([day,v])=>
           /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&typeof v?.title==='string'&&v.title.trim()&&
-          (((v.kind==='특별강의'||v.kind==='정규 1강 시험 게시'||v.kind==='12주 제1강')&&embeddedLessonId(v.href))||(v.kind==='정규 교안'&&/^study\.html(?:#r-\d{4}-\d{2}-\d{2})?$/.test(v.href)))
+          ((embeddedLessonId(v.href)&&embeddedLessonId(v.href)!=='v5-l001')||(v.kind==='정규 교안'&&/^study\.html(?:#r-\d{4}-\d{2}-\d{2})?$/.test(v.href)))
         ).sort(([a],[b])=>b.localeCompare(a));
         const trials=Object.entries(data.trials||{}).filter(([day,v])=>
           /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&v?.kind==='12주 교안 시험판'&&
-          typeof v.title==='string'&&v.title.trim()&&embeddedLessonId(v.href)==='12w-d01');
+          typeof v.title==='string'&&v.title.trim()&&isCourseId(embeddedLessonId(v.href)));
         const references=Object.entries(data.references||{}).filter(([day,v])=>
           /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&v?.kind==='이전 시험판'&&
           typeof v.title==='string'&&v.title.trim()&&embeddedLessonId(v.href)==='v5-l001');
@@ -6875,11 +6882,12 @@
             if(typeof window.setRound==='function'&&main.querySelector('.round-panel[data-round-id="'+day+'"]'))window.setRound(day);
           }
         }
+        if(explicit&&!selected){fallback('이 강의 주소가 올바르지 않습니다.');return;}
         if(selected)activateSpecial(selected);else showRegular();
         for(const [day,lesson] of lessons){
           const id=embeddedLessonId(lesson.href);
           const link=document.createElement('a');link.href=embeddedLessonURL(id);
-          link.textContent=id==='12w-d01'?'12주 · 제1강':id.toUpperCase()+' · '+day.slice(5).replace('-','/');
+          link.textContent=isCourseId(id)?'12주 · 제'+Number(id.slice(5))+'강':id==='v5-l001'?'이전 1강 참고판':id.toUpperCase()+' · '+day.slice(5).replace('-','/');
           link.title=lesson.title.trim().slice(0,120);
           link.setAttribute('aria-label',link.textContent+' '+link.title);
           if(id===selected)link.setAttribute('aria-current','page');
@@ -6892,8 +6900,8 @@
         const lesson=entry[1];
         const frame=document.createElement('iframe');frame.className='ed-special-frame';frame.hidden=true;
         frame.title=lesson.title.trim().slice(0,120);
-        const regularTrial=selected==='v5-l001'||selected==='12w-d01';
-        const src=new URL((regularTrial?'regular/':'special/')+selected+'.html',base);
+        const regularTrial=selected==='v5-l001'||isCourseId(selected);
+        const src=new URL(lesson.href,base);
         // Source comes only from the validated same-origin published manifest.
         let ro=null, queued=0;
         const syncTheme=()=>{

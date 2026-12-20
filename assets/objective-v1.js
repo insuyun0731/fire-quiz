@@ -1,8 +1,10 @@
 (()=>{"use strict";
 const $=id=>document.getElementById("oq-"+id), get=(k)=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-const theme="fq_objective_theme_v1";
-function applyTheme(dark){document.documentElement.classList.toggle("dark",dark);$("theme").setAttribute("aria-pressed",String(dark));}
-applyTheme(get(theme)==="dark"||(!get(theme)&&matchMedia("(prefers-color-scheme: dark)").matches));
+const theme="fx_theme", legacyTheme="fq_objective_theme_v1";
+function applyTheme(dark){document.documentElement.classList.toggle("dark",dark);if(dark)document.documentElement.dataset.theme="dark";else delete document.documentElement.dataset.theme;$("theme").setAttribute("aria-pressed",String(dark));}
+if(!get(theme)&&["dark","light"].includes(get(legacyTheme)))set(theme,get(legacyTheme));
+function syncTheme(){applyTheme(get(theme)==="dark");}
+syncTheme();window.addEventListener("storage",e=>{if(e.key===theme||e.key===null)syncTheme();});
 $("theme").addEventListener("click",()=>{const d=!document.documentElement.classList.contains("dark");set(theme,d?"dark":"light");applyTheme(d);});
 let bank, key, state, tick, wrongOnly=false;
 function save(){set(key,JSON.stringify(state));}
@@ -11,7 +13,7 @@ function update(){
  const total=bank.items.length,count=bank.items.filter(q=>Number.isInteger(state.answers[q.id])).length;
  $("count").textContent=count+" / "+total+" 응답";$("progress").value=count;
  const secs=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));$("timer").textContent=String(Math.floor(secs/60)).padStart(2,"0")+":"+String(secs%60).padStart(2,"0");
- if(secs===0&&!state.ended)end(false);
+ if(secs===0&&!state.ended)end($("form").contains(document.activeElement));
 }
 function render(){
  const list=$("items");list.replaceChildren();let visible=0;
@@ -37,11 +39,20 @@ function end(focus){
  $("score").textContent=all.length+" / 50 정답 · 기술사 "+all.filter(q=>q.group==="pe").length+"/35 · 화재안전기준 "+all.filter(q=>q.group==="nf").length+"/15";
  if(focus)$("results-title").focus();
 }
-function open(){ $("start").hidden=true;$("tracker").hidden=false;$("form").hidden=false;render();if(state.ended)end(false);else{update();if(!state.ended)tick=setInterval(update,1000);} }
-$("start").addEventListener("click",()=>{state={deadline:Date.now()+25*60000,answers:{},ended:false};save();open();});
+function focusFirstQuestion(){
+ const legend=$("items").querySelector("legend");if(!legend)return;
+ legend.tabIndex=-1;legend.focus({preventScroll:true});
+ legend.scrollIntoView({block:"start",behavior:"instant"});
+}
+function open(moveFocus=false){
+ $("start").hidden=true;$("tracker").hidden=false;$("form").hidden=false;
+ if(state.ended){end(false);return;}
+ render();update();if(!state.ended){tick=setInterval(update,1000);if(moveFocus)focusFirstQuestion();}
+}
+$("start").addEventListener("click",()=>{state={deadline:Date.now()+25*60000,answers:{},ended:false};save();open(true);});
 $("form").addEventListener("submit",e=>{e.preventDefault();if(!state.ended)end(true);});
 $("wrong").addEventListener("click",()=>{wrongOnly=!wrongOnly;$("wrong").setAttribute("aria-pressed",String(wrongOnly));$("wrong").textContent=wrongOnly?"전체 문제 보기":"틀린 문제만 보기";render();$("items").scrollIntoView({block:"start"});});
-$("reset").addEventListener("click",()=>{wrongOnly=false;$("wrong").setAttribute("aria-pressed","false");$("wrong").textContent="틀린 문제만 보기";$("results").hidden=true;state={deadline:Date.now()+25*60000,answers:{},ended:false};save();open();window.scrollTo(0,0);});
+$("reset").addEventListener("click",()=>{wrongOnly=false;$("wrong").setAttribute("aria-pressed","false");$("wrong").textContent="틀린 문제만 보기";$("results").hidden=true;state={deadline:Date.now()+25*60000,answers:{},ended:false};save();open(true);});
 fetch("data/objective-2026-12-20-v1.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("data");return r.json();}).then(b=>{
  if(b.items?.length!==50||b.items.filter(x=>x.group==="pe").length!==35||b.items.filter(x=>x.group==="nf").length!==15||new Set(b.items.map(x=>x.id)).size!==50||b.items.some(x=>x.options.length!==4||new Set(x.options).size!==4||!Number.isInteger(x.answer)||x.answer<0||x.answer>3))throw Error("bad bank");
  bank=b;key="fq_objective_edition_"+b.edition;
