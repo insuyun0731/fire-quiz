@@ -912,7 +912,13 @@
     .pc-date.is-on b { color: var(--seg-on-fg, #fff); }
     .pc-date-n { font-style: normal; font-size: 9px; font-weight: 800; background: transparent; color: var(--dc, var(--blue-d)); border: 1px solid currentColor; border-radius: 4px; padding: 0 3px; }
     .pc-date.is-on .pc-date-n { color: var(--seg-on-fg, #fff); }
-    #view-prog .pc-dates{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 9px}
+    #view-prog .pc-date-row{display:flex;align-items:center;gap:4px;margin:8px 0 9px;min-width:0}
+    #view-prog .pc-dates{display:flex;flex:1;min-width:0;gap:6px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;padding:2px;margin:0}
+    #view-prog .pc-date-row .pc-date{flex:0 0 auto;scroll-snap-align:start}
+    #view-prog .pc-date-step{min-width:36px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:1.2rem;cursor:pointer}
+    #view-prog .pc-date-step:disabled{opacity:.4;cursor:default}
+    #view-prog .pc-date-step[hidden]{display:none}
+    .ep-guest .ep-mc-tx{white-space:normal;overflow-wrap:anywhere}
     #view-prog .pc-date{min-height:44px;padding:5px 9px;gap:4px;color:var(--atlas-ink,var(--ink));background:var(--atlas-panel,var(--card))}
     #view-prog .pc-date[aria-selected=true]{color:var(--atlas-ink,var(--ink));background:var(--atlas-tint,var(--card-soft));border-color:var(--atlas-accent,var(--blue));box-shadow:inset 0 -2px var(--atlas-accent,var(--blue))}
     #view-prog .pc-date[aria-selected=true] :is(b,.pc-date-n){color:inherit}
@@ -1025,7 +1031,7 @@
   <main class="container">
     <article class="card" id="epEmpty" hidden><h2>공개된 방송이 아직 없습니다</h2><p>요일별 편성표에서 방송 정보를 확인할 수 있습니다.</p></article>
 
-    <section class="ep" id="ep-1221" data-ep="2026-12-21" role="tabpanel" aria-labelledby="ep-tab-1221">
+    <section class="ep" id="ep-1221" data-ep="2026-12-21" data-hosts="서다인 · 오태준" role="tabpanel" aria-labelledby="ep-tab-1221">
 <article class="card cover"><span class="eyebrow">소방기술사 라디오 · 특별편 SP-02</span><h1>구획화재와 연기 거동<br/><em>위로, 옆으로, 그 자리에</em></h1><p class="lede">위로 오르는 플룸, 천장을 타는 천장제트, 위에 쌓이는 연기층을 구분합니다.</p><div class="cover-rule"></div></article>
 <article class="card player-card"><div class="player-label">2026-12-21 · 특별강의 · 서다인 · 오태준</div><h2 class="player-title">구획화재와 연기 거동: 위로, 옆으로, 그 자리에</h2>
 <div class="audio-wrap"><audio controls preload="metadata" src="audio/2026-12-21.mp3"><a href="audio/2026-12-21.mp3">MP3 내려받기</a></audio></div>
@@ -1033,7 +1039,7 @@
 <div class="fq-radio-check"><button type="button" class="fq-done-btn" data-fq-radio-check="2026-12-21" aria-pressed="false">✓ 오늘 회차 들었어요</button></div>
 <div class="meta-row"><span class="meta-pill">특별편 SP-02</span><span class="meta-pill">21분 45초</span><a class="meta-pill" href="study.html?date=2026-12-21">오늘의 교안 ↗</a></div></article><div class="ep-slot"></div>
 </section>
-<section class="ep" id="ep-1220" data-ep="2026-12-20" hidden role="tabpanel" aria-labelledby="ep-tab-1220">
+<section class="ep" id="ep-1220" data-ep="2026-12-20" data-hosts="차수현" hidden role="tabpanel" aria-labelledby="ep-tab-1220">
 <article class="card cover"><span class="eyebrow">소방기술사 라디오 · 특별편 SP-01</span><h1>화재성장<br/><em>높이는 출력, 넓이는 누적</em></h1><p class="lede">온도와 열방출률을 구분하고, 같은 에너지를 낸 두 화재의 순간 출력이 왜 다를 수 있는지 살펴봅니다.</p><div class="cover-rule"></div></article>
 <article class="card player-card"><div class="player-label">2026-12-20 · 특별강의 · 차수현</div><h2 class="player-title">화재성장: 온도, 열방출률, 누적 에너지</h2>
 <div class="audio-wrap"><audio controls preload="metadata" src="audio/2026-12-20.mp3?v=1"><a href="audio/2026-12-20.mp3?v=1">MP3 내려받기</a></audio></div>
@@ -5499,6 +5505,7 @@
           <span class="prog-today" id="progToday">오늘은 수요일 · 함정 깨기 퀴즈쇼</span>
         </div>
         <p class="prog-sub">요일과 날짜를 선택한 뒤 방송을 열 수 있습니다.</p>
+        <a class="au-btn" href="radio.html">최신 방송으로 돌아가기</a>
       </div>
       <div class="prog-tabs" role="tablist" aria-label="요일별 라디오 편성">
         <button type="button" class="prog-tab" role="tab" id="prog-tab-mon" aria-controls="prog-mon" aria-selected="false" tabindex="-1" data-day="mon" style="--dc:#2F6FED" title="월요일 · 새벽 설계실 브리핑 · 한도현"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-blueprint"/></svg><b>월</b><span class="tc" aria-hidden="true">MON</span><span class="tl" aria-hidden="true">설계실 브리핑</span></button>
@@ -6056,7 +6063,8 @@
     rtabs.forEach(function (b, i) {
       b.addEventListener("click", function () {
         var name = (b.getAttribute("aria-controls") || "").replace("view-", "");
-        if(name===view){showView('listen');syncDate(window.FX_RADIO?.current());}else showView(name);
+        if(name==='prog'){showView('prog',{scroll:true});}
+        else if(name===view){showView('listen');syncDate(window.FX_RADIO?.current());}else showView(name);
       });
       b.addEventListener("keydown", function (e) {
         var keys=['ArrowRight','ArrowLeft','Home','End'];if(!keys.includes(e.key))return;
@@ -6098,7 +6106,14 @@
       $$(".pc-date[role=tab]",box).forEach(function(b){
         var on=b.dataset.programDate===date;
         b.classList.toggle("is-on",on);b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;
-        if(on){panel.setAttribute("aria-labelledby",b.id);if(opts.focus)b.focus({preventScroll:true});}
+        if(on){
+          panel.setAttribute("aria-labelledby",b.id);
+          if(opts.focus)b.focus({preventScroll:true});
+          if(opts.focus || opts.reveal){
+            var row=b.parentElement, chip=b.getBoundingClientRect(), rail=row.getBoundingClientRect();
+            if(chip.left<rail.left || chip.right>rail.right)row.scrollLeft+=chip.left-rail.left-2;
+          }
+        }
       });
       $(".pc-edition-meta",panel).textContent=labelOf(date)+(entry.archive?" · 지난 편성":"");
       $(".pc-edition-title",panel).textContent=entry.title||entry.topic||"라디오 방송";
@@ -6159,18 +6174,30 @@
     /* 회차 화면(플레이어 옆)에 그 요일 진행자(MC)를 이름·직함·사진으로 붙인다.
        값은 요일 카드(.pc-person)에서 그대로 읽는다 — programs.json 한 곳만 고치면 따라온다. */
     function fillMc() {
-      $$("section.ep .ep-mc[data-mc]").forEach(function (box) {
-        var sec = box.closest("section.ep");
-        if (!sec) return;
+      $$("section.ep > .player-card").forEach(function (player) {
+        var sec = player.closest("section.ep");
+        var box = $(".ep-mc[data-mc]",player);
+        if (!box && sec.dataset.hosts) {
+          box = document.createElement("div");
+          box.className = "ep-mc";
+          box.dataset.mc = "";
+          var title = $(".player-title",player);
+          if(title)title.after(box);else player.prepend(box);
+        }
+        if(!box)return;
         var day = wdOf(sec.getAttribute("data-ep") || "");
         var card = cardOf(day);
         if (!card) return;
-        var cast = $$(".pc-person", card);
+        var explicit = (sec.dataset.hosts || "").split("·").map(function(name){return name.trim();}).filter(Boolean);
+        var pool = cards.flatMap(function(p){return $$(".pc-person",p);});
+        var cast = explicit.length ? explicit.map(function(name){
+          return pool.find(function(person){return person.querySelector(".pc-nm b")?.textContent.trim()===name;});
+        }).filter(Boolean) : $$(".pc-person", card);
         if (!cast.length) return;
         var dc = card.style.getPropertyValue("--dc");
         if (dc) box.style.setProperty("--dc", dc.trim());
         var pg = card.querySelector(".pc-title");
-        var pgName = pg ? pg.textContent.replace(/[「」]/g, "").trim() : "";
+        var pgName = !explicit.length && pg ? pg.textContent.replace(/[「」]/g, "").trim() : "";
         box.innerHTML = cast.map(function (person) {
           var nm = person.querySelector(".pc-nm b");
           var role = person.querySelector(".pc-role");
@@ -6178,7 +6205,7 @@
           return '<span class="ep-mc-person">' +
             (img ? '<span class="ep-mc-av"><img src="' + esc(img.getAttribute("src")) + '" alt="" loading="lazy"></span>' : "") +
             '<span class="ep-mc-tx"><span class="ep-mc-k">' + ico("mic") + ' 진행</span><b>' +
-            esc(nm ? nm.textContent.trim() : "") + '</b> ' + esc(role ? role.textContent.trim() : "") +
+            esc(nm ? nm.textContent.trim() : "") + '</b> ' + esc(!explicit.length && role ? role.textContent.trim() : "") +
             '</span></span>';
         }).join("") + (pgName ? '<span class="ep-mc-pg">' + esc(pgName) + " · " + WD[day] + "</span>" : "");
       });
@@ -6190,13 +6217,13 @@
     function fillGuest(items) {
       if (!items || !items.length) return;
       var byDate = {};
-      items.forEach(function (s) { if (s && s.date) byDate[s.date] = s; });
+      items.forEach(function (s) { if (s && s.date && !byDate[s.date]) byDate[s.date] = s; });
       $$("section.ep").forEach(function (sec) {
         var s = byDate[sec.getAttribute("data-ep") || ""];
         var box = $(".ep-guest[data-guest]", sec);
         if (!s) { if (box && box.parentNode) box.parentNode.removeChild(box); return; }
         if (!box) {
-          var mc = $(".ep-mc[data-mc]", sec);
+          var mc = $(".ep-mc[data-mc]", sec) || $(".player-title", sec);
           if (!mc) return;
           box = document.createElement("div");
           box.className = "ep-guest";
@@ -6221,14 +6248,28 @@
         box.innerHTML = head + '<p class="pc-empty"><b>이 요일에 공개된 방송이 없습니다.</b> 새 회차가 공개되면 날짜가 표시됩니다.</p>' +
           (ARCH_EPS.length ? '<button type="button" class="pc-arch-link" data-arch-open>' + ico("archive") + ' 전체 보관함 보기</button>' : "");
       } else {
-        box.innerHTML = head + '<div class="pc-dates" role="tablist" aria-label="'+WD[day]+' 방송 날짜">' +
+        box.innerHTML = head + '<div class="pc-date-row"><button type="button" class="pc-date-step" data-date-step="-1" aria-label="날짜 목록 왼쪽으로" aria-controls="prog-dates-'+day+'" hidden>‹</button><div class="pc-dates" role="tablist" id="prog-dates-'+day+'" aria-label="'+WD[day]+' 방송 날짜">' +
           list.map(function(e,i){
             return '<button type="button" class="pc-date" role="tab" id="prog-date-'+day+'-'+e.date+'" aria-controls="prog-edition-'+day+'" aria-selected="false" tabindex="-1" data-program-date="'+e.date+'">' +
               '<b>'+e.date.slice(5).replace("-",".")+'</b><span>'+(e.archive?"지난 편성":i===0?"최신":"방송")+'</span></button>';
-          }).join("") + '</div>' +
+          }).join("") + '</div><button type="button" class="pc-date-step" data-date-step="1" aria-label="날짜 목록 오른쪽으로" aria-controls="prog-dates-'+day+'" hidden>›</button></div>' +
           '<div id="prog-edition-'+day+'" class="pc-edition-panel" role="tabpanel">' +
           '<div><span class="pc-edition-meta"></span><strong class="pc-edition-title"></strong></div>' +
           '<button type="button" class="au-btn" data-program-open>방송 열기</button></div>';
+      }
+      var rail = $(".pc-dates",box), step = $$("[data-date-step]",box);
+      if(rail && step.length===2){
+        function syncRail(){
+          if(!box.getBoundingClientRect().width)return;
+          var content=rail.scrollWidth, free=rail.parentElement.clientWidth;
+          var overflow=content > free + 1;
+          step.forEach(function(b){b.hidden=!overflow;});
+          step[0].disabled=rail.scrollLeft<=1;
+          step[1].disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-1;
+        }
+        rail.addEventListener("scroll",syncRail,{passive:true});
+        if("ResizeObserver" in window)new ResizeObserver(syncRail).observe(rail.parentElement);
+        syncRail();
       }
       box.setAttribute("data-built", "1");
       pickProgramDate(day,selectedProgramDates.get(day),{keepHash:true});
@@ -6237,7 +6278,9 @@
     if (root) {
       root.addEventListener("click",function(e){
         var day=e.target.closest(".prog-card")?.dataset.day, date=e.target.closest("[data-program-date]");
-        if(date&&day)pickProgramDate(day,date.dataset.programDate,{remember:true});
+        if(date&&day)pickProgramDate(day,date.dataset.programDate,{remember:true,reveal:true});
+        var step=e.target.closest("[data-date-step]");
+        if(step){var rail=step.parentElement.querySelector(".pc-dates");if(rail)rail.scrollBy({left:Number(step.dataset.dateStep)*Math.max(100,rail.clientWidth-34),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
         var open=e.target.closest("[data-program-open]");
         if(open&&day){programIntent=true;openProgramEdition(open.dataset.programOpen);}
       });
@@ -6270,7 +6313,9 @@
       buildArchive();
       dayTabs.forEach(function (tb, i) {
         tb.addEventListener("click", function () {
-          selectDay(tb.getAttribute("data-day"), { fill: true, remember: true });
+          var day=tb.getAttribute("data-day");
+          selectDay(day, { fill: true, remember: true });
+          if(view === "prog")scrollToEl(cardOf(day));
         });
         tb.addEventListener("keydown", function (e) {
           var k = e.key, j = -1;
@@ -6959,7 +7004,7 @@
             (!s.publishedAt || (Number.isFinite(Date.parse(s.publishedAt)) && Date.parse(s.publishedAt)<=Date.now())) &&
             typeof s.title==="string" && s.title.trim() &&
             /^audio\/songs\/[a-z0-9_-]+\.mp3(?:\?v=[a-z0-9._-]+)?$/i.test(s.file || "");
-        }).sort(function(a,b){return a.date.localeCompare(b.date);}));
+        }).sort(function(a,b){return b.date.localeCompare(a.date);}));
       })
       .catch(function () { songsFailed = true; render([]); });
 
