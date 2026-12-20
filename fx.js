@@ -6865,7 +6865,12 @@
         const src=new URL('special/'+selected+'.html',base);
         // Source comes only from the validated same-origin published manifest.
         let ro=null, queued=0;
-        const syncTheme=()=>{frame.style.colorScheme=root.dataset.theme==='dark'?'dark':'light';};
+        const syncTheme=()=>{
+          const theme=root.dataset.theme==='dark'?'dark':'light';
+          frame.style.colorScheme=theme;
+          const docRoot=frame.contentDocument?.documentElement;
+          if(docRoot)docRoot.dataset.edEmbeddedTheme=theme;
+        };
         function fit(){
           cancelAnimationFrame(queued);
           queued=requestAnimationFrame(()=>{
@@ -6885,7 +6890,9 @@
           }
           const css=doc.createElement('style');
           css.textContent='html,body{margin:0!important;min-height:0!important;background:transparent!important}main{max-width:none!important;margin:0!important;padding:0!important}main>nav,main a.back[href="#top"]{display:none!important}main>section{margin:0!important}';
+          css.textContent+=':root[data-ed-embedded-theme=light]{color-scheme:light;--page:#edf3f7;--card:#fff;--ink:#142e40;--muted:#3e5a6c;--line:#cbdde6;--accent:#0b6277;--plate:#edf7fb;--fig:#f0f8fc}:root[data-ed-embedded-theme=dark]{color-scheme:dark;--page:#0d1b26;--card:#182b3b;--ink:#eff6fa;--muted:#bdcfdf;--line:#4a6274;--accent:#9be1f4;--plate:#213e51;--fig:#223747}';
           doc.head.append(css);
+          syncTheme();
           status.hidden=true;frame.hidden=false;fit();
           if(ro)ro.disconnect();
           ro=new ResizeObserver(fit);ro.observe(story);
