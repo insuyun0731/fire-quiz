@@ -7718,14 +7718,17 @@
     'main .card[id^="q-card-"], main .card[id^="rev-card-"][data-key], #essayWrap .essay-card[data-key]';
   // Quiz notes live on this device in an independent store; never touch study ink or quiz answers.
   var LS = quizPen ? "fx_quiz_pen_v1" : "fx_pen_v1";
-  var embedPen=null, bindEmbeddedPointer=null;
+  var embedPen=null, bindEmbeddedPointer=null, settleInkPointer=null;
   var EMBED_PANELS=".lesson-page[id], main > section[id]";
   function mountEmbeddedInk(frame, lesson) {
     if(quizPen || penPage!=="study.html" || !frame.matches("iframe.ed-special-frame"))return;
     var doc=frame.contentDocument;
     if(!doc || !doc.querySelector(EMBED_PANELS))return;
     if(!bindEmbeddedPointer || (embedPen && embedPen.doc===doc))return;
-    if(embedPen){embedPen.events.abort();embedPen.observer.disconnect();}
+    if(embedPen){
+      if(settleInkPointer)settleInkPointer();
+      embedPen.events.abort();embedPen.observer.disconnect();
+    }
     var events=new AbortController(), observer=new ResizeObserver(drawLater);
     embedPen={frame:frame,doc:doc,lesson:lesson,events:events,observer:observer};
     var inkStyle=doc.createElement("style");
@@ -7733,6 +7736,10 @@
     doc.head.append(inkStyle);
     doc.documentElement.classList.toggle("fx-embedded-ink",penArmAllowed());
     bindEmbeddedPointer(doc,frame,events.signal);
+    // The parent page stays open when the lesson iframe is rebuilt.
+    doc.defaultView?.addEventListener("pagehide",function(){
+      if(embedPen?.doc===doc && settleInkPointer)settleInkPointer();
+    },{signal:events.signal});
     observer.observe(doc.querySelector("main"));
     drawLater();
   }
@@ -8106,18 +8113,24 @@
     if (!anc || anc === p) anc = quizPen ? p : (p.querySelector(".card") || p);
     var blocks = blocksOf(p);
     var b = blocks.indexOf(anc);
-    if (b < 0) { blocks.push(anc); b = blocks.length - 1; }
+    // Margins/padding fall back to the panel. It is not in the lesson's block
+    // list, so store an explicit, stable index instead of a transient append.
+    if (anc === p && !quizPen) b = -1;
+    else if (b < 0) { blocks.push(anc); b = blocks.length - 1; }
     var r = inkRect(anc);
     if (r.width < 2 || r.height < 2) return null;
     return { panel: p, rid: roundOf(p), el: anc, b: b, sig: sigOf(anc), rect: r };
   }
   function blockBy(p, b, sig) {
+    if (b === -1) return p;
     var blocks = blocksOf(p);
     var cand = blocks[b];
     if (cand && (!sig || sigOf(cand) === sig)) return cand;
     if (sig) {
       for (var i = 0; i < blocks.length; i++) if (sigOf(blocks[i]) === sig) return blocks[i];
     }
+    // Recover saves made on a lesson's panel margin by older clients.
+    if (!quizPen && !cand && sig && sigOf(p) === sig) return p;
     return quizPen && sig ? null : cand || null;
   }
   function project(pt, rect) {
@@ -8282,7 +8295,7 @@
     /* 지금 긋는 획 */
     var d = st.drawing;
     if (d && !st.eraseMode) {
-      var rp = d.rect;
+      var rp = updateInkRect(d);
       var live = [];
       for (var m = 0; m < d.s.pts.length; m++) live.push(project(d.s.pts[m], rp));
       paintStroke(ctx, d.s, live);
@@ -8469,6 +8482,13 @@
     }
   }
 
+  function updateInkRect(d) {
+    if (!d.anchor.isConnected) return d.rect;
+    var rect = inkRect(d.anchor);
+    if (rect.width >= 2 && rect.height >= 2) d.rect = rect;
+    return d.rect;
+  }
+
   function onMove(e) {
     lastPointerType = e.pointerType || "mouse";
     penNow(e);
@@ -8482,7 +8502,10 @@
     var dx = e.clientX - d.lastX, dy = e.clientY - d.lastY;
     if (dx * dx + dy * dy < 2.2) return;
 
-    var rect = d.rect;
+    var oldRect = d.rect;
+    var rect = updateInkRect(d);
+    var moved = rect.left !== oldRect.left || rect.top !== oldRect.top ||
+      rect.width !== oldRect.width || rect.height !== oldRect.height;
     var rx = (e.clientX - rect.left) / rect.width;
     var ry = (e.clientY - rect.top) / rect.height;
     d.s.pts.push([Math.round(rx * 1e4) / 1e4, Math.round(ry * 1e4) / 1e4]);
@@ -8490,7 +8513,7 @@
     if (d.s.pts.length > 700) { d.s.pts.splice(1, 1); d.s.pv.splice(1, 1); }
     d.lastX = e.clientX; d.lastY = e.clientY;
 
-    if (d.s.t === "line") { drawLater(); return; }
+    if (moved || d.s.t === "line") { drawLater(); return; }
     /* 지금 긋는 선만 덧그린다 — 손을 뗄 때 전체를 다시 그린다 */
     var prev = d.s.pts[d.s.pts.length - 2] || d.s.pts[0];
     var p1 = project(prev, rect);
@@ -9790,7 +9813,8 @@
     } else {
       document.documentElement.classList.remove("fx-pen-on");
       st.fold = false;
-      finishStroke();
+      if(settleInkPointer)settleInkPointer();
+      else finishStroke();
       st.eraseMode = false;
       lastErase = null;
       if (hintEl) hintEl.classList.remove("on");
@@ -9812,7 +9836,11 @@
     saveTool();
     paint();
   }
-  function setHide(h) { st.hide = !!h; if (st.hide) armPen(false); paint(); }
+  function setHide(h) {
+    st.hide = !!h;
+    if (st.hide) { if(settleInkPointer)settleInkPointer(); armPen(false); }
+    paint();
+  }
 
   /* Separate native controls from ink without synthesizing clicks. */
   function inContent(t) {
@@ -9823,7 +9851,13 @@
     return !!(t && t.closest && t.closest("a,button,input,select,textarea,summary,label,video,audio,iframe,[tabindex]:not(.oq-legend),.fx-hide-num .fx-kv,.sim-wrap,.topbar,.fx-pen-bar,.fx-pen-tab,.fx-er-float,.fx-sticky,[role=button],[role=tab],[role=radio],[role=checkbox],[contenteditable]"));
   }
   function bindPenGlobal() {
-    var inkPointer=null, blockedPalm=Object.create(null), blockedSide=Object.create(null);
+    var inkPointer=null, captureTarget=null, blockedPalm=Object.create(null), blockedSide=Object.create(null);
+    settleInkPointer=function(){
+      var id=inkPointer, target=captureTarget;
+      inkPointer=null;captureTarget=null;
+      onUp();
+      try { if (id!==null && target?.hasPointerCapture(id)) target.releasePointerCapture(id); } catch(e) {}
+    };
     var sideMouseUntil=0;
     var handlers=[];
     function listen(name,fn) {
@@ -9839,7 +9873,7 @@
     function silenceSide(e) {
       blockedSide[e.pointerId]=true;
       sideMouseUntil=nowMs()+550;
-      if(inkPointer===e.pointerId){inkPointer=null;onUp();}
+      if(inkPointer===e.pointerId)settleInkPointer();
       block(e);
     }
     listen("contextmenu", function (e) {
@@ -9862,15 +9896,23 @@
       if(!penArmAllowed() || !eligible(e) || (inkPointer!==null && inkPointer!==e.pointerId) ||
          (isPenPtr(e)?!tipDown(e):e.button!==0))return;
       inkPointer=e.pointerId;
+      captureTarget=e.childTarget||canvas;
       block(e);
       onDown(e);
+      if(!st.drawing && !st.eraseMode)settleInkPointer();
     },true);
     listen("pointermove",function(e){
       lastPointerType=e.pointerType||"mouse";
       if(e.pointerType==="touch"){if(penArmAllowed())touchMove(e);return;}
       if(isSecondaryPen(e) && (inkPointer===e.pointerId || (relevant(e) && (e.buttons&1)))){silenceSide(e);return;}
       if(isPenPtr(e) && blockedSide[e.pointerId]){block(e);return;}
-      if(inkPointer===e.pointerId){onMove(e);return;}
+      if(inkPointer===e.pointerId){
+        // Some pen/touch driver interruptions report hover instead of pointerup.
+        // Commit only collected contact points; do not join them to the hover.
+        if(isPenPtr(e) && !tipDown(e))settleInkPointer();
+        else onMove(e);
+        return;
+      }
       if(isPenPtr(e) && penArmAllowed() && eligible(e) && !isSecondaryPen(e) && !tipDown(e) && st.tool==="er")ringAt(e.clientX,e.clientY);
       else if(inkPointer===null)ringHide();
     },true);
@@ -9916,7 +9958,7 @@
       },{signal:signal});
     };
     window.addEventListener("blur",function(){
-      if(inkPointer!==null){inkPointer=null;onUp();}
+      if(inkPointer!==null)settleInkPointer();
       touchUp();ringHide();blockedPalm=Object.create(null);blockedSide=Object.create(null);sideMouseUntil=0;
     });
   }
@@ -10001,6 +10043,8 @@
         } else {
           drawLater();
         }
+      } else if(st.drawing) {
+        drawLater();
       }
       if (st.zoom !== 1) stickBar();
       if (scrollEndT) clearTimeout(scrollEndT);
@@ -10024,7 +10068,8 @@
     }
     window.addEventListener("orientationchange", function () { setTimeout(function () { sizeCanvas(); drawLater(); clampFloats(); }, 200); });
     window.addEventListener("pagehide", function () {
-      finishStroke();
+      if(settleInkPointer)settleInkPointer();
+      else finishStroke();
       if (noteSaveT) saveSticky(true);
       if (st.on || mergedAt() > (st.syncAt || 0)) { saveLocal(); }
     });
