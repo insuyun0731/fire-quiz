@@ -1117,7 +1117,7 @@
 
   function initStudyTimer() {
     var nav = document.querySelector(".pagenav");
-    if (!nav) return;
+    if (!nav || /\/records\.html$/.test(location.pathname)) return;
     /* 2026-12-14 — 상단바 여섯 개 고정(홈·공부시간·▶00:00·오늘의 공부·라디오·⋯)에
        맞춰, data-fx-no-timer 가 붙은 화면(ai-hub·team-guide)에도 타이머를 세운다.
        (예전에는 그 화면에서만 타이머를 빼서 상단바 모양이 달랐다) */
@@ -6653,50 +6653,19 @@
      study-tracker 는 이 폴더(fire-quiz) 밖의 다른 앱이라 이 서비스 워커의
      캐시를 받지 못한다. 오프라인에서 탭을 누르면 빈 화면·브라우저 오류가
      나므로, 그때는 가지 않고 왜 안 되는지 한 줄로 알린다. */
+  // Legacy in-app references now open the native records view on this origin.
   function initStudyTrackerLink() {
-    var links = document.querySelectorAll('a.nav-badge--study, a.hm-dday[href*="study-tracker"]');
-    if (!links.length) return;
-    function offNotice() {
-      var el = document.getElementById("fxOffNotice");
-      if (!el) {
-        el = document.createElement("div");
-        el.id = "fxOffNotice";
-        el.className = "fq-toast";
-        el.setAttribute("role", "status");
-        el.setAttribute("aria-live", "polite");
-        document.body.appendChild(el);
-      }
-      el.textContent = "지금은 오프라인 — 공부시간은 따로 된 앱이라 저장된 화면이 없습니다. 연결되면 열립니다.";
-      el.classList.add("show");
-      window.clearTimeout(initStudyTrackerLink._t);
-      initStudyTrackerLink._t = window.setTimeout(function () { el.classList.remove("show"); }, 3600);
-    }
-    Array.prototype.forEach.call(links, function (a) {
-      a.addEventListener("click", function (ev) {
-        var offline = false;
-        try { offline = navigator.onLine === false; } catch (e) {}
-        if (!offline) return;
-        ev.preventDefault();
-        offNotice();
-      });
+    document.querySelectorAll('a[href*="study-tracker/"]').forEach(function(a) {
+      var src=new URL(a.href,location.href);
+      if(src.origin!==location.origin || !/\/study-tracker\/?(?:index\.html)?$/.test(src.pathname))return;
+      var u=new URL('records.html',location.href);
+      var theme=new URLSearchParams(location.search).get('design');
+      if(theme==='mint')u.searchParams.set('design',theme);
+      if(src.hash)u.hash=src.hash;
+      a.href=u.href;
+      if(a.title && /트래커|따로 된 앱/.test(a.title))a.title='학습 기록으로 이동';
+      if(a.getAttribute('target')==='_blank') a.removeAttribute('target');
     });
-    /* 오프라인으로 바뀌는 순간에도 탭 모양으로 미리 알린다 */
-    function mark() {
-      var off = false;
-      try { off = navigator.onLine === false; } catch (e) {}
-      Array.prototype.forEach.call(links, function (a) {
-        if (off) {
-          a.setAttribute("data-offline", "1");
-          a.title = "오프라인 — 공부시간 트래커는 연결되면 열립니다";
-        } else {
-          a.removeAttribute("data-offline");
-          a.title = "기록으로 이동";
-        }
-      });
-    }
-    mark();
-    window.addEventListener("online", mark);
-    window.addEventListener("offline", mark);
   }
 
   /* Study editorial redesign: presentation only, no changes to user data or publisher inputs. */
@@ -6716,8 +6685,8 @@
     });
     document.querySelectorAll('.hub-logo img').forEach(img=>{img.src=new URL('icons/sobang-v8-192.png',base).href;});
     const original = [...nav.children].filter(a => a.matches('a.nav-badge[href]'));
-    const tracker = original.find(a=>a.classList.contains('nav-badge--study') && a.href.includes('/study-tracker/'));
-    const trackerHref=tracker ? tracker.href : new URL('../study-tracker/',location.href).href;
+    const tracker = original.find(a=>a.classList.contains('nav-badge--study'));
+    const trackerHref='records.html';
     const routes = [
       ['home.html','홈','home'], ['radio.html','듣기','listen'], ['study.html','강의','lecture'],
       ['objective.html','시험','quiz'], ['preview-private.html','웹툰','comic'], [trackerHref,'기록','clock']
@@ -6768,7 +6737,7 @@
       if (key==='home') link.classList.add('nav-badge--home');
       if (key==='clock') link.classList.add('nav-badge--study');
       link.href = route;
-      if (theme === 'mint' && key !== 'clock') {
+      if (theme === 'mint') {
         const u = new URL(route,location.href); u.searchParams.set('design','mint');
         link.href = u.pathname + u.search + u.hash;
       }
@@ -6781,7 +6750,7 @@
       }
       links.append(a);
     });
-    const replaced = new Set(['home.html','study-tracker','study.html','radio.html','objective.html','index.html','pe.html','essay.html','preview-private.html','sim.html','team-guide.html','ai-hub.html','review.html']);
+    const replaced = new Set(['home.html','study-tracker','records.html','study.html','radio.html','objective.html','index.html','pe.html','essay.html','preview-private.html','sim.html','team-guide.html','ai-hub.html','review.html']);
     const timer = nav.querySelector('[data-fx-st]');
     const calc=nav.querySelector('[data-fx-calc-open]');
     if(calc)calc.remove();  // the already initialized calculator opens from the pencil case

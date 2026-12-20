@@ -37,7 +37,7 @@ const DL = "fq-dl";
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
 // Only the reusable UI assets use a warm fast path. Content keeps network-first.
-const SHELL_REV = "2026-12-20-home-spacing-56";
+const SHELL_REV = "2026-12-20-native-records-57";
 const SHELL = "fq-shell-" + SHELL_REV;
 const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 
@@ -47,6 +47,18 @@ const abs = (p) => new URL(p, SCOPE).href;
 const CORE_URLS = [
   "./",
   "./home.html",
+  "./records.html",
+  "./assets/records/styles.css",
+  "./assets/records/dark.css",
+  "./assets/records/unify.css",
+  "./assets/records/native.css",
+  "./assets/records/study-core.js",
+  "./assets/records/study-charts.js",
+  "./assets/records/study-app.js",
+  "./assets/records/study-sync.js",
+  "./assets/records/study-log.json",
+  "./assets/records/study-log.embed.js",
+
   "./index.html",
   "./objective.html",
   "./assets/study/12w-d01/lesson-check-v1.js",
@@ -149,10 +161,10 @@ const LEGACY_ICONS = Object.freeze(Object.assign(Object.create(null), {
   "icons/sobang-v6-512.png":"sobang-v8-512.png", "icons/sobang-v6-512-mask.png":"sobang-v8-512-mask.png",
   "icons/sobang-v6-touch.png":"sobang-v8-touch.png"
 }));
-const BACK_PATHS = new Set(["home.html","study.html","radio.html","objective.html","index.html","pe.html","essay.html"]);
+const BACK_PATHS = new Set(["home.html","records.html","study.html","radio.html","objective.html","index.html","pe.html","essay.html"]);
 const BACK_GRACE_MS = 275;
 const ENTRY_REV = "11";
-const ENTRY_PATHS = new Set(["home.html", "study.html"]);
+const ENTRY_PATHS = new Set(["home.html", "study.html", "records.html"]);
 function entryRequestUrl(url) {
   const updated = new URL(url);
   const relative = updated.pathname.slice(new URL(SCOPE).pathname.length);

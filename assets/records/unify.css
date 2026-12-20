@@ -1,0 +1,486 @@
+/* ============================================================
+   공부시간 트래커 — 소방패스(fire-quiz)와 한 앱처럼 보이게 (unify.css) · 2026-12-11
+   ------------------------------------------------------------
+   윤인수 님 지시:
+     · "공부시간 페이지도 소방기술사 페이지랑 뭔가 통일성을 줘야될듯"
+     · "여기도 해설탭 잘리네"
+     · "공부시간에는 가가가 사운드 빼도 돼"
+   → 머리말을 fire-quiz 와 같은 구조·톤으로 맞춘다.
+       [방패 불꽃 로고 · 제목+날짜 · 동기화 칩 · 🌙]  +  탭 줄(해설까지 다 보이게)
+     · 글자 크기(가가가)·사운드 단추는 넣지 않는다(지시대로).
+     · 아이보리/코랄 팔레트 → 소방패스의 화이트·블루/네이비 팔레트로 변수만 갈아 끼운다.
+       (styles.css·dark.css 의 부품 규칙은 그대로 두고 색만 바뀌게 — 기능 손상 없음)
+     · 불러오는 순서: styles.css → fx.css → dark.css → unify.css (맨 마지막)
+   ============================================================ */
+
+/* ── 1. 밝은 팔레트 — 소방패스와 같은 '은은한 웜 아이보리' 바탕 ─────────
+   2026-12-11 (윤인수 님: "다크모드 껐을 때 너무 백색보다 애초 공부시간 화면처럼
+   은은했던 색으로 모두 통일") — 순백 대신 아이보리 종이 톤, 강조색은 그대로.
+   글자색은 아이보리 위에서도 대비 4.5:1 이상이 되게 한 단계 진하게 잡았다. */
+:root {
+  /* fx.css 가 body 에 !important 로 쓰는 토큰까지 같은 온도로 */
+  --bg: #FAF5EC;
+  --bg-2: #F3ECDF;
+  --card: #FFFDF9;
+  --card-soft: #F8F2E6;
+  --ivory: #FAF5EC;
+  --ivory-2: #FDF9F1;
+  --paper: #FFFDF9;
+  --cream: #F3E8D8;
+  --sand: #E8D9C4;
+  --line: #EBDFCC;
+  --line-soft: #F3EADE;
+  --brown: #1D4ED8;
+  --brown-deep: #1E3A8A;
+  --espresso: #17202F;
+  --ink: #17202F;
+  --ink-2: #4A5468;
+  --ink-3: #626B7A;      /* 아이보리·종이 위 4.5:1 이상 (날짜·보조 글자) */
+  --caramel: #2563EB;
+  --caramel-soft: #60A5FA;
+  --muted: #6B6255;
+  --gold: #A15C0E;
+  --green: #0FA958;
+  --green-soft: #E7F8EF;
+  --rose: #C0392B;
+  --blue: #2563EB;
+
+  --coral: #2563EB;
+  --coral-deep: #1D4ED8;
+  --coral-soft: #E8EFFD;
+  --terracotta: #1D4ED8;
+  --sage: #0FA958;
+  --sage-deep: #04794A;
+  --sage-soft: #E7F8EF;
+  --sky: #3B82F6;
+  --sky-deep: #2563EB;
+  --sky-soft: #EFF4FF;
+  --amber: #E7A90B;
+  --amber-deep: #9A5B00;
+  --amber-soft: #FFF6DF;
+  --lavender: #6366F1;
+  --lavender-deep: #4F46E5;
+  --lavender-soft: #EEF0FF;
+
+  --shadow-sm: 0 1px 2px rgba(60, 46, 30, .06);
+  --shadow: 0 10px 24px -18px rgba(60, 46, 30, .35), 0 2px 6px -4px rgba(60, 46, 30, .12);
+  --shadow-lg: 0 18px 40px -26px rgba(60, 46, 30, .38), 0 2px 8px -4px rgba(60, 46, 30, .14);
+  --ring: 0 0 0 3px rgba(37, 99, 235, .18);
+}
+
+body {
+  background:
+    radial-gradient(62% 44% at 6% 0%, rgba(37, 99, 235, .05) 0%, rgba(37, 99, 235, 0) 62%),
+    radial-gradient(54% 38% at 96% 1%, rgba(15, 169, 88, .045) 0%, rgba(15, 169, 88, 0) 60%),
+    radial-gradient(80% 50% at 50% -8%, rgba(255, 236, 205, .55) 0%, rgba(255, 236, 205, 0) 62%),
+    var(--ivory);
+  color: var(--espresso);
+}
+
+/* ── 2. 머리말 = 소방패스 머리말 ─────────────────────────────── */
+.hero {
+  background: rgba(255, 253, 248, .93);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 10px 24px -22px rgba(15, 23, 42, .55);
+  padding: 11px 14px 10px;
+}
+.hero::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0; height: 3px;
+  background: linear-gradient(90deg, #60A5FA 0%, #2563EB 45%, #0FA958 100%);
+  z-index: 2;
+}
+.hero__glow { display: none; }
+.hero__inner { max-width: 900px; }
+
+/* 로고 · 제목 · 날짜 · 동기화 칩 · 🌙 — fire-quiz 의 .hub-top 과 같은 배치 */
+.hero .hub-top { display: flex; align-items: center; gap: 7px; }
+.hero .hub-logo {
+  flex: 0 0 34px; width: 34px; height: 34px; border-radius: 11px; overflow: hidden;
+  background: #0F1E36;
+  box-shadow: 0 6px 12px -6px rgba(15, 30, 54, .9), inset 0 1px 0 rgba(255, 255, 255, .35);
+}
+.hero .hub-logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.hero .hub-brand { flex: 1 1 auto; min-width: 110px; display: flex; flex-direction: column; gap: 1px; }
+.hero .hub-brand b {
+  display: block; font-size: 16px; font-weight: 800; letter-spacing: -.6px; line-height: 1.25;
+  color: var(--ink, var(--espresso)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-family: inherit;
+}
+.hero .hub-brand em {
+  display: block; font-style: normal; font-size: 9.5px; font-weight: 700; letter-spacing: -.15px;
+  color: var(--ink-3, #94A3B8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* 동기화 칩 — 소방패스와 같은 초록 테두리 알약 */
+.hero .sync-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 24px; padding: 0 9px; border-radius: 999px;
+  font-size: 10px; font-weight: 800; letter-spacing: -.2px;
+  background: var(--card-soft, #F8FAFD); color: var(--ink-3, #94A3B8);
+  border: 1px solid var(--line, #E7EBF2);
+  white-space: nowrap; flex: 0 0 auto;
+}
+.hero .sync-badge--ok {
+  background: #E7F8EF; color: #04794A; border-color: #8FE3B8;
+}
+.hero .sync-badge--syncing { background: #FFF8E5; color: #B45309; border-color: #F2D69A; animation: none; }
+.hero .sync-badge--error { background: #FEF0F0; color: #B91C1C; border-color: #FCA5A5; }
+.hero .sync-badge--off { background: #F8FAFD; color: #64748B; border-color: #DDE4EE; }
+html[data-theme="dark"] .hero .sync-badge { background: #243450; color: #8FA0B8; border-color: #2F4059; }
+html[data-theme="dark"] .hero .sync-badge--ok { background: #12301F; color: #86EFAC; border-color: #1D6B42; }
+html[data-theme="dark"] .hero .sync-badge--syncing { background: #2E2708; color: #FACC15; border-color: #7C4A1A; }
+html[data-theme="dark"] .hero .sync-badge--error { background: #2A1A13; color: #FCA5A5; border-color: #7A4128; }
+html[data-theme="dark"] .hero .sync-badge--off { background: #243450; color: #8FA0B8; border-color: #2F4059; }
+
+/* D-Day · 달 이동 — 머리말 아래 한 줄 */
+.hero__tools { margin: 10px 0 0; justify-content: space-between; align-items: center; }
+.hero__dday {
+  border: 1.5px solid #93C5FD;
+  background: linear-gradient(180deg, #EFF4FF, #DBE6FF);
+  color: #1D4ED8;
+  box-shadow: 0 2px 0 #BFD6FF;
+  min-height: 32px; border-radius: 12px;
+}
+.hero__dday-cap, .hero__dday-date { color: #3B6FD4; }
+.hero__dday-value { color: #1D4ED8; }
+.hero__dday.is-empty { border-color: #DBE6FF; background: #F8FAFD; color: #94A3B8; }
+.hero__dday.is-empty .hero__dday-value { color: #64748B; }
+.hero__dday.is-past { border-color: #FCA5A5; background: #FEF0F0; color: #B91C1C; }
+html[data-theme="dark"] .hero__dday { border-color: #2C4A7A; background: linear-gradient(180deg, #1B2E4D, #16263F); color: #BFDBFE; box-shadow: none; }
+html[data-theme="dark"] .hero__dday-cap, html[data-theme="dark"] .hero__dday-date { color: #93B4E8; }
+html[data-theme="dark"] .hero__dday-value { color: #BFDBFE; }
+
+.hero .month-nav { background: #FFFDF9; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+html[data-theme="dark"] .hero .month-nav { background: #1E293B; border-color: #2F4059; }
+.month-nav__label { color: var(--espresso); font-weight: 800; }
+.month-nav__btn { color: var(--espresso); }
+.month-nav__btn:hover { background: var(--sky-soft); color: #1D4ED8; }
+
+/* ── 3. 탭 줄 — 폰에서는 접지 않고 두 줄로 펼쳐 '해설'까지 다 보이게 ───────── */
+.hero .pagenav {
+  margin: 10px 0 0 !important;
+  padding: 2px 0 4px !important;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+@media (max-width: 560px) {
+  .hero .pagenav {
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    gap: 5px !important;
+  }
+  /* 2026-12-14 — 폰 단추 크기(40px·글자 11.5px·둥근 모서리 12px)는 fx.css 의
+     12-13 규칙이 소방패스와 같은 값으로 정한다. 여기서 더 작게 덮지 않는다. */
+  .hero .pagenav .nav-sep { display: none; }
+  .hero .pagenav .nav-badge--tool { background: #F8FAFD !important; }
+  html[data-theme="dark"] .hero .pagenav .nav-badge--tool { background: #243450 !important; }
+
+  /* 폰에서는 동기화 칩을 ☁️ 아이콘만(소방패스와 같은 규칙) — 제목·날짜 자리를 비켜 준다 */
+  .hero .sync-badge {
+    width: 30px !important; min-width: 30px !important;
+    height: 30px !important; padding: 0 !important;
+    font-size: 0 !important; line-height: 0 !important; letter-spacing: 0 !important;
+    overflow: hidden;
+  }
+  .hero .sync-badge::before { content: "☁️"; font-size: 12px; line-height: 13px; }
+  .hero .sync-badge--error::before { content: "⚠️"; }
+}
+
+/* ── 4. 본문 카드도 같은 톤 — 흰 카드 + 옅은 블루 테두리 ─────────────── */
+.card, .metric, .day-detail, .briefing {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+}
+.section__title::before { background: linear-gradient(90deg, #2563EB, rgba(37, 99, 235, .22)); }
+.card, .metric { border-radius: 18px; }
+.hero__value, .metric__value { color: #0F172A; }
+.hero__goal { background: #FBF6EC; border: 1px solid var(--line); }
+html[data-theme="dark"] .hero__goal { background: #1E293B; border-color: #2F4059; }
+.progress { background: #EFE6D6; }
+html[data-theme="dark"] .progress { background: #243450; }
+.progress__fill { background: linear-gradient(90deg, #60A5FA, #2563EB); }
+
+/* ── 5. 다크 모드 — 따뜻한 흑갈색(dark.css) 대신 소방패스의 네이비 ───────── */
+html[data-theme="dark"] {
+  --ivory: #0F172A;
+  --ivory-2: #0B1220;
+  --paper: #1E293B;
+  --cream: #243450;
+  --sand: #2F4059;
+  --line: #2F4059;
+  --line-soft: #26354B;
+  --brown: #93C5FD;
+  --brown-deep: #BFDBFE;
+  --espresso: #E8EEF7;
+  --caramel: #3B82F6;
+  --caramel-soft: #60A5FA;
+  --muted: #96A6BD;
+  --gold: #FACC15;
+  --green: #34D399;
+  --green-soft: #12301F;
+  --rose: #F87171;
+  --blue: #60A5FA;
+
+  --coral: #3B82F6;
+  --coral-deep: #60A5FA;
+  --coral-soft: #1B2E4D;
+  --terracotta: #60A5FA;
+  --sage: #34D399;
+  --sage-deep: #6EE7B7;
+  --sage-soft: #12301F;
+  --sky: #60A5FA;
+  --sky-deep: #93C5FD;
+  --sky-soft: #1B2E4D;
+  --amber: #FBBF24;
+  --amber-deep: #FCD34D;
+  --amber-soft: #2E2708;
+  --lavender: #A5B4FC;
+  --lavender-deep: #C7D2FE;
+  --lavender-soft: #1E1B4B;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5);
+  --shadow: 0 12px 26px -18px rgba(0, 0, 0, .95), 0 2px 6px -4px rgba(0, 0, 0, .8);
+  --shadow-lg: 0 20px 44px -26px rgba(0, 0, 0, 1);
+  --ring: 0 0 0 3px rgba(96, 165, 250, .22);
+
+  background: var(--ivory);
+}
+/* dark.css 가 !important 로 잡은 따뜻한 바탕을 이긴다 */
+html[data-theme="dark"] body {
+  background-color: #0F172A !important;
+  background-image:
+    radial-gradient(620px 340px at 92% -8%, rgba(59, 130, 246, .16) 0%, transparent 66%),
+    radial-gradient(520px 320px at 2% 2%, rgba(16, 185, 129, .10) 0%, transparent 62%) !important;
+}
+html[data-theme="dark"] .hero {
+  background: rgba(15, 23, 42, .92);
+  border-bottom-color: #2F4059;
+  box-shadow: 0 10px 26px -20px rgba(0, 0, 0, .9);
+}
+html[data-theme="dark"] .hero__value,
+html[data-theme="dark"] .metric__value { color: #E8EEF7; }
+html[data-theme="dark"] .hero__value { text-shadow: none; }
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .metric,
+html[data-theme="dark"] .day-detail,
+html[data-theme="dark"] .briefing { background: #1E293B; border-color: #2F4059; }
+html[data-theme="dark"] .nav-badge { background: #1E293B !important; border-color: #2F4059 !important; color: #C9D6E8 !important; }
+html[data-theme="dark"] .nav-badge.on {
+  background: linear-gradient(180deg, #3B82F6, #2563EB) !important; border-color: #1D4ED8 !important; color: #fff !important;
+}
+html[data-theme="dark"] .nav-badge--study {
+  background: linear-gradient(180deg, #FDE68A, #FBBF24) !important; color: #1C1917 !important; border-color: #FCD34D !important;
+}
+
+/* 스톱워치 숫자 — 남는 베이지 그라데이션을 파랑 한 줄기로 */
+html[data-theme="dark"] .stopwatch__time {
+  background: linear-gradient(112deg, #93C5FD 0%, #60A5FA 44%, #34D399 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+.stopwatch__time {
+  background: linear-gradient(112deg, #2563EB 0%, #3B82F6 46%, #0FA958 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+}
+
+/* 스크롤 고정 탭바(fx.js 복제)도 같은 톤 */
+html[data-theme="dark"] .pagenav.fx-navbar { background: rgba(15, 23, 42, .95); border-bottom-color: #2F4059; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   2026-12-17 · 소방패스와 같은 아이콘·표면 (이 파일이 마지막에 실린다)
+   ── fx.css 의 공통 아이콘 규칙(.fx-ico)을 쓰되, 이 파일이 이기므로
+      활성 탭의 네이비×골드만 여기서 한 번 더 못 박는다.
+   ═══════════════════════════════════════════════════════════════════ */
+.nav-badge.on, .nav-badge.active, .nav-badge[aria-current="page"] {
+  background: linear-gradient(180deg, #24374F 0%, #13202F 100%) !important;
+  border-color: rgba(247, 201, 86, .55) !important;
+  color: #FCE7B4 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12),
+              0 1px 1px rgba(12, 23, 40, .3),
+              0 10px 18px -12px rgba(12, 23, 40, .85) !important;
+}
+.nav-badge.on > .fx-ico, .nav-badge.active > .fx-ico,
+.nav-badge[aria-current="page"] > .fx-ico { color: #F7C956 !important; opacity: 1; }
+html[data-theme="dark"] .nav-badge {
+  background: linear-gradient(180deg, #22314A 0%, #1B2739 100%) !important;
+  border-color: rgba(148, 190, 255, .18) !important;
+  color: #B9C7DA !important;
+}
+html[data-theme="dark"] .nav-badge.on,
+html[data-theme="dark"] .nav-badge.active,
+html[data-theme="dark"] .nav-badge[aria-current="page"] {
+  background: linear-gradient(180deg, #33455E 0%, #1A2A42 100%) !important;
+  border-color: rgba(247, 201, 86, .5) !important;
+  color: #FCE7B4 !important;
+}
+
+/* 동기화 칩의 CSS content 이모지(☁️/⚠️) → 같은 SVG 마스크로 */
+.hero .sync-badge::before, .sync-badge::before {
+  content: "" !important;
+  display: block;
+  width: 15px; height: 15px;
+  background-color: currentColor;
+  -webkit-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.4 18.3a4.2 4.2 0 0 1-.5-8.4 5.4 5.4 0 0 1 10.3-1.2 3.9 3.9 0 0 1 .6 7.7 4 4 0 0 1-1 .4z'/%3E%3Cpath d='M7.4 18.3h8.6'/%3E%3C/svg%3E") center / contain no-repeat !important;
+  mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.4 18.3a4.2 4.2 0 0 1-.5-8.4 5.4 5.4 0 0 1 10.3-1.2 3.9 3.9 0 0 1 .6 7.7 4 4 0 0 1-1 .4z'/%3E%3Cpath d='M7.4 18.3h8.6'/%3E%3C/svg%3E") center / contain no-repeat !important;
+  font-size: 0 !important;
+}
+.hero .sync-badge--error::before, .sync-badge--warn::before, .sync-badge.is-warn::before {
+  content: "" !important;
+  -webkit-mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.6 4.4a1.6 1.6 0 0 1 2.8 0l7 12.3a1.6 1.6 0 0 1-1.4 2.4H5a1.6 1.6 0 0 1-1.4-2.4z'/%3E%3Cpath d='M12 9.4v4.2'/%3E%3Ccircle cx='12' cy='16.4' r='.95' fill='%23000' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat !important;
+  mask: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.6 4.4a1.6 1.6 0 0 1 2.8 0l7 12.3a1.6 1.6 0 0 1-1.4 2.4H5a1.6 1.6 0 0 1-1.4-2.4z'/%3E%3Cpath d='M12 9.4v4.2'/%3E%3Ccircle cx='12' cy='16.4' r='.95' fill='%23000' stroke='none'/%3E%3C/svg%3E") center / contain no-repeat !important;
+}
+.sync-badge > .fx-ico { display: none !important; }
+
+/* 소방패스: 공부시간 전용 화면에도 공통 남색·구리색과 같은 탭 순서. */
+html{--sp-bg:#f4efe7;--sp-card:#fffdf8;--sp-soft:#f2e8df;--sp-ink:#292637;--sp-muted:#625866;--sp-line:#dacfc4;--sp-act:#283b51;--sp-act-ink:#fff7ef;--sp-copper:#985136}
+html[data-theme=dark]{--sp-bg:#191722;--sp-card:#24202e;--sp-soft:#3c3045;--sp-ink:#f4e9ed;--sp-muted:#c9bacc;--sp-line:#483c4b;--sp-act:#efd0bc;--sp-act-ink:#202637;--sp-copper:#f0b187}
+html:root{
+ --ivory:var(--sp-bg);--bg:var(--sp-bg);--paper:var(--sp-card);--card:var(--sp-card);--card-soft:var(--sp-soft);
+ --line:var(--sp-line);--espresso:var(--sp-ink);--ink:var(--sp-ink);--ink-2:var(--sp-muted);--ink-3:var(--sp-muted);
+ --brown:var(--sp-copper);--coral:var(--sp-copper);--coral-deep:var(--sp-copper);--coral-soft:var(--sp-soft);
+}
+html:root body{background:var(--sp-bg)!important;color:var(--sp-ink)}
+html:root .hero{background:var(--sp-card)!important;border-color:var(--sp-line)!important}
+html:root .hero::before,html:root .hero__glow,html:root .hero__art{display:none!important}
+html:root .hero__inner .hub-top{
+ background:linear-gradient(90deg,#142238 0%,#192c41ee 52%,#293b51a6 100%),url('/fire-quiz/assets/sobang-field.svg') right 43%/cover!important;
+ padding:9px clamp(7px,2.8vw,18px)!important;min-height:68px;box-sizing:border-box;border-radius:15px!important;
+ box-shadow:none;display:flex;flex-wrap:wrap;gap:7px!important;
+}
+html:root .hero__inner .hub-top .hub-brand b{color:#fff7ec!important;font-size:clamp(18px,3vw,26px)!important}
+html:root .hero__inner .hub-top .hub-brand em{color:#f1ddcf!important}
+html:root .hero__inner .hub-logo{border-radius:10px;flex:none;overflow:hidden}
+html:root .hero__inner .hub-logo img{width:100%;height:100%;object-fit:contain;display:block}
+html:root .hero__inner .sync-badge{max-width:100%;box-sizing:border-box;background:#27384d!important;color:#fff7ec!important;border-color:#607187!important}
+html:root .sp-record-nav:not(.fx-navbar),html:root .sp-record-nav.fx-navbar.is-on{
+ display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px!important;padding:4px!important;border:1px solid var(--sp-line)!important;
+ border-radius:13px;background:var(--sp-card)!important;overflow:visible!important;box-shadow:none!important;box-sizing:border-box;
+}
+html:root .sp-record-nav.fx-navbar.is-on{border-radius:0;margin:0!important;max-width:100vw;backdrop-filter:none}
+html:root .sp-record-nav .sp-record-link{
+ display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+ min-width:0;min-height:45px;padding:3px 0!important;border:0!important;border-radius:9px!important;
+ color:var(--sp-muted)!important;background:transparent!important;box-shadow:none!important;white-space:nowrap;font-size:clamp(10px,1.5vw,14px)!important;
+}
+html:root .sp-record-nav .sp-record-link:is(.on,:hover){background:var(--sp-soft)!important;color:var(--sp-ink)!important}
+.sp-record-link svg{width:23px;height:23px;padding:2px;border-radius:7px;box-sizing:border-box;background:var(--sp-soft);fill:none;stroke:var(--sp-act);stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.sp-record-link svg path:last-child{stroke:var(--sp-copper)}
+html:root .sp-record-tools{margin:6px 0 10px;text-align:right;color:var(--sp-ink)}
+html:root .sp-record-tools summary{cursor:pointer;display:inline-block;padding:7px 10px;border:1px solid var(--sp-line);border-radius:9px;font-size:12px;background:var(--sp-card)}
+html:root .sp-record-tools > div{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:7px;margin-top:6px}
+html:root .sp-record-tools > div > :is(a,button){padding:7px 9px;border:1px solid var(--sp-line)!important;border-radius:9px;background:var(--sp-card)!important;color:var(--sp-ink)!important;text-decoration:none}
+html:root :is(.hero__summary,.hero .month-nav,.card,.metric,.section .metric-card,.stopwatch,.exam){background:var(--sp-card)!important;color:var(--sp-ink)!important;border-color:var(--sp-line)!important}
+html:root :is(.hero__value,.month-nav__label,.stopwatch__time,.card__head h2,.goal-head strong,.metric__value){color:var(--sp-ink)!important}
+html:root :is(.btn--start,.btn--primary,.btn--save,.tab.is-active){background:var(--sp-act)!important;color:var(--sp-act-ink)!important;border-color:var(--sp-act)!important;box-shadow:none!important}
+html:root .progress__fill{background:var(--sp-copper)!important}
+@media(max-width:480px){html:root .stopwatch__actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}html:root .hero__inner .sync-badge{font-size:0!important}}
+
+/* 밝은 모드의 강한 파랑 대신 연한 종이결과 차분한 강조색. */
+html:root:not([data-theme=dark]) :is(.layout .card,.metric){box-shadow:none!important}
+html:root:not([data-theme=dark]) .hero__dday{
+ background:#f7eee3!important;border-color:var(--sp-line)!important;box-shadow:none!important;
+}
+html:root:not([data-theme=dark]) .hero__dday :is(.hero__dday-cap,.hero__dday-date,.hero__dday-value){color:#704934!important}
+html:root:not([data-theme=dark]) :is(.metric--primary,.metric--terracotta,.metric--sky,.metric--lavender){
+ --tone:#4b6170;--tone-soft:#e7ebea;--tone-wash:#e7ebeae0;
+}
+html:root:not([data-theme=dark]) :is(.card__dot--sky,.card__dot--lavender){background:#6e797e!important}
+html:root:not([data-theme=dark]) .badge__scope{color:#624637!important;background:#f0e5d8!important;border-color:#dccbbb!important}
+html:root:not([data-theme=dark]) .stopwatch__time{background:none!important;color:#29394c!important;-webkit-text-fill-color:#29394c}
+html:root:not([data-theme=dark]) .calendar__dow--sun{color:#8d6048!important}
+html:root:not([data-theme=dark]) .day:is(:focus,:focus-visible,.is-selected){box-shadow:0 0 0 2px #956349!important}
+html:root:not([data-theme=dark]) :is(.day--l3,.legend__swatch--l3){background:#ba9a7d!important;border-color:#ab8a6b!important;color:#241c18}
+html:root:not([data-theme=dark]) :is(.day--l4,.legend__swatch--l4){background:#805a42!important;border-color:#704a35!important;color:#fff8ee}
+html:root:not([data-theme=dark]) :is(.dd-card__v,.badge-scope__tag,.badge-scope__value){color:#654733!important}
+html:root:not([data-theme=dark]) .briefing__request--idle{background:#394d62!important;color:#fff8ef!important;border-color:#394d62!important;box-shadow:none!important}
+
+/* Readability: keep the study theme, but do not inherit a light-card color inside the briefing. */
+html:root{
+ --sp-readable-title:#30283a;--sp-readable-muted:#655968;--sp-terminal:#302d3a;
+ --sp-terminal-main:#fff6ec;--sp-terminal-muted:#e1d7e5;--sp-terminal-line:#827888;
+ --sp-brief-pill:#f1e9ec;--sp-brief-border:#d9cbd3;
+}
+html[data-theme=dark]:root{
+ --sp-readable-title:#f3e9f0;--sp-readable-muted:#d2c4d1;--sp-terminal:#302a39;
+ --sp-terminal-main:#fff5ed;--sp-terminal-muted:#e0d3e3;--sp-terminal-line:#817087;
+ --sp-brief-pill:#42374a;--sp-brief-border:#67566d;
+}
+html:root body .card.briefing{
+ color:var(--sp-readable-title)!important;
+}
+html:root body .card.briefing :is(.card__head h2,.card__hint--briefing,.briefing__note,.briefing__request-note){
+ color:var(--sp-readable-title)!important;text-shadow:none!important;
+}
+html:root body .card.briefing :is(.card__hint--briefing,.briefing__note,.briefing__request-note){
+ color:var(--sp-readable-muted)!important;font-size:clamp(12px,1.9vw,14px);line-height:1.55;
+}
+html:root body .card.briefing :is(.briefing__note,.briefing__actions){border-color:var(--sp-brief-border)!important}
+html:root body .card.briefing .chip--dark,
+html:root body .card.briefing .btn--chip{
+ color:var(--sp-readable-title)!important;background:var(--sp-brief-pill)!important;
+ border-color:var(--sp-brief-border)!important;font-size:12px;line-height:1.4;
+}
+html:root body .card.briefing .briefing__file{
+ background:var(--sp-terminal)!important;color:var(--sp-terminal-main)!important;
+ border-color:var(--sp-terminal-line)!important;
+}
+html:root body .card.briefing .briefing__filename{
+ color:var(--sp-terminal-main)!important;border-color:var(--sp-terminal-line)!important;font-size:13px;line-height:1.5;overflow-wrap:anywhere;
+}
+html:root body .card.briefing .briefing__body{background:transparent!important;color:var(--sp-terminal-main)!important}
+html:root body .card.briefing .briefing__info{
+ color:var(--sp-terminal-muted)!important;font-size:12px;line-height:1.55;
+}
+html:root body .card.briefing .briefing__body p{
+ color:var(--sp-terminal-main)!important;font-size:clamp(14px,2vw,16px);line-height:1.72;word-break:keep-all;overflow-wrap:anywhere;
+}
+html:root body .card.briefing .briefing__art{color:var(--sp-brief-border);opacity:.64}
+html:root :is(.day-detail,.stopwatch,.goal-next,.hero__summary) :is(.muted,.stopwatch__hint,.stopwatch__today,.hero__sub){
+ color:var(--sp-readable-muted)!important;
+}
+html:root .stopwatch__hint,html:root .stopwatch__today{font-size:13px;line-height:1.5}
+html:root body :is(.data-note,.card__hint,.footer__small,.badge-scope__sub,.field__label,.goal-plan__label){
+ color:var(--sp-readable-muted)!important;opacity:1;font-size:12px;line-height:1.5
+}
+html:root body :is(.footer__small code,.data-note code){font-size:inherit;color:inherit}
+html:root body .fatal{color:var(--sp-readable-title)!important}
+html:root body .sp-record-nav.pagenav > .sp-record-link{opacity:1}
+html:root body .card.briefing .briefing__file .briefing__note{
+ color:var(--sp-terminal-muted)!important;border-color:var(--sp-terminal-line)!important
+}
+html:root .day--none .day__num{
+ color:var(--sp-readable-muted)!important
+}
+html:root body :is(.dd-toggle,.dd-clear){
+ font-size:12px;line-height:1.4
+}
+html:root body :is(.dd-toggle,.dd-clear)[disabled]{
+ opacity:1!important;border-color:var(--sp-brief-border)!important;background:var(--sp-card)!important;
+ color:var(--sp-readable-muted)!important;box-shadow:none
+}
+html:root .hero__inner .hub-top .sync-badge.sync-badge--ok{
+ width:auto!important;height:auto!important;min-width:max-content;min-height:22px;overflow:visible!important
+}
+
+/* Icon-only network status; keep the existing text in the accessibility tree. */
+:root{--sp-sync-cloud:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M6.2%2017.5a4%204%200%200%201-.6-7.9%205.2%205.2%200%200%201%209.9-1.3%204.3%204.3%200%200%201%201.1%208.5%22%2F%3E%3Cpath%20d%3D%22m8.9%2015.1%202.1%202.1%204-4.4%22%2F%3E%3C%2Fsvg%3E");--sp-sync-wait:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M7%2017.8h10a4%204%200%201%200-.7-7.9%205.2%205.2%200%200%200-10.1-.4A4.2%204.2%200%200%200%207%2017.8Z%22%2F%3E%3C%2Fsvg%3E");--sp-sync-busy:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M20%207v4h-4M4%2017v-4h4m-.9-4.1A6%206%200%200%201%2018.7%2010m-2.4%205.1A6%206%200%200%201%205.3%2014%22%2F%3E%3C%2Fsvg%3E");--sp-sync-warn:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M10.4%205.6%203.8%2017a1.25%201.25%200%200%200%201.1%201.9h14.2a1.25%201.25%200%200%200%201.1-1.9L13.6%205.6a1.85%201.85%200%200%200-3.2%200Z%22%2F%3E%3Cpath%20d%3D%22M12%209.5v3.8m0%202.5h.01%22%2F%3E%3C%2Fsvg%3E");--sp-sync-wifi:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3.4%209a13.2%2013.2%200%200%201%2017.2%200M6.1%2012.1a9%209%200%200%201%2011.8%200M9%2015.1a4.5%204.5%200%200%201%206%200m-3%203.2h.01%22%2F%3E%3C%2Fsvg%3E");--sp-sync-offline:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3.4%209a13.2%2013.2%200%200%201%204.3-2.5m4.8-.7c3.1.1%205.9%201.2%208.1%203.2M6.1%2012.1a9%209%200%200%201%202-1.3m1%204.3a4.5%204.5%200%200%201%204.7-.9m-1.8%204.1h.01M4%204l16%2016%22%2F%3E%3C%2Fsvg%3E"); }
+
+html:root body .hero__inner .hub-top #syncStatus.sync-badge{
+ box-sizing:border-box!important;display:inline-flex!important;align-items:center;justify-content:center;gap:0!important;
+ width:29px!important;min-width:29px!important;max-width:29px!important;height:29px!important;min-height:29px!important;
+ padding:0!important;flex:0 0 29px;border-radius:9px!important;font-size:0!important;line-height:0!important;
+ white-space:nowrap;overflow:hidden!important;box-shadow:none!important;
+ --sp-sync-current:var(--sp-sync-wait)
+}
+html:root body .hero__inner .hub-top #syncStatus.sync-badge::before{
+ content:""!important;display:block!important;width:18px!important;height:18px!important;flex:0 0 18px!important;
+ border-radius:0!important;margin:0!important;background:currentColor!important;
+ -webkit-mask:var(--sp-sync-current) center/contain no-repeat!important;mask:var(--sp-sync-current) center/contain no-repeat!important
+}
+html:root body .hero__inner .hub-top #syncStatus.sync-badge--ok{--sp-sync-current:var(--sp-sync-cloud)}
+html:root body .hero__inner .hub-top #syncStatus.sync-badge--syncing{--sp-sync-current:var(--sp-sync-busy)}
+html:root body .hero__inner .hub-top #syncStatus.sync-badge--error{--sp-sync-current:var(--sp-sync-warn)}
+html:root body .hero__inner .hub-top #syncStatus.sync-badge--off{--sp-sync-current:var(--sp-sync-offline)}
