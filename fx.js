@@ -6695,7 +6695,7 @@
     const trackerHref=tracker ? tracker.href : new URL('../study-tracker/',location.href).href;
     const routes = [
       ['home.html','홈','home'], ['radio.html','듣기','listen'], ['study.html','강의','lecture'],
-      ['index.html','문제풀이','quiz'], ['preview-private.html','웹툰','comic'], [trackerHref,'기록','clock']
+      ['objective.html','객관식','quiz'], ['preview-private.html','웹툰','comic'], [trackerHref,'기록','clock']
     ];
     const glyphs={
       home:['M2.9 20.6v-9.2L12 3.5l9.1 7.9v9.2H2.9z','M9 20.5v-5.2a3 3 0 0 1 6 0v5.2','M7 9.3 12 5l5 4.3'],
@@ -6734,7 +6734,7 @@
       const u = new URL(a.href);
       return u.pathname.endsWith('/') ? 'index.html' : u.pathname.split('/').pop();
     };
-    const quiz = ['index.html','pe.html','essay.html','review.html','calc.html'].includes(here);
+    const quiz = ['objective.html','index.html','pe.html','essay.html','review.html','calc.html'].includes(here);
     const comic = /^preview.*\.html$/.test(here);
     const links = document.createDocumentFragment();
     function makeLink(route, label, key){
@@ -6756,7 +6756,7 @@
       }
       links.append(a);
     });
-    const replaced = new Set(['home.html','study-tracker','study.html','radio.html','index.html','pe.html','essay.html','preview-private.html','sim.html']);
+    const replaced = new Set(['home.html','study-tracker','study.html','radio.html','objective.html','index.html','pe.html','essay.html','preview-private.html','sim.html']);
     const timer = nav.querySelector('[data-fx-st]');
     const calc=nav.querySelector('[data-fx-calc-open]');
     if(calc)calc.remove();  // the already initialized calculator opens from the pencil case
@@ -6796,7 +6796,7 @@
     }
     if (quiz) {
       const sub=document.createElement('nav'); sub.className='ed-quiz'; sub.setAttribute('aria-label','문제 유형');
-      [['index.html','화재안전기준'],['pe.html','기술사'],['essay.html','서술형'],['review.html','오답 복습']].forEach(([ref,label])=>{
+      [['objective.html','객관식'],['essay.html','서술형']].forEach(([ref,label])=>{
         const a=document.createElement('a');a.href=ref;a.textContent=label;
         if(here===ref)a.setAttribute('aria-current','page'); sub.append(a);
       });
@@ -6949,7 +6949,7 @@
         const overview=document.createElement('div');overview.className='ed-hm-overview';
         hero.before(overview);const lead=document.createElement('section');lead.className='ed-study-lead';
         lead.classList.add('ed-frontpage');
-        lead.innerHTML='<header class="ed-frontpage-mast"><span>소방패스 학습신문</span><time></time></header><div class="ed-frontpage-grid"><div class="ed-frontpage-story"><span class="ed-kicker">오늘의 학습</span><h1>오늘의 학습</h1><p class="ed-frontpage-deck">오늘 공개된 교안과 핵심 개념을 확인하세요.</p><div class="ed-primary-actions"><a href="study.html">강의 목록 ›</a><a href="index.html">문제풀이 ›</a></div></div></div>';
+        lead.innerHTML='<header class="ed-frontpage-mast"><span>소방패스 학습신문</span><time></time></header><div class="ed-frontpage-grid"><div class="ed-frontpage-story"><span class="ed-kicker">오늘의 학습</span><h1>오늘의 학습</h1><p class="ed-frontpage-deck">오늘 공개된 교안과 핵심 개념을 확인하세요.</p><div class="ed-primary-actions"><a href="study.html">강의 목록 ›</a><a href="objective.html">객관식 ›</a></div></div></div>';
         const todayHeading=lead.querySelector('h1'), todayCopy=lead.querySelector('.ed-frontpage-deck'), todayLink=lead.querySelector('.ed-primary-actions a');
         const todayLine=lead.querySelector('time'), kicker=lead.querySelector('.ed-kicker'), grid=lead.querySelector('.ed-frontpage-grid');
         const dateKst=()=>new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);

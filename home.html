@@ -574,8 +574,7 @@
       <a class="nav-badge nav-badge--study" href="https://insuyun0731.github.io/study-tracker/?v=27" title="공부시간 트래커로 이동">⏱️ 공부시간</a>
       <a class="nav-badge" href="study.html">📚 오늘의 공부</a>
       <a class="nav-badge" href="radio.html">🎧 라디오</a>
-      <a class="nav-badge" href="./">🔥 화안기</a>
-      <a class="nav-badge" href="pe.html">📝 기술사</a>
+      <a class="nav-badge" href="objective.html">📝 객관식</a>
       <a class="nav-badge" href="essay.html">✍️ 서술형</a>
       <a class="nav-badge" href="preview-private.html">🎨 예습 웹툰</a>
       <a class="nav-badge" href="sim.html" title="시뮬레이터 모아보기 — 교안 속·단독 시뮬레이터를 한 화면에">🎮 시뮬레이터</a>
@@ -651,7 +650,7 @@
          쌓였다. '다음 단계 이어하기' 단추만 체크리스트 카드 안으로 옮겼다. -->
 
     <!-- 같은 날짜의 나머지 콘텐츠 (5단계 루틴과 겹치지 않는 것만 한 줄로) -->
-    <nav class="fx5-cross fx5-cross--slim" id="hmCross" aria-label="같은 날짜 콘텐츠 바로가기">
+    <nav hidden style="display:none" class="fx5-cross fx5-cross--slim" id="hmCross" aria-label="같은 날짜 콘텐츠 바로가기">
       <span class="fx5-cross-lab">같은 날짜<em id="hmCrossDate">오늘</em></span>
       <div class="fx5-cross-row" id="hmCrossRow"></div>
     </nav>
@@ -664,7 +663,7 @@
       <section class="hm-card hm-span-7 hm-today" aria-label="오늘의 공부 체크리스트와 3·7일 복습">
         <div class="hm-card-head">
           <h2><span>오늘의 공부 체크리스트</span></h2>
-          <span class="hm-card-meta"><b id="hmItemDone">0</b> / 5 완료</span>
+          <span class="hm-card-meta"><b id="hmItemDone">0</b> / 4 완료</span>
         </div>
         <div class="hm-progress"><i id="hmItemBar"></i></div>
         <ul class="hm-list hm-checks" id="hmItems">
@@ -693,7 +692,7 @@
       </section>
 
       <!-- ── 정답률 추이 ────────────────────────────────────── -->
-      <section class="hm-card hm-span-5" aria-label="최근 문제풀이 정답률 추이">
+      <section class="hm-card hm-span-5" hidden style="display:none" aria-label="최근 문제풀이 정답률 추이">
         <div class="hm-card-head">
           <h2><span>정답률 추이</span></h2>
           <span class="hm-card-meta">전체 <b id="hmOverall">—</b></span>
@@ -715,8 +714,7 @@
         </div>
         <p class="hm-quick-lead">시간이 없는 날은 <b>5문제만</b> 풀고 끝내세요. 틀린 문제는 그대로 <b>[📌 틀린 문제]</b>에 쌓여 다음 복습으로 이어집니다. 점수 기록·정답률 통계에는 남기지 않습니다.</p>
         <div class="hm-quick-acts">
-          <a class="hm-quick-go hm-quick-go--fire" href="./?quick=5"><span aria-hidden="true">🔥</span> 화안기 5문제</a>
-          <a class="hm-quick-go hm-quick-go--pe" href="pe.html?quick=5"><span aria-hidden="true">📝</span> 기술사 5문제</a>
+          <a class="hm-quick-go hm-quick-go--fire" href="objective.html"><span aria-hidden="true">📝</span> 객관식 50문제</a>
           <a class="hm-quick-go hm-quick-go--doc" href="study.html"><span aria-hidden="true">📚</span> 오늘 교안 3줄</a>
           <button type="button" class="hm-quick-go hm-quick-go--flash" data-fx-flash-open><span aria-hidden="true">⚡</span> 핵심 수치 플래시카드 3분</button>
         </div>
@@ -724,7 +722,7 @@
       </section>
 
       <!-- ── 🎯 오늘의 한 곳: AI 추천 집중 학습 (대표 약점 카드 ①) ──── -->
-      <section class="hm-card hm-focus hm-span-6" aria-label="AI 추천 집중 학습">
+      <section class="hm-card hm-focus hm-span-6" hidden style="display:none" aria-label="AI 추천 집중 학습">
         <div class="hm-card-head">
           <h2><span>🎯 AI 추천 집중 학습</span></h2>
           <span class="hm-card-meta" id="hmFocusMeta">오늘의 한 곳</span>
@@ -868,11 +866,11 @@
   </footer>
 
   <noscript>
-    <p style="max-width:720px;margin:16px auto;padding:0 16px;font-size:13px;">홈 대시보드는 기록을 불러와 그리므로 JavaScript가 필요합니다. <a href="./">화안기 30문제</a>로 이동해 주세요.</p>
+    <p style="max-width:720px;margin:16px auto;padding:0 16px;font-size:13px;">홈 대시보드는 기록을 불러와 그리므로 JavaScript가 필요합니다. <a href="objective.html">객관식 50문제</a>로 이동해 주세요.</p>
   </noscript>
 
   <script src="assets/fx-icons.js?v=1"></script>
-  <script src="fx.js?v=57"></script>
+  <script src="fx.js?v=58"></script>
   <script src="fx-offline.js?v=41"></script>
   <script>
   /* ============================================================
@@ -915,7 +913,7 @@
       { id: "webtoon", icon: "🎨", name: "예습 웹툰", short: "웹툰", href: "preview-private.html" },
       { id: "todaydoc", icon: "📚", name: "교안", short: "교안", href: "study.html" },
       { id: "radio", icon: "🎧", name: "라디오", short: "라디오", href: "radio.html" },
-      { id: "quiz", icon: "🔥", name: "60문제", short: "60문제", href: "./" },
+      { id: "quiz", icon: "🔥", name: "객관식 50문제", short: "객관식", href: "objective.html" },
       { id: "essay", icon: "✍️", name: "서술형", short: "서술형", href: "essay.html" }
     ];
     var TZ = 9 * 3600 * 1000;
@@ -1505,8 +1503,15 @@
         done: isLocalDone("radio", today), pct: isLocalDone("radio", today) ? 100 : 0,
         state: isLocalDone("radio", today) ? "완료" : "대기", sub: isLocalDone("radio", today) ? "오늘 회차 청취됨" : "오늘 회차 듣고 체크"
       });
-      serverItem("quiz", "🔥", "화안기 30문제", "./?round=" + today, "quiz", "30문제 · 15분");
-      serverItem("pe", "📝", "기술사 30문제", "pe.html?round=" + today, "pe", "30문제 · 15분");
+      var objectiveDone = false;
+      try {
+        var objective = JSON.parse(localStorage.getItem("fq_objective_edition_2026-12-20-v1") || "null");
+        objectiveDone = !!(objective && objective.ended && objective.completedAt &&
+          new Date(objective.completedAt + TZ).toISOString().slice(0,10) === today);
+      } catch (ignore) {}
+      items.push({ id:"quiz", icon:"📝", name:"객관식 50문제", href:"objective.html",
+        local:false, done:objectiveDone, pct:objectiveDone?100:0,
+        state:objectiveDone?"완료":"미응시", sub:"기술사 35 · 화재안전기준 15" });
       var essayDone = false;
       ((st.essay && st.essay.marks) || []).forEach(function (m) {
         if (m && m.done && String(m.key || m.round || "").slice(0, 10) === today) essayDone = true;
@@ -1599,7 +1604,7 @@
         if (r.id === "webtoon") href += "?date=" + m.today;
         else if (r.id === "todaydoc") href += "#r-" + m.today;
         else if (r.id === "radio") href += "#ep-" + String(m.today).slice(5).replace("-", "");
-        else if (r.id === "quiz") href += "?round=" + m.today;
+        
         return { id: r.id, icon: r.icon, name: r.name, short: r.short || r.name, href: href, done: !!done };
       });
     }
