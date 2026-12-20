@@ -13,7 +13,7 @@
     .lesson-check .lc-status.lc-fail{background:#fce9e5;color:#842e24}
     .lesson-check .lc-choice.lc-correct{border-style:solid}
     .lesson-check .lc-choice.lc-missed{outline:1px dashed #b64636;outline-offset:-1px}
-    .lesson-check .lc-option-note{display:block;margin:.24rem 0 0;font-size:.79rem;font-weight:800}
+    .lesson-check .lc-choice:has(.lc-option-note){flex-wrap:wrap}\n    .lesson-check .lc-option-note{display:block;flex:0 0 calc(100% - 2rem);margin:.04rem 0 .04rem 2rem;font-size:.79rem;font-weight:800}
     .lesson-check .lc-correct .lc-option-note::before{content:"✓ ";font-size:.95em}
     .lesson-check .lc-missed .lc-option-note::before{content:"✕ ";font-size:.95em}
     html[data-ed-embedded-theme="dark"] .lesson-check .lc-status.lc-pass{background:#25483d;color:#bbf4d0}
