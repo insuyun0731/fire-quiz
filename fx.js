@@ -6811,7 +6811,7 @@
       }
     }
     function embeddedLessonId(path) {
-      return typeof path==='string' ? path.match(/^(?:special\/(sp-\d{2})|regular\/(v5-l001))\.html(?:#[a-zA-Z0-9_-]+)?$/)?.slice(1,3).find(Boolean) || '' : '';
+      return typeof path==='string' ? path.match(/^(?:special\/(sp-\d{2})|regular\/(v5-l001|12w-d01))\.html(?:#[a-zA-Z0-9_-]+)?$/)?.slice(1,3).find(Boolean) || '' : '';
     }
     function embeddedLessonURL(id) {
       const u=new URL('study.html',base);
@@ -6821,7 +6821,7 @@
     function initEmbeddedLessons(main) {
       const params=new URLSearchParams(location.search);
       const requested=params.get('lesson')||'';
-      let selected=/^(?:sp-\d{2}|v5-l001)$/.test(requested) ? requested : '';
+      let selected=/^(?:sp-\d{2}|v5-l001|12w-d01)$/.test(requested) ? requested : '';
       const auto=!params.has('lesson')&&params.get('view')!=='regular'&&!location.hash;
       const today=new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);
       const wrap=document.createElement('section');
@@ -6857,7 +6857,10 @@
           /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&typeof v?.title==='string'&&v.title.trim()&&
           (((v.kind==='특별강의'||v.kind==='정규 1강 시험 게시')&&embeddedLessonId(v.href))||(v.kind==='정규 교안'&&/^study\.html(?:#r-\d{4}-\d{2}-\d{2})?$/.test(v.href)))
         ).sort(([a],[b])=>b.localeCompare(a));
-        const lessons=published.filter(([,v])=>embeddedLessonId(v.href));
+        const trials=Object.entries(data.trials||{}).filter(([day,v])=>
+          /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&v?.kind==='12주 교안 시험판'&&
+          typeof v.title==='string'&&v.title.trim()&&embeddedLessonId(v.href)==='12w-d01');
+        const lessons=[...published.filter(([,v])=>embeddedLessonId(v.href)),...trials];
         if(auto){
           const recent=published[0];
           if(recent&&embeddedLessonId(recent[1].href))selected=embeddedLessonId(recent[1].href);
@@ -6870,7 +6873,7 @@
         for(const [day,lesson] of lessons){
           const id=embeddedLessonId(lesson.href);
           const link=document.createElement('a');link.href=embeddedLessonURL(id);
-          link.textContent=id.toUpperCase()+' · '+day.slice(5).replace('-','/');
+          link.textContent=id==='12w-d01'?'12주 · 1일차 시험판':id.toUpperCase()+' · '+day.slice(5).replace('-','/');
           link.title=lesson.title.trim().slice(0,120);
           link.setAttribute('aria-label',link.textContent+' '+link.title);
           if(id===selected)link.setAttribute('aria-current','page');
@@ -6883,7 +6886,7 @@
         const lesson=entry[1];
         const frame=document.createElement('iframe');frame.className='ed-special-frame';frame.hidden=true;
         frame.title=lesson.title.trim().slice(0,120);
-        const regularTrial=selected==='v5-l001';
+        const regularTrial=selected==='v5-l001'||selected==='12w-d01';
         const src=new URL((regularTrial?'regular/':'special/')+selected+'.html',base);
         // Source comes only from the validated same-origin published manifest.
         let ro=null, queued=0;
