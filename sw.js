@@ -37,7 +37,7 @@ const DL = "fq-dl";
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
 // Only the reusable UI assets use a warm fast path. Content keeps network-first.
-const SHELL_REV = "2026-12-20-tablet-ink-55";
+const SHELL_REV = "2026-12-20-tablet-ink-55-no-review";
 const SHELL = "fq-shell-" + SHELL_REV;
 const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 
@@ -52,6 +52,7 @@ const CORE_URLS = [
   "./assets/study/12w-d01/lesson-check-v1.js",
   "./assets/objective-v1.css",
   "./assets/objective-v1.js",
+  "./assets/objective-v1.js?v=5",
   "./assets/objective-route-v1.js",
   "./data/objective-2026-12-20-v1.json",
   "./pe.html",
@@ -104,7 +105,6 @@ const CORE_URLS = [
   "./assets/fx-ambient.js",        // 집중 배경음 위젯 (2026-12-10)
   "./assets/fx-readability.js",     // 글자 크기 3단계 손잡이 (2026-12-11)
   "./assets/fx-readability.css",    // 읽기 편한 글자 크기 규칙 (2026-12-11)
-  "./assets/fx-weak-note.js",       // 내 오답 · 약점 노트 패널 (2026-12-16)
   "./assets/fx-flashcard.js",       // ⚡ 3분 컷 핵심 수치 플래시카드 (2026-12-16)
   "./fx5-study.js",               // 교안 부품 (5차)
   "./fx5-quiz-search.js",         // 60문제 검색 (5차)
@@ -277,6 +277,12 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;        // Supabase·외부 CDN 통과
 
   const path = url.pathname.toLowerCase();
+  // Flashcards verify the live source and must not fall back to a withdrawn
+  // or mismatched edition, even if the other study pages work offline.
+  if (url.href.startsWith(SCOPE) && req.headers.get("X-FQ-Flash-Live") === "1" &&
+      /^(?:data\/home-lesson\.json|data\/flashcards\/[a-z0-9-]+\.json|(?:regular|special)\/[a-z0-9-]+\.html)$/
+        .test(url.pathname.slice(new URL(SCOPE).pathname.length))) return;
+
   if (url.href.startsWith(SCOPE)) {
     const iconPath = url.pathname.slice(new URL(SCOPE).pathname.length);
     const icon = LEGACY_ICONS[iconPath];
@@ -311,6 +317,12 @@ self.addEventListener("fetch", (event) => {
   // 이미지·아이콘
   if (/\.(png|jpe?g|gif|webp|avif|ico|svg)$/.test(path)) {
     event.respondWith(staleWhileRevalidate(req, url));
+    return;
+  }
+
+  // Review is no longer a user-facing route; discard query-only and old offline snapshots.
+  if (req.mode === "navigate" && path === new URL("./review.html", SCOPE).pathname) {
+    event.respondWith(Promise.resolve(Response.redirect(abs("./objective.html"), 302)));
     return;
   }
 

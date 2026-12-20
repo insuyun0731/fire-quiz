@@ -7114,7 +7114,7 @@
         initEmbeddedLessons(main);
         const title=document.querySelector('.topbar .hub-brand b');if(title)title.textContent='강의';
         const toolsFold=document.createElement('details');toolsFold.className='ed-legacy-study-tools';
-        const toolsLabel=document.createElement('summary');toolsLabel.textContent='교안 검색·복습 도구';toolsFold.append(toolsLabel);
+        const toolsLabel=document.createElement('summary');toolsLabel.textContent='교안 검색';toolsFold.append(toolsLabel);
         const putStudyBar=()=>{
           const studybar=main.querySelector(':scope > .fx5-studybar');
           if(studybar){studybar.before(toolsFold);toolsFold.append(studybar);return true;}

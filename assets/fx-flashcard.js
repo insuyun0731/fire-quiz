@@ -1,36 +1,26 @@
 /* ============================================================
-   assets/fx-flashcard.js — ⚡ 3분 컷 '핵심 수치 플래시카드' (2026-12-16)
-   ------------------------------------------------------------
-   라디오 회차 메타(data/radio/index.json · radio-YYYY-MM-DD.meta.json)의
-   numbers(item·value·unit·scope·why)와 trap 을 읽어, 질문 → 정답(수치+단위+WHY)
-   플래시카드 모달을 띄웁니다.
-
-   · 범위: '최근 + 누적 20장' / '누적 랜덤 20장'
-   · 카드를 누르면(또는 Enter·Space) 뒤집혀 정답·WHY·조건·함정이 나옵니다.
-   · [다시 볼래요]는 카드를 맨 뒤로 보내고, [외웠어요]는 덱에서 뺍니다.
-   · 3분 타이머는 참고용입니다(시간이 다 돼도 학습을 막지 않음).
-   · 새 저장소를 만들지 않습니다. 받아 둔 회차 메타만 브라우저에 사본으로
-     남겨(fxf_cache_v1) 오프라인에서도 카드가 열립니다.
-
-   쓰는 쪽: <script src="assets/fx-flashcard.js?v=1" defer></script>
-            <button type="button" data-fx-flash-open>⚡ 3분 수치 카드</button>
+   assets/fx-flashcard.js — 오늘 공개 교안의 플래시암기 20장
+   홈 최신 판본과 일치하고 승인된 당일 덱만 표시합니다.
+   순서/섞기 모두 같은 20장; 라디오·이전 교안·로컬 캐시 미사용.
    ============================================================ */
 (function () {
   "use strict";
 
-  var INDEX_URL = "data/radio/index.json";
-  var CACHE_KEY = "fxf_cache_v1";
   var TZ = 9 * 3600 * 1000;
+  var base = new URL("./", location.href);
+  var lessonPath = /^(?:special\/(sp-\d{2})|regular\/(v5-l001|12w-d(?:0[1-9]|[1-6]\d|7[0-2])))\.html(?:#[a-zA-Z0-9_-]+)?$/;
+  var shaPattern = /^[0-9a-f]{64}$/;
+  var missing = new Error("not-published");
 
   var st = {
     open: false,
     loading: false,
     loaded: false,
-    failed: false,
-    episodes: [],
+    failed: "",
+    request: 0,
+    dayTimer: null,
     cards: [],
     todayDate: "",
-    todayCards: [],
     mode: "today",
     deck: [],
     total: 0,
@@ -57,103 +47,103 @@
   function norm(s) { return String(s || "").replace(/\s+/g, "").replace(/,/g, ""); }
 
   /* ── 데이터 ─────────────────────────────────────────────── */
-  function cacheRead() {
-    try {
-      var o = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-      return o && Array.isArray(o.episodes) && o.episodes.length ? o : null;
-    } catch (e) { return null; }
-  }
-  function cacheWrite(eps) {
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), episodes: eps })); } catch (e) {}
-  }
-  function buildEpisodes(raw) {
-    var out = [];
-    (raw || []).forEach(function (it) {
-      if (!it || !it.date) return;
-      var nums = Array.isArray(it.numbers) ? it.numbers : [];
-      if (!nums.length) return;
-      out.push({
-        date: String(it.date),
-        topic: String(it.topic || ""),
-        trap: String(it.trap || ""),
-        numbers: nums
-      });
-    });
-    out.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
-    return out;
-  }
-  function cardsFromEpisodes(eps) {
-    var out = [];
-    (eps || []).forEach(function (ep) {
-      (ep.numbers || []).forEach(function (n, i) {
-        if (!n || n.value == null || String(n.value) === "") return;
-        out.push({
-          id: ep.date + "#" + i,
-          date: ep.date,
-          topic: ep.topic || "",
-          trap: ep.trap || "",
-          item: String(n.item || ""),
-          value: String(n.value),
-          unit: String(n.unit || ""),
-          scope: String(n.scope || ""),
-          why: String(n.why || "")
-        });
-      });
-    });
-    return out;
-  }
-  function applyEpisodes(eps) {
-    st.episodes = eps;
-    st.cards = cardsFromEpisodes(eps);
-    st.todayDate = pickTodayDate(eps);
-    st.todayCards = st.cards.filter(function (c) { return c.date === st.todayDate; });
-    st.loaded = true;
-  }
-  function pickTodayDate(eps) {
-    var t = todayKey();
-    var dates = (eps || []).map(function (e) { return e.date; }).sort();
-    if (!dates.length) return "";
-    if (dates.indexOf(t) >= 0) return t;
-    var past = dates.filter(function (d) { return d <= t; });
-    return past.length ? past[past.length - 1] : dates[dates.length - 1];
-  }
-  function fetchJson(url) {
-    return fetch(url, { cache: "no-cache" }).then(function (r) {
+  function fetchLive(path) {
+    return fetch(new URL(path, base), {
+      cache: "no-store",
+      headers: { "X-FQ-Flash-Live": "1" },
+      redirect: "error"
+    }).then(function (r) {
+      if (r.status === 404 || r.status === 410) throw missing;
       if (!r.ok) throw new Error("HTTP " + r.status);
-      return r.json();
+      return r;
     });
   }
-  function metaUrl(date) { return "data/radio/radio-" + date + ".meta.json"; }
+  function json(path) {
+    return fetchLive(path).then(function (r) {
+      return r.json().catch(function () { throw missing; });
+    });
+  }
+  function hexDigest(bytes) {
+    if (!globalThis.crypto?.subtle) throw new Error("secure-connection-required");
+    return globalThis.crypto.subtle.digest("SHA-256", bytes).then(function (digest) {
+      return Array.from(new Uint8Array(digest), function (b) {
+        return b.toString(16).padStart(2, "0");
+      }).join("");
+    });
+  }
+  function sameHomeEdition(date, lesson) {
+    var mast = document.querySelector(".ed-frontpage-mast time");
+    var heading = document.querySelector(".ed-frontpage-story h1");
+    return !mast || !heading ||
+      (mast.dateTime === date && heading.textContent === lesson.title.trim().slice(0, 120));
+  }
+  function validateBank(bank, date, row, id) {
+    var time = bank && bank.publishedAt;
+    if (!bank || bank.schema !== "fire-quiz/lesson-flashcards@1" || bank.status !== "approved" ||
+        bank.date !== date || bank.lessonId !== id || bank.lessonHref !== row.href ||
+        bank.lessonSha256 !== row.lessonSha256 ||
+        typeof time !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+09:00$/.test(time) ||
+        time.slice(0, 10) !== date || !Number.isFinite(Date.parse(time)) || Date.parse(time) > Date.now() ||
+        !Array.isArray(bank.cards) || bank.cards.length !== 20) throw missing;
+    var ids = new Set(), stems = new Set();
+    return bank.cards.map(function (card) {
+      if (!card || !/^[a-zA-Z0-9_-]{1,48}$/.test(card.id || "") || ids.has(card.id)) throw missing;
+      var out = { id: card.id, date: date, topic: row.title };
+      ["item", "value", "why", "source", "unit", "scope", "trap"].forEach(function (key, i) {
+        var text = card[key];
+        if (i >= 4 && text == null) text = "";
+        if (typeof text !== "string" || text.length > 1200 || (i < 4 && !text.trim())) throw missing;
+        out[key] = text.trim();
+      });
+      var stem = out.item.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
+      if (stems.has(stem)) throw missing;
+      ids.add(card.id);stems.add(stem);
+      return out;
+    });
+  }
   function loadData() {
-    if (st.loading) return Promise.resolve();
+    var date = todayKey(), request = ++st.request;
+    st.todayDate = date;
     st.loading = true;
-    st.failed = false;
-    var cached = cacheRead();
-    if (cached && !st.loaded) applyEpisodes(buildEpisodes(cached.episodes));
-    return fetchJson(INDEX_URL).then(function (idx) {
-      var dates = (idx && Array.isArray(idx.episodes)) ? idx.episodes : [];
-      return Promise.all(dates.map(function (d) {
-        return fetchJson(metaUrl(d)).then(function (m) {
-          if (m && typeof m === "object") {
-            if (!m.date) m.date = d;
-            return m;
-          }
-          return null;
-        }).catch(function () { return null; });
-      }));
-    }).then(function (metas) {
-      var eps = buildEpisodes(metas);
-      if (!eps.length) throw new Error("empty");
-      cacheWrite(eps);
-      applyEpisodes(eps);
-    }).catch(function () {
-      if (!st.loaded) st.failed = true;
+    st.loaded = false;
+    st.failed = "";
+    st.cards = [];
+    st.deck = [];
+    st.done = false;
+    stopTimer();
+    st.timerLeft = 180000;
+    paintTimer();
+    render();
+    return json("data/home-lesson.json").then(function (meta) {
+      var row = meta && meta.schema === "fire-quiz/home-lesson@1" && (meta.featured?.[date] || meta.lessons?.[date]);
+      var match = row && typeof row.href === "string" && row.href.match(lessonPath);
+      var id = match && (match[1] || match[2]);
+      if (!id || typeof row.title !== "string" || !row.title.trim() || !shaPattern.test(row.lessonSha256 || "") ||
+          row.flashcards !== "data/flashcards/" + date + "-" + id.replace(/^sp-/, "sp") + ".json") throw missing;
+      // These two files may land at different times on static hosting. Verify
+      // the live lesson bytes before showing a single card.
+      return json(row.flashcards).then(function (bank) {
+        var cards = validateBank(bank, date, row, id);
+        return fetchLive(row.href.split("#")[0]).then(function (r) { return r.arrayBuffer(); })
+          .then(hexDigest).then(function (hash) {
+            if (hash !== row.lessonSha256) throw missing;
+            if (!sameHomeEdition(date, row)) throw missing;
+            return cards;
+          });
+      });
+    }).then(function (cards) {
+      if (request !== st.request || date !== todayKey()) return;
+      st.cards = cards;
+      st.loaded = true;
+    }).catch(function (e) {
+      if (request === st.request) st.failed = e === missing ? "missing" : "network";
     }).then(function () {
+      if (request !== st.request) return;
       st.loading = false;
-      if (st.open && !st.deck.length && !st.done) {
-        if (st.loaded) startDeck(st.mode || "today");
-        else render();
-      }
+      if (!st.open) return;
+      if (date !== todayKey()) { loadData(); return; }
+      if (st.loaded) startDeck(st.mode);
+      else render();
     });
   }
 
@@ -234,6 +224,7 @@
     '.fxf-cond b{color:var(--warn)}',
     '.fxf-ans{flex:0 0 auto;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;margin-top:4px}',
     '.fxf-ans b{font-size:clamp(32px,9vw,42px);font-weight:900;letter-spacing:-1.4px;line-height:1.08;color:var(--ink);font-variant-numeric:tabular-nums;word-break:keep-all}',
+    '.fxf-ans.is-long b{font-size:clamp(19px,5.5vw,24px);line-height:1.35;overflow-wrap:anywhere}',
     '.fxf-ans i{font-style:normal;font-size:15px;font-weight:900;letter-spacing:-.3px;color:var(--blue-d)}',
     '.fxf-why{flex:0 0 auto;display:flex;align-items:flex-start;gap:7px;font-size:12.5px;font-weight:700;line-height:1.6;color:var(--ink-2);word-break:keep-all}',
     '.fxf-why em{flex:0 0 auto;font-style:normal;font-size:9px;font-weight:900;letter-spacing:.3px;color:#fff;background:linear-gradient(180deg,#33496B,#0F1E36);border-radius:6px;padding:3px 6px;margin-top:1px}',
@@ -288,13 +279,13 @@
       '<div class="fxf-bg" data-fxf-close></div>' +
       '<div class="fxf-panel" role="dialog" aria-modal="true" aria-labelledby="fxfTitle">' +
         '<div class="fxf-head">' +
-          '<h2 id="fxfTitle">⚡ 3분 컷 핵심 수치</h2>' +
+          '<h2 id="fxfTitle">⚡ 오늘 교안 플래시암기</h2>' +
           '<span class="fxf-timer" id="fxfTimer" aria-label="남은 시간">3:00</span>' +
           '<button type="button" class="fxf-x" data-fxf-close aria-label="닫기">✕</button>' +
         '</div>' +
-        '<div class="fxf-modes" role="group" aria-label="출제 범위">' +
-          '<button type="button" class="fxf-mode is-on" data-fxf-mode="today" aria-pressed="true">최근 + 누적 20장</button>' +
-          '<button type="button" class="fxf-mode" data-fxf-mode="all" aria-pressed="false">누적 랜덤 20장</button>' +
+        '<div class="fxf-modes" role="group" aria-label="카드 순서">' +
+          '<button type="button" class="fxf-mode is-on" data-fxf-mode="today" aria-pressed="true">교안 순서 · 20장</button>' +
+          '<button type="button" class="fxf-mode" data-fxf-mode="all" aria-pressed="false">순서 섞기 · 20장</button>' +
         '</div>' +
         '<div class="fxf-body">' +
           '<div class="fxf-meta"><span id="fxfScope"></span><span id="fxfCount" aria-live="polite"></span></div>' +
@@ -304,7 +295,7 @@
             '<button type="button" class="fxf-btn fxf-btn--again" data-fxf-act="again">다시 볼래요</button>' +
             '<button type="button" class="fxf-btn fxf-btn--know" data-fxf-act="know">외웠어요</button>' +
           '</div>' +
-          '<p class="fxf-note" id="fxfNote">라디오 회차의 핵심 수치를 3분 안에 훑습니다. 카드를 누르면 정답과 WHY가 나옵니다.</p>' +
+          '<p class="fxf-note" id="fxfNote">오늘 공개 교안의 승인 카드만 열립니다.</p>' +
         '</div>' +
       '</div>';
     document.body.appendChild(wrap);
@@ -351,7 +342,7 @@
             '<span class="fxf-tag fxf-tag--date">' + h(shortDate(c.date)) + '</span>' +
             (topic ? '<span class="fxf-tag fxf-tag--topic">' + h(topic) + '</span>' : '') +
           '</span>' +
-          '<span class="fxf-qlab">Q · 핵심 수치</span>' +
+          '<span class="fxf-qlab">Q · 핵심 개념</span>' +
           '<span class="fxf-item">' + h(c.item) + '</span>' +
           (cond ? '<span class="fxf-cond"><b>조건</b>' + h(cond) + '</span>' : '') +
           '<span class="fxf-hint"><span>탭하면 정답</span><span aria-hidden="true">🔄</span></span>' +
@@ -361,10 +352,11 @@
             '<span class="fxf-tag fxf-tag--date">' + h(shortDate(c.date)) + '</span>' +
             '<span class="fxf-tag fxf-tag--ans">A · 정답</span>' +
           '</span>' +
-          '<span class="fxf-ans"><b>' + h(c.value) + '</b><i>' + h(c.unit) + '</i></span>' +
+          '<span class="fxf-ans' + (Array.from(c.value).length > 18 ? ' is-long' : '') + '"><b>' + h(c.value) + '</b><i>' + h(c.unit) + '</i></span>' +
           (c.why ? '<span class="fxf-why"><em>WHY</em><span>' + h(c.why) + '</span></span>' : '') +
           (c.scope ? '<span class="fxf-scope"><b>조건</b>' + h(c.scope) + '</span>' : '') +
           (c.trap ? '<span class="fxf-trap"><b>⚠ 함정</b>' + h(c.trap) + '</span>' : '') +
+          '<span class="fxf-scope"><b>교안 근거</b>' + h(c.source) + '</span>' +
           '<span class="fxf-hint"><span>다시 탭하면 질문</span><span aria-hidden="true">↩</span></span>' +
         '</span>' +
       '</span>' +
@@ -374,14 +366,12 @@
   function render() {
     if (!st.el) return;
     var root = st.el;
-    var isToday = st.todayDate === todayKey();
-    var todayBtn = root.querySelector('[data-fxf-mode="today"]');
-    if (todayBtn) todayBtn.textContent = (isToday ? "오늘" : "최근") + " + 누적 20장";
     var modes = root.querySelectorAll("[data-fxf-mode]");
     for (var i = 0; i < modes.length; i++) {
       var on = modes[i].getAttribute("data-fxf-mode") === st.mode;
       modes[i].className = "fxf-mode" + (on ? " is-on" : "");
       modes[i].setAttribute("aria-pressed", on ? "true" : "false");
+      modes[i].disabled = !st.loaded;
     }
 
     var stage = $("fxfStage");
@@ -393,7 +383,7 @@
     if (!stage) return;
 
     if (st.done) {
-      if (scope) scope.textContent = st.mode === "all" ? "누적 랜덤" : "최근 회차 + 누적";
+      if (scope) scope.textContent = st.mode === "all" ? "오늘 교안 · 섞은 순서" : "오늘 교안 · 원래 순서";
       if (count) count.textContent = "완료";
       if (bar) bar.style.width = "100%";
       actions.hidden = true;
@@ -408,10 +398,10 @@
             (st.again ? ' <b>다시 볼래요</b>로 ' + st.again + '번 더 봤습니다.' : '') + '<br />' + h(leftTxt) + '</p>' +
           '<div class="fxf-done-acts">' +
             '<button type="button" data-fxf-restart>같은 범위로 한 번 더</button>' +
-            '<button type="button" data-fxf-mode="all">누적 랜덤 20장</button>' +
+            '<button type="button" data-fxf-mode="all">순서 섞기 · 20장</button>' +
           '</div>' +
         '</div>';
-      if (note) note.textContent = "외운 카드는 이번 3분 컷에서만 셉니다. 새로운 회차가 올라오면 오늘 회차 카드가 바뀝니다.";
+      if (note) note.textContent = "외운 장수는 이번 학습에서만 셉니다. 순서를 바꿔도 같은 20장입니다.";
       return;
     }
 
@@ -421,11 +411,13 @@
       if (count) count.textContent = "";
       if (bar) bar.style.width = "0";
       stage.innerHTML = st.failed
-        ? '<div class="fxf-error"><b>핵심 수치를 불러오지 못했어요</b>' +
-          '<p>인터넷 연결을 확인한 뒤 다시 시도해 주세요. 한 번 열어 둔 회차는 오프라인에서도 열립니다.</p>' +
-          '<button type="button" data-fxf-retry>다시 불러오기</button></div>'
-        : '<p class="fxf-loading">라디오의 핵심 수치를 모으는 중…</p>';
-      if (note) note.textContent = "라디오 회차의 핵심 수치를 3분 안에 훑습니다. 카드를 누르면 정답과 WHY가 나옵니다.";
+        ? '<div class="fxf-error"><b>' +
+          (st.failed === "missing" ? "오늘 교안 카드가 아직 공개되지 않았어요" : "오늘 교안 카드를 확인하지 못했어요") +
+          '</b><p>' + (st.failed === "missing" ? "오늘 공개된 교안과 일치하는 승인 카드 20장이 준비되면 열립니다." :
+          "인터넷 연결을 확인한 뒤 다시 시도해 주세요.") +
+          '</p><button type="button" data-fxf-retry>다시 확인</button></div>'
+        : '<p class="fxf-loading">오늘 공개된 교안과 카드를 확인 중…</p>';
+      if (note) note.textContent = "이전 교안이나 라디오 카드는 섞지 않습니다.";
       return;
     }
 
@@ -437,19 +429,18 @@
     }
     actions.hidden = false;
     if (scope) {
-      scope.textContent = st.mode === "all"
-        ? "전체 누적 " + st.cards.length + "장 중 랜덤 " + st.total + "장"
-        : (isToday ? "오늘 회차" : "최근 회차") + " " + shortDate(st.todayDate) + " + 누적 · " + st.total + "장";
+      scope.textContent = shortDate(st.todayDate) + " 오늘 교안 · " + (st.mode === "all" ? "섞은 순서" : "20장");
     }
     if (count) count.textContent = "남은 " + st.deck.length + "장 · 외운 " + st.mastered + "장";
     if (bar) bar.style.width = (st.total ? Math.round(st.mastered / st.total * 100) : 0) + "%";
     stage.innerHTML = cardHtml(cur);
     if (note) {
-      note.textContent = st.total < 20 ? "현재 불러온 원자료로 " + st.total + "장만 제공할 수 있습니다." : st.mode === "all" ? "기존 라디오 수치 카드에서 무작위 20장을 골랐습니다." : "최근 회차 카드부터 보고 이전 회차를 보태 20장을 공부합니다.";
+      note.textContent = "오늘 교안의 20장입니다. 뒤집으면 정답, 이유와 교안 근거가 나옵니다.";
     }
   }
 
   function flip() {
+    if (st.todayDate !== todayKey()) { checkDay(); return; }
     if (!st.el || !st.deck.length || st.done) return;
     var card = $("fxfCard");
     if (!card) return;
@@ -462,6 +453,7 @@
   }
 
   function know() {
+    if (st.todayDate !== todayKey()) { checkDay(); return; }
     if (!st.deck.length || st.done) return;
     st.deck.shift();
     st.mastered++;
@@ -475,6 +467,7 @@
   }
 
   function again() {
+    if (st.todayDate !== todayKey()) { checkDay(); return; }
     if (!st.deck.length || st.done) return;
     var c = st.deck.shift();
     st.deck.push(c);
@@ -518,22 +511,11 @@
     }
     return a;
   }
-  function chooseDeck(mode, cards, date) {
-    var source = mode === "all" ? shuffle(cards) : cards.slice().sort(function (a, b) {
-      return Number(b.date === date) - Number(a.date === date) || b.date.localeCompare(a.date);
-    });
-    var used = new Set();
-    return source.filter(function (c) {
-      var k = String(c.item || "").normalize("NFKC").trim().replace(/\s+/g, "").toLowerCase();
-      if (!k || !String(c.value == null ? "" : c.value).trim() || used.has(k)) return false;
-      used.add(k);
-      return true;
-    }).slice(0, 20);
-  }
   function startDeck(mode) {
     if (!st.loaded) { render(); return; }
+    if (st.todayDate !== todayKey()) { loadData(); return; }
     st.mode = (mode === "all") ? "all" : "today";
-    var deck = chooseDeck(st.mode, st.cards, st.todayDate);
+    var deck = st.mode === "all" ? shuffle(st.cards) : st.cards.slice();
     st.deck = deck;
     st.total = deck.length;
     st.mastered = 0;
@@ -557,13 +539,10 @@
     el.hidden = false;
     st.open = true;
     lockScroll(true);
-    if (st.loaded) startDeck("today");
-    else render();
-    if (!st.loading) {
-      loadData().then(function () {
-        if (st.open && !st.loaded) render();
-      });
-    }
+    st.mode = "today";
+    loadData();
+    if (st.dayTimer) clearInterval(st.dayTimer);
+    st.dayTimer = setInterval(checkDay, 1000);
     var x = el.querySelector(".fxf-x");
     if (x) { try { x.focus(); } catch (e) {} }
   }
@@ -571,10 +550,17 @@
     if (!st.el) return;
     st.el.hidden = true;
     st.open = false;
+    if (st.dayTimer) { clearInterval(st.dayTimer); st.dayTimer = null; }
     stopTimer();
     lockScroll(false);
     if (st.lastFocus && st.lastFocus.focus) { try { st.lastFocus.focus(); } catch (e) {} }
   }
+
+  function checkDay() {
+    if (st.open && st.todayDate !== todayKey()) loadData();
+  }
+  window.addEventListener("pageshow", checkDay);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) checkDay(); });
 
   document.addEventListener("click", function (ev) {
     var t = ev.target;
@@ -591,6 +577,6 @@
   window.FXFlashcard = {
     open: open,
     close: close,
-    reload: function () { st.loaded = false; st.deck = []; st.done = false; loadData(); }
+    reload: loadData
   };
 })();

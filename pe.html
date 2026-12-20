@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko" data-fxt="1">
 <head>
-<script src="assets/objective-route-v1.js"></script>
+<script src="assets/objective-route-v1.js?v=2"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- PWA: 홈 화면 앱 설치 · 오프라인 캐시 -->
@@ -1100,7 +1100,6 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
     </nav>
       <div class="tabs">
         <button class="tab-btn active" id="tabToday" onclick="switchTab('today')">🔥 오늘 시험</button>
-        <button class="tab-btn" id="tabReview" onclick="switchTab('review')">📌 틀린 문제 (<span id="wrongCountBadge">0</span>)</button>
         <button class="tab-btn" id="tabHistory" onclick="switchTab('history')">📊 한 달 기록</button>
       </div>
       <div class="progress-row">
@@ -1129,8 +1128,6 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
         <div class="score-big" id="scoreText">0 / 30점</div>
         <div id="timeSpentText" style="color:var(--muted); font-size:13px;"></div>
         <div id="wrongSavedNote" style="color:#b91c1c; font-size:12px; font-weight:600; margin-top:4px;"></div>
-        <button class="btn btn-warn hidden" id="goConfusedBtn" type="button" style="margin-top:9px;"
-                onclick="showConfusedReview()">🤔 헷갈림 모아 보기</button>
         <div class="btn-row">
           <button class="btn btn-dark" id="copyBtn">📋 결과 복사해서 인증하기</button>
           <button class="btn btn-outline" id="retryBtn">🔄 다시 풀기</button>
@@ -1142,25 +1139,6 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
         <div id="questionsWrap"></div>
         <button class="btn btn-primary" id="submitBtn">제출하고 채점하기</button>
       </section>
-    </section>
-
-    <!-- 2. 틀린 문제 복습 탭 -->
-    <section id="viewReview" class="hidden">
-      <div class="card">
-        <div class="q-head" style="margin-bottom:4px;">
-          <span style="font-weight:800; font-size:16px;">📌 틀린 문제 오답 복습</span>
-          <div class="review-acts" style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
-            <button class="btn btn-outline btn-sm" type="button" data-fx-weak-open title="화안기·기술사에서 틀린 문제를 단원별로 모아 봅니다">🧭 약점 노트</button>
-            <button class="btn btn-outline btn-sm" onclick="clearSolvedAll()" title="복습에서 다시 맞힌 문제를 한 번에 정리합니다">이미 맞힌 문제 일괄 정리</button>
-            <button class="btn btn-outline btn-sm" onclick="clearSolvedReview()">맞힌 문제 비우기</button>
-            <button class="btn btn-primary btn-sm" onclick="gradeReview()">복습 채점하기</button>
-          </div>
-        </div>
-        <div style="font-size:13px; color:var(--muted);">어제와 그동안 틀린 문제가 날짜가 지나도 그대로 남아요. 아래 회차를 고르면 그 회차 오답만 모아 볼 수 있어요. 다시 풀어서 맞힌 뒤 정리해 보세요!</div>
-        <div class="round-tabs" id="roundChips"></div>
-        <div class="review-round-sub" id="roundSummary"></div>
-      </div>
-      <div id="reviewWrap"></div>
     </section>
 
     <!-- 3. 한 달 점수 기록 탭 -->
@@ -1501,13 +1479,11 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
     }
 
     function switchTab(tab) {
+      if (tab !== "today" && tab !== "history") return;
       document.getElementById("viewToday").classList.toggle("hidden", tab !== "today");
-      document.getElementById("viewReview").classList.toggle("hidden", tab !== "review");
       document.getElementById("viewHistory").classList.toggle("hidden", tab !== "history");
       document.getElementById("tabToday").classList.toggle("active", tab === "today");
-      document.getElementById("tabReview").classList.toggle("active", tab === "review");
       document.getElementById("tabHistory").classList.toggle("active", tab === "history");
-      if (tab === "review") renderReview();
       if (tab === "history") renderHistoryFull();
       if (tab === "today") maybeRestoreToday();
     }
@@ -1535,9 +1511,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
           <div class="q-head">
             <span class="q-num">Q${idx + 1}.</span>
             <span class="q-ref">${q.ref}</span>
-            ${confuseToggleHtml(q.id, isConfused(QUIZ_DATE, q.id))}
           </div>
-          <div class="confuse-slot" id="depth-${q.id}"></div>
           <p class="q-text">${q.prompt}</p>
           ${inputHtml}
           <div class="explain" id="exp-${q.id}"></div>
@@ -1956,45 +1930,10 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
       return "";
     }
 
-    function archiveHrefOf(round) {
-      const it = archiveItemOf(round);
-      const page = archivePageOf(it);
-      if (!it || !page) return "";
-      return `review.html?round=${encodeURIComponent(it.key)}&p=${page}`;
-    }
-
-    function archiveChipsHtml(list) {
-      if (!ARCHIVE_MANIFEST || !Array.isArray(ARCHIVE_MANIFEST.rounds)) return "";
-      const known = new Set((list || []).map(it => String(it.round)));
-      const items = ARCHIVE_MANIFEST.rounds
-        .filter(it => !known.has(String(it.round)) && archivePageOf(it))
-        .map(it => `<a class="archive-chip" href="review.html?round=${encodeURIComponent(it.key)}&p=${archivePageOf(it)}">${it.round}</a>`)
-        .join("");
-      if (!items) return "";
-      return `<div class="archive-more"><div class="archive-more-title">🗂 지난 회차 다시 보기 — 문제·정답·해설</div><div class="archive-chips">${items}</div></div>`;
-    }
-
-    function loadArchiveManifest() {
-      try {
-        fetch("archives/manifest.json", { cache: "reload" })
-          .then(res => (res.ok ? res.json() : null))
-          .then(m => {
-            if (!m || !Array.isArray(m.rounds)) return;
-            ARCHIVE_MANIFEST = m;
-            const hv = document.getElementById("viewHistory");
-            if (hv && !hv.classList.contains("hidden")) renderHistoryFull();
-            const rb = document.getElementById("resultBox");
-            if (rb && rb.classList.contains("show")) document.getElementById("resultHistoryWrap").innerHTML = renderMonthlySummaryHtml();
-          })
-          .catch(() => {});
-      } catch (e) {}
-    }
-
     function renderMonthlySummaryHtml() {
       const list = getHistory();
       if (!list.length) {
-        const chips = archiveChipsHtml(list);
-        return `<div class="empty-state">아직 저장된 한 달 점수 기록이 없어요.${chips ? "<br/>아래 지난 회차에서 바로 문제·정답·해설을 볼 수 있어요." : ""}</div>` + chips;
+        return `<div class="empty-state">아직 저장된 한 달 점수 기록이 없어요.</div>`;
       }
       const avgPct = Math.round(
         list.reduce((acc, it) => acc + (it.total ? (it.score / it.total) * 100 : 0), 0) / list.length
@@ -2002,16 +1941,13 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
       const rows = list.map(it => {
         const sm = Math.floor((it.spentSec || 0) / 60);
         const ss = (it.spentSec || 0) % 60;
-        const href = archiveHrefOf(it.round);
         const inner = `
             <div>
-              <div class="hist-round">${it.round}${href ? '<span class="hist-review">🔍 복습하기</span>' : ""}</div>
+              <div class="hist-round">${it.round}</div>
               <div style="font-size:11px; color:var(--muted);">소요 ${sm}분 ${ss}초</div>
             </div>
             <div class="history-score">${it.score} / ${it.total}점</div>`;
-        return href
-          ? `<a class="history-item is-link" href="${href}" title="${it.round} 문제·내 답·해설 복습">${inner}</a>`
-          : `<div class="history-item">${inner}</div>`;
+        return `<div class="history-item">${inner}</div>`;
       }).join("");
 
       return `
@@ -2020,7 +1956,7 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
           <span class="history-stats">총 ${list.length}회 · 평균 ${avgPct}%</span>
         </div>
         <div class="history-list">${rows}</div>
-      ` + archiveChipsHtml(list);
+      `;
     }
 
     function renderHistoryFull() {
@@ -3357,23 +3293,10 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
 
     maybeRestoreToday();     // 오늘 회차를 이미 풀었다면 비우지 않고 그 기록을 그대로 보여 준다
     initSync();
-    /* ?review=1 — 홈·약점 노트에서 [📌 틀린 문제] 탭으로 바로 들어온다.
-       &round=2026-12-17 오후 가 있으면 그 회차만 골라 둔다(날짜만 와도 그날 회차로). */
-    (function initReviewFromUrl() {
-      var q = null;
-      try { q = new URLSearchParams(location.search); } catch (e) { return; }
-      if (!q || q.get("review") !== "1") return;
-      /* 회차는 서버 기록이 도착한 뒤 renderReview 가 맞춘다(지금은 비어 있을 수 있다). */
-      pendingReviewRound = q.get("round") || "";
-      switchTab("review");
-    })();
-    loadArchiveManifest();   // 🗂 지난 회차 복습 링크 — 아카이브 목록을 받아 한 달 기록을 다시 그린다
   </script>
   <script src="assets/fx-icons.js?v=1"></script>
   <script src="fx.js?v=55"></script>
   <script src="fx-offline.js?v=41"></script>
-  <!-- 내 오답 · 약점 노트 — 화안기·기술사 오답을 단원별로 모아 보기 (2026-12-16) -->
-  <script src="assets/fx-weak-note.js?v=1" defer></script>
   <script src="fx5-quiz-search.js?v=1" defer></script>
   <script src="assets/fx-ambient.js?v=5" defer></script>
 </body>

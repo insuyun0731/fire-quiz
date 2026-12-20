@@ -26,7 +26,7 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <title>🏠 홈 — 소방패스</title>
-  <meta name="description" content="오늘 공부한 시간, 제142회 필기 D-Day, 오늘의 공부 체크리스트와 3·7일 복습, 정답률 추이와 취약 분야를 한 화면에서." />
+  <meta name="description" content="오늘 공부한 시간, 제142회 필기 D-Day, 오늘의 공부 체크리스트와 학습 기록을 한 화면에서." />
   <link rel="stylesheet" href="fx.css?v=59" /><link rel="stylesheet" href="assets/lesson-lead-20261220.css?v=1" />
   <style>
     /* ── 🧭 AI 팀 운영 가이드 배너 (홈 하단 · 공지 게시판 옆) ─────
@@ -415,27 +415,6 @@
     .hm-body .hm-ck-main:hover b { color: var(--blue-d); }
     .hm-body .hm-ck.is-done .hm-ck-main b { color: var(--ink-2); }
 
-    .hm-body .hm-rev { margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--line-2); }
-    .hm-body .hm-rev-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-    .hm-body .hm-rev-head b { font-size: 11.5px; font-weight: 900; letter-spacing: -.25px; color: var(--ink-2); }
-    .hm-body .hm-rev-head span { font-size: 9.5px; font-weight: 800; color: var(--ink-3); }
-    .hm-body .hm-rev-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
-    .hm-body .hm-rev-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
-    .hm-body .hm-rev-k {
-      flex: 0 0 auto; font-size: 9.5px; font-weight: 900; letter-spacing: -.1px; color: #6B4A0F;
-      background: #FFF4D8; border: 1px solid #E8CE94; border-radius: 999px; padding: 2px 7px; white-space: nowrap;
-    }
-    html[data-theme="dark"] .hm-body .hm-rev-k { color: #FCD34D; background: #2A2113; border-color: #5A4419; }
-    .hm-body .hm-rev-a { flex: 1 1 auto; min-width: 0; display: flex; align-items: baseline; gap: 6px; text-decoration: none; }
-    .hm-body .hm-rev-a b {
-      min-width: 0; font-size: 12px; font-weight: 800; letter-spacing: -.3px; color: var(--ink);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .hm-body .hm-rev-a em { flex: 0 0 auto; font-style: normal; font-size: 9.5px; font-weight: 700; color: var(--ink-3); white-space: nowrap; }
-    .hm-body .hm-rev-u { color: var(--ink-3); }
-    .hm-body .hm-rev-a:hover b { color: var(--blue-d); }
-    .hm-body .hm-rev-tx { font-size: 11px; font-weight: 700; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
     .hm-body .hm-today-link {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
       margin-top: 10px; padding: 8px 10px; border-radius: 11px; font: inherit;
@@ -454,12 +433,6 @@
     .hm-body .hm-next .fx5-continue-btn { box-shadow: 0 2px 0 #B45309; }
     @media (max-width: 520px) {
       .hm-body .hm-next .fx5-continue-btn { width: 100%; justify-content: center; margin-left: 0; }
-    }
-    /* 폰(520px 이하) — 복습 줄은 제목 아래 날짜, 단원 수는 숨겨 오른쪽 ↑ 버튼과 겹치지 않게 */
-    @media (max-width: 520px) {
-      .hm-body .hm-rev-a { flex-direction: column; align-items: flex-start; gap: 0; }
-      .hm-body .hm-rev-a b { width: 100%; }
-      .hm-body .hm-rev-u { display: none; }
     }
 
     /* ── ⑩ ⚡ 3분 수치 카드 진입 · 시험 D-day 편집 · 최근 7일 성취 요약 (2026-12-16) ── */
@@ -488,7 +461,7 @@
 
     /* 이번 주 공부 리듬 카드 안 — 최근 7일 성취 요약 3칸 */
     .hm-body .hm-weekly {
-      display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.1fr) minmax(0, 1.25fr); gap: 6px;
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px;
       margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line-2);
     }
     .hm-body .hm-wk-cell {
@@ -550,10 +523,8 @@
   <script src="auth-gate.js?v=35"></script>
   <!-- 집중 배경음 — 듣던 소리가 페이지·탭을 옮겨도 이어진다 (2026-12-11) -->
   <script src="assets/fx-ambient.js?v=5" defer></script>
-  <!-- 내 오답 · 약점 노트 — 화안기·기술사 오답을 한 화면에 (2026-12-16) -->
-  <script src="assets/fx-weak-note.js?v=1" defer></script>
   <!-- ⚡ 3분 컷 핵심 수치 플래시카드 — 라디오 회차 numbers·trap (2026-12-16) -->
-  <script src="assets/fx-flashcard.js?v=2" defer></script>
+  <script src="assets/fx-flashcard.js?v=3" defer></script>
   <!-- 글자 크기 3단계 — 소·중·대 (2026-12-11) -->
   <link rel="stylesheet" href="assets/fx-readability.css?v=6" />
   <script src="assets/fx-readability.js?v=3"></script>
@@ -619,7 +590,6 @@
           <span class="hm-hero-chips">
             <span class="hm-chip" id="hmChipNet">온라인</span>
             <span class="hm-chip" id="hmChipStreak">연속 <b>0</b>일</span>
-            <button class="hm-chip hm-chip--btn hm-chip--flash" type="button" data-fx-flash-open title="3분 컷 핵심 수치 플래시카드 열기">⚡ 3분 수치 카드</button>
             <button class="hm-chip hm-chip--btn" type="button" id="hmRefresh" title="최신 기록 다시 불러오기">↻ 새로고침</button>
           </span>
         </div>
@@ -658,11 +628,8 @@
     </nav>
 
     <div class="hm-grid">
-      <!-- ── 오늘의 공부 체크리스트 + 3·7일 복습 (2026-12-16) ────────
-           한 카드 안에서 끝낸다 — 교안·라디오는 이 기기 체크(방문·체크),
-           화안기·기술사·서술형은 서버 회차 기록을 그대로 읽는다(새 저장소 없음).
-           아래 복습 줄은 오늘에서 3일·7일 전 회차를 찾아 교안으로 바로 잇는다. -->
-      <section class="hm-card hm-span-7 hm-today" aria-label="오늘의 공부 체크리스트와 3·7일 복습">
+      <!-- 오늘의 공부 체크리스트 -->
+      <section class="hm-card hm-span-7 hm-today" aria-label="오늘의 공부 체크리스트">
         <div class="hm-card-head">
           <h2><span>오늘의 공부 체크리스트</span></h2>
           <span class="hm-card-meta"><b id="hmItemDone">0</b> / 4 완료</span>
@@ -672,22 +639,6 @@
           <li><div class="hm-item hm-ck"><span class="hm-ck-box" aria-hidden="true">✓</span><a class="hm-ck-main" href="study.html"><b>교안 읽기</b><em>오늘의 공부</em></a><span class="hm-item-state">확인 중</span></div></li>
         </ul>
 
-        <div class="hm-rev">
-          <div class="hm-rev-head">
-            <b>3·7일 복습</b>
-            <span id="hmRevMeta">오늘 기준</span>
-          </div>
-          <ul class="hm-rev-list" id="hmRevList">
-            <li class="hm-rev-row"><span class="hm-rev-k">3일 전</span><span class="hm-rev-tx">복습할 단원을 찾는 중…</span></li>
-          </ul>
-        </div>
-
-        
-
-        <button class="hm-today-link" type="button" data-fx-weak-open>
-          <span>내 오답 · 약점 노트</span>
-          <span aria-hidden="true">→</span>
-        </button>
       </section>
 
       <!-- ── 정답률 추이 ────────────────────────────────────── -->
@@ -706,58 +657,6 @@
 
 
 
-      <!-- ── 🎯 오늘의 한 곳: AI 추천 집중 학습 (대표 약점 카드 ①) ──── -->
-      <section class="hm-card hm-focus hm-span-6" hidden style="display:none" aria-label="AI 추천 집중 학습">
-        <div class="hm-card-head">
-          <h2><span>🎯 AI 추천 집중 학습</span></h2>
-          <span class="hm-card-meta" id="hmFocusMeta">오늘의 한 곳</span>
-        </div>
-        <div class="hm-focus-title" id="hmFocusTitle">데이터를 읽는 중…</div>
-        <p class="hm-focus-txt" id="hmFocusTxt">오답 기록을 모으고 있습니다.</p>
-        <div class="hm-focus-chips" id="hmFocusChips"></div>
-        <a class="hm-focus-cta" id="hmFocusCta" href="pe.html?v=27">지금 풀러 가기 →</a>
-      </section>
-
-      <!-- ── 🧠 내 취약점 TOP 3 · 장기기억 (대표 약점 카드 ②) ──────── -->
-      <section class="hm-card hm-memo hm-span-6" aria-label="내 취약점 TOP 3 장기기억">
-        <div class="hm-card-head">
-          <h2><span>🧠 내 취약점 TOP 3 · 장기기억</span></h2>
-          <span class="hm-card-meta" id="hmMemoMeta">기억 확인 중…</span>
-        </div>
-        <div class="hm-memo-list" id="hmMemoList"><p class="hm-empty">장기기억을 불러오는 중입니다.</p></div>
-        <p class="hm-note">매주 일요일 20:30 주간 분석이 쌓은 <b>취약점 추론</b>입니다(근거 2건 이상 · 검토 완료). 최근 정정된 법령이 있으면 함께 표시합니다.</p>
-      </section>
-
-      <!-- ── 상세 접이식 ①: AI 취약 분야 TOP 5 ─────────────────── -->
-      <details class="hm-card hm-fold hm-span-6" aria-label="AI 취약 분야 TOP 5">
-        <summary class="hm-fold-sum">
-          <span class="hm-fold-t">📊 AI 취약 분야 TOP 5</span>
-          <span class="hm-card-meta">오답·헷갈림 <b id="hmWeakTotal">0</b>건</span>
-          <span class="hm-fold-cue" aria-hidden="true">펼치기</span>
-        </summary>
-        <div class="hm-fold-body">
-          <div class="hm-weak" id="hmWeak"></div>
-          <p class="hm-note">Supabase에 쌓인 실제 오답표시·헷갈림표시를 그대로 집계했습니다. 삭제한 항목은 빼고 셉니다.</p>
-        </div>
-      </details>
-
-      <!-- ── 상세 접이식 ②: 오답 단원 웹툰 복습 ─────────────────── -->
-      <details class="hm-card hm-fold hm-span-6" aria-label="오답 단원 웹툰 복습">
-        <summary class="hm-fold-sum">
-          <span class="hm-fold-t">🎨 오답 단원 웹툰 복습</span>
-          <span class="hm-card-meta" id="hmToonMeta">—</span>
-          <span class="hm-fold-cue" aria-hidden="true">펼치기</span>
-        </summary>
-        <div class="hm-fold-body">
-          <p class="hm-toon-txt" id="hmToonTxt">오답 기록을 모으고 있습니다.</p>
-          <div class="hm-toon-chips" id="hmToonChips"></div>
-          <div class="hm-quick-acts" style="margin-top:8px;">
-            <a class="hm-quick-go hm-quick-go--fire" id="hmToonGo" href="preview-private.html">🎨 예습 웹툰으로 복습</a>
-            <a class="hm-quick-go hm-quick-go--doc" id="hmToonDoc" href="study.html">📚 그 단원 교안 3줄</a>
-          </div>
-        </div>
-      </details>
-
       <!-- ── 이번 주 리듬 ────────────────────────────────────── -->
       <section class="hm-card hm-span-7" aria-label="이번 주 공부 리듬">
         <div class="hm-card-head">
@@ -769,7 +668,6 @@
         <div class="hm-weekly" id="hmWeekly" aria-label="최근 7일 학습 성취 요약">
           <div class="hm-wk-cell"><span>학습 완료</span><b id="hmWkDays">—</b><em title="최근 7일 동안 문제풀이 기록 또는 이 기기 체크가 있는 날">최근 7일</em></div>
           <div class="hm-wk-cell"><span>평균 정답률</span><b id="hmWkAcc">—</b><em id="hmWkAccSub">화안기 — · 기술사 —</em></div>
-          <div class="hm-wk-cell"><span>최다 오답 단원</span><b id="hmWkUnit">—</b><em id="hmWkUnitSub">—</em></div>
         </div>
       </section>
 
@@ -828,7 +726,7 @@
   </noscript>
 
   <script src="assets/fx-icons.js?v=1"></script>
-  <script src="fx.js?v=58"></script>
+  <script src="fx.js?v=64"></script>
   <script src="fx-offline.js?v=41"></script>
   <script>
   /* ============================================================
@@ -1433,7 +1331,6 @@
       rounds.forEach(function (r) { scoreSum += r.score; totalSum += r.total; exclSum += r.excluded || 0; });
       var recent = rounds.slice(-8);
       var weak = weakOf(st);
-      var review = buildReview(st.days, today);
 
       /* 오늘의 공부 체크리스트 5종 — 교안 → 라디오 → 화안기 → 기술사 → 서술형 */
       var items = [];
@@ -1486,7 +1383,7 @@
         monthMin: monthMin, monthGoal: monthGoal, weekMin: weekMin, week: week,
         streak: streakOf(mins, today), longest: longest,
         exam: exam, rounds: rounds, overall: { score: scoreSum, total: totalSum, excluded: exclSum, pct: totalSum ? scoreSum / totalSum * 100 : null },
-        recent: recent, weak: weak, review: review, weekly: weeklyModel(st, rounds, today),
+        recent: recent, weak: weak, weekly: weeklyModel(st, rounds, today),
         memory: memoryModel(st.memory, weak), items: items, at: st.at, live: st.live, snap: !!st.snap
       };
     }
@@ -1592,12 +1489,12 @@
       var lead = $("hmContinueLead");
       var btn = $("hmContinue");
       if (nextIdx < 0) {
-        if (lead) lead.innerHTML = "<b>5단계 완료</b> — 오늘 루틴을 모두 채웠습니다. 복습은 [📌 틀린 문제]에서.";
-        if (btn) { btn.href = "./?review=1"; btn.textContent = "틀린 문제 복습하기 →"; }
+        if (lead) lead.innerHTML = "<b>5단계 완료</b> — 오늘 루틴을 모두 채웠습니다.";
+        if (btn) { btn.hidden = true; btn.style.display = "none"; }
       } else {
         var n = st[nextIdx];
         if (lead) lead.innerHTML = "다음은 <b>" + (nextIdx + 1) + "단계 · " + h(n.name) + "</b> — 남은 " + (st.length - doneCount) + "칸";
-        if (btn) { btn.href = n.href; btn.textContent = n.name + " 이어하기 →"; }
+        if (btn) { btn.hidden = false; btn.style.removeProperty("display"); btn.href = n.href; btn.textContent = n.name + " 이어하기 →"; }
       }
     }
 
@@ -1622,54 +1519,6 @@
         return '<a class="fx5-cross-a' + (s.done ? " is-done" : "") + '" href="' + href + '">' +
           '<span aria-hidden="true">' + s.icon + "</span><b>" + h(s.name) + "</b>" +
           (s.done ? "<span aria-hidden=\"true\">✓</span>" : "") + "</a>";
-      }).join("");
-    }
-
-    /* ── 3·7일 복습 ───────────────────────────────────────────
-       data/study-days.json 의 회차 목록에서 오늘 기준 3일·7일 전 회차를 찾는다.
-       그 날짜 회차가 비어 있으면(휴무·개편) 앞뒤 2일 안에서 가장 가까운 회차를 쓴다. */
-    function buildReview(days, today) {
-      var rounds = (days && days.rounds) || [];
-      var byDate = {};
-      rounds.forEach(function (r) {
-        if (r && isKey(r.round)) byDate[r.round] = r;
-      });
-      return [3, 7].map(function (n) {
-        var want = keyFromNum(dayNum(today) - n);
-        var hit = byDate[want] || null;
-        for (var k = 1; k <= 2 && !hit; k++) {
-          hit = byDate[keyFromNum(dayNum(want) - k)] || byDate[keyFromNum(dayNum(want) + k)] || null;
-        }
-        return {
-          days: n,
-          want: want,
-          date: hit ? hit.round : want,
-          label: hit ? String(hit.label || "") : "",
-          units: hit && Array.isArray(hit.units) ? hit.units.length : 0,
-          found: !!hit
-        };
-      });
-    }
-
-    function paintReview(m) {
-      var box = $("hmRevList");
-      if (!box) return;
-      var meta = $("hmRevMeta");
-      var found = (m.review || []).filter(function (r) { return r.found; }).length;
-      if (meta) meta.textContent = found ? found + "개 회차" : "회차 정보 없음";
-      box.innerHTML = (m.review || []).map(function (r) {
-        var tag = '<span class="hm-rev-k">' + r.days + '일 전</span>';
-        if (!r.found) {
-          return '<li class="hm-rev-row">' + tag +
-            '<span class="hm-rev-tx">' + h(r.want.slice(5).replace("-", ".")) + ' 교안이 없습니다</span></li>';
-        }
-        var short = r.label || (r.date + " 교안");
-        var sub = r.date.slice(5).replace("-", ".") + " (" + dowOf(r.date) + ")";
-        var units = r.units ? '<span class="hm-rev-u"> · ' + r.units + '단원</span>' : "";
-        return '<li class="hm-rev-row">' + tag +
-          '<a class="hm-rev-a" href="study.html#r-' + r.date + '" title="' + h(r.label || "") + '">' +
-            '<b>' + h(short) + '</b><em>' + h(sub) + units + '</em>' +
-          '</a></li>';
       }).join("");
     }
 
@@ -1728,142 +1577,6 @@
 
     /* 🧠 내 취약점 TOP 3 · 장기기억 (2026-12-07 2차 패치 ③)
        AI-MEMORY(active inference) 상위 3건을 그대로 보여 준다. 기록이 없으면 오답 순위로 대신한다. */
-    function paintMemTop(m) {
-      var list = $("hmMemoList"), meta = $("hmMemoMeta");
-      if (!list) return;
-      var mem = m.memory;
-      var rows = (mem && mem.top3) ? mem.top3 : [];
-      if (meta) {
-        meta.textContent = mem ? ("취약 " + mem.weaks + " · 기억 " + mem.count) : "기억 없음";
-        if (mem) meta.title = "장기기억 active " + mem.count + "건 (규칙 " + mem.prefs + " · 사실 " + mem.facts + " · 취약 " + mem.weaks + ")";
-      }
-      if (!rows.length) {
-        var alt = (m.weak && m.weak.list) ? m.weak.list.slice(0, 3) : [];
-        if (!alt.length) {
-          list.innerHTML = '<p class="hm-empty">아직 취약점 기억이 없습니다. 일요일 20:30 주간 분석이 끝나면 여기에 TOP 3가 쌓입니다.</p>';
-          return;
-        }
-        list.innerHTML = alt.map(function (r, i) {
-          return '<div class="hm-memo-row">' +
-            '<span class="hm-memo-rank">' + (i + 1) + '</span>' +
-            '<span class="hm-memo-body"><span class="hm-memo-top"><b>' + h(r.name) + '</b><em>오답 ' + r.count + '건</em></span>' +
-            '<span class="hm-memo-sub">' + h((r.top || []).join(" · ") || "표시된 항목") + '</span></span></div>';
-        }).join("");
-        return;
-      }
-      list.innerHTML = rows.map(function (r, i) {
-        var conf = Math.round((Number(r.confidence) || 0) * 100);
-        var badge = r.kind === "inference" ? "취약 " + conf + "%" : (r.kind || "기억");
-        var sub = clip(r.body, 96);
-        return '<div class="hm-memo-row">' +
-          '<span class="hm-memo-rank">' + (i + 1) + '</span>' +
-          '<span class="hm-memo-body"><span class="hm-memo-top"><b>' + h(r.topic || r.title) + '</b><em>' + h(badge) + '</em></span>' +
-          '<span class="hm-memo-sub">' + h(r.title && r.topic ? (r.title + " — " + sub) : sub) + '</span></span></div>';
-      }).join("");
-    }
-
-    function paintWeak(m) {
-      $("hmWeakTotal").textContent = String(m.weak.total);
-      if (!m.weak.list.length) {
-        $("hmWeak").innerHTML = '<p class="hm-empty">오답·헷갈림 표시가 아직 없습니다. 틀린 문제에 표시가 쌓이면 여기에 순위가 나옵니다.</p>';
-        return;
-      }
-      var max = m.weak.list[0].count || 1;
-      $("hmWeak").innerHTML = m.weak.list.map(function (r, i) {
-        var pages = [];
-        if (r.pages["화안기"]) pages.push("화안기 " + r.pages["화안기"]);
-        if (r.pages["기술사"]) pages.push("기술사 " + r.pages["기술사"]);
-        var sub = (r.top.length ? r.top.join(" · ") : "표시된 항목") + " — " + pages.join(", ");
-        return '<div class="hm-weak-row">' +
-          '<span class="hm-rank">' + (i + 1) + "</span>" +
-          '<span class="hm-weak-body">' +
-            '<span class="hm-weak-top"><b>' + h(r.name) + "</b><em>" + r.count + "건</em></span>" +
-            '<span class="hm-weak-track"><i style="width:' + Math.max(8, Math.round(r.count / max * 100)) + '%"></i></span>' +
-            '<span class="hm-weak-sub">' + h(sub) + "</span>" +
-          "</span></div>";
-      }).join("");
-    }
-
-    function paintFocus(m) {
-      var top = m.weak.list[0];
-      var mem = m.memory;
-      paintFocusMeta(mem);
-      if (!top) {
-        if (mem && mem.weak) {
-          /* 오답 표시는 아직 없지만 장기기억이 가리키는 곳이 있으면 그걸 보여 준다 */
-          var mn = memN(mem.weak);
-          var isFire = /NFTC|화안기/.test(mem.weak.topic || "");
-          $("hmFocusTitle").innerHTML = h(mem.weak.topic) + " <i>기억 " + mn + "건</i>";
-          $("hmFocusTxt").textContent = "아직 이 화면의 오답 표시는 없지만, 누적 기억이 이곳을 가리킵니다 — " +
-            clip(mem.weak.body, 110);
-          $("hmFocusChips").innerHTML = "<span>" + h(mem.weak.topic) + "</span>" +
-            (mem.correction ? "<span>정정 반영</span>" : "");
-          $("hmFocusCta").href = isFire ? "./?v=27" : "pe.html?v=27";
-          $("hmFocusCta").textContent = (isFire ? "화안기 30문제" : "기술사 30문제") + " 풀러 가기 →";
-          return;
-        }
-        $("hmFocusTitle").textContent = "기록이 쌓이면 알려 드립니다";
-        $("hmFocusTxt").textContent = "오늘 문제를 풀고 틀린 문제에 표시를 남기면, 다음 화면에서 가장 약한 곳 한 곳을 골라 드립니다.";
-        $("hmFocusChips").innerHTML = "";
-        $("hmFocusCta").href = "./?v=27";
-        $("hmFocusCta").textContent = "화안기 30문제 풀러 가기 →";
-        return;
-      }
-      var pageName = top.page === "기술사" ? "기술사 30문제" : "화안기 30문제";
-      var href = top.page === "기술사" ? "pe.html?v=27" : "./?v=27";
-      $("hmFocusTitle").innerHTML = h(top.name) + " <i>" + top.count + "건</i>";
-      var det = top.top.length ? top.top.slice(0, 2).join(" · ") : "표시된 항목";
-      var extra = "";
-      if (mem && mem.weak) {
-        if (memHit(mem.weak.topic, top.name) || memHit(mem.weak.title, top.name)) {
-          extra += " 누적 기억에도 같은 곳이 " + memN(mem.weak) + "건으로 남아 있습니다.";
-        } else {
-          extra += " 누적 기억의 취약 1순위는 " + mem.weak.topic + "입니다.";
-        }
-      }
-      if (mem && mem.correction) extra += " 이 주제는 정정 이력이 있습니다 — " + clip(mem.correction.after, 70) + ".";
-      $("hmFocusTxt").textContent = "가장 많이 걸린 곳입니다 — " + det + ". " + pageName +
-        "에서 " + top.name + " 문항부터 다시 풀면 같은 함정을 두 번 맞지 않습니다." + extra;
-      var chips = top.top.map(function (t) { return "<span>" + h(t) + "</span>"; }).join("") ||
-        ("<span>" + h(top.name) + "</span>");
-      if (mem && mem.correction) chips += "<span>정정 반영</span>";
-      if (mem && mem.weak && (memHit(mem.weak.topic, top.name) || memHit(mem.weak.title, top.name))) {
-        chips += "<span>기억 " + memN(mem.weak) + "건</span>";
-      }
-      $("hmFocusChips").innerHTML = chips;
-      $("hmFocusCta").href = href;
-      $("hmFocusCta").textContent = pageName + " 풀러 가기 →";
-    }
-
-    /* 🎨 오답 단원 웹툰 복습 — 가장 약한 분야를 오늘 웹툰·교안으로 잇는다 */
-    function paintToon(m) {
-      var txt = $("hmToonTxt"), chips = $("hmToonChips"), meta = $("hmToonMeta");
-      var go = $("hmToonGo"), doc = $("hmToonDoc");
-      if (!txt || !go) return;
-      var top = (m.weak && m.weak.list && m.weak.list[0]) || null;
-      var mem = m.memory && m.memory.weak ? m.memory.weak : null;
-      var name = top ? top.name : (mem ? mem.topic : "");
-      var n = top ? top.count : (mem ? memN(mem) : 0);
-      var toon = "preview-private.html?date=" + m.today;
-      var docHref = "study.html#r-" + m.today;
-      if (!name) {
-        if (meta) meta.textContent = "오답 없음";
-        txt.textContent = "틀린 문제에 표시가 쌓이면, 그 단원의 예습 웹툰으로 바로 이어 드립니다.";
-        chips.innerHTML = "";
-        go.href = toon;
-        doc.href = docHref;
-        return;
-      }
-      if (meta) meta.textContent = top ? ("오답 " + n + "건") : "기억 " + n + "건";
-      txt.innerHTML = "가장 약한 곳은 <b>" + h(name) + "</b>입니다. 오늘 예습 웹툰과 교안에서 같은 원리를 다시 보고, " +
-        "저녁 서술형 3줄 골격으로 마무리하세요.";
-      chips.innerHTML = (top && top.top ? top.top.slice(0, 3) : []).map(function (t) { return "<span>" + h(t) + "</span>"; }).join("") ||
-        "<span>" + h(name) + "</span>";
-      go.href = toon;
-      go.textContent = "🎨 오늘 웹툰으로 복습";
-      doc.href = docHref;
-    }
-
     function paintWeek(m) {
       var max = Math.max(60, Math.max.apply(null, m.week.map(function (d) { return d.min; })));
       $("hmWeek").innerHTML = m.week.map(function (d) {
@@ -1984,12 +1697,7 @@
       paintHero(m);
       paintTiles(m);
       paintItems(m);
-      paintReview(m);
       paintTrend(m);
-      paintWeak(m);
-      paintMemTop(m);
-      paintFocus(m);
-      paintToon(m);
       paintWeek(m);
       paintWeekly(m);
       paintTop(st, !!st.live && !st.snap);

@@ -1,6 +1,6 @@
 (()=>{"use strict";
 const $=id=>document.getElementById("oq-"+id), get=(k)=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-let bank, key, state, tick, wrongOnly=false;
+let bank, key, state, tick;
 const openPads=new Set();
 function save(){set(key,JSON.stringify(state));}
 function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
@@ -11,10 +11,9 @@ function update(){
  if(secs===0&&!state.ended)end($("form").contains(document.activeElement));
 }
 function render(){
- const list=$("items");list.replaceChildren();let visible=0;
+ const list=$("items");list.replaceChildren();
  for(const [num,q] of bank.items.entries()){
-  const selected=state.answers[q.id],isCorrect=selected===q.answer;if(state.ended&&wrongOnly&&isCorrect)continue;
-  visible++;
+  const selected=state.answers[q.id];
   const f=node("fieldset",null,"question oq-question"),l=node("legend",null,"oq-legend");f.dataset.key=bank.edition+":"+q.id;l.append(node("span",q.group==="pe"?"기술사":"화재안전기준","badge"),document.createTextNode((num+1)+". "+q.stem));f.append(l);
   q.options.forEach((txt,k)=>{
    const la=node("label",null,"choice"),inpt=node("input");inpt.type="radio";inpt.name=q.id;inpt.value=String(k);inpt.checked=selected===k;inpt.disabled=state.ended;
@@ -29,7 +28,6 @@ function render(){
   pad.append(summary,surface);f.append(pad);
   list.append(f);
  }
- if(visible===0)list.append(node("p","이번 시험에서 틀린 문제는 없습니다."));
  $("form").querySelector(".submit").hidden=state.ended;
 }
 function end(focus){
@@ -50,8 +48,7 @@ function open(moveFocus=false){
 }
 $("start").addEventListener("click",()=>{state={deadline:Date.now()+25*60000,answers:{},ended:false};save();open(true);});
 $("form").addEventListener("submit",e=>{e.preventDefault();if(!state.ended)end(true);});
-$("wrong").addEventListener("click",()=>{wrongOnly=!wrongOnly;$("wrong").setAttribute("aria-pressed",String(wrongOnly));$("wrong").textContent=wrongOnly?"전체 문제 보기":"틀린 문제만 보기";render();$("items").scrollIntoView({block:"start"});});
-$("reset").addEventListener("click",()=>{wrongOnly=false;$("wrong").setAttribute("aria-pressed","false");$("wrong").textContent="틀린 문제만 보기";$("results").hidden=true;state={deadline:Date.now()+25*60000,answers:{},ended:false};save();open(true);});
+$("reset").addEventListener("click",()=>{$("results").hidden=true;state={deadline:Date.now()+25*60000,answers:{},ended:false};save();open(true);});
 const defaults={active:"w01-d01-r2",rounds:[
  {id:"w01-d01-r2",label:"제1강 · 연소의 성질과 반응식",file:"objective-w01-d01-r2.json"},
  {id:"2026-12-20-v1",label:"2026년 12월 20일 · 연습 회차",file:"objective-2026-12-20-v1.json"}
