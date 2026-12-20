@@ -1040,3 +1040,20 @@ html:is([data-editorial],[data-fxt]) .ed-frontpage .ed-primary-actions a+a{
  .ed-frontpage .ed-frontpage-story{display:block}
  .ed-frontpage .ed-today-figure{margin:0}
 }
+
+/* Special lessons share the site's existing Study tab and scroll container. */
+.ed-special-lessons[hidden],.ed-special-lessons [hidden]{display:none!important}
+html:is([data-editorial],[data-fxt]) body[data-ed-page=study][data-ed-special] main.container > :not(.ed-special-lessons,[role=dialog],dialog){
+ display:none!important;
+}
+.ed-special-lessons{margin:0 auto 14px;max-width:min(100%,1030px);min-width:0}
+.ed-special-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:0 0 10px;padding:8px 10px;
+ border:1px solid var(--atlas-line,var(--ed-line));border-radius:12px;background:var(--atlas-panel,var(--ed-panel));color:var(--atlas-ink,var(--ed-ink))}
+.ed-special-bar b{font-size:14px;white-space:nowrap}
+.ed-special-menu{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px;min-width:0}
+.ed-special-bar a{border-radius:8px;padding:5px 8px;min-height:36px;display:inline-flex;align-items:center;
+ text-decoration:none;color:var(--ed-accent);font-weight:740}
+.ed-special-bar a[aria-current=page]{background:var(--fq-status-busy-bg,var(--ed-wash));color:var(--fq-status-busy,var(--ed-ink))}
+.ed-special-bar .ed-special-back{margin-inline-start:auto;border:1px solid var(--atlas-line,var(--ed-line))}
+.ed-special-status{padding:10px 12px;color:var(--ed-muted);line-height:1.5}
+.ed-special-frame{display:block;border:0;width:100%;max-width:100%;height:340px;background:transparent}

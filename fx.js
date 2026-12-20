@@ -6810,6 +6810,92 @@
         badge.replaceChildren(mark);
       }
     }
+    function specialLessonId(path) {
+      return typeof path==='string' ? path.match(/^special\/(sp-\d{2})\.html(?:#[a-zA-Z0-9_-]+)?$/)?.[1] || '' : '';
+    }
+    function specialLessonURL(id) {
+      const u=new URL('study.html',base);
+      u.searchParams.set('lesson',id);
+      return u.href;
+    }
+    function initSpecialLessons(main) {
+      const requested=new URLSearchParams(location.search).get('lesson')||'';
+      const selected=/^sp-\d{2}$/.test(requested) ? requested : '';
+      const today=new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);
+      const wrap=document.createElement('section');
+      wrap.className='ed-special-lessons';
+      wrap.setAttribute('aria-label','특별강의');
+      wrap.hidden=!selected;
+      main.prepend(wrap);
+      const bar=document.createElement('header');bar.className='ed-special-bar';
+      const label=document.createElement('b');label.textContent='특별강의';
+      const menu=document.createElement('nav');menu.className='ed-special-menu';menu.setAttribute('aria-label','특별강의 회차');
+      bar.append(label,menu);wrap.append(bar);
+      if(selected){
+        document.body.dataset.edSpecial=selected;
+        const back=document.createElement('a');back.className='ed-special-back';back.href=new URL('study.html',base).href;
+        back.textContent='정규 강의 목록';bar.append(back);
+      }
+      const status=document.createElement('p');status.className='ed-special-status';status.setAttribute('role','status');
+      if(selected){status.textContent='교안 불러오는 중…';wrap.append(status);}
+      const fallback=msg=>{if(selected){status.hidden=false;status.textContent=msg;}};
+      fetch(new URL('data/home-lesson.json',base),{cache:'no-cache'}).then(res=>{
+        if(!res.ok)throw Error('manifest');return res.json();
+      }).then(data=>{
+        if(data?.schema!=='fire-quiz/home-lesson@1')throw Error('schema');
+        const lessons=Object.entries(data.lessons||{}).filter(([day,v])=>
+          /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&v?.kind==='특별강의'&&specialLessonId(v.href)&&typeof v.title==='string'&&v.title.trim()
+        ).sort(([a],[b])=>b.localeCompare(a));
+        for(const [day,lesson] of lessons){
+          const id=specialLessonId(lesson.href);
+          const link=document.createElement('a');link.href=specialLessonURL(id);
+          link.textContent=id.toUpperCase()+' · '+day.slice(5).replace('-','/');
+          link.title=lesson.title.trim().slice(0,120);
+          link.setAttribute('aria-label',link.textContent+' '+link.title);
+          if(id===selected)link.setAttribute('aria-current','page');
+          menu.append(link);
+        }
+        wrap.hidden=!selected&&!lessons.length;
+        if(!selected)return;
+        const entry=lessons.find(([,lesson])=>specialLessonId(lesson.href)===selected);
+        if(!entry){fallback('이 특별강의는 아직 공개되지 않았거나 목록에 없습니다.');return;}
+        const lesson=entry[1];
+        const frame=document.createElement('iframe');frame.className='ed-special-frame';frame.hidden=true;
+        frame.title=lesson.title.trim().slice(0,120);
+        const src=new URL('special/'+selected+'.html',base);
+        // Source comes only from the validated same-origin published manifest.
+        let ro=null, queued=0;
+        const syncTheme=()=>{frame.style.colorScheme=root.dataset.theme==='dark'?'dark':'light';};
+        function fit(){
+          cancelAnimationFrame(queued);
+          queued=requestAnimationFrame(()=>{
+            const story=frame.contentDocument?.querySelector('main');
+            if(!story||frame.hidden)return;
+            const size=Math.max(300,Math.ceil(story.getBoundingClientRect().height)+6);
+            if(frame.offsetHeight!==size)frame.style.height=size+'px';
+          });
+        }
+        syncTheme();
+        new MutationObserver(()=>{syncTheme();fit();}).observe(root,{attributes:true,attributeFilter:['data-theme']});
+        frame.addEventListener('load',()=>{
+          const doc=frame.contentDocument;
+          const story=doc?.querySelector('main');
+          if(!story||!doc.getElementById(selected.toUpperCase())){
+            frame.hidden=true;fallback('교안을 열지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.');return;
+          }
+          const css=doc.createElement('style');
+          css.textContent='html,body{margin:0!important;min-height:0!important;background:transparent!important}main{max-width:none!important;margin:0!important;padding:0!important}main>nav,main a.back[href="#top"]{display:none!important}main>section{margin:0!important}';
+          doc.head.append(css);
+          status.hidden=true;frame.hidden=false;fit();
+          if(ro)ro.disconnect();
+          ro=new ResizeObserver(fit);ro.observe(story);
+          doc.fonts?.ready?.then(fit);
+        });
+        frame.src=src.href;
+        wrap.append(frame);
+      }).catch(()=>fallback('특별강의 목록을 확인하지 못했습니다. 인터넷 연결을 확인해 주세요.'));
+    }
+
     if (here==='home.html') {
       const stats=document.querySelector('.hm-tiles');
       if(stats){
@@ -6834,8 +6920,22 @@
           if(typeof path!=='string'||!pattern.test(path))return null;
           const dir=new URL('./',base), u=new URL(path,dir);return u.origin===dir.origin&&u.pathname.startsWith(dir.pathname)?u:null;
         };
-        let seenLessonDate='', editionSeq=0, renderedDate='';
+        let seenLessonDate='', editionSeq=0, renderedDate='', todaySpecial='';
+        const todayList=today.querySelector('#hmItems');
+        function syncTodayLessonLink(){
+          const link=todayList?.querySelector('[data-tick="todaydoc"] ~ .hm-ck-main');
+          if(!link)return;
+          if(todaySpecial){
+            if(!link.dataset.edDefaultHref)link.dataset.edDefaultHref=link.getAttribute('href');
+            link.href=specialLessonURL(todaySpecial);
+          } else if(link.dataset.edDefaultHref){
+            link.setAttribute('href',link.dataset.edDefaultHref);
+            delete link.dataset.edDefaultHref;
+          }
+        }
+        if(todayList)new MutationObserver(syncTodayLessonLink).observe(todayList,{childList:true});
         function clearFrontpage(copy){
+          todaySpecial='';syncTodayLessonLink();
           grid.querySelector('.ed-today-figure')?.remove();grid.querySelector('.ed-frontpage-brief')?.remove();lead.classList.remove('ed-has-cover');
           kicker.textContent='오늘의 학습';todayHeading.textContent='오늘의 학습';todayCopy.textContent=copy;
           todayLink.href='study.html';todayLink.textContent='강의 목록 ›';renderedDate='';
@@ -6859,7 +6959,8 @@
             const custom=typeof row.summary==='string'?row.summary.trim().slice(0,240):'';
             const sentence=t=>t+(/[.?!。]$/.test(t)?'':'.');
             todayCopy.textContent=custom||row.title.trim().slice(0,120)+'의 핵심 원리와 적용 조건을 교안에서 확인합니다.';
-            todayLink.href=href.href;todayLink.textContent='교안 읽기 ›';
+            todaySpecial=specialLessonId(row.href);syncTodayLessonLink();
+            todayLink.href=todaySpecial?specialLessonURL(todaySpecial):href.href;todayLink.textContent='교안 읽기 ›';
             const previous=grid.querySelector('.ed-today-figure');
             grid.querySelector('.ed-frontpage-brief')?.remove();
             const src=localAsset(row.image,/^assets\/(?:study|home-lesson)\/[a-zA-Z0-9/_-]+\.(?:svg|webp|png|jpe?g)$/i);
@@ -6909,6 +7010,7 @@
     if (here==='study.html') {
       const main=document.querySelector('main');
       if(main) {
+        initSpecialLessons(main);
         const shell=document.createElement('details');shell.className='ed-study-toc';
         const label=document.createElement('summary');label.textContent='이 강의 목차';
         const ol=document.createElement('ol');shell.append(label,ol);
