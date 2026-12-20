@@ -7012,8 +7012,8 @@
         const overview=document.createElement('div');overview.className='ed-hm-overview';
         hero.before(overview);const lead=document.createElement('section');lead.className='ed-study-lead';
         lead.classList.add('ed-frontpage');
-        lead.innerHTML='<header class="ed-frontpage-mast"><span>소방패스 학습신문</span><time></time></header><div class="ed-frontpage-grid"><div class="ed-frontpage-story"><span class="ed-kicker">오늘의 학습</span><h1>오늘의 학습</h1><p class="ed-frontpage-deck">오늘 공개된 교안과 핵심 개념을 확인하세요.</p><div class="ed-primary-actions"><a href="study.html">강의 목록 ›</a><a href="objective.html">객관식 ›</a></div></div></div>';
-        const todayHeading=lead.querySelector('h1'), todayCopy=lead.querySelector('.ed-frontpage-deck'), todayLink=lead.querySelector('.ed-primary-actions a');
+        lead.innerHTML='<header class="ed-frontpage-mast"><span>소방패스 학습신문</span><time></time></header><div class="ed-frontpage-grid"><div class="ed-frontpage-story"><span class="ed-kicker">오늘의 학습</span><h1>오늘의 학습</h1><p class="ed-frontpage-deck">오늘 공개된 교안과 핵심 개념을 확인하세요.</p><div class="ed-primary-actions"><button type="button" class="ed-hero-flash" data-fx-flash-open>플래시암기 <span>20장</span></button></div></div></div>';
+        const todayHeading=lead.querySelector('h1'), todayCopy=lead.querySelector('.ed-frontpage-deck');
         const todayLine=lead.querySelector('time'), kicker=lead.querySelector('.ed-kicker'), grid=lead.querySelector('.ed-frontpage-grid');
         const dateKst=()=>new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);
         const weekdayFmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',weekday:'long'});
@@ -7039,7 +7039,7 @@
           todaySpecial='';syncTodayLessonLink();
           grid.querySelector('.ed-today-figure')?.remove();grid.querySelector('.ed-frontpage-brief')?.remove();lead.classList.remove('ed-has-cover','ed-feature-hero');
           kicker.textContent='오늘의 학습';todayHeading.textContent='오늘의 학습';todayCopy.textContent=copy;
-          todayLink.href='study.html?view=regular';todayLink.textContent='강의 목록 ›';renderedDate='';
+          renderedDate='';
         }
         function updateHomeLesson(force){
           const d=dateKst();if(!force&&d===seenLessonDate)return;
@@ -7062,7 +7062,6 @@
             const sentence=t=>t+(/[.?!。]$/.test(t)?'':'.');
             todayCopy.textContent=custom||row.title.trim().slice(0,120)+'의 핵심 원리와 적용 조건을 교안에서 확인합니다.';
             todaySpecial=embeddedLessonId(row.href);syncTodayLessonLink();
-            todayLink.href=todaySpecial?embeddedLessonURL(todaySpecial):href.href;todayLink.textContent='교안 읽기 ›';
             const previous=grid.querySelector('.ed-today-figure');
             grid.querySelector('.ed-frontpage-brief')?.remove();
             const src=localAsset(row.image,/^assets\/(?:study|home-lesson)\/[a-zA-Z0-9/_-]+\.(?:svg|webp|png|jpe?g)$/i);

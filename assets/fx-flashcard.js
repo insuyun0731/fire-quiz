@@ -5,7 +5,7 @@
    numbers(item·value·unit·scope·why)와 trap 을 읽어, 질문 → 정답(수치+단위+WHY)
    플래시카드 모달을 띄웁니다.
 
-   · 범위: '오늘 회차만' / '전체 누적 랜덤 10장'
+   · 범위: '최근 + 누적 20장' / '누적 랜덤 20장'
    · 카드를 누르면(또는 Enter·Space) 뒤집혀 정답·WHY·조건·함정이 나옵니다.
    · [다시 볼래요]는 카드를 맨 뒤로 보내고, [외웠어요]는 덱에서 뺍니다.
    · 3분 타이머는 참고용입니다(시간이 다 돼도 학습을 막지 않음).
@@ -293,8 +293,8 @@
           '<button type="button" class="fxf-x" data-fxf-close aria-label="닫기">✕</button>' +
         '</div>' +
         '<div class="fxf-modes" role="group" aria-label="출제 범위">' +
-          '<button type="button" class="fxf-mode is-on" data-fxf-mode="today" aria-pressed="true">오늘 회차만</button>' +
-          '<button type="button" class="fxf-mode" data-fxf-mode="all" aria-pressed="false">전체 누적 랜덤 10장</button>' +
+          '<button type="button" class="fxf-mode is-on" data-fxf-mode="today" aria-pressed="true">최근 + 누적 20장</button>' +
+          '<button type="button" class="fxf-mode" data-fxf-mode="all" aria-pressed="false">누적 랜덤 20장</button>' +
         '</div>' +
         '<div class="fxf-body">' +
           '<div class="fxf-meta"><span id="fxfScope"></span><span id="fxfCount" aria-live="polite"></span></div>' +
@@ -376,7 +376,7 @@
     var root = st.el;
     var isToday = st.todayDate === todayKey();
     var todayBtn = root.querySelector('[data-fxf-mode="today"]');
-    if (todayBtn) todayBtn.textContent = isToday ? "오늘 회차만" : (st.todayDate ? "최근 회차 " + shortDate(st.todayDate) : "오늘 회차만");
+    if (todayBtn) todayBtn.textContent = (isToday ? "오늘" : "최근") + " + 누적 20장";
     var modes = root.querySelectorAll("[data-fxf-mode]");
     for (var i = 0; i < modes.length; i++) {
       var on = modes[i].getAttribute("data-fxf-mode") === st.mode;
@@ -393,7 +393,7 @@
     if (!stage) return;
 
     if (st.done) {
-      if (scope) scope.textContent = st.mode === "all" ? "전체 누적 랜덤" : (isToday ? "오늘 회차" : "최근 회차") + " " + shortDate(st.todayDate);
+      if (scope) scope.textContent = st.mode === "all" ? "누적 랜덤" : "최근 회차 + 누적";
       if (count) count.textContent = "완료";
       if (bar) bar.style.width = "100%";
       actions.hidden = true;
@@ -408,7 +408,7 @@
             (st.again ? ' <b>다시 볼래요</b>로 ' + st.again + '번 더 봤습니다.' : '') + '<br />' + h(leftTxt) + '</p>' +
           '<div class="fxf-done-acts">' +
             '<button type="button" data-fxf-restart>같은 범위로 한 번 더</button>' +
-            '<button type="button" data-fxf-mode="all">전체 누적 랜덤 10장</button>' +
+            '<button type="button" data-fxf-mode="all">누적 랜덤 20장</button>' +
           '</div>' +
         '</div>';
       if (note) note.textContent = "외운 카드는 이번 3분 컷에서만 셉니다. 새로운 회차가 올라오면 오늘 회차 카드가 바뀝니다.";
@@ -439,15 +439,13 @@
     if (scope) {
       scope.textContent = st.mode === "all"
         ? "전체 누적 " + st.cards.length + "장 중 랜덤 " + st.total + "장"
-        : (isToday ? "오늘 회차" : "최근 회차") + " " + shortDate(st.todayDate) + " · " + st.total + "장";
+        : (isToday ? "오늘 회차" : "최근 회차") + " " + shortDate(st.todayDate) + " + 누적 · " + st.total + "장";
     }
     if (count) count.textContent = "남은 " + st.deck.length + "장 · 외운 " + st.mastered + "장";
     if (bar) bar.style.width = (st.total ? Math.round(st.mastered / st.total * 100) : 0) + "%";
     stage.innerHTML = cardHtml(cur);
     if (note) {
-      note.textContent = st.mode === "all"
-        ? "전체 회차에서 무작위로 10장을 골랐습니다. 모르면 [다시 볼래요]로 맨 뒤에 보내세요."
-        : "라디오 회차의 핵심 수치를 3분 안에 훑습니다. 카드를 누르면 정답과 WHY가 나옵니다.";
+      note.textContent = st.total < 20 ? "현재 불러온 원자료로 " + st.total + "장만 제공할 수 있습니다." : st.mode === "all" ? "기존 라디오 수치 카드에서 무작위 20장을 골랐습니다." : "최근 회차 카드부터 보고 이전 회차를 보태 20장을 공부합니다.";
     }
   }
 
@@ -520,12 +518,22 @@
     }
     return a;
   }
+  function chooseDeck(mode, cards, date) {
+    var source = mode === "all" ? shuffle(cards) : cards.slice().sort(function (a, b) {
+      return Number(b.date === date) - Number(a.date === date) || b.date.localeCompare(a.date);
+    });
+    var used = new Set();
+    return source.filter(function (c) {
+      var k = String(c.item || "").normalize("NFKC").trim().replace(/\s+/g, "").toLowerCase();
+      if (!k || !String(c.value == null ? "" : c.value).trim() || used.has(k)) return false;
+      used.add(k);
+      return true;
+    }).slice(0, 20);
+  }
   function startDeck(mode) {
     if (!st.loaded) { render(); return; }
     st.mode = (mode === "all") ? "all" : "today";
-    var deck;
-    if (st.mode === "all") deck = shuffle(st.cards).slice(0, Math.min(10, st.cards.length));
-    else deck = st.todayCards.slice();
+    var deck = chooseDeck(st.mode, st.cards, st.todayDate);
     st.deck = deck;
     st.total = deck.length;
     st.mastered = 0;
