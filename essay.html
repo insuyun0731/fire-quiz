@@ -413,6 +413,7 @@
   <!-- 글자 크기 3단계 — 소·중·대 (2026-12-11) -->
   <link rel="stylesheet" href="assets/fx-readability.css?v=6" />
   <script src="assets/fx-readability.js?v=3"></script>
+  <link rel="stylesheet" href="assets/exam-round-v1.css?v=1" />
 <style>
 #essayWrap .es-answer-wrap{margin-top:1rem}
 #essayWrap .es-answer-sheet,#essayWrap .es-explanation{border:1px solid var(--es-line);border-radius:.8rem;padding:clamp(.7rem,2.3vw,1.15rem);min-width:0}
@@ -498,14 +499,16 @@ html[data-fxt-size] #essayWrap :is(.es-answer-sheet,.es-explanation) .es-panel-h
   </header>
 
   <main class="container">
-    <section class="card intro-card" id="introCard">
-      <h1 id="introTitle">✍️ 소방기술사 서술형 예상문제</h1>
-      <p id="introSummary">회차를 불러오는 중입니다.</p>
-      <div class="meta-row" id="introMeta"></div>
-      <div class="guide-box guide-global">
-        <b>답안 작성 안내</b>
-        <p>배점에 맞춰 목차와 본문을 쓴 뒤 모범답안과 대조하세요. <b>모범답안 표시</b>와 <b>해설 표시</b>는 필요한 때 따로 누르세요.</p>
-      </div>
+    <section class="card intro-card exam-round-card" id="essayRound" aria-labelledby="introTitle">
+      <p class="exam-round-kicker">회차 안내</p>
+      <h1 id="introTitle">서술형 예상문제</h1>
+      <p class="exam-round-date" id="essayRoundDate">회차 확인 중</p>
+      <div class="meta-row exam-round-meta" id="introMeta"></div>
+      <details class="exam-round-more">
+        <summary>출제 범위·작성 안내</summary>
+        <p id="introSummary"></p>
+        <p>답안을 먼저 써 보세요. 모범답안과 해설은 문항마다 따로 열 수 있습니다.</p>
+      </details>
     </section>
 
     <!-- 🔍 서술형 검색 (2026-12-09 5차 13번) -->
@@ -980,7 +983,9 @@ html[data-fxt-size] #essayWrap :is(.es-answer-sheet,.es-explanation) .es-panel-h
       document.title = "✍️ 서술형 예상문제 (" + (round.label || round.id) + ")";
 
       const title = document.getElementById("introTitle");
-      if (title) title.textContent = "✍️ 서술형 예상문제 · " + (round.label || round.id);
+      if (title) title.textContent = "서술형 예상문제";
+      const roundDate = document.getElementById("essayRoundDate");
+      if (roundDate) roundDate.textContent = round.label || String(round.id);
       const summary = document.getElementById("introSummary");
       if (summary) summary.textContent = round.summary || "";
       const meta = document.getElementById("introMeta");

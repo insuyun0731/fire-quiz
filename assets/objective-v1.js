@@ -55,7 +55,11 @@ $("reset").addEventListener("click",()=>{wrongOnly=false;$("wrong").setAttribute
 fetch("data/objective-2026-12-20-v1.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("data");return r.json();}).then(b=>{
  if(b.items?.length!==50||b.items.filter(x=>x.group==="pe").length!==35||b.items.filter(x=>x.group==="nf").length!==15||new Set(b.items.map(x=>x.id)).size!==50||b.items.some(x=>x.options.length!==4||new Set(x.options).size!==4||!Number.isInteger(x.answer)||x.answer<0||x.answer>3))throw Error("bad bank");
  bank=b;key="fq_objective_edition_"+b.edition;
+ const date=/^(\d{4})-(\d{2})-(\d{2})(?:-|$)/.exec(String(b.edition));
+ const label=date?date[1]+"년 "+Number(date[2])+"월 "+Number(date[3])+"일":"";
+ $("round-date").textContent=[label,String(b.title||"").trim()||"연습 회차"].filter(Boolean).join(" · ");
+ document.title="객관식 50문제 · "+(label?label+" · ":"")+"소방패스";
  try{state=JSON.parse(get(key));if(!state||typeof state.deadline!=="number"||!state.answers)state=null;}catch{state=null;}
  $("data-status").textContent="";$("start").disabled=false;if(state)open();
-}).catch(()=>{$("data-status").textContent="문항을 불러오지 못했습니다. 페이지를 새로고침해 주세요."});
+}).catch(()=>{$("round-date").textContent="회차 정보 없음";$("data-status").textContent="문항을 불러오지 못했습니다. 페이지를 새로고침해 주세요."});
 })();
