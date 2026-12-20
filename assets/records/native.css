@@ -28,3 +28,36 @@ body.records-native :is(#dashboard,.hero) .btn--primary:not([disabled]){
 html[data-theme=dark] body.records-native :is(#dashboard,.hero) .btn--primary:not([disabled]){
  color:#242a39!important;background:#f0bf9e!important;border-color:#f0bf9e!important
 }
+
+/* Native records: keep the daily tools visible and fold occasional detail. */
+body.records-native{
+ --record-paper:#fffaf3;--record-wash:#f4ecdf;--record-line:#d9cabc;--record-ink:#303648;--record-muted:#594e47;
+ --record-gap:clamp(12px,2vw,22px);--record-inset:clamp(10px,2vw,20px)
+}
+html[data-theme=dark] body.records-native{
+ --record-paper:#242b3c;--record-wash:#30374a;--record-line:#575066;--record-ink:#fbefe4;--record-muted:#ded1d2
+}
+html:root body.records-native>.hero{margin:0 auto;padding:var(--record-inset);background:transparent!important;border:0!important}
+body.records-native>.hero>.hero__inner{
+ padding:var(--record-inset);border:1px solid var(--record-line);border-radius:16px;
+ background:var(--record-paper);color:var(--record-ink)
+}
+body.records-native>.layout{gap:var(--record-gap);padding-top:0}
+body.records-native>.layout > :is(.card,.records-more){min-width:0}
+body.records-native .records-more{
+ grid-column:1/-1;min-width:0;background:var(--record-paper);color:var(--record-ink);
+ border:1px solid var(--record-line);border-radius:14px
+}
+body.records-native .records-more>summary{
+ display:flex;list-style:none;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
+ min-height:52px;padding:9px var(--record-inset);box-sizing:border-box;color:var(--record-ink)
+}
+body.records-native .records-more>summary::-webkit-details-marker{display:none}
+body.records-native .records-more>summary::after{content:"+";font-size:20px;line-height:1;color:var(--record-muted)}
+body.records-native .records-more[open]>summary::after{content:"−"}
+body.records-native .records-more>summary:focus-visible{outline:2px solid #a77750;outline-offset:-3px;border-radius:12px}
+body.records-native .records-more>summary strong{display:block;font-size:clamp(14px,1.7vw,17px);line-height:1.35}
+body.records-native .records-more>summary small{display:block;margin-top:3px;color:var(--record-muted);font-size:11px;line-height:1.4}
+body.records-native .records-more-body{display:grid;gap:var(--record-gap);padding:0 var(--record-inset) var(--record-inset)}
+body.records-native .records-more-body .card{min-width:0;background:var(--record-wash);box-shadow:none}
+body.records-native>.footer{padding-block:15px;margin-block:0}

@@ -37,7 +37,7 @@ const DL = "fq-dl";
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
 // Only the reusable UI assets use a warm fast path. Content keeps network-first.
-const SHELL_REV = "2026-12-20-native-records-57";
+const SHELL_REV = "2026-12-20-shared-mast-listen-58";
 const SHELL = "fq-shell-" + SHELL_REV;
 const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 
@@ -152,7 +152,7 @@ function norm(href) {
   return u.href;
 }
 
-const SHELL_FILES = new Set(["fx.css", "fx.js", "assets/editorial-ui.css", "assets/route-nav-compact-v1.css", "assets/fx-readability.css", "assets/fx-readability.js", "assets/fx-ambient.js", "fx-offline.js"]);
+const SHELL_FILES = new Set(["fx.css", "fx.js", "assets/editorial-ui.css", "assets/route-nav-compact-v1.css", "assets/fx-readability.css", "assets/fx-readability.js", "assets/fx-ambient.js", "assets/records/native.css", "fx-offline.js"]);
 const LEGACY_ICONS = Object.freeze(Object.assign(Object.create(null), {
   "icons/icon-192.png":"sobang-v8-192.png", "icons/icon-512.png":"sobang-v8-512.png",
   "icons/icon-maskable-512.png":"sobang-v8-512-mask.png", "icons/apple-touch-icon.png":"sobang-v8-touch.png",

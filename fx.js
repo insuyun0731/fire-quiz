@@ -6678,6 +6678,21 @@
     root.dataset.editorial = theme === 'mint' ? 'mint' : 'journal';
     document.body.dataset.edPage = here.replace(/\.html$/, '');
     const base = document.currentScript && document.currentScript.src || location.href;
+    // The global masthead is the site brand; page names belong in the selected tab and body.
+    const mast=nav.closest('.topbar')?.querySelector('.hub-top');
+    if(mast){
+      mast.classList.add('sp-common-mast');
+      const brand=mast.querySelector('.hub-brand');
+      if(brand){
+        const name=brand.querySelector('b') || brand.prepend(document.createElement('b')) || brand.querySelector('b');
+        name.textContent='소방패스';
+        brand.querySelectorAll('em').forEach(node=>{node.hidden=true;});
+      }
+      const mark=mast.querySelector('.hub-logo');
+      if(mark && !mark.querySelector('img')){
+        const img=document.createElement('img');img.src=new URL('icons/sobang-v8-192.png',base).href;img.alt='';mark.replaceChildren(img);
+      }
+    }
     // Shared skin is already loaded by fx.css before paint.
     document.querySelectorAll('link[rel="apple-touch-icon"],link[rel="icon"]').forEach(link=>{
       link.href=new URL(link.rel==='icon'?'icons/sobang-v8-192.png':'icons/sobang-v8-touch.png',base).href;
@@ -7081,7 +7096,7 @@
       const main=document.querySelector('main');
       if(main) {
         initEmbeddedLessons(main);
-        const title=document.querySelector('.topbar .hub-brand b');if(title)title.textContent='강의';
+
         const toolsFold=document.createElement('details');toolsFold.className='ed-legacy-study-tools';
         const toolsLabel=document.createElement('summary');toolsLabel.textContent='교안 검색';toolsFold.append(toolsLabel);
         const putStudyBar=()=>{

@@ -128,3 +128,45 @@ html:is([data-editorial],[data-fxt]) body[data-ed-page=study][data-ed-special] m
 
 /* The independent records stopwatch keeps its layout and stored durations. */
 body:has(.sp-record-nav) .tabs[aria-label="공부 도구 선택"] > [role="tab"]{min-height:44px}
+
+/* Lecture choices: separate the current lesson links from the archive. */
+body[data-ed-page="study"] .ed-special-bar{margin-block-end:14px}
+body[data-ed-page="study"] .ed-lesson-picker[open] .ed-special-menu{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,6.5rem),1fr));gap:8px;
+ margin:0;padding:8px .72rem;max-height:42vh;overflow:auto;
+}
+body[data-ed-page="study"] .ed-lesson-picker .ed-special-menu>a{
+ box-sizing:border-box;min-height:44px;padding:8px .65rem;border:1px solid var(--atlas-line,var(--ed-line));
+ white-space:normal;overflow-wrap:anywhere;
+}
+body[data-ed-page="study"] .ed-lesson-picker>a.ed-special-back{
+ box-sizing:border-box;min-height:44px;margin:.12rem .72rem .72rem;
+}
+body[data-ed-page="study"] .ed-lesson-picker a:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+
+/* Keep the essay switcher and its compact menu in one row on tablets.
+   An opened menu takes the full row so its round and search remain legible. */
+@media (min-width:621px) and (max-width:1100px){
+ html:root body[data-ed-page="essay"] .topbar .ed-quiz:has(+.ed-essay-tools:not([open])){
+  display:inline-grid!important;width:calc(64% - 6px);margin:6px 8px 3px 2%;vertical-align:middle;
+ }
+ html:root body[data-ed-page="essay"] .topbar .ed-essay-tools:not([open]){
+  display:inline-block;box-sizing:border-box;width:calc(32% - 6px);margin:6px 0 3px;vertical-align:middle;
+ }
+}
+
+/* When opened, the objective round chooser must not stay squeezed next to Start. */
+@media (max-width:620px){
+body[data-ed-page="objective"] #oq-main .exam-round-actions{
+ display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;
+}
+body[data-ed-page="objective"] #oq-main .exam-round-actions:has(.exam-round-more[open]){
+ grid-template-columns:minmax(0,1fr);
+}
+body[data-ed-page="objective"] #oq-start{justify-self:start;min-height:44px}
+body[data-ed-page="objective"] #oq-main .exam-round-more{
+ border:1px solid var(--exam-round-edge);border-radius:8px;padding-inline:.65rem;
+}
+body[data-ed-page="objective"] #oq-main .exam-round-more>summary{line-height:1.3;overflow-wrap:anywhere}
+body[data-ed-page="objective"] #oq-main .exam-round-more[open] :is(label,select,p){max-width:100%}
+}

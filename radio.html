@@ -289,7 +289,34 @@
        📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 수치 암기송 을 한 번에 하나만 보여 준다.
        상단 스위치(.rtabs)와 듣기 화면은 radio.html 정적 마크업이고, 여기서는 아래 두 화면의
        카드 모양만 그린다. 색은 fx.css 토큰만 쓴다. */
-    .rview[hidden] { display: none !important; }
+    .rview[hidden], .ep-tab[hidden], #epEmpty[hidden] { display: none !important; }
+    #view-listen .listen-companion {
+      box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;
+      padding:clamp(10px,1.8vw,18px);margin:10px 0 12px;border:1px solid var(--atlas-line,var(--line));
+      border-radius:15px;background:var(--atlas-panel,var(--card));color:var(--atlas-ink,var(--ink));
+    }
+    #view-listen .listen-companion.is-empty { grid-template-columns:minmax(0,1fr) auto; }
+    .listen-companion img { width:clamp(45px,7vw,72px);aspect-ratio:1;object-fit:cover;border-radius:9px;display:block; }
+    .listen-companion-main { min-width:0;word-break:keep-all;overflow-wrap:anywhere; }
+    .listen-companion-k { display:block;font-size:11px;font-weight:800;color:var(--atlas-accent,var(--blue-d)); }
+    .listen-companion h2 { font-size:clamp(15px,2vw,20px);margin:2px 0;line-height:1.24; }
+    .listen-companion p { color:var(--atlas-muted,var(--ink-3));font-size:12px;margin:3px 0 0;line-height:1.45; }
+    .listen-companion-actions { display:flex;align-items:center;gap:4px; }
+    .listen-companion-actions button { min-height:44px;padding:0 9px;white-space:nowrap;font:inherit;font-size:11px;font-weight:750; }
+    #view-listen .ep>.player-card:first-child{margin-top:8px}
+    #view-listen .ep>.cover{margin-block:12px}
+    #view-listen .ep-arch-push{height:0!important}
+    #listenSearch { padding:0;margin:10px 0 14px; }
+    .listen-tools > summary{min-height:38px;display:flex;align-items:center;cursor:pointer}
+    .listen-tools > summary::before{content:"▸";margin-inline-end:.4em}
+    .listen-tools[open] > summary::before{content:"▾"}
+    @media(max-width:430px){
+      #view-listen .listen-companion{gap:6px 9px;grid-template-columns:auto minmax(0,1fr)}
+      .listen-companion-actions{grid-column:1/-1;justify-content:flex-end}
+      .listen-companion.is-empty .listen-companion-actions{grid-column:auto}
+      #view-listen .listen-companion.is-empty{grid-template-columns:minmax(0,1fr)}
+      #view-listen .listen-companion.is-empty .listen-companion-actions{justify-content:flex-start}
+    }
     .prog-bar { max-width: 720px; margin: 12px auto 0; padding: 0 14px; }
     .prog {
       background: var(--card); border: 1px solid var(--line); border-radius: 18px;
@@ -968,7 +995,7 @@
 
 
   <!-- 🔍 라디오 검색 (2026-12-09 5차 13번) — 첫 화면은 재생기부터. 검색은 한 줄로 접어 둔다 -->
-  <div class="container" style="padding-top:8px;">
+  <div class="container" id="listenSearch">
     <details class="fold fold-search">
       <summary><span aria-hidden="true">🔍</span> <b class="fold-n">회차·마당 검색</b><span class="fold-t">회차 제목과 마당 본문에서 찾기</span><i class="fold-i" aria-hidden="true">▾</i></summary>
       <div class="fx5-search" id="rdSearch">
@@ -985,7 +1012,7 @@
   </div>
 
   <main class="container">
-
+    <article class="card" id="epEmpty" hidden><h2>공개된 방송이 아직 없습니다</h2><p>요일별 편성표에서 방송 정보를 확인할 수 있습니다.</p></article>
 
     <section class="ep" id="ep-1220" data-ep="2026-12-20" role="tabpanel" aria-labelledby="ep-tab-1220">
 <article class="card cover"><span class="eyebrow">소방기술사 라디오 · 특별편 SP-01</span><h1>화재성장<br/><em>높이는 출력, 넓이는 누적</em></h1><p class="lede">온도와 열방출률을 구분하고, 같은 에너지를 낸 두 화재의 순간 출력이 왜 다를 수 있는지 살펴봅니다.</p><div class="cover-rule"></div></article>
@@ -5563,6 +5590,32 @@
     var badge = document.getElementById("roundBadge");
     var WD1 = ["일", "월", "화", "수", "목", "금", "토"];
     var current = "";
+    function eligible(panel) {
+      var date = panel.getAttribute("data-ep") || "";
+      var stage = panel.getAttribute("data-radio-status") || "";
+      var at = panel.getAttribute("data-published-at");
+      var audio = panel.querySelector("audio[src]");
+      return /^\d{4}-\d{2}-\d{2}$/.test(date) &&
+        date <= new Date(Date.now()+9*3600000).toISOString().slice(0,10) &&
+        (!stage || /^(?:approved|published|released)$/.test(stage)) &&
+        (!at || (Number.isFinite(Date.parse(at)) && Date.parse(at)<=Date.now())) &&
+        audio && /^audio\/[a-z0-9_-]+\.mp3(?:\?v=[a-z0-9._-]+)?$/i.test(audio.getAttribute("src"));
+    }
+    var eligiblePanels = panels.filter(eligible);
+    var eligibleDates = new Set(eligiblePanels.map(function(p){return p.getAttribute("data-ep");}));
+    panels.forEach(function(p){
+      if (eligibleDates.has(p.getAttribute("data-ep"))) return;
+      p.hidden = true;
+      p.querySelectorAll("audio[src]").forEach(function(a){ a.removeAttribute("src"); a.load(); });
+    });
+    tabs = tabs.filter(function(t) {
+      var allowed = eligibleDates.has(t.getAttribute("data-ep")); 
+      t.hidden = !allowed;
+      return allowed;
+    });
+    var empty = document.getElementById("epEmpty");
+    if (empty) empty.hidden = Boolean(tabs.length);
+    if (bar && !tabs.length) bar.hidden = true;
 
     function pauseIn(el) {
       [].forEach.call(el.querySelectorAll("audio"), function (a) {
@@ -5607,6 +5660,7 @@
 
     function show(date, opts) {
       opts = opts || {};
+      if (!eligibleDates.has(date)) return false;
       var hit = null;
       panels.forEach(function (p) {
         var on = p.getAttribute("data-ep") === date;
@@ -5626,6 +5680,8 @@
         }
       });
       current = date;
+      var player=hit.querySelector(".player-card"), cover=hit.querySelector(".cover");
+      if(player && cover && cover.nextElementSibling===player)player.after(cover);
       parkBar(hit);
       if (opts.scroll) {
         var top = topOf(hit);
@@ -5669,19 +5725,20 @@
     var start = null, matched = false;
     var h = (window.location.hash || "").replace("#", "");
     if (h) {
-      panels.forEach(function (p) {
+      eligiblePanels.forEach(function (p) {
         if (p.id === h || p.getAttribute("data-ep") === h) { start = p.getAttribute("data-ep"); matched = true; }
       });
     }
-    if (!start) start = tabs[0].getAttribute("data-ep");
-    show(start);
+    if (!start) start = tabs.map(function (t) { return t.getAttribute("data-ep"); }).sort().pop();
+    if (start) show(start);
+    else panels.forEach(function(p){p.hidden=true;});
 
     /* #ep-1202 같은 고정 주소로 열면 브라우저가 그 카드로 스크롤해 회차 목록이 화면 밖으로
        올라간다 — 잠깐 뒤(상단 고정 탭바가 생긴 뒤) 회차 화면 맨 위로 다시 맞춘다. */
     /* 회차 주소(#ep-1216)일 때만 다시 맞춘다 — #prog-thu · #song 같은 다른 화면 주소는 건드리지 않는다 */
     if (matched) window.setTimeout(function () { show(start, { scroll: true }); }, 140);
 
-    window.FX_RADIO = { show: show, current: function () { return current; }, tabs: tabs, panels: panels };
+    window.FX_RADIO = { show: show, current: function () { return current; }, tabs: tabs, panels: eligiblePanels };
   })();
   </script>
   <script>
@@ -5724,7 +5781,7 @@
     }
 
     /* ── ① 회차 목록 (section.ep 날짜에서 만든다) ─────────────── */
-    var EPS = $$("section.ep").map(function (sec) {
+    var EPS = (window.FX_RADIO?.panels || []).map(function (sec) {
       var date = sec.getAttribute("data-ep") || "";
       var tab = $('.ep-tab[data-ep="' + date + '"]');
       var label = tab ? tab.getAttribute("data-label") || "" : "";
@@ -5961,6 +6018,7 @@
     function showView(name, opts) {
       opts = opts || {};
       if (!document.getElementById("view-" + name)) name = "listen";
+      var previous = view;
       view = name;
       viewEls.forEach(function (el) { el.hidden = el.id !== "view-" + name; });
       rtabs.forEach(function (b) {
@@ -5972,16 +6030,17 @@
       document.body.classList.toggle("rv-away", name !== "listen");
       document.body.classList.toggle("rv-song", name === "song");
       if (name !== "listen") pauseEpisodes();
-      if (name !== "song") pauseSongs();
+      if (name !== "song" && !(name==="listen" && previous==="listen")) pauseSongs();
       if (!opts.keepHash) {
-        setHash(opts.hash !== undefined ? opts.hash : (name === "listen" ? "" : name));
+        setHash(opts.hash !== undefined ? opts.hash :
+          (name === "listen" ? "" : name === "prog" ? ("prog-" + (root?.dataset.selected || todayProgramDay())) : name));
       }
       if (opts.scroll) scrollToEl(document.getElementById("view-" + name));
     }
     rtabs.forEach(function (b, i) {
       b.addEventListener("click", function () {
         var name = (b.getAttribute("aria-controls") || "").replace("view-", "");
-        showView(name, { scroll: true });
+        showView(name);
       });
       b.addEventListener("keydown", function (e) {
         var k = e.key, j = -1;
@@ -5992,7 +6051,7 @@
         if (j < 0) return;
         e.preventDefault();
         var nb = rtabs[j];
-        showView((nb.getAttribute("aria-controls") || "").replace("view-", ""), { scroll: true });
+        showView((nb.getAttribute("aria-controls") || "").replace("view-", ""));
         nb.focus();
       });
     });
@@ -6012,6 +6071,9 @@
     var cards = root ? $$('.prog-card[role="tabpanel"]', root) : [];
     var chip = document.getElementById("progToday");
 
+    function todayProgramDay() {
+      return wdOf(new Date(Date.now()+9*3600000).toISOString().slice(0,10));
+    }
     function cardOf(day) {
       for (var i = 0; i < cards.length; i++) if (cards[i].getAttribute("data-day") === day) return cards[i];
       return null;
@@ -6036,6 +6098,7 @@
         chip.textContent = (opts.today ? "오늘은 " + WD[day] : WD[day]) + (parts[1] ? " · " + parts[1] : "");
       }
       if (opts.fill) fillDay(day);
+      if (view === "prog" && !opts.keepHash) setHash("prog-" + day);
     }
 
     /* 요일별 편성표에는 새 편성(FORMAT_START~) 회차만 — 구버전 회차는 편성표에 섞지 않는다 */
@@ -6128,7 +6191,7 @@
     }
 
     if (dayTabs.length && cards.length) {
-      var todayDay = DAYS[new Date().getDay()];
+      var todayDay = todayProgramDay();
       var td = dayTabs.filter(function (t) { return t.getAttribute("data-day") === todayDay; })[0];
       dayTabs.forEach(function (t) { t.classList.toggle("is-today", t === td); });
       var startDay = td ? todayDay : (cards[0] && cards[0].getAttribute("data-day"));
@@ -6140,7 +6203,9 @@
       DAYS.forEach(fillDay);
       fillMc();
       /* 새 편성 전이면 맨 위에 「다음 방송」 카드 + 1~18편 보관함(펼침), 새 편성 뒤에는 맨 아래 접힌 보관함 */
-      buildHome();
+      // The latest eligible radio stays visible even during an archive-only day.
+      // An empty list already has an explicit no-broadcast message in the panel.
+      if (PRE && EPS.length) { var legacyBar=document.getElementById("epBar"); if(legacyBar)legacyBar.hidden=true; }
       buildArchive();
       dayTabs.forEach(function (tb, i) {
         tb.addEventListener("click", function () {
@@ -6195,7 +6260,7 @@
     /* 날짜 버튼 → 듣기 화면 그 회차로 전환 + 재생 */
     function playEpisode(date) {
       var api = window.FX_RADIO;
-      if (api && api.show) api.show(date, { keepHash: true });
+      if (!api?.show(date, { keepHash: true })) return;
       showView("listen", { hash: "ep-" + date.slice(5, 7) + date.slice(8, 10) });
       /* 회차 화면이 서면 듣기 화면은 원래 흐름으로 돌린다 — 밀어 두었던 빈 칸을 걷고, 보관함 바는 재생기 아래 맨 끝에 남긴다 */
       var vl = document.getElementById("view-listen");
@@ -6250,7 +6315,9 @@
       document.dispatchEvent(new CustomEvent("fx:radio-day", { detail: { date: date, day: day } }));
     }
     document.addEventListener("fx:radio-ep", function (e) {
-      syncDate(e.detail && e.detail.date);
+      var date=e.detail && e.detail.date;
+      syncDate(date);
+      attachCompanion(date);
     });
 
     /* 회차 칩을 직접 눌러도 목록은 한 줄로 접는다 */
@@ -6281,7 +6348,59 @@
     if (!audio || !list || !playBtn) return;
 
     var songs = [], idx = -1, repeat = false, dragging = false, lastLine = -2, lyrLines = [];
-    var playedOnce = false;
+    var playedOnce = false, songsReady = false, songsFailed = false;
+    var companion = document.createElement("aside");
+    companion.className = "listen-companion is-empty";
+    companion.setAttribute("aria-label","라디오 다음 암기송");
+    var companionIndex = -1;
+    function attachCompanion(date) {
+      if (!companion) return;
+      date = date || window.FX_RADIO?.current();
+      var player = document.querySelector('section.ep:not([hidden]) > .player-card');
+      if (player && player.nextElementSibling !== companion) player.after(companion);
+      var search=document.getElementById("listenSearch");
+      if(player && search && companion.nextElementSibling!==search)companion.after(search);
+      if (!player) { companion.remove(); return; }
+      var i = songs.findIndex(function(s){return s.date===date;});
+      var paired = i >= 0;
+      if (i < 0 && songs.length) i = songs.length-1;
+      if (view==="listen" && companionIndex===idx && idx>=0 && i!==idx && !audio.paused) audio.pause();
+      companionIndex = i;
+      var song = songs[i], links = '<button type="button" class="au-btn" data-listen-song="library">암기송 모음</button>';
+      companion.classList.toggle("is-empty",!song);
+      if (!song) {
+        companion.innerHTML = '<div class="listen-companion-main"><span class="listen-companion-k">방송 다음 암기송</span>' +
+          '<h2>' + (songsFailed ? "암기송 목록을 불러오지 못했어요" : !songsReady ? "공개 암기송 확인 중" : "공개된 암기송이 아직 없어요") +
+          '</h2><p>' + (songsFailed ? "연결을 확인한 뒤 페이지를 다시 열어 주세요." : !songsReady ? "방송과 함께 들을 곡을 찾고 있습니다." : "게시된 곡만 여기에서 재생할 수 있습니다.") +
+          '</p></div><div class="listen-companion-actions">' + links + '</div>';
+        return;
+      }
+      companion.innerHTML = '<img src="' + esc(artUrl(song)) + '" width="64" height="64" alt="">' +
+        '<div class="listen-companion-main"><span class="listen-companion-k">' + (paired ? "이 회차 암기송" : "최근 공개 암기송 · 다른 회차") +
+        '</span><h2>' + esc(song.title) + '</h2><p>' + esc(song.date + " · " + (song.artist || "가수 미정") +
+          (song.duration ? " · " + clock(song.duration) : "")) + '</p></div>' +
+        '<div class="listen-companion-actions"><button type="button" class="au-btn" data-listen-song="play">▶ 재생</button>' + links + '</div>';
+      labelCompanion();
+    }
+    function labelCompanion(){
+      var btn=companion.querySelector('[data-listen-song="play"]');
+      if(!btn)return;
+      var playing=companionIndex===idx && !audio.paused && !audio.ended;
+      btn.textContent=playing ? "⏸ 일시정지" : "▶ 재생";
+      btn.setAttribute("aria-label",playing ? "암기송 일시정지" : "암기송 재생");
+    }
+    companion.addEventListener("click",function(e){
+      var b=e.target.closest("[data-listen-song]");
+      if(!b)return;
+      if(b.dataset.listenSong==="library"){
+        showView("song");
+        if(companionIndex>=0 && companionIndex!==idx)load(companionIndex,false);
+        document.getElementById("rtab-song").focus({preventScroll:true});
+      } else if(companionIndex>=0) {
+        if(companionIndex===idx)playBtn.click();
+        else playAt(companionIndex);
+      }
+    });
     var nowCard = document.getElementById("songNow");
     var nowArt = document.getElementById("songNowArt");
     var nowTitle = document.getElementById("songNowTitle");
@@ -6556,6 +6675,7 @@
       playBtn.setAttribute("aria-label", playing ? "일시정지" : "재생");
       sessionState(playing ? "playing" : "paused");
       mark(idx);
+      labelCompanion();
       syncLyrics(true);
     }
     function seekTo(t) {
@@ -6600,6 +6720,8 @@
 
     function render(items) {
       songs = items;
+      songsReady = true;
+      attachCompanion();
       fillGuest(items);
       var n = items.length;
       if (c1) c1.textContent = String(n);
@@ -6683,6 +6805,7 @@
       if (audio.duration) elDur.textContent = clock(audio.duration);
     });
     audio.addEventListener("ended", function () {
+      if (view === "listen") { label(); return; }
       if (idx < songs.length - 1) playAt(idx + 1);
       else if (repeat) playAt(0);
       else label();
@@ -6751,26 +6874,56 @@
       });
     });
 
-    fetch("data/radio/songs.json", { cache: "no-cache" })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (d) {
-        render(d && Array.isArray(d.songs) ? d.songs.filter(function (s) { return s && s.file; }) : []);
-      })
-      .catch(function () { render([]); });
+    // Keep playback, seek and bookmarks wired to the same nodes; collapse
+    // advanced controls so the follow-up song is not pushed off a phone screen.
+    function foldPlaybackTools(){
+      $$("section.ep .player-card .fx5-rp").forEach(function(bar){
+        var card=bar.closest(".player-card");
+        if(!card || card.querySelector(".listen-tools"))return;
+        var more=document.createElement("details");more.className="fold listen-tools";
+        var sum=document.createElement("summary");sum.textContent="배속·구간·수면 타이머";
+        bar.before(more);more.append(sum,bar);
+        [".fx5-bm-list",".fx-radio-mini"].forEach(function(sel){var row=card.querySelector(sel);if(row)more.append(row);});
+      });
+    }
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",foldPlaybackTools,{once:true});
+    else foldPlaybackTools();
 
-    /* ── ⑥ 들어온 주소에 맞춰 화면 정하기 ────────────────── */
-    (function () {
-      var h = (window.location.hash || "").replace("#", "");
+    attachCompanion();
+    fetch("data/radio/songs.json", { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("songs"); return r.json(); })
+      .then(function (d) {
+        if (d?.schema !== "fire-quiz/radio-songs@1" || !Array.isArray(d.songs)) throw new Error("songs");
+        var today=new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+        render(d.songs.filter(function (s) {
+          return s && /^\d{4}-\d{2}-\d{2}$/.test(s.date || "") && s.date<=today &&
+            s.approved!==false && (!s.status || /^(?:approved|published|released)$/.test(s.status)) &&
+            (!s.publishedAt || (Number.isFinite(Date.parse(s.publishedAt)) && Date.parse(s.publishedAt)<=Date.now())) &&
+            typeof s.title==="string" && s.title.trim() &&
+            /^audio\/songs\/[a-z0-9_-]+\.mp3(?:\?v=[a-z0-9._-]+)?$/i.test(s.file || "");
+        }).sort(function(a,b){return a.date.localeCompare(b.date);}));
+      })
+      .catch(function () { songsFailed = true; render([]); });
+
+    /* ── ⑥ Restore the selected panel/day without scrolling past its controls ── */
+    function restoreView(){
+      var h = (window.location.hash || "").slice(1);
       if (h === "song") { showView("song", { keepHash: true }); return; }
-      if (h.indexOf("prog-") === 0) {
-        var day = h.slice(5);
-        if (dayTabs.length) selectDay(day, { fill: true });
+      if (h === "prog" || /^prog-(?:mon|tue|wed|thu|fri|sat|sun)$/.test(h)) {
+        var day = h === "prog" ? todayProgramDay() : h.slice(5);
+        selectDay(day, { fill: true, keepHash: true });
         showView("prog", { keepHash: true });
         return;
       }
+      if (/^ep-\d{4}$/.test(h)) {
+        var panel=document.getElementById(h);
+        if(panel)window.FX_RADIO?.show(panel.dataset.ep);
+      }
       showView("listen", { keepHash: true });
-      syncDate(window.FX_RADIO && window.FX_RADIO.current ? window.FX_RADIO.current() : (EPS[0] && EPS[0].date));
-    })();
+      syncDate(window.FX_RADIO?.current());
+    }
+    window.addEventListener("hashchange",restoreView);
+    restoreView();
   })();
   </script>
 </body>

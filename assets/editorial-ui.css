@@ -1123,3 +1123,21 @@ html:is([data-editorial],[data-fxt]) body[data-ed-page=home] .ed-record-block .e
   grid-template-columns:minmax(0,1fr) minmax(200px,29%);gap:clamp(14px,2vw,22px)
  }
 }
+
+
+/* Shared masthead identity: the same brand, emblem and hero surface in every section. */
+html[data-fxt]:root .topbar .hub-top.sp-common-mast{
+ background:linear-gradient(90deg,#142238 0%,#192c41f0 34%,#1d32419a 67%,#172a3366),url("sobang-field.svg") right 43%/cover!important;
+}
+.topbar .hub-top.sp-common-mast .hub-brand > em[hidden]{display:none!important}
+html[data-fxt]:root .topbar .hub-top.sp-common-mast .hub-brand b{
+ font-size:clamp(19px,2.7vw,27px)!important;line-height:1.08;letter-spacing:-.045em;
+}
+html[data-fxt]:root .topbar .hub-top.sp-common-mast .hub-logo{
+ width:42px;height:42px;min-width:42px;
+}
+@media(max-width:600px){
+ html[data-fxt]:root .topbar .hub-top.sp-common-mast .hub-logo{
+  width:34px;height:34px;min-width:34px;
+ }
+}
