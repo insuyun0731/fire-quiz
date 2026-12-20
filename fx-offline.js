@@ -21,7 +21,7 @@
 (function () {
   "use strict";
 
-  var BUILD = "p2-2026-12-03.4";
+  var BUILD = "p2-2026-12-20.sync-status";
   var API = "https://rodxhpayhngqnovhkvdu.supabase.co/rest/v1";
   var ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
   var EV_ROW = "yooninsu1_study_events_v1";     // 이벤트 로그(대체 경로)
@@ -44,6 +44,10 @@
   var SIM_OFFLINE = /[?&]fqtest=offline\b/.test(location.search);
   function netOn() { return SIM_OFFLINE ? false : navigator.onLine !== false; }
 
+  // Display-only memory for navigation in this browser tab. Never stores study data.
+  var STATUS_KEY = "fq_header_confirmed_at_v1";
+  var STATUS_TTL = 90000;
+  var confirmedAt = 0, countKnown = false, pullError = "", nativeChip = null;
   var st = {
     online: netOn(),
     pending: 0,
@@ -227,65 +231,62 @@
   }
 
   /* ── 상태 칩 ────────────────────────────────────────────── */
-  function chipText() {
-    if (st.syncing) return "🔄 동기화 중";
-    if (!st.online) return "📴 오프라인 · 대기 " + st.pending + "건";
-    if (st.pending > 0) return "⏳ 동기화 대기 " + st.pending + "건";
-    if (st.error) return "⚠️ 동기화 확인 필요";
-    if (!st.ready) return "☁️ 확인 중";
-    return "온라인 · 동기화됨";
+  function cachedConfirmation() {
+    try {
+      var stamp = Number(sessionStorage.getItem(STATUS_KEY));
+      return stamp > 0 && now() >= stamp && now() - stamp < STATUS_TTL ? stamp : 0;
+    } catch (e) { return 0; }
   }
-  function chipClass() {
-    if (st.syncing) return "is-busy";
-    if (!st.online || st.pending > 0) return "is-warn";
-    if (st.error) return "is-warn";
-    return "is-ok";
+  function clearConfirmation() {
+    if (SIM_OFFLINE) return;
+    try { sessionStorage.removeItem(STATUS_KEY); } catch (e) {}
   }
-  function chipTitle() {
-    var parts = [];
-    if (st.error) parts.push("마지막 오류: " + st.error);
-    if (st.lastFlush) parts.push("마지막 동기화 " + new Date(st.lastFlush).toLocaleTimeString("ko-KR"));
-    parts.push("저장: quiz_sync");
-    return parts.join(" · ");
+  function sharedStatus() {
+    var cached = cachedConfirmation();
+    if (!st.online) return { tone: "offline", label: "오프라인" + (st.pending ? " · 대기 " + st.pending + "건" : "") };
+    if (st.syncing) return { tone: "busy", label: "동기화 중" };
+    if (st.error || pullError) return { tone: "warn", label: "동기화 확인 필요" };
+    if (st.pending) return { tone: "warn", label: "동기화 대기 " + st.pending + "건" };
+    if (countKnown && confirmedAt) return { tone: "ready", label: "동기화됨", at: confirmedAt };
+    if (cached) return { tone: "ready", label: "최근 동기화 확인 · 다시 확인 중", at: cached };
+    return { tone: "wait", label: "동기화 확인 중" };
+  }
+  function headerStatus() {
+    var shared = sharedStatus();
+    if (!nativeChip || shared.tone === "offline") return shared;
+    var label = nativeChip.textContent;
+    if (/오프라인|로컬 저장/.test(label)) return { tone: "warn", label: "이 탭의 서버 동기화 확인 필요" };
+    if (/동기화 중/.test(label) && shared.tone !== "warn") return { tone: "busy", label: "이 탭 동기화 중" };
+    return shared;
   }
   function chipTargets() {
-    var out = [];
-    var marked = document.querySelectorAll("[data-fq-chip]");
-    for (var i = 0; i < marked.length; i++) out.push(marked[i]);
-    var a = document.getElementById("fxNetChip");
-    if (a && out.indexOf(a) < 0) out.push(a);
-    var b = document.getElementById("hmChipSync");
-    if (b && out.indexOf(b) < 0) out.push(b);
-    return out;
+    return document.querySelectorAll("[data-fq-chip],#fxNetChip,#hmChipSync");
   }
   function paintChip() {
-    var text = chipText(), cls = chipClass(), title = chipTitle();
+    var shared = sharedStatus(), header = headerStatus();
     chipTargets().forEach(function (el) {
-      var visible = st.syncing ? "동기화 중" : (!st.online ? (st.pending ? "오프라인 " + st.pending + "건" : "오프라인") :
-        (st.pending ? "대기 " + st.pending + "건" : (st.error ? "확인 필요" : (st.ready ? "동기화됨" : "확인 중"))));
-      var tone = st.syncing ? "busy" : (!st.online || st.pending || st.error ? "warn" : (st.ready ? "ready" : "wait"));
-      if (el.textContent !== visible) el.textContent = visible;
-      var base = el.getAttribute("data-fq-base");
-      if (!base) {
-        base = el.className.replace(/\s*(is-(ok|warn|busy)|hm-chip--(ok|warn|off))\b/g, "");
-        el.setAttribute("data-fq-base", base);
-      }
-      var extra = cls;
-      if (base.indexOf("hm-chip") >= 0) {
-        extra = cls === "is-ok" ? "hm-chip--ok" : (cls === "is-warn" ? "hm-chip--warn" : "hm-chip--off");
-      } else if (base.indexOf("badge-sync") >= 0) {
-        extra = cls === "is-ok" ? "ok" : (cls === "is-warn" ? "error" : "");
-      }
-      el.className = base + " " + extra + " fq-sync-short";
-      el.dataset.syncTone = tone;
-      el.setAttribute("title", text + (title ? " · " + title : ""));
-      el.setAttribute("aria-label", text);
+      var inHeader = !!el.closest(".hub-top") || el.id === "fxNetChip";
+      var status = inHeader ? header : shared;
+      var base = el.getAttribute("data-fq-base") || el.className;
+      var cls = status.tone === "ready" ? "is-ok" : status.tone === "warn" || status.tone === "offline" ? "is-warn" : status.tone === "busy" ? "is-busy" : "";
+      var extra = base.indexOf("hm-chip") >= 0 ?
+        (cls === "is-ok" ? "hm-chip--ok" : cls === "is-warn" ? "hm-chip--warn" : "hm-chip--off") :
+        base.indexOf("badge-sync") >= 0 ? (cls === "is-ok" ? "ok" : cls === "is-warn" ? "error" : "") : cls;
+      if (!el.hasAttribute("data-fq-base")) el.setAttribute("data-fq-base", base);
+      var nextClass = [base, extra, "fq-sync-short"].filter(Boolean).join(" ");
+      if (el.className !== nextClass) el.className = nextClass;
+      if (el.dataset.syncTone !== status.tone) el.dataset.syncTone = status.tone;
+      if (inHeader) el.setAttribute("data-fq-header-status", "");
+      el.setAttribute("role", "status");
+      el.setAttribute("aria-live", "polite");
+      el.setAttribute("title", status.label + (status.at ? " · " + new Date(status.at).toLocaleTimeString("ko-KR") : ""));
+      if (el.textContent !== status.label) el.textContent = status.label;
     });
   }
   function injectChip() {
     if (document.getElementById("fxNetChip")) return;
     if (document.getElementById("hmChipSync")) return;   // 홈은 기존 칩을 쓴다
-    if (document.querySelector("[data-fq-chip]")) return; // 페이지가 자기 칩을 내놓았다
+    if (document.querySelector(".hub-top [data-fq-chip]")) return; // 페이지가 머리말 칩을 내놓았다
     var el = document.createElement("span");
     el.id = "fxNetChip";
     el.setAttribute("role", "status");
@@ -296,6 +297,11 @@
        중간에 상태 칩이 섮인 모양이 됐다(예습 웹툰 등 자기 칩이 없는 페이지).
        이제 study·radio·home 과 같은 자리(브랜드 오른쪽, 🌙 옆)에 선다. */
     var top = document.querySelector(".hub-top");
+    nativeChip = top && top.querySelector("#syncStatus:not([data-fq-chip])");
+    if (nativeChip) {
+      nativeChip.setAttribute("data-fq-native-status", "");
+      new MutationObserver(paintChip).observe(nativeChip, { childList: true, subtree: true, characterData: true });
+    }
     var theme = top ? top.querySelector("[data-theme-toggle]")
                      : document.querySelector(".topbar [data-theme-toggle]");
     if (top && theme && theme.parentNode === top) {
@@ -314,6 +320,12 @@
   }
 
   function emit() {
+    var current = sharedStatus();
+    if (current.tone === "warn" || current.tone === "offline" || current.tone === "busy") {
+      clearConfirmation();
+    } else if (current.tone === "ready" && confirmedAt && countKnown && !SIM_OFFLINE) {
+      try { sessionStorage.setItem(STATUS_KEY, String(confirmedAt)); } catch (e) {}
+    }
     try { paintChip(); } catch (e) {}
     var list = listeners.slice();
     for (var i = 0; i < list.length; i++) {
@@ -323,8 +335,8 @@
   function state() {
     return {
       online: st.online, pending: st.pending, syncing: st.syncing,
-      ready: st.ready, lastFlush: st.lastFlush, error: st.error,
-      text: chipText()
+      ready: st.ready, lastFlush: st.lastFlush, error: st.error || pullError,
+      text: sharedStatus().label
     };
   }
 
@@ -584,6 +596,7 @@
         return outboxDelMany(list.map(function (e) { return e.client_event_id; }));
       }).then(function () {
         st.lastFlush = now();
+        confirmedAt = st.lastFlush;
         st.error = "";
         return countPending();
       }).then(function (n) {
@@ -616,11 +629,13 @@
       var payload = (row && isObj(row.payload)) ? row.payload : { events: [], checks: {} };
       snapPut("events", payload);
       applyRemoteChecks(payload);
+      confirmedAt = now();
+      pullError = "";
       st.ready = true;
       emit();
       return true;
     }).catch(function (err) {
-      st.error = String((err && err.message) || err || "pull");
+      pullError = String((err && err.message) || err || "pull");
       st.ready = true;
       emit();
       return false;
@@ -1107,6 +1122,7 @@
     });
     window.addEventListener("offline", function () {
       st.online = false;
+      confirmedAt = 0;
       emit();
     });
     document.addEventListener("visibilitychange", function () {
@@ -1164,6 +1180,7 @@
 
   function boot() {
     injectChip();
+    paintChip();
     bindNet();
     bindRadioChecks();
     requestPersist();
@@ -1173,6 +1190,7 @@
       return countPending();
     }).then(function (n) {
       window.__fqDebug.stage = "count";
+      countKnown = true;
       st.pending = n;
       emit();
       if (st.online) {

@@ -2005,6 +2005,7 @@
       var net = $("hmChipNet");
       net.textContent = navigator.onLine ? "온라인" : "오프라인";
       net.className = "hm-chip" + (navigator.onLine ? "" : " hm-chip--warn");
+      net.title = net.textContent;
       var f = new Date(st.at + TZ);
       $("hmFootTime").textContent = "마지막 갱신 " + f.getUTCFullYear() + "." +
         String(f.getUTCMonth() + 1).padStart(2, "0") + "." + String(f.getUTCDate()).padStart(2, "0") +
@@ -2034,8 +2035,10 @@
     /* ── 시작 ─────────────────────────────────────────────── */
     function refresh() {
       var chip = $("hmChipSync");
-      chip.textContent = "☁️ 불러오는 중…";
-      chip.className = "hm-chip hm-chip--off";
+      if (!window.FQOffline) {
+        chip.textContent = "☁️ 불러오는 중…";
+        chip.className = "hm-chip hm-chip--off";
+      }
       return loadAll().then(function (st) {
         var got = !!(st.quiz || st.pe || st.study);
         if (got) { saveSnap(st); render(st); }
