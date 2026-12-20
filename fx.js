@@ -2186,12 +2186,27 @@
     }
   }
 
+  function fitCalcViewport() {
+    var box=calcPanel(), vv=window.visualViewport;
+    if(!box) return;
+    var w=window.innerWidth||360, h=window.innerHeight||640;
+    var x=vv?vv.offsetLeft:0, y=vv?vv.offsetTop:0;
+    var vw=vv?vv.width:w, vh=vv?vv.height:h;
+    box.dataset.calcCompact=String(vw<600||(w<950&&vh<510&&matchMedia("(pointer:coarse)").matches));
+    box.style.setProperty("--calc-vv-left",Math.ceil(Math.max(0,x))+"px");
+    box.style.setProperty("--calc-vv-right",Math.ceil(Math.max(0,w-x-vw))+"px");
+    box.style.setProperty("--calc-vv-top",Math.ceil(Math.max(0,y))+"px");
+    box.style.setProperty("--calc-vv-bottom",Math.ceil(Math.max(0,h-y-vh))+"px");
+    box.style.setProperty("--calc-vv-height",Math.floor(vh)+"px");
+  }
+
   function calcOpen(open) {
     var p = calcParts();
     if (!p) return;
     var was = calcUi.open, focused = document.activeElement;
     calcUi.open = !!open;
     if (calcUi.open) {
+      fitCalcViewport();
       p.box.removeAttribute("hidden");
       if (!was) {
         calcUi.returnFocus = focused;
@@ -2199,9 +2214,10 @@
       }
     } else {
       p.box.setAttribute("hidden", "hidden");
-      if (was && p.box.contains(focused) && calcUi.returnFocus &&
-          calcUi.returnFocus.isConnected && calcUi.returnFocus.focus) {
-        calcUi.returnFocus.focus({preventScroll:true});
+      if (was && p.box.contains(focused)) {
+        var anchor=calcUi.returnFocus;
+        if(!anchor||!anchor.isConnected||!anchor.getClientRects().length) anchor=document.querySelector(".fx-pen-tab");
+        if(anchor&&anchor.focus) anchor.focus({preventScroll:true});
       }
       calcUi.returnFocus = null;
     }
@@ -2274,6 +2290,12 @@
 
     if (calcUi.bound) return;
     calcUi.bound = true;
+    fitCalcViewport();
+    window.addEventListener("resize",fitCalcViewport,{passive:true});
+    if(window.visualViewport) {
+      visualViewport.addEventListener("resize",fitCalcViewport,{passive:true});
+      visualViewport.addEventListener("scroll",fitCalcViewport,{passive:true});
+    }
 
     document.addEventListener("click", function (ev) {
       var t = ev.target;
@@ -2294,7 +2316,7 @@
         calcPress(key.getAttribute("data-fx-calc-key"));
         return;
       }
-      if (calcUi.open && !t.closest(".fx-calc")) calcOpen(false);
+      // A floating calculator stays open when the pencil case or study page is used.
     });
 
     document.addEventListener("keydown", function (ev) {
@@ -2312,7 +2334,7 @@
       if (k >= "0" && k <= "9") hit = k;
       else if (map[k]) hit = map[k];
       if (!hit) return;
-      if (hit === "esc") { calcOpen(false); return; }
+      if (hit === "esc") { ev.preventDefault(); calcOpen(false); return; }
       ev.preventDefault();
       calcPress(hit);
     });
@@ -7867,6 +7889,7 @@
       bar.style.removeProperty("top");
       if(bar.classList.contains("on")) {
         var top=bar.getBoundingClientRect().top;
+        document.documentElement.style.setProperty("--fx-case-drawer-top",Math.round(top)+"px");
         var th=tabBtn.offsetHeight, eh=quickEraser&&!quickEraser.hidden?quickEraser.offsetHeight+5:0;
         var desired=Math.round(v.top+v.height*st.tabPos.ratio);
         var y=Math.max(v.top+5,Math.min(desired,top-th-eh-6));
@@ -8892,6 +8915,22 @@
     "font-family:inherit;font-size:12px;font-weight:700;line-height:1.4;text-align:center;",
     "max-width:calc(100vw - 28px);box-shadow:0 10px 22px -12px rgba(0,0,0,.7);display:none;pointer-events:none}",
     ".fx-pen-hint.on{display:block}",
+    ".fx-pen-fast-calc{display:none}",
+    "#fx-pen-toolbox[data-layout=compact] .fx-pen-fast-calc{display:grid;place-items:center;min-width:52px;min-height:44px;padding:0 6px;border-radius:9px;border:1px solid var(--ed-line,#c8bebb);background:var(--ed-back,#f6f1e7);color:var(--ed-ink,#242f36);font:750 11px/1.15 system-ui;cursor:pointer;touch-action:manipulation}",
+    "#fx-pen-toolbox[data-layout=compact] .fx-pen-fast-calc[aria-pressed=true]{border-color:var(--ed-accent,#875739);color:var(--ed-accent,#875739);background:var(--ed-wash,#efdfca)}",
+    "#fx-pen-toolbox[data-layout=compact] [data-key=calc]{display:none!important}",
+    "html:root body #fx-pen-toolbox[data-layout=compact][data-side]{max-height:min(calc(var(--pen-visible-height,100dvh) - 20px),max(158px,calc(var(--pen-visible-height,100dvh) * .55)))!important;touch-action:pan-y;scroll-padding-top:57px}",
+    "html:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-head{padding:4px!important;gap:2px;top:0;min-height:49px}",
+    "#fx-pen-toolbox[data-layout=compact] .fx-pen-head-actions{gap:3px}",
+    "#fx-pen-toolbox[data-layout=compact] .fx-pen-swap{min-height:44px;padding:0 5px;font-size:10px}",
+    "#fx-pen-toolbox[data-layout=compact] .fx-pen-close{width:44px;height:44px;touch-action:manipulation}",
+    "#fx-pen-toolbox[data-layout=compact] .fx-pen-pre,#fx-pen-toolbox[data-layout=compact] .fx-pen-m{min-height:44px}",
+    "#fxCalc[data-calc-compact=true]{box-sizing:border-box;left:calc(var(--calc-vv-left,0px) + max(6px,env(safe-area-inset-left,0px)));right:calc(var(--calc-vv-right,0px) + max(6px,env(safe-area-inset-right,0px)));bottom:calc(var(--calc-vv-bottom,0px) + max(8px,env(safe-area-inset-bottom,0px)));margin-left:auto;width:min(318px,calc(100vw - var(--calc-vv-left,0px) - var(--calc-vv-right,0px) - 16px));max-height:calc(var(--calc-vv-height,100dvh) - 18px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}",
+    "body:has(#fx-pen-toolbox[data-layout=compact].on) #fxCalc[data-calc-compact=true]{top:calc(var(--calc-vv-top,0px) + max(6px,env(safe-area-inset-top,0px)));bottom:auto;max-height:max(72px,calc(var(--fx-case-drawer-top,50dvh) - var(--calc-vv-top,0px) - max(6px,env(safe-area-inset-top,0px)) - 8px))}",
+    "#fxCalc[data-calc-compact=true] .fx-calc-head{position:sticky;top:-2px;z-index:2;border-radius:6px;background:var(--card,#fff9f0);flex-shrink:0}",
+    "#fxCalc[data-calc-compact=true] :is(.fx-calc-display,.fx-calc-pad){flex-shrink:0}",
+    "#fxCalc[data-calc-compact=true] .fx-calc-close{width:44px;height:44px;touch-action:manipulation}",
+    "#fxCalc[data-calc-compact=true] .fx-calc-pad button{min-height:44px;touch-action:manipulation}",
     "html.fx-pen-on .fx-jump{display:none!important}",
     "@media print{.fx-pen-bar,.fx-pen-layer,.fx-pen-hint,.fx-pen-btn,.fx-pen-float,.fx-pen-tab,.fx-er-float,.fx-er-ring,.fx-sticky{display:none!important}}"
   ].join("");
@@ -9057,6 +9096,12 @@
     swapBtn.addEventListener("click",dockOtherSide);
     var headActions=el("div","fx-pen-head-actions");
     headActions.appendChild(swapBtn);
+    var fastCalc=el("button","fx-pen-fast-calc","계산기");
+    fastCalc.type="button";
+    fastCalc.setAttribute("aria-pressed","false");
+    fastCalc.setAttribute("aria-controls","fxCalc");
+    fastCalc.addEventListener("click",function(ev){ev.preventDefault();ev.stopPropagation();menuCalc();});
+    headActions.appendChild(fastCalc);
     var close=el("button","fx-pen-close","×");
     close.type="button";
     close.setAttribute("aria-label","필통 접기");
@@ -9235,8 +9280,8 @@
     }
     var e2 = menuRow.querySelector('[data-key="eye"]');
     if (e2) e2.setAttribute("aria-pressed", st.hide ? "true" : "false");
-    var c2 = menuRow.querySelector('[data-key="calc"]');
-    if (c2) c2.setAttribute("aria-pressed", (window.FX && window.FX.calcIsOpen && window.FX.calcIsOpen()) ? "true" : "false");
+    var calcStatus=(window.FX && window.FX.calcIsOpen && window.FX.calcIsOpen()) ? "true" : "false";
+    bar.querySelectorAll('[data-key="calc"],.fx-pen-fast-calc').forEach(function(button){button.setAttribute("aria-pressed",calcStatus);});
   }
 
   function menuCalc() {
@@ -9986,7 +10031,7 @@
     });
     document.addEventListener("keydown", function (e) {
       if (!st.on) return;
-      if (e.key === "Escape") setOn(false);
+      if (e.key === "Escape" && !e.defaultPrevented) setOn(false);
       if ((e.ctrlKey || e.metaKey) && (e.key === "z" || e.key === "Z")) { e.preventDefault(); undo(); }
     });
     document.addEventListener("click", function (ev) {

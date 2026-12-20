@@ -1136,6 +1136,14 @@
        미니 바를 숨기는 대신 **도구 바 위로 올려** 계속 따라다니게 한다
        (숨기면 스크롤한 교안에서 배경음을 만질 길이 없어진다). */
     "html.fx-pen-on .fx-audio-dock{bottom:calc(var(--fx-pen-bar-h, 110px) + 26px + env(safe-area-inset-bottom,0px) + var(--fx-upd-h,0px))!important}",
+    /* Phone only: the scroll-following bar must not cover a line of lesson text. */
+    "@media (max-width:600px), (max-width:950px) and (max-height:510px) and (pointer:coarse){",
+    "html.fx-pen-on #fxAudioDock{bottom:calc(12px + env(safe-area-inset-bottom,0px) + var(--fx-upd-h,0px))!important}",
+    "body:has(#fx-pen-toolbox[data-layout=compact].on) #fxAudioDock{display:none!important}",
+    "#fxAudioDock{left:max(8px,env(safe-area-inset-left,0px));gap:0;padding:0 2px;border-radius:12px}",
+    "#fxAudioDock .fx-ad-btn{width:44px;height:44px}",
+    "#fxAudioDock .fx-ad-info,#fxAudioDock .fx-ad-vol,#fxAudioDock .fx-ad-next{display:none}",
+    "}",
     "@media print{.fx-audio-dock{display:none!important}}",
     "@media (max-width:380px){.fxAmb-main{gap:2px;padding:0 5px 0 6px}.fxAmb-st{display:none}}",
     "@media (prefers-reduced-motion:reduce){.fxAmb.on .fxAmb-ico{animation:none}.fxAmb-item.on em{animation:none}}",
@@ -1345,12 +1353,14 @@
     pop.hidden = false;
     moreBtn.setAttribute("aria-expanded", "true");
     placePanel();
+    if (dockPhone.matches) updateMini();
     if (bgmSwitch) { try { bgmSwitch.focus({ preventScroll: true }); } catch (e) {} }
   }
   function closePanel(refocus) {
     if (!pop || pop.hidden) return;
     pop.hidden = true;
     if (moreBtn) moreBtn.setAttribute("aria-expanded", "false");
+    if (dockPhone.matches) updateMini();
     if (refocus && moreBtn) { try { moreBtn.focus({ preventScroll: true }); } catch (e) {} }
   }
   function togglePanel() { if (pop && !pop.hidden) closePanel(true); else openPanel(); }
@@ -1422,6 +1432,41 @@
      브라우저 구현 때문에 '페이지와 함께 스크롤되는 absolute' 처럼 동작하면,
      여기서 매 스크롤마다 실제 위치를 재서 어긋난 만큼만 translateY 로 되돌린다.
      정상 동작(=fixed 가 제대로 먹는 경우)이면 보정값이 늘 0 이라 아무 일도 없다. */
+  var dockPhone = window.matchMedia("(max-width:600px), (max-width:950px) and (max-height:510px) and (pointer:coarse)");
+  var watchedSelections = new WeakSet();
+
+  function hasTextSelection(doc) {
+    try {
+      var s = doc && doc.getSelection();
+      return !!(s && !s.isCollapsed && String(s).trim());
+    } catch (_) { return false; }
+  }
+  function watchSelection(doc) {
+    if (!doc || watchedSelections.has(doc)) return;
+    watchedSelections.add(doc);
+    doc.addEventListener("selectionchange", function () {
+      if (dockPhone.matches) updateMini();
+    });
+  }
+  function lessonTextSelected() {
+    if (hasTextSelection(document)) return true;
+    var frames = document.querySelectorAll("iframe.ed-special-frame");
+    for (var i = 0; i < frames.length; i++) {
+      var inner = frames[i].contentDocument;
+      watchSelection(inner);
+      if (hasTextSelection(inner)) return true;
+    }
+    return false;
+  }
+  document.addEventListener("fx:calc",function(){if(dockPhone.matches)updateMini();});
+  watchSelection(document);
+  document.addEventListener("load", function (ev) {
+    var target = ev.target;
+    if (target && target.matches && target.matches("iframe.ed-special-frame")) {
+      watchSelection(target.contentDocument);
+      if (dockPhone.matches) updateMini();
+    }
+  }, true);
   var stickY = 0;
   function stickDock() {
     if (!dock || !dock.classList.contains("on")) {
@@ -1452,11 +1497,13 @@
       show = wrap.getBoundingClientRect().bottom <= 2;
     }
     if (pop && !pop.hidden) show = false;          /* 설정 패널을 열었을 땐 겹치지 않게 */
+    if (show && dockPhone.matches && (document.body.classList.contains("fx-calc-on") || lessonTextSelected())) show = false;
     dock.classList.toggle("on", show);    dock.setAttribute("aria-hidden", show ? "false" : "true");
     stickDock();
     var btns = dock.querySelectorAll("button");
     for (var i = 0; i < btns.length; i++) btns[i].tabIndex = show ? 0 : -1;
-    if (dockVol) dockVol.tabIndex = show ? 0 : -1;
+    if (dockVol) dockVol.tabIndex = show && !dockPhone.matches ? 0 : -1;
+    if (dockNext && dockPhone.matches) dockNext.tabIndex = -1;
   }
 
   /* 미니 바의 내용 — 지금 소리·곡·볼륨을 그대로 그린다 */
@@ -1466,6 +1513,7 @@
     var b = trackMeta(state.bgm.track).label;
     var sub = state.bgm.on ? (state.env.on ? "＋" + envMeta(state.env.kind).label : "연주 BGM")
                            : (state.env.on ? envMeta(state.env.kind).label + "만" : "멈춤");
+    dock.setAttribute("aria-label", "배경음 미니 바: " + b + " · " + sub);
     if (dockName) dockName.textContent = b;
     if (dockSub) dockSub.textContent = sub;
     if (dockPw) {
@@ -1702,7 +1750,7 @@
     info.style.cursor = "pointer";
     info.title = "곡·환경음·볼륨 바꾸기";
 
-    dockNext = el("button", "fx-ad-btn", "⏭");
+    dockNext = el("button", "fx-ad-btn fx-ad-next", "⏭");
     dockNext.type = "button";
     dockNext.setAttribute("aria-label", "다음 곡");
     dockNext.title = "다음 곡";
