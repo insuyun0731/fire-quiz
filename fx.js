@@ -7853,6 +7853,15 @@
     var upper=Math.min(72,Math.max(10,h*.16));
     var y=Math.max(upper,Math.min(Math.max(upper,h-tabBtn.offsetHeight-24),Math.round(h*st.tabPos.ratio)));
     tabBtn.dataset.side=st.tabPos.side;
+    if(innerWidth<=1100 && !tabBtn.classList.contains('fx-lp-hold')){
+      var handleW=tabBtn.offsetWidth, handleH=tabBtn.offsetHeight+((quickEraser&&!quickEraser.hidden)?49:0);
+      var x1=st.tabPos.side==='left'?0:innerWidth-handleW, x2=x1+handleW;
+      var guards=Array.from(document.querySelectorAll('.topbar .hub-top,.topbar .pagenav,.topbar .ed-quiz,.topbar .radio-shortcuts,.lesson-date-picker>summary,.lesson-date-picker[open] .lesson-date-menu,.nav-date-control,.ed-essay-body-tools>summary')).map(function(el){return el.getBoundingClientRect();}).filter(function(r){return r.height>0&&r.right>x1&&r.left<x2&&r.bottom>0&&r.top<h;});
+      var maxY=Math.max(upper,h-handleH-24), candidates=[y,upper,maxY];
+      guards.forEach(function(r){candidates.push(Math.ceil(r.bottom+8),Math.floor(r.top-handleH-8));});
+      var slots=candidates.filter(function(t){return t>=upper&&t<=maxY&&!guards.some(function(r){return t<r.bottom+5&&t+handleH>r.top-5;});}).sort(function(a,b){return Math.abs(a-y)-Math.abs(b-y);});
+      if(slots.length)y=slots[0];
+    }
     tabBtn.style.top=y+"px";
     if (quickEraser) {
       var below = y + tabBtn.offsetHeight + 5;
@@ -9038,7 +9047,7 @@
       var prev=start;start=null;tabBtn.classList.remove("fx-lp-hold");
       blockClick=prev.moved||cancelled;
       if(cancelled && prev.moved)placeTab(prev.old);
-      else if(prev.moved)saveTabPos();
+      else if(prev.moved){saveTabPos();placeTab(st.tabPos);}
     }
     tabBtn.addEventListener("pointerup",function(e){finish(e,false);});
     tabBtn.addEventListener("pointercancel",function(e){finish(e,true);});
@@ -10102,6 +10111,7 @@
       if (scrollEndT) clearTimeout(scrollEndT);
       scrollEndT = setTimeout(function () {
         scrollEndT = 0;
+        if(innerWidth<=1100 && !st.drawing)placeTab(st.tabPos);
         placeErFloat();
         drawLater();
         checkUpdBanner();
@@ -10114,6 +10124,9 @@
       if(penFitFrame) return;
       penFitFrame=requestAnimationFrame(function(){penFitFrame=0;clampFloats();});
     }
+    document.addEventListener('toggle',function(e){if(innerWidth<=1100&&e.target.matches?.('.lesson-date-picker,.ed-essay-body-tools'))fitVisualPen();},true);
+    window.addEventListener('load',fitVisualPen,{once:true});
+    fitVisualPen();
     if(window.visualViewport) {
       window.visualViewport.addEventListener("resize",fitVisualPen,{passive:true});
       window.visualViewport.addEventListener("scroll",fitVisualPen,{passive:true});
