@@ -1,12 +1,7 @@
 (()=>{"use strict";
 const $=id=>document.getElementById("oq-"+id), get=(k)=>{try{return localStorage.getItem(k)}catch{return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-const theme="fx_theme", legacyTheme="fq_objective_theme_v1";
-function applyTheme(dark){document.documentElement.classList.toggle("dark",dark);if(dark)document.documentElement.dataset.theme="dark";else delete document.documentElement.dataset.theme;$("theme").setAttribute("aria-pressed",String(dark));}
-if(!get(theme)&&["dark","light"].includes(get(legacyTheme)))set(theme,get(legacyTheme));
-function syncTheme(){applyTheme(get(theme)==="dark");}
-syncTheme();window.addEventListener("storage",e=>{if(e.key===theme||e.key===null)syncTheme();});
-$("theme").addEventListener("click",()=>{const d=!document.documentElement.classList.contains("dark");set(theme,d?"dark":"light");applyTheme(d);});
 let bank, key, state, tick, wrongOnly=false;
+const openPads=new Set();
 function save(){set(key,JSON.stringify(state));}
 function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
 function update(){
@@ -20,7 +15,7 @@ function render(){
  for(const [num,q] of bank.items.entries()){
   const selected=state.answers[q.id],isCorrect=selected===q.answer;if(state.ended&&wrongOnly&&isCorrect)continue;
   visible++;
-  const f=node("fieldset",null,"question"),l=node("legend");l.append(node("span",q.group==="pe"?"기술사":"화재안전기준","badge"),document.createTextNode((num+1)+". "+q.stem));f.append(l);
+  const f=node("fieldset",null,"question oq-question"),l=node("legend",null,"oq-legend");f.dataset.key=bank.edition+":"+q.id;l.append(node("span",q.group==="pe"?"기술사":"화재안전기준","badge"),document.createTextNode((num+1)+". "+q.stem));f.append(l);
   q.options.forEach((txt,k)=>{
    const la=node("label",null,"choice"),inpt=node("input");inpt.type="radio";inpt.name=q.id;inpt.value=String(k);inpt.checked=selected===k;inpt.disabled=state.ended;
    inpt.addEventListener("change",()=>{state.answers[q.id]=k;save();update();});la.append(inpt,node("span",(k+1)+". "+txt));
@@ -28,6 +23,10 @@ function render(){
    f.append(la);
   });
   if(state.ended){const n=node("p","해설: "+q.explain,"note");if(q.source){n.append(document.createElement("br"));const a=node("a",q.source.label);a.href=q.source.url;a.target="_blank";a.rel="noopener noreferrer";n.append(a);}f.append(n);}
+  const pad=node("details",null,"oq-scratch"), summary=node("summary","필기 공간"), surface=node("div",null,"oq-scratchpad");
+  pad.open=openPads.has(q.id);
+  pad.addEventListener("toggle",()=>{if(pad.open)openPads.add(q.id);else openPads.delete(q.id);});
+  pad.append(summary,surface);f.append(pad);
   list.append(f);
  }
  if(visible===0)list.append(node("p","이번 시험에서 틀린 문제는 없습니다."));

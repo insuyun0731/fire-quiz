@@ -35,6 +35,9 @@
   }
   function initTheme() {
     var saved = readTheme();
+    window.addEventListener("storage", function (ev) {
+      if (ev.key === THEME_KEY || ev.key === null) setTheme(readTheme());
+    });
     if (saved === "dark") document.documentElement.dataset.theme = "dark";
     else if (saved === "light") document.documentElement.removeAttribute("data-theme");
     paintToggle();
@@ -6695,7 +6698,7 @@
     const trackerHref=tracker ? tracker.href : new URL('../study-tracker/',location.href).href;
     const routes = [
       ['home.html','홈','home'], ['radio.html','듣기','listen'], ['study.html','강의','lecture'],
-      ['objective.html','객관식','quiz'], ['preview-private.html','웹툰','comic'], [trackerHref,'기록','clock']
+      ['objective.html','시험','quiz'], ['preview-private.html','웹툰','comic'], [trackerHref,'기록','clock']
     ];
     const glyphs={
       home:['M2.9 20.6v-9.2L12 3.5l9.1 7.9v9.2H2.9z','M9 20.5v-5.2a3 3 0 0 1 6 0v5.2','M7 9.3 12 5l5 4.3'],
@@ -6795,10 +6798,10 @@
       else nav.insertAdjacentElement('afterend',extra);
     }
     if (quiz) {
-      const sub=document.createElement('nav'); sub.className='ed-quiz'; sub.setAttribute('aria-label','문제 유형');
+      const sub=nav.parentElement.querySelector('[data-ed-quiz]')||document.createElement('nav'); sub.className='ed-quiz'; sub.setAttribute('aria-label','문제 유형'); sub.replaceChildren();
       [['objective.html','객관식'],['essay.html','서술형']].forEach(([ref,label])=>{
         const a=document.createElement('a');a.href=ref;a.textContent=label;
-        if(here===ref)a.setAttribute('aria-current','page'); sub.append(a);
+        if(here===ref || (ref==='objective.html' && ['index.html','pe.html','review.html'].includes(here)))a.setAttribute('aria-current','page'); sub.append(a);
       });
       nav.insertAdjacentElement('afterend',sub);
     }
@@ -6935,6 +6938,7 @@
           status.hidden=true;frame.hidden=false;fit();
           if(ro)ro.disconnect();
           ro=new ResizeObserver(fit);ro.observe(story);
+          if(regularTrial)window.FXPen?.attachLessonFrame?.(frame,selected);
           doc.fonts?.ready?.then(fit);
         });
         frame.src=src.href;
@@ -7643,14 +7647,39 @@
   "use strict";
   if (window.FXPen) return;
   var penPage = location.pathname.split("/").pop() || "index.html";
-  var quizPen = /^(index|pe|essay|review|calc)\.html$/.test(penPage);
-  var root = quizPen ? document.querySelector("main.container") :
-    (document.querySelector(".round-panel .ch-sec") ? document.querySelector(".round-panel") : null);
+  var objectivePen = /^objective\.html$/.test(penPage);
+  var quizPen = objectivePen || /^(index|pe|essay|review|calc)\.html$/.test(penPage);
+  var root = quizPen ? document.querySelector(objectivePen ? "#oq-main" : "main.container") :
+    (document.querySelector(".round-panel .ch-sec") ? document.querySelector(".round-panel") : (penPage==="study.html" ? document.querySelector("main") : null));
   if (!root) return;
-  var PANEL_SEL = !quizPen || penPage === "calc.html" ? ".round-panel[data-round-id]" :
+  var PANEL_SEL = objectivePen ? "fieldset.oq-question[data-key]" : !quizPen || penPage === "calc.html" ? ".round-panel[data-round-id]" :
     'main .card[id^="q-card-"], main .card[id^="rev-card-"][data-key], #essayWrap .essay-card[data-key]';
   // Quiz notes live on this device in an independent store; never touch study ink or quiz answers.
   var LS = quizPen ? "fx_quiz_pen_v1" : "fx_pen_v1";
+  var embedPen=null, bindEmbeddedPointer=null;
+  var EMBED_PANELS=".lesson-page[id], main > section[id]";
+  function mountEmbeddedInk(frame, lesson) {
+    if(quizPen || penPage!=="study.html" || !frame.matches("iframe.ed-special-frame"))return;
+    var doc=frame.contentDocument;
+    if(!doc || !doc.querySelector(EMBED_PANELS))return;
+    if(!bindEmbeddedPointer || (embedPen && embedPen.doc===doc))return;
+    if(embedPen){embedPen.events.abort();embedPen.observer.disconnect();}
+    var events=new AbortController(), observer=new ResizeObserver(drawLater);
+    embedPen={frame:frame,doc:doc,lesson:lesson,events:events,observer:observer};
+    bindEmbeddedPointer(doc,frame,events.signal);
+    observer.observe(doc.querySelector("main"));
+    drawLater();
+  }
+  function frameOffset(frame) {
+    var r=frame.getBoundingClientRect();
+    return {x:r.left+frame.clientLeft,y:r.top+frame.clientTop};
+  }
+  function inkRect(node) {
+    var r=node.getBoundingClientRect();
+    if(!embedPen || node.ownerDocument!==embedPen.doc)return r;
+    var off=frameOffset(embedPen.frame);
+    return {left:r.left+off.x,top:r.top+off.y,right:r.right+off.x,bottom:r.bottom+off.y,width:r.width,height:r.height};
+  }
   var LS_TOOL = "fx_pen_tool_v1";
   var LS_ZOOM = "fx_pen_zoom_v1";
   var LS_ER = "fx_pen_er_v1";          /* 지우개 크기(반지름 px) */
@@ -7662,7 +7691,7 @@
   var ANON = "sb_publishable_p1p98fSWfUK8g2zTP2GXGw_9Q4s6_MK";
 
   var BLOCK_SEL = quizPen
-    ? ".q-text, .essay-topic, .prompt, .opt-label, .q-head, .explain, p, li, h2, h3, figure, table, .calc-topic"
+    ? ".oq-legend, .oq-scratchpad, .q-text, .essay-topic, .prompt, .opt-label, .q-head, .explain, p, li, h2, h3, figure, table, .calc-topic"
     : "p, li, h1, h2, h3, h4, table, figure, .fbox, .sum-box, .ch-toc, .checks, .traps, .fig-box, .note-line, .exam-box, .case-box, .card";
   var COLORS = ["#FFD400", "#FF9DC0", "#8CD3FF", "#7BE3A8", "#E11D48", "#111827"];
   var TOOLS = [
@@ -7818,11 +7847,12 @@
   function setFold(f) { st.fold=!!f; paint(); if(st.fold)placeTab(st.tabPos); }
   function clampFloats() { placeTab(st.tabPos); placeErFloat(); }
   function roundOf(p) {
+    if(embedPen && p.ownerDocument===embedPen.doc)return "lesson:"+embedPen.lesson+":"+p.id;
     if (!quizPen) return p.getAttribute("data-round-id") || "unknown";
     var explicit = p.getAttribute("data-key") || p.getAttribute("data-round-id") || "";
     var badge = document.getElementById("roundBadge");
     var stamp = (badge && badge.textContent || "").match(/\d{4}-\d{2}-\d{2}(?:\s*(?:오전|오후|저녁))?/);
-    var q = p.querySelector(".q-text, .essay-topic, .calc-topic");
+    var q = p.querySelector(".oq-legend, .q-text, .essay-topic, .calc-topic");
     var prompt = q ? q.textContent.replace(/\s+/g, " ").trim() : "";
     // Content key prevents a new release that reuses Q1/Q2 from showing yesterday's ink.
     var h = 2166136261;
@@ -7833,6 +7863,8 @@
   function panels() {
     var out = [], list = document.querySelectorAll(PANEL_SEL);
     for (var i = 0; i < list.length; i++) if (list[i].offsetParent !== null) out.push(list[i]);
+    if(embedPen && embedPen.frame.isConnected && !embedPen.frame.hidden)
+      embedPen.doc.querySelectorAll(EMBED_PANELS).forEach(function(panel){if(panel.offsetParent)out.push(panel);});
     return out;
   }
   function blocksOf(p) {
@@ -7845,6 +7877,7 @@
     return out;
   }
   function sigOf(el2) {
+    if(el2.matches(".oq-scratchpad"))return "@scratch";
     if (quizPen && el2.matches(PANEL_SEL)) return "@question";
     var t = (el2.textContent || "").replace(/\s+/g, "");
     return t.slice(0, 28);
@@ -7985,15 +8018,20 @@
 
   /* ── 좌표: 블록 안의 비율 ───────────────────────────────── */
   function anchorAt(x, y) {
-    var list = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [document.elementFromPoint(x, y)];
+    var doc=document,sel=PANEL_SEL,dx=x,dy=y;
+    if(embedPen && document.elementFromPoint(x,y)===embedPen.frame){
+      var off=frameOffset(embedPen.frame);
+      doc=embedPen.doc;sel=EMBED_PANELS;dx-=off.x;dy-=off.y;
+    }
+    var list=doc.elementsFromPoint?doc.elementsFromPoint(dx,dy):[doc.elementFromPoint(dx,dy)];
     var i, node = null;
     for (i = 0; i < list.length; i++) {
       var t = list[i];
       if (!t || t === canvas || (bar && bar.contains(t)) || (hintEl && t === hintEl) || (btn && t === btn)) continue;
-      if (t.closest && t.closest(PANEL_SEL)) { node = t; break; }
+      if (t.closest && t.closest(sel)) { node = t; break; }
     }
     if (!node) return null;
-    var p = node.closest(PANEL_SEL);
+    var p = node.closest(sel);
     if (!p) return null;
     var anc = node;
     while (anc && anc !== p && !(anc.matches && anc.matches(BLOCK_SEL))) anc = anc.parentElement;
@@ -8001,7 +8039,7 @@
     var blocks = blocksOf(p);
     var b = blocks.indexOf(anc);
     if (b < 0) { blocks.push(anc); b = blocks.length - 1; }
-    var r = anc.getBoundingClientRect();
+    var r = inkRect(anc);
     if (r.width < 2 || r.height < 2) return null;
     return { panel: p, rid: roundOf(p), el: anc, b: b, sig: sigOf(anc), rect: r };
   }
@@ -8166,7 +8204,7 @@
         var blk = cache[anchorKey];
         if (blk === undefined) { blk = blockBy(ps[i], s.b, s.sig) || null; cache[anchorKey] = blk; }
         if (!blk) continue;
-        var rect = blk.getBoundingClientRect();
+        var rect = inkRect(blk);
         if (rect.bottom < -OVERSCAN || rect.top > H + OVERSCAN) continue;
         var pts = [];
         for (var k = 0; k < s.pts.length; k++) pts.push(project(s.pts[k], rect));
@@ -8341,7 +8379,7 @@
       var a = anchorAt(e.clientX, e.clientY);
       if (!a) return;
       e.preventDefault();
-      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      try { (e.childTarget||canvas).setPointerCapture(e.pointerId); } catch (err) {}
       __rid = a.rid;
       if (st.tool === "er") { beginErase(e.clientX, e.clientY); return; }
 
@@ -8436,7 +8474,7 @@
         var s = r.strokes[j];
         var blk = blockBy(ps[i], s.b, s.sig);
         if (!blk) continue;
-        var rect = blk.getBoundingClientRect();
+        var rect = inkRect(blk);
         var near = false;
         var lim = rad + Math.max(2, (Number(s.w) || 2) * 1.6);
         // Test stroke segments as well as samples. Sparse long straight
@@ -8535,7 +8573,7 @@
     } else if (ps.length) {
       var score = -Infinity, active = ps[0];
       ps.forEach(function (p) {
-        var r = p.getBoundingClientRect();
+        var r = inkRect(p);
         var h = Math.min(innerHeight, r.bottom) - Math.max(0, r.top);
         if (h > score) { score = h; active = p; }
       });
@@ -9678,14 +9716,20 @@
 
   /* Separate native controls from ink without synthesizing clicks. */
   function inContent(t) {
-    return !!(t && t.closest && t.closest(".round-panel,.container"));
+    if(embedPen && t && t.ownerDocument===embedPen.doc)return !!t.closest(EMBED_PANELS);
+    return !!(t && t.closest && t.closest(objectivePen ? PANEL_SEL : ".round-panel,.container"));
   }
   function isInteractive(t) {
-    return !!(t && t.closest && t.closest("a,button,input,select,textarea,summary,label,video,audio,iframe,[tabindex],.fx-hide-num .fx-kv,.sim-wrap,.topbar,.fx-pen-bar,.fx-pen-tab,.fx-er-float,.fx-sticky,[role=button],[role=tab],[role=radio],[role=checkbox],[contenteditable]"));
+    return !!(t && t.closest && t.closest("a,button,input,select,textarea,summary,label,video,audio,iframe,[tabindex]:not(.oq-legend),.fx-hide-num .fx-kv,.sim-wrap,.topbar,.fx-pen-bar,.fx-pen-tab,.fx-er-float,.fx-sticky,[role=button],[role=tab],[role=radio],[role=checkbox],[contenteditable]"));
   }
   function bindPenGlobal() {
     var inkPointer=null, blockedPalm=Object.create(null), blockedSide=Object.create(null);
     var sideMouseUntil=0;
+    var handlers=[];
+    function listen(name,fn) {
+      handlers.push([name,fn]);
+      document.addEventListener(name,fn,true);
+    }
     function eligible(e) { return inContent(e.target) && !isInteractive(e.target); }
     function relevant(e) {
       var t=e.target;
@@ -9698,18 +9742,19 @@
       if(inkPointer===e.pointerId){inkPointer=null;onUp();}
       block(e);
     }
-    document.addEventListener("contextmenu", function (e) {
+    listen("contextmenu", function (e) {
       if(relevant(e) && (isPenPtr(e) || nowMs()<sideMouseUntil)) block(e);
     },true);
-    document.addEventListener("selectstart",function(e){
+    listen("selectstart",function(e){
       if(eligible(e) && (penArmAllowed() || nowMs()<sideMouseUntil)) block(e);
     },true);
-    document.addEventListener("pointerdown", function(e) {
+    listen("pointerdown", function(e) {
       lastPointerType=e.pointerType||"mouse";
       if(e.pointerType==="touch"){
         if(penArmAllowed() && (st.drawing || st.eraseMode)){
           blockedPalm[e.pointerId]=true;block(e);
-        } else if(penArmAllowed() && eligible(e))touchDown(e);
+        } else if(!e.childTarget && penArmAllowed() && eligible(e) &&
+          (!objectivePen || e.target.closest(".oq-legend,.oq-scratchpad")))touchDown(e);
         return;
       }
       if(isSecondaryPen(e) && (relevant(e) || inkPointer===e.pointerId)){silenceSide(e);return;}
@@ -9720,7 +9765,7 @@
       block(e);
       onDown(e);
     },true);
-    document.addEventListener("pointermove",function(e){
+    listen("pointermove",function(e){
       lastPointerType=e.pointerType||"mouse";
       if(e.pointerType==="touch"){if(penArmAllowed())touchMove(e);return;}
       if(isSecondaryPen(e) && (inkPointer===e.pointerId || (relevant(e) && (e.buttons&1)))){silenceSide(e);return;}
@@ -9735,22 +9780,40 @@
       if(inkPointer===e.pointerId){inkPointer=null;onUp(e);}
       else if(inkPointer===null)ringHide();
     }
-    document.addEventListener("pointerup",function(e){
+    listen("pointerup",function(e){
       if(blockedPalm[e.pointerId] || (isPenPtr(e) && blockedSide[e.pointerId])){
         block(e);
         setTimeout(function(){delete blockedPalm[e.pointerId];delete blockedSide[e.pointerId];},0);
       }
       end(e);
     },true);
-    document.addEventListener("click",function(e){
+    listen("click",function(e){
       if((e.pointerType==="touch" && blockedPalm[e.pointerId]) || (isPenPtr(e) && blockedSide[e.pointerId]))block(e);
     },true);
-    document.addEventListener("pointercancel",function(e){
+    listen("pointercancel",function(e){
       delete blockedPalm[e.pointerId];delete blockedSide[e.pointerId];end(e);
     },true);
-    document.addEventListener("lostpointercapture",function(e){
-      if(e.target===canvas && inkPointer===e.pointerId)end(e);
+    listen("lostpointercapture",function(e){
+      if((e.target===canvas || e.childTarget) && inkPointer===e.pointerId)end(e);
     },true);
+    bindEmbeddedPointer=function(doc,frame,signal){
+      handlers.forEach(function(pair){
+        doc.addEventListener(pair[0],function(ev){
+          if(!frame.isConnected || frame.hidden)return;
+          var off=frameOffset(frame);
+          pair[1]({
+            type:ev.type,target:ev.target,childTarget:ev.target,
+            pointerId:ev.pointerId,pointerType:ev.pointerType,button:ev.button,
+            buttons:ev.buttons,pressure:ev.pressure,clientX:ev.clientX+off.x,clientY:ev.clientY+off.y,
+            preventDefault:function(){ev.preventDefault();},
+            stopImmediatePropagation:function(){ev.stopImmediatePropagation();}
+          });
+        },{capture:true,passive:false,signal:signal});
+      });
+      doc.addEventListener("keydown",function(ev){
+        if(st.on && ev.key==="Escape")setOn(false);
+      },{signal:signal});
+    };
     window.addEventListener("blur",function(){
       if(inkPointer!==null){inkPointer=null;onUp();}
       touchUp();ringHide();blockedPalm=Object.create(null);blockedSide=Object.create(null);sideMouseUntil=0;
@@ -9803,7 +9866,7 @@
     if (quizPen) {
       if (typeof MutationObserver !== "undefined") {
         new MutationObserver(drawLater).observe(root, {
-          childList:true, subtree:true, attributes:true, attributeFilter:["hidden","class"]
+          childList:true, subtree:true, attributes:true, attributeFilter:["hidden","class","open"]
         });
       }
       window.FXPen = api();
@@ -9880,7 +9943,8 @@
 
   function api() {
     return {
-      version: "2.3",
+      version: "2.4",
+      attachLessonFrame: mountEmbeddedInk,
       on: function (v) { setOn(v !== false); },
       off: function () { setOn(false); },
       isOn: function () { return st.on; },
