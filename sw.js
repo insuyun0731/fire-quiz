@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-20-objective-41";   // 12-20-quiz — 🔥 화안기 30문제(12-20 오후·V5-L001 연소의 성질 + 특별편 SP-01 화재성장) 게시 · 이전: 2026-12-20-study-record-32
+const VERSION = "2026-12-20-lesson-review-42";   // 12-20-quiz — 🔥 화안기 30문제(12-20 오후·V5-L001 연소의 성질 + 특별편 SP-01 화재성장) 게시 · 이전: 2026-12-20-study-record-32
                                   //         · 이전: 12-18b 🎧 라디오 20편(제1장 연소의 성질) 게시 · 24분 22초 + 암기송 「다섯과 열다섯」(윤슬)
                                   //         · 이전: 12-18a 📚 아침 교안 제1장 「연소의 성질」(삽화 6컷) + 단독 시뮬레이터 『보이지 않는 증거』
                                   //         · 이전: 12-17j ✏️ 필기탭(접어도 필기 유지)·필기 패널 메뉴(계산기·수치 가리기)·꾹 눌러 탭/메뉴 자리 이동
@@ -37,7 +37,7 @@ const DL = "fq-dl";
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
 // Only the reusable UI assets use a warm fast path. Content keeps network-first.
-const SHELL_REV = "2026-12-20-objective-41";
+const SHELL_REV = "2026-12-20-lesson-review-42";
 const SHELL = "fq-shell-" + SHELL_REV;
 const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 
@@ -72,6 +72,8 @@ const CORE_URLS = [
   "./data/study-sections.json",   // 📚 문제 해설 → 교안 절 모달 (2차 패치)
   "./data/nftc-clauses.json",     // § 조문 뱃지 → NFTC 원문 팝업 (3차 패치 · 오프라인에서도 열린다)
   "./data/study-units.json",      // 단원 메타 — 3줄 골격·숫자 짝·계산·개정 뱃지 (5차)
+  "./assets/study/12w-d01/methane-tetra-v7.svg",
+  "./assets/study/12w-d01/hrr-compare-v7.svg",
   "./data/home-lesson.json",      // Verified published lesson card only
   "./data/study-days.json",       // 홈 3·7일 복습·오답 노트 단원 이름 — 가벼운 회차 목록 (2026-12-16)
   "./data/study-rounds/2026-12-08.html",   // 지난 회차 교안 조각 — 교안이 그 회차를 열 때 fetch 로 채운다(2026-12-10 경량화)
