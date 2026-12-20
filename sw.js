@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-20-lesson-ink-clear-50";   // 12-20-quiz — 🔥 화안기 30문제(12-20 오후·V5-L001 연소의 성질 + 특별편 SP-01 화재성장) 게시 · 이전: 2026-12-20-study-record-32
+const VERSION = "2026-12-20-date-navigation-51";   // 12-20-quiz — 🔥 화안기 30문제(12-20 오후·V5-L001 연소의 성질 + 특별편 SP-01 화재성장) 게시 · 이전: 2026-12-20-study-record-32
                                   //         · 이전: 12-18b 🎧 라디오 20편(제1장 연소의 성질) 게시 · 24분 22초 + 암기송 「다섯과 열다섯」(윤슬)
                                   //         · 이전: 12-18a 📚 아침 교안 제1장 「연소의 성질」(삽화 6컷) + 단독 시뮬레이터 『보이지 않는 증거』
                                   //         · 이전: 12-17j ✏️ 필기탭(접어도 필기 유지)·필기 패널 메뉴(계산기·수치 가리기)·꾹 눌러 탭/메뉴 자리 이동
@@ -65,6 +65,10 @@ const CORE_URLS = [
   "./assets/objective-v1.css",
   "./assets/objective-v1.js",
   "./assets/objective-v1.js?v=5",
+  "./assets/objective-v1.js?v=6",
+  "./assets/objective-notation-v1.js",
+  "./assets/date-navigation.css?v=1",
+  "./fx.js?v=73",
   "./assets/objective-route-v1.js",
   "./data/objective-2026-12-20-v1.json",
   "./pe.html",

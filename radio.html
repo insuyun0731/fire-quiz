@@ -918,7 +918,7 @@
     }
     .pc-empty b { color: var(--ink-2); }
   </style>
-</head>
+<link rel="stylesheet" href="assets/date-navigation.css?v=1" /></head>
 <body>
     <header class="topbar">
     <div class="topbar-inner">
@@ -947,11 +947,11 @@
       <button type="button" class="nav-badge nav-badge--tool" data-fx-aihub-open aria-label="AI 해설 모음 열기" aria-haspopup="dialog" title="AI 해설 모음 — 요청·완료된 심화 해설을 한눈에"><span aria-hidden="true">💡</span> 해설</button>
     </nav>
 
-    <div class="rtabs" role="tablist" aria-label="라디오 화면 전환">
-      <button type="button" class="rtab on" role="tab" id="rtab-listen" aria-controls="view-listen" aria-selected="true" tabindex="0"><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4.6 9.4a10 10 0 0 1 14.8 0M7.6 12.6a6 6 0 0 1 8.8 0M10.6 15.8a2.1 2.1 0 0 1 2.8 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor" stroke="none"/></svg></span> 라디오 듣기</button>
-      <button type="button" class="rtab" role="tab" id="rtab-prog" aria-controls="view-prog" aria-selected="false" tabindex="-1"><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.4"/><path d="M3.6 9.6h16.8M8.2 3.4v3.4M15.8 3.4v3.4"/></svg></span> 요일별 편성표</button>
-      <button type="button" class="rtab" role="tab" id="rtab-song" aria-controls="view-song" aria-selected="false" tabindex="-1"><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9.4 17.2V5.6l9.2-1.8v11.4"/><circle cx="6.6" cy="18" r="2.6"/><circle cx="15.8" cy="16.6" r="2.6"/></svg></span> 수치 암기송 <span class="rtab-n" id="songCount">0</span></button>
-    </div>
+    <nav class="rtabs radio-shortcuts" aria-label="듣기 메뉴">
+      <button type="button" class="rtab radio-home" id="rtab-listen" aria-controls="view-listen" hidden><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M4.6 9.4a10 10 0 0 1 14.8 0M7.6 12.6a6 6 0 0 1 8.8 0M10.6 15.8a2.1 2.1 0 0 1 2.8 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor" stroke="none"/></svg></span> 최신 듣기</button>
+      <button type="button" class="rtab" id="rtab-prog" aria-controls="view-prog"><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.4"/><path d="M3.6 9.6h16.8M8.2 3.4v3.4M15.8 3.4v3.4"/></svg></span> 편성표</button>
+      <button type="button" class="rtab" id="rtab-song" aria-controls="view-song"><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9.4 17.2V5.6l9.2-1.8v11.4"/><circle cx="6.6" cy="18" r="2.6"/><circle cx="15.8" cy="16.6" r="2.6"/></svg></span> 암기송 <span class="rtab-n" id="songCount">0</span></button>
+    </nav>
     <section class="song-now" id="songNow" aria-label="현재 암기송" hidden>
       <img class="song-now-art" id="songNowArt" alt="" width="43" height="43">
       <div class="song-now-main">
@@ -5560,7 +5560,7 @@
   </div>
   <!-- ══ PROG-END ══ -->
   <script src="assets/fx-icons.js?v=1"></script>
-  <script src="fx.js?v=55"></script>
+  <script src="fx.js?v=73"></script>
   <script src="fx-offline.js?v=41"></script>
   <script id="fx5-radio" src="fx5-radio.js?v=5" defer></script>
   <script>
@@ -6024,13 +6024,12 @@
       rtabs.forEach(function (b) {
         var on = b.getAttribute("aria-controls") === "view-" + name;
         b.classList.toggle("on", on);
-        b.setAttribute("aria-selected", on ? "true" : "false");
-        b.tabIndex = on ? 0 : -1;
+        if(b.id==='rtab-listen')b.hidden=name==='listen';
+        if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
       });
       document.body.classList.toggle("rv-away", name !== "listen");
       document.body.classList.toggle("rv-song", name === "song");
-      if (name !== "listen") pauseEpisodes();
-      if (name !== "song" && !(name==="listen" && previous==="listen")) pauseSongs();
+
       if (!opts.keepHash) {
         setHash(opts.hash !== undefined ? opts.hash :
           (name === "listen" ? "" : name === "prog" ? ("prog-" + (root?.dataset.selected || todayProgramDay())) : name));
@@ -6040,19 +6039,14 @@
     rtabs.forEach(function (b, i) {
       b.addEventListener("click", function () {
         var name = (b.getAttribute("aria-controls") || "").replace("view-", "");
+        if(name==='listen'){var latest=document.querySelector('#epTabs [data-ep]:not([hidden])');if(latest&&latest.dataset.ep!==window.FX_RADIO?.current())window.FX_RADIO?.show(latest.dataset.ep);}
         showView(name);
+        if(name==='listen')document.getElementById('rtab-prog')?.focus();
       });
       b.addEventListener("keydown", function (e) {
-        var k = e.key, j = -1;
-        if (k === "ArrowRight") j = (i + 1) % rtabs.length;
-        else if (k === "ArrowLeft") j = (i - 1 + rtabs.length) % rtabs.length;
-        else if (k === "Home") j = 0;
-        else if (k === "End") j = rtabs.length - 1;
-        if (j < 0) return;
-        e.preventDefault();
-        var nb = rtabs[j];
-        showView((nb.getAttribute("aria-controls") || "").replace("view-", ""));
-        nb.focus();
+        var keys=['ArrowRight','ArrowLeft','Home','End'];if(!keys.includes(e.key))return;
+        var visible=rtabs.filter(function(el){return !el.hidden;});var k=visible.indexOf(b),n=visible.length;
+        e.preventDefault();visible[e.key==='Home'?0:e.key==='End'?n-1:(k+(e.key==='ArrowRight'?1:n-1))%n]?.focus();
       });
     });
 
@@ -6363,20 +6357,20 @@
       if (!player) { companion.remove(); return; }
       var i = songs.findIndex(function(s){return s.date===date;});
       var paired = i >= 0;
-      if (i < 0 && songs.length) i = songs.length-1;
+
       if (view==="listen" && companionIndex===idx && idx>=0 && i!==idx && !audio.paused) audio.pause();
       companionIndex = i;
       var song = songs[i], links = '<button type="button" class="au-btn" data-listen-song="library">암기송 모음</button>';
       companion.classList.toggle("is-empty",!song);
       if (!song) {
         companion.innerHTML = '<div class="listen-companion-main"><span class="listen-companion-k">방송 다음 암기송</span>' +
-          '<h2>' + (songsFailed ? "암기송 목록을 불러오지 못했어요" : !songsReady ? "공개 암기송 확인 중" : "공개된 암기송이 아직 없어요") +
+          '<h2>' + (songsFailed ? "암기송 목록을 불러오지 못했어요" : !songsReady ? "공개 암기송 확인 중" : "이 회차 암기송은 아직 없어요") +
           '</h2><p>' + (songsFailed ? "연결을 확인한 뒤 페이지를 다시 열어 주세요." : !songsReady ? "방송과 함께 들을 곡을 찾고 있습니다." : "게시된 곡만 여기에서 재생할 수 있습니다.") +
           '</p></div><div class="listen-companion-actions">' + links + '</div>';
         return;
       }
       companion.innerHTML = '<img src="' + esc(artUrl(song)) + '" width="64" height="64" alt="">' +
-        '<div class="listen-companion-main"><span class="listen-companion-k">' + (paired ? "이 회차 암기송" : "최근 공개 암기송 · 다른 회차") +
+        '<div class="listen-companion-main"><span class="listen-companion-k">' + "이 회차 암기송" +
         '</span><h2>' + esc(song.title) + '</h2><p>' + esc(song.date + " · " + (song.artist || "가수 미정") +
           (song.duration ? " · " + clock(song.duration) : "")) + '</p></div>' +
         '<div class="listen-companion-actions"><button type="button" class="au-btn" data-listen-song="play">▶ 재생</button>' + links + '</div>';

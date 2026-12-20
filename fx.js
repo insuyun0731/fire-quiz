@@ -6807,15 +6807,16 @@
       const sub=nav.parentElement.querySelector('[data-ed-quiz]')||document.createElement('nav'); sub.className='ed-quiz'; sub.setAttribute('aria-label','문제 유형'); sub.replaceChildren();
       [['objective.html','객관식'],['essay.html','서술형']].forEach(([ref,label])=>{
         const a=document.createElement('a');a.href=ref;a.textContent=label;
+        const examDay=new URLSearchParams(location.search).get('date')||document.querySelector('#roundChips')?.dataset.date;if(/^\d{4}-\d{2}-\d{2}$/.test(examDay||''))a.href=ref+'?date='+examDay;
         if(here===ref || (ref==='objective.html' && ['index.html','pe.html','review.html'].includes(here)))a.setAttribute('aria-current','page'); sub.append(a);
       });
       nav.insertAdjacentElement('afterend',sub);
       if(here==='essay.html'){
-        const extras=document.createElement('details');extras.className='ed-essay-tools';
-        const heading=document.createElement('summary');heading.textContent='회차·검색·진행률';extras.append(heading);
+        const extras=document.createElement('details');extras.className='ed-essay-tools ed-essay-body-tools';
+        const heading=document.createElement('summary');heading.textContent='문항 검색·진행률';extras.append(heading);
         const host=nav.parentElement;
-        const controls=[host.querySelector('.hub-stats'),host.querySelector('.progress-row'),host.querySelector('#roundChips'),document.querySelector('#esSearch'),document.querySelector('#esSearchNone')];
-        sub.after(extras);
+        const controls=[host.querySelector('.hub-stats'),host.querySelector('.progress-row'),document.querySelector('#esSearch'),document.querySelector('#esSearchNone')];
+        document.getElementById('essayRound')?.after(extras);
         controls.filter(Boolean).forEach(node=>extras.append(node));
         const intro=document.getElementById('introCard');
         if(intro){const more=document.createElement('details');more.className='ed-essay-details';const label=document.createElement('summary');label.textContent='회차 안내';more.append(label);
@@ -6849,6 +6850,7 @@
       const requested=params.get('lesson')||'';
       const explicit=params.has('lesson');
       let selected=isEmbeddedId(requested)?requested:'';
+      const chosenDay=params.get('date')||'';
       const auto=!params.has('lesson')&&params.get('view')!=='regular'&&!location.hash;
       const today=new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);
       const wrap=document.createElement('section');
@@ -6858,7 +6860,7 @@
       main.prepend(wrap);
       const bar=document.createElement('header');bar.className='ed-special-bar';
       const groups=document.createElement('details');groups.className='ed-lesson-picker';
-      const label=document.createElement('summary');label.textContent='다른 강의 보기';
+      const label=document.createElement('summary');label.textContent='강의 날짜 선택';
       const menu=document.createElement('nav');menu.className='ed-special-menu';menu.setAttribute('aria-label','공개 교안 회차');
       groups.append(label,menu);bar.append(groups);wrap.append(bar);
       const status=document.createElement('p');status.className='ed-special-status';status.setAttribute('role','status');wrap.append(status);
@@ -6882,7 +6884,7 @@
       }).then(data=>{
         if(data?.schema!=='fire-quiz/home-lesson@1')throw Error('schema');
         const published=[...Object.entries(data.featured||{}),...Object.entries(data.lessons||{})].filter(([day,v])=>
-          /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&typeof v?.title==='string'&&v.title.trim()&&
+          /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&(!v.publishedAt||Date.parse(v.publishedAt)<=Date.now())&&typeof v?.title==='string'&&v.title.trim()&&
           ((embeddedLessonId(v.href)&&embeddedLessonId(v.href)!=='v5-l001')||(v.kind==='정규 교안'&&/^study\.html(?:#r-\d{4}-\d{2}-\d{2})?$/.test(v.href)))
         ).sort(([a],[b])=>b.localeCompare(a));
         const trials=Object.entries(data.trials||{}).filter(([day,v])=>
@@ -6896,7 +6898,7 @@
           const id=embeddedLessonId(entry.href);if(seenIds.has(id))return false;seenIds.add(id);return true;
         });
         if(auto){
-          const recent=published[0];
+          const recent=published.find(([d])=>d===chosenDay)||published[0];
           if(recent&&embeddedLessonId(recent[1].href))selected=embeddedLessonId(recent[1].href);
           else if(recent?.[1].kind==='정규 교안'){
             const day=recent[1].href.match(/#r-(\d{4}-\d{2}-\d{2})$/)?.[1]||recent[0];
@@ -6905,13 +6907,17 @@
         }
         if(explicit&&!selected){fallback('이 강의 주소가 올바르지 않습니다.');return;}
         if(selected)activateSpecial(selected);else showRegular();
-        for(const [day,lesson] of lessons){
+        const rows=[...published,...lessons.filter(([,v])=>!published.some(([,p])=>p.href===v.href))].sort(([a],[b])=>b.localeCompare(a));
+        let month='';
+        const dateFmt=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'});
+        for(const [day,lesson] of rows){
+          if(month!==day.slice(0,7)){month=day.slice(0,7);const group=document.createElement('div');group.className='nav-date-month';group.textContent=month.slice(0,4)+'년 '+Number(month.slice(5))+'월';menu.append(group);}
           const id=embeddedLessonId(lesson.href);
-          const link=document.createElement('a');link.href=embeddedLessonURL(id);
-          link.textContent=isCourseId(id)?'12주 · 제'+Number(id.slice(5))+'강':id==='v5-l001'?'이전 1강 참고판':id.toUpperCase()+' · '+day.slice(5).replace('-','/');
-          link.title=lesson.title.trim().slice(0,120);
-          link.setAttribute('aria-label',link.textContent+' '+link.title);
-          if(id===selected)link.setAttribute('aria-current','page');
+          const link=document.createElement('a');
+          const u=new URL(id?embeddedLessonURL(id):'study.html',base);u.searchParams.set('date',day);link.href=u.href;
+          const dateLine=document.createElement('small');dateLine.textContent=dateFmt.format(new Date(day+'T00:00:00+09:00'))+' · '+(lesson.kind||'정규 교안');
+          const title=document.createElement('strong');title.textContent=lesson.title.trim();link.append(dateLine,title);
+          if((id? id===selected:!selected&&lesson===published.find(([d])=>d===chosenDay)?.[1])&&(!chosenDay||day===chosenDay)){link.setAttribute('aria-current','page');label.textContent=dateFmt.format(new Date(day+'T00:00:00+09:00'))+' · 날짜 선택';}
           menu.append(link);
         }
         wrap.hidden=!selected&&!lessons.length;

@@ -445,7 +445,7 @@ html[data-fxt-size] #essayWrap :is(.es-answer-sheet,.es-explanation) .es-panel-h
 #essayWrap .es-source>summary{min-height:44px;align-content:center;color:var(--es-label);font-weight:750;cursor:pointer}
 #essayWrap :is(.es-response,.es-review) :is(.tbl-scroll,.mb-fig-scroll,.mb-scroll){max-width:100%;overflow-x:auto}
 </style>
-</head>
+<link rel="stylesheet" href="assets/date-navigation.css?v=1" /></head>
 <body>
     <header class="topbar">
     <div class="topbar-inner">
@@ -494,13 +494,13 @@ html[data-fxt-size] #essayWrap :is(.es-answer-sheet,.es-explanation) .es-panel-h
         <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
         <span class="progress-text" id="progressText">작성 완료 0 / 3</span>
       </div>
-      <div class="round-tabs" id="roundChips"></div>
+      
     </div>
   </header>
 
   <main class="container">
     <section class="card intro-card exam-round-card" id="essayRound" aria-labelledby="introTitle">
-      <p class="exam-round-kicker">회차 안내</p>
+      <div class="nav-date-control"><label for="roundChips">시험 날짜</label><select id="roundChips"></select></div>
       <h1 id="introTitle">서술형 예상문제</h1>
       <p class="exam-round-date" id="essayRoundDate">회차 확인 중</p>
       <div class="meta-row exam-round-meta" id="introMeta"></div>
@@ -633,13 +633,13 @@ html[data-fxt-size] #essayWrap :is(.es-answer-sheet,.es-explanation) .es-panel-h
     function renderRoundChips() {
       const el = document.getElementById("roundChips");
       if (!el) return;
-      el.innerHTML = ROUNDS.map(r => {
-        const n = (r.items || []).length;
-        const active = r.id === currentRound().id ? " active" : "";
-        return '<button type="button" class="round-chip' + active + '" data-round="' + esc(r.id) +
-          '" onclick="setRound(this.dataset.round)">' + esc(r.label || r.id) +
-          '<span class="cnt">' + n + '</span></button>';
-      }).join("");
+      const day=new URLSearchParams(location.search).get('date');
+      el.replaceChildren(...visibleRounds.map(r=>new Option((roundDay(r)?roundDay(r).slice(5).replace('-','.')+' · ':'')+(r.label||r.id),r.id)));
+      if(!activeRoundId){const missing=new Option((day||'')+' · 미공개','');missing.disabled=true;el.prepend(missing);}
+      el.value=activeRoundId;
+      el.onchange=()=>{const u=new URL(location.href),row=visibleRounds.find(r=>r.id===el.value);if(!row)return;u.searchParams.set('round',row.id);if(roundDay(row))u.searchParams.set('date',roundDay(row));else u.searchParams.delete('date');location.assign(u);};
+      const d=roundDay(visibleRounds.find(r=>r.id===activeRoundId))||day;if(d)el.dataset.date=d;
+      if(d)document.querySelectorAll('.ed-quiz a[href^="objective.html"]').forEach(a=>a.href='objective.html?date='+d);
     }
 
     function setRound(id) {
@@ -1232,23 +1232,26 @@ html[data-fxt-size] #essayWrap :is(.es-answer-sheet,.es-explanation) .es-panel-h
 
     // ---------- 시작 ----------
     // 회차를 저장해 두더라도, 새로 열면 항상 최신 회차(오늘 오후·저녁)로 시작한다.
-    const requestedRound = new URLSearchParams(location.search).get("round");
-    activeRoundId = (ROUNDS.find(r=>r.id===requestedRound)||ROUNDS[0])?.id || "";
-    saveJson(ACTIVE_ROUND_KEY, activeRoundId);
-    render();
-    initSync();
+    const examParams=new URLSearchParams(location.search), requestedRound=examParams.get('round'), requestedDate=examParams.get('date');
+    const roundDay=r=>(r?.date||r?.created||r?.id||'').match(/^\d{4}-\d{2}-\d{2}/)?.[0]||'';
+    const todayKst=new Date(Date.now()+32400000).toISOString().slice(0,10);
+    const visibleRounds=ROUNDS.filter(r=>(!roundDay(r)||roundDay(r)<=todayKst)&&(!r.publishedAt||Date.parse(r.publishedAt)<=Date.now()));
+    activeRoundId=(requestedRound?visibleRounds.find(r=>r.id===requestedRound):requestedDate?visibleRounds.find(r=>roundDay(r)===requestedDate):visibleRounds[0])?.id||'';
+    if(activeRoundId){saveJson(ACTIVE_ROUND_KEY,activeRoundId);render();}
+    else {renderRoundChips();document.getElementById('essayRoundDate').textContent=(requestedDate?requestedDate+' · ':'')+'공개된 서술형이 없습니다';document.querySelector('#essayRound details').hidden=true;document.getElementById('esSearch').hidden=true;}
+    if(activeRoundId)initSync();
 
     // Phase 2: 다른 기기의 완료·메모를 받으면 다시 그린다(메모 입력 중에는 건드리지 않는다).
     window.addEventListener("fq:checks", function () {
       try {
         var ae = document.activeElement;
         if (ae && ae.closest && ae.closest(".memo")) return;
-        render();
+        if(activeRoundId)render();
       } catch (e) {}
     });
   </script>
   <script src="assets/fx-icons.js?v=1"></script>
-  <script src="fx.js?v=55"></script>
+  <script src="fx.js?v=73"></script>
   <script src="fx-offline.js?v=41"></script>
   <script src="assets/fx-ambient.js?v=5" defer></script>
 </body>

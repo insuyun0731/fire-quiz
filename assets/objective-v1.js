@@ -3,6 +3,8 @@ const $=id=>document.getElementById("oq-"+id), get=(k)=>{try{return localStorage
 let bank, key, state, tick;
 const openPads=new Set();
 function save(){set(key,JSON.stringify(state));}
+function notation(text){return window.ObjectiveNotation?.fragment(text)??document.createTextNode(text);}
+function notationNode(tag,text,cls){const n=node(tag,null,cls);n.append(notation(text));return n;}
 function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;}
 function update(){
  const total=bank.items.length,count=bank.items.filter(q=>Number.isInteger(state.answers[q.id])).length;
@@ -14,14 +16,14 @@ function render(){
  const list=$("items");list.replaceChildren();
  for(const [num,q] of bank.items.entries()){
   const selected=state.answers[q.id];
-  const f=node("fieldset",null,"question oq-question"),l=node("legend",null,"oq-legend");f.dataset.key=bank.edition+":"+q.id;l.append(node("span",q.group==="pe"?"기술사":"화재안전기준","badge"),document.createTextNode((num+1)+". "+q.stem));f.append(l);
+  const f=node("fieldset",null,"question oq-question"),l=node("legend",null,"oq-legend");f.dataset.key=bank.edition+":"+q.id;l.append(node("span",q.group==="pe"?"기술사":"화재안전기준","badge"),notation((num+1)+". "+q.stem));f.append(l);
   q.options.forEach((txt,k)=>{
    const la=node("label",null,"choice"),inpt=node("input");inpt.type="radio";inpt.name=q.id;inpt.value=String(k);inpt.checked=selected===k;inpt.disabled=state.ended;
-   inpt.addEventListener("change",()=>{state.answers[q.id]=k;save();update();});la.append(inpt,node("span",(k+1)+". "+txt));
+   inpt.addEventListener("change",()=>{state.answers[q.id]=k;save();update();});la.append(inpt,notationNode("span",(k+1)+". "+txt));
    if(state.ended){if(k===q.answer){la.classList.add("good");la.append(node("strong","정답"));}else if(k===selected)la.classList.add("bad");}
    f.append(la);
   });
-  if(state.ended){const n=node("p","해설: "+q.explain,"note");if(q.source){n.append(document.createElement("br"));const a=node("a",q.source.label);a.href=q.source.url;a.target="_blank";a.rel="noopener noreferrer";n.append(a);}f.append(n);}
+  if(state.ended){const n=notationNode("p","해설: "+q.explain,"note");if(q.source){n.append(document.createElement("br"));const a=node("a",q.source.label);a.href=q.source.url;a.target="_blank";a.rel="noopener noreferrer";n.append(a);}f.append(n);}
   const pad=node("details",null,"oq-scratch"), summary=node("summary","필기 공간"), surface=node("div",null,"oq-scratchpad");
   pad.open=openPads.has(q.id);
   pad.addEventListener("toggle",()=>{if(pad.open)openPads.add(q.id);else openPads.delete(q.id);});
@@ -62,16 +64,20 @@ function useCatalog(c){
  return c;
 }
 getJson("objective-rounds.json").then(useCatalog).catch(()=>defaults).then(async catalog=>{
- const wanted=new URLSearchParams(location.search).get("edition")||catalog.active;
- const row=catalog.rounds.find(e=>e.id===wanted);
+ const params=new URLSearchParams(location.search), today=new Date(Date.now()+32400000).toISOString().slice(0,10);
+ const dated=e=>e.date||e.id.match(/\d{4}-\d{2}-\d{2}/)?.[0]||(e.id==='w01-d01-r2'?'2026-12-20':'');
+ const rows=catalog.rounds.filter(e=>(!dated(e)||dated(e)<=today)&&(!e.publishedAt||Date.parse(e.publishedAt)<=Date.now()));
+ const day=params.get('date'), wanted=params.get('edition');
+ const row=wanted?rows.find(e=>e.id===wanted):day?(rows.find(e=>dated(e)===day&&e.id===catalog.active)||rows.find(e=>dated(e)===day)):(rows.find(e=>e.id===catalog.active)||rows[0]);
  const select=$("editions");
- for(const e of catalog.rounds){const opt=node("option",e.label);opt.value=e.id;select.append(opt);}
+ for(const e of rows){const d=dated(e);const opt=node("option",(d?d.slice(5).replace('-','.')+' · ':'')+e.label);opt.value=e.id;select.append(opt);}
  select.disabled=false;
- select.addEventListener("change",()=>{let u=new URL(location.href);if(select.value===catalog.active)u.searchParams.delete("edition");else u.searchParams.set("edition",select.value);location.assign(u);});
- if(!row){const err=node("option","회차를 선택하세요");err.value="";err.disabled=true;select.prepend(err);select.value="";throw Error("round");}
+ select.addEventListener("change",()=>{let u=new URL(location.href);u.searchParams.set('edition',select.value);const d=dated(rows.find(e=>e.id===select.value));if(d)u.searchParams.set('date',d);else u.searchParams.delete('date');location.assign(u);});
+ if(!row){const err=node("option","회차를 선택하세요");err.value="";err.disabled=true;select.prepend(err);select.value="";throw Error(day?'date unavailable':'round');}
  select.value=row.id;
  const packageData=await getJson(row.file);
  if(packageData.edition!==row.id)throw Error("edition mismatch");
+ document.querySelectorAll('.ed-quiz a[href^="essay.html"]').forEach(a=>{if(dated(row))a.href='essay.html?date='+dated(row);});
  return {...packageData,displayLabel:row.label};
 }).then(b=>{
  if(b.items?.length!==50||b.items.filter(x=>x.group==="pe").length!==35||b.items.filter(x=>x.group==="nf").length!==15||new Set(b.items.map(x=>x.id)).size!==50||b.items.some(x=>x.options.length!==4||new Set(x.options).size!==4||!Number.isInteger(x.answer)||x.answer<0||x.answer>3))throw Error("bad bank");
@@ -84,5 +90,5 @@ getJson("objective-rounds.json").then(useCatalog).catch(()=>defaults).then(async
  document.title="객관식 50문제 · "+$("round-date").textContent+" · 소방패스";
  try{state=JSON.parse(get(key));if(!state||typeof state.deadline!=="number"||!state.answers)state=null;}catch{state=null;}
  $("data-status").textContent="";$("start").disabled=false;if(state)open();
-}).catch(()=>{$("round-date").textContent="회차 정보 없음";$("data-status").textContent="문항을 불러오지 못했습니다. 페이지를 새로고침해 주세요."});
+}).catch(e=>{$("round-date").textContent=e.message==='date unavailable'?(new URLSearchParams(location.search).get('date')+' · 미공개'):"회차 정보 없음";$("data-status").textContent=e.message==='date unavailable'?"이 날짜에 공개된 객관식이 없습니다. 다른 날짜를 선택해 주세요.":"문항을 불러오지 못했습니다. 페이지를 새로고침해 주세요.";});
 })();
