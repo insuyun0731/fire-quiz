@@ -6804,6 +6804,17 @@
         if(here===ref || (ref==='objective.html' && ['index.html','pe.html','review.html'].includes(here)))a.setAttribute('aria-current','page'); sub.append(a);
       });
       nav.insertAdjacentElement('afterend',sub);
+      if(here==='essay.html'){
+        const extras=document.createElement('details');extras.className='ed-essay-tools';
+        const heading=document.createElement('summary');heading.textContent='회차·검색·진행률';extras.append(heading);
+        const host=nav.parentElement;
+        const controls=[host.querySelector('.hub-stats'),host.querySelector('.progress-row'),host.querySelector('#roundChips'),document.querySelector('#esSearch'),document.querySelector('#esSearchNone')];
+        sub.after(extras);
+        controls.filter(Boolean).forEach(node=>extras.append(node));
+        const intro=document.getElementById('introCard');
+        if(intro){const more=document.createElement('details');more.className='ed-essay-details';const label=document.createElement('summary');label.textContent='회차 안내';more.append(label);
+          [...intro.children].filter(node=>!node.matches('h1')).forEach(node=>more.append(node));intro.append(more);}
+      }
     }
     const top=document.querySelector('.topbar .hub-top');
     if(top){
@@ -6840,9 +6851,10 @@
       wrap.hidden=!selected&&!auto;
       main.prepend(wrap);
       const bar=document.createElement('header');bar.className='ed-special-bar';
-      const label=document.createElement('b');label.textContent='공개 강의';
+      const groups=document.createElement('details');groups.className='ed-lesson-picker';
+      const label=document.createElement('summary');label.textContent='다른 강의 보기';
       const menu=document.createElement('nav');menu.className='ed-special-menu';menu.setAttribute('aria-label','공개 교안 회차');
-      bar.append(label,menu);wrap.append(bar);
+      groups.append(label,menu);bar.append(groups);wrap.append(bar);
       const status=document.createElement('p');status.className='ed-special-status';status.setAttribute('role','status');wrap.append(status);
       if(auto||explicit){document.body.dataset.edSpecial='pending';status.textContent='교안 확인 중…';wrap.hidden=false;}else status.hidden=true;
       function showRegular(){
@@ -6852,7 +6864,7 @@
         document.body.dataset.edSpecial=id;
         const back=document.createElement('a');back.className='ed-special-back';
         const library=new URL('study.html',base);library.searchParams.set('view','regular');back.href=library.href;
-        back.textContent='정규 강의 목록';bar.append(back);
+        back.textContent='이전 교안 보관함';groups.append(back);
         status.hidden=false;status.textContent='교안 불러오는 중…';
       }
       const fallback=msg=>{
@@ -7079,6 +7091,18 @@
       const main=document.querySelector('main');
       if(main) {
         initEmbeddedLessons(main);
+        const title=document.querySelector('.topbar .hub-brand b');if(title)title.textContent='강의';
+        const toolsFold=document.createElement('details');toolsFold.className='ed-legacy-study-tools';
+        const toolsLabel=document.createElement('summary');toolsLabel.textContent='교안 검색·복습 도구';toolsFold.append(toolsLabel);
+        const putStudyBar=()=>{
+          const studybar=main.querySelector(':scope > .fx5-studybar');
+          if(studybar){studybar.before(toolsFold);toolsFold.append(studybar);return true;}
+          return false;
+        };
+        if(!putStudyBar()){
+          const toolsObserver=new MutationObserver(()=>{if(putStudyBar())toolsObserver.disconnect();});
+          toolsObserver.observe(main,{childList:true});
+        }
         const shell=document.createElement('details');shell.className='ed-study-toc';
         const label=document.createElement('summary');label.textContent='이 강의 목차';
         const ol=document.createElement('ol');shell.append(label,ol);
@@ -7683,6 +7707,10 @@
     if(embedPen){embedPen.events.abort();embedPen.observer.disconnect();}
     var events=new AbortController(), observer=new ResizeObserver(drawLater);
     embedPen={frame:frame,doc:doc,lesson:lesson,events:events,observer:observer};
+    var inkStyle=doc.createElement("style");
+    inkStyle.textContent="html.fx-embedded-ink :is(.lesson-page[id],main>section[id]){touch-action:none;-webkit-user-select:none;user-select:none}html.fx-embedded-ink :is(input,textarea,[contenteditable]:not([contenteditable=false])){user-select:text}";
+    doc.head.append(inkStyle);
+    doc.documentElement.classList.toggle("fx-embedded-ink",penArmAllowed());
     bindEmbeddedPointer(doc,frame,events.signal);
     observer.observe(doc.querySelector("main"));
     drawLater();
@@ -8267,6 +8295,7 @@
     if (live === penArmed) return;
     penArmed = live;
     document.documentElement.classList.toggle("fx-pen-input-on", live);
+    if(embedPen)embedPen.doc.documentElement.classList.toggle("fx-embedded-ink",live);
   }
   function penArmAllowed() { return !!(st.on && !st.hide); }
   /* 지우개 반지름 — 펜 굵기와 무관한 별도 3단 */
@@ -8346,7 +8375,7 @@
      두 개 이상은 아무것도 하지 않는다(핑크 확대는 삼성노트식으로 두지 않는다).
      펜이 닿아 있는 동안(그리고 떼고 300ms)의 손바닥은 스크롤하지 않는다. */
   var PALM_MS = 300;
-  var touchOn = {}, touchN = 0, touchId = 0, touchY = 0, touchPalm = false;
+  var touchOn = {}, touchN = 0, touchId = 0, touchY = 0, touchStartY = 0, touchDragged = false, touchPalm = false;
   function palmNow() {
     return !!(st.drawing || st.eraseMode) || (penSeenAt && (nowMs() - penSeenAt) < PALM_MS);
   }
@@ -8362,19 +8391,23 @@
     if (palmNow()) { touchPalm = true; touchId = 0; return; }
     touchPalm = false;
     touchId = e.pointerId;
-    touchY = e.clientY;
-    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    touchY = touchStartY = e.clientY;
+    touchDragged=false;
+    // Touch uses its implicit capture. Explicit canvas capture here would steal option-button taps.
   }
   function touchMove(e) {
     if (!touchOn[e.pointerId]) return;
     if (touchCount() > 1) return;                    /* 두 손가락 이상 — 아무것도 안 함 */
     if (touchPalm || touchId !== e.pointerId) return;
     if (palmNow()) { touchPalm = true; touchId = 0; return; }
+    if(!touchDragged && Math.abs(e.clientY-touchStartY)<7)return;
+    touchDragged=true;
     var prevY = touchY;
     touchY = e.clientY;
     var dy = prevY - e.clientY;
     if (!dy) return;
-    try { window.scrollBy(0, dy); } catch (err) {}
+    if(e.cancelable!==false)e.preventDefault();
+    try { window.scrollBy({top:dy,behavior:"instant"}); } catch (err) { window.scrollBy(0,dy); }
   }
   function touchUp(e) {
     if (e && e.pointerId != null) {
@@ -8641,6 +8674,7 @@
 
     ".fx-pen-layer{position:fixed;left:0;top:0;z-index:15;display:none;pointer-events:none!important;will-change:transform}",
     ".fx-pen-layer.on{display:block}",
+    "html.fx-pen-input-on #oq-main .oq-question{touch-action:none}",
     "html.fx-pen-input-on :is(.round-panel,.container){touch-action:none;-webkit-user-select:none;user-select:none}",
     "html.fx-pen-input-on :is(.round-panel,.container) :is(input,textarea,[contenteditable]:not([contenteditable=false])){-webkit-user-select:text;user-select:text}",
     
@@ -9770,8 +9804,8 @@
       if(e.pointerType==="touch"){
         if(penArmAllowed() && (st.drawing || st.eraseMode)){
           blockedPalm[e.pointerId]=true;block(e);
-        } else if(!e.childTarget && penArmAllowed() && eligible(e) &&
-          (!objectivePen || e.target.closest(".oq-legend,.oq-scratchpad")))touchDown(e);
+        } else if(penArmAllowed() && inContent(e.target) &&
+          !e.target.closest("input[type=range],select,textarea,[contenteditable]"))touchDown(e);
         return;
       }
       if(isSecondaryPen(e) && (relevant(e) || inkPointer===e.pointerId)){silenceSide(e);return;}
@@ -9798,6 +9832,7 @@
       else if(inkPointer===null)ringHide();
     }
     listen("pointerup",function(e){
+      if(e.pointerType==="touch" && touchId===e.pointerId && touchDragged)blockedPalm[e.pointerId]=true;
       if(blockedPalm[e.pointerId] || (isPenPtr(e) && blockedSide[e.pointerId])){
         block(e);
         setTimeout(function(){delete blockedPalm[e.pointerId];delete blockedSide[e.pointerId];},0);
@@ -9821,7 +9856,7 @@
           pair[1]({
             type:ev.type,target:ev.target,childTarget:ev.target,
             pointerId:ev.pointerId,pointerType:ev.pointerType,button:ev.button,
-            buttons:ev.buttons,pressure:ev.pressure,clientX:ev.clientX+off.x,clientY:ev.clientY+off.y,
+            buttons:ev.buttons,pressure:ev.pressure,cancelable:ev.cancelable,clientX:ev.clientX+off.x,clientY:ev.clientY+off.y,
             preventDefault:function(){ev.preventDefault();},
             stopImmediatePropagation:function(){ev.stopImmediatePropagation();}
           });

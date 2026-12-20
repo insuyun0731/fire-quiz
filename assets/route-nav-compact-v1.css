@@ -1,0 +1,118 @@
+/* Share ONLY this route-row geometry between fire-quiz and study-tracker.
+   Keep tracker-specific stopwatch, sync, palette and button handlers unchanged. */
+html:root body .pagenav.pagenav:is([data-ed-ready],.sp-record-nav){
+ --route-gap:5px;
+ --route-inner-gap:4px;
+ --route-pad-x:3px;
+ --route-height:49px;
+ --route-font:clamp(11px,1.55vw,14px);
+ --route-direction:row;
+ --route-icon:28px;
+ --route-comic-icon:30px;
+ --route-explain-icon:31px;
+ --route-ai-track:minmax(32px,.7fr);
+ grid-template-columns:repeat(6,minmax(0,1fr)) var(--route-ai-track)!important;
+ column-gap:var(--route-gap)!important;
+ row-gap:var(--route-gap)!important;
+ padding:5px!important;
+}
+html:root body .pagenav.pagenav:is([data-ed-ready],.sp-record-nav) > :is(.ed-link,.sp-record-link,.ed-explain-button){
+ box-sizing:border-box!important;
+ min-width:0!important;
+ min-height:var(--route-height)!important;
+ padding:5px var(--route-pad-x)!important;
+ margin:0!important;
+}
+html:root body .pagenav.pagenav:is([data-ed-ready],.sp-record-nav) > :is(.ed-link,.sp-record-link:not(.sp-record-link--explain)){
+ flex-direction:var(--route-direction)!important;
+ gap:var(--route-inner-gap)!important;
+ font-size:var(--route-font)!important;
+ line-height:1.15!important;
+}
+html:root body .pagenav.pagenav:is([data-ed-ready],.sp-record-nav) > :is(.ed-link,.sp-record-link,.ed-explain-button) svg{
+ display:block!important;
+ flex:0 0 auto;
+ box-sizing:border-box;
+ width:var(--route-icon)!important;
+ height:var(--route-icon)!important;
+}
+html:root body .pagenav.pagenav:is([data-ed-ready],.sp-record-nav) > :is(.ed-link--comic,.sp-record-link--comic) svg{
+ width:var(--route-comic-icon)!important;
+ height:var(--route-comic-icon)!important;
+}
+html:root body .pagenav.pagenav:is([data-ed-ready],.sp-record-nav) > :is(.ed-explain-button,.sp-record-link--explain) svg{
+ width:var(--route-explain-icon)!important;
+ height:var(--route-explain-icon)!important;
+}
+@media (max-width:650px){
+ html:root body .pagenav.pagenav:is([data-ed-ready],.sp-record-nav){
+  --route-direction:column;
+  --route-inner-gap:3px;
+  --route-height:62px;
+ }
+}
+@media (max-width:540px){
+ html:root body .pagenav.pagenav:is([data-ed-ready],.sp-record-nav){--route-gap:3px;--route-pad-x:1px}
+}
+@media (max-width:440px){
+ html:root body .pagenav.pagenav:is([data-ed-ready],.sp-record-nav){--route-height:49px}
+ html:root body .pagenav.pagenav:is([data-ed-ready],.sp-record-nav) > :is(.ed-link,.sp-record-link:not(.sp-record-link--explain)){line-height:1!important}
+}
+@media (max-width:365px){
+ html:root body .pagenav.pagenav:is([data-ed-ready],.sp-record-nav){
+  --route-font:9.6px;
+  --route-icon:25px;
+  --route-comic-icon:26px;
+  --route-explain-icon:26px;
+  --route-ai-track:minmax(30px,.82fr);
+ }
+ html:root body .pagenav.pagenav:is([data-ed-ready],.sp-record-nav) > :is(.ed-link,.sp-record-link:not(.sp-record-link--explain)){letter-spacing:-.04em}
+}
+/* Narrow header padding matches fire-quiz at phone widths. Give only the
+   tracker header row more width on tablet/desktop, not its stats. */
+@media(min-width:681px){
+ html:root body .hero:has(> .hero__inner > .sp-record-nav){padding-inline:20px}
+ html:root body .hero > .hero__inner:has(> .sp-record-nav){max-width:none}
+ html:root body .hero > .hero__inner:has(> .sp-record-nav) > :not(.hub-top,.sp-record-nav){
+  max-width:900px;
+  margin-inline:auto;
+ }
+}
+
+/* Subtabs take equal space and don't need a third filler item. */
+html:root body .topbar .ed-quiz {
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px!important;
+ width:100%;margin:6px auto 3px;padding:4px;box-sizing:border-box;min-width:0;
+ background:var(--atlas-panel,var(--ed-panel));border:1px solid var(--atlas-line,var(--ed-line));border-radius:12px;
+}
+html:root body .topbar .ed-quiz a{
+ justify-content:center;text-align:center;min-height:44px;font-weight:715;border:1px solid transparent
+}
+html:root body .topbar .ed-quiz a[aria-current]{
+ color:var(--atlas-accent,var(--ed-accent));background:var(--atlas-tint,var(--ed-wash));border-color:var(--atlas-line,var(--ed-line));font-weight:820
+}
+body[data-ed-page=study][data-ed-special] .hub-brand em{display:none!important}
+html:root body:is([data-ed-page=study],[data-ed-page=essay],[data-ed-page=objective]) .pagenav[data-ed-ready] .ed-workbar .fx-st-signal{display:none!important}
+html:root body:is([data-ed-page=study],[data-ed-page=essay],[data-ed-page=objective]) .pagenav[data-ed-ready] .ed-workbar>.fx-st{
+ background:transparent!important;border:0!important;box-shadow:none!important;min-height:44px!important;
+ justify-content:flex-end!important;padding:0!important;
+}
+html:root body:is([data-ed-page=study],[data-ed-page=essay],[data-ed-page=objective]) .pagenav[data-ed-ready] .ed-workbar .fx-st [data-fx-st-toggle]{
+ min-height:44px!important
+}
+html:root body:is([data-ed-page=study],[data-ed-page=essay],[data-ed-page=objective]) .pagenav[data-ed-ready] .ed-workbar .fx-st:not(.is-run):not(.is-note) .fx-st-label{display:none!important}
+html:root body:is([data-ed-page=study],[data-ed-page=essay],[data-ed-page=objective]) .pagenav[data-ed-ready]>.ed-workbar{min-height:44px!important}
+html:root body:is([data-ed-page=study],[data-ed-page=essay],[data-ed-page=objective]) .pagenav[data-ed-ready] .ed-workbar .fx-st.is-run>.fx-st-label{margin-inline-end:auto}
+.ed-essay-tools,.ed-essay-details,.ed-legacy-study-tools,.ed-lesson-picker{
+ border:1px solid var(--atlas-line,var(--ed-line));border-radius:10px;background:var(--atlas-panel,var(--ed-panel));margin:.35rem 0;min-width:0
+}
+:is(.ed-essay-tools,.ed-essay-details,.ed-legacy-study-tools,.ed-lesson-picker)>summary{
+ min-height:44px;align-content:center;padding:0 .72rem;cursor:pointer;font-weight:725;color:var(--atlas-accent,var(--ed-accent))
+}
+:is(.ed-essay-tools,.ed-essay-details,.ed-legacy-study-tools,.ed-lesson-picker)>:not(summary){margin:.35rem .72rem}
+body[data-ed-page=essay] #introCard{padding-block:.64rem!important}
+body[data-ed-page=essay] #introTitle{margin-block:.24rem!important}
+html:root body[data-ed-page=study] .ed-special-bar{padding:0;background:transparent;border:0;box-shadow:none}
+.ed-special-bar .ed-lesson-picker{flex:1;margin:0}
+.ed-lesson-picker[open] .ed-special-menu{display:flex}
+html.fx-pen-input-on body.oq-page #oq-main .oq-question{touch-action:none}
