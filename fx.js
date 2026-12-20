@@ -7958,7 +7958,8 @@
     for (var k in o.rounds) {
       if (!Object.prototype.hasOwnProperty.call(o.rounds, k)) continue;
       var r = o.rounds[k];
-      if (!r || !r.strokes || !r.strokes.length) continue;
+      // Timestamped empty rounds are deletion markers, not missing data.
+      if (!r || !Array.isArray(r.strokes) || (!r.strokes.length && !(Number(r.at)>0))) continue;
       var mine = st.rounds[k];
       if (!mine || (r.at || 0) > (mine.at || 0)) { st.rounds[k] = r; changed = true; }
     }
@@ -8620,6 +8621,10 @@
     var ps = panels(), ids = [];
     if (quizPen) {
       ids = Array.from(new Set(ps.map(roundOf)));
+    } else if(embedPen && embedPen.frame.isConnected && !embedPen.frame.hidden){
+      // Include every saved page of this embedded lesson, even outside the viewport.
+      var prefix="lesson:"+embedPen.lesson+":";
+      ids=Object.keys(st.rounds).filter(function(id){return id.indexOf(prefix)===0;});
     } else if (ps.length) {
       var score = -Infinity, active = ps[0];
       ps.forEach(function (p) {
@@ -9297,11 +9302,11 @@
     erEl.appendChild(row1);
 
     var row2 = el("div", "fx-er-row");
-    var clr = el("button", "fx-er-btn", quizPen?"문항 획 지우기":"회차 획 지우기");
+    var clr = el("button", "fx-er-btn", quizPen?"문항 획 지우기":"교안 전체 지우기");
     clr.type = "button";
     clr.setAttribute("data-er-clear", "");
     clr.title = (quizPen ? "현재 문항의 필기 지우기" : "이번 회차의 필기를 한 번에 지움") + " — ↶로 되돌릴 수 있음";
-    clr.addEventListener("click", function (ev) { ev.preventDefault(); clearRound(); });
+    clr.addEventListener("click", function (ev) { ev.preventDefault(); if(quizPen)clearRound();else menuClearInk(); });
     row2.appendChild(clr);
 
     var und = el("button", "fx-er-btn", "↶");
