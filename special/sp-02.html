@@ -1,0 +1,913 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>구획화재와 연기 거동 · 소방기술사 특별강의 SP-02</title><style>
+:root{color-scheme:light dark;--page:#edf3f7;--card:#fff;--ink:#142e40;--muted:#3e5a6c;--line:#cbdde6;--accent:#0b6277;--plate:#edf7fb;--fig:#f0f8fc}
+@media(prefers-color-scheme:dark){:root{--page:#0d1b26;--card:#182b3b;--ink:#eff6fa;--muted:#bdcfdf;--line:#4a6274;--accent:#9be1f4;--plate:#213e51}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font:17px/1.72 system-ui,'Noto Sans KR',sans-serif;word-break:keep-all;overflow-wrap:anywhere}main{max-width:920px;margin:auto;padding:clamp(12px,3.5vw,44px)}header{background:#123c50;color:#fff;padding:clamp(24px,6vw,54px);border-radius:25px}h1{font-size:clamp(32px,7vw,59px);line-height:1.13;margin:8px 0 15px;letter-spacing:-.055em}header p{margin:0}nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(178px,100%),1fr));gap:10px;margin:18px 0}nav a,.back{border-radius:12px;text-decoration:none;padding:12px 14px;background:var(--card);border:1px solid var(--line);color:var(--accent);font-weight:700}nav small{display:block;color:var(--muted);font-weight:500}section{background:var(--card);border-radius:22px;padding:clamp(18px,5vw,53px);margin:19px 0 28px;scroll-margin-top:14px;border:1px solid var(--line)}h2{margin:4px 0;font-size:clamp(25px,4.4vw,41px);line-height:1.25;letter-spacing:-.045em}h3{margin:32px 0 8px;font-size:clamp(19px,2.6vw,23px);line-height:1.4}p{margin:10px 0 15px}.small{font-size:13px;font-weight:750;letter-spacing:.05em;color:var(--accent)}.lead{padding:14px 18px;background:var(--plate);border-radius:12px;margin-top:18px;font-weight:600}figure{margin:18px 0;padding:12px;border:1px solid var(--line);border-radius:12px;break-inside:avoid}svg{display:block;width:100%;background:var(--fig);border-radius:8px}figcaption{font-size:14px;color:var(--muted);margin-top:10px}.formula,.calc{padding:14px 17px;border-left:4px solid var(--accent);background:var(--plate);border-radius:8px}.formula{font-size:19px;font-weight:650}.calc label{font-weight:700}.calc input{display:block;width:100%;min-height:36px;accent-color:var(--accent)}details{border-top:1px solid var(--line);padding-top:12px;margin:24px 0;color:var(--muted)}a{color:var(--accent)}summary{cursor:pointer}.back{display:inline-block}a:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #f19642;outline-offset:2px}@media print{nav,.back,.calc input{display:none}section{break-before:page}}
+
+nav{display:flex;flex-wrap:wrap}
+.sp-study,.sp-box{padding:12px 15px;background:var(--plate);border-radius:10px;margin:14px 0}
+.sp-study ol,.sp-box ol{padding-left:1.35em;margin:.35em 0}
+.sp-study a{font-weight:700}.sp-study p{margin:.3em 0}
+.sp-table{overflow-x:auto;margin:12px 0}.sp-table table{width:100%;border-collapse:collapse;font-size:clamp(13px,2vw,16px)}
+.sp-table :is(th,td){border:1px solid var(--line);padding:7px 8px;word-break:keep-all;overflow-wrap:anywhere;text-align:left}
+.sp-table caption{text-align:left;font-weight:750;color:var(--accent);margin:0 0 .35em}.sp-table th{background:var(--plate)}
+.sp-study h3{margin:.25em 0 .5em}.sp-problems summary{font-weight:700}.sp-problems p{margin:8px 0}
+figure svg{height:auto;background:#f9f1e5}
+</style>
+<style>
+#SP-02{min-width:0}
+#SP-02 section{min-width:0}
+#SP-02 table{display:block;max-width:100%;overflow-x:auto}
+#SP-02 :is(p,div):has(>math[display=block]){max-width:100%;overflow-x:auto;white-space:nowrap}
+#SP-02 .sp02-fig{margin:1rem 0} #SP-02 .sp02-case{padding:.9rem clamp(.55rem,2vw,1.05rem);background:var(--plate,var(--card));border:1px solid var(--line);border-radius:.7rem} @media print{.sp02-case{break-inside:avoid}}
+#SP-02 .sp02-fig svg{width:100%;height:auto;display:block}
+#SP-02 h2{overflow-wrap:anywhere}
+#SP-02>section>section{margin-block:.8rem}
+</style><style>
+:target{scroll-margin-top:1rem}
+.sp02-nav ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35em 1rem;padding-left:1.4em;margin:.25em 0 1em}
+@media(max-width:600px){.sp02-nav ul{grid-template-columns:minmax(0,1fr)}}
+.sp02-nav a,.sp02-fig figcaption{color:var(--muted);line-height:1.55}
+.sp02-fig figcaption{padding:.6em 0}
+.sp02-quiz fieldset{min-width:0;margin:.9em 0;padding:.65em .8em;border:1px solid var(--line);border-radius:.65em}
+.sp02-quiz legend{white-space:normal;max-width:100%;font-weight:700}
+.sp02-quiz label{min-height:44px;display:flex;align-items:center;gap:.55em;padding:.2em;cursor:pointer}
+.sp02-quiz input{accent-color:var(--accent)}
+.sp02-quiz output:not([hidden]){display:block;border-inline-start:.25em solid var(--accent);padding:.45em .6em;background:var(--plate)}
+.sp02-quiz output.is-wrong{border-style:dashed}
+.sp02-quiz button{min-height:44px;border:1px solid var(--line);border-radius:.5em;background:var(--plate);color:var(--ink);font:inherit;padding:.25em .75em}
+@media print{.sp02-quiz fieldset{break-inside:avoid}.sp02-quiz button,.sp02-quiz output{display:none!important}}
+@media print{
+ html,body{color-scheme:light;background:white!important;color:#142e40!important}
+ body{font:10.6pt/1.56 system-ui,"Noto Sans CJK KR",sans-serif}
+ main{max-width:none;padding:0}
+ #SP-02 .sp02-fig svg{max-height:104mm;height:auto}
+ #SP-02,#SP-02 section{break-before:auto;page-break-before:auto;box-shadow:none;overflow:visible}
+ #SP-02 section:not(.sp02-case){background:none;border:0;padding:0;margin:.35em 0 .8em}
+ #SP-02 :is(h1,h2,h3,h4,figcaption,legend){break-after:avoid;break-inside:avoid;page-break-after:avoid}
+ #SP-02 :is(p,li){orphans:3;widows:3}
+ #SP-02 :is(.sp02-case,.sp02-fig,.sp02-quiz fieldset,table){break-inside:avoid;page-break-inside:avoid}
+ #SP-02 p:has(>math[display=block]){break-before:avoid;break-inside:avoid;overflow:visible}
+ #SP-02 p:has(+p > math[display=block]){break-after:avoid}
+ #SP-02 .sp02-quiz{break-before:page}
+ #SP-02 nav.sp02-nav{display:block}
+}
+</style></head>
+<body><main id="top"><section id="SP-02" aria-label="소방기술사 특별강의"><section id="소방기술사-특별강의-sp-02" class="level1">
+<h1>소방기술사 특별강의 SP-02</h1><nav class="sp02-nav" aria-label="강의 목차"><ul><li><a href="#뜨거운-기체는-왜-위로-올라가는가">01. 뜨거운 기체는 왜 위로 올라가는가?</a></li><li><a href="#화재-플룸은-상승하면서-주변-공기를-끌어들인다">02. 화재 플룸은 상승하면서 주변 공기를 끌어들인다</a></li><li><a href="#천장에-도달하면-천장제트가-형성된다">03. 천장에 도달하면 천장제트가 형성된다</a></li><li><a href="#상부-연기층은-흐름-자체가-아니라-축적된-영역이다">04. 상부 연기층은 흐름 자체가 아니라 축적된 영역이다</a></li><li><a href="#연기층의-축적은-질량수지로-이해한다">05. 연기층의 축적은 질량수지로 이해한다</a></li><li><a href="#동일-구획의-세-가지-질량수지-계산">06. 동일 구획의 세 가지 질량수지 계산</a></li><li><a href="#감지기제연설비피난설계는-서로-다른-물리량을-본다">07. 감지기·제연설비·피난설계는 서로 다른 물리량을 본다</a></li><li><a href="#구획-화재의-확대-현상과-종합적인-설계-판단">08. 구획 화재의 확대 현상과 종합적인 설계 판단</a></li><li><a href="#sp02-quiz">쪽지시험</a></li></ul></nav>
+<section id="위로-올라가는-플룸과-천장을-타는-흐름은-다르다"
+class="level2">
+<h2>위로 올라가는 플룸과 천장을 타는 흐름은 다르다</h2>
+<p><strong>강의일:</strong> 2026년 12월 21일 <strong>학습 분야:</strong>
+화재역학 · 화재유동 · 연기 거동 <strong>학습 시간:</strong> 20~25분
+<strong>핵심 개념:</strong> 부력, 공기 혼입, 화재 플룸, 천장제트, 상부
+연기층, 질량수지</p>
+<p>오늘 강의에서는 화재가 발생한 공간에서 뜨거운 기체가 어떻게 움직이고,
+천장에 도달한 이후에는 어떻게 흐르며, 그 결과 연기가 공간 내부에 어떻게
+축적되는지 알아본다.</p>
+<p>소방기술사 공부에서 중요한 것은 단순히 연기가 위로 올라간다는 사실을
+암기하는 것이 아니다. 연기가 움직이는 과정과 축적되는 과정을 구분하고,
+이러한 차이가 감지기, 제연설비 및 피난안전설계에 어떠한 영향을 주는지
+이해하는 것이다.</p>
+<hr />
+</section>
+<section id="뜨거운-기체는-왜-위로-올라가는가" class="level2">
+<h2>01. 뜨거운 기체는 왜 위로 올라가는가?</h2>
+<section id="온도-상승에서-부력-발생까지" class="level3">
+<h3>온도 상승에서 부력 발생까지</h3>
+<p>실내에서 화재가 발생했다고 생각해 보자. 가연물이 연소하면서 열이
+발생하고, 연소생성물과 주변 공기가 가열된다. 가열된 기체는 팽창하려는
+성질을 가지며, 주변과 압력이 비슷한 조건에서는 온도가 높아질수록 밀도가
+낮아진다.</p>
+<p>이 관계는 이상기체 상태방정식으로 설명할 수 있다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>m</mi><mi>R</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">
+PV=mRT
+</annotation></semantics></math></p>
+<p>밀도의 정의를 이용하여 정리하면 다음과 같다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>ρ</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mi>R</mi><mi>T</mi></mrow></mfrac></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{\rho=\frac{P}{RT}}
+</annotation></semantics></math></p>
+<table>
+<thead>
+<tr class="header">
+<th>기호</th>
+<th>의미</th>
+<th>단위</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math></td>
+<td>기체의 밀도</td>
+<td>kg/m³</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></td>
+<td>절대압력</td>
+<td>Pa</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></td>
+<td>기체의 비기체상수</td>
+<td>J/(kg·K)</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></td>
+<td>절대온도</td>
+<td>K</td>
+</tr>
+</tbody>
+</table>
+<p>압력과 기체 조성이 같다고 가정하면 밀도는 절대온도에 반비례한다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>∝</mo><mfrac><mn>1</mn><mi>T</mi></mfrac></mrow><annotation encoding="application/x-tex">
+\rho\propto\frac{1}{T}
+</annotation></semantics></math></p>
+<p>따라서 주변 공기보다 온도가 높은 기체는 일반적으로 밀도가 낮아진다.
+실제 화재에서는 기체 조성도 달라지므로 온도만으로 밀도를 정확하게 결정할
+수는 없지만, 이러한 관계는 화재유동의 기본 원리를 이해하는 데
+유용하다.</p>
+<p>그렇다면 밀도가 낮은 기체는 왜 상승할까?</p>
+<p>중력장 안에서는 기체에도 무게가 존재한다. 주변의 상대적으로 밀도가
+높은 공기와 가열된 저밀도 기체 사이에는 밀도 차이에 따른 부력이
+발생한다. 이 부력은 가열된 기체의 상승을 유도한다.</p>
+<p>부력에 의한 상승 경향은 다음과 같이 단순화하여 나타낼 수 있다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>b</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>ρ</mi><mi>a</mi></msub><mo>−</mo><msub><mi>ρ</mi><mi>g</mi></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>g</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">
+F_b=(\rho_a-\rho_g)gV
+</annotation></semantics></math></p>
+<p>여기서
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mi>a</mi></msub><annotation encoding="application/x-tex">\rho_a</annotation></semantics></math>는
+주변 공기의 밀도,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>ρ</mi><mi>g</mi></msub><annotation encoding="application/x-tex">\rho_g</annotation></semantics></math>는
+가열된 기체의 밀도,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>는
+중력가속도,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>는
+고려하는 기체의 체적이다.</p>
+<p>이 식은 밀도 차이에 의한 순부력의 개념을 설명하기 위한 단순화된
+표현이다. 실제 화재 플룸의 상승속도를 이 식 하나만으로 구할 수 있는 것은
+아니다. 실제 유동에는 압력 분포, 난류, 운동량, 주변 공기 혼입 등이 함께
+작용한다.</p>
+<p>여기서 반드시 기억해야 할 인과관계가 있다.</p>
+<p><strong>연소에 의한 열 발생 → 기체 가열 → 밀도 차이 발생 → 부력에
+의한 상승유동 형성</strong></p>
+<p>연기가 검은색이기 때문에 상승하는 것이 아니다. 연기에 포함된 입자가
+상승의 직접적인 원인인 것도 아니다. 가열된 기체와 주변 공기 사이의 밀도
+차이가 화재유동을 형성하는 주요 원인이다.</p>
+<hr />
+</section>
+</section>
+<section id="화재-플룸은-상승하면서-주변-공기를-끌어들인다"
+class="level2">
+<h2>02. 화재 플룸은 상승하면서 주변 공기를 끌어들인다</h2>
+<section id="플룸과-공기-혼입의-관계" class="level3">
+<h3>플룸과 공기 혼입의 관계</h3>
+<p>화원 위쪽에서 형성되는 상승유동을 <strong>화재 플룸(Fire
+Plume)</strong>이라고 한다.</p>
+<p>플룸은 단순히 불꽃의 연장선이 아니다. 불꽃이 존재하는 영역과 그
+위쪽의 고온 상승유동을 포함하여 화재에 의해 형성되는 유동 구조를
+이해해야 한다. 특히 눈에 보이는 불꽃이 끝나는 높이에서도 가열된 기체의
+상승은 계속될 수 있다.</p>
+<p>화재 플룸을 이해할 때 가장 중요한 현상 중 하나가 주변 공기
+혼입(Entrainment)이다.</p>
+<p>상승하는 기체와 주변 공기 사이에는 속도 차이가 존재한다. 이 과정에서
+난류에 의한 혼합이 발생하고, 주변 공기가 플룸 내부로 유입된다.</p>
+<p>처음에는 화원 부근의 연소생성물과 가열된 기체가 상승하지만, 상승하는
+과정에서 주변 공기가 계속 섞인다. 따라서 플룸은 일반적으로 높이가
+증가하면서 넓어지고, 혼입된 공기를 포함하는 전체 질량유량도 증가하는
+경향을 보인다.</p>
+<p>질량유량은 단위시간 동안 특정 단면을 통과하는 질량이다. 해당 단면을
+통과한 누적 질량을
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">s</mi></mrow></msub><annotation encoding="application/x-tex">m_{\mathrm{pass}}</annotation></semantics></math>라고
+한다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>m</mi><mo accent="true">̇</mo></mover><mo>=</mo><mfrac><mrow><mi>d</mi><msub><mi>m</mi><mrow><mi mathvariant="normal">p</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">s</mi></mrow></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">
+\dot m=\frac{dm_{\mathrm{pass}}}{dt}
+</annotation></semantics></math></p>
+<p>단위는 kg/s이다.</p>
+<p>이 질량유량은 특정 영역에 저장된 질량의 변화율과 별개의
+물리량이다.</p>
+<p>플룸 상부에서 질량유량이 증가한다는 것은 화재가 반드시 더 강해졌다는
+의미가 아니다. 화원에서 발생한 기체에 주변 공기가 추가되었기 때문일 수
+있다.</p>
+<p>또한 혼입되는 주변 공기가 플룸보다 상대적으로 차갑다면 혼합에 의해
+플룸의 평균 온도가 낮아지는 경향이 나타날 수 있다. 다만 불꽃 영역에서의
+추가적인 열 발생이나 주변 조건에 따라 실제 온도 분포는 달라진다.</p>
+<p>여기서 열방출률과 플룸의 질량유량을 구분해야 한다.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>열방출률</th>
+<th>플룸 질량유량</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>영문</td>
+<td>Heat Release Rate</td>
+<td>Plume Mass Flow Rate</td>
+</tr>
+<tr class="even">
+<td>기호</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>Q</mi><mo accent="true">̇</mo></mover><annotation encoding="application/x-tex">\dot Q</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mi>p</mi></msub><annotation encoding="application/x-tex">\dot m_p</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td>단위</td>
+<td>kW</td>
+<td>kg/s</td>
+</tr>
+<tr class="even">
+<td>의미</td>
+<td>단위시간당 방출되는 열에너지</td>
+<td>단위시간당 이동하는 기체의 질량</td>
+</tr>
+<tr class="odd">
+<td>주요 영향</td>
+<td>화재의 열적 규모</td>
+<td>상승유동과 공기 혼입</td>
+</tr>
+</tbody>
+</table>
+<p>열방출률은 에너지의 발생률이고, 플룸 질량유량은 물질의 이동률이다. 두
+물리량은 서로 영향을 주지만 동일한 물리량은 아니다.</p>
+<p>동일한 열방출률을 가진 화재라도 천장 높이, 화원의 위치, 주변 유동 및
+구획 형상에 따라 플룸의 혼입과 천장에 도달하는 기체의 특성이 달라질 수
+있다.</p>
+<p><strong>플룸은 화재에서 발생한 기체만 운반하는 통로가 아니라,
+상승하면서 주변 공기를 혼입하는 유동이다.</strong></p>
+<hr />
+</section>
+</section>
+<section id="천장에-도달하면-천장제트가-형성된다" class="level2">
+<h2>03. 천장에 도달하면 천장제트가 형성된다</h2>
+<section id="수직-상승유동에서-수평-확산유동으로" class="level3">
+<h3>수직 상승유동에서 수평 확산유동으로</h3>
+<p>지금까지는 화원에서 위쪽으로 상승하는 기체를 살펴보았다. 그렇다면 이
+기체가 천장에 도달하면 어떻게 될까?</p>
+<p>천장이 없는 공간에서는 상승유동이 주변 공기와 혼합하면서 계속 발달할
+수 있다. 그러나 구획 내부에서는 천장이 상승 방향을 제한한다.</p>
+<p>플룸이 천장에 도달하면 천장 부근에서 유동 방향이 바뀌고, 고온 기체가
+천장을 따라 수평 방향으로 퍼져 나간다. 이러한 유동을
+<strong>천장제트(Ceiling Jet)</strong>라고 한다.</p>
+<p>플룸과 천장제트는 연결된 현상이지만, 위치와 운동 방향이 다르다.</p>
+<p>플룸은 주로 화원 상부에서 부력에 의해 상승한다. 반면 천장제트는 천장
+부근에서 플룸의 충돌과 유동 방향 전환에 의해 형성되는 수평
+확산유동이다.</p>
+<p>천장제트는 천장 전체에서 동일한 온도와 속도를 갖지 않는다.
+화원으로부터의 거리, 천장 높이, 천장 형상, 보와 같은 장애물, 기존 상부
+연기층 및 주변 유동에 따라 특성이 달라진다.</p>
+<p>단순한 천장 조건에서는 플룸 충돌부에서 멀어질수록 혼합과 열손실 등의
+영향으로 천장제트의 온도 상승분과 유속이 감소하는 경향이 나타날 수 있다.
+그러나 이를 모든 구획에서 성립하는 일정한 감소 법칙으로 이해해서는 안
+된다.</p>
+<p>천장제트가 중요한 이유는 천장에 설치된 감지기와 스프링클러헤드가
+이러한 유동의 영향을 받을 수 있기 때문이다.</p>
+<p>화재에서 발생한 열이 천장에 도달하더라도, 천장 부근의 모든 위치에
+같은 열적 영향이 전달되는 것은 아니다. 화재의 열방출률이 같아도 설비가
+위치한 지점의 기체 온도와 유속은 서로 다를 수 있다.</p>
+<p>따라서 감지기나 스프링클러헤드의 반응을 이해하려면 화재 자체의
+규모뿐만 아니라 해당 설비 주변에 형성되는 국부적인 유동도 함께 고려해야
+한다.</p>
+<p><strong>플룸이 화원에서 천장까지 이어지는 상승유동이라면, 천장제트는
+천장에 도달한 기체가 천장을 따라 확산되는 유동이다.</strong></p>
+<hr />
+</section>
+</section>
+<section id="상부-연기층은-흐름-자체가-아니라-축적된-영역이다"
+class="level2">
+<h2>04. 상부 연기층은 흐름 자체가 아니라 축적된 영역이다</h2>
+<section id="플룸천장제트상부-연기층의-구분" class="level3">
+<h3>플룸·천장제트·상부 연기층의 구분</h3>
+<p>구획 내부에서 플룸이 지속적으로 기체를 운반하고, 천장제트가 이를 천장
+부근으로 확산시키면 고온의 연기 혼합기체가 구획 상부에 축적될 수
+있다.</p>
+<p>이렇게 형성되는 영역을 <strong>상부 연기층(Upper Smoke
+Layer)</strong>이라고 한다.</p>
+<p>앞서 배운 플룸과 천장제트는 기체가 어떻게 이동하는지를 설명하는 유동
+개념이다. 반면 상부 연기층은 구획 내부에서 연기 혼합기체가 분포하고
+축적되는 영역을 설명하는 개념이다.</p>
+<p>이 차이를 하나의 구획 단면에서 비교해 보자.</p>
+<figure class="sp02-fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 386" role="img" aria-label="바닥의 열원 위로 플룸이 상승하고 천장 바로 아래 양쪽으로 천장제트가 퍼진다. 상부를 채우는 주황 영역은 연기층이며 아래 경계는 개념선을 나타낸다.">
+<defs><marker id="sp02-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path fill="#26687a" d="M0 0L10 5L0 10Z"/></marker><pattern id="sp02-hatch" width="13" height="13" patternUnits="userSpaceOnUse"><path d="M0 13L13 0" fill="none" stroke="#9e5b34" stroke-width="1" stroke-opacity=".22"/></pattern></defs>
+<rect width="720" height="386" rx="8" fill="#f9f1e5"/>
+<path d="M63 317V63H657V317H63Z" fill="#faf5ec" stroke="#364b63" stroke-width="4"/>
+<path d="M66 67H654V167H66Z" fill="#f4c89e"/><path d="M66 67H654V167H66Z" fill="url(#sp02-hatch)"/>
+<path d="M67 167H653" stroke="#91522d" stroke-width="2" stroke-dasharray="9 7"/>
+<path d="M335 295Q323 229 277 130Q360 170 443 130Q396 229 385 295Z" fill="#a8d3d8" fill-opacity=".85"/>
+<path d="M360 292V105 M338 95H146 M383 95H573" stroke="#26687a" stroke-width="5" fill="none" marker-end="url(#sp02-arrow)"/>
+<path d="M339 306q-12-11 4-25q5-4 13-17q2 10 9 15q14 2 12 14q-2 9-17 13Z" fill="#b96a3f"/>
+<g fill="#263749" font-family="system-ui,Noto Sans KR,sans-serif" font-size="19" font-weight="740">
+<text x="78" y="41">구획 단면 · 관찰 구역</text><text x="424" y="85">천장제트</text>
+<text x="84" y="145">상부 연기층</text><text x="402" y="210">플룸</text>
+<text x="83" y="258">하부 영역</text><text x="84" y="355">화살표: 흐름 방향</text>
+<text x="448" y="355">점선: 이상화한 층 경계</text>
+</g></svg><figcaption>교육용 도해 · 삽화 1. 화원 상부에서 주변 공기를 혼입하며 상승하는 화재 플룸,
+천장에 도달한 후 수평으로 확산되는 천장제트, 구획 상부에 형성되는
+연기층의 위치와 운동 및 축적 관계.</figcaption></figure>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>화재 플룸</th>
+<th>천장제트</th>
+<th>상부 연기층</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>위치</td>
+<td>화원 상부</td>
+<td>천장 인접 영역</td>
+<td>구획 상부 공간</td>
+</tr>
+<tr class="even">
+<td>대표 운동</td>
+<td>수직 상승</td>
+<td>수평 확산</td>
+<td>내부 유동 및 축적·배출</td>
+</tr>
+<tr class="odd">
+<td>핵심 현상</td>
+<td>부력과 공기 혼입</td>
+<td>유동 방향 전환</td>
+<td>연기 혼합기체의 분포와 축적</td>
+</tr>
+<tr class="even">
+<td>주요 물리량</td>
+<td>질량유량, 온도, 유속</td>
+<td>국부 온도, 유속</td>
+<td>질량, 체적, 온도, 층 높이</td>
+</tr>
+<tr class="odd">
+<td>주요 활용</td>
+<td>화재유동 해석</td>
+<td>감지·열적 반응 해석</td>
+<td>제연 및 피난환경 해석</td>
+</tr>
+</tbody>
+</table>
+<p>상부 연기층을 정지해 있는 연기 덩어리라고 생각해서는 안 된다. 연기층
+내부에서도 기체는 움직일 수 있으며, 열전달과 혼합, 개구부를 통한 유출
+등이 발생한다.</p>
+<p>또한 천장제트와 상부 연기층은 서로 완전히 분리된 독립 공간이 아니다.
+상부 연기층이 형성된 이후에는 플룸과 천장제트가 기존 연기층의 영향을
+받으며 상호작용할 수 있다.</p>
+<p>구획 화재를 해석하는 방법 중에는 공간을 상대적으로 고온인 상부층과
+저온인 하부층으로 나누는 2층 존 모델(Two-Zone Model)이 있다. 대표적인
+구획 화재 해석 프로그램으로 NIST의 CFAST(Consolidated Model of Fire
+Growth and Smoke Transport)가 있다.</p>
+<p>2층 존 모델의 상부층 대표 온도와 농도는 층 전체를 단순화한 값이다.
+플룸 중심부나 천장제트 내부의 국소 온도·유속·농도와 같은 값으로 간주할
+수 없다. 감지기나 스프링클러헤드의 반응을 평가할 때는 그 위치의 유동
+특성과 사용한 해석 모델의 적용 범위를 함께 확인한다.</p>
+<p>다만 실제 구획에서 상부층과 하부층 사이에 항상 명확한 경계면이
+존재하는 것은 아니다. 난류와 혼합에 의해 경계가 불명확해질 수 있으며,
+동일한 층 내부에서도 온도와 연기 농도가 달라질 수 있다.</p>
+<p>즉, 연기층 경계면은 복잡한 실제 현상을 이해하고 계산하기 위한
+모델상의 개념으로 활용될 수 있다는 점을 기억해야 한다.</p>
+<hr />
+</section>
+</section>
+<section id="연기층의-축적은-질량수지로-이해한다" class="level2">
+<h2>05. 연기층의 축적은 질량수지로 이해한다</h2>
+<section id="들어오는-양과-나가는-양의-차이" class="level3">
+<h3>들어오는 양과 나가는 양의 차이</h3>
+<p>이제 상부 연기층에 연기가 얼마나 축적되는지 생각해 보자.</p>
+<p>물이 들어오는 배관과 나가는 배관이 있는 수조를 떠올리면 이해하기
+쉽다. 수조에 물이 계속 들어오더라도 같은 양이 동시에 빠져나가면 저장된
+물의 양은 증가하지 않는다.</p>
+<p>연기층도 질량보존의 관점에서는 같은 원리로 이해할 수 있다.</p>
+<p>상부 연기층을 하나의 검사체적(Control Volume)으로 설정하고, 이 영역에
+들어오는 질량과 나가는 질량을 구분한다.</p>
+<p>상부 연기층으로 유입되는 질량에는 플룸을 통해 공급되는 기체와 기타
+경계를 통한 유입이 포함될 수 있다. 반대로 유출되는 질량에는 개구부를
+통해 외부로 이동하는 기체, 기계배연에 의해 제거되는 기체 및 기타 경계를
+통한 유출이 포함될 수 있다.</p>
+<p>별도의 내부 질량 생성이나 제거를 고려하지 않고 모든 질량 전달을
+유입과 유출에 포함하면 다음과 같이 표현할 수 있다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>d</mi><msub><mi>M</mi><mi>u</mi></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>−</mo><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\frac{dM_u}{dt}
+=
+\dot m_{\mathrm{in}}
+-
+\dot m_{\mathrm{out}}
+}
+</annotation></semantics></math></p>
+<table>
+<thead>
+<tr class="header">
+<th>기호</th>
+<th>의미</th>
+<th>단위</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>u</mi></msub><annotation encoding="application/x-tex">M_u</annotation></semantics></math></td>
+<td>상부 연기층의 전체 기체 질량</td>
+<td>kg</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">\dot m_{\mathrm{in}}</annotation></semantics></math></td>
+<td>상부 연기층으로의 총 유입 질량률</td>
+<td>kg/s</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">\dot m_{\mathrm{out}}</annotation></semantics></math></td>
+<td>상부 연기층에서의 총 유출 질량률</td>
+<td>kg/s</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><msub><mi>M</mi><mi>u</mi></msub><mi>/</mi><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">dM_u/dt</annotation></semantics></math></td>
+<td>상부 연기층의 순질량 변화율</td>
+<td>kg/s</td>
+</tr>
+</tbody>
+</table>
+<p>이 식의 핵심은 다음과 같다.</p>
+<p><strong>순증가 질량률 = 유입 질량률 − 유출 질량률</strong></p>
+<p>유입 질량률이 유출 질량률보다 크면 상부 연기층의 질량은 증가한다. 두
+값이 같으면 질량은 일정하게 유지된다. 유출 질량률이 더 크면 질량은
+감소한다.</p>
+<p>일정 시간 동안의 질량 변화량은 질량 변화율을 시간에 대해 적분하여
+구한다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>M</mi><mi>u</mi></msub><mo>=</mo><msubsup><mo>∫</mo><msub><mi>t</mi><mn>1</mn></msub><msub><mi>t</mi><mn>2</mn></msub></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>−</mo><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">
+\Delta M_u=
+\int_{t_1}^{t_2}
+(\dot m_{\mathrm{in}}-\dot m_{\mathrm{out}})\,dt
+</annotation></semantics></math></p>
+<p>유입과 유출 질량률이 일정하다고 가정하면 다음과 같이 단순화된다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mi>Δ</mi><msub><mi>M</mi><mi>u</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>−</mo><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>Δ</mi><mi>t</mi></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\Delta M_u=
+(\dot m_{\mathrm{in}}-\dot m_{\mathrm{out}})
+\Delta t
+}
+</annotation></semantics></math></p>
+<p>최종 질량은 초기 질량에 변화량을 더한 값이다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mrow><mi>u</mi><mo>,</mo><mn>2</mn></mrow></msub><mo>=</mo><msub><mi>M</mi><mrow><mi>u</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>Δ</mi><msub><mi>M</mi><mi>u</mi></msub></mrow><annotation encoding="application/x-tex">
+M_{u,2}=M_{u,1}+\Delta M_u
+</annotation></semantics></math></p>
+<p>여기서 주의해야 할 점은 상부 연기층의 전체 질량과 연소에 의해 생성된
+오염물질의 질량이 서로 다르다는 것이다.</p>
+<p>상부 연기층에는 연소생성물뿐만 아니라 플룸에 혼입된 공기도 포함된다.
+따라서 상부 연기층의 전체 질량이 증가했다고 해서 그 증가량 전체를
+그을음이나 유독가스의 생성량으로 해석해서는 안 된다.</p>
+<p>또한 연기층의 질량이 일정하다고 해서 내부 기체의 이동이 멈췄다는 뜻도
+아니다. 유입과 유출이 동시에 지속되면서 질량만 일정하게 유지되는 상태일
+수 있다.</p>
+<hr />
+</section>
+</section>
+<section id="동일-구획의-세-가지-질량수지-계산" class="level2">
+<h2>06. 동일 구획의 세 가지 질량수지 계산</h2>
+<section id="공식-대입-검산-물리적-해석" class="level3">
+<h3>공식 → 대입 → 검산 → 물리적 해석</h3>
+<p>동일한 형상의 구획과 동일한 초기 상부 연기층 상태를 가정하고, 서로
+다른 유입·유출 질량률을 갖는 세 가지 독립적인 경우를 비교한다.</p>
+<p>각 경우의 관찰시간은 20초이며, 해당 시간 동안 유입과 유출 질량률이
+일정하다고 가정한다. 제시되는 수치는 질량보존 원리를 설명하기 위한
+학습용 가정값으로 실제 화재 실험값이나 설계 기준값이 아니다.</p>
+</section>
+<section id="경우-a.-유입이-유출보다-많은-경우" class="level3 sp02-case">
+<h3>경우 A. 유입이 유출보다 많은 경우</h3>
+<p>유입 질량률은 0.8 kg/s, 유출 질량률은 0.3 kg/s이다.</p>
+<p><strong>① 공식</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><msub><mi>M</mi><mi>u</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>−</mo><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>Δ</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">
+\Delta M_u=
+(\dot m_{\mathrm{in}}-\dot m_{\mathrm{out}})
+\Delta t
+</annotation></semantics></math></p>
+<p><strong>② 대입</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>Δ</mi><msub><mi>M</mi><mi>u</mi></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.8</mn><mo>−</mo><mn>0.3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mn>20</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>0.5</mn><mo>×</mo><mn>20</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><menclose notation="box"><mrow><mn>10</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">g</mi></mrow></mrow></menclose></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\Delta M_u
+&amp;=(0.8-0.3)\times20\\
+&amp;=0.5\times20\\
+&amp;=\boxed{10\ \mathrm{kg}}
+\end{aligned}
+</annotation></semantics></math></p>
+<p><strong>③ 검산</strong></p>
+<p>20초 동안 유입된 전체 질량은 다음과 같다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8</mn><mo>×</mo><mn>20</mn><mo>=</mo><mn>16</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">g</mi></mrow></mrow><annotation encoding="application/x-tex">
+0.8\times20=16\ \mathrm{kg}
+</annotation></semantics></math></p>
+<p>20초 동안 유출된 전체 질량은 다음과 같다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.3</mn><mo>×</mo><mn>20</mn><mo>=</mo><mn>6</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">g</mi></mrow></mrow><annotation encoding="application/x-tex">
+0.3\times20=6\ \mathrm{kg}
+</annotation></semantics></math></p>
+<p>따라서 순증가 질량은 다음과 같다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>−</mo><mn>6</mn><mo>=</mo><mn>10</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">g</mi></mrow></mrow><annotation encoding="application/x-tex">
+16-6=10\ \mathrm{kg}
+</annotation></semantics></math></p>
+<p><strong>④ 해석</strong></p>
+<p>상부 연기층의 전체 기체 질량은 초기 상태보다 10 kg 증가한다.</p>
+<p>유출이 발생하고 있음에도 유입량이 더 많기 때문에 순축적이 발생한
+것이다. 다만 이 결과만으로 연기층 경계면이 얼마나 하강했는지 또는
+피난환경이 얼마나 악화되었는지는 알 수 없다.</p>
+</section>
+<section id="경우-b.-유입과-유출이-같은-경우" class="level3 sp02-case">
+<h3>경우 B. 유입과 유출이 같은 경우</h3>
+<p>유입 질량률과 유출 질량률은 각각 0.5 kg/s이다.</p>
+<p><strong>① 공식 및 대입</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>Δ</mi><msub><mi>M</mi><mi>u</mi></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.5</mn><mo>−</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mn>20</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><menclose notation="box"><mrow><mn>0</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">g</mi></mrow></mrow></menclose></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\Delta M_u
+&amp;=(0.5-0.5)\times20\\
+&amp;=\boxed{0\ \mathrm{kg}}
+\end{aligned}
+</annotation></semantics></math></p>
+<p><strong>② 검산</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mn>0.5</mn><mo>×</mo><mn>20</mn><mo>=</mo><mn>10</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">g</mi></mrow></mrow><annotation encoding="application/x-tex">
+M_{\mathrm{in}}=0.5\times20=10\ \mathrm{kg}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>0.5</mn><mo>×</mo><mn>20</mn><mo>=</mo><mn>10</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">g</mi></mrow></mrow><annotation encoding="application/x-tex">
+M_{\mathrm{out}}=0.5\times20=10\ \mathrm{kg}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>−</mo><mn>10</mn><mo>=</mo><mn>0</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">g</mi></mrow></mrow><annotation encoding="application/x-tex">
+10-10=0\ \mathrm{kg}
+</annotation></semantics></math></p>
+<p><strong>③ 해석</strong></p>
+<p>상부 연기층의 전체 기체 질량은 증가하지도 감소하지도 않는다.</p>
+<p>그러나 20초 동안 10 kg의 기체가 유입되었고, 동시에 10 kg의 기체가
+유출되었다. 따라서 기체의 이동이 없는 상태가 아니다.</p>
+<p>질량수지상 균형이 이루어졌다는 의미이지, 온도와 연기 농도까지
+일정하거나 화재가 제어되었다는 의미는 아니다.</p>
+</section>
+<section id="경우-c.-유입이-유출보다-조금-많은-경우" class="level3 sp02-case">
+<h3>경우 C. 유입이 유출보다 조금 많은 경우</h3>
+<p>유입 질량률은 0.7 kg/s, 유출 질량률은 0.5 kg/s이다.</p>
+<p><strong>① 공식 및 대입</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><mi>Δ</mi><msub><mi>M</mi><mi>u</mi></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.7</mn><mo>−</mo><mn>0.5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>×</mo><mn>20</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>0.2</mn><mo>×</mo><mn>20</mn></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><menclose notation="box"><mrow><mn>4</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">g</mi></mrow></mrow></menclose></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\Delta M_u
+&amp;=(0.7-0.5)\times20\\
+&amp;=0.2\times20\\
+&amp;=\boxed{4\ \mathrm{kg}}
+\end{aligned}
+</annotation></semantics></math></p>
+<p><strong>② 검산</strong></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mn>0.7</mn><mo>×</mo><mn>20</mn><mo>=</mo><mn>14</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">g</mi></mrow></mrow><annotation encoding="application/x-tex">
+M_{\mathrm{in}}=0.7\times20=14\ \mathrm{kg}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>M</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>0.5</mn><mo>×</mo><mn>20</mn><mo>=</mo><mn>10</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">g</mi></mrow></mrow><annotation encoding="application/x-tex">
+M_{\mathrm{out}}=0.5\times20=10\ \mathrm{kg}
+</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>14</mn><mo>−</mo><mn>10</mn><mo>=</mo><mn>4</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">g</mi></mrow></mrow><annotation encoding="application/x-tex">
+14-10=4\ \mathrm{kg}
+</annotation></semantics></math></p>
+<p><strong>③ 해석</strong></p>
+<p>상부 연기층의 전체 기체 질량은 초기 상태보다 4 kg 증가한다.</p>
+<p>경우 A보다 순축적량은 적지만 여전히 유입 질량률이 유출 질량률보다
+크다. 따라서 질량수지 관점에서는 축적이 계속되는 상태이다.</p>
+</section>
+<section id="세-가지-경우의-종합-비교" class="level3">
+<h3>세 가지 경우의 종합 비교</h3>
+<figure class="sp02-fig"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 310" role="img" aria-label="20초 총유입과 총유출 비교. A 16과 6, B 10과 10, C 14와 10킬로그램. 순증가는 10, 0, 4킬로그램."><style>.l,.n{font-family:system-ui,sans-serif;font-size:17px;font-weight:750;fill:#203630}.n{font-size:14px}</style><rect width="720" height="310" rx="14" fill="#f6eee2"/><text x="31" y="38" class="l">20초 동안 출입한 질량</text><rect x="320" y="24" width="18" height="14" fill="#286c62"/><text x="345" y="37" class="n">총 유입</text><rect x="415" y="24" width="18" height="14" fill="#c4794f"/><text x="440" y="37" class="n">총 유출</text><text x="572" y="37" class="l">순증가</text><text x="33" y="102" class="l">경우 A</text><rect x="125" y="82" width="400" height="18" rx="4" fill="#286c62"/><text x="535" y="96" class="n">16 kg</text><rect x="125" y="106" width="150" height="18" rx="4" fill="#c4794f"/><text x="285" y="120" class="n">6 kg</text><text x="576" y="106" class="l">+10 kg</text><text x="33" y="170" class="l">경우 B</text><rect x="125" y="150" width="250" height="18" rx="4" fill="#286c62"/><text x="385" y="164" class="n">10 kg</text><rect x="125" y="174" width="250" height="18" rx="4" fill="#c4794f"/><text x="385" y="188" class="n">10 kg</text><text x="576" y="174" class="l">0 kg</text><text x="33" y="238" class="l">경우 C</text><rect x="125" y="218" width="350" height="18" rx="4" fill="#286c62"/><text x="485" y="232" class="n">14 kg</text><rect x="125" y="242" width="250" height="18" rx="4" fill="#c4794f"/><text x="385" y="256" class="n">10 kg</text><text x="576" y="242" class="l">+4 kg</text></svg><figcaption>교육용 도해 · 삽화 2. 동일한 구획에서 20초 동안 서로 다른 유입·유출 질량률을
+적용한 경우의 순축적량 비교. 막대는 20초 동안의 총 유입량과 총 유출량을
+비교한다. 10 kg·0 kg·4 kg은 전체 기체 질량의 변화량이다. 연기층 높이나
+실제 위험도를 직접 나타내는 수치는 아니다.</figcaption></figure>
+<table>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>경우 A</th>
+<th>경우 B</th>
+<th>경우 C</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>유입 질량률</td>
+<td>0.8 kg/s</td>
+<td>0.5 kg/s</td>
+<td>0.7 kg/s</td>
+</tr>
+<tr class="even">
+<td>유출 질량률</td>
+<td>0.3 kg/s</td>
+<td>0.5 kg/s</td>
+<td>0.5 kg/s</td>
+</tr>
+<tr class="odd">
+<td>순증가 질량률</td>
+<td>0.5 kg/s</td>
+<td>0 kg/s</td>
+<td>0.2 kg/s</td>
+</tr>
+<tr class="even">
+<td>관찰시간</td>
+<td>20 s</td>
+<td>20 s</td>
+<td>20 s</td>
+</tr>
+<tr class="odd">
+<td>총 유입 질량</td>
+<td>16 kg</td>
+<td>10 kg</td>
+<td>14 kg</td>
+</tr>
+<tr class="even">
+<td>총 유출 질량</td>
+<td>6 kg</td>
+<td>10 kg</td>
+<td>10 kg</td>
+</tr>
+<tr class="odd">
+<td>순축적 질량</td>
+<td><strong>+10 kg</strong></td>
+<td><strong>0 kg</strong></td>
+<td><strong>+4 kg</strong></td>
+</tr>
+</tbody>
+</table>
+<p>단위도 확인해 보자.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">g</mi></mrow><mi mathvariant="normal">s</mi></mfrac><mo>×</mo><mi mathvariant="normal">s</mi><mo>=</mo><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">g</mi></mrow></mrow><annotation encoding="application/x-tex">
+\frac{\mathrm{kg}}{\mathrm{s}}
+\times\mathrm{s}
+=\mathrm{kg}
+</annotation></semantics></math></p>
+<p>질량률에 시간을 곱했으므로 결과는 질량이다. kg/s가 아닌 kg으로
+표현해야 한다.</p>
+<p>세 경우의 순축적량은 A, C, B 순으로 크다. 그러나 이것은 질량 증가량의
+순서일 뿐, 실제 화재 위험도나 피난안전성의 순서는 아니다.</p>
+<hr />
+</section>
+</section>
+<section id="감지기제연설비피난설계는-서로-다른-물리량을-본다"
+class="level2">
+<h2>07. 감지기·제연설비·피난설계는 서로 다른 물리량을 본다</h2>
+<section id="질량유량-저장량-체적-농도와-가시성의-구분" class="level3">
+<h3>질량유량, 저장량, 체적, 농도와 가시성의 구분</h3>
+<p>지금까지 배운 질량수지는 상부 연기층의 전체 질량 변화를 설명한다.
+하지만 실제 소방설계에서는 질량만으로 판단할 수 없는 현상이 많다.</p>
+<p>먼저 질량과 체적의 관계를 살펴보자.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>ρ</mi><mi>V</mi></mrow><annotation encoding="application/x-tex">
+M=\rho V
+</annotation></semantics></math></p>
+<p>평균 밀도로 표현할 수 있는 층을 가정하면 다음과 같다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>V</mi><mo>=</mo><mfrac><mi>M</mi><mi>ρ</mi></mfrac></mrow><annotation encoding="application/x-tex">
+V=\frac{M}{\rho}
+</annotation></semantics></math></p>
+<p>동일한 질량이라도 밀도가 낮으면 차지하는 체적이 커진다. 따라서 상부
+연기층의 질량이 일정하더라도 가열이나 기체 상태의 변화로 밀도가 낮아지면
+체적이 증가할 수 있다.</p>
+<p>반대로 질량이 증가하더라도 밀도 변화와 구획 형상에 따라 연기층
+체적이나 경계면 위치의 변화는 달라질 수 있다.</p>
+<p>단순한 수평 단면적을 가진 구획에서 연기층의 체적을 알고 있다면 층의
+두께를 기하학적으로 추정할 수 있다. 그러나 질량 변화량만 알고 있는
+상태에서는 밀도와 초기 상태 등의 정보가 부족하므로 연기층의 실제 높이를
+확정할 수 없다.</p>
+<p>다음으로 질량유량과 체적유량을 구분한다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>m</mi><mo accent="true">̇</mo></mover><mo>=</mo><mi>ρ</mi><mover><mi>V</mi><mo accent="true">̇</mo></mover></mrow><annotation encoding="application/x-tex">
+\dot m=\rho\dot V
+</annotation></semantics></math></p>
+<p>이 관계는 통과 단면에서 밀도가 균일하거나 적절한 대표 밀도를 사용할
+수 있다는 조건에서 적용하는 표현이다.</p>
+<p>질량유량의 단위는 kg/s이고, 체적유량의 단위는 m³/s이다. 고온 기체와
+저온 공기는 밀도가 다를 수 있으므로 동일한 체적유량이 반드시 동일한
+질량유량을 의미하지 않는다.</p>
+<p>연기 농도 역시 전체 기체 질량과는 다른 물리량이다. 특정 오염물질의
+질량농도는 다음과 같이 표현할 수 있다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>i</mi></msub><mo>=</mo><mfrac><msub><mi>m</mi><mi>i</mi></msub><mi>V</mi></mfrac></mrow><annotation encoding="application/x-tex">
+C_i=\frac{m_i}{V}
+</annotation></semantics></math></p>
+<p>여기서
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>i</mi></msub><annotation encoding="application/x-tex">m_i</annotation></semantics></math>는
+특정 물질의 질량이며,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>는
+그 물질이 분포하는 체적이다.</p>
+<p>전체 기체 질량이 증가하더라도 상대적으로 깨끗한 공기의 혼입이
+증가하면 특정 오염물질의 농도 변화는 전체 질량 변화와 다르게 나타날 수
+있다.</p>
+<p>가시성은 이러한 농도와 관련되지만 농도 자체와 동일하지는 않다. 연기
+입자의 광학적 특성, 빛의 감쇠, 관찰 대상의 특성 등에 영향을 받는다.</p>
+<table>
+<thead>
+<tr class="header">
+<th>물리량</th>
+<th>대표 단위</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>질량유량</td>
+<td>kg/s</td>
+<td>단위시간당 이동하는 질량</td>
+</tr>
+<tr class="even">
+<td>체적유량</td>
+<td>m³/s</td>
+<td>단위시간당 이동하는 체적</td>
+</tr>
+<tr class="odd">
+<td>저장 질량</td>
+<td>kg</td>
+<td>특정 영역에 존재하는 질량</td>
+</tr>
+<tr class="even">
+<td>저장 체적</td>
+<td>m³</td>
+<td>기체가 차지하는 공간</td>
+</tr>
+<tr class="odd">
+<td>질량농도</td>
+<td>kg/m³</td>
+<td>단위체적당 특정 물질의 질량</td>
+</tr>
+<tr class="even">
+<td>광소멸계수</td>
+<td>m⁻¹</td>
+<td>빛의 감쇠 특성을 나타내는 양</td>
+</tr>
+<tr class="odd">
+<td>가시거리</td>
+<td>m</td>
+<td>대상을 식별할 수 있는 거리</td>
+</tr>
+</tbody>
+</table>
+<p>이러한 차이는 실제 설비와 피난설계에서 중요하게 작용한다.</p>
+</section>
+<section id="감지기-및-스프링클러헤드" class="level3">
+<h3>감지기 및 스프링클러헤드</h3>
+<p>감지기의 종류에 따라 감지하는 물리적 현상이 다르다. 열감지기는 온도
+또는 온도 변화와 관련된 반응을 하며, 광전식 연기감지기는 연기 입자에
+의한 광학적 변화를 이용한다.</p>
+<p>스프링클러헤드의 열적 반응에는 주변 기체의 온도와 유속, 감열부의 열적
+응답 특성 등이 영향을 준다.</p>
+<p>따라서 상부 연기층의 전체 질량만으로 감지기의 작동 시점이나
+스프링클러헤드의 개방 시점을 판단할 수 없다.</p>
+</section>
+<section id="제연설비" class="level3">
+<h3>제연설비</h3>
+<p>제연설비에서는 연기의 이동 및 확산을 제어하기 위한 배출, 급기,
+압력차, 유동 특성 등을 고려한다.</p>
+<p>상부 연기층의 질량수지는 연기 축적을 이해하는 중요한 출발점이다.
+그러나 실제 제연성능은 배출 질량률만으로 결정되지 않는다.</p>
+<p>배출 기체의 온도와 밀도, 급기 조건, 개구부, 구획 형상, 압력 분포 및
+화재 특성 등이 함께 영향을 준다.</p>
+<p>따라서 배출량이 증가했다는 사실만으로 모든 조건에서 제연성능이
+개선되었다고 단정해서는 안 된다.</p>
+</section>
+<section id="피난안전설계" class="level3">
+<h3>피난안전설계</h3>
+<p>피난에서는 사람이 실제로 이동하는 공간의 환경이 중요하다.</p>
+<p>연기층 경계면의 높이, 피난 경로의 온도, 복사열, 가시거리, 유독가스
+농도와 노출시간 등을 종합적으로 고려해야 한다.</p>
+<p>피난안전성을 평가할 때는 허용피난시간(ASET)과 필요피난시간(RSET)의
+관계도 중요하다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>S</mi><mi>E</mi><mi>T</mi><mo>&gt;</mo><mi>R</mi><mi>S</mi><mi>E</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">
+ASET&gt;RSET
+</annotation></semantics></math></p>
+<p>이는 피난이 가능한 환경이 유지되는 시간 안에 필요한 피난이 이루어져야
+한다는 기본적인 관계이다. 실제 평가에서는 각 시간의 산정 조건, 불확실성
+및 적절한 안전여유도 함께 고려해야 한다.</p>
+<p>결국 감지설비는 화재 현상에 대한 반응을, 제연설비는 연기 이동과
+확산의 제어를, 피난설계는 인명에 영향을 주는 환경과 시간을 중심으로
+판단한다.</p>
+<p>세 분야는 서로 연결되어 있지만 동일한 물리량 하나로 모든 성능을
+평가할 수는 없다.</p>
+<hr />
+</section>
+</section>
+<section id="구획-화재의-확대-현상과-종합적인-설계-판단" class="level2">
+<h2>08. 구획 화재의 확대 현상과 종합적인 설계 판단</h2>
+<section id="플래시오버와-백드래프트는-다른-현상이다" class="level3">
+<h3>플래시오버와 백드래프트는 다른 현상이다</h3>
+<p>구획 내부에서 발생하는 대표적인 화재 확대 현상으로
+플래시오버(Flashover)와 백드래프트(Backdraft)가 있다.</p>
+<p>두 현상 모두 심각한 위험을 초래할 수 있지만 물리적 의미는 서로
+다르다.</p>
+<p>플래시오버는 구획 내부의 열적 영향으로 노출된 가연물의 표면이 거의
+동시에 연소에 참여하면서, 화재가 전면적인 연소 상태로 급격하게 전이되는
+현상이다. 화재의 열적 성장과 구획 내부 가연물에 대한 열전달을 중심으로
+이해할 수 있다.</p>
+<p>백드래프트는 산소가 부족한 화재 환경과 관련된 가연성 기체의 급격한
+연소 현상이다. 열적 성장에 따른 광범위한 가연물 연소 전이와는 구분되는
+개념이며, 급격한 압력 상승을 동반할 수 있다.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>플래시오버</th>
+<th>백드래프트</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>영문</td>
+<td>Flashover</td>
+<td>Backdraft</td>
+</tr>
+<tr class="even">
+<td>핵심 개념</td>
+<td>구획 내부 가연물의 전면적인 연소 상태로의 급격한 전이</td>
+<td>산소 부족 환경과 관련된 가연성 기체의 급격한 연소</td>
+</tr>
+<tr class="odd">
+<td>이해의 중심</td>
+<td>열전달과 연소 확대</td>
+<td>기체의 조성과 연소</td>
+</tr>
+<tr class="even">
+<td>대표적 위험</td>
+<td>광범위한 화재 확대</td>
+<td>급격한 연소 및 압력 상승</td>
+</tr>
+</tbody>
+</table>
+<p>두 현상은 단순히 연기층에 저장된 기체 질량만으로 설명하거나 발생
+여부를 판단할 수 없다.</p>
+<p>연기층 질량이 많다고 반드시 플래시오버가 발생하는 것은 아니며, 연기층
+질량이 적다고 백드래프트 위험이 없다고 판단할 수도 없다.</p>
+</section>
+<section id="개구부의-영향은-하나의-방향으로만-나타나지-않는다"
+class="level3">
+<h3>개구부의 영향은 하나의 방향으로만 나타나지 않는다</h3>
+<p>구획 화재에서 개구부는 연기와 공기의 이동에 영향을 미치는 중요한
+요소이다.</p>
+<p>하지만 개구부가 커졌다고 해서 연기가 반드시 감소하거나 화재 위험이
+반드시 낮아진다고 단정할 수 없다.</p>
+<p>개구부를 통한 기체 이동은 구획 내외의 압력차, 온도와 밀도 분포, 외부
+유동 등의 영향을 받는다. 또한 개구부의 변화는 연기 배출뿐만 아니라 공기
+유입과 화재의 연소 특성에도 영향을 줄 수 있다.</p>
+<p>따라서 개구부의 효과를 평가할 때는 질량수지뿐만 아니라 에너지수지,
+기체 성분의 변화, 압력 및 유동 관계를 함께 고려해야 한다.</p>
+<p>이것이 화재역학을 단순 암기가 아닌 공학적 인과관계로 공부해야 하는
+이유이다.</p>
+</section>
+<section id="오늘-강의의-핵심-정리" class="level3">
+<h3>오늘 강의의 핵심 정리</h3>
+<p>화재에서 발생한 열은 기체를 가열하고, 주변 공기와의 밀도 차이는
+부력에 의한 상승유동을 형성한다. 화재 플룸은 상승하면서 주변 공기를
+혼입하고, 천장에 도달한 기체는 천장제트를 형성하여 수평 방향으로 확산될
+수 있다.</p>
+<p>구획 상부에 형성되는 연기층은 이러한 유동과 축적의 결과이며, 전체
+질량의 변화는 유입과 유출의 차이로 설명할 수 있다.</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><menclose notation="box"><mrow><mfrac><mrow><mi>d</mi><msub><mi>M</mi><mi>u</mi></msub></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>−</mo><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub></mrow></menclose><annotation encoding="application/x-tex">
+\boxed{
+\frac{dM_u}{dt}
+=
+\dot m_{\mathrm{in}}
+-
+\dot m_{\mathrm{out}}
+}
+</annotation></semantics></math></p>
+<p>그러나 연기층의 질량 변화는 온도, 체적, 층 높이, 연기 농도 및
+가시거리의 변화와 동일하지 않다.</p>
+<p>감지기와 스프링클러헤드의 반응, 제연설비의 성능, 피난환경의 안전성은
+각각의 목적에 맞는 물리량과 해석 조건을 통해 평가해야 한다.</p>
+<p>오늘 사용한 관계식과 계산 예제는 화재유동과 질량보존의 기본 원리를
+이해하기 위한 이론적 설명이다. 실제 설계에 적용할 때는 대상 구획의
+조건과 적용 가능한 설계기준, 검증된 해석 방법을 별도로 고려해야
+한다.</p>
+<p>마지막으로 다음 세 문장을 기억하자.</p>
+<p><strong>플룸은 올라가는 흐름이다.</strong></p>
+<p><strong>천장제트는 천장을 따라 퍼지는 흐름이다.</strong></p>
+<p><strong>상부 연기층은 유입과 유출의 영향을 받으며 연기 혼합기체가
+축적되는 영역이다.</strong></p>
+<p>이 세 가지를 명확하게 구분하는 것이 화재유동에서 감지설비, 제연설비
+및 피난안전설계로 이어지는 공학적 사고의 출발점이다.</p>
+</section>
+<section id="더-읽을-자료" class="level3">
+<h3>더 읽을 자료</h3>
+<ul>
+<li><a
+href="https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1041r1.pdf">NIST
+CFAST 기술 참고서</a>: 상·하부층 모델과 질량·에너지 보존.</li>
+<li><a
+href="https://www.nist.gov/el/fire-research-division-73300/firegov-fire-service/fire-dynamics">NIST
+Fire Dynamics</a>: 구획화재 현상의 기본 용어.</li>
+</ul>
+</section>
+</section>
+</section>
+<section class="level2 sp02-quiz" id="sp02-quiz"><h2>쪽지시험</h2><p>보기를 선택하면 정오 여부와 해설이 표시됩니다.</p><form><fieldset data-answer="2"><legend>1. 화원에서 천장까지 상승하는 유동, 천장을 따라 이동하는 유동, 구획 상부에 축적되는 영역을 순서대로 연결한 것은?</legend><label><input name="sp02q1" type="radio" value="0"> <span>천장제트·플룸·상부연기층</span></label><label><input name="sp02q1" type="radio" value="1"> <span>상부연기층·천장제트·플룸</span></label><label><input name="sp02q1" type="radio" value="2"> <span>플룸·천장제트·상부연기층</span></label><label><input name="sp02q1" type="radio" value="3"> <span>플룸·상부연기층·천장제트</span></label><output aria-live="polite" hidden><strong></strong> 부력에 의해 상승하는 플룸, 천장 충돌 후 수평으로 퍼지는 천장제트, 구획 상부에 축적되는 상부연기층을 각각 구별해야 한다.</output></fieldset><fieldset data-answer="0"><legend>2. 어떤 검사체적에 15초 동안 0.9kg/s가 유입되고 0.5kg/s가 유출되었다. 저장 질량 변화량은?</legend><label><input name="sp02q2" type="radio" value="0"> <span>+6kg</span></label><label><input name="sp02q2" type="radio" value="1"> <span>+7.5kg</span></label><label><input name="sp02q2" type="radio" value="2"> <span>+13.5kg</span></label><label><input name="sp02q2" type="radio" value="3"> <span>+21kg</span></label><output aria-live="polite" hidden><strong></strong> 순축적량은 (0.9−0.5)×15=6kg이다. 누적 유입량 13.5kg에서 누적 유출량 7.5kg을 빼면 동일한 결과를 얻는다.</output></fieldset><fieldset data-answer="3"><legend>3. 상부연기층의 유입 질량유량과 유출 질량유량이 같은 상태에서 열적 상태에 관한 판단으로 적절한 것은?</legend><label><input name="sp02q3" type="radio" value="0"> <span>저장 질량이 일정하므로 층 대표온도도 일정하다.</span></label><label><input name="sp02q3" type="radio" value="1"> <span>유입·유출 질량유량이 같으므로 에너지유량도 같다.</span></label><label><input name="sp02q3" type="radio" value="2"> <span>저장 질량이 일정하므로 외부와의 열교환도 평형이다.</span></label><label><input name="sp02q3" type="radio" value="3"> <span>저장 질량이 일정하더라도 층 대표온도는 변할 수 있다.</span></label><output aria-live="polite" hidden><strong></strong> 질량평형과 열평형은 서로 다르다. 유입·유출 질량유량이 같더라도 기체가 운반하는 에너지와 열손실 등이 달라지면 층 대표온도는 변할 수 있다.</output></fieldset><fieldset data-answer="1"><legend>4. 화재 발생 후 25초에 경보가 발생하고 경보부터 피난 완료까지 95초가 소요된다. 화재 발생 기준 ASET가 150초일 때 시간 여유는?</legend><label><input name="sp02q4" type="radio" value="0"> <span>55초</span></label><label><input name="sp02q4" type="radio" value="1"> <span>30초</span></label><label><input name="sp02q4" type="radio" value="2"> <span>25초</span></label><label><input name="sp02q4" type="radio" value="3"> <span>120초</span></label><output aria-live="polite" hidden><strong></strong> 화재 발생 기준 RSET는 25+95=120초이다. 시간 여유는 150−120=30초이다. 경보 기준 ASET 125초에서 95초를 빼도 30초이다.</output></fieldset><fieldset data-answer="2"><legend>5. 구획 내 가연물이 광범위하게 연소에 참여하는 급격한 전이와 산소가 부족했던 구획에 공기가 유입될 때 발생할 수 있는 급격한 연소를 순서대로 연결한 것은?</legend><label><input name="sp02q5" type="radio" value="0"> <span>백드래프트·플래시오버</span></label><label><input name="sp02q5" type="radio" value="1"> <span>천장제트·백드래프트</span></label><label><input name="sp02q5" type="radio" value="2"> <span>플래시오버·백드래프트</span></label><label><input name="sp02q5" type="radio" value="3"> <span>플래시오버·천장제트</span></label><output aria-live="polite" hidden><strong></strong> 첫 번째는 플래시오버이고 두 번째는 백드래프트이다. 플래시오버는 광범위한 가연물의 연소 참여가 핵심이며 백드래프트는 산소가 부족했던 구획에 공기가 유입될 때 발생할 수 있는 급격한 연소이다.</output></fieldset><fieldset data-answer="1"><legend>6. 동일한 20초 동안 상부연기층의 순축적량이 A구획은 10kg, B구획은 0kg, C구획은 4kg으로 계산되었다. 이 결과만으로 입증할 수 없는 결론은?</legend><label><input name="sp02q6" type="radio" value="0"> <span>A구획의 저장 질량은 10kg 증가하였다.</span></label><label><input name="sp02q6" type="radio" value="1"> <span>B구획의 피난환경은 세 구획 중 가장 안전하다.</span></label><label><input name="sp02q6" type="radio" value="2"> <span>C구획의 평균 순축적률은 0.2kg/s이다.</span></label><label><input name="sp02q6" type="radio" value="3"> <span>A구획의 순축적량은 C구획보다 6kg 많다.</span></label><output aria-live="polite" hidden><strong></strong> 순축적량은 저장 질량의 변화량이다. B구획은 저장 질량의 변화가 없지만 기존 연기층이 존재할 수 있으며 온도·가시거리·유해가스 농도도 변할 수 있다. 따라서 순축적량만으로 실제 피난환경의 안전성을 비교할 수 없다. C구획의 평균 순축적률은 4÷20=0.2kg/s이며 A와 C의 순축적량 차이는 10−4=6kg이다.</output></fieldset><button type="reset">다시 풀기</button></form></section><script>
+(()=>{const quiz=document.querySelector('.sp02-quiz form');
+quiz.addEventListener('change',e=>{
+ if(!e.target.matches('input[type=radio]'))return;
+ const box=e.target.closest('fieldset'), feedback=box.querySelector('output'), correct=e.target.value===box.dataset.answer;
+ feedback.querySelector('strong').textContent=correct?'정답입니다.':'오답입니다.';
+ feedback.className=correct?'is-right':'is-wrong'; feedback.hidden=false;
+});
+quiz.addEventListener('reset',()=>quiz.querySelectorAll('output').forEach(o=>{o.hidden=true;o.className='';o.querySelector('strong').textContent='';}));
+})();
+</script></section></main></body></html>
