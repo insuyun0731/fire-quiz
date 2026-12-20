@@ -8075,6 +8075,46 @@
     drawLater();
   }
 
+  /* Side gutters are outside .lesson-page but still belong to its printed
+     row. Restrict to the regular reader, between the first/last actual pages;
+     cover, table of contents, iframe surroundings above/below, and UI stay native. */
+  function lessonGutterAt(x,y,target) {
+    if (!embedPen || !/^12w-d\d{2}$/.test(embedPen.lesson) ||
+        !embedPen.frame.isConnected || embedPen.frame.hidden ||
+        !Number.isFinite(x) || !Number.isFinite(y) ||
+        x<0 || x>=window.innerWidth || y<0 || y>=window.innerHeight) return null;
+    var frame = embedPen.frame, box=frame.getBoundingClientRect();
+    if (box.width<2 || y<box.top || y>box.bottom) return null;
+    var t=target, inside;
+    if (!t) t=document.elementFromPoint(x,y);
+    inside=t?.ownerDocument===embedPen.doc;
+    if (inside) {
+      if (t.closest("header,nav,footer,[role=navigation],.sim-wrap")) return null;
+    } else {
+      if (t===frame) {
+        var off=frameOffset(frame);
+        t=embedPen.doc.elementFromPoint(x-off.x,y-off.y);
+        if(!t || t.closest("header,nav,footer,[role=navigation],.sim-wrap") || isInteractive(t))return null;
+      } else {
+        // Only a blank ancestor of this reader may supply the outer gutter.
+        // Controls/overlays elsewhere on the parent document don't contain it.
+        if (!t?.contains(frame) || (x>=box.left && x<=box.right)) return null;
+      }
+    }
+    if (t && (isInteractive(t) || t.closest(".fx-pen-hint,.fx-er-ring,.fx-er-quick"))) return null;
+    var pages=embedPen.doc.querySelectorAll(".lesson-page[id]");
+    var lo=Infinity,hi=-Infinity,gap=Infinity,best=null,rect=null;
+    for(var i=0;i<pages.length;i++){
+      var p=pages[i], r=inkRect(p);
+      if(r.width<2 || r.height<2)continue;
+      lo=Math.min(lo,r.top);hi=Math.max(hi,r.bottom);
+      var distance=Math.max(r.top-y,y-r.bottom,0);
+      if(distance<gap){gap=distance;best=p;rect=r;}
+    }
+    if (!best || y<lo || y>hi || (gap===0 && x>=rect.left && x<=rect.right)) return null;
+    return {panel:best,rid:roundOf(best),el:best,b:-1,sig:sigOf(best),rect:rect};
+  }
+
   /* ── 좌표: 블록 안의 비율 ───────────────────────────────── */
   function anchorAt(x, y) {
     var doc=document,sel=PANEL_SEL,dx=x,dy=y;
@@ -8089,7 +8129,7 @@
       if (!t || t === canvas || (bar && bar.contains(t)) || (hintEl && t === hintEl) || (btn && t === btn)) continue;
       if (t.closest && t.closest(sel)) { node = t; break; }
     }
-    if (!node) return null;
+    if (!node) return lessonGutterAt(x,y);
     var p = node.closest(sel);
     if (!p) return null;
     var anc = node;
@@ -9835,11 +9875,26 @@
     return !!(t && t.closest && t.closest("a,button,input,select,textarea,summary,label,video,audio,iframe,[tabindex]:not(.oq-legend),.fx-hide-num .fx-kv,.sim-wrap,.topbar,.fx-pen-bar,.fx-pen-tab,.fx-er-float,.fx-sticky,[role=button],[role=tab],[role=radio],[role=checkbox],[contenteditable]"));
   }
   function bindPenGlobal() {
-    var inkPointer=null, captureTarget=null, blockedPalm=Object.create(null), blockedSide=Object.create(null);
-    settleInkPointer=function(){
+    var inkPointer=null, captureTarget=null, inkDoc=null, bridgePointer=null;
+    var blockedPalm=Object.create(null), blockedSide=Object.create(null);
+    function matchInkPointer(e, joinAcrossFrame) {
+      if (inkPointer===null) return false;
+      var d=e.target?.ownerDocument;
+      if (d===inkDoc) return e.pointerId===inkPointer;
+      // Chromium can assign a different pointerId when the same S Pen crosses
+      // a document boundary even with capture. Only the two reader documents
+      // may share the single primary pen sequence. Never bridge touch/mouse.
+      if (!embedPen || e.pointerType!=="pen" || e.isPrimary!==true ||
+          (inkDoc!==document && inkDoc!==embedPen.doc) ||
+          (d!==document && d!==embedPen.doc) ||
+          !st.drawing || st.drawing.panel.ownerDocument!==embedPen.doc) return false;
+      if (bridgePointer===null && joinAcrossFrame) bridgePointer=e.pointerId;
+      return bridgePointer!==null && bridgePointer===e.pointerId;
+    }
+    settleInkPointer=function(event){
       var id=inkPointer, target=captureTarget;
-      inkPointer=null;captureTarget=null;
-      onUp();
+      inkPointer=null;captureTarget=null;inkDoc=null;bridgePointer=null;
+      onUp(event);
       try { if (id!==null && target?.hasPointerCapture(id)) target.releasePointerCapture(id); } catch(e) {}
     };
     var sideMouseUntil=0;
@@ -9848,7 +9903,13 @@
       handlers.push([name,fn]);
       document.addEventListener(name,fn,true);
     }
-    function eligible(e) { return inContent(e.target) && !isInteractive(e.target); }
+    function eligible(e) {
+      if (isInteractive(e.target)) return false;
+      if (inContent(e.target)) return true;
+      // Expand only pen/mouse ink. Finger scrolling and controls use their
+      // existing native routes even when the reader's note gutters are open.
+      return e.pointerType!=="touch" && !!lessonGutterAt(e.clientX,e.clientY,e.target);
+    }
     function relevant(e) {
       var t=e.target;
       return eligible(e) || !!(t && t.closest && t.closest(".fx-pen-tab,.fx-pen-bar,.fx-er-float,.fx-er-quick"));
@@ -9857,7 +9918,7 @@
     function silenceSide(e) {
       blockedSide[e.pointerId]=true;
       sideMouseUntil=nowMs()+550;
-      if(inkPointer===e.pointerId)settleInkPointer();
+      if(matchInkPointer(e,false))settleInkPointer();
       block(e);
     }
     listen("contextmenu", function (e) {
@@ -9875,11 +9936,12 @@
           !e.target.closest("input[type=range],select,textarea,[contenteditable]"))touchDown(e);
         return;
       }
-      if(isSecondaryPen(e) && (relevant(e) || inkPointer===e.pointerId)){silenceSide(e);return;}
+      if(isSecondaryPen(e) && (relevant(e) || matchInkPointer(e,false))){silenceSide(e);return;}
       if(isPenPtr(e)){penSeenAt=nowMs();delete blockedSide[e.pointerId];sideMouseUntil=0;}
       if(!penArmAllowed() || !eligible(e) || (inkPointer!==null && inkPointer!==e.pointerId) ||
          (isPenPtr(e)?!tipDown(e):e.button!==0))return;
       inkPointer=e.pointerId;
+      inkDoc=e.target.ownerDocument;
       captureTarget=e.childTarget||canvas;
       block(e);
       onDown(e);
@@ -9888,9 +9950,9 @@
     listen("pointermove",function(e){
       lastPointerType=e.pointerType||"mouse";
       if(e.pointerType==="touch"){if(penArmAllowed())touchMove(e);return;}
-      if(isSecondaryPen(e) && (inkPointer===e.pointerId || (relevant(e) && (e.buttons&1)))){silenceSide(e);return;}
+      if(isSecondaryPen(e) && (matchInkPointer(e,false) || (relevant(e) && (e.buttons&1)))){silenceSide(e);return;}
       if(isPenPtr(e) && blockedSide[e.pointerId]){block(e);return;}
-      if(inkPointer===e.pointerId){
+      if(matchInkPointer(e,!isSecondaryPen(e) && tipDown(e))){
         // Some pen/touch driver interruptions report hover instead of pointerup.
         // Commit only collected contact points; do not join them to the hover.
         if(isPenPtr(e) && !tipDown(e))settleInkPointer();
@@ -9903,7 +9965,7 @@
     function end(e){
       if(e.pointerType==="touch"){touchUp(e);return;}
       if(isPenPtr(e))penSeenAt=nowMs();
-      if(inkPointer===e.pointerId){inkPointer=null;onUp(e);}
+      if(matchInkPointer(e,e.type==="pointerup"))settleInkPointer(e);
       else if(inkPointer===null)ringHide();
     }
     listen("pointerup",function(e){
@@ -9921,7 +9983,7 @@
       delete blockedPalm[e.pointerId];delete blockedSide[e.pointerId];end(e);
     },true);
     listen("lostpointercapture",function(e){
-      if((e.target===canvas || e.childTarget) && inkPointer===e.pointerId)end(e);
+      if((e.target===canvas || e.childTarget) && matchInkPointer(e,false))end(e);
     },true);
     bindEmbeddedPointer=function(doc,frame,signal){
       handlers.forEach(function(pair){
@@ -9930,7 +9992,7 @@
           var off=frameOffset(frame);
           pair[1]({
             type:ev.type,target:ev.target,childTarget:ev.target,
-            pointerId:ev.pointerId,pointerType:ev.pointerType,button:ev.button,
+            pointerId:ev.pointerId,pointerType:ev.pointerType,isPrimary:ev.isPrimary,button:ev.button,
             buttons:ev.buttons,pressure:ev.pressure,cancelable:ev.cancelable,clientX:ev.clientX+off.x,clientY:ev.clientY+off.y,
             preventDefault:function(){ev.preventDefault();},
             stopImmediatePropagation:function(){ev.stopImmediatePropagation();}
