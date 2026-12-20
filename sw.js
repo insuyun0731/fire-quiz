@@ -15,7 +15,7 @@
    ============================================================ */
 "use strict";
 
-const VERSION = "2026-12-20-12w-d01-trial-39";   // 12-20-quiz — 🔥 화안기 30문제(12-20 오후·V5-L001 연소의 성질 + 특별편 SP-01 화재성장) 게시 · 이전: 2026-12-20-study-record-32
+const VERSION = "2026-12-20-12w-d01-editorial-40";   // 12-20-quiz — 🔥 화안기 30문제(12-20 오후·V5-L001 연소의 성질 + 특별편 SP-01 화재성장) 게시 · 이전: 2026-12-20-study-record-32
                                   //         · 이전: 12-18b 🎧 라디오 20편(제1장 연소의 성질) 게시 · 24분 22초 + 암기송 「다섯과 열다섯」(윤슬)
                                   //         · 이전: 12-18a 📚 아침 교안 제1장 「연소의 성질」(삽화 6컷) + 단독 시뮬레이터 『보이지 않는 증거』
                                   //         · 이전: 12-17j ✏️ 필기탭(접어도 필기 유지)·필기 패널 메뉴(계산기·수치 가리기)·꾹 눌러 탭/메뉴 자리 이동
@@ -37,7 +37,7 @@ const DL = "fq-dl";
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
 // Only the reusable UI assets use a warm fast path. Content keeps network-first.
-const SHELL_REV = "2026-12-20-12w-d01-trial-39";
+const SHELL_REV = "2026-12-20-12w-d01-editorial-40";
 const SHELL = "fq-shell-" + SHELL_REV;
 const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 

@@ -6855,12 +6855,18 @@
         if(data?.schema!=='fire-quiz/home-lesson@1')throw Error('schema');
         const published=[...Object.entries(data.featured||{}),...Object.entries(data.lessons||{})].filter(([day,v])=>
           /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&typeof v?.title==='string'&&v.title.trim()&&
-          (((v.kind==='특별강의'||v.kind==='정규 1강 시험 게시')&&embeddedLessonId(v.href))||(v.kind==='정규 교안'&&/^study\.html(?:#r-\d{4}-\d{2}-\d{2})?$/.test(v.href)))
+          (((v.kind==='특별강의'||v.kind==='정규 1강 시험 게시'||v.kind==='12주 제1강')&&embeddedLessonId(v.href))||(v.kind==='정규 교안'&&/^study\.html(?:#r-\d{4}-\d{2}-\d{2})?$/.test(v.href)))
         ).sort(([a],[b])=>b.localeCompare(a));
         const trials=Object.entries(data.trials||{}).filter(([day,v])=>
           /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&v?.kind==='12주 교안 시험판'&&
           typeof v.title==='string'&&v.title.trim()&&embeddedLessonId(v.href)==='12w-d01');
-        const lessons=[...published.filter(([,v])=>embeddedLessonId(v.href)),...trials];
+        const references=Object.entries(data.references||{}).filter(([day,v])=>
+          /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&v?.kind==='이전 시험판'&&
+          typeof v.title==='string'&&v.title.trim()&&embeddedLessonId(v.href)==='v5-l001');
+        const seenIds=new Set();
+        const lessons=[...published.filter(([,v])=>embeddedLessonId(v.href)),...trials,...references].filter(([,entry])=>{
+          const id=embeddedLessonId(entry.href);if(seenIds.has(id))return false;seenIds.add(id);return true;
+        });
         if(auto){
           const recent=published[0];
           if(recent&&embeddedLessonId(recent[1].href))selected=embeddedLessonId(recent[1].href);
@@ -6873,7 +6879,7 @@
         for(const [day,lesson] of lessons){
           const id=embeddedLessonId(lesson.href);
           const link=document.createElement('a');link.href=embeddedLessonURL(id);
-          link.textContent=id==='12w-d01'?'12주 · 1일차 시험판':id.toUpperCase()+' · '+day.slice(5).replace('-','/');
+          link.textContent=id==='12w-d01'?'12주 · 제1강':id.toUpperCase()+' · '+day.slice(5).replace('-','/');
           link.title=lesson.title.trim().slice(0,120);
           link.setAttribute('aria-label',link.textContent+' '+link.title);
           if(id===selected)link.setAttribute('aria-current','page');
@@ -6968,7 +6974,7 @@
         if(todayList)new MutationObserver(syncTodayLessonLink).observe(todayList,{childList:true});
         function clearFrontpage(copy){
           todaySpecial='';syncTodayLessonLink();
-          grid.querySelector('.ed-today-figure')?.remove();grid.querySelector('.ed-frontpage-brief')?.remove();lead.classList.remove('ed-has-cover');
+          grid.querySelector('.ed-today-figure')?.remove();grid.querySelector('.ed-frontpage-brief')?.remove();lead.classList.remove('ed-has-cover','ed-feature-hero');
           kicker.textContent='오늘의 학습';todayHeading.textContent='오늘의 학습';todayCopy.textContent=copy;
           todayLink.href='study.html?view=regular';todayLink.textContent='강의 목록 ›';renderedDate='';
         }
@@ -6980,12 +6986,13 @@
           fetch(new URL('data/home-lesson.json',base),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('manifest');return r.json()}).then(meta=>{
             if(seq!==editionSeq||d!==dateKst())return;
             const row=meta?.schema==='fire-quiz/home-lesson@1' ? (meta.featured?.[d]||meta.lessons?.[d]) : null;
-            const href=localAsset(row?.href,/^(?:study\.html|special\/[a-z0-9-]+\.html|regular\/v5-l001\.html)(?:#[a-zA-Z0-9_-]+)?$/);
+            const href=localAsset(row?.href,/^(?:study\.html|special\/[a-z0-9-]+\.html|regular\/(?:v5-l001|12w-d01)\.html)(?:#[a-zA-Z0-9_-]+)?$/);
             if(!href||typeof row.title!=='string'||!row.title.trim()){
               clearFrontpage('오늘 공개된 교안이 아직 없습니다.');return;
             }
             renderedDate=d;
-            kicker.textContent=row.kind==='특별강의'?'오늘의 특별강의':row.kind==='정규 1강 시험 게시'?'정규 1강 · 시험 게시':'오늘의 정규 강의';
+            lead.classList.toggle('ed-feature-hero',row.coverStyle==='editorial-hero');
+            kicker.textContent=row.kind==='특별강의'?'오늘의 특별강의':row.kind==='정규 1강 시험 게시'?'정규 1강 · 시험 게시':row.kind==='12주 제1강'?'12주 과정 · 제1강':'오늘의 정규 강의';
             todayHeading.textContent=row.title.trim().slice(0,120);
             const alt=typeof row.alt==='string'?row.alt.trim().slice(0,170):'';
             const custom=typeof row.summary==='string'?row.summary.trim().slice(0,240):'';
