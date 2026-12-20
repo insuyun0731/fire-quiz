@@ -428,9 +428,19 @@ html[data-theme="dark"] #essayWrap .es-explanation{--es-line:#826b52;--es-label:
 #essayWrap .es-written>li{margin:.9rem 0;padding-inline-start:.25rem}
 #essayWrap .es-written h4{margin:0 0 .2rem;color:var(--es-label);font-size:1rem}
 #essayWrap .es-written p{margin:.2rem 0 .4rem;line-height:1.72;color:inherit;word-break:keep-all;overflow-wrap:anywhere}
-#essayWrap .es-explain-toggle{display:inline-flex;min-height:44px;align-items:center;margin:.56rem 0;padding:.45rem .85rem;border:1px solid var(--line);border-radius:.55rem;font:inherit;font-weight:750;background:var(--card);color:var(--ink);cursor:pointer}
-#essayWrap .es-explain-toggle:focus-visible,#essayWrap .es-source summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-#essayWrap .es-explanation[hidden]{display:none!important}
+#essayWrap .es-toggles{display:flex;flex-wrap:wrap;gap:.5rem;margin:.65rem 0}
+#essayWrap .es-panel-toggle{display:inline-flex;min-height:44px;align-items:center;margin:0;padding:.45rem .85rem;border:1px solid var(--line);border-radius:.55rem;font:inherit;font-weight:750;background:var(--card);color:var(--ink);cursor:pointer}
+#essayWrap .es-panel-toggle:focus-visible,#essayWrap .es-source summary:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#essayWrap :is(.es-answer-sheet,.es-explanation)[hidden]{display:none!important}
+#essayWrap .es-answer-sheet:not([hidden])+.es-explanation:not([hidden]){margin-top:.6rem}
+#essayWrap .es-panel-toggle[aria-expanded=true]{border-color:currentColor}
+html[data-fxt-size] #essayWrap :is(.es-answer-sheet,.es-explanation){--es-study-text:16px;font-size:calc(var(--es-study-text) * var(--fxz, 1))}
+html[data-fxt-size] #essayWrap :is(.es-response,.es-review) :is(p,li,.sec-body,.mb-body,.mb-sym li,.mb-formula),
+html[data-fxt-size] #essayWrap .es-explanation .guide-box p{font-size:calc(var(--es-study-text) * var(--fxz, 1))!important}
+html[data-fxt-size] #essayWrap :is(.es-response,.es-review) :is(.es-written h4,.mb-head,summary){font-size:calc((var(--es-study-text) + .4px) * var(--fxz, 1))!important}
+html[data-fxt-size] #essayWrap :is(.es-response,.es-review) :is(table,th,td,.mb-cap){font-size:calc(13px * var(--fxz, 1))!important}
+html[data-fxt-size] #essayWrap :is(.es-answer-sheet,.es-explanation) .es-panel-heading h3{font-size:1.14em}
+@media(max-width:640px){html[data-fxt-size] #essayWrap :is(.es-answer-sheet,.es-explanation){--es-study-text:15px}}
 #essayWrap .es-source>summary{min-height:44px;align-content:center;color:var(--es-label);font-weight:750;cursor:pointer}
 #essayWrap :is(.es-response,.es-review) :is(.tbl-scroll,.mb-fig-scroll,.mb-scroll){max-width:100%;overflow-x:auto}
 </style>
@@ -494,7 +504,7 @@ html[data-theme="dark"] #essayWrap .es-explanation{--es-line:#826b52;--es-label:
       <div class="meta-row" id="introMeta"></div>
       <div class="guide-box guide-global">
         <b>답안 작성 안내</b>
-        <p>배점에 맞춰 목차와 본문을 쓴 뒤 모범답안과 대조하세요. 풀이와 채점 포인트는 <b>해설 표시</b>로 열 수 있습니다.</p>
+        <p>배점에 맞춰 목차와 본문을 쓴 뒤 모범답안과 대조하세요. <b>모범답안 표시</b>와 <b>해설 표시</b>는 필요한 때 따로 누르세요.</p>
       </div>
     </section>
 
@@ -759,15 +769,19 @@ html[data-theme="dark"] #essayWrap .es-explanation{--es-line:#826b52;--es-label:
       const slot = '<div class="ai-explain-slot" data-ai-q="' + esc(round.id) + '::' + esc(item.id) + '"></div>';
       const parts=splitEssayAnswer(round,item);
       const id = 'essay-explain-' + esc(round.id).replace(/[^a-zA-Z0-9]/g, '') + '-' + esc(item.id);
+      const answerId=id.replace('essay-explain-', 'essay-answer-');
       const foot=(item.guide ? '<div class="guide-box"><b>답안 작성 안내</b><p>'+item.guide+'</p></div>' : "")+penaltyBlock(round,item);
       const background=(item.background||[]).map(p=>'<p>'+p+'</p>').join("");
       return '<div class="model-wrap es-answer-wrap">' +
-        '<section class="es-answer-sheet" aria-label="모범답안">' +
+        '<div class="es-toggles">' +
+          '<button type="button" class="es-panel-toggle" data-essay-panel-toggle="모범답안" aria-expanded="false" aria-controls="'+answerId+'">모범답안 표시</button>' +
+          '<button type="button" class="es-panel-toggle" data-essay-panel-toggle="해설" data-essay-explanation-toggle aria-expanded="false" aria-controls="'+id+'">해설 표시</button>' +
+        '</div>' +
+        '<section id="'+answerId+'" class="es-answer-sheet" aria-label="모범답안" hidden>' +
           '<header class="es-panel-heading"><h3>모범답안</h3>' +
           (parts.authored?'<span>답안지에 쓰는 내용</span>':'') + '</header>' +
           (parts.answer?'<div class="model-body es-response">'+parts.answer+'</div>':'<p class="model-none">등록된 모범답안이 없습니다.</p>') +
         '</section>' +
-        '<button type="button" class="es-explain-toggle" data-essay-explanation-toggle aria-expanded="false" aria-controls="'+id+'">해설 표시</button>' +
         '<section id="'+id+'" class="es-explanation" aria-label="해설과 채점 포인트" hidden>' +
            '<header class="es-panel-heading"><h3>해설</h3><span>풀이·채점 포인트</span></header>' +
            foot +
@@ -778,13 +792,13 @@ html[data-theme="dark"] #essayWrap .es-explanation{--es-line:#826b52;--es-label:
     }
 
     document.addEventListener("click",function(ev){
-      const button=ev.target.closest?.("[data-essay-explanation-toggle]");
+      const button=ev.target.closest?.("[data-essay-panel-toggle]");
       if(!button)return;
       const panel=document.getElementById(button.getAttribute("aria-controls"));
       if(!panel)return;
       panel.hidden=!panel.hidden;
       button.setAttribute("aria-expanded",String(!panel.hidden));
-      button.textContent=panel.hidden?"해설 표시":"해설 가리기";
+      button.textContent=button.dataset.essayPanelToggle+(panel.hidden?" 표시":" 가리기");
     });
 
     // 💡 추가 AI 해설 요청(fx.js) — 이 회차·문항의 지문과 모범답안 본문을 넘긴다.
