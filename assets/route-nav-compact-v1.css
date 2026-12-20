@@ -110,3 +110,21 @@ html:root body[data-ed-page=study] .ed-special-bar{padding:0;background:transpar
 .ed-lesson-picker[open] .ed-special-menu{display:flex}
 html.fx-pen-input-on body.oq-page #oq-main .oq-question{touch-action:none}
 html:is([data-editorial],[data-fxt]) body[data-ed-page=study][data-ed-special] main.container > .ed-special-lessons{width:min(100%,1030px);grid-column:1/-1}
+
+/* Keep the movable pencil case off top-level switching controls on narrow screens.
+   Honor the user's existing left/right docking preference; do not change ink data. */
+@media(max-width:620px){
+ html:root body:has(> .fx-pen-tab[data-side="right"]) .topbar .ed-quiz{
+  width:calc(100% - 32px);margin-inline-end:32px;margin-inline-start:0;
+ }
+ html:root body:has(> .fx-pen-tab[data-side="left"]) .topbar .ed-quiz{
+  width:calc(100% - 32px);margin-inline-start:32px;margin-inline-end:0;
+ }
+ body:has(> .fx-pen-tab[data-side="right"]) :is(.ed-lesson-picker,.ed-essay-tools){margin-inline-end:36px}
+ body:has(> .fx-pen-tab[data-side="left"]) :is(.ed-lesson-picker,.ed-essay-tools){margin-inline-start:36px}
+ .ed-essay-tools #roundChips .rt-toggle{min-height:44px}
+ body[data-ed-page="preview"] a.pv-go,body[data-ed-page="preview-private"] a.pv-go{min-height:44px;box-sizing:border-box}
+}
+
+/* The independent records stopwatch keeps its layout and stored durations. */
+body:has(.sp-record-nav) .tabs[aria-label="공부 도구 선택"] > [role="tab"]{min-height:44px}
