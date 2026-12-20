@@ -6938,7 +6938,7 @@
           status.hidden=true;frame.hidden=false;fit();
           if(ro)ro.disconnect();
           ro=new ResizeObserver(fit);ro.observe(story);
-          if(regularTrial)window.FXPen?.attachLessonFrame?.(frame,selected);
+          window.FXPen?.attachLessonFrame?.(frame,selected);
           doc.fonts?.ready?.then(fit);
         });
         frame.src=src.href;
