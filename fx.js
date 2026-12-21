@@ -6322,7 +6322,7 @@
       box.classList.remove("fx-jump-left");
       box.style.removeProperty("--fx-jump-lift");
       if (box.hidden) return;
-      var panels = Array.from(document.querySelectorAll("#fx-pen-toolbox.on,#fxCalc,.fx-er-float.on"))
+      var panels = Array.from(document.querySelectorAll("#fx-pen-toolbox.on,#fxCalc,.fx-er-float.on,#fxUpdBanner"))
         .filter(function (panel) { return panel.getClientRects().length && getComputedStyle(panel).visibility !== "hidden"; })
         .map(function (panel) { return panel.getBoundingClientRect(); })
         .filter(function (r) { return r.width > 0 && r.height > 0 && r.top < window.innerHeight && r.bottom > 0; });
@@ -6354,7 +6354,7 @@
       if (toolsObserver) {
         toolsObserver.disconnect();
         toolsObserver.observe(document.body,{attributes:true,attributeFilter:["class"]});
-        document.querySelectorAll("#fx-pen-toolbox,#fxCalc,.fx-er-float").forEach(function (panel) {
+        document.querySelectorAll("#fx-pen-toolbox,#fxCalc,.fx-er-float,#fxUpdBanner").forEach(function (panel) {
           toolsObserver.observe(panel,{attributes:true,attributeFilter:["class","style","hidden","data-side","open"]});
         });
       }
@@ -7829,6 +7829,9 @@
   var LS = quizPen ? "fx_quiz_pen_v1" : "fx_pen_v1";
   var embedPen=null, bindEmbeddedPointer=null, settleInkPointer=null;
   var EMBED_PANELS=".lesson-page[id], main > section[id]";
+  // Nested overflow containers become independent gesture targets in mobile
+  // browsers. Static learning content is writable; real controls stay native.
+  var INK_RAILS="table,.sp-table,.depth-table,[class*=table-scroll],.sp02-figure-scroll,[class*=figure-scroll],.formula,pre,p:has(>math[display=block]),div:has(>math[display=block])";
   function mountEmbeddedInk(frame, lesson) {
     if(quizPen || penPage!=="study.html" || !frame.matches("iframe.ed-special-frame"))return;
     var doc=frame.contentDocument;
@@ -7841,7 +7844,9 @@
     var events=new AbortController(), observer=new ResizeObserver(drawLater);
     embedPen={frame:frame,doc:doc,lesson:lesson,events:events,observer:observer};
     var inkStyle=doc.createElement("style");
-    inkStyle.textContent="html.fx-embedded-ink :is(.lesson-page[id],main>section[id]){touch-action:none;-webkit-user-select:none;user-select:none}html.fx-embedded-ink :is(input,textarea,[contenteditable]:not([contenteditable=false])){user-select:text}";
+    inkStyle.textContent="html.fx-embedded-ink :is("+EMBED_PANELS+"){touch-action:none;-webkit-user-select:none;user-select:none}"+
+      "html.fx-embedded-ink :is("+EMBED_PANELS+") :is("+INK_RAILS+"):not(.sim-wrap *,[data-simulator] *){touch-action:none!important}"+
+      "html.fx-embedded-ink :is(input,textarea,[contenteditable]:not([contenteditable=false])){user-select:text}";
     doc.head.append(inkStyle);
     doc.documentElement.classList.toggle("fx-embedded-ink",penArmAllowed());
     bindEmbeddedPointer(doc,frame,events.signal);
@@ -8570,6 +8575,15 @@
      펜이 닿아 있는 동안(그리고 떼고 300ms)의 손바닥은 스크롤하지 않는다. */
   var PALM_MS = 300;
   var touchOn = {}, touchN = 0, touchId = 0, touchY = 0, touchStartY = 0, touchDragged = false, touchPalm = false;
+  var touchX=0, touchStartX=0, touchRail=null, touchAxis="";
+  function inkRailAt(target) {
+    var rail=target?.closest(INK_RAILS);
+    while(rail){
+      if(rail.scrollWidth > rail.clientWidth+2 && /auto|scroll/.test(rail.ownerDocument.defaultView.getComputedStyle(rail).overflowX))return rail;
+      rail=rail.parentElement?.closest(INK_RAILS);
+    }
+    return null;
+  }
   function palmNow() {
     return !!(st.drawing || st.eraseMode) || (penSeenAt && (nowMs() - penSeenAt) < PALM_MS);
   }
@@ -8586,6 +8600,9 @@
     touchPalm = false;
     touchId = e.pointerId;
     touchY = touchStartY = e.clientY;
+    touchX = touchStartX = e.clientX;
+    touchRail = inkRailAt(e.target);
+    touchAxis = "";
     touchDragged=false;
     // Touch uses its implicit capture. Explicit canvas capture here would steal option-button taps.
   }
@@ -8594,8 +8611,18 @@
     if (touchCount() > 1) return;                    /* 두 손가락 이상 — 아무것도 안 함 */
     if (touchPalm || touchId !== e.pointerId) return;
     if (palmNow()) { touchPalm = true; touchId = 0; return; }
-    if(!touchDragged && Math.abs(e.clientY-touchStartY)<7)return;
+    if(!touchDragged){
+      var dx=Math.abs(e.clientX-touchStartX), dy0=Math.abs(e.clientY-touchStartY);
+      if(Math.max(dx,dy0)<7)return;
+      if(touchRail && dx>dy0)touchAxis="x";
+      else { if(dy0<7)return; touchAxis="y"; }
+    }
     touchDragged=true;
+    if(touchAxis==="x"){
+      touchRail.scrollLeft+=touchX-e.clientX;touchX=e.clientX;
+      if(e.cancelable!==false)e.preventDefault();
+      return;
+    }
     var prevY = touchY;
     touchY = e.clientY;
     var dy = prevY - e.clientY;
@@ -8609,7 +8636,7 @@
       if (touchId === e.pointerId) touchId = 0;
     } else { touchOn = {}; touchId = 0; }
     touchN = touchCount();
-    if (!touchN) touchPalm = false;
+    if (!touchN) { touchPalm=false;touchRail=null;touchAxis=""; }
   }
 
   function onDown(e) {
@@ -8884,6 +8911,7 @@
     ".fx-pen-layer.on{display:block}",
     "html.fx-pen-input-on #oq-main .oq-question{touch-action:none}",
     "html.fx-pen-input-on :is(.round-panel,.container){touch-action:none;-webkit-user-select:none;user-select:none}",
+    "html.fx-pen-input-on :is(.round-panel,.container) :is("+INK_RAILS+"):not(.sim-wrap *,[data-simulator] *){touch-action:none!important}",
     "html.fx-pen-input-on :is(.round-panel,.container) :is(input,textarea,[contenteditable]:not([contenteditable=false])){-webkit-user-select:text;user-select:text}",
     
     /* 도구 바 — body 직속 · 화면 하단 고정 (스크롤·확대와 무관) */
@@ -10013,7 +10041,11 @@
     return !!(t && t.closest && t.closest(objectivePen ? PANEL_SEL : ".round-panel,.container"));
   }
   function isInteractive(t) {
-    return !!(t && t.closest && t.closest("a,button,input,select,textarea,summary,label,video,audio,iframe,[tabindex]:not(.oq-legend),.fx-hide-num .fx-kv,.sim-wrap,.topbar,.fx-pen-bar,.fx-pen-tab,.fx-er-float,.fx-sticky,[role=button],[role=tab],[role=radio],[role=checkbox],[contenteditable]"));
+    if(!t?.closest)return false;
+    if(t.closest("a,button,input,select,textarea,summary,label,video,audio,iframe,.fx-hide-num .fx-kv,.sim-wrap,[data-simulator],.topbar,.fx-pen-bar,.fx-pen-tab,.fx-er-float,.fx-sticky,[role=button],[role=tab],[role=radio],[role=checkbox],[role=slider],[role=spinbutton],[contenteditable]"))return true;
+    var focusable=t.closest("[tabindex]:not(.oq-legend)");
+    // A keyboard-focusable table/image scroller is not a button or input.
+    return !!(focusable && !(inContent(t) && focusable.matches(INK_RAILS)));
   }
   function bindPenGlobal() {
     var inkPointer=null, captureTarget=null, inkDoc=null, bridgePointer=null;
