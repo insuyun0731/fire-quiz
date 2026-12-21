@@ -934,6 +934,12 @@
       background: none; border: 0; border-radius: 0; padding: 0;
     }
     .pc-empty b { color: var(--ink-2); }
+    .fold-program-list summary { cursor:pointer; padding:8px 0; font-weight:800; }
+    .fold-program-list summary > span { display:inline-block; margin-inline-end:.35em; }
+    .fold-program-list[open] summary > span { transform:rotate(90deg); }
+    .program-episode-list { list-style:none; margin:4px 0 0; padding:0; display:grid; gap:5px; }
+    .program-episode-list .au-btn { width:100%; min-height:44px; display:flex; flex-wrap:wrap; gap:4px 10px; text-align:start; white-space:normal; }
+    .program-episode-list time { flex:none; font-variant-numeric:tabular-nums; }
   </style>
 <link rel="stylesheet" href="assets/date-navigation.css?v=2" /></head>
 <body>
@@ -1588,35 +1594,9 @@
       var date = selectedProgramDates.get(day);
       return "prog-" + day + (date ? "-" + date : "");
     }
-    function pickProgramDate(day,date,opts) {
-      opts=opts||{};
-      var entries=epsOf(day), entry=entries.find(function(e){return e.date===date;}) || entries[0];
-      if(!entry)return;
-      var card=cardOf(day), box=card?.querySelector(".pc-eps");
-      var panel=box?.querySelector(".pc-edition-panel");
-      if(!panel)return;
-      date=entry.date;
-      selectedProgramDates.set(day,date);
-      $$(".pc-date[role=tab]",box).forEach(function(b){
-        var on=b.dataset.programDate===date;
-        b.classList.toggle("is-on",on);b.setAttribute("aria-selected",String(on));b.tabIndex=on?0:-1;
-        if(on){
-          panel.setAttribute("aria-labelledby",b.id);
-          if(opts.focus)b.focus({preventScroll:true});
-          if(opts.focus || opts.reveal){
-            var row=b.parentElement, chip=b.getBoundingClientRect(), rail=row.getBoundingClientRect();
-            if(chip.left<rail.left || chip.right>rail.right)row.scrollLeft+=chip.left-rail.left-2;
-          }
-        }
-      });
-      $(".pc-edition-meta",panel).textContent=labelOf(date)+(entry.archive?" · 지난 편성":"");
-      var live=$('section.ep[data-ep="'+date+'"]');
-      var hosts=(live?.dataset.hosts||"").trim();
-      var names=$$(".pc-person .pc-nm b",card).map(function(n){return n.textContent.trim();}).join(" · ");
-      $(".pc-edition-title",panel).textContent=hosts||names;
-      panel.querySelector("[data-program-open]").dataset.programOpen=date;
-      if(opts.remember)programIntent=true;
-      if(view==="prog" && !opts.keepHash)setHash(programHash());
+    function pickProgramDate(day,date) {
+      var entry=epsOf(day).find(function(e){return e.date===date;});
+      if(entry)selectedProgramDates.set(day,entry.date);
     }
     function openProgramEdition(date) {
       if(!window.FX_RADIO?.show(date,{keepHash:true}))return;
@@ -1743,28 +1723,9 @@
         box.innerHTML = head + '<p class="pc-empty"><b>이 요일에 공개된 방송이 없습니다.</b> 새 회차가 공개되면 날짜가 표시됩니다.</p>' +
           (ARCH_EPS.length ? '<button type="button" class="pc-arch-link" data-arch-open>' + ico("archive") + ' 전체 보관함 보기</button>' : "");
       } else {
-        box.innerHTML = head + '<div class="pc-date-row"><button type="button" class="pc-date-step" data-date-step="-1" aria-label="날짜 목록 왼쪽으로" aria-controls="prog-dates-'+day+'" hidden>‹</button><div class="pc-dates" role="tablist" id="prog-dates-'+day+'" aria-label="'+WD[day]+' 방송 날짜">' +
-          list.map(function(e,i){
-            return '<button type="button" class="pc-date" role="tab" id="prog-date-'+day+'-'+e.date+'" aria-controls="prog-edition-'+day+'" aria-selected="false" tabindex="-1" data-program-date="'+e.date+'">' +
-              '<b>'+e.date.slice(5).replace("-",".")+'</b><span>'+(e.archive?"지난 편성":i===0?"최신":"방송")+'</span></button>';
-          }).join("") + '</div><button type="button" class="pc-date-step" data-date-step="1" aria-label="날짜 목록 오른쪽으로" aria-controls="prog-dates-'+day+'" hidden>›</button></div>' +
-          '<div id="prog-edition-'+day+'" class="pc-edition-panel" role="tabpanel">' +
-          '<div><span class="pc-edition-meta"></span><strong class="pc-edition-title"></strong></div>' +
-          '<button type="button" class="au-btn" data-program-open>방송 열기</button></div>';
-      }
-      var rail = $(".pc-dates",box), step = $$("[data-date-step]",box);
-      if(rail && step.length===2){
-        function syncRail(){
-          if(!box.getBoundingClientRect().width)return;
-          var content=rail.scrollWidth, free=rail.parentElement.clientWidth;
-          var overflow=content > free + 1;
-          step.forEach(function(b){b.hidden=!overflow;});
-          step[0].disabled=rail.scrollLeft<=1;
-          step[1].disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-1;
-        }
-        rail.addEventListener("scroll",syncRail,{passive:true});
-        if("ResizeObserver" in window)new ResizeObserver(syncRail).observe(rail.parentElement);
-        syncRail();
+        box.innerHTML = '<details class="fold fold-program-list"><summary><span aria-hidden="true">▸</span> 공개 방송 '+list.length+'회</summary><ul class="program-episode-list">'+list.map(function(e){
+          return '<li><button type="button" class="au-btn" data-program-open="'+esc(e.date)+'"><time datetime="'+esc(e.date)+'">'+esc(e.date)+'</time><span>'+esc(e.title||e.topic||"라디오")+'</span></button></li>';
+        }).join("")+'</ul></details>';
       }
       box.setAttribute("data-built", "1");
       pickProgramDate(day,selectedProgramDates.get(day),{keepHash:true});
@@ -1772,20 +1733,13 @@
 
     if (root) {
       root.addEventListener("click",function(e){
-        var day=e.target.closest(".prog-card")?.dataset.day, date=e.target.closest("[data-program-date]");
-        if(date&&day)pickProgramDate(day,date.dataset.programDate,{remember:true,reveal:true});
-        var step=e.target.closest("[data-date-step]");
-        if(step){var rail=step.parentElement.querySelector(".pc-dates");if(rail)rail.scrollBy({left:Number(step.dataset.dateStep)*Math.max(100,rail.clientWidth-34),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
         var open=e.target.closest("[data-program-open]");
-        if(open&&day){programIntent=true;openProgramEdition(open.dataset.programOpen);}
-      });
-      root.addEventListener("keydown",function(e){
-        var t=e.target.closest("[data-program-date]");
-        if(!t)return;
-        var items=$$("[data-program-date]",t.parentNode),i=items.indexOf(t),n=items.length;
-        var j=e.key==="Home"?0:e.key==="End"?n-1:e.key==="ArrowRight"?(i+1)%n:e.key==="ArrowLeft"?(i+n-1)%n:-1;
-        if(j<0)return;
-        e.preventDefault();pickProgramDate(t.closest(".prog-card").dataset.day,items[j].dataset.programDate,{remember:true,focus:true});
+        var day=open?.closest(".prog-card")?.dataset.day;
+        if(!day)return;
+        programIntent=true;
+        pickProgramDate(day,open.dataset.programOpen);
+        setHash(programHash());
+        openProgramEdition(open.dataset.programOpen);
       });
     }
 
@@ -1806,7 +1760,7 @@
         tb.addEventListener("click", function () {
           var day=tb.getAttribute("data-day");
           selectDay(day, { fill: true, remember: true });
-          if(view === "prog")scrollToEl(cardOf(day));
+
         });
         tb.addEventListener("keydown", function (e) {
           var k = e.key, j = -1;
