@@ -1612,7 +1612,7 @@
       $(".pc-edition-meta",panel).textContent=labelOf(date)+(entry.archive?" · 지난 편성":"");
       var live=$('section.ep[data-ep="'+date+'"]');
       var hosts=(live?.dataset.hosts||"").trim();
-      var names=$(".pc-person .pc-nm b",card).map(function(n){return n.textContent.trim();}).join(" · ");
+      var names=$$(".pc-person .pc-nm b",card).map(function(n){return n.textContent.trim();}).join(" · ");
       $(".pc-edition-title",panel).textContent=hosts||names;
       panel.querySelector("[data-program-open]").dataset.programOpen=date;
       if(opts.remember)programIntent=true;
