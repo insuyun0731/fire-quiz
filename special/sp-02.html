@@ -125,25 +125,30 @@ figure svg{height:auto;background:#f9f1e5}
 </style><link rel="stylesheet" href="../assets/lesson-layout-20261221.css" media="screen">
 <style>
 @media screen {
- #SP-02 table.sp02-flow-compare {
+ #SP-02 table.sp02-ed-table {
   --compare-border:#527180;--compare-head:#e3f0f4;--compare-label:#edf5f7;
   display:table;width:100%;table-layout:fixed;border-collapse:collapse;margin:1rem 0;
-  color:var(--ink);font-size:clamp(.78rem,2vw,.95rem);line-height:1.44
+  color:var(--ink);font-size:clamp(.84em,2vw,.96em);line-height:1.44
  }
- #SP-02 .sp02-flow-compare :is(th,td) {border:1px solid var(--compare-border);padding:clamp(.28rem,1vw,.72rem);background:var(--card);text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
- #SP-02 .sp02-flow-compare thead th {background:var(--compare-head);border-bottom-width:2px}
- #SP-02 .sp02-flow-compare tbody th {background:var(--compare-label)}
+ #SP-02 .sp02-ed-table :is(th,td) {border:1px solid var(--compare-border);padding:clamp(.28rem,1vw,.72rem);background:var(--card);text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
+ #SP-02 .sp02-ed-table thead th {background:var(--compare-head);border-bottom-width:2px}
+ #SP-02 .sp02-ed-table tbody th {background:var(--compare-label)}
+ #SP-02 table.sp02-case-mass tbody td {text-align:center;font-variant-numeric:tabular-nums}
+ #SP-02 table.sp02-case-mass :is(thead th:not(:first-child),tbody td){width:23%;overflow-wrap:normal}
+ #SP-02 table.sp02-case-mass :is(thead th:first-child,tbody th){width:31%}
+ #SP-02 table.sp02-case-mass thead th:not(:first-child){text-align:center}
+ #SP-02 table.sp02-case-mass tbody tr:last-child td{background:var(--compare-label);border-top-width:2px}
  #SP-02 .sp02-flow-compare col:first-child {width:20%!important}
  #SP-02 .sp02-flow-compare col:not(:first-child) {width:26.6667%!important}
 }
 @media screen and (prefers-color-scheme:dark) {
- :root:not([data-ed-embedded-theme]) #SP-02 table.sp02-flow-compare {--compare-border:#8eaab9;--compare-head:#294b5d;--compare-label:#213b4d}
+ :root:not([data-ed-embedded-theme]) #SP-02 table.sp02-ed-table {--compare-border:#8eaab9;--compare-head:#294b5d;--compare-label:#213b4d}
 }
 @media screen {
- :root[data-ed-embedded-theme="dark"] #SP-02 table.sp02-flow-compare {--compare-border:#8eaab9;--compare-head:#294b5d;--compare-label:#213b4d}
+ :root[data-ed-embedded-theme="dark"] #SP-02 table.sp02-ed-table {--compare-border:#8eaab9;--compare-head:#294b5d;--compare-label:#213b4d}
 }
 @media print {
- #SP-02 .sp02-flow-compare tbody th {font-weight:normal;text-align:start}
+ #SP-02 .sp02-ed-table tbody th {font-weight:normal;text-align:start}
 }
 </style>
 </head>
@@ -182,32 +187,32 @@ PV=mRT
 \boxed{\rho=\frac{P}{RT}}
 </annotation></semantics></math></p>
 <p>밀도는 단위부피당 질량이므로 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mfrac><mi>m</mi><mi>V</mi></mfrac></mrow><annotation encoding="application/x-tex">\rho=\frac{m}{V}</annotation></semantics></math>입니다. 질량 기준 상태방정식 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>V</mi><mo>=</mo><mi>m</mi><mi>R</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">PV=mRT</annotation></semantics></math>를 정리하면 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mfrac><mi>m</mi><mi>V</mi></mfrac><mo>=</mo><mfrac><mi>P</mi><mrow><mi>R</mi><mi>T</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\rho=\frac{m}{V}=\frac{P}{RT}</annotation></semantics></math>가 됩니다. 여기에 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mfrac><msub><mi>R</mi><mi>u</mi></msub><mi>M</mi></mfrac></mrow><annotation encoding="application/x-tex">R=\frac{R_u}{M}</annotation></semantics></math>을 대입하면 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><msub><mi>R</mi><mi>u</mi></msub><mi>M</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mi>T</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>P</mi><mi>M</mi></mrow><mrow><msub><mi>R</mi><mi>u</mi></msub><mi>T</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\rho=\frac{P}{(\frac{R_u}{M})T}=\frac{PM}{R_uT}</annotation></semantics></math>가 되어 교재의 밀도 공식과 정확히 일치합니다. 따라서 이상기체 가정과 일관된 단위계에서는 두 식 중 어느 것을 사용해도 같은 결과가 나옵니다. 다만 비기체상수 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>에는 이미 몰질량 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>에 대한 환산이 반영되어 있으므로, <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mfrac><mi>P</mi><mrow><mi>R</mi><mi>T</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\rho=\frac{P}{RT}</annotation></semantics></math>에 몰질량을 다시 곱하면 안 됩니다.</p>
-<table>
+<table class="sp02-ed-table" aria-label="이상기체 상태방정식 기호와 단위">
 <thead>
 <tr class="header">
-<th>기호</th>
-<th>의미</th>
-<th>단위</th>
+<th scope="col">기호</th>
+<th scope="col">의미</th>
+<th scope="col">단위</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math></td>
+<th scope="row"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math></th>
 <td>기체의 밀도</td>
 <td>kg/m³</td>
 </tr>
 <tr class="even">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></td>
+<th scope="row"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math></th>
 <td>절대압력</td>
 <td>Pa</td>
 </tr>
 <tr class="odd">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></td>
+<th scope="row"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math></th>
 <td>기체의 비기체상수</td>
 <td>J/(kg·K)</td>
 </tr>
 <tr class="even">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></td>
+<th scope="row"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math></th>
 <td>절대온도</td>
 <td>K</td>
 </tr>
@@ -287,7 +292,7 @@ Plume)</strong>이라고 한다.</p>
 플룸의 평균 온도가 낮아지는 경향이 나타날 수 있다. 다만 불꽃 영역에서의
 추가적인 열 발생이나 주변 조건에 따라 실제 온도 분포는 달라진다.</p>
 <p>여기서 열방출률과 플룸의 질량유량을 구분해야 한다.</p>
-<table>
+<table class="sp02-ed-table" aria-label="열방출률과 플룸 질량유량 비교">
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -295,34 +300,34 @@ Plume)</strong>이라고 한다.</p>
 </colgroup>
 <thead>
 <tr class="header">
-<th>구분</th>
-<th>열방출률</th>
-<th>플룸 질량유량</th>
+<th scope="col">구분</th>
+<th scope="col">열방출률</th>
+<th scope="col">플룸 질량유량</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>영문</td>
+<th scope="row">영문</th>
 <td>Heat Release Rate</td>
 <td>Plume Mass Flow Rate</td>
 </tr>
 <tr class="even">
-<td>기호</td>
+<th scope="row">기호</th>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>Q</mi><mo accent="true">̇</mo></mover><annotation encoding="application/x-tex">\dot Q</annotation></semantics></math></td>
 <td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mi>p</mi></msub><annotation encoding="application/x-tex">\dot m_p</annotation></semantics></math></td>
 </tr>
 <tr class="odd">
-<td>단위</td>
+<th scope="row">단위</th>
 <td>kW</td>
 <td>kg/s</td>
 </tr>
 <tr class="even">
-<td>의미</td>
+<th scope="row">의미</th>
 <td>단위시간당 방출되는 열에너지</td>
 <td>단위시간당 이동하는 기체의 질량</td>
 </tr>
 <tr class="odd">
-<td>주요 영향</td>
+<th scope="row">주요 영향</th>
 <td>화재의 열적 규모</td>
 <td>상승유동과 공기 혼입</td>
 </tr>
@@ -404,7 +409,7 @@ Layer)</strong>이라고 한다.</p>
 </g></svg></div><figcaption>교육용 도해 · 삽화 1. 화원 상부에서 주변 공기를 혼입하며 상승하는 화재 플룸,
 천장에 도달한 후 수평으로 확산되는 천장제트, 구획 상부에 형성되는
 연기층의 위치와 운동 및 축적 관계.</figcaption></figure>
-<table class="sp02-flow-compare" aria-label="화재 플룸·천장제트·상부 연기층 비교">
+<table class="sp02-ed-table sp02-flow-compare" aria-label="화재 플룸·천장제트·상부 연기층 비교">
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -500,32 +505,32 @@ Growth and Smoke Transport)가 있다.</p>
 \dot m_{\mathrm{out}}
 }
 </annotation></semantics></math></p>
-<table>
+<table class="sp02-ed-table" aria-label="연기층 질량수지 기호와 단위">
 <thead>
 <tr class="header">
-<th>기호</th>
-<th>의미</th>
-<th>단위</th>
+<th scope="col">기호</th>
+<th scope="col">의미</th>
+<th scope="col">단위</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>u</mi></msub><annotation encoding="application/x-tex">M_u</annotation></semantics></math></td>
+<th scope="row"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>M</mi><mi>u</mi></msub><annotation encoding="application/x-tex">M_u</annotation></semantics></math></th>
 <td>상부 연기층의 전체 기체 질량</td>
 <td>kg</td>
 </tr>
 <tr class="even">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">\dot m_{\mathrm{in}}</annotation></semantics></math></td>
+<th scope="row"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">\dot m_{\mathrm{in}}</annotation></semantics></math></th>
 <td>상부 연기층으로의 총 유입 질량률</td>
 <td>kg/s</td>
 </tr>
 <tr class="odd">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">\dot m_{\mathrm{out}}</annotation></semantics></math></td>
+<th scope="row"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>m</mi><mo accent="true">̇</mo></mover><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">\dot m_{\mathrm{out}}</annotation></semantics></math></th>
 <td>상부 연기층에서의 총 유출 질량률</td>
 <td>kg/s</td>
 </tr>
 <tr class="even">
-<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><msub><mi>M</mi><mi>u</mi></msub><mi>/</mi><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">dM_u/dt</annotation></semantics></math></td>
+<th scope="row"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><msub><mi>M</mi><mi>u</mi></msub><mi>/</mi><mi>d</mi><mi>t</mi></mrow><annotation encoding="application/x-tex">dM_u/dt</annotation></semantics></math></th>
 <td>상부 연기층의 순질량 변화율</td>
 <td>kg/s</td>
 </tr>
@@ -674,54 +679,54 @@ M_{\mathrm{out}}=0.5\times20=10\ \mathrm{kg}
 적용한 경우의 순축적량 비교. 막대는 20초 동안의 총 유입량과 총 유출량을
 비교한다. 10 kg·0 kg·4 kg은 전체 기체 질량의 변화량이다. 연기층 높이나
 실제 위험도를 직접 나타내는 수치는 아니다.</figcaption></figure>
-<table>
+<table class="sp02-ed-table sp02-case-mass" aria-label="경우 A·B·C의 질량수지 비교">
 <thead>
 <tr class="header">
-<th>구분</th>
-<th>경우 A</th>
-<th>경우 B</th>
-<th>경우 C</th>
+<th scope="col">구분</th>
+<th scope="col">경우 A</th>
+<th scope="col">경우 B</th>
+<th scope="col">경우 C</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>유입 질량률</td>
+<th scope="row">유입 질량률</th>
 <td>0.8 kg/s</td>
 <td>0.5 kg/s</td>
 <td>0.7 kg/s</td>
 </tr>
 <tr class="even">
-<td>유출 질량률</td>
+<th scope="row">유출 질량률</th>
 <td>0.3 kg/s</td>
 <td>0.5 kg/s</td>
 <td>0.5 kg/s</td>
 </tr>
 <tr class="odd">
-<td>순증가 질량률</td>
+<th scope="row">순증가 질량률</th>
 <td>0.5 kg/s</td>
 <td>0 kg/s</td>
 <td>0.2 kg/s</td>
 </tr>
 <tr class="even">
-<td>관찰시간</td>
+<th scope="row">관찰시간</th>
 <td>20 s</td>
 <td>20 s</td>
 <td>20 s</td>
 </tr>
 <tr class="odd">
-<td>총 유입 질량</td>
+<th scope="row">총 유입 질량</th>
 <td>16 kg</td>
 <td>10 kg</td>
 <td>14 kg</td>
 </tr>
 <tr class="even">
-<td>총 유출 질량</td>
+<th scope="row">총 유출 질량</th>
 <td>6 kg</td>
 <td>10 kg</td>
 <td>10 kg</td>
 </tr>
 <tr class="odd">
-<td>순축적 질량</td>
+<th scope="row">순축적 질량</th>
 <td><strong>+10 kg</strong></td>
 <td><strong>0 kg</strong></td>
 <td><strong>+4 kg</strong></td>
@@ -789,47 +794,47 @@ C_i=\frac{m_i}{V}
 있다.</p>
 <p>가시성은 이러한 농도와 관련되지만 농도 자체와 동일하지는 않다. 연기
 입자의 광학적 특성, 빛의 감쇠, 관찰 대상의 특성 등에 영향을 받는다.</p>
-<table>
+<table class="sp02-ed-table" aria-label="물리량과 대표 단위 비교">
 <thead>
 <tr class="header">
-<th>물리량</th>
-<th>대표 단위</th>
-<th>설명</th>
+<th scope="col">물리량</th>
+<th scope="col">대표 단위</th>
+<th scope="col">설명</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>질량유량</td>
+<th scope="row">질량유량</th>
 <td>kg/s</td>
 <td>단위시간당 이동하는 질량</td>
 </tr>
 <tr class="even">
-<td>체적유량</td>
+<th scope="row">체적유량</th>
 <td>m³/s</td>
 <td>단위시간당 이동하는 체적</td>
 </tr>
 <tr class="odd">
-<td>저장 질량</td>
+<th scope="row">저장 질량</th>
 <td>kg</td>
 <td>특정 영역에 존재하는 질량</td>
 </tr>
 <tr class="even">
-<td>저장 체적</td>
+<th scope="row">저장 체적</th>
 <td>m³</td>
 <td>기체가 차지하는 공간</td>
 </tr>
 <tr class="odd">
-<td>질량농도</td>
+<th scope="row">질량농도</th>
 <td>kg/m³</td>
 <td>단위체적당 특정 물질의 질량</td>
 </tr>
 <tr class="even">
-<td>광소멸계수</td>
+<th scope="row">광소멸계수</th>
 <td>m⁻¹</td>
 <td>빛의 감쇠 특성을 나타내는 양</td>
 </tr>
 <tr class="odd">
-<td>가시거리</td>
+<th scope="row">가시거리</th>
 <td>m</td>
 <td>대상을 식별할 수 있는 거리</td>
 </tr>
@@ -894,7 +899,7 @@ ASET&gt;RSET
 <p>백드래프트는 산소가 부족한 화재 환경과 관련된 가연성 기체의 급격한
 연소 현상이다. 열적 성장에 따른 광범위한 가연물 연소 전이와는 구분되는
 개념이며, 급격한 압력 상승을 동반할 수 있다.</p>
-<table>
+<table class="sp02-ed-table" aria-label="플래시오버와 백드래프트 비교">
 <colgroup>
 <col style="width: 33%" />
 <col style="width: 33%" />
@@ -902,29 +907,29 @@ ASET&gt;RSET
 </colgroup>
 <thead>
 <tr class="header">
-<th>구분</th>
-<th>플래시오버</th>
-<th>백드래프트</th>
+<th scope="col">구분</th>
+<th scope="col">플래시오버</th>
+<th scope="col">백드래프트</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>영문</td>
+<th scope="row">영문</th>
 <td>Flashover</td>
 <td>Backdraft</td>
 </tr>
 <tr class="even">
-<td>핵심 개념</td>
+<th scope="row">핵심 개념</th>
 <td>구획 내부 가연물의 전면적인 연소 상태로의 급격한 전이</td>
 <td>산소 부족 환경과 관련된 가연성 기체의 급격한 연소</td>
 </tr>
 <tr class="odd">
-<td>이해의 중심</td>
+<th scope="row">이해의 중심</th>
 <td>열전달과 연소 확대</td>
 <td>기체의 조성과 연소</td>
 </tr>
 <tr class="even">
-<td>대표적 위험</td>
+<th scope="row">대표적 위험</th>
 <td>광범위한 화재 확대</td>
 <td>급격한 연소 및 압력 상승</td>
 </tr>
