@@ -6967,6 +6967,9 @@
           css.textContent=regularTrial?'html,body{margin:0!important;min-height:0!important}main{max-width:none!important;margin:0!important}':'html,body{margin:0!important;min-height:0!important;background:transparent!important}main{max-width:none!important;margin:0!important;padding:0!important}main>nav,main a.back[href="#top"]{display:none!important}main>section{margin:0!important}';
           if(!regularTrial)css.textContent+=':root[data-ed-embedded-theme=light]{color-scheme:light;--page:#edf3f7;--card:#fff;--ink:#142e40;--muted:#3e5a6c;--line:#cbdde6;--accent:#0b6277;--plate:#edf7fb;--fig:#f0f8fc}:root[data-ed-embedded-theme=dark]{color-scheme:dark;--page:#0d1b26;--card:#182b3b;--ink:#eff6fa;--muted:#bdcfdf;--line:#4a6274;--accent:#9be1f4;--plate:#213e51;--fig:#223747}';
           css.textContent+=`@media screen{
+            @media(max-width:600px) and (pointer:coarse){
+              html,body{overflow:hidden!important;overscroll-behavior:auto}
+            }
             html[data-ed-embedded-size="0"]{font-size:14.4px!important;--ed-lesson-scale:.9}
             html[data-ed-embedded-size="2"]{font-size:18.56px!important;--ed-lesson-scale:1.16}
             html:is([data-ed-embedded-size="0"],[data-ed-embedded-size="2"]) body{
@@ -8994,6 +8997,7 @@
     ".fx-pen-tab[data-side=left]{left:0;right:auto;border-radius:0 15px 15px 0;border-left:0;border-right:1px solid}",
     ".fx-pen-tab[data-side=right]{right:0;left:auto}",
     ".fx-pen-tab{touch-action:none}",
+    "@media (max-width:600px) and (pointer:coarse){body[data-ed-page=study] .fx-pen-tab{touch-action:pan-y pinch-zoom}}",
     ".fx-er-quick{position:fixed;right:2px;z-index:61;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:12px;border:1px solid #9baabd;background:#f6f8fb;color:#234063;box-shadow:0 3px 10px #0f172a25;cursor:pointer;touch-action:manipulation}",
     ".fx-er-quick[data-side=left]{left:2px;right:auto}",
     ".fx-er-quick[hidden]{display:none!important}",
@@ -9093,12 +9097,19 @@
       if(start || e.button!==0 || !e.isPrimary)return;
       blockClick=false;
       start={id:e.pointerId,x:e.clientX,y:e.clientY,top:tabBtn.getBoundingClientRect().top,old:st.tabPos,moved:false};
-      tabBtn.setPointerCapture(e.pointerId);
+      // Let an initial vertical swipe on the phone dock reach the page.
+      // Touch gets implicit capture; a deliberate sideways pull still docks it.
+      if(e.pointerType!=="touch")tabBtn.setPointerCapture(e.pointerId);
     });
     tabBtn.addEventListener("pointermove",function(e){
       if(!start||start.id!==e.pointerId)return;
       var dx=e.clientX-start.x,dy=e.clientY-start.y;
-      if(!start.moved && Math.hypot(dx,dy)<10)return;
+      if(!start.moved){
+        if(Math.hypot(dx,dy)<10)return;
+        if(e.pointerType==="touch" && penPage==="study.html" &&
+            window.matchMedia("(max-width:600px) and (pointer:coarse)").matches &&
+            Math.abs(dx)<=Math.abs(dy))return;
+      }
       start.moved=true;tabBtn.classList.add("fx-lp-hold");
       var width=innerWidth, h=innerHeight;
       var side=e.clientX<width*.46?"left":e.clientX>width*.54?"right":st.tabPos.side;
