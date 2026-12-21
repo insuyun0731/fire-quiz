@@ -37,7 +37,7 @@ const DL = "fq-dl";
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
 // Only the reusable UI assets use a warm fast path. Content keeps network-first.
-const SHELL_REV = "2026-12-20-lesson-margin-ink-59";
+const SHELL_REV = "2026-12-21-dark-controls-60";
 const SHELL = "fq-shell-" + SHELL_REV;
 const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 
@@ -133,6 +133,7 @@ const CORE_URLS = [
   "./fx5-quiz-search.js",         // 60문제 검색 (5차)
   "./fx.css",
   "./assets/editorial-ui.css",
+  "./assets/editorial-ui.css?v=18",
   "./assets/sobang-field.svg",
   "./fx.js",
   "./icons/sobang-v8-192.png",

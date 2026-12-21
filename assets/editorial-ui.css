@@ -1141,3 +1141,53 @@ html[data-fxt]:root .topbar .hub-top.sp-common-mast .hub-logo{
   width:34px;height:34px;min-width:34px;
  }
 }
+
+/* Dark study controls: a shared neutral surface and an explicit selected state.
+   Scope to known controls so grading, recording, and audio status keep their colors. */
+html[data-fxt][data-theme=dark]{
+ --sp-control-bg:#302936;--sp-control-hover:#3c3045;--sp-control-edge:#64556a;
+ --sp-control-ink:#f4e9ed;--sp-control-accent:#f1c8af;--sp-control-on:#23202d;
+}
+html[data-fxt][data-theme=dark] body[data-ed-page=radio] :is(.rtab,.prog-tab,.ep-tab,.au-btn,.ep-mc-pg,select.au-sel):not(.on,.is-on,.ep-play-main,.play-expressive,[aria-pressed=true],[aria-selected=true]),
+html[data-fxt][data-theme=dark] body[data-ed-page=home] .hm-exam-reset,
+html[data-fxt][data-theme=dark] body[data-ed-page=study] :is(.lesson-date-picker,.lesson-date-menu,.round-chip:not(.on,.active)),
+html[data-fxt][data-theme=dark] #oq-main :is(button:not(.primary),.exam-round-more select),
+html[data-fxt][data-theme=dark] #essayWrap .es-panel-toggle[aria-expanded=false],
+html[data-fxt][data-theme=dark] body[data-ed-page^=preview] :is(.wt-sort-btn[aria-pressed=false],.wt-back,.pv-btn--ghost),
+html[data-fxt][data-theme=dark] body.records-native :is(.month-nav__btn,.btn--ghost,.btn--chip,.tab:not(.is-active)),
+html[data-fxt][data-theme=dark] body[data-ed-page=sim] .sim-filter:not(.on){
+ background:var(--sp-control-bg)!important;color:var(--sp-control-ink)!important;
+ border-color:var(--sp-control-edge)!important;box-shadow:none!important;
+}
+html[data-fxt][data-theme=dark] body[data-ed-page=radio] :is(.rtab,.prog-tab,.ep-tab):is(.on,[aria-selected=true]),
+html[data-fxt][data-theme=dark] body[data-ed-page=sim] .sim-filter.on,
+html[data-fxt][data-theme=dark] #essayWrap .es-panel-toggle[aria-expanded=true],
+html[data-fxt][data-theme=dark] body[data-ed-page^=preview] .wt-sort-btn[aria-pressed=true],
+html[data-fxt][data-theme=dark] body[data-ed-page=study] .round-chip:is(.on,.active),
+html[data-fxt][data-theme=dark] body.records-native .tab.is-active{
+ background:var(--sp-control-hover)!important;color:var(--sp-control-ink)!important;
+ border:1px solid var(--sp-control-accent)!important;box-shadow:inset 0 -2px var(--sp-control-accent)!important;
+}
+html[data-fxt][data-theme=dark] body[data-ed-page=radio] :is(.rtab,.prog-tab,.ep-tab):is(.on,[aria-selected=true]) :is(b,.tc,.rtab-n),
+html[data-fxt][data-theme=dark] body[data-ed-page=sim] .sim-filter .n,
+html[data-fxt][data-theme=dark] body[data-ed-page=study] .round-chip:is(.on,.active) .cnt{
+ color:var(--sp-control-ink)!important;
+}
+html[data-fxt][data-theme=dark] body.records-native .btn--start{
+ color:#ddf9ec!important;background:#285244!important;border-color:#6ab397!important;
+}
+html[data-fxt][data-theme=dark] body.records-native .btn--pause{
+ color:#e9f3ff!important;background:#304b68!important;border-color:#83a8d1!important;
+}
+html[data-fxt][data-theme=dark] body.records-native .btn--save{
+ color:var(--sp-control-on)!important;background:var(--sp-control-accent)!important;border-color:var(--sp-control-accent)!important;
+}
+html[data-fxt][data-theme=dark] body[data-ed-page=home] .ed-frontpage .ed-primary-actions :is(.ed-frontpage-read,.ed-hero-flash){
+ color:var(--sp-control-ink)!important;
+}
+html[data-fxt][data-theme=dark] body[data-ed-page=radio] .nav-date-control select,
+html[data-fxt][data-theme=dark] #essayRound .nav-date-control select,
+html[data-fxt][data-theme=dark] :is(#oq-main,#essayRound) .nav-date-control > select{
+ background:var(--sp-control-bg)!important;color:var(--sp-control-ink)!important;
+ border-color:var(--sp-control-edge)!important;box-shadow:none!important;
+}
