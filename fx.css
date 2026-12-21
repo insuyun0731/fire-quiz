@@ -5492,3 +5492,20 @@ html[data-theme="dark"] .pagenav:not(.fx-navbar) .fx-st-toggle {
   .topbar .pagenav:not([data-ed-ready])::-webkit-scrollbar,
   .pagenav.fx-navbar:not([data-ed-ready])::-webkit-scrollbar{display:none;height:0}
 }
+
+/* On touch, replace the document overlay only; nested horizontal rails remain native. */
+.fx-page-scroll-meter{display:none}
+@media screen and (pointer:coarse){
+  html.fx-page-scroll-inset{scrollbar-width:none!important}
+  html.fx-page-scroll-inset::-webkit-scrollbar{display:none!important}
+  .fx-page-scroll-meter{
+    display:block;position:fixed;right:2px;bottom:4px;width:4px;z-index:41;
+    pointer-events:none;opacity:0;transition:opacity .16s ease;
+  }
+  .fx-page-scroll-meter.is-visible{opacity:1}
+  .fx-page-scroll-meter>span{
+    position:absolute;inset:0 0 auto;pointer-events:none;border-radius:4px;background:#656170b0;
+  }
+  html[data-theme="dark"] .fx-page-scroll-meter>span{background:#c9c5d5b0}
+}
+@media (prefers-reduced-motion:reduce){.fx-page-scroll-meter{transition:none}}

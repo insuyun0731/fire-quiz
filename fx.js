@@ -10282,3 +10282,64 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
   else boot();
 })();
+
+/* A touch browser draws the root scrollbar above the sticky header; keep a
+   visual indicator within the reading area without creating another scroller. */
+(function () {
+  function init() {
+    const root = document.documentElement;
+    const nav = document.querySelector('.topbar .pagenav') || document.querySelector('.pagenav[data-ed-ready]');
+    if (!nav || document.querySelector('.fx-page-scroll-meter')) return;
+    const mast = nav.closest('.topbar') || nav;
+    const sticky = document.querySelector('.fx-navbar');
+    const touch = window.matchMedia('(pointer: coarse)');
+    const meter = document.createElement('div');
+    const thumb = document.createElement('span');
+    meter.className = 'fx-page-scroll-meter';
+    meter.setAttribute('aria-hidden', 'true');
+    meter.append(thumb);
+    document.body.append(meter);
+    let frame = 0, fade = 0, active = false;
+    function paint() {
+      frame = 0;
+      const scroller = document.scrollingElement;
+      if (!touch.matches || !scroller) return;
+      const m = mast.getBoundingClientRect();
+      const stickyBottom = sticky?.classList.contains('is-on') ? sticky.getBoundingClientRect().bottom : 0;
+      const top = Math.max(0, m.bottom, nav.getBoundingClientRect().bottom, stickyBottom) + 4;
+      const h = Math.max(0, root.clientHeight - top - 4);
+      const max = scroller.scrollHeight - scroller.clientHeight;
+      if (max <= 1 || h < 40) { meter.classList.remove('is-visible'); return; }
+      const size = Math.max(24, Math.min(h, h * scroller.clientHeight / scroller.scrollHeight));
+      const pos = (h - size) * Math.min(1, Math.max(0, scroller.scrollTop / max));
+      // Only transform the pointer-transparent thumb; never intercept touch.
+      meter.style.top = top + 'px';
+      thumb.style.height = size + 'px';
+      thumb.style.transform = 'translateY(' + pos + 'px)';
+      meter.classList.toggle('is-visible', active);
+    }
+    function queue() {
+      if (!frame && touch.matches) frame = requestAnimationFrame(paint);
+    }
+    function sync() {
+      root.classList.toggle('fx-page-scroll-inset', touch.matches);
+      if (!touch.matches) meter.classList.remove('is-visible');
+      queue();
+    }
+    window.addEventListener('scroll', function () {
+      if (!touch.matches) return;
+      active = true;
+      queue();
+      clearTimeout(fade);
+      fade = setTimeout(function () { active = false; meter.classList.remove('is-visible'); }, 650);
+    }, { passive: true });
+    window.addEventListener('resize', queue, { passive: true });
+    window.addEventListener('pageshow', sync);
+    if (touch.addEventListener) touch.addEventListener('change', sync);
+    else if (touch.addListener) touch.addListener(sync);
+    if (typeof ResizeObserver === 'function') { const observer = new ResizeObserver(queue); observer.observe(mast); if (nav !== mast) observer.observe(nav); if (sticky) observer.observe(sticky); }
+    sync();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+})();
