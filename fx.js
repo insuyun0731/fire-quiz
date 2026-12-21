@@ -6251,7 +6251,7 @@
      페이지마다 따로 있던 '↑'(일부 페이지엔 '↓'까지)를 걷어내고
      오른쪽 아래에 ↑(위)·↓(아래) 한 쌍으로 통일한다.
      · 라디오 미니 플레이어가 뜨면 그 위로 올라간다(body.fx-mini-on)
-     · 계산기 패널이 열려 있으면 숨는다(body.fx-calc-on)                 */
+     · 필통·계산기와 겹치면 반대편이나 도구 위로 옮긴다.                 */
   function initJumpButtons() {
     if (!document.body || document.querySelector(".fx-jump")) return;
 
@@ -6303,6 +6303,7 @@
       if (!long) return;
       up.classList.toggle("is-off", top < 6);
       down.classList.toggle("is-off", top + vh > h - 6);
+      queueAvoid();
     }
 
     box.addEventListener("click", function (ev) {
@@ -6312,6 +6313,60 @@
       if (b.getAttribute("data-fx-jump") === "top") goTop();
       else goBottom();
     });
+
+    /* The tools are user-dockable. Keep the arrows available without covering
+       the dock, and leave their normal location unchanged when nothing overlaps. */
+    var avoidTick = 0, toolsObserver;
+    function avoidTools() {
+      avoidTick = 0;
+      box.classList.remove("fx-jump-left");
+      box.style.removeProperty("--fx-jump-lift");
+      if (box.hidden) return;
+      var panels = Array.from(document.querySelectorAll("#fx-pen-toolbox.on,#fxCalc,.fx-er-float.on"))
+        .filter(function (panel) { return panel.getClientRects().length && getComputedStyle(panel).visibility !== "hidden"; })
+        .map(function (panel) { return panel.getBoundingClientRect(); })
+        .filter(function (r) { return r.width > 0 && r.height > 0 && r.top < window.innerHeight && r.bottom > 0; });
+      if (!panels.length) return;
+      var r = box.getBoundingClientRect(), gutter = 8;
+      function hits(x, y) {
+        return panels.filter(function (p) {
+          return x < p.right+gutter && x+r.width > p.left-gutter &&
+            y < p.bottom+gutter && y+r.height > p.top-gutter;
+        });
+      }
+      if (!hits(r.left, r.top).length) return;
+      var left = Math.max(8, window.innerWidth - r.right);
+      if (!hits(left, r.top).length) { box.classList.add("fx-jump-left"); return; }
+      function liftAt(x) {
+        var y = r.top, collisions;
+        while ((collisions = hits(x,y)).length) {
+          y = Math.min.apply(null, collisions.map(function (p) { return p.top; })) - r.height - gutter;
+        }
+        return y;
+      }
+      var rightY = liftAt(r.left), leftY = liftAt(left), useLeft = leftY > rightY;
+      var lift = Math.max(0, r.top-Math.max(8, useLeft ? leftY : rightY));
+      box.classList.toggle("fx-jump-left", useLeft);
+      box.style.setProperty("--fx-jump-lift", lift+"px");
+    }
+    function queueAvoid() { if (!avoidTick) avoidTick = requestAnimationFrame(avoidTools); }
+    function watchTools() {
+      if (toolsObserver) {
+        toolsObserver.disconnect();
+        toolsObserver.observe(document.body,{attributes:true,attributeFilter:["class"]});
+        document.querySelectorAll("#fx-pen-toolbox,#fxCalc,.fx-er-float").forEach(function (panel) {
+          toolsObserver.observe(panel,{attributes:true,attributeFilter:["class","style","hidden","data-side","open"]});
+        });
+      }
+      queueAvoid();
+    }
+    if (window.MutationObserver) {
+      toolsObserver = new MutationObserver(queueAvoid);
+      new MutationObserver(watchTools).observe(document.body,{childList:true});
+      watchTools();
+    }
+    window.addEventListener("resize",queueAvoid,{passive:true});
+    if (window.visualViewport) window.visualViewport.addEventListener("resize",queueAvoid,{passive:true});
 
     var tick = false;
     window.addEventListener("scroll", function () {
@@ -9057,7 +9112,6 @@
     "#fxCalc[data-calc-compact=true] :is(.fx-calc-display,.fx-calc-pad){flex-shrink:0}",
     "#fxCalc[data-calc-compact=true] .fx-calc-close{width:44px;height:44px;touch-action:manipulation}",
     "#fxCalc[data-calc-compact=true] .fx-calc-pad button{min-height:44px;touch-action:manipulation}",
-    "html.fx-pen-on .fx-jump{display:none!important}",
     "@media print{.fx-pen-bar,.fx-pen-layer,.fx-pen-hint,.fx-pen-btn,.fx-pen-float,.fx-pen-tab,.fx-er-float,.fx-er-ring,.fx-sticky{display:none!important}}"
   ].join("");
 
