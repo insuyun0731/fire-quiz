@@ -6322,39 +6322,42 @@
       box.classList.remove("fx-jump-left");
       box.style.removeProperty("--fx-jump-lift");
       if (box.hidden) return;
-      var panels = Array.from(document.querySelectorAll("#fx-pen-toolbox.on,#fxCalc,.fx-er-float.on,#fxUpdBanner"))
+      box.style.removeProperty("translate");
+      var panels = Array.from(document.querySelectorAll("#fx-pen-toolbox.on,#fxCalc,.fx-er-float.on,#fxUpdBanner,.fx-pen-tab,.fx-er-quick"))
         .filter(function (panel) { return panel.getClientRects().length && getComputedStyle(panel).visibility !== "hidden"; })
         .map(function (panel) { return panel.getBoundingClientRect(); })
         .filter(function (r) { return r.width > 0 && r.height > 0 && r.top < window.innerHeight && r.bottom > 0; });
       if (!panels.length) return;
-      var r = box.getBoundingClientRect(), gutter = 8;
-      function hits(x, y) {
-        return panels.filter(function (p) {
-          return x < p.right+gutter && x+r.width > p.left-gutter &&
-            y < p.bottom+gutter && y+r.height > p.top-gutter;
-        });
+      var r = box.getBoundingClientRect(), gutter=8, v=window.visualViewport;
+      var top=(v?v.offsetTop:0)+gutter;
+      var bottom=(v?v.offsetTop+v.height:window.innerHeight)-gutter-r.height;
+      var blocked=panels.filter(function (p) {return r.left<p.right+gutter && r.right>p.left-gutter;});
+      function hits(y) {return blocked.some(function (p) {return y<p.bottom+gutter && y+r.height>p.top-gutter;});}
+      var origin=Math.max(top,Math.min(bottom,r.top));
+      var spots=[origin,top,bottom];
+      blocked.forEach(function (p) {spots.push(p.top-r.height-gutter,p.bottom+gutter);});
+      var open=spots.filter(function(y){return y>=top && y<=bottom && !hits(y);});
+      open.sort(function(a,b){return Math.abs(a-r.top)-Math.abs(b-r.top);});
+      var y=open.length?open[0]:origin;
+      if(!open.length && hits(y)) {
+        // A tall tablet dock can occupy the entire vertical rail. Nudge
+        // inward on the same half rather than jumping to the opposite edge.
+        var x=r.left, crossing;
+        do {
+          crossing=panels.filter(function(p){return x<p.right+gutter && x+r.width>p.left-gutter &&
+            y<p.bottom+gutter && y+r.height>p.top-gutter;});
+          if(crossing.length)x=Math.min.apply(null,crossing.map(function(p){return p.left-r.width-gutter;}));
+        } while(crossing.length && x>=window.innerWidth/2);
+        if(!crossing.length)box.style.translate=(x-r.left)+"px 0";
       }
-      if (!hits(r.left, r.top).length) return;
-      var left = Math.max(8, window.innerWidth - r.right);
-      if (!hits(left, r.top).length) { box.classList.add("fx-jump-left"); return; }
-      function liftAt(x) {
-        var y = r.top, collisions;
-        while ((collisions = hits(x,y)).length) {
-          y = Math.min.apply(null, collisions.map(function (p) { return p.top; })) - r.height - gutter;
-        }
-        return y;
-      }
-      var rightY = liftAt(r.left), leftY = liftAt(left), useLeft = leftY > rightY;
-      var lift = Math.max(0, r.top-Math.max(8, useLeft ? leftY : rightY));
-      box.classList.toggle("fx-jump-left", useLeft);
-      box.style.setProperty("--fx-jump-lift", lift+"px");
+      box.style.setProperty("--fx-jump-lift",(r.top-y)+"px");
     }
     function queueAvoid() { if (!avoidTick) avoidTick = requestAnimationFrame(avoidTools); }
     function watchTools() {
       if (toolsObserver) {
         toolsObserver.disconnect();
         toolsObserver.observe(document.body,{attributes:true,attributeFilter:["class"]});
-        document.querySelectorAll("#fx-pen-toolbox,#fxCalc,.fx-er-float,#fxUpdBanner").forEach(function (panel) {
+        document.querySelectorAll("#fx-pen-toolbox,#fxCalc,.fx-er-float,#fxUpdBanner,.fx-pen-tab,.fx-er-quick").forEach(function (panel) {
           toolsObserver.observe(panel,{attributes:true,attributeFilter:["class","style","hidden","data-side","open"]});
         });
       }
@@ -8532,7 +8535,7 @@
   }
 
   /* ── 지우개 커서 링 (S펜 위치를 따라다니는 반투명 원) ────────── */
-  var ringEl = null, ringOn = false;
+  var ringEl = null, ringOn = false, ringPreviewTimer = 0;
   function buildRing() {
     if (ringEl) return;
     ringEl = el("div", "fx-er-ring");
@@ -8551,8 +8554,22 @@
     ringEl.style.left = x + "px";
     ringEl.style.top = y + "px";
   }
+  function showBarrelRing(x, y, contact) {
+    if (!ringEl) return;
+    clearTimeout(ringPreviewTimer);
+    ringEl.dataset.barrel = contact ? "contact" : "hover";
+    var room = Math.max(8, Math.min(window.innerWidth - 8, x));
+    ringEl.style.setProperty("--fx-er-label-shift", Math.max(34-room, Math.min(0, window.innerWidth-34-room)) + "px");
+    ringEl.classList.toggle("fx-er-label-up", y > window.innerHeight - 60);
+    ringAt(x, y);
+    // A far-away pen can stop generating hover events without an up event.
+    // This deadline hides a badge only; it is not used to infer button/contact.
+    if (!contact) ringPreviewTimer = setTimeout(ringHide, 1400);
+  }
   function ringHide() {
+    clearTimeout(ringPreviewTimer);
     if (!ringEl || !ringOn) return;
+    delete ringEl.dataset.barrel;
     ringOn = false;
     ringEl.classList.remove("on");
   }
@@ -9024,6 +9041,10 @@
     "border:1.5px dashed rgba(217,119,6,.95);background:rgba(251,191,36,.18);",
     "box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75)}",
     ".fx-er-ring.on{display:block}",
+    ".fx-er-ring[data-barrel=hover]{background:transparent;border-color:#B45309}",
+    ".fx-er-ring[data-barrel]::after{content:'지우개';position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(calc(-50% + var(--fx-er-label-shift,0px)));white-space:nowrap;border-radius:6px;padding:3px 6px;background:#78350F;color:#FFF7ED;font:700 10px/1.3 system-ui;box-shadow:0 1px 4px #0006}",
+    ".fx-er-ring.fx-er-label-up::after{top:auto;bottom:calc(100% + 3px)}",
+
 
     /* ── 플로팅 포스트잇 (fx-sticky) ───────────────────────────── */
     ".fx-sticky{position:fixed;z-index:56;width:252px;max-width:calc(100vw - 18px);box-sizing:border-box;",
@@ -9531,9 +9552,9 @@
   }
 
   /* ══ 플로팅 지우개 패널 ══════════════════════════════════════════
-     지우개 도구를 고르거나 S펜 지우개 모드가 켜지면 화면 우상단에 뜬다.
+     지우개 도구를 고르거나 S펜 지우개 모드가 켜지면 선택 버튼 가까이에 뜬다.
      펜 도구를 고르거나 필기 모드를 끄면 스스로 닫힌다.               */
-  var erEl = null;
+  var erEl = null, erOrigin = null;
   function buildErFloat() {
     if (erEl) return;
     erEl = el("div", "fx-er-float");
@@ -9605,20 +9626,44 @@
   function placeErFloat() {
     if(!erEl || !erEl.classList.contains("on"))return;
     erEl.dataset.side=st.tabPos && st.tabPos.side || "right";
-    var bars=document.querySelectorAll(".topbar,.fx-navbar.is-on");
-    var v=penViewport();
+    var v=penViewport(), gap=8, right=v.left+v.width, bottom=v.top+v.height;
     sizePenPanel(erEl,v);
-    var bottom=v.top+12,h=v.top+v.height;
-    for(var i=0;i<bars.length;i++){
-      var r=bars[i].getBoundingClientRect();
-      if(r.top<h && r.bottom>bottom)bottom=Math.min(h,r.bottom);
-    }
-    // Long quiz headers must not push the eraser palette down over the main writing area.
-    var upperLimit=v.top+Math.max(48,Math.round(v.height*.23));
-    erEl.style.top=Math.round(Math.max(v.top+8,Math.min(bottom+8,upperLimit,h-erEl.offsetHeight-8)))+"px";
+    var dock=bar && bar.classList.contains("on") ? bar : null;
+    var tool=dock && dock.querySelector('[data-tool="er"]');
+    var anchor=tool && tool.getClientRects().length ? tool :
+      (quickEraser && !quickEraser.hidden && quickEraser.getClientRects().length ? quickEraser : null);
+    var r=anchor && anchor.getBoundingClientRect();
+    if (r && (r.bottom<v.top+gap || r.top>bottom-gap)) r=null;
+    // Switching into eraser folds the tool drawer. Retain its actual
+    // opening anchor until it is closed or the viewport changes dimensions.
+    var d=tool && r && anchor===tool ? dock.getBoundingClientRect() : null;
+    if (d) erOrigin={r:r,d:d,width:v.width,height:v.height};
+    else if(erOrigin && erOrigin.width===v.width && erOrigin.height===v.height){
+      r=erOrigin.r; d=erOrigin.d;
+    } else erOrigin=null;
+    erEl.style.maxHeight=Math.max(48,Math.floor(v.height-2*gap))+"px";
+    erEl.style.maxWidth=Math.max(48,Math.floor(v.width-2*gap))+"px";
+    var w=erEl.offsetWidth, h=erEl.offsetHeight;
+    var x=r?r.left+(r.width-w)/2:(erEl.dataset.side==="left"?v.left+gap:right-w-gap);
+    var y=r?r.top-h-gap:bottom-h-gap;
+    // Mobile folds the drawer when changing tools. Place its eraser panel
+    // just below the tapped button when possible, not above the whole drawer.
+    if(r && v.compact && r.bottom+gap+h<=bottom-gap)y=r.bottom+gap;
+    var floor=v.top+gap;
+    document.querySelectorAll(".topbar,.fx-navbar.is-on").forEach(function(nav){
+      if(!nav.getClientRects().length)return;
+      var n=nav.getBoundingClientRect();
+      if(n.top<v.top+v.height*.25 && n.bottom>floor)
+        floor=Math.min(bottom-h-gap,n.bottom+gap);
+    });
+    if(r && y<floor && r.bottom+gap+h<=bottom-gap)y=r.bottom+gap;
+    erEl.style.left=Math.round(Math.max(v.left+gap,Math.min(right-w-gap,x)))+"px";
+    erEl.style.right="auto";
+    erEl.style.top=Math.round(Math.max(v.top+gap,floor,Math.min(bottom-h-gap,y)))+"px";
     if(hintEl)hintEl.classList.remove("on");
   }
   function hideErFloat() {
+    erOrigin=null;
     if (erEl) erEl.classList.remove("on");
     ringHide();
   }
@@ -10110,16 +10155,20 @@
     function handleBarrel(e) {
       if (!barrelHeld(e)) return false;
       var contact=barrelContact(e), active=matchInkPointer(e,contact);
-      if (!active && !relevant(e)) return false;
+      if (!active && !eligible(e)) { if (inkPointer===null) ringHide(); return false; }
+      if (!penArmAllowed()) return false;
+      if (!contact) {
+        if (active) settleInkPointer();
+        // A secondary button visible during hover arms only the cursor.
+        // A browser/OS-consumed hold cannot be reconstructed from hover.
+        if (inkPointer===null && eligible(e)) showBarrelRing(e.clientX,e.clientY,false);
+        return true;
+      }
       blockedSide[e.pointerId]=true;
       sideMouseUntil=nowMs()+550;
       penNow(e);block(e);
-      if(!penArmAllowed() || !contact){
-        if(active)settleInkPointer();
-        return true;
-      }
       if(!active && (inkPointer!==null || !eligible(e)))return true;
-      if(active && barrelPanel){eraseTravel(e.clientX,e.clientY);return true;}
+      if(active && barrelPanel){eraseTravel(e.clientX,e.clientY);showBarrelRing(e.clientX,e.clientY,true);return true;}
       var a=anchorAt(e.clientX,e.clientY);
       if(active)onUp(); // Commit an existing ink stroke without joining to the eraser.
       if(!a){if(active)settleInkPointer();return true;}
@@ -10129,6 +10178,7 @@
       }
       __rid=a.rid;barrelPanel=a.panel;
       beginErase(e.clientX,e.clientY,true);
+      showBarrelRing(e.clientX,e.clientY,true);
       return true;
     }
     listen("contextmenu", function (e) {
@@ -10167,7 +10217,11 @@
         if(!st.drawing && !st.eraseMode)settleInkPointer();
         return;
       }
-      if(isPenPtr(e) && blockedSide[e.pointerId] && !matchInkPointer(e,false)){block(e);return;}
+      if(isPenPtr(e) && ringEl?.dataset.barrel==="hover")ringHide();
+      if(isPenPtr(e) && blockedSide[e.pointerId] && !matchInkPointer(e,false)){
+        if(!tipDown(e)){delete blockedSide[e.pointerId];ringHide();return;}
+        block(e);return;
+      }
       if(matchInkPointer(e,!isSecondaryPen(e) && tipDown(e))){
         // Some pen/touch driver interruptions report hover instead of pointerup.
         // Commit only collected contact points; do not join them to the hover.
@@ -10200,6 +10254,9 @@
     listen("pointercancel",function(e){
       delete blockedPalm[e.pointerId];delete blockedSide[e.pointerId];end(e);
     },true);
+    listen("pointerout",function(e){
+      if(isPenPtr(e) && !e.relatedTarget && inkPointer===null && ringEl?.dataset.barrel==="hover")ringHide();
+    },true);
     listen("lostpointercapture",function(e){
       if((e.target===canvas || e.childTarget) && matchInkPointer(e,false))end(e);
     },true);
@@ -10209,7 +10266,7 @@
           if(!frame.isConnected || frame.hidden)return;
           var off=frameOffset(frame);
           pair[1]({
-            type:ev.type,target:ev.target,childTarget:ev.target,
+            type:ev.type,target:ev.target,childTarget:ev.target,relatedTarget:ev.relatedTarget,
             pointerId:ev.pointerId,pointerType:ev.pointerType,isPrimary:ev.isPrimary,button:ev.button,
             buttons:ev.buttons,pressure:ev.pressure,cancelable:ev.cancelable,clientX:ev.clientX+off.x,clientY:ev.clientY+off.y,
             preventDefault:function(){ev.preventDefault();},
