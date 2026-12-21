@@ -7033,6 +7033,7 @@
         if(todayList)new MutationObserver(syncTodayLessonLink).observe(todayList,{childList:true});
         function clearFrontpage(copy){
           todaySpecial='';syncTodayLessonLink();
+          lead.querySelector('.ed-frontpage-read')?.remove();
           grid.querySelector('.ed-today-figure')?.remove();grid.querySelector('.ed-frontpage-brief')?.remove();lead.classList.remove('ed-has-cover','ed-feature-hero');
           kicker.textContent='오늘의 학습';todayHeading.textContent='오늘의 학습';todayCopy.textContent=copy;
           renderedDate='';
@@ -7058,6 +7059,12 @@
             const sentence=t=>t+(/[.?!。]$/.test(t)?'':'.');
             todayCopy.textContent=custom||row.title.trim().slice(0,120)+'의 핵심 원리와 적용 조건을 교안에서 확인합니다.';
             todaySpecial=embeddedLessonId(row.href);syncTodayLessonLink();
+            let read=lead.querySelector('.ed-frontpage-read');
+            if(!read){
+              read=document.createElement('a');read.className='ed-frontpage-read';read.textContent='교안 읽기';
+              lead.querySelector('.ed-primary-actions').prepend(read);
+            }
+            read.href=todaySpecial?embeddedLessonURL(todaySpecial):href.href;
             const previous=grid.querySelector('.ed-today-figure');
             grid.querySelector('.ed-frontpage-brief')?.remove();
             const src=localAsset(row.image,/^assets\/(?:study|home-lesson)\/[a-zA-Z0-9/_-]+\.(?:svg|webp|png|jpe?g)$/i);
