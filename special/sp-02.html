@@ -123,6 +123,29 @@ figure svg{height:auto;background:#f9f1e5}
  #SP-02 .sp02-toc-n{margin-inline-end:.35em}
 }
 </style><link rel="stylesheet" href="../assets/lesson-layout-20261221.css" media="screen">
+<style>
+@media screen {
+ #SP-02 table.sp02-flow-compare {
+  --compare-border:#527180;--compare-head:#e3f0f4;--compare-label:#edf5f7;
+  display:table;width:100%;table-layout:fixed;border-collapse:collapse;margin:1rem 0;
+  color:var(--ink);font-size:clamp(.78rem,2vw,.95rem);line-height:1.44
+ }
+ #SP-02 .sp02-flow-compare :is(th,td) {border:1px solid var(--compare-border);padding:clamp(.28rem,1vw,.72rem);background:var(--card);text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere}
+ #SP-02 .sp02-flow-compare thead th {background:var(--compare-head);border-bottom-width:2px}
+ #SP-02 .sp02-flow-compare tbody th {background:var(--compare-label)}
+ #SP-02 .sp02-flow-compare col:first-child {width:20%!important}
+ #SP-02 .sp02-flow-compare col:not(:first-child) {width:26.6667%!important}
+}
+@media screen and (prefers-color-scheme:dark) {
+ :root:not([data-ed-embedded-theme]) #SP-02 table.sp02-flow-compare {--compare-border:#8eaab9;--compare-head:#294b5d;--compare-label:#213b4d}
+}
+@media screen {
+ :root[data-ed-embedded-theme="dark"] #SP-02 table.sp02-flow-compare {--compare-border:#8eaab9;--compare-head:#294b5d;--compare-label:#213b4d}
+}
+@media print {
+ #SP-02 .sp02-flow-compare tbody th {font-weight:normal;text-align:start}
+}
+</style>
 </head>
 <body><main id="top"><section id="SP-02" aria-label="소방기술사 특별강의"><section id="소방기술사-특별강의-sp-02" class="level1">
 <h1>소방기술사 특별강의 SP-02</h1><figure class="sp02-editorial-hero"><img src="../assets/home-lesson/sp-02-hero.webp" alt="구획화재에서 위로 오르는 플룸과 천장을 따라 흐르는 천장제트, 상부에 모이는 연기층을 그린 삽화" width="1500" height="1000" fetchpriority="high" decoding="async"></figure><nav class="sp02-nav" aria-labelledby="sp02-contents-heading"><h2 id="sp02-contents-heading">강의 목차</h2><ul><li><a href="#뜨거운-기체는-왜-위로-올라가는가"><span class="sp02-toc-n" aria-hidden="true">01</span><span>뜨거운 기체가 상승하는 이유</span></a></li><li><a href="#화재-플룸은-상승하면서-주변-공기를-끌어들인다"><span class="sp02-toc-n" aria-hidden="true">02</span><span>화재 플룸과 공기 혼입</span></a></li><li><a href="#천장에-도달하면-천장제트가-형성된다"><span class="sp02-toc-n" aria-hidden="true">03</span><span>천장제트의 형성</span></a></li><li><a href="#상부-연기층은-흐름-자체가-아니라-축적된-영역이다"><span class="sp02-toc-n" aria-hidden="true">04</span><span>상부 연기층의 축적</span></a></li><li><a href="#연기층의-축적은-질량수지로-이해한다"><span class="sp02-toc-n" aria-hidden="true">05</span><span>연기층과 질량수지</span></a></li><li><a href="#동일-구획의-세-가지-질량수지-계산"><span class="sp02-toc-n" aria-hidden="true">06</span><span>질량수지 계산 세 가지</span></a></li><li><a href="#감지기제연설비피난설계는-서로-다른-물리량을-본다"><span class="sp02-toc-n" aria-hidden="true">07</span><span>감지·제연·피난의 판단 기준</span></a></li><li><a href="#구획-화재의-확대-현상과-종합적인-설계-판단"><span class="sp02-toc-n" aria-hidden="true">08</span><span>구획화재 확대와 설계 판단</span></a></li><li><a href="#sp02-quiz"><span class="sp02-toc-n" aria-hidden="true">↳</span><span>쪽지시험</span></a></li></ul></nav>
@@ -381,7 +404,7 @@ Layer)</strong>이라고 한다.</p>
 </g></svg></div><figcaption>교육용 도해 · 삽화 1. 화원 상부에서 주변 공기를 혼입하며 상승하는 화재 플룸,
 천장에 도달한 후 수평으로 확산되는 천장제트, 구획 상부에 형성되는
 연기층의 위치와 운동 및 축적 관계.</figcaption></figure>
-<table>
+<table class="sp02-flow-compare" aria-label="화재 플룸·천장제트·상부 연기층 비교">
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 25%" />
@@ -390,39 +413,39 @@ Layer)</strong>이라고 한다.</p>
 </colgroup>
 <thead>
 <tr class="header">
-<th>구분</th>
-<th>화재 플룸</th>
-<th>천장제트</th>
-<th>상부 연기층</th>
+<th scope="col">구분</th>
+<th scope="col">화재 플룸</th>
+<th scope="col">천장제트</th>
+<th scope="col">상부 연기층</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>위치</td>
+<th scope="row">위치</th>
 <td>화원 상부</td>
 <td>천장 인접 영역</td>
 <td>구획 상부 공간</td>
 </tr>
 <tr class="even">
-<td>대표 운동</td>
+<th scope="row">대표 운동</th>
 <td>수직 상승</td>
 <td>수평 확산</td>
 <td>내부 유동 및 축적·배출</td>
 </tr>
 <tr class="odd">
-<td>핵심 현상</td>
+<th scope="row">핵심 현상</th>
 <td>부력과 공기 혼입</td>
 <td>유동 방향 전환</td>
 <td>연기 혼합기체의 분포와 축적</td>
 </tr>
 <tr class="even">
-<td>주요 물리량</td>
+<th scope="row">주요 물리량</th>
 <td>질량유량, 온도, 유속</td>
 <td>국부 온도, 유속</td>
 <td>질량, 체적, 온도, 층 높이</td>
 </tr>
 <tr class="odd">
-<td>주요 활용</td>
+<th scope="row">주요 활용</th>
 <td>화재유동 해석</td>
 <td>감지·열적 반응 해석</td>
 <td>제연 및 피난환경 해석</td>

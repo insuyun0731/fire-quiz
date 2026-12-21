@@ -777,6 +777,9 @@
     d = { el: a, srcNode: null, gain: null, track: "", volT: null };
     engine.decks[i] = d;
     attachDeck(d);
+    a.addEventListener("ended", function () {
+      if (activeDeck() === d && a.ended) autoAdvance(d, true);
+    });
     return d;
   }
 
@@ -854,6 +857,7 @@
        — 다시 걸면 처음부터 새로 받느라 크로스페이드에 구멍이 생긴다. */
     var same = d.track === tr.id && d.preloaded === tr.id && el.src;
     d.track = tr.id;
+    d.autoFallback = false;
     d.preloaded = "";
     el.loop = false;
     if (!same) { try { el.src = tr.file; } catch (e) {} }
@@ -875,6 +879,7 @@
   function deckSwitch(trackId, opts) {
     opts = opts || {};
     var fade = opts.fade != null ? opts.fade : 0.8;
+    engine.xfading = false;
     var fromI = engine.active;
     var from = engine.decks[fromI];
     var toI = fromI === 0 ? 1 : 0;
@@ -919,25 +924,75 @@
     }
   }
 
-  /* 곡 끝 감시 — 남은 시간이 XFADE 초 이하가 되면 다음 곡을 겹쳐 튼다 */
+  /* Native ended is authoritative even if the periodic crossfade timer was throttled. */
+  function autoAdvance(from, ended) {
+    if (!state.bgm.on || activeDeck() !== from || engine.xfading) return;
+    var token = bgmToken;
+    var id = nextTrackId(from.track || state.bgm.track);
+    var to = ensureDeck(engine.active === 0 ? 1 : 0);
+    var fade = ended ? 0.18 : XFADE;
+    var valid = function () {
+      return token === bgmToken && state.bgm.on && activeDeck() === from;
+    };
+    function publish(d) {
+      engine.el = d.el;
+      engine.elTrack = id;
+      state.bgm.track = id;
+      state.error = ""; state.blocked = false;
+      save(); paint();
+    }
+    function attempt(d) {
+      try { return Promise.resolve(deckStart(d, id, 0)); }
+      catch (e) { return Promise.reject(e); }
+    }
+    engine.xfading = true;
+    if (ended && from.autoFallback) {
+      from.autoFallback = false;
+      deckVol(from, 1, 0.15);
+      attempt(from).then(function () {
+        if (valid()) { publish(from); primeNext(); }
+      }, function () {
+        if (!valid()) return;
+        // Resume the intended next track on the next allowed gesture, not the finished one.
+        state.bgm.track = id;
+        state.bgm.on = false; state.want.bgm = true; state.blocked = true;
+        watchStop(); save(); armGesture(); paint();
+      }).finally(function () { if (valid()) engine.xfading = false; });
+      return;
+    }
+    deckVol(to, 0, 0.01);
+    attempt(to).then(function () {
+      if (!valid()) return;
+      engine.active = engine.active === 0 ? 1 : 0;
+      engine.xfading = false;
+      from.autoFallback = false;
+      deckVol(to, 1, fade);
+      deckVol(from, 0, fade);
+      setTimeout(function () {
+        if (activeDeck() !== from) { try { from.el.pause(); } catch (e) {} }
+        if (token === bgmToken) primeNext();
+      }, Math.round(fade * 1000) + 180);
+      publish(to);
+    }, function () {
+      if (!valid()) return;
+      engine.xfading = false;
+      from.autoFallback = true;
+      if (from.el.ended) autoAdvance(from, true);
+    });
+  }
   function watchStart() {
     if (engine.watch) return;
-    setTimeout(primeNext, 500);        /* 시작하자마자 다음 곡을 받아 두기 */
+    setTimeout(primeNext, 500);
     engine.watch = setInterval(function () {
       if (!state.bgm.on) return;
       var d = activeDeck();
-      if (!d || d.el.paused) return;
+      if (!d) return;
+      if (d.el.ended) { autoAdvance(d, true); return; }
+      if (d.el.paused || d.autoFallback) return;
       var dur = Number(d.el.duration) || 0;
       var t = Number(d.el.currentTime) || 0;
-      if (!dur || dur < XFADE + 6) return;
-      if (dur - t > XFADE) return;
-      if (engine.xfading) return;
-      engine.xfading = true;
-      var nid = nextTrackId(d.track);
-      var p = deckSwitch(nid, { fade: XFADE, seek: 0, force: true });
-      if (nid !== state.bgm.track) { state.bgm.track = nid; save(); paint(); }
-      if (p && p.catch) p.catch(function () {});
-      setTimeout(function () { engine.xfading = false; }, Math.round(XFADE * 1000) + 200);
+      if (!dur || dur < XFADE + 6 || dur - t > XFADE) return;
+      autoAdvance(d, false);
     }, 250);
   }
   function watchStop() {
