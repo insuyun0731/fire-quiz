@@ -173,27 +173,13 @@
     .wt-cover-heading { margin: 0 0 13px; padding: 1px 7px 5px; color: var(--ink); overflow-wrap: anywhere; }
     .wt-cover-heading h1 { margin: 0; font-size: clamp(16px, 4.4vw, 23px); font-weight: 850; line-height: 1.35; }
     .wt-cover-heading span { display: block; color: var(--ink-3); font-size: 11px; font-weight: 700; margin-top: 3px; }
-    .wt-cover .cover-scrim {
-      position: absolute; inset: 0; z-index: 1;
-      background: linear-gradient(180deg, rgba(8, 20, 44, 0.72) 0%, rgba(8, 20, 44, 0.42) 16%, rgba(8, 20, 44, 0.06) 30%, rgba(8, 20, 44, 0) 46%);
-    }
-    .cover-in { position: absolute; z-index: 2; left: 6%; right: 6%; top: 5.5%; color: #fff; line-height: 1.5; }
-    .cover-kicker {
-      display: inline-block; font-size: clamp(10px, 2.6vw, 11.5px); font-weight: 900;
-      letter-spacing: 0.14em; color: #ffd166; border: 1px solid rgba(255, 209, 102, 0.7);
-      border-radius: 999px; padding: 4px 10px; line-height: 1.2;
-    }
-    .cover-in h1 {
-      margin: 12px 0 0; font-size: clamp(30px, 9vw, 50px); line-height: 1.14;
-      letter-spacing: -0.055em; font-weight: 900; text-shadow: 0 3px 20px rgba(4, 12, 30, 0.7);
-    }
-    .cover-sub {
-      margin: 10px 0 0; font-size: clamp(12.5px, 3.3vw, 15px); font-weight: 800;
-      color: #ffffff; letter-spacing: -0.02em; text-shadow: 0 2px 12px rgba(4, 12, 30, 0.85);
-    }
-    .cover-by {
-      margin: 10px 0 0; font-size: clamp(10.5px, 2.8vw, 12px); font-weight: 700;
-      color: rgba(255, 255, 255, 0.86); letter-spacing: -0.01em; text-shadow: 0 2px 10px rgba(4, 12, 30, 0.9);
+    .wt-cover-heading--episode { margin: 0 0 16px; padding: 5px clamp(12px, 3vw, 24px) 13px; }
+    .wt-cover-heading .cover-kicker { display: block; margin: 0 0 5px; color: var(--ink-3); font-size: 11px; }
+    .wt-cover-heading .cover-sub,
+    .wt-cover-heading .cover-by { margin: 5px 0 0; color: var(--ink-3); line-height: 1.5; font-size: 12px; }
+    .wt-cover-heading .cover-title-accessible {
+      position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap;
     }
 
     /* 막 구분 */
@@ -3284,20 +3270,30 @@
         cimg.height = cover.height || 1040;
         cimg.alt = cover.alt || "";
         cimg.setAttribute("fetchpriority", "high");
-        var scrim = el("div", "cover-scrim");
-        var cin = el("div", "cover-in");
-        var kick = el("span", "cover-kicker");
-        kick.textContent = cover.kicker || ep.kicker || "시안";
-        var h1 = el("h1");
-        h1.innerHTML = rich(cover.title || ep.title || "");
-        cin.appendChild(kick);
-        cin.appendChild(h1);
-        if (ep.subtitle) { var sub = el("p", "cover-sub"); sub.textContent = ep.subtitle; cin.appendChild(sub); }
-        if (ep.byline) { var by = el("p", "cover-by"); by.textContent = ep.byline; cin.appendChild(by); }
         fig.appendChild(cimg);
-        var isIntro = isIntroEp(ep);
-        if (!isIntro && (!dScroll || cover.bakedTitle !== true)) { fig.appendChild(scrim); fig.appendChild(cin); }
         frag.appendChild(fig);
+        var isIntro = isIntroEp(ep);
+        if (!isIntro) {
+          var meta = el("header", "wt-cover-heading wt-cover-heading--episode");
+          var kick = el("span", "cover-kicker");
+          kick.textContent = cover.kicker || ep.kicker || "시안";
+          var h1 = el("h1");
+          h1.innerHTML = rich(cover.title || ep.title || "예습 웹툰");
+          var titleText = h1.textContent.trim().replace(/\s+/g, " ");
+          var bakedText = typeof cover.bakedTitleText === "string" ? cover.bakedTitleText.trim().replace(/\s+/g, " ") : "";
+          if ((bakedText && bakedText === titleText) || (!bakedText && cover.bakedTitle === true)) {
+            h1.classList.add("cover-title-accessible");
+          }
+          meta.appendChild(kick);
+          meta.appendChild(h1);
+          [ep.subtitle, ep.byline].forEach(function (value, index) {
+            if (!value || value.trim().replace(/\s+/g, " ") === titleText) return;
+            var detail = el("p", index ? "cover-by" : "cover-sub");
+            detail.textContent = value;
+            meta.appendChild(detail);
+          });
+          frag.appendChild(meta);
+        }
         if (isIntro) {
           var heading = el("div", "wt-cover-heading");
           var part = introTitleParts(ep);
