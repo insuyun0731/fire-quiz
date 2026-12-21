@@ -1,0 +1,55 @@
+/* Screen-only shared layout for approved study lessons. */
+@media screen {
+  html body, html body main { min-inline-size: 0; }
+  html body main :is(section, article, header, figure, fieldset, details, nav, .cover-inner, .inner, .split, .compare, .factgrid, .mol-grid) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  html body main :is(.cover-inner,.cover,.compare,.split,.mol-grid,.factgrid) > * { min-inline-size: 0; }
+  html body main :is(figure img, header img, figure svg[viewBox], header svg[viewBox]) {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+  html body main .sp02-figure-scroll svg[viewBox] {
+    inline-size: 100%;
+    min-width: 0 !important;
+    height: auto;
+  }
+  html body main .sp02-editorial-hero img { object-fit: contain; }
+  html body main :is(figure, .sp02-figure-scroll) { margin-inline: 0; }
+  html body main :is(h1,h2,h3,h4,p,li,dd,dt,figcaption,legend,nav a) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  html body main :is(sub,sup,.bookfrac, math) { word-break: normal; }
+  html body main :is(.formula,pre,[class*=table-scroll], .depth-table,.sp-table) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+  html body main :is(.formula, math[display=block]) {
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+  html body main :is(p, div):has(>math[display=block]) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+}
+@media screen and (max-width: 640px) {
+  html body main { padding-inline: min(3.4vw, 14px); }
+  html body main header.cover :is(h1,p) { margin-inline: 0; }
+  html body main :is(ul,ol):not(.sp02-nav ul) { padding-inline-start: min(5vw, 1.45rem); }
+  html body main table:not(.depth-table table,.sp-table table) { display:block; max-inline-size:100%; overflow-x:auto; }
+  html body main :is(th,td) { word-break:keep-all; overflow-wrap:anywhere; }
+  html body main :is(.compare,.split) { grid-template-columns: minmax(0,1fr); }
+}
+@media screen and (max-width: 375px) {
+  html body main :is(.mol-grid,.sp-pairs,.growth-results) { grid-template-columns: minmax(0,1fr); }
+}
+@media screen and (min-width: 641px) and (max-width: 1024px) {
+  html body main { padding-inline: clamp(15px,3.2vw,32px); }
+  html body main :is(.compare,.split,.mol-grid,.sp-pairs,.growth-results) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

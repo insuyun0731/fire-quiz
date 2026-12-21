@@ -7017,7 +7017,54 @@
           if(typeof path!=='string'||!pattern.test(path))return null;
           const dir=new URL('./',base), u=new URL(path,dir);return u.origin===dir.origin&&u.pathname.startsWith(dir.pathname)?u:null;
         };
-        let seenLessonDate='', editionSeq=0, renderedDate='', todaySpecial='';
+        let seenLessonDate='', editionSeq=0, renderedDate='', todaySpecial='', archiveKey='';
+        const archive=document.createElement('details');archive.className='ed-newspaper-archive';archive.hidden=true;
+        const archiveLabel=document.createElement('summary');archiveLabel.textContent='지난 학습신문';
+        const archiveList=document.createElement('div');archiveList.className='ed-newspaper-list';
+        archive.append(archiveLabel,archiveList);lead.append(archive);
+        function renderNewspaperArchive(meta,date) {
+          const editions=[...Object.entries(meta?.featured||{}),...Object.entries(meta?.lessons||{})];
+          const older=editions.filter(([dateKey,entry])=>{
+            if(!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)||dateKey>=date||!entry||
+                entry.approved===false||entry.private===true||entry.released===false||entry.published===false||
+                (entry.status&&!['approved','published','released'].includes(entry.status))||
+                (entry.publishedAt&&!(Date.parse(entry.publishedAt)<=Date.now()))||
+                typeof entry.title!=='string'||!entry.title.trim())return false;
+            return !!localAsset(entry.href,/^(?:study\.html|special\/[a-z0-9-]+\.html|regular\/(?:v5-l001|12w-d01)\.html)(?:#[a-zA-Z0-9_-]+)?$/);
+          }).sort(([a],[b])=>b.localeCompare(a)).filter((row,i,rows)=>{
+            const [day,entry]=row;
+            const key=entry.href.split('#')[0];
+            return rows.findIndex(([d,x])=>x.href.split('#')[0]===key &&
+              (key!=='study.html'||day===d))===i;
+          });
+          const key=JSON.stringify(older);
+          if(key===archiveKey)return;
+          archiveKey=key;archive.hidden=!older.length;
+          archiveLabel.textContent='지난 학습신문'+(older.length?' · '+older.length+'편':'');
+          archiveList.replaceChildren();
+          older.forEach(([day,story])=>{
+            const article=document.createElement('article');article.className='ed-newspaper-entry';
+            const copy=document.createElement('div');copy.className='ed-newspaper-copy';
+            const time=document.createElement('time');time.dateTime=day;time.textContent=day.replace(/-/g,'.')+(story.kind?' · '+story.kind:'');
+            const head=document.createElement('h2');const read=document.createElement('a');read.textContent=story.title.trim();
+            const embedded=embeddedLessonId(story.href);
+            const legacy=new URL(story.href,new URL('./',base));
+            if(legacy.pathname.endsWith('/study.html'))legacy.searchParams.set('date',day);
+            read.href=embedded?embeddedLessonURL(embedded):legacy.href;
+            head.append(read);copy.append(time,head);
+            const intro=strOr(story.summary)||strOr(story.alt);
+            if(intro){const p=document.createElement('p');p.textContent=intro;copy.append(p);}
+            const src=localAsset(story.image,/^assets\/(?:study|home-lesson)\/[a-zA-Z0-9/_-]+\.(?:svg|webp|png|jpe?g)$/i);
+            if(src){
+              const frame=document.createElement('figure');const img=document.createElement('img');
+              img.alt=strOr(story.alt)||story.title;img.loading='lazy';img.decoding='async';
+              img.addEventListener('error',()=>{frame.remove();article.classList.remove('has-art');},{once:true});
+              frame.append(img);article.append(frame);article.classList.add('has-art');img.src=src.href;
+            }
+            article.append(copy);archiveList.append(article);
+          });
+        }
+        function strOr(x){return typeof x==='string'?x.trim().slice(0,240):'';}
         const todayList=today.querySelector('#hmItems');
         function syncTodayLessonLink(){
           const link=todayList?.querySelector('[data-tick="todaydoc"] ~ .hm-ck-main');
@@ -7045,7 +7092,9 @@
           if (renderedDate && renderedDate!==d) clearFrontpage('오늘 공개된 교안을 확인하는 중입니다.');
           fetch(new URL('data/home-lesson.json',base),{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('manifest');return r.json()}).then(meta=>{
             if(seq!==editionSeq||d!==dateKst())return;
-            const row=meta?.schema==='fire-quiz/home-lesson@1' ? (meta.featured?.[d]||meta.lessons?.[d]) : null;
+            const validManifest=meta?.schema==='fire-quiz/home-lesson@1';
+            renderNewspaperArchive(validManifest?meta:null,d);
+            const row=validManifest ? (meta.featured?.[d]||meta.lessons?.[d]) : null;
             const href=localAsset(row?.href,/^(?:study\.html|special\/[a-z0-9-]+\.html|regular\/(?:v5-l001|12w-d01)\.html)(?:#[a-zA-Z0-9_-]+)?$/);
             if(!href||typeof row.title!=='string'||!row.title.trim()){
               clearFrontpage('오늘 공개된 교안이 아직 없습니다.');return;
