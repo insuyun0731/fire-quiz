@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>S펜 버튼 확인 · 소방패스</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui;--a:#784019;--card:#fffaf2;--ink:#262221;--line:#dcccb8}body{max-width:45rem;margin:0 auto;padding:clamp(16px,4vw,32px);background:#f5efe5;color:var(--ink)}h1{font-size:1.7rem;margin:.7em 0 .15em}p{margin:.55em 0}a{color:var(--a)}.pad{display:grid;place-items:center;min-height:160px;min-height:clamp(160px,30dvh,280px);text-align:center;touch-action:none;user-select:none;-webkit-user-select:none;position:relative;background:var(--card);border:1px dashed var(--a);border-radius:16px;margin-top:1rem;padding:16px}.pad span{pointer-events:none}.marker{display:none;position:absolute;z-index:1;transform:translate(-50%,-50%);border:2px dashed var(--a);width:24px;height:24px;border-radius:50%;pointer-events:none}.marker.on{display:block}.marker::after{content:'버튼 인식';white-space:nowrap;position:absolute;top:100%;left:50%;transform:translateX(-50%);font-size:.72rem;background:var(--a);color:var(--card);border-radius:5px;padding:2px 4px}fieldset{border:0;padding:0;margin:1rem 0 .4rem;display:flex;gap:6px;flex-wrap:wrap}button{font:inherit;padding:.45rem .7rem;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px}button[aria-pressed=true]{outline:2px solid var(--a)}#readout{font-variant-numeric:tabular-nums;overflow-wrap:anywhere;background:var(--card);padding:12px;border-radius:10px}
+@media(prefers-color-scheme:dark){:root{--card:#20272e;--ink:#eeeae4;--a:#f7b881;--line:#5a5045}body{background:#161c23}}
+</style></head><body>
+<a href="./study.html">소방패스 강의로 돌아가기</a><h1>S펜 버튼 확인</h1><p>이 연습칸은 실제 필기를 건드리지 않습니다. 입력 결과는 이 화면에만 표시됩니다.</p>
+<fieldset aria-label="확인 동작"><button type="button" aria-pressed="true" data-step="near">① 펜을 띄우고 버튼</button><button type="button" aria-pressed="false" data-step="side">② 버튼 먼저, 펜촉 나중</button><button type="button" aria-pressed="false" data-step="tip">③ 펜촉 먼저, 버튼 나중</button></fieldset>
+<p id="hint">펜촉을 화면 가까이 가져가되 닿지 않은 채 옆 버튼을 누르세요.</p>
+<div class="pad"><span>이 연습칸 안에서 해보세요.</span><i class="marker" aria-hidden="true"></i></div>
+<p id="readout" aria-live="polite">아직 받은 펜 신호가 없습니다.</p>
+<details><summary>최근 신호 보기</summary><pre id="log"></pre></details>
+<script>
+(() => {
+ const descriptions={near:'펜촉을 화면 가까이 가져가되 닿지 않은 채 옆 버튼을 누르세요.',side:'옆 버튼을 누른 상태로 펜촉을 화면에 대고 짧게 움직이세요.',tip:'펜촉을 먼저 화면에 댄 다음, 떼지 말고 옆 버튼을 누른 채 짧게 움직이세요.'};
+ const pad=document.querySelector('.pad'), marker=pad.querySelector('.marker'), out=document.querySelector('#readout'), log=document.querySelector('#log');
+ let active='near', state=Object.create(null), timer=0;
+ function render(){
+  const a=state[active]||{pen:false,side:false,contact:false};
+  out.textContent='펜 '+(a.pen?'감지':'미감지')+' · 옆 버튼 '+(a.side?'감지':'미감지')+' · 버튼을 누른 접촉 '+(a.contact?'감지':'미감지');
+  log.textContent=(a.events||[]).join('\n');
+ }
+ for(const b of document.querySelectorAll('[data-step]'))b.addEventListener('click',()=>{
+  active=b.dataset.step;state[active]=null;document.querySelector('#hint').textContent=descriptions[active];
+  for(const n of document.querySelectorAll('[data-step]'))n.setAttribute('aria-pressed',String(n===b));
+  marker.classList.remove('on');render();
+ });
+ pad.addEventListener('contextmenu',e=>{if(e.pointerType==='pen' || e.pointerType==='eraser')e.preventDefault()});
+ for(const type of ['pointerover','pointerdown','pointermove','pointerup','pointercancel','pointerout','lostpointercapture']){
+  pad.addEventListener(type,e=>{
+   if(e.pointerType!=='pen' && e.pointerType!=='eraser')return;
+   const a=state[active]||={pen:false,side:false,contact:false,events:[]}, old=[a.pen,a.side,a.contact].join();
+   const side=e.pointerType==='eraser'||!!(e.buttons&34);
+   const end=/up|cancel|out|lost/.test(e.type);
+   const contact=!end && /down|move/.test(e.type) && (!!(e.buttons&1)||(e.pressure>0&&e.pressure!==.5));
+   a.pen=true;a.side ||= side||(!end&&(e.button===2||e.button===5));a.contact ||= side&&contact;
+   const pressure=e.pressure===.5?'0.5':e.pressure>0?'>0':'0';
+   const line=e.type+' · '+e.pointerType+' · '+e.button+'/'+e.buttons+' · '+pressure;
+   if(a.events.at(-1)!==line){a.events.push(line);if(a.events.length>12)a.events.shift();log.textContent=a.events.join('\n')}
+   if(old!==[a.pen,a.side,a.contact].join())render();
+   if(!end&&side){const r=pad.getBoundingClientRect();marker.style.left=Math.max(16,Math.min(r.width-16,e.clientX-r.left))+'px'; marker.style.top=Math.max(14,Math.min(r.height-35,e.clientY-r.top))+'px';marker.classList.add('on');clearTimeout(timer);timer=setTimeout(()=>marker.classList.remove('on'),1400);}
+   else marker.classList.remove('on');
+  });
+ }
+ addEventListener('blur',()=>marker.classList.remove('on'));
+})();
+</script></body></html>
