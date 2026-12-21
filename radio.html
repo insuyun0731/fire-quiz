@@ -285,8 +285,8 @@
       .ep-hint { font-size: 12px; }
     }
     /* ══ PROG-CSS BEGIN ══ */
-    /* ── 라디오 3화면 — 요일별 편성표 · 수치 암기송 (2026-12-16 2차) ──────
-       📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 수치 암기송 을 한 번에 하나만 보여 준다.
+    /* ── 라디오 3화면 — 요일별 편성표 · 암기송 (2026-12-16 2차) ──────
+       📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 암기송 을 한 번에 하나만 보여 준다.
        상단 스위치(.rtabs)와 듣기 화면은 radio.html 정적 마크업이고, 여기서는 아래 두 화면의
        카드 모양만 그린다. 색은 fx.css 토큰만 쓴다. */
     .rview[hidden], .ep-tab[hidden], #epEmpty[hidden] { display: none !important; }
@@ -430,7 +430,7 @@
     .pc-arch-link:hover { color: var(--ink); border-color: var(--ink-3); background: var(--card-soft); }
     .pc-arch-link:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-    /* ② 수치 암기송 — 음원 앱 모양 */
+    /* ② 암기송 — 음원 앱 모양 */
     .song-h { margin: 0; font-size: 14px; font-weight: 900; letter-spacing: -.025em; color: var(--ink); display: flex; align-items: center; gap: 6px; }
     .song-h-n {
       font-size: 9.5px; font-weight: 900; color: var(--ink-2); background: var(--card-soft);
@@ -734,7 +734,7 @@
   <script src="assets/fx-readability.js?v=3"></script>
   <style id="radio-views-css">
     /* ── 라디오 3화면 셸 (2026-12-16 2차) ────────────────────────────
-       상단 스위치(📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 수치 암기송),
+       상단 스위치(📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 암기송),
        듣기 화면의 회차 목록 접이식 줄, 플레이어 옆 진행자 줄, 접이식 카드.
        요일 카드 안의 회차 버튼(.pc-eps)은 페이지 스크립트가 채운다. */
     .rtabs {
@@ -806,7 +806,7 @@
       color: #fff; background: var(--dc, #475569); border-radius: 999px; padding: 2px 8px;
       white-space: nowrap; max-width: 40%; overflow: hidden; text-overflow: ellipsis;
     }
-    /* ── 플레이어 옆 게스트 가수(그날의 수치 암기송) 줄 — songs.json 에 그 날짜 곡이 있을 때만 JS 가 붙인다 ── */
+    /* ── 플레이어 옆 게스트 가수(그날의 암기송) 줄 — songs.json 에 그 날짜 곡이 있을 때만 JS 가 붙인다 ── */
     .ep-guest {
       display: flex; align-items: center; gap: 8px; margin: 6px 0 0;
       background: var(--card-soft); border: 1px solid var(--line); border-radius: 12px;
@@ -1043,7 +1043,7 @@
   </div><!-- /view-listen -->
 
   <!-- ══ PROG-BEGIN ══ -->
-  <!-- 라디오 3화면 — 📅 요일별 편성표 · 🎵 수치 암기송 (정본 data/radio/programs.json · songs.json, tools/gen_programs_block.py 가 그린다) -->
+  <!-- 라디오 3화면 — 📅 요일별 편성표 · 🎵 암기송 (정본 data/radio/programs.json · songs.json, tools/gen_programs_block.py 가 그린다) -->
   <svg class="fx-sprite" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;overflow:hidden"><symbol id="i-blueprint" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.2"/><path d="M3.5 9.2h17M9.2 9.2v10.3M12.6 13h4.6M12.6 16h3"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c3 3.4 4.8 6 4.8 8.6a4.8 4.8 0 0 1-9.6 0c0-1.7.7-3.2 1.7-4.5.4 1.2 1 2 2 2.5-.3-2.6.2-4.5 1.1-6.6z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.6"/><circle cx="12" cy="12" r="0.8" fill="currentColor" stroke="none"/></symbol><symbol id="i-clause" viewBox="0 0 24 24"><path d="M6.2 3.5h7.6l4 4v13H6.2z"/><path d="M13.8 3.5v4h4"/><path d="M9.2 11.6h5.6M9.2 15.1h4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 13.4A8.2 8.2 0 0 1 10.6 4 8.2 8.2 0 1 0 20 13.4z"/></symbol><symbol id="i-ruler" viewBox="0 0 24 24"><rect x="3" y="8.6" width="18" height="6.8" rx="1.6"/><path d="M7.2 8.6v2.8M10.8 8.6v3.6M14.4 8.6v2.8M18 8.6v3.6"/></symbol><symbol id="i-paper" viewBox="0 0 24 24"><path d="M4.5 5.5h11.8v14H6.7a2.2 2.2 0 0 1-2.2-2.2z"/><path d="M16.3 8.4h3.2v9.1a2 2 0 0 1-2 2h-1.2"/><path d="M7.6 9.4h5.8M7.6 12.6h5.8M7.6 15.8h3.6"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.4"/><path d="M3.6 9.6h16.8M8.2 3.4v3.4M15.8 3.4v3.4"/></symbol><symbol id="i-mic" viewBox="0 0 24 24"><rect x="9.4" y="3.4" width="5.2" height="9.2" rx="2.6"/><path d="M6.6 11.4a5.4 5.4 0 0 0 10.8 0M12 16.8v3.6M9.6 20.4h4.8"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M9.4 17.2V5.6l9.2-1.8v11.4"/><circle cx="6.6" cy="18" r="2.6"/><circle cx="15.8" cy="16.6" r="2.6"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><path d="M4.6 9.4a10 10 0 0 1 14.8 0M7.6 12.6a6 6 0 0 1 8.8 0M10.6 15.8a2.1 2.1 0 0 1 2.8 0"/><circle cx="12" cy="19.2" r="1.1" fill="currentColor" stroke="none"/></symbol><symbol id="i-archive" viewBox="0 0 24 24"><rect x="3.4" y="7.6" width="17.2" height="12.6" rx="1.8"/><path d="M2.6 4.4h18.8v3.2H2.6z"/><path d="M9.6 12.4h4.8"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.4V12l3 1.9"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6.6 9.4l5.4 5.4 5.4-5.4"/></symbol></svg>
   <div class="rview" id="view-prog" role="region" aria-labelledby="rtab-prog" hidden>
   <div class="prog-bar">
@@ -1051,28 +1051,28 @@
       <div class="prog-head">
         <div class="prog-title-row">
           <h2 class="prog-h" id="progTitle"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg> 요일별 편성표</h2>
-          <span class="prog-today" id="progToday">오늘은 수요일 · 함정 깨기 퀴즈쇼</span>
+          <span class="prog-today" id="progToday">요일 선택</span>
         </div>
         <p class="prog-sub">요일과 날짜를 선택한 뒤 방송을 열 수 있습니다.</p>
         <a class="au-btn" href="radio.html">최신 방송으로 돌아가기</a>
       </div>
       <div class="prog-tabs" role="tablist" aria-label="요일별 라디오 편성">
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-mon" aria-controls="prog-mon" aria-selected="false" tabindex="-1" data-day="mon" style="--dc:#2F6FED" title="월요일 · 새벽 설계실 브리핑 · 한도현"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-blueprint"/></svg><b>월</b><span class="tc" aria-hidden="true">MON</span><span class="tl" aria-hidden="true">설계실 브리핑</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-tue" aria-controls="prog-tue" aria-selected="false" tabindex="-1" data-day="tue" style="--dc:#E23A2E" title="화요일 · 현장 르포: 불타는 119 · 서지연 · 최윤재"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-flame"/></svg><b>화</b><span class="tc" aria-hidden="true">TUE</span><span class="tl" aria-hidden="true">현장 르포</span></button>
-        <button type="button" class="prog-tab on is-today" role="tab" id="prog-tab-wed" aria-controls="prog-wed" aria-selected="true" tabindex="0" data-day="wed" style="--dc:#F59E0B" title="수요일 · 함정 깨기 퀴즈쇼 · 박세라 · 정해든"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-target"/></svg><b>수</b><span class="tc" aria-hidden="true">WED</span><span class="tl" aria-hidden="true">함정 퀴즈쇼</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-thu" aria-controls="prog-thu" aria-selected="false" tabindex="-1" data-day="thu" style="--dc:#7C3AED" title="목요일 · 법령·설계 청문회 · 임지현"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-clause"/></svg><b>목</b><span class="tc" aria-hidden="true">THU</span><span class="tl" aria-hidden="true">법령 청문회</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-fri" aria-controls="prog-fri" aria-selected="false" tabindex="-1" data-day="fri" style="--dc:#DB2777" title="금요일 · 수험생 심야 상담소 · 서다인 · 오태준"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><b>금</b><span class="tc" aria-hidden="true">FRI</span><span class="tl" aria-hidden="true">심야 상담소</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-sat" aria-controls="prog-sat" aria-selected="false" tabindex="-1" data-day="sat" style="--dc:#0D9488" title="토요일 · 단위·설계 감각 스튜디오 · 차수현"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-ruler"/></svg><b>토</b><span class="tc" aria-hidden="true">SAT</span><span class="tl" aria-hidden="true">단위 감각</span></button>
-        <button type="button" class="prog-tab" role="tab" id="prog-tab-sun" aria-controls="prog-sun" aria-selected="false" tabindex="-1" data-day="sun" style="--dc:#B45309" title="일요일 · 주간 총정리 모닝 매거진 · 이도담 · 한도현"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-paper"/></svg><b>일</b><span class="tc" aria-hidden="true">SUN</span><span class="tl" aria-hidden="true">주간 매거진</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-mon" aria-controls="prog-mon" aria-selected="false" tabindex="-1" data-day="mon" style="--dc:#2F6FED" title="월요일 · 한도현"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-blueprint"/></svg><b>월</b><span class="tc" aria-hidden="true">MON</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-tue" aria-controls="prog-tue" aria-selected="false" tabindex="-1" data-day="tue" style="--dc:#E23A2E" title="화요일 · 서지연 · 최윤재"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-flame"/></svg><b>화</b><span class="tc" aria-hidden="true">TUE</span></button>
+        <button type="button" class="prog-tab on is-today" role="tab" id="prog-tab-wed" aria-controls="prog-wed" aria-selected="true" tabindex="0" data-day="wed" style="--dc:#F59E0B" title="수요일 · 박세라 · 정해든"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-target"/></svg><b>수</b><span class="tc" aria-hidden="true">WED</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-thu" aria-controls="prog-thu" aria-selected="false" tabindex="-1" data-day="thu" style="--dc:#7C3AED" title="목요일 · 임지현"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-clause"/></svg><b>목</b><span class="tc" aria-hidden="true">THU</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-fri" aria-controls="prog-fri" aria-selected="false" tabindex="-1" data-day="fri" style="--dc:#DB2777" title="금요일 · 서다인 · 오태준"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg><b>금</b><span class="tc" aria-hidden="true">FRI</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-sat" aria-controls="prog-sat" aria-selected="false" tabindex="-1" data-day="sat" style="--dc:#0D9488" title="토요일 · 차수현"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-ruler"/></svg><b>토</b><span class="tc" aria-hidden="true">SAT</span></button>
+        <button type="button" class="prog-tab" role="tab" id="prog-tab-sun" aria-controls="prog-sun" aria-selected="false" tabindex="-1" data-day="sun" style="--dc:#B45309" title="일요일 · 이도담 · 한도현"><svg class="ico pt-ico" aria-hidden="true" focusable="false"><use href="#i-paper"/></svg><b>일</b><span class="tc" aria-hidden="true">SUN</span></button>
       </div>
       <div class="prog-panels">
-        <article class="prog-card" role="tabpanel" id="prog-mon" aria-labelledby="prog-tab-mon" data-day="mon" style="--dc:#2F6FED" tabindex="0" hidden><div class="pc-top"><span class="pc-day">월요일</span><span class="pc-fmt">1인 단독 마스터 해설</span><span class="pc-slot">06:00 · 18~22분</span></div><h3 class="pc-title">새벽 설계실 브리핑</h3><p class="pc-tag">도면 한 장을 펴 놓고, 왜 그 자리에 그 설비가 있는지를 아침에 정리합니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/han-dohyeon.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>한도현</b><span class="pc-role">설계실 수석 브리퍼</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">낮고 또박또박, 도면을 짚듯 끊어 말합니다.</p><p class="pc-catch">“그림 한 장이면 충분합니다. 원리부터, 계통 순서대로.”</p></div></div></div><div class="pc-eps" data-eps-for="mon" data-weekday="월요일"></div><ul class="pc-feat"><li>계통도를 말로 다시 그립니다 — 수원에서 가압, 배관, 방출구까지 순서를 소리로 남깁니다.</li><li>수치가 나오면 표의 위치를 먼저 밝힙니다. 같은 숫자가 두 표에 붙는 자리를 가릅니다.</li><li>한 주의 첫 방송이라 결론을 먼저, 근거를 뒤에 붙입니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>브리핑에서 가장 자주 헷갈린 수치 두세 개를 도면 순서대로 이어 부릅니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-tue" aria-labelledby="prog-tab-tue" data-day="tue" style="--dc:#E23A2E" tabindex="0" hidden><div class="pc-top"><span class="pc-day">화요일</span><span class="pc-fmt">2인 — 현장 기자 · 기술사 문답</span><span class="pc-slot">06:00 · 18~22분</span></div><h3 class="pc-title">현장 르포: 불타는 119</h3><p class="pc-tag">출동 기록 한 장에서 시작해, 불이 왜 그렇게 번졌는지를 끝까지 따라갑니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/seo-jiyeon.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>서지연</b><span class="pc-role">현장 르포 기자</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">빠른 호흡의 취재 화법, 현장을 되짚습니다.</p><p class="pc-catch">“현장은 늘 같은 자리에서 무너집니다. 그 자리를 찾아갑니다.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/choi-yunjae.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>최윤재</b><span class="pc-role">설비 감정 기술사</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-assistant-5</code></span></p><p class="pc-tone">차분하게 질문을 기준표로 되받습니다.</p><p class="pc-catch">“사진이 보여주는 건 결과입니다. 원인은 제가 짚죠.”</p></div></div></div><div class="pc-eps" data-eps-for="tue" data-weekday="화요일"></div><ul class="pc-feat"><li>도착, 첫 징후, 갈림길 — 세 장면만 남기고 사례를 재구성합니다(실명·업체명 없이).</li><li>기자가 모르는 척 묻고 기술사가 교정하는 구조라, 듣는 사람의 오답이 먼저 나옵니다.</li><li>사건에서 나온 기준 한 줄(방출시간·차압·유량)을 마지막에 다시 확인합니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>그날 사건의 수치를 사건이 진행된 순서대로 이어 부릅니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-wed" aria-labelledby="prog-tab-wed" data-day="wed" style="--dc:#F59E0B" tabindex="0"><div class="pc-top"><span class="pc-day">수요일</span><span class="pc-fmt">2인 — MC · 도전자 콩트</span><span class="pc-slot">06:00 · 18~22분</span></div><h3 class="pc-title">함정 깨기 퀴즈쇼</h3><p class="pc-tag">오답을 부수는 게 목적입니다. 예외와 경계값을 웃으면서 몸에 붙입니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/park-sera.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>박세라</b><span class="pc-role">퀴즈쇼 MC</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">경쾌하게, 오답에 이유를 먼저 붙입니다.</p><p class="pc-catch">“틀려도 됩니다. 왜 틀렸는지는 가져가세요.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/jeong-haedeun.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>정해든</b><span class="pc-role">도전자</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">자신만만하게 함정에 빠졌다가 바로 납득.</p><p class="pc-catch">“이번엔 맞습니다… 아, 또 경계값이었네요.”</p></div></div></div><div class="pc-eps" data-eps-for="wed" data-weekday="수요일"></div><ul class="pc-feat"><li>오답 3개 이하 — 제시, 즉시 교정, 근거 한 문장, 한 줄 정리로 끝냅니다.</li><li>한 회차에 예외와 경계값을 딱 두 개만 끝까지 다룹니다.</li><li>웃음은 말투의 리듬에서만 나옵니다. 일상 잡담은 없습니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 틀린 함정의 숫자만 모아 정답 순서대로 부릅니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-thu" aria-labelledby="prog-tab-thu" data-day="thu" style="--dc:#7C3AED" tabindex="0" hidden><div class="pc-top"><span class="pc-day">목요일</span><span class="pc-fmt">1인 심층 분석</span><span class="pc-slot">06:00 · 18~22분</span></div><h3 class="pc-title">법령·설계 청문회</h3><p class="pc-tag">조문이 왜 그렇게 쓰였는지, 설치 취지까지 증인석에 세웁니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/lim-jihyeon.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>임지현</b><span class="pc-role">기준 분석관</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-storyteller-9</code></span></p><p class="pc-tone">낮게 깔리되 문장 끝을 흐리지 않습니다.</p><p class="pc-catch">“숫자는 증거입니다. 왜 그 숫자인지가 판결입니다.”</p></div></div></div><div class="pc-eps" data-eps-for="thu" data-weekday="목요일"></div><ul class="pc-feat"><li>조문 번호와 개정 연혁은 읽지 않습니다. 취지와 설계의도만 다룹니다.</li><li>기준이 갈리는 지점 하나를 골라 끝까지 파고듭니다.</li><li>수치마다 &#x27;왜 이 값인가&#x27;를 한 줄로 남깁니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>그날 다툰 수치 하나를 판결문처럼 또박또박 불러 줍니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-fri" aria-labelledby="prog-tab-fri" data-day="fri" style="--dc:#DB2777" tabindex="0" hidden><div class="pc-top"><span class="pc-day">금요일</span><span class="pc-fmt">2인 — 동료 진행자의 대화</span><span class="pc-slot">06:00 · 18~22분</span></div><h3 class="pc-title">수험생 심야 상담소</h3><p class="pc-tag">이름은 심야, 듣는 건 아침 — 밤에 막힌 것을 아침에 풉니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/seo-dain.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>서다인</b><span class="pc-role">공동 진행 · 학습 질문</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-assistant-3</code></span></p><p class="pc-tone">솔직하게 &#x27;이게 자꾸 헷갈려요&#x27;로 시작합니다.</p><p class="pc-catch">“헷갈리는 게 아니라, 아직 갈림길을 안 봤을 뿐이죠.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/oh-taejun.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>오태준</b><span class="pc-role">공동 진행 · 기술 해설</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-storyteller-1</code></span></p><p class="pc-tone">편한 존댓말로 비유 하나, 확인 질문으로 닫습니다.</p><p class="pc-catch">“외우지 마세요. 나란히 놓고 비교하면 안 잊힙니다.”</p></div></div></div><div class="pc-eps" data-eps-for="fri" data-weekday="금요일"></div><ul class="pc-feat"><li>비슷한 두 설비를 표가 아니라 대화로 비교합니다.</li><li>암기 요령 대신 판단 순서를 알려 줍니다 — 무엇부터 확인하는지.</li><li>상담 톤은 둘 다 존댓말로 유지합니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 나란히 비교한 두 설비의 숫자를 짝으로 불러 줍니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-sat" aria-labelledby="prog-tab-sat" data-day="sat" style="--dc:#0D9488" tabindex="0" hidden><div class="pc-top"><span class="pc-day">토요일</span><span class="pc-fmt">1인 집중 해설</span><span class="pc-slot">06:00 · 18~22분</span></div><h3 class="pc-title">단위·설계 감각 스튜디오</h3><p class="pc-tag">숫자 뒤의 물리적 의미부터 — 단위가 말해 주는 설계 감각을 정리합니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/cha-suhyeon.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>차수현</b><span class="pc-role">단위·설계 감각 해설자</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-assistant-5</code></span></p><p class="pc-tone">차분하게 단위부터 짚고, 그 값이 뜻하는 바를 풀어 줍니다.</p><p class="pc-catch">“단위를 알면, 그 값이 왜 그런지가 보입니다.”</p></div></div></div><div class="pc-eps" data-eps-for="sat" data-weekday="토요일"></div><ul class="pc-feat"><li>기호와 단위를 하나씩 풀어, 그 값이 무엇을 재는지 밝힙니다.</li><li>같은 값을 단위만 바꿔 놓고 감각이 어떻게 달라지는지 봅니다.</li><li>복잡한 식 전개는 줄이고, 설계에서 만나는 자리(활동반경·높이·시간)로 옮겨 놓고 봅니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>오늘 다룬 단위와 그 값이 뜻하는 바를 짝으로 불러 줍니다.</p></div></article>
-        <article class="prog-card" role="tabpanel" id="prog-sun" aria-labelledby="prog-tab-sun" data-day="sun" style="--dc:#B45309" tabindex="0" hidden><div class="pc-top"><span class="pc-day">일요일</span><span class="pc-fmt">2인 — 주말 스페셜 (진행 · 패널)</span><span class="pc-slot">06:00 · 20~22분</span></div><h3 class="pc-title">주간 총정리 모닝 매거진</h3><p class="pc-tag">한 주에 지나간 설비들을 한자리에 놓고, 갈리는 자리만 다시 봅니다.</p><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/lee-dodam.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>이도담</b><span class="pc-role">주말 매거진 진행</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-podcaster-4</code></span></p><p class="pc-tone">밝고 정돈된 진행, 한 주를 순서대로 짚습니다.</p><p class="pc-catch">“이번 주에 지나간 것, 오늘 한 장에 접어 드립니다.”</p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/han-dohyeon.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>한도현</b><span class="pc-role">주간 패널 (설계실)</span><span class="pc-voice" title="목소리 키"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-mic"/></svg><code>ko-kr-podcaster-9</code></span></p><p class="pc-tone">월요일 브리퍼가 그대로 패널로 — 계통 관점.</p><p class="pc-catch">“지난주 도면을 다시 펴 보죠. 어디서 갈렸는지 금방 보입니다.”</p></div></div></div><div class="pc-eps" data-eps-for="sun" data-weekday="일요일"></div><ul class="pc-feat"><li>월~토에 다룬 설비를 한 주제씩 한 문장으로 접습니다.</li><li>비슷한 설비끼리 갈리는 지점만 표로 세워 다시 확인합니다.</li><li>다음 주에 이어질 축을 예고로 남깁니다.</li></ul><div class="pc-end"><span class="pc-end-ic" aria-hidden="true"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-note"/></svg></span><p><b>매일 엔딩 · 「오늘의 수치 암기송」</b>한 주의 수치를 요일 순서대로 이어 부르는 긴 암기송입니다.</p></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-mon" aria-labelledby="prog-tab-mon" data-day="mon" style="--dc:#2F6FED" tabindex="0" hidden><div class="pc-top"><span class="pc-day">월요일</span></div><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/han-dohyeon.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>한도현</b></p></div></div></div><div class="pc-eps" data-eps-for="mon" data-weekday="월요일"></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-tue" aria-labelledby="prog-tab-tue" data-day="tue" style="--dc:#E23A2E" tabindex="0" hidden><div class="pc-top"><span class="pc-day">화요일</span></div><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/seo-jiyeon.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>서지연</b></p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/choi-yunjae.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>최윤재</b></p></div></div></div><div class="pc-eps" data-eps-for="tue" data-weekday="화요일"></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-wed" aria-labelledby="prog-tab-wed" data-day="wed" style="--dc:#F59E0B" tabindex="0"><div class="pc-top"><span class="pc-day">수요일</span></div><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/park-sera.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>박세라</b></p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/jeong-haedeun.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>정해든</b></p></div></div></div><div class="pc-eps" data-eps-for="wed" data-weekday="수요일"></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-thu" aria-labelledby="prog-tab-thu" data-day="thu" style="--dc:#7C3AED" tabindex="0" hidden><div class="pc-top"><span class="pc-day">목요일</span></div><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/lim-jihyeon.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>임지현</b></p></div></div></div><div class="pc-eps" data-eps-for="thu" data-weekday="목요일"></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-fri" aria-labelledby="prog-tab-fri" data-day="fri" style="--dc:#DB2777" tabindex="0" hidden><div class="pc-top"><span class="pc-day">금요일</span></div><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/seo-dain.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>서다인</b></p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/oh-taejun.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>오태준</b></p></div></div></div><div class="pc-eps" data-eps-for="fri" data-weekday="금요일"></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-sat" aria-labelledby="prog-tab-sat" data-day="sat" style="--dc:#0D9488" tabindex="0" hidden><div class="pc-top"><span class="pc-day">토요일</span></div><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/cha-suhyeon.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>차수현</b></p></div></div></div><div class="pc-eps" data-eps-for="sat" data-weekday="토요일"></div></article>
+        <article class="prog-card" role="tabpanel" id="prog-sun" aria-labelledby="prog-tab-sun" data-day="sun" style="--dc:#B45309" tabindex="0" hidden><div class="pc-top"><span class="pc-day">일요일</span></div><div class="pc-cast"><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/lee-dodam.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>이도담</b></p></div></div><div class="pc-person"><span class="pc-av" aria-hidden="true"><img src="data/radio/avatars/han-dohyeon.jpg" alt="" loading="lazy"></span><div class="pc-body"><p class="pc-nm"><b>한도현</b></p></div></div></div><div class="pc-eps" data-eps-for="sun" data-weekday="일요일"></div></article>
       </div>
     </div>
   </div>
@@ -1080,8 +1080,8 @@
   <div class="rview" id="view-song" role="region" aria-labelledby="rtab-song" hidden>
   <div class="prog-bar">
     <div class="prog" id="songSched">
-      <h2 class="song-h"><span aria-hidden="true">🎵</span> 수치 암기송 모음 <span class="song-h-n" id="songCount2">0곡</span></h2>
-      <p class="song-sub">매일 아침 라디오 마지막 코너 「오늘의 수치 암기송」을 노래만 따로 모은 목록입니다. 회차마다 가수(예명)와 장르가 달라지고, 본편에서는 진행자가 그 가수를 소개한 뒤 노래가 나갑니다 — 여기에는 소개 멘트 없이 노래만 담았습니다.</p>
+      <h2 class="song-h"><span aria-hidden="true">🎵</span> 암기송 모음 <span class="song-h-n" id="songCount2">0곡</span></h2>
+      <p class="song-sub">공개된 방송의 암기송을 최신순으로 모았습니다.</p>
 
       <div class="sa is-preview" id="saPlayer">
         <div class="sa-main">
@@ -1118,7 +1118,7 @@
 
       <ul class="song-list" id="songList" hidden></ul>
       <div class="song-empty" id="songEmpty">
-        <p class="se-t">첫 암기송은 2026-12-17 (목) 아침에 나옵니다</p>
+        <p class="se-t">공개된 암기송이 아직 없습니다.</p>
         <p class="se-d">그날부터 매일 한 곡씩 이 화면에 앨범으로 쌓입니다. 방송 마지막 코너를 그대로 따로 저장한 파일이라, 이동 중에는 암기송만 이어 들을 수 있습니다.</p>
         <ul class="se-spec">
           <li>회차마다 가수(예명)·보컬·장르가 달라집니다 — 요일에 고정된 가수는 없습니다.</li>
@@ -1316,7 +1316,7 @@
   </script>
   <script>
   /* 라디오 안내 — 2026-12-16 (4차: 구버전 보관함을 늘 접힌 채 페이지 맨 아래 구석의 작은 바로)
-     ① 화면 전환: 📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 수치 암기송 — 한 번에 하나만 보인다.
+     ① 화면 전환: 📻 라디오 듣기 / 📅 요일별 편성표 / 🎵 암기송 — 한 번에 하나만 보인다.
         · 화면을 떠나면 그 화면의 소리는 멈춘다(다른 화면에서 소리만 나는 상태를 만들지 않는다).
         · 주소 고정 지원: #prog-thu · #song
      ② 요일 탭: 월~일. 고른 요일 카드 아래에 그 요일에 나간 회차(날짜) 버튼을 만들고,
@@ -1411,60 +1411,6 @@
       if (!nums.length) return "";
       var lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums);
       return lo === hi ? "(" + lo + "편)" : "(" + lo + "~" + hi + "편)";
-    }
-
-    /* 다음 방송 — 새 편성 첫 회차(2026-12-17 목요일)의 편성 정보를 요일 카드에서 그대로 읽는다 */
-    function nextInfo() {
-      var nums = EPS.map(function (e) { return parseInt(e.num, 10); }).filter(function (n) { return n > 0; });
-      var date = FORMAT_START, day = wdOf(date), card = cardOf(day);
-      var info = {
-        num: nums.length ? Math.max.apply(null, nums) + 1 : 1,
-        date: date, day: day, title: "", fmt: "", slot: "", cast: "", time: "06:00", length: ""
-      };
-      if (card) {
-        var t = card.querySelector(".pc-title"), f = card.querySelector(".pc-fmt");
-        var s = card.querySelector(".pc-slot"), nm = card.querySelector(".pc-nm b"), rl = card.querySelector(".pc-role");
-        if (t) info.title = t.textContent.trim();
-        if (f) info.fmt = f.textContent.trim();
-        if (s) info.slot = s.textContent.trim();
-        if (nm) info.cast = nm.textContent.trim() + (rl ? " " + rl.textContent.trim() : "");
-      }
-      var parts = info.slot.split("·");
-      info.time = (parts[0] || "06:00").trim();
-      info.length = (parts[1] || "").trim();
-      var rel = relDay(date);
-      info.when = (rel ? rel + " " : "") + md(date) + "(" + WD1[day] + ")";
-      return info;
-    }
-
-    /* 듣기 화면 맨 위 — 「다음 방송」 카드. 새 편성 회차가 아직 없을 때만 선다. */
-    function buildHome() {
-      var viewListen = document.getElementById("view-listen");
-      if (!viewListen || !PRE || document.getElementById("lnHome")) return;
-      var nx = nextInfo();
-      var meta = [nx.fmt, nx.length].filter(Boolean).join(" · ");
-      var home = document.createElement("div");
-      home.className = "ln-home";
-      home.id = "lnHome";
-      home.innerHTML =
-        '<article class="nx-card">' +
-          '<div class="nx-top"><span class="nx-k">NEXT UP</span>' +
-            '<span class="nx-t">' + ico("clock") + esc(nx.when) + " " + esc(nx.time) + '</span></div>' +
-          '<h2 class="nx-title"><span class="nx-n">제' + esc(nx.num) + '편</span> · ' + esc(nx.title || "새 시즌 첫 방송") + '</h2>' +
-          '<p class="nx-meta">' + (nx.cast ? '<b>' + esc(nx.cast) + '</b>' + (meta ? " · " : "") : "") + esc(meta) + '</p>' +
-          '<p class="nx-note">새 요일별 편성의 첫 방송입니다. ' + esc(nx.when) + " " + esc(nx.time) +
-            '에 이 화면에 올라오고, 그전까지는 화면 맨 아래 구석의 「구버전 보관함」을 펼치면 지난 ' + esc(String(ARCH_EPS.length)) + '편을 그대로 들을 수 있습니다.</p>' +
-        '</article>';
-      viewListen.insertBefore(home, viewListen.firstChild);
-      var epBar = document.getElementById("epBar");
-      if (epBar) epBar.hidden = true;        /* 회차 목록 줄은 보관함이 대신한다 */
-      /* 주소로 특정 회차(#ep-1216)를 연 경우가 아니면 회차 화면은 접어 두고 보관함부터 보여 준다 */
-      var hs = (window.location.hash || "").replace("#", "");
-      if (!/^ep-\d{4}$/.test(hs) || !document.getElementById(hs)) {
-        $$("section.ep").forEach(function (s) { s.setAttribute("hidden", ""); });
-      }
-      var rb = document.getElementById("roundBadge");
-      if (rb) rb.textContent = "다음 방송 · " + nx.num + "편 (" + md(nx.date) + ")";
     }
 
     function buildArchive() {
@@ -1664,7 +1610,10 @@
         }
       });
       $(".pc-edition-meta",panel).textContent=labelOf(date)+(entry.archive?" · 지난 편성":"");
-      $(".pc-edition-title",panel).textContent=entry.title||entry.topic||"라디오 방송";
+      var live=$('section.ep[data-ep="'+date+'"]');
+      var hosts=(live?.dataset.hosts||"").trim();
+      var names=$(".pc-person .pc-nm b",card).map(function(n){return n.textContent.trim();}).join(" · ");
+      $(".pc-edition-title",panel).textContent=hosts||names;
       panel.querySelector("[data-program-open]").dataset.programOpen=date;
       if(opts.remember)programIntent=true;
       if(view==="prog" && !opts.keepHash)setHash(programHash());
@@ -1705,9 +1654,7 @@
       cards.forEach(function (p) { p.hidden = p.getAttribute("data-day") !== day; });
       if (root) root.setAttribute("data-selected", day);
       if (chip) {
-        var t = dayTabs.filter(function (x) { return x.getAttribute("data-day") === day; })[0];
-        var parts = (t && t.getAttribute("title") || "").split(" · ");
-        chip.textContent = (opts.today ? "오늘은 " + WD[day] : WD[day]) + (parts[1] ? " · " + parts[1] : "");
+        chip.textContent = opts.today ? "오늘은 " + WD[day] : WD[day];
       }
       if (opts.remember) programIntent = true;
       if (opts.fill) fillDay(day);
@@ -1759,7 +1706,7 @@
       });
     }
 
-    /* 회차 플레이어의 진행자 줄 아래에 그날의 게스트 가수(수치 암기송) 배지를 붙인다.
+    /* 회차 플레이어의 진행자 줄 아래에 그날의 게스트 가수(암기송) 배지를 붙인다.
        data/radio/songs.json 의 date 가 section.ep[data-ep] 와 같은 곡만 — 곡이 없으면 아무것도 그리지 않는다.
        사진은 artistAvatar, 없으면 가수 이름·장르로 만든 원형 SVG 가 그대로 뜬다. */
     function fillGuest(items) {
@@ -1781,7 +1728,7 @@
         box.innerHTML =
           '<span class="ep-mc-av"><img src="' + esc(artistArtUrl(s)) + '" alt="' + esc((s.artist || "가수") + " 프로필") + '" loading="lazy"></span>' +
           '<span class="ep-mc-tx"><span class="ep-mc-k">' + ico("note") + '</span><b>' + esc(s.artist || "가수 미정") + '</b> 「' + esc(s.title || "") + '」</span>' +
-          '<span class="ep-guest-pg">수치 암기송</span>';
+          '<span class="ep-guest-pg">암기송</span>';
       });
     }
 
@@ -1847,10 +1794,6 @@
       var td = dayTabs.filter(function (t) { return t.getAttribute("data-day") === todayDay; })[0];
       dayTabs.forEach(function (t) { t.classList.toggle("is-today", t === td); });
       var startDay = td ? todayDay : (cards[0] && cards[0].getAttribute("data-day"));
-      if (chip && td) {
-        var p0 = (td.getAttribute("title") || "").split(" · ");
-        chip.textContent = "오늘은 " + WD[todayDay] + (p0[1] ? " · " + p0[1] : "");
-      }
       selectDay(startDay, { today: !!td });
       DAYS.forEach(fillDay);
       fillMc();
@@ -1976,7 +1919,7 @@
       t.addEventListener("click", function () { setEpOpen(false); });
     });
 
-    /* ── ⑤ 수치 암기송 (음원 앱) ──────────────────────────── */
+    /* ── ⑤ 암기송 (음원 앱) ──────────────────────────── */
     var sa = document.getElementById("saPlayer");
     var audio = document.getElementById("songAudio");
     var list = document.getElementById("songList");
@@ -2218,9 +2161,9 @@
         try {
           if (songs[idx] !== s) return; // cover conversion can complete after changing track
           navigator.mediaSession.metadata = new MediaMetadata({
-            title: s.title || "수치 암기송",
+            title: s.title || "암기송",
             artist: s.artist || "소방기술사 라디오",
-            album: "소방기술사 수치 암기송",
+            album: "소방기술사 암기송",
             artwork: [{ src: src, sizes: "512x512", type: type }]
           });
         } catch (e) {}
@@ -2345,7 +2288,7 @@
       art.classList.remove("is-preview");
       elTitle.textContent = s.title || "제목 없음";
       if (elArtist) elArtist.textContent = s.artist || "가수 미정";
-      if (elArtistSub) elArtistSub.textContent = (s.episode ? "라디오 " + s.episode + "편 마지막" : "수치 암기송") + (s.date ? " · " + s.date : "");
+      if (elArtistSub) elArtistSub.textContent = (s.episode ? "라디오 " + s.episode + "편 마지막" : "암기송") + (s.date ? " · " + s.date : "");
       if (elArtistAv) {
         elArtistAv.style.backgroundImage = cssUrl(artistArtUrl(s));
         elArtistAv.setAttribute("aria-label", (s.artist || "가수") + " 프로필");
@@ -2380,10 +2323,10 @@
       if (!n) {
         sa.classList.add("is-preview");
         art.classList.add("is-preview");
-        art.style.backgroundImage = cssUrl(artUrl({ title: "오늘의 수치 암기송", artist: "", genre: "기본" }));
+        art.style.backgroundImage = cssUrl(artUrl({ title: "오늘의 암기송", artist: "", genre: "기본" }));
         elTitle.textContent = "첫 암기송을 준비 중입니다";
         if (elArtist) elArtist.textContent = "아직 가수 없음";
-        if (elArtistSub) elArtistSub.textContent = "내일 첫 방송 마지막 코너에서 첫 곡이 나옵니다";
+        if (elArtistSub) elArtistSub.textContent = "음원이 공개되면 이곳에서 들을 수 있습니다";
         if (elArtistAv) {
           elArtistAv.style.backgroundImage = cssUrl(artistArtUrl({}));
           elArtistAv.setAttribute("aria-label", "가수 프로필 자리");
@@ -2394,7 +2337,7 @@
         seek.value = 0;
         elCur.textContent = "0:00";
         elDur.textContent = "0:00";
-        lyr.innerHTML = '<p class="sa-lyr-empty">내일 첫 곡부터 이 자리에서 가사가 흐르고, 지금 부르는 줄이 밝아집니다.</p>';
+        lyr.innerHTML = '<p class="sa-lyr-empty">공개된 곡의 가사는 이곳에 표시됩니다.</p>';
         list.hidden = true;
         list.innerHTML = "";
         empty.hidden = false;
