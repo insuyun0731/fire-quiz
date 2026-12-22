@@ -1167,7 +1167,9 @@
         <h3 id="fireSongTitle" class="song-h" style="overflow-wrap:anywhere"></h3>
         <p id="fireSongArtist" class="song-sub"></p>
         <audio id="fireSongAudio" controls preload="metadata" style="width:100%;margin:10px 0" hidden></audio>
-        <a id="fireSongLink" class="au-btn" target="_blank" rel="noopener noreferrer" hidden>곡 듣기</a>
+        <iframe id="fireSongEmbed" title="화안송 공식 Suno 재생기" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height:240px;border:0;border-radius:12px;margin:10px 0;background:var(--card-soft)" hidden></iframe>
+        <p id="fireSongEmbedNote" class="song-sub" hidden>사이트 내 공식 스트리밍 · 재생 버튼을 눌러 주세요.</p>
+        <a id="fireSongLink" class="au-btn" target="_blank" rel="noopener noreferrer" hidden>재생이 안 되면 Suno에서 듣기</a>
         <details id="fireSongLyricsPanel"><summary style="cursor:pointer;font-weight:800;color:var(--ink)">가사 보기</summary><div id="fireSongLyrics" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.75;margin-top:9px;color:var(--ink)"></div></details>
       </div>
       <div id="fireSongList" style="display:grid;gap:8px;min-width:0" hidden></div>
@@ -2494,6 +2496,9 @@
       var root=document.getElementById("view-fire-song"), audioF=document.getElementById("fireSongAudio");
       if(!root||!audioF)return;
       var listF=document.getElementById("fireSongList"),emptyF=document.getElementById("fireSongEmpty"),q=document.getElementById("fireSongSearch"),playerF=document.getElementById("fireSongPlayer"),linkF=document.getElementById("fireSongLink"),all=[];
+      var embedF=document.getElementById("fireSongEmbed"),embedNoteF=document.getElementById("fireSongEmbedNote");
+      function clearEmbed(){embedF.removeAttribute("src");embedF.hidden=true;embedF.style.display="none";embedNoteF.hidden=true;}
+      clearEmbed();
       var localAudio=function(s){return /^audio\/fire-safety-songs\/[a-z0-9_-]+\.mp3(?:\?v=[a-z0-9._-]+)?$/i.test(s||"");};
       var sunoLink=function(s){return /^https:\/\/suno\.com\/song\/[a-f0-9-]{36}$/i.test(s||"");};
       function openTrack(t){
@@ -2502,9 +2507,16 @@
         document.getElementById("fireSongArtist").textContent=[t.artist,t.genre,t.category].filter(Boolean).join(" · ");
         document.getElementById("fireSongLyrics").textContent=t.lyrics||"";
         document.getElementById("fireSongLyricsPanel").hidden=!t.lyrics;
+        pauseEpisodes();pauseSongs();clearEmbed();
         audioF.pause();audioF.removeAttribute("src");audioF.hidden=!localAudio(t.file);
         if(!audioF.hidden){audioF.src=t.file;audioF.load();}
         linkF.hidden=!sunoLink(t.url);if(!linkF.hidden)linkF.href=t.url;
+        if(audioF.hidden&&!linkF.hidden){
+          var songId=t.url.slice("https://suno.com/song/".length);
+          embedF.title=t.title+" · 공식 Suno 재생기";
+          embedF.src="https://suno.com/embed/"+songId;
+          embedF.hidden=false;embedF.style.display="block";embedNoteF.hidden=false;
+        }
         playerF.scrollIntoView({block:"nearest",behavior:"smooth"});
       }
       function renderFire(){
@@ -2520,7 +2532,7 @@
         listF.hidden=!shown.length;emptyF.hidden=!!all.length;
       }
       q.addEventListener("input",renderFire);
-      document.addEventListener("play",function(e){if(e.target===audioF){pauseEpisodes();pauseSongs();}else if(e.target.tagName==="AUDIO"&&!audioF.paused)audioF.pause();},true);
+      document.addEventListener("play",function(e){if(e.target===audioF){pauseEpisodes();pauseSongs();clearEmbed();}else if(e.target.tagName==="AUDIO"){if(!audioF.paused)audioF.pause();if(!embedF.hidden)clearEmbed();}},true);
       fetch("data/radio/fire-safety-songs.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw Error("fire songs");return r.json();}).then(function(d){
         if(d.schema!=="fire-safety-songs@1"||!Array.isArray(d.tracks))throw Error("fire songs");
         all=d.tracks.filter(function(t){return t&&t.approved===true&&typeof t.title==="string"&&(localAudio(t.file)||sunoLink(t.url))&&(!t.publish_at||Date.parse(t.publish_at)<=Date.now());});
