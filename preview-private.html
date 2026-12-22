@@ -562,6 +562,15 @@
     .wt-thumb .wt-th-ph { display: block; line-height: 1; font-size: 17px; font-weight: 900; color: #9FB8DE; }
     .wt-thumb.is-loaded { background: #0B1626; }
     .wt-thumb.is-loaded .wt-th-ph { display: none; }
+    /* Keep the image out of grid track sizing, including landscape stills. */
+    #pvList .wt-work-thumb:is([data-thumb-series$="-c"], [data-thumb-series$="-d"]) > img {
+      position: absolute; inset: 0; width: 100% !important; height: 100% !important;
+      object-fit: cover !important; object-position: center;
+    }
+    .wt-sh-thumb[data-thumb-series$="-c"] > img,
+    .wt-sh-thumb[data-thumb-series$="-d"] > img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+    }
     .wt-thumb img { animation: wtThumbIn .18s ease-out; }
     @keyframes wtThumbIn { from { opacity: 0; } to { opacity: 1; } }
     /* display:flex 인 요소도 hidden 속성이 실제로 감추도록 */
@@ -1617,7 +1626,29 @@
        · 그림은 화면 폭에 맞춰 띄우고, 손가락으로 벌려 더 확대할 수 있다. */
     var review = null;
     function reviewActive() { return !!(review && Date.now() < review.until); }
-    function reviewArt(key) { return reviewActive() && review.art[key] || null; }
+    var seriesArt = Object.create(null);
+    function registerArt(entries) {
+      seriesArt = Object.create(null);
+      Object.keys(entries || {}).forEach(function (key) {
+        if (!/^(mon|tue|wed|thu|fri|sat|sun)-[cd]$/.test(key)) return;
+        var a = entries[key];
+        function valid(item, path) {
+          return item && item.path === path && /^[a-f0-9]{40}$/.test(item.sha);
+        }
+        if (!a || !a.title || !valid(a.thumb, SERIES_THUMB_DIR + key + ".jpg") ||
+            !valid(a.still, SERIES_CARD_DIR + key + ".jpg") ||
+            !Array.isArray(a.cast) || a.cast.length !== 3) return;
+        if (!a.cast.every(function (item) {
+          var file = item && String(item.path).split("/").pop();
+          return /^03-card-[a-z0-9-]+[.]jpg$/.test(file) &&
+            valid(item, "webtoons/cast/s2-2026-12-22/" + key + "/" + file);
+        })) return;
+        seriesArt[key] = a;
+      });
+    }
+    function reviewArt(key) {
+      return !seriesArt[key] && reviewActive() && review.art[key] || null;
+    }
     function reviewEpisode(e) {
       return reviewActive() && e && e.kind === "intro" && e.episode_no === 0 &&
         e.status === "ready" && review.ids.has(e.id);
@@ -1669,6 +1700,9 @@
     }
     function zoomOpen(key) {
       if (!key || zoomBusy) return;
+      var cast = key.match(/:cast([0-2])$/);
+      if (cast) key = key.slice(0, -6);
+      if (cast && !seriesArt[key]) return;
       var stillOnly = /:still$/.test(key);
       key = key.replace(/:still$/, "");
       var box = zoomBox();
@@ -1680,10 +1714,11 @@
       box.hidden = false;
       var title = seriesTitleOf(key, seriesEps(key)) || "";
       var cap = (title ? "『" + title + "』 " : "") + (stillOnly ? "스틸컷" : "썸네일");
-      var art = reviewArt(key);
+      var art = seriesArt[key] || reviewArt(key);
       var tries = stillOnly ? [SERIES_CARD_DIR + key + ".jpg"] : [seriesThumbPath(key), SERIES_CARD_DIR + key + ".jpg"];
       if (art) {
-        var item = stillOnly ? art.still : art.thumb;
+        var item = cast ? art.cast[+cast[1]] : (stillOnly ? art.still : art.thumb);
+        if (cast) cap = title + " · 인물 카드 " + (+cast[1] + 1);
         S.sha[item.path] = item.sha;
         tries = [item.path];
       }
@@ -1718,7 +1753,7 @@
     document.addEventListener("keydown", function (ev) {
       var box = zoomBox();
       if (!box || box.hidden) return;
-      if (ev.key === "Escape") { ev.preventDefault(); zoomClose(); return; }
+      if (ev.key === "Escape") { ev.preventDefault(); ev.stopImmediatePropagation(); zoomClose(); return; }
       var t = ev.target;
       if ((ev.key === "Enter" || ev.key === " ") && t && t.getAttribute && t.getAttribute("data-pv-zoom")) {
         ev.preventDefault(); zoomOpen(t.getAttribute("data-pv-zoom"));
@@ -1952,7 +1987,7 @@
     function seriesThumbPath(key) { return SERIES_THUMB_DIR + key + ".jpg"; }
     function reviewCoverLoad(item) {
       S.sha[item.path] = item.sha;
-      var key = "review-cover-hd-v1|" + item.sha;
+      var key = "series-art-hd-v2|" + item.sha;
       return thumbCacheGet(key).then(function (hit) {
         if (hit) return hit;
         return readBlob(item.path).then(function (big) {
@@ -1963,7 +1998,7 @@
       });
     }
     function seriesThumbLoad(key) {
-      var art = reviewArt(key);
+      var art = seriesArt[key] || reviewArt(key);
       if (art) return reviewCoverLoad(art.thumb);
       return seriesFileKey("seriesthumb", SERIES_THUMB_DIR, key, SERIES_THUMB_VER).then(function (ck) {
         return thumbCacheGet(ck).then(function (hit) {
@@ -1986,7 +2021,7 @@
     /* 요일 목록 카드 그림 — webtoons/cards/<key>.jpg → 없으면 thumbs/<key>.jpg → 0화 표지
        (캐시 키를 thumbs 와 따로 두어 한쪽 그림만 갈아도 서로 물러나지 않는다) */
     function seriesCardLoad(key) {
-      var art = reviewArt(key);
+      var art = seriesArt[key] || reviewArt(key);
       if (art) return reviewCoverLoad(art.still);
       return seriesFileKey("seriescard", SERIES_CARD_DIR, key, SERIES_CARD_VER).then(function (ck) {
         return thumbCacheGet(ck).then(function (hit) {
@@ -2225,7 +2260,8 @@
          예전 작품 소개가 따라오지 않도록 제목이 맞을 때만 쓴다 (2026-12-12). */
       var known = !!SERIES_TITLE[key] || !!SERIES_TITLE[base];
       var m = SERIES_META[key] || (known && title === (SERIES_TITLE[key] || SERIES_TITLE[base]) ? (SERIES_META[base] || {}) : {});
-      m = m || {};
+      var registered = seriesArt[key];
+      m = registered && registered.desc ? registered : (m || {});
       var dn = dayName(dayKeyOfSeries(key));
       var done = isDoneGroup(key);
       var serialN = (eps || []).filter(function (e) { return !isIntroEp(e); }).length;
@@ -2233,7 +2269,7 @@
       var bits = [];
       if (dn) bits.push(dn + "요일");
       if (m.genre) bits.push(m.genre);
-      bits.push(reviewArt(key) ? "완성 그림 미리보기" : (done ? "완결" : (serialN ? serialN + "화 연재 중" : "0화 소개")));
+      bits.push(registered && !eps.length ? "연재 준비중" : reviewArt(key) ? "완성 그림 미리보기" : (done ? "완결" : (serialN ? serialN + "화 연재 중" : "0화 소개")));
       if (done && serialN) bits.push(serialN + "화");
       var metaHtml = bits.map(function (b) {
         return '<span class="wt-sh-mt">' + esc(b) + "</span>";
@@ -2246,9 +2282,12 @@
           '<h3 class="wt-sh-title">' + esc(title) + "</h3>" +
           '<p class="wt-sh-meta">' + metaHtml + "</p>" +
           (m.desc ? '<p class="wt-sh-desc">' + esc(m.desc) + "</p>" : "") +
-          (reviewActive() ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+          ((registered || reviewActive()) ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
             '<button type="button" class="pv-btn pv-btn--ghost" data-pv-zoom="' + esc(key) + '">썸네일 원본</button>' +
-            '<button type="button" class="pv-btn pv-btn--ghost" data-pv-zoom="' + esc(key) + ':still">스틸컷 원본</button></div>' : "") +
+            '<button type="button" class="pv-btn pv-btn--ghost" data-pv-zoom="' + esc(key) + ':still">스틸컷 원본</button>' +
+            (registered ? registered.cast.map(function (_, i) {
+              return '<button type="button" class="pv-btn pv-btn--ghost" data-pv-zoom="' + esc(key) + ':cast' + i + '">인물 카드 ' + (i + 1) + '</button>';
+            }).join("") : "") + '</div>' : "") +
         "</div>";
     }
     function dayKeyOf(date) {
@@ -2320,7 +2359,7 @@
     }
     /* 작품 제목 — 회차의 seriesTitle → 고정 시리즈명 → 요일 작품 */
     function seriesTitleOf(key, eps) {
-      var art = reviewArt(key);
+      var art = seriesArt[key] || reviewArt(key);
       if (art) return art.title;
       var list = eps || [];
       for (var i = 0; i < list.length; i++) {
@@ -2486,7 +2525,8 @@
       var latest = serial.length
         ? ((done ? "완결 " : "최신 ") + String(serial[0].date || "").slice(5).replace("-", ".") + " · " + (serial[0].title || ""))
         : (done ? "0화 소개만 있습니다" : "첫 화를 준비하고 있습니다");
-      if (isArt) { meta = "완성 그림 · 오늘 확인용"; latest = "썸네일·스틸컷 보기"; }
+      if (!eps.length && seriesArt[key]) { meta = "연재 준비중"; latest = "작품 소개 · 스틸컷 · 인물 카드"; }
+      else if (isArt) { meta = "완성 그림 · 오늘 확인용"; latest = "썸네일·스틸컷 보기"; }
       else if (intro.some(function (e) { return reviewEpisode(e) && !isPublic(e); })) {
         meta = "0화 · 오늘 확인용"; latest = "정식 공개 일정 유지";
       }
@@ -2640,7 +2680,7 @@
                   (eps.length ? (asc ? " · 0화부터" : " · 최신 화부터") : "");
         countText = eps.length + "건";
         showNone = !eps.length;
-        noneText = reviewArt(S.series) ? "완성된 썸네일과 스틸컷만 표시합니다. 0화는 아직 공개하지 않았습니다." : "아직 올린 회차가 없습니다. 첫 화·0화가 올라오면 여기에 나옵니다.";
+        noneText = seriesArt[S.series] ? "연재 준비중" : reviewArt(S.series) ? "완성된 썸네일과 스틸컷만 표시합니다. 0화는 아직 공개하지 않았습니다." : "아직 올린 회차가 없습니다. 첫 화·0화가 올라오면 여기에 나옵니다.";
         if (back) back.hidden = false;
         homeHtml = seriesHomeHtml(S.series, eps);
       } else if (S.tab === "serial" && S.day === "done") {
@@ -2660,7 +2700,7 @@
         var cards = [];
         ["a", "b", "c", "d"].forEach(function (ab) {
           var key = slotKey(S.day, ab);
-          if (seriesEps(key).length || reviewArt(key)) { cards.push(workCardHtml(key, S.day)); return; }
+          if (seriesEps(key).length || seriesArt[key]) { cards.push(workCardHtml(key, S.day)); return; }
           if (ab === "c" || ab === "d") return;   // 공개 회차가 없는 작품의 표지·제목은 요청하지 않는다.
           if (SERIES_TITLE[key]) { cards.push(workCardHtml(key, S.day)); return; }
           var dk = doneGroupForBase(S.day + "-" + ab);
@@ -4472,6 +4512,7 @@
       setStatus("저장소 확인 중…");
 
       readJSON("webtoons/index.json").then(function (idx) {
+        registerArt(idx.series_art);
         configureReview(idx.today_review);
         S.globalVer = String(idx.updated_at || idx.version || "0");
         S.ver = S.globalVer;
@@ -4509,7 +4550,7 @@
 
         var hasSerial = S.eps.some(function (e) { return kindOf(e) === "serial"; });
         S.tab = (wantTab === "pilot" || !hasSerial) ? "pilot" : "serial";
-        if (/^(mon|tue|wed|thu|fri|sat|sun)(?:-[a-d](?:-.+)?)?$/.test(wantSeries) && (seriesEps(wantSeries).length || reviewArt(wantSeries))) {
+        if (/^(mon|tue|wed|thu|fri|sat|sun)(?:-[a-d](?:-.+)?)?$/.test(wantSeries) && (seriesEps(wantSeries).length || seriesArt[wantSeries])) {
           S.series = wantSeries;
           S.day = isDoneGroup(wantSeries) ? DONE_TAB.k : (dayKeyOfSeries(wantSeries) || "all");
         }
