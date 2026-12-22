@@ -1652,8 +1652,15 @@
             !Array.isArray(a.cast) || a.cast.length !== 3) return;
         if (!a.cast.every(function (item) {
           var file = item && String(item.path).split("/").pop();
-          return /^03-card-[a-z0-9-]+[.]jpg$/.test(file) &&
-            valid(item, "webtoons/cast/s2-2026-12-22/" + key + "/" + file);
+          var approvedBatchCard = {
+            "tue-d": "03-card-nadia-r2.jpg",
+            "thu-d": "03-card-jungharam-r2.jpg",
+            "wed-c": "03-card-maehwa-r2.jpg"
+          }[key];
+          return /^03-card-[a-z0-9-]+[.]jpg$/.test(file) && (
+            valid(item, "webtoons/cast/s2-2026-12-22/" + key + "/" + file) ||
+            (approvedBatchCard === file && valid(item, "webtoons/cast/s2-2026-12-22/" + approvedBatchCard))
+          );
         })) return;
         seriesArt[key] = a;
       });
