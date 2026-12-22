@@ -1158,22 +1158,39 @@
   </div>
   <div class="rview" id="view-fire-song" role="region" aria-labelledby="rtab-fire-song" hidden>
     <div class="prog-bar"><div class="prog">
-      <h2 class="song-h">화재안전기준 암기송 <span class="song-h-n" id="fireSongCount2">0곡</span></h2>
-      <p class="song-sub">설비별 기준, 수치와 조건을 노래로 익힙니다.</p>
-      <label for="fireSongSearch" class="song-sub" style="display:block;margin-top:12px">곡 검색</label>
-      <input id="fireSongSearch" type="search" placeholder="설비명, 곡명 또는 가수" style="width:100%;box-sizing:border-box;margin:5px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card-soft);color:var(--ink);font:inherit" hidden>
-      <div class="song-empty" id="fireSongEmpty"><p class="se-t">첫 화안송을 준비하고 있습니다.</p><p class="se-d">검수된 곡이 등록되면 여기에서 들을 수 있습니다.</p></div>
-      <div id="fireSongPlayer" hidden style="margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card-soft);min-width:0">
-        <h3 id="fireSongTitle" class="song-h" style="overflow-wrap:anywhere"></h3>
-        <p id="fireSongArtist" class="song-sub"></p>
-        <audio id="fireSongAudio" controls preload="metadata" style="width:100%;margin:10px 0" hidden></audio>
-        <iframe id="fireSongEmbed" title="화안송 공식 Suno 재생기" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height:240px;border:0;border-radius:12px;margin:10px 0;background:var(--card-soft)" hidden></iframe>
-        <p id="fireSongEmbedNote" class="song-sub" hidden>공식 스트리밍은 자동 다음 곡을 지원하지 않습니다. 이전·다음 곡으로 이동할 수 있습니다.</p>
-        <div id="fireSongNav" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0"><button type="button" id="fireSongPrev" class="au-btn" aria-label="이전 화안송">◀ 이전 곡</button><span id="fireSongPosition" class="song-sub" aria-live="polite"></span><button type="button" id="fireSongNext" class="au-btn" aria-label="다음 화안송">다음 곡 ▶</button></div>
-        <a id="fireSongLink" class="au-btn" target="_blank" rel="noopener noreferrer" hidden>재생이 안 되면 Suno에서 듣기</a>
-        <details id="fireSongLyricsPanel"><summary style="cursor:pointer;font-weight:800;color:var(--ink)">가사 보기</summary><div id="fireSongLyrics" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.75;margin-top:9px;color:var(--ink)"></div></details>
+      <h2 class="song-h"><span aria-hidden="true">🎵</span> 화안송 모음 <span class="song-h-n" id="fireSongCount2">0곡</span></h2>
+      <p class="song-sub">설비별 화재안전기준을 노래로 익힙니다.</p>
+      <div class="sa" id="fireSongPlayer" hidden>
+        <div class="sa-main">
+          <div class="sa-art" id="fireSongArt" role="img" aria-label="앨범 자켓"></div>
+          <div class="sa-meta">
+            <p class="sa-title" id="fireSongTitle"></p>
+            <div class="sa-who"><span class="sa-who-av" id="fireSongArtistAv" role="img" aria-label="가수 프로필"></span>
+              <span class="sa-who-tx"><p class="sa-artist" id="fireSongArtist"></p><p class="sa-artist-sub" id="fireSongCategory"></p></span></div>
+            <p class="sa-chips"><span class="si-g" id="fireSongGenre"></span><span class="si-len" id="fireSongLen"></span></p>
+          </div>
+        </div>
+        <div class="sa-seek" id="fireSongSeekRow"><span class="sa-time" id="fireSongCur">0:00</span>
+          <input type="range" id="fireSongSeek" min="0" max="1000" value="0" step="1" aria-label="재생 위치" disabled>
+          <span class="sa-time" id="fireSongDur">0:00</span></div>
+        <div class="sa-ctrl">
+          <button type="button" class="sa-ic" id="fireSongPrev" aria-label="이전 곡">⏮</button>
+          <button type="button" class="sa-ic sa-play" id="fireSongPlay" aria-label="재생">▶︎</button>
+          <button type="button" class="sa-ic" id="fireSongNext" aria-label="다음 곡">⏭</button>
+          <button type="button" class="sa-ic" id="fireSongRepeat" aria-pressed="false" aria-label="반복 재생">🔁</button>
+          <button type="button" class="sa-all" id="fireSongPlayAll">▶︎ 전체 연속 재생</button>
+          <span class="sa-time" id="fireSongPosition" aria-live="polite"></span>
+        </div>
+        <audio id="fireSongAudio" preload="metadata"></audio>
+        <iframe id="fireSongEmbed" title="화안송 공식 Suno 재생기" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" style="display:none;width:100%;height:240px;border:0;border-radius:12px;margin:10px 0" hidden></iframe>
+        <p id="fireSongEmbedNote" class="sa-lyr-hint" hidden>스트리밍 플레이어에서 재생하세요. 자동 연속·반복 및 재생 위치 제어는 원본 MP3 등록 후 이용 가능합니다.</p>
+        <a id="fireSongLink" class="sa-all" target="_blank" rel="noopener noreferrer" hidden>재생이 안 되면 Suno에서 듣기</a>
+        <div class="sa-lyr" id="fireSongLyrics" aria-label="가사" style="mask-image:none;-webkit-mask-image:none"></div>
       </div>
-      <div id="fireSongList" style="display:grid;gap:8px;min-width:0" hidden></div>
+      <label for="fireSongSearch" class="song-sub" style="display:block;margin-top:12px" hidden>곡 검색</label>
+      <input id="fireSongSearch" type="search" placeholder="설비명, 곡명 또는 가수" style="width:100%;box-sizing:border-box;margin:5px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card-soft);color:var(--ink);font:inherit" hidden>
+      <ul class="song-list" id="fireSongList" hidden></ul>
+      <div class="song-empty" id="fireSongEmpty"><p class="se-t">첫 화안송을 준비하고 있습니다.</p><p class="se-d">검수된 곡이 등록되면 여기에서 들을 수 있습니다.</p></div>
     </div></div>
   </div>
   <!-- ══ PROG-END ══ -->
@@ -2492,60 +2509,88 @@
       })
       .catch(function () { songsFailed = true; render([]); });
 
-    /* Separate fire-safety-song catalog; draft/unapproved tracks never enter the public list. */
+    /* Fire-safety songs use the same visual player components without mixing the radio song catalog. */
     (function initFireSongs(){
-      var root=document.getElementById("view-fire-song"), audioF=document.getElementById("fireSongAudio");
-      if(!root||!audioF)return;
-      var listF=document.getElementById("fireSongList"),emptyF=document.getElementById("fireSongEmpty"),q=document.getElementById("fireSongSearch"),playerF=document.getElementById("fireSongPlayer"),linkF=document.getElementById("fireSongLink"),all=[];
-      var embedF=document.getElementById("fireSongEmbed"),embedNoteF=document.getElementById("fireSongEmbedNote");
-      function clearEmbed(){embedF.removeAttribute("src");embedF.hidden=true;embedF.style.display="none";embedNoteF.hidden=true;}
-      clearEmbed();
+      var $f=function(id){return document.getElementById(id);};
+      var root=$f("view-fire-song"),audioF=$f("fireSongAudio");if(!root||!audioF)return;
+      var listF=$f("fireSongList"),emptyF=$f("fireSongEmpty"),q=$f("fireSongSearch"),playerF=$f("fireSongPlayer"),linkF=$f("fireSongLink");
+      var embedF=$f("fireSongEmbed"),embedNoteF=$f("fireSongEmbedNote"),seekF=$f("fireSongSeek"),playF=$f("fireSongPlay"),repeatF=$f("fireSongRepeat"),allF=$f("fireSongPlayAll");
+      var prevF=$f("fireSongPrev"),nextF=$f("fireSongNext"),positionF=$f("fireSongPosition"),all=[],selectedF=null,repeat=false,dragging=false;
+      function clearEmbed(){embedF.removeAttribute("src");embedF.hidden=true;embedF.style.display="none";}
       var localAudio=function(s){return /^audio\/fire-safety-songs\/[a-z0-9_-]+\.mp3(?:\?v=[a-z0-9._-]+)?$/i.test(s||"");};
       var sunoLink=function(s){return /^https:\/\/suno\.com\/song\/[a-f0-9-]{36}$/i.test(s||"");};
-      var selectedF=null,prevF=document.getElementById("fireSongPrev"),nextF=document.getElementById("fireSongNext"),positionF=document.getElementById("fireSongPosition");
-      function moveFire(delta){if(!all.length)return;var i=all.indexOf(selectedF);if(i<0)i=0;openTrack(all[(i+delta+all.length)%all.length]);}
-      prevF.addEventListener("click",function(){moveFire(-1);});nextF.addEventListener("click",function(){moveFire(1);});
-      audioF.addEventListener("ended",function(){if(!audioF.hidden)moveFire(1);});
-      function openTrack(t){
-        selectedF=t;positionF.textContent=(all.indexOf(t)+1)+" / "+all.length;
-        prevF.disabled=nextF.disabled=all.length<2;
-        playerF.hidden=false;
-        document.getElementById("fireSongTitle").textContent=t.title;
-        document.getElementById("fireSongArtist").textContent=[t.artist,t.genre,t.category].filter(Boolean).join(" · ");
-        document.getElementById("fireSongLyrics").textContent=t.lyrics||"";
-        document.getElementById("fireSongLyricsPanel").hidden=!t.lyrics;
-        pauseEpisodes();pauseSongs();clearEmbed();
-        audioF.pause();audioF.removeAttribute("src");audioF.hidden=!localAudio(t.file);
-        if(!audioF.hidden){audioF.src=t.file;audioF.load();var attempt=audioF.play();if(attempt&&attempt.catch)attempt.catch(function(){});}
-        linkF.hidden=!sunoLink(t.url);if(!linkF.hidden)linkF.href=t.url;
-        if(audioF.hidden&&!linkF.hidden){
-          var songId=t.url.slice("https://suno.com/song/".length);
-          embedF.title=t.title+" · 공식 Suno 재생기";
-          embedF.src="https://suno.com/embed/"+songId;
-          embedF.hidden=false;embedF.style.display="block";embedNoteF.hidden=false;
-        }
-        playerF.scrollIntoView({block:"nearest",behavior:"smooth"});
+      function hasLocal(t){return !!t&&localAudio(t.file);}
+      function markFire(){
+        var playing=hasLocal(selectedF)&&!audioF.paused;
+        playF.textContent=playing?"⏸":"▶︎";playF.setAttribute("aria-label",playing?"일시정지":"재생");
+        listF.querySelectorAll(".song-item").forEach(function(li){var active=all[Number(li.dataset.fireIndex)]===selectedF;li.classList.toggle("is-on",active);var b=li.querySelector(".si-play");if(b)b.textContent=active&&playing?"⏸":"▶︎";});
       }
+      function setEmbed(t){if(!sunoLink(t.url))return;embedF.title=t.title+" · 공식 Suno 재생기";embedF.src="https://suno.com/embed/"+t.url.slice("https://suno.com/song/".length);embedF.hidden=false;embedF.style.display="block";}
+      function renderLyricsF(t){
+        var el=$f("fireSongLyrics");el.replaceChildren();var h=document.createElement("p");h.className="sa-lyr-hint";h.textContent="등록 가사 · 싱크 미확인으로 줄 강조 없음";el.append(h);
+        String(t.lyrics||"").split("\n").forEach(function(line){if(!line.trim())return;var p=document.createElement("p");p.className="sa-lyr-line is-static";p.textContent=line;el.append(p);});el.scrollTop=0;
+      }
+      function tryPlayF(){if(!hasLocal(selectedF))return;var p=audioF.play();if(p&&p.catch)p.catch(function(){});}
+      function openTrack(t,autoplay,scroll){
+        if(!t)return;var same=t===selectedF,local=hasLocal(t);selectedF=t;
+        playerF.hidden=false;$f("fireSongArt").style.backgroundImage=cssUrl(artUrl(t));$f("fireSongArt").setAttribute("aria-label",t.title+" 앨범 자켓");
+        $f("fireSongTitle").textContent=t.title;$f("fireSongArtist").textContent=t.artist||"가수 미정";
+        $f("fireSongArtistAv").style.backgroundImage=cssUrl(artistArtUrl(t));$f("fireSongArtistAv").setAttribute("aria-label",(t.artist||"가수")+" 프로필");
+        $f("fireSongCategory").textContent=[t.category,t.gender,t.artistIsFictional?"가상 가수":""].filter(Boolean).join(" · ");$f("fireSongGenre").textContent=t.genre||"장르 미정";$f("fireSongLen").textContent=clock(t.duration);
+        positionF.textContent=(all.indexOf(t)+1)+" / "+all.length;prevF.disabled=nextF.disabled=all.length<2;
+        seekF.disabled=playF.disabled=repeatF.disabled=!local;allF.disabled=!all.every(hasLocal);
+        repeatF.setAttribute("aria-pressed",local&&repeat?"true":"false");
+        if(autoplay){pauseEpisodes();pauseSongs();}
+        if(!same||!local){audioF.pause();audioF.removeAttribute("src");audioF.load();clearEmbed();seekF.value=0;$f("fireSongCur").textContent="0:00";$f("fireSongDur").textContent=clock(t.duration);renderLyricsF(t);}
+        if(local){clearEmbed();embedNoteF.hidden=true;linkF.hidden=true;if(audioF.getAttribute("src")!==t.file){audioF.src=t.file;audioF.load();}if(autoplay)tryPlayF();}
+        else{embedNoteF.hidden=false;linkF.hidden=!sunoLink(t.url);if(!linkF.hidden)linkF.href=t.url;if(autoplay||!root.hidden)setEmbed(t);}
+        markFire();if(scroll)playerF.scrollIntoView({block:"nearest",behavior:"smooth"});
+      }
+      function moveFire(delta,wrap){if(!all.length)return;var i=all.indexOf(selectedF),n=i+delta;if(n<0)n=wrap?all.length-1:0;if(n>=all.length)n=wrap?0:all.length-1;openTrack(all[n],true,false);}
       function renderFire(){
         listF.replaceChildren();
         var query=q.value.trim().toLowerCase(),shown=all.filter(function(t){return [t.title,t.artist,t.category,t.genre].join(" ").toLowerCase().includes(query);});
         shown.forEach(function(t){
-          var b=document.createElement("button");b.type="button";b.className="au-btn";
-          b.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%;min-width:0;padding:12px;white-space:normal;overflow-wrap:anywhere";
-          var a=document.createElement("span"),nm=document.createElement("strong"),sub=document.createElement("small");
-          nm.textContent=t.title;sub.textContent=[t.category,t.artist,t.genre].filter(Boolean).join(" · ");sub.style.cssText="display:block;margin-top:3px;color:var(--ink-3)";
-          a.append(nm,sub);b.append(a,document.createTextNode("▶"));b.addEventListener("click",function(){openTrack(t);});listF.append(b);
+          var li=document.createElement("li");li.className="song-item";li.dataset.fireIndex=String(all.indexOf(t));
+          var top=document.createElement("div");top.className="si-top";
+          var art=document.createElement("span");art.className="si-art";art.style.backgroundImage=cssUrl(artUrl(t));art.setAttribute("role","img");art.setAttribute("aria-label",t.title+" 앨범 자켓");
+          var body=document.createElement("div");body.className="si-txt";
+          var title=document.createElement("p");title.className="si-t";title.textContent=t.title;
+          var row=document.createElement("p");row.className="si-a";
+          var av=document.createElement("span");av.className="si-who-av";av.style.backgroundImage=cssUrl(artistArtUrl(t));av.setAttribute("role","img");av.setAttribute("aria-label",(t.artist||"가수")+" 프로필");
+          var who=document.createElement("span");who.className="si-who";who.textContent=t.artist||"가수 미정";
+          var g=document.createElement("span");g.className="si-g";g.textContent=t.genre||"";
+          var len=document.createElement("span");len.className="si-len";len.textContent=clock(t.duration);
+          row.append(av,who,g,len);
+          var meta=document.createElement("p");meta.className="si-m";meta.textContent=t.category||"";
+          body.append(title,row,meta);
+          var btn=document.createElement("button");btn.type="button";btn.className="si-play";btn.textContent="▶︎";btn.setAttribute("aria-label",t.title+" 재생");
+          btn.addEventListener("click",function(e){e.stopPropagation();if(t===selectedF&&hasLocal(t)&&!audioF.paused)audioF.pause();else openTrack(t,true,true);});
+          top.append(art,body,btn);top.addEventListener("click",function(){openTrack(t,true,true);});li.append(top);
+          if(t.lyrics){var details=document.createElement("details");details.className="si-lyr";var summary=document.createElement("summary");summary.textContent="가사 보기";var p=document.createElement("p");p.textContent=t.lyrics;details.append(summary,p);li.append(details);}
+          listF.append(li);
         });
-        listF.hidden=!shown.length;emptyF.hidden=!!all.length;
+        listF.hidden=!shown.length;emptyF.hidden=!!all.length;markFire();
       }
+      prevF.addEventListener("click",function(){moveFire(-1,true);});nextF.addEventListener("click",function(){moveFire(1,true);});
+      playF.addEventListener("click",function(){if(!hasLocal(selectedF))return;if(audioF.paused)tryPlayF();else audioF.pause();});
+      repeatF.addEventListener("click",function(){if(!hasLocal(selectedF))return;repeat=!repeat;repeatF.setAttribute("aria-pressed",String(repeat));});
+      allF.addEventListener("click",function(){if(all.every(hasLocal)&&all.length)openTrack(all[0],true,false);});
+      seekF.addEventListener("input",function(){dragging=true;if(Number.isFinite(audioF.duration)&&audioF.duration>0)audioF.currentTime=Number(seekF.value)*audioF.duration/1000;});
+      seekF.addEventListener("change",function(){dragging=false;});
+      audioF.addEventListener("timeupdate",function(){if(Number.isFinite(audioF.duration)&&audioF.duration>0){if(!dragging)seekF.value=Math.round(audioF.currentTime/audioF.duration*1000);$f("fireSongDur").textContent=clock(audioF.duration);}$f("fireSongCur").textContent=clock(audioF.currentTime);});
+      audioF.addEventListener("loadedmetadata",function(){if(Number.isFinite(audioF.duration))$f("fireSongDur").textContent=clock(audioF.duration);});
+      audioF.addEventListener("play",function(){pauseEpisodes();pauseSongs();clearEmbed();markFire();});
+      audioF.addEventListener("pause",markFire);
+      audioF.addEventListener("ended",function(){if(!hasLocal(selectedF))return;var i=all.indexOf(selectedF);if(i<all.length-1)moveFire(1,false);else if(repeat){if(all.length===1){audioF.currentTime=0;tryPlayF();}else moveFire(1,true);}else markFire();});
+      document.addEventListener("play",function(e){if(e.target!==audioF&&e.target.tagName==="AUDIO"){if(!audioF.paused)audioF.pause();if(!embedF.hidden)clearEmbed();}},true);
       q.addEventListener("input",renderFire);
-      document.addEventListener("play",function(e){if(e.target===audioF){pauseEpisodes();pauseSongs();clearEmbed();}else if(e.target.tagName==="AUDIO"){if(!audioF.paused)audioF.pause();if(!embedF.hidden)clearEmbed();}},true);
+      new MutationObserver(function(){if(!root.hidden&&selectedF&&!hasLocal(selectedF)&&embedF.hidden)setEmbed(selectedF);}).observe(root,{attributes:true,attributeFilter:["hidden"]});
       fetch("data/radio/fire-safety-songs.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw Error("fire songs");return r.json();}).then(function(d){
         if(d.schema!=="fire-safety-songs@1"||!Array.isArray(d.tracks))throw Error("fire songs");
         all=d.tracks.filter(function(t){return t&&t.approved===true&&typeof t.title==="string"&&(localAudio(t.file)||sunoLink(t.url))&&(!t.publish_at||Date.parse(t.publish_at)<=Date.now());});
-        document.getElementById("fireSongCount").textContent=String(all.length);
-        document.getElementById("fireSongCount2").textContent=all.length+"곡";
-        q.hidden=!all.length; q.previousElementSibling.hidden=!all.length; renderFire();
+        $f("fireSongCount").textContent=String(all.length);$f("fireSongCount2").textContent=all.length+"곡";
+        q.hidden=!all.length;q.previousElementSibling.hidden=!all.length;renderFire();if(all.length)openTrack(all[0],false,false);
       }).catch(function(){emptyF.querySelector(".se-t").textContent="화안송 목록을 확인 중입니다.";});
     })();
     /* ── ⑥ Restore the selected panel/day without scrolling past its controls ── */
