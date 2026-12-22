@@ -973,6 +973,7 @@
     <nav class="rtabs radio-shortcuts" aria-label="듣기 메뉴">
       <button type="button" class="rtab" id="rtab-prog" aria-controls="view-prog"><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><rect x="3.6" y="5.2" width="16.8" height="15" rx="2.4"/><path d="M3.6 9.6h16.8M8.2 3.4v3.4M15.8 3.4v3.4"/></svg></span> 편성표</button>
       <button type="button" class="rtab" id="rtab-song" aria-controls="view-song"><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9.4 17.2V5.6l9.2-1.8v11.4"/><circle cx="6.6" cy="18" r="2.6"/><circle cx="15.8" cy="16.6" r="2.6"/></svg></span> 암기송 <span class="rtab-n" id="songCount">0</span></button>
+      <button type="button" class="rtab" id="rtab-fire-song" aria-controls="view-fire-song"><span class="rtab-ic" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3c2 4 5 5 5 9a5 5 0 0 1-10 0c0-2 2-4 3-6l2 3z"/><path d="M12 14v6m-3-3h6"/></svg></span> 화안송 <span class="rtab-n" id="fireSongCount">0</span></button>
     </nav>
     <section class="song-now" id="songNow" aria-label="현재 암기송" hidden>
       <img class="song-now-art" id="songNowArt" alt="" width="43" height="43">
@@ -1145,6 +1146,23 @@
       <p class="song-spec">🎧 곡이 쌓이면 이 목록이 자동으로 채워집니다 — 페이지를 고칠 필요 없이 파일과 목록 한 줄만 늘리면 됩니다.</p>
     </div>
   </div>
+  </div>
+  <div class="rview" id="view-fire-song" role="region" aria-labelledby="rtab-fire-song" hidden>
+    <div class="prog-bar"><div class="prog">
+      <h2 class="song-h">화재안전기준 암기송 <span class="song-h-n" id="fireSongCount2">0곡</span></h2>
+      <p class="song-sub">설비별 기준, 수치와 조건을 노래로 익힙니다.</p>
+      <label for="fireSongSearch" class="song-sub" style="display:block;margin-top:12px">곡 검색</label>
+      <input id="fireSongSearch" type="search" placeholder="설비명, 곡명 또는 가수" style="width:100%;box-sizing:border-box;margin:5px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card-soft);color:var(--ink);font:inherit" hidden>
+      <div class="song-empty" id="fireSongEmpty"><p class="se-t">첫 화안송을 준비하고 있습니다.</p><p class="se-d">검수된 곡이 등록되면 여기에서 들을 수 있습니다.</p></div>
+      <div id="fireSongPlayer" hidden style="margin:10px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--card-soft);min-width:0">
+        <h3 id="fireSongTitle" class="song-h" style="overflow-wrap:anywhere"></h3>
+        <p id="fireSongArtist" class="song-sub"></p>
+        <audio id="fireSongAudio" controls preload="metadata" style="width:100%;margin:10px 0" hidden></audio>
+        <a id="fireSongLink" class="au-btn" target="_blank" rel="noopener noreferrer" hidden>곡 듣기</a>
+        <details id="fireSongLyricsPanel"><summary style="cursor:pointer;font-weight:800;color:var(--ink)">가사 보기</summary><div id="fireSongLyrics" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.75;margin-top:9px;color:var(--ink)"></div></details>
+      </div>
+      <div id="fireSongList" style="display:grid;gap:8px;min-width:0" hidden></div>
+    </div></div>
   </div>
   <!-- ══ PROG-END ══ -->
   <script src="assets/fx-icons.js?v=1"></script>
@@ -2462,10 +2480,50 @@
       })
       .catch(function () { songsFailed = true; render([]); });
 
+    /* Separate fire-safety-song catalog; draft/unapproved tracks never enter the public list. */
+    (function initFireSongs(){
+      var root=document.getElementById("view-fire-song"), audioF=document.getElementById("fireSongAudio");
+      if(!root||!audioF)return;
+      var listF=document.getElementById("fireSongList"),emptyF=document.getElementById("fireSongEmpty"),q=document.getElementById("fireSongSearch"),playerF=document.getElementById("fireSongPlayer"),linkF=document.getElementById("fireSongLink"),all=[];
+      var localAudio=function(s){return /^audio\/fire-safety-songs\/[a-z0-9_-]+\.mp3(?:\?v=[a-z0-9._-]+)?$/i.test(s||"");};
+      var sunoLink=function(s){return /^https:\/\/suno\.com\/song\/[a-f0-9-]{36}$/i.test(s||"");};
+      function openTrack(t){
+        playerF.hidden=false;
+        document.getElementById("fireSongTitle").textContent=t.title;
+        document.getElementById("fireSongArtist").textContent=[t.artist,t.genre,t.category].filter(Boolean).join(" · ");
+        document.getElementById("fireSongLyrics").textContent=t.lyrics||"";
+        document.getElementById("fireSongLyricsPanel").hidden=!t.lyrics;
+        audioF.pause();audioF.removeAttribute("src");audioF.hidden=!localAudio(t.file);
+        if(!audioF.hidden){audioF.src=t.file;audioF.load();}
+        linkF.hidden=!sunoLink(t.url);if(!linkF.hidden)linkF.href=t.url;
+        playerF.scrollIntoView({block:"nearest",behavior:"smooth"});
+      }
+      function renderFire(){
+        listF.replaceChildren();
+        var query=q.value.trim().toLowerCase(),shown=all.filter(function(t){return [t.title,t.artist,t.category,t.genre].join(" ").toLowerCase().includes(query);});
+        shown.forEach(function(t){
+          var b=document.createElement("button");b.type="button";b.className="au-btn";
+          b.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%;min-width:0;padding:12px;white-space:normal;overflow-wrap:anywhere";
+          var a=document.createElement("span"),nm=document.createElement("strong"),sub=document.createElement("small");
+          nm.textContent=t.title;sub.textContent=[t.category,t.artist,t.genre].filter(Boolean).join(" · ");sub.style.cssText="display:block;margin-top:3px;color:var(--ink-3)";
+          a.append(nm,sub);b.append(a,document.createTextNode("▶"));b.addEventListener("click",function(){openTrack(t);});listF.append(b);
+        });
+        listF.hidden=!shown.length;emptyF.hidden=!!all.length;
+      }
+      q.addEventListener("input",renderFire);
+      document.addEventListener("play",function(e){if(e.target===audioF){pauseEpisodes();pauseSongs();}else if(e.target.tagName==="AUDIO"&&!audioF.paused)audioF.pause();},true);
+      fetch("data/radio/fire-safety-songs.json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw Error("fire songs");return r.json();}).then(function(d){
+        if(d.schema!=="fire-safety-songs@1"||!Array.isArray(d.tracks))throw Error("fire songs");
+        all=d.tracks.filter(function(t){return t&&t.approved===true&&typeof t.title==="string"&&(localAudio(t.file)||sunoLink(t.url))&&(!t.publish_at||Date.parse(t.publish_at)<=Date.now());});
+        document.getElementById("fireSongCount").textContent=String(all.length);
+        document.getElementById("fireSongCount2").textContent=all.length+"곡";
+        q.hidden=!all.length; q.previousElementSibling.hidden=!all.length; renderFire();
+      }).catch(function(){emptyF.querySelector(".se-t").textContent="화안송 목록을 확인 중입니다.";});
+    })();
     /* ── ⑥ Restore the selected panel/day without scrolling past its controls ── */
     function restoreView(){
       var h = (window.location.hash || "").slice(1);
-      if (h === "song") { showView("song", { keepHash: true }); return; }
+      if (h === "song" || h === "fire-song") { showView(h, { keepHash: true }); return; }
       var program=/^prog-(mon|tue|wed|thu|fri|sat|sun)(?:-(\d{4}-\d{2}-\d{2}))?$/.exec(h);
       if (h === "prog" || program) {
         var day = program ? program[1] : todayProgramDay();
