@@ -1647,8 +1647,17 @@
         function valid(item, path) {
           return item && item.path === path && /^[a-f0-9]{40}$/.test(item.sha);
         }
-        if (!a || !a.title || !valid(a.thumb, SERIES_THUMB_DIR + key + ".jpg") ||
-            !valid(a.still, SERIES_CARD_DIR + key + ".jpg") ||
+        /* 12/22 승인된 4작품 R3: 일괄 웹 등록 경로만 확장. 기존 및 다른 작품의 경로 제한 유지. */
+        var r3 = {
+          "mon-d": ["r3-mon-d-card-kanghaejun.jpg", "r3-mon-d-card-baejunseok.jpg"],
+          "tue-d": ["r3-tue-d-card-eric.jpg", "r3-tue-d-card-jinsoyul.jpg"],
+          "thu-d": ["r3-thu-d-card-kwonsiwan.jpg", "r3-thu-d-card-minsera.jpg"],
+          "wed-c": ["r3-wed-c-card-yunseogyeom.jpg", "r3-wed-c-card-jangmujin.jpg"]
+        }[key];
+        var batchRoot = "webtoons/cast/s2-2026-12-22/";
+        if (!a || !a.title ||
+            !(valid(a.thumb, SERIES_THUMB_DIR + key + ".jpg") || (r3 && valid(a.thumb, batchRoot + "r3-" + key + "-thumb.jpg"))) ||
+            !(valid(a.still, SERIES_CARD_DIR + key + ".jpg") || (r3 && valid(a.still, batchRoot + "r3-" + key + "-still.jpg"))) ||
             !Array.isArray(a.cast) || a.cast.length !== 3) return;
         if (!a.cast.every(function (item) {
           var file = item && String(item.path).split("/").pop();
@@ -1657,10 +1666,10 @@
             "thu-d": "03-card-jungharam-r2.jpg",
             "wed-c": "03-card-maehwa-r2.jpg"
           }[key];
-          return /^03-card-[a-z0-9-]+[.]jpg$/.test(file) && (
-            valid(item, "webtoons/cast/s2-2026-12-22/" + key + "/" + file) ||
-            (approvedBatchCard === file && valid(item, "webtoons/cast/s2-2026-12-22/" + approvedBatchCard))
-          );
+          return (/^03-card-[a-z0-9-]+[.]jpg$/.test(file) && (
+            valid(item, batchRoot + key + "/" + file) ||
+            (approvedBatchCard === file && valid(item, batchRoot + approvedBatchCard))
+          )) || !!(r3 && r3.indexOf(file) !== -1 && valid(item, batchRoot + file));
         })) return;
         seriesArt[key] = a;
       });
