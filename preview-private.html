@@ -1642,11 +1642,16 @@
     function registerArt(entries) {
       seriesArt = Object.create(null);
       Object.keys(entries || {}).forEach(function (key) {
-        if (!/^(mon|tue|wed|thu|fri|sat|sun)-[cd]$/.test(key)) return;
         var a = entries[key];
         function valid(item, path) {
           return item && item.path === path && /^[a-f0-9]{40}$/.test(item.sha);
         }
+        if (key === "tue-a-moraebaram") {
+          var root = "webtoons/tue-a-moraebaram-2026-12-22/";
+          if (a && a.title === "모래바람을 기록하는 열차" && valid(a.thumb, root + "thumb.jpg") && valid(a.still, root + "still.jpg") && Array.isArray(a.cast) && a.cast.length === 3 && ["card-harin.jpg", "card-dohyun.jpg", "card-seorin.jpg"].every(function (file, i) { return valid(a.cast[i], root + file); })) seriesArt[key] = a;
+          return;
+        }
+        if (!/^(mon|tue|wed|thu|fri|sat|sun)-[cd]$/.test(key)) return;
         /* 12/22 승인된 4작품 R3: 일괄 웹 등록 경로만 확장. 기존 및 다른 작품의 경로 제한 유지. */
         var r3 = {
           "mon-d": ["r3-mon-d-card-kanghaejun.jpg", "r3-mon-d-card-baejunseok.jpg"],
@@ -2184,6 +2189,7 @@
       /* 새 A라인업 7편 (2026-12-16~) */
       "mon": "화염의 공학도",
       "tue-a": "시크릿 테이크",
+      "tue-a-moraebaram": "모래바람을 기록하는 열차",
       "wed": "코드 레드: 119",
       "thu": "네온 사인 아래서",
       "fri": "조선 방재실록",
@@ -2367,7 +2373,7 @@
       return m ? m[1] + "-" + m[2] : "";
     }
     /* 요일 칸의 작품 키 — A는 새 A라인업 키(접미사 없음), B는 요일-b (2026-12-16) */
-    var A_SLOT_KEY = { mon: "mon", tue: "tue-a", wed: "wed", thu: "thu", fri: "fri", sat: "sat", sun: "sun" };
+    var A_SLOT_KEY = { mon: "mon", tue: "tue-a-moraebaram", wed: "wed", thu: "thu", fri: "fri", sat: "sat", sun: "sun" };
     function slotKey(day, ab) {
       if (/^[b-d]$/.test(ab)) return day + "-" + ab;
       return A_SLOT_KEY[day] || (day + "-a");
