@@ -1168,7 +1168,8 @@
         <p id="fireSongArtist" class="song-sub"></p>
         <audio id="fireSongAudio" controls preload="metadata" style="width:100%;margin:10px 0" hidden></audio>
         <iframe id="fireSongEmbed" title="화안송 공식 Suno 재생기" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height:240px;border:0;border-radius:12px;margin:10px 0;background:var(--card-soft)" hidden></iframe>
-        <p id="fireSongEmbedNote" class="song-sub" hidden>사이트 내 공식 스트리밍 · 재생 버튼을 눌러 주세요.</p>
+        <p id="fireSongEmbedNote" class="song-sub" hidden>공식 스트리밍은 자동 다음 곡을 지원하지 않습니다. 이전·다음 곡으로 이동할 수 있습니다.</p>
+        <div id="fireSongNav" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0"><button type="button" id="fireSongPrev" class="au-btn" aria-label="이전 화안송">◀ 이전 곡</button><span id="fireSongPosition" class="song-sub" aria-live="polite"></span><button type="button" id="fireSongNext" class="au-btn" aria-label="다음 화안송">다음 곡 ▶</button></div>
         <a id="fireSongLink" class="au-btn" target="_blank" rel="noopener noreferrer" hidden>재생이 안 되면 Suno에서 듣기</a>
         <details id="fireSongLyricsPanel"><summary style="cursor:pointer;font-weight:800;color:var(--ink)">가사 보기</summary><div id="fireSongLyrics" style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.75;margin-top:9px;color:var(--ink)"></div></details>
       </div>
@@ -2501,7 +2502,13 @@
       clearEmbed();
       var localAudio=function(s){return /^audio\/fire-safety-songs\/[a-z0-9_-]+\.mp3(?:\?v=[a-z0-9._-]+)?$/i.test(s||"");};
       var sunoLink=function(s){return /^https:\/\/suno\.com\/song\/[a-f0-9-]{36}$/i.test(s||"");};
+      var selectedF=null,prevF=document.getElementById("fireSongPrev"),nextF=document.getElementById("fireSongNext"),positionF=document.getElementById("fireSongPosition");
+      function moveFire(delta){if(!all.length)return;var i=all.indexOf(selectedF);if(i<0)i=0;openTrack(all[(i+delta+all.length)%all.length]);}
+      prevF.addEventListener("click",function(){moveFire(-1);});nextF.addEventListener("click",function(){moveFire(1);});
+      audioF.addEventListener("ended",function(){if(!audioF.hidden)moveFire(1);});
       function openTrack(t){
+        selectedF=t;positionF.textContent=(all.indexOf(t)+1)+" / "+all.length;
+        prevF.disabled=nextF.disabled=all.length<2;
         playerF.hidden=false;
         document.getElementById("fireSongTitle").textContent=t.title;
         document.getElementById("fireSongArtist").textContent=[t.artist,t.genre,t.category].filter(Boolean).join(" · ");
@@ -2509,7 +2516,7 @@
         document.getElementById("fireSongLyricsPanel").hidden=!t.lyrics;
         pauseEpisodes();pauseSongs();clearEmbed();
         audioF.pause();audioF.removeAttribute("src");audioF.hidden=!localAudio(t.file);
-        if(!audioF.hidden){audioF.src=t.file;audioF.load();}
+        if(!audioF.hidden){audioF.src=t.file;audioF.load();var attempt=audioF.play();if(attempt&&attempt.catch)attempt.catch(function(){});}
         linkF.hidden=!sunoLink(t.url);if(!linkF.hidden)linkF.href=t.url;
         if(audioF.hidden&&!linkF.hidden){
           var songId=t.url.slice("https://suno.com/song/".length);
