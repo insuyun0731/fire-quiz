@@ -115,6 +115,14 @@
     }
     .wt-errata b { flex: 0 0 auto; font-weight: 800; color: #8a5a00; }
     .wt-errata time { flex: 0 0 auto; margin-left: auto; color: #a07b2b; font-weight: 700; font-size: 11.5px; }
+    /* 12/22 화 B 한정: 원화 수정이 불가능한 안전 정정 장면은 원화에 겹치지 않게 독립 편집한다. */
+    .wt-page.wt-b-correction { padding: 0; background: transparent; }
+    .wt-b-correction-card { position: relative; box-sizing: border-box; padding: clamp(20px, 6vw, 48px); background: radial-gradient(ellipse at 100% 0%, #2f425b 0%, #142137 40%, #101726 100%); color: #f7efe2; border: 1px solid #a47e46; margin: 0 0 10px; min-height: 200px; }
+    .wt-b-correction-card::before { content: ""; display: block; width: 42px; height: 2px; background: #b8995d; margin-bottom: 17px; }
+    .wt-b-correction-card h2 { font-size: clamp(16px,4vw,24px); line-height: 1.35; color: #e4c68d; margin: 0 0 10px; letter-spacing: -.025em; }
+    .wt-b-correction-card .wt-b-speaker { display: block; color: #93c4dc; font-weight: 800; font-size: clamp(14px,3.8vw,19px); margin: 0 0 9px; }
+    .wt-b-correction-card p { margin: 0 0 11px; font-size: clamp(16px,4.2vw,24px); font-weight: 600; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
+    .wt-b-correction-card p:last-child { margin-bottom: 0; }
 
 
     /* ── 회차 이동 (제3화 ↔ 제4화) ── */
@@ -1416,10 +1424,14 @@
       S.urls = [];
     }
 
+    function approvedTueBScene(s) {
+      return /^drafts\/webtoons\/tueb-s2-ep01-2026-12-22\/p(?:000|002|005|006|007|008|009|010|013|016|017|018|020|021)\.jpg$/.test(String(s || ""));
+    }
+
     function resolveSrc(base, src) {
       var s = String(src || "").replace(/^\.\//, "");
       if (!s) return "";
-      if (/^webtoons\//.test(s) || /^https?:/.test(s)) return s;
+      if (/^webtoons\//.test(s) || /^https?:/.test(s) || approvedTueBScene(s)) return s;
       return base ? base + "/" + s : s;
     }
 
@@ -1934,7 +1946,7 @@
           src = c0 ? c0.src : "";
         }
         if (!src) return "";
-        var full = /^webtoons\//.test(src) || /^https?:/.test(src)
+        var full = /^webtoons\//.test(src) || /^https?:/.test(src) || approvedTueBScene(src)
           ? String(src)
           : base + "/" + String(src).replace(/^\.\//, "");
         thumbRemember(ep.id, ep.updated_at || ep.revision || "", full);
@@ -3376,6 +3388,16 @@
         if (cut.act) frag.appendChild(actRow(cut.act));
         var sec = el("section", "wt-page");
         sec.id = cut.id || ("cut-" + pad2(idx + 1));
+        if (ep.id === "2026-12-22-serial-tue-b-s2-ep01" && ep.release_revision === "dot-corrected-r1" && cut.editorialCard && Array.isArray(cut.editorialCard.lines)) {
+          var info = cut.editorialCard;
+          sec.classList.add("wt-b-correction");
+          var card = el("div", "wt-b-correction-card");
+          var label = el("h2"); label.textContent = info.tag || "기록"; card.appendChild(label);
+          var speaker = el("span", "wt-b-speaker"); speaker.textContent = info.speaker || ""; card.appendChild(speaker);
+          info.lines.forEach(function (line) { var lineNode = el("p"); lineNode.textContent = String(line); card.appendChild(lineNode); });
+          var numberTag = el("span", "wt-cno"); numberTag.textContent = cut.number || cut.id; card.setAttribute("data-cut-no", cut.number || cut.id); card.appendChild(numberTag);
+          sec.appendChild(card); frag.appendChild(sec); return;
+        }
         var box = el("div", "wt-cut");
         var img = el("img");
         img.width = cut.width || 780;
