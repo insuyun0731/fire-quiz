@@ -9,8 +9,8 @@ function node(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.
 function update(){
  const total=bank.items.length,count=bank.items.filter(q=>Number.isInteger(state.answers[q.id])).length;
  $("count").textContent=count+" / "+total+" 응답";$("progress").value=count;
- const secs=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));$("timer").textContent=String(Math.floor(secs/60)).padStart(2,"0")+":"+String(secs%60).padStart(2,"0");
- if(secs===0&&!state.ended)end($("form").contains(document.activeElement));
+ const secs=Math.max(0,Math.ceil((state.deadline-Date.now())/1000));$("timer").textContent=secs===0&&!state.ended?"시간 초과 · 계속 풀이":String(Math.floor(secs/60)).padStart(2,"0")+":"+String(secs%60).padStart(2,"0");
+ // Time is advisory. Only explicit form submission reveals answers.
 }
 function render(){
  const list=$("items");list.replaceChildren();
@@ -20,10 +20,10 @@ function render(){
   q.options.forEach((txt,k)=>{
    const la=node("label",null,"choice"),inpt=node("input");inpt.type="radio";inpt.name=q.id;inpt.value=String(k);inpt.checked=selected===k;inpt.disabled=state.ended;
    inpt.addEventListener("change",()=>{state.answers[q.id]=k;save();update();});la.append(inpt,notationNode("span",(k+1)+". "+txt));
-   if(state.ended){if(k===q.answer){la.classList.add("good");la.append(node("strong","정답"));}else if(k===selected)la.classList.add("bad");}
+   if(state.ended){if(k===q.answer){la.classList.add("good");la.append(node("strong",k===selected?"내 답 · 정답":"정답","oq-answer-mark"));}else if(k===selected){la.classList.add("bad");la.append(node("strong","내 답 · 오답","oq-answer-mark"));}}
    f.append(la);
   });
-  if(state.ended){const n=notationNode("p","해설: "+q.explain,"note");if(q.source){n.append(document.createElement("br"));const a=node("a",q.source.label);a.href=q.source.url;a.target="_blank";a.rel="noopener noreferrer";n.append(a);}f.append(n);}
+  if(state.ended){if(!Number.isInteger(selected))f.append(node("p","내 답: 미응답","oq-unanswered"));const n=notationNode("p","해설: "+q.explain,"note");if(q.source){n.append(document.createElement("br"));const a=node("a",q.source.label);a.href=q.source.url;a.target="_blank";a.rel="noopener noreferrer";n.append(a);}f.append(n);}
   const pad=node("details",null,"oq-scratch"), summary=node("summary","필기 공간"), surface=node("div",null,"oq-scratchpad");
   pad.open=openPads.has(q.id);
   pad.addEventListener("toggle",()=>{if(pad.open)openPads.add(q.id);else openPads.delete(q.id);});
@@ -33,7 +33,7 @@ function render(){
  $("form").querySelector(".submit").hidden=state.ended;
 }
 function end(focus){
- state.ended=true;if(!state.completedAt)state.completedAt=Date.now();save();clearInterval(tick);render();update();$("results").hidden=false;
+ if(!state.ended)state.endReason="manual";state.ended=true;if(!state.completedAt)state.completedAt=Date.now();save();clearInterval(tick);render();update();$("results").hidden=false;
  const all=bank.items.filter(q=>state.answers[q.id]===q.answer);
  $("score").textContent=all.length+" / 50 정답 · 기술사 "+all.filter(q=>q.group==="pe").length+"/35 · 화재안전기준 "+all.filter(q=>q.group==="nf").length+"/15";
  if(focus)$("results-title").focus();
@@ -46,11 +46,13 @@ function focusFirstQuestion(){
 function open(moveFocus=false){
  $("start").hidden=true;$("tracker").hidden=false;$("form").hidden=false;
  if(state.ended){end(false);return;}
- render();update();if(!state.ended){tick=setInterval(update,1000);if(moveFocus)focusFirstQuestion();}
+ clearInterval(tick);render();update();if(!state.ended){tick=setInterval(update,1000);if(moveFocus)focusFirstQuestion();}
 }
 $("start").addEventListener("click",()=>{state={deadline:Date.now()+25*60000,answers:{},ended:false};save();open(true);});
 $("form").addEventListener("submit",e=>{e.preventDefault();if(!state.ended)end(true);});
 $("reset").addEventListener("click",()=>{$("results").hidden=true;state={deadline:Date.now()+25*60000,answers:{},ended:false};save();open(true);});
+// Legacy auto-graded attempts and voluntarily graded attempts can be reopened explicitly. Keep every selected answer and original deadline.
+const resume=node("button","기존 답 유지하고 계속 풀기","primary");resume.type="button";resume.id="oq-resume";$("results").insertBefore(resume,$("reset"));resume.addEventListener("click",()=>{if(!state?.ended)return;state.ended=false;delete state.completedAt;delete state.endReason;save();$("results").hidden=true;open(false);});
 const defaults={active:"w01-d01-r2",rounds:[
  {id:"w01-d01-r2",label:"제1강 · 연소의 성질과 반응식",file:"objective-w01-d01-r2.json"},
  {id:"2026-12-20-v1",label:"2026년 12월 20일 · 연습 회차",file:"objective-2026-12-20-v1.json"}
