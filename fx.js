@@ -7090,7 +7090,7 @@
                 (entry.status&&!['approved','published','released'].includes(entry.status))||
                 (entry.publishedAt&&!(Date.parse(entry.publishedAt)<=Date.now()))||
                 typeof entry.title!=='string'||!entry.title.trim())return false;
-            return !!localAsset(entry.href,/^(?:study\.html|special\/[a-z0-9-]+\.html|regular\/(?:v5-l001|12w-d01)\.html)(?:#[a-zA-Z0-9_-]+)?$/);
+            return !!localAsset(entry.href,/^(?:study\.html|special\/[a-z0-9-]+\.html|regular\/(?:v5-l001|12w-d(?:0[1-9]|[1-6]\d|7[0-2]))\.html)(?:#[a-zA-Z0-9_-]+)?$/);
           }).sort(([a],[b])=>b.localeCompare(a)).filter((row,i,rows)=>{
             const [day,entry]=row;
             const key=entry.href.split('#')[0];
@@ -7155,7 +7155,7 @@
             const validManifest=meta?.schema==='fire-quiz/home-lesson@1';
             renderNewspaperArchive(validManifest?meta:null,d);
             const row=validManifest ? (meta.featured?.[d]||meta.lessons?.[d]) : null;
-            const href=localAsset(row?.href,/^(?:study\.html|special\/[a-z0-9-]+\.html|regular\/(?:v5-l001|12w-d01)\.html)(?:#[a-zA-Z0-9_-]+)?$/);
+            const href=localAsset(row?.href,/^(?:study\.html|special\/[a-z0-9-]+\.html|regular\/(?:v5-l001|12w-d(?:0[1-9]|[1-6]\d|7[0-2]))\.html)(?:#[a-zA-Z0-9_-]+)?$/);
             if(!href||typeof row.title!=='string'||!row.title.trim()){
               clearFrontpage('오늘 공개된 교안이 아직 없습니다.');return;
             }
