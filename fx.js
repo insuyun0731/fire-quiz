@@ -8259,6 +8259,32 @@
     return {panel:best,rid:roundOf(best),el:best,b:-1,sig:sigOf(best),rect:rect};
   }
 
+  /* The objective reader is narrower than the screen. Its blank side margins
+     are also scratch space, but only within the vertical question range.
+     Use the already-stable question panel anchor (block 0 / @question). */
+  function objectiveGutterAt(x,y,target) {
+    if(!objectivePen || !root || !Number.isFinite(x) || !Number.isFinite(y) ||
+       x<0 || x>=window.innerWidth || y<0 || y>=window.innerHeight)return null;
+    var t=target || document.elementFromPoint(x,y);
+    if(!t || t.ownerDocument!==document || !t.closest ||
+       t.closest("header,nav,footer,.topbar,.tracker,.results,.intro,.submit,[role=navigation],.sim-wrap,.fx-pen-bar,.fx-pen-tab,.fx-er-float,.fx-er-quick,.fx-pen-hint,.fx-er-ring") ||
+       isInteractive(t,true))return null;
+    var ps=root.querySelectorAll(PANEL_SEL),best=null,rect=null,gap=Infinity,lo=Infinity,hi=-Infinity;
+    for(var i=0;i<ps.length;i++){
+      var p=ps[i];
+      if(p.offsetParent===null)continue;
+      var r=inkRect(p);
+      if(r.width<2 || r.height<2)continue;
+      lo=Math.min(lo,r.top);hi=Math.max(hi,r.bottom);
+      var d=Math.max(r.top-y,y-r.bottom,0);
+      if(d<gap){gap=d;best=p;rect=r;}
+    }
+    if(!best || y<lo || y>hi || gap>24 ||
+       (gap===0 && x>=rect.left && x<=rect.right) ||
+       !(t===best || t.contains(best)))return null;
+    return {panel:best,rid:roundOf(best),el:best,b:0,sig:sigOf(best),rect:rect};
+  }
+
   /* ── 좌표: 블록 안의 비율 ───────────────────────────────── */
   function anchorAt(x, y) {
     var doc=document,sel=PANEL_SEL,dx=x,dy=y;
@@ -8273,7 +8299,7 @@
       if (!t || t === canvas || (bar && bar.contains(t)) || (hintEl && t === hintEl) || (btn && t === btn)) continue;
       if (t.closest && t.closest(sel)) { node = t; break; }
     }
-    if (!node) return lessonGutterAt(x,y);
+    if (!node) return objectiveGutterAt(x,y) || lessonGutterAt(x,y);
     var p = node.closest(sel);
     if (!p) return null;
     var anc = node;
@@ -8508,7 +8534,7 @@
     if (live === penArmed) return;
     penArmed = live;
     document.documentElement.classList.toggle("fx-pen-input-on", live);
-    if(!live){document.documentElement.classList.remove("fx-stylus-gesture");if(embedPen)embedPen.doc.documentElement.classList.remove("fx-stylus-gesture");}
+    if(!live){document.documentElement.classList.remove("fx-stylus-gesture","fx-objective-gutter-gesture");if(embedPen)embedPen.doc.documentElement.classList.remove("fx-stylus-gesture");}
     if(embedPen)embedPen.doc.documentElement.classList.toggle("fx-embedded-ink",live);
   }
   function penArmAllowed() { return !!(st.on && !st.hide); }
@@ -8940,6 +8966,7 @@
     ".fx-pen-layer.on{display:block}",
     "html.fx-pen-input-on #oq-main .oq-question{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}",
     "html.fx-pen-input-on.fx-stylus-gesture #oq-main .oq-question{touch-action:none}",
+    "html.fx-pen-input-on.fx-objective-gutter-gesture body.oq-page{touch-action:none;-webkit-user-select:none;user-select:none}",
     "html.fx-pen-input-on :is(.round-panel,.container){touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}",
     "html.fx-pen-input-on.fx-stylus-gesture :is(.round-panel,.container){touch-action:none}",
     "html.fx-pen-input-on :is(.round-panel,.container,#oq-main .oq-question) :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:pan-x pan-y pinch-zoom!important}",
@@ -10151,7 +10178,7 @@
       if (inContent(e.target)) return true;
       // Expand only pen/mouse ink. Finger scrolling and controls use their
       // existing native routes even when the reader's note gutters are open.
-      return e.pointerType!=="touch" && !!lessonGutterAt(e.clientX,e.clientY,e.target);
+      return e.pointerType!=="touch" && !!(objectiveGutterAt(e.clientX,e.clientY,e.target) || lessonGutterAt(e.clientX,e.clientY,e.target));
     }
     function relevant(e) {
       var t=e.target;
@@ -10159,13 +10186,15 @@
     }
     function block(e) { e.preventDefault(); e.stopImmediatePropagation(); }
     // Let native touch gestures drive scrolling and pinch zoom. Lock only the stylus sequence.
-    function stylusGesture(on) {
+    function stylusGesture(on,gutter) {
       document.documentElement.classList.toggle("fx-stylus-gesture",!!on);
+      document.documentElement.classList.toggle("fx-objective-gutter-gesture",!!on && !!gutter);
       if(embedPen)embedPen.doc.documentElement.classList.toggle("fx-stylus-gesture",!!on);
     }
     listen("pointerover",function(e){
       if(e.pointerType==="touch" && inkPointer===null)stylusGesture(false);
-      else if(isPenPtr(e) && penArmAllowed() && eligible(e))stylusGesture(true);
+      else if(isPenPtr(e) && penArmAllowed() && eligible(e) && inkPointer===null)stylusGesture(true,!!objectiveGutterAt(e.clientX,e.clientY,e.target));
+      else if(isPenPtr(e) && inkPointer===null)stylusGesture(false);
     });
     function handleBarrel(e) {
       if (!barrelHeld(e)) return false;
@@ -10213,7 +10242,7 @@
         // No manual scrollBy: the browser keeps scrolling momentum and pinch.
         return;
       }
-      if(isPenPtr(e) && penArmAllowed() && eligible(e))stylusGesture(true);
+      if(isPenPtr(e) && penArmAllowed() && eligible(e))stylusGesture(true,!!objectiveGutterAt(e.clientX,e.clientY,e.target));
       if(handleBarrel(e))return;
       if(isPenPtr(e)){penSeenAt=nowMs();delete blockedSide[e.pointerId];sideMouseUntil=0;}
       if(!penArmAllowed() || !eligible(e) || (inkPointer!==null && inkPointer!==e.pointerId) ||
