@@ -7834,7 +7834,7 @@
   var EMBED_PANELS=".lesson-page[id], main > section[id]";
   // Nested overflow containers become independent gesture targets in mobile
   // browsers. Static learning content is writable; real controls stay native.
-  var INK_RAILS="table,.sp-table,.depth-table,[class*=table-scroll],.sp02-figure-scroll,[class*=figure-scroll],.formula,pre,p:has(>math[display=block]),div:has(>math[display=block])";
+  var INK_RAILS="table,.sp-table,.depth-table,.tbl-scroll,[class*=table-scroll],.sp02-figure-scroll,[class*=figure-scroll],.formula,pre,p:has(>math[display=block]),div:has(>math[display=block]),math[display=block],.math.display";
   function mountEmbeddedInk(frame, lesson) {
     if(quizPen || penPage!=="study.html" || !frame.matches("iframe.ed-special-frame"))return;
     var doc=frame.contentDocument;
@@ -7848,7 +7848,7 @@
     embedPen={frame:frame,doc:doc,lesson:lesson,events:events,observer:observer};
     var inkStyle=doc.createElement("style");
     inkStyle.textContent="html.fx-embedded-ink :is("+EMBED_PANELS+"){touch-action:none;-webkit-user-select:none;user-select:none}"+
-      "html.fx-embedded-ink :is("+EMBED_PANELS+") :is("+INK_RAILS+"):not(.sim-wrap *,[data-simulator] *){touch-action:none!important}"+
+      "html.fx-embedded-ink :is("+EMBED_PANELS+") :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:none!important}"+
       "html.fx-embedded-ink :is(input,textarea,[contenteditable]:not([contenteditable=false])){user-select:text}";
     doc.head.append(inkStyle);
     doc.documentElement.classList.toggle("fx-embedded-ink",penArmAllowed());
@@ -8937,7 +8937,7 @@
     ".fx-pen-layer.on{display:block}",
     "html.fx-pen-input-on #oq-main .oq-question{touch-action:none}",
     "html.fx-pen-input-on :is(.round-panel,.container){touch-action:none;-webkit-user-select:none;user-select:none}",
-    "html.fx-pen-input-on :is(.round-panel,.container) :is("+INK_RAILS+"):not(.sim-wrap *,[data-simulator] *){touch-action:none!important}",
+    "html.fx-pen-input-on :is(.round-panel,.container,#oq-main .oq-question) :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:none!important}",
     "html.fx-pen-input-on :is(.round-panel,.container) :is(input,textarea,[contenteditable]:not([contenteditable=false])){-webkit-user-select:text;user-select:text}",
     
     /* 도구 바 — body 직속 · 화면 하단 고정 (스크롤·확대와 무관) */
