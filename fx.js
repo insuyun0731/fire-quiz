@@ -8935,7 +8935,7 @@
 
     ".fx-pen-layer{position:fixed;left:0;top:0;z-index:15;display:none;pointer-events:none!important;will-change:transform}",
     ".fx-pen-layer.on{display:block}",
-    "html.fx-pen-input-on #oq-main .oq-question{touch-action:none}",
+    "html.fx-pen-input-on #oq-main .oq-question{touch-action:none;-webkit-user-select:none;user-select:none}",
     "html.fx-pen-input-on :is(.round-panel,.container){touch-action:none;-webkit-user-select:none;user-select:none}",
     "html.fx-pen-input-on :is(.round-panel,.container,#oq-main .oq-question) :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:none!important}",
     "html.fx-pen-input-on :is(.round-panel,.container) :is(input,textarea,[contenteditable]:not([contenteditable=false])){-webkit-user-select:text;user-select:text}",
@@ -10185,6 +10185,8 @@
       if(relevant(e) && (isPenPtr(e) || nowMs()<sideMouseUntil)) block(e);
     },true);
     listen("selectstart",function(e){
+      // selectstart does not carry pointerType. A quiz label is still inkable while pen mode is active.
+      if(penArmAllowed() && quizChoiceInkTarget(e.target)){block(e);return;}
       if(eligible(e) && (penArmAllowed() || nowMs()<sideMouseUntil)) block(e);
     },true);
     listen("pointerdown", function(e) {
@@ -10247,8 +10249,11 @@
       end(e);
     },true);
     listen("click",function(e){
+      // Chromium can emit a compatibility mouse click after a pen stroke on a label.\n      // Do not let it select an answer. Real radio inputs, finger presses, and keyboard clicks stay native.
+      var penClick=isPenPtr(e) || (e.detail>0 && (!e.pointerType || e.pointerType==="mouse") &&
+          lastPointerType==="pen" && nowMs()-penSeenAt<550);
       if((e.pointerType==="touch" && blockedPalm[e.pointerId]) ||
-         (isPenPtr(e) && (blockedSide[e.pointerId] ||
+         (penClick && (blockedSide[e.pointerId] ||
           (penArmAllowed() && quizChoiceInkTarget(e.target)))))block(e);
     },true);
     listen("pointercancel",function(e){
