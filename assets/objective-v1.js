@@ -16,10 +16,10 @@ function render(){
  const list=$("items");list.replaceChildren();
  for(const [num,q] of bank.items.entries()){
   const selected=state.answers[q.id];
-  const f=node("fieldset",null,"question oq-question"),l=node("legend",null,"oq-legend");f.dataset.key=bank.edition+":"+q.id;l.append(node("span",q.group==="pe"?"기술사":"화재안전기준","badge"),notation((num+1)+". "+q.stem));f.append(l);
+  const f=node("fieldset",null,"question oq-question"),l=node("legend",null,"oq-legend");f.dataset.key=bank.edition+":"+q.id;l.append(node("span",q.group==="pe"?"기술사":"화재안전기준","badge"),notation((num+1)+". "+q.stem));if(state.ended){const answered=Number.isInteger(selected), wasRight=answered&&selected===q.answer;f.classList.add(wasRight?"oq-graded-correct":answered?"oq-graded-wrong":"oq-graded-unanswered");l.append(node("strong",wasRight?"✓ 정답":answered?"✕ 오답":"— 미응답","oq-question-status"));}f.append(l);
   q.options.forEach((txt,k)=>{
    const la=node("label",null,"choice"),inpt=node("input");inpt.type="radio";inpt.name=q.id;inpt.value=String(k);inpt.checked=selected===k;inpt.disabled=state.ended;
-   inpt.addEventListener("change",()=>{state.answers[q.id]=k;save();update();});la.append(inpt,notationNode("span",(k+1)+". "+txt));
+   inpt.addEventListener("change",()=>{state.answers[q.id]=k;save();update();});la.append(inpt,notationNode("span",(k+1)+". "+txt,"oq-choice-text"));
    if(state.ended){if(k===q.answer){la.classList.add("good");la.append(node("strong",k===selected?"내 답 · 정답":"정답","oq-answer-mark"));}else if(k===selected){la.classList.add("bad");la.append(node("strong","내 답 · 오답","oq-answer-mark"));}}
    f.append(la);
   });
