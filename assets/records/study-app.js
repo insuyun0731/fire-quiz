@@ -223,17 +223,17 @@
     return latest || thisMonth;
   }
 
-  /** 그 달의 '마지막 기록일'을 기본 선택한다(없으면 오늘, 그것도 없으면 1일). */
+  /** 현재 월은 오늘을 기본 선택; 과거 월은 마지막 기록일, 없으면 1일. */
   function pickDateInMonth(monthKey) {
     var info = Core.monthInfo(monthKey);
-    if (!info) { return null; }
+    if (!info) return null;
+    if (Core.monthKeyOf(state.today) === monthKey) return state.today;
     var last = null;
     for (var d = 1; d <= info.days; d++) {
       var key = Core.keyOf(info.y, info.m, d);
-      if (Core.minutesOn(state.data, key) > 0) { last = key; }
+      if (Core.minutesOn(state.data, key) > 0) last = key;
     }
-    if (last) { return last; }
-    if (Core.monthKeyOf(state.today) === monthKey) { return state.today; }
+    if (last) return last;
     return Core.keyOf(info.y, info.m, 1);
   }
 
@@ -389,6 +389,7 @@
   function renderDayDetail(stats) {
     var key = state.selectedDate;
     var box = $('dayDetail');
+    if (key) box.setAttribute('data-edit-date', key); else box.removeAttribute('data-edit-date');
     if (!key) {
       box.innerHTML = '<p class="day-detail__empty">날짜를 눌러 그날 기록을 확인하고 고칠 수 있어요.</p>';
       return;
@@ -485,16 +486,39 @@
   }
 
   function saveDayFromForm() {
-    var key = state.selectedDate;
-    if (!key) { return; }
-    var h = Number(($('dayHours') || {}).value || 0);
-    var m = Number(($('dayMinutes') || {}).value || 0);
+    var box = $('dayDetail');
+    var editDate = box && box.getAttribute('data-edit-date');
+    var selectedBefore = state.selectedDate;
+    var todayBefore = state.today;
+    var hoursInput = $('dayHours');
+    var minutesInput = $('dayMinutes');
+    if (!editDate || !Core.parseKey(editDate) || !hoursInput || !minutesInput ||
+        editDate !== selectedBefore) {
+      showToast('입력 날짜를 다시 확인해 주세요.');
+      return;
+    }
+    var h = Number(hoursInput.value || 0);
+    var m = Number(minutesInput.value || 0);
+    rollKstDay();
+    box = $('dayDetail');
+    if (!box || state.selectedDate !== selectedBefore || state.selectedDate !== editDate ||
+        box.getAttribute('data-edit-date') !== editDate ||
+        $('dayHours') !== hoursInput || $('dayMinutes') !== minutesInput ||
+        (todayBefore !== state.today && editDate === todayBefore)) {
+      showToast('날짜가 변경되었습니다. 입력 날짜와 시간을 다시 확인해 주세요.');
+      return;
+    }
     if (!isFinite(h) || !isFinite(m) || h < 0 || m < 0 || h > 24 || m > 59) {
       showToast('시간과 분을 다시 확인해 주세요.');
       return;
     }
     var total = Math.round(h * 60 + m);
-    setEntry(key, total);
+    if (Core.kstTodayKey() !== state.today) {
+      rollKstDay();
+      showToast('날짜가 변경되었습니다. 입력 날짜와 시간을 다시 확인해 주세요.');
+      return;
+    }
+    setEntry(editDate, total);
     applyAll();
     showToast(total > 0 ? '저장했어요 · 다른 기기에도 반영합니다' : '이 날 기록을 지웠어요 · 다른 기기에도 반영합니다');
   }
@@ -568,9 +592,14 @@
   function rollKstDay() {
     var next = Core.kstTodayKey();
     if (next === state.today) return;
-    var followed = state.monthKey === Core.monthKeyOf(state.today) && !state.datePinned;
+    var followed = state.monthKey === Core.monthKeyOf(state.today) &&
+      (!state.datePinned || state.selectedDate === state.today);
     state.today = next;
-    if (followed) state.monthKey = Core.monthKeyOf(next);
+    if (followed) {
+      state.datePinned = false;
+      state.monthKey = Core.monthKeyOf(next);
+      state.selectedDate = next;
+    }
     if (state.base) applyAll();
   }
   function syncStopwatchFromStore() {
@@ -1409,10 +1438,11 @@
   }
 
   function selectDate(key) {
-    if (!Core.parseKey(key)) { return; }
-    state.datePinned = true;
+    if (!Core.parseKey(key)) return;
+    rollKstDay();
+    state.datePinned = key !== state.today;
     state.selectedDate = key;
-    if (Core.monthKeyOf(key) !== state.monthKey) { state.monthKey = Core.monthKeyOf(key); }
+    if (Core.monthKeyOf(key) !== state.monthKey) state.monthKey = Core.monthKeyOf(key);
     var stats = Core.computeStats(state.data, state.monthKey, state.today);
     renderCalendar(stats);
     renderDayDetail(stats);
