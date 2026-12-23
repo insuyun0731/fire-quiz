@@ -512,6 +512,12 @@
       border-radius: 999px; padding: 5px 10px;
     }
     .sa-all:hover { background: rgba(244, 180, 92, .14); }
+    /* Fire-song controls reflect only media states the site can observe. */
+    #fireSongPlayer [hidden]{display:none!important}
+    #fireSongPlayer button:disabled{opacity:.45;cursor:default;pointer-events:none}
+    #fireSongPlayAll[aria-pressed="true"]{background:#765130!important;color:#fff!important;border-color:#765130!important}
+    #fireSongMode{font-size:.88rem;font-weight:700;color:var(--ink);margin:8px 0 4px;line-height:1.45}
+    #fireSongPosition{white-space:nowrap}
     .sa.is-preview .sa-ic, .sa.is-preview .sa-all { opacity: .45; }
     .sa.is-preview .sa-seek input[type="range"] { opacity: .5; }
 
@@ -1178,18 +1184,19 @@
         <div class="sa-seek" id="fireSongSeekRow"><span class="sa-time" id="fireSongCur">0:00</span>
           <input type="range" id="fireSongSeek" min="0" max="1000" value="0" step="1" aria-label="재생 위치" disabled>
           <span class="sa-time" id="fireSongDur">0:00</span></div>
+        <p id="fireSongMode" role="status" aria-live="polite"></p>
         <div class="sa-ctrl">
           <button type="button" class="sa-ic" id="fireSongPrev" aria-label="이전 곡">⏮</button>
           <button type="button" class="sa-ic sa-play" id="fireSongPlay" aria-label="재생">▶︎</button>
           <button type="button" class="sa-ic" id="fireSongNext" aria-label="다음 곡">⏭</button>
           <button type="button" class="sa-ic" id="fireSongRepeat" aria-pressed="false" aria-label="반복 없음">🔁</button>
-          <button type="button" class="sa-all" id="fireSongPlayAll">▶︎ 선택 앨범 연속 재생</button>
+          <button type="button" class="sa-all" id="fireSongPlayAll" aria-pressed="false">▶︎ 선택 앨범 연속 재생</button>
           <span id="fireSongRepeatLabel" class="sa-time">반복 없음</span>
           <span class="sa-time" id="fireSongPosition" aria-live="polite"></span>
         </div>
         <audio id="fireSongAudio" preload="metadata"></audio>
         <iframe id="fireSongEmbed" title="화안송 공식 Suno 재생기" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" style="display:none;width:100%;height:240px;border:0;border-radius:12px;margin:10px 0" hidden></iframe>
-        <p id="fireSongEmbedNote" class="sa-lyr-hint" hidden>공식 스트리밍 재생기를 사용 중입니다. 앨범 선택·이전/다음 곡은 이용할 수 있지만, 사이트 자체 자동 연속·반복·가사 강조는 원본 MP3 등록 후 이용 가능합니다.</p>
+        <p id="fireSongEmbedNote" class="sa-lyr-hint" hidden>아래 공식 재생기에서 재생·일시정지를 조작하세요. 이전/다음 곡은 직접 선택할 수 있습니다. 자동 연속·반복 및 가사 강조는 사이트에 원본 MP3가 등록되면 이용 가능합니다.</p>
         <a id="fireSongLink" class="sa-all" target="_blank" rel="noopener noreferrer" hidden>재생이 안 되면 Suno에서 듣기</a>
         <div class="sa-lyr" id="fireSongLyrics" aria-label="가사" style="mask-image:none;-webkit-mask-image:none"></div>
       </div>
@@ -2537,7 +2544,12 @@
       var sunoLink=function(s){return /^https:\/\/suno\.com\/song\/[a-f0-9-]{36}$/i.test(s||"");};
       function hasLocal(t){return !!t&&localAudio(t.file);}
       function markFire(){
-        var playing=hasLocal(selectedF)&&!audioF.paused;
+        var local=hasLocal(selectedF),playing=local&&!audioF.paused&&!audioF.ended;
+        var queue=queueF(),canAll=local&&queue.length>0&&queue.every(hasLocal),activeAll=canAll&&playing&&repeat!=="one";
+        $f("fireSongSeekRow").hidden=playF.hidden=repeatF.hidden=repeatLabelF.hidden=!local;
+        allF.disabled=!canAll;allF.setAttribute("aria-pressed",String(activeAll));
+        allF.textContent=!canAll?"연속 재생 미지원":activeAll?"⏸ 연속 재생 중":(selectedAlbum()?"▶︎ 앨범 연속 재생":"▶︎ 전체 연속 재생");
+        $f("fireSongMode").textContent=!local?"외부 재생기 · 재생 상태 연동 불가":playing?(repeat==="one"?"재생 중 · 한 곡 반복":"재생 중 · "+(canAll?"자동 다음 곡":"원본 등록곡만 자동 재생")):"일시정지 / 재생 대기";
         playF.textContent=playing?"⏸":"▶︎";playF.setAttribute("aria-label",playing?"일시정지":"재생");
         listF.querySelectorAll(".song-item").forEach(function(li){var active=all[Number(li.dataset.fireIndex)]===selectedF;li.classList.toggle("is-on",active);var b=li.querySelector(".si-play");if(b)b.textContent=active&&playing?"⏸":"▶︎";});
       }
@@ -2558,7 +2570,7 @@
         $f("fireSongArtistAv").style.backgroundImage=cssUrl(artistArtUrl(t));$f("fireSongArtistAv").setAttribute("aria-label",(t.artist||"가수")+" 프로필");
         $f("fireSongCategory").textContent=[t.category,t.gender,t.artistIsFictional?"가상 가수":""].filter(Boolean).join(" · ");$f("fireSongGenre").textContent=t.genre||"장르 미정";$f("fireSongLen").textContent=clock(t.duration);
         var queue=queueF();positionF.textContent=(queue.indexOf(t)+1)+" / "+queue.length;prevF.disabled=nextF.disabled=queue.length<2;
-        seekF.disabled=playF.disabled=repeatF.disabled=!local;allF.disabled=!queue.length||!queue.every(hasLocal);allF.textContent=selectedAlbum()?"▶︎ 앨범 연속 재생":"▶︎ 전체 연속 재생";paintRepeatF();
+        seekF.disabled=playF.disabled=repeatF.disabled=!local;if(!local)repeat="off";paintRepeatF();
         if(autoplay){pauseEpisodes();pauseSongs();}
         if(!same||!local){audioF.pause();audioF.removeAttribute("src");audioF.load();clearEmbed();seekF.value=0;$f("fireSongCur").textContent="0:00";$f("fireSongDur").textContent=clock(t.duration);renderLyricsF(t);}
         if(local){clearEmbed();embedNoteF.hidden=true;linkF.hidden=true;if(audioF.getAttribute("src")!==t.file){audioF.src=t.file;audioF.load();}if(autoplay)tryPlayF();}
@@ -2594,8 +2606,8 @@
       }
       prevF.addEventListener("click",function(){moveFire(-1,true);});nextF.addEventListener("click",function(){moveFire(1,true);});
       playF.addEventListener("click",function(){if(!hasLocal(selectedF))return;if(audioF.paused)tryPlayF();else audioF.pause();});
-      repeatF.addEventListener("click",function(){if(!hasLocal(selectedF))return;var modes=["off","one","album","all"];repeat=modes[(modes.indexOf(repeat)+1)%modes.length];paintRepeatF();});
-      allF.addEventListener("click",function(){var queue=queueF();if(queue.length&&queue.every(hasLocal))openTrack(queue[0],true,false);});
+      repeatF.addEventListener("click",function(){if(!hasLocal(selectedF))return;var modes=["off","one"];if(albumTracks(selectedF).every(hasLocal))modes.push("album");if(all.every(hasLocal))modes.push("all");repeat=modes[(modes.indexOf(repeat)+1)%modes.length];paintRepeatF();markFire();});
+      allF.addEventListener("click",function(){var queue=queueF();if(queue.length&&queue.every(hasLocal)){if(allF.getAttribute("aria-pressed")==="true"){audioF.pause();return;}if(repeat==="one")repeat="off";openTrack(queue.includes(selectedF)&&audioF.currentTime>0&&!audioF.ended?selectedF:queue[0],true,false);}});
       albumF.addEventListener("change",function(){var queue=queueF();renderFire();if(queue.length){if(!queue.includes(selectedF))openTrack(queue[0],false,false);else openTrack(selectedF,false,false);}});
       seekF.addEventListener("input",function(){dragging=true;if(Number.isFinite(audioF.duration)&&audioF.duration>0)audioF.currentTime=Number(seekF.value)*audioF.duration/1000;});
       seekF.addEventListener("change",function(){dragging=false;});
@@ -2603,7 +2615,7 @@
       audioF.addEventListener("loadedmetadata",function(){if(Number.isFinite(audioF.duration))$f("fireSongDur").textContent=clock(audioF.duration);});
       audioF.addEventListener("play",function(){pauseEpisodes();pauseSongs();clearEmbed();markFire();});
       audioF.addEventListener("pause",markFire);
-      audioF.addEventListener("ended",function(){if(!hasLocal(selectedF))return;if(repeat==="one"){audioF.currentTime=0;tryPlayF();return;}var queue=repeat==="album"?albumTracks(selectedF):repeat==="all"?all:queueF();var i=queue.indexOf(selectedF);if(i<0){markFire();return;}var n=i+1;if(n>=queue.length){if(repeat==="album"||repeat==="all")n=0;else{markFire();return;}}if(queue[n]===selectedF){audioF.currentTime=0;tryPlayF();}else{if(repeat==="all"&&selectedAlbum()&&!queueF().includes(queue[n])){albumF.value="";renderFire();}openTrack(queue[n],true,false);}});
+      audioF.addEventListener("ended",function(){if(!hasLocal(selectedF))return;if(repeat==="one"){audioF.currentTime=0;tryPlayF();return;}var queue=repeat==="album"?albumTracks(selectedF):repeat==="all"?all:queueF();var i=queue.indexOf(selectedF);if(i<0){markFire();return;}var n=i+1;if(n>=queue.length){if(repeat==="album"||repeat==="all")n=0;else{markFire();return;}}if(!hasLocal(queue[n])){markFire();$f("fireSongMode").textContent="다음 곡은 외부 재생기입니다. 다음 곡 버튼으로 직접 재생하세요.";return;}if(queue[n]===selectedF){audioF.currentTime=0;tryPlayF();}else{if(repeat==="all"&&selectedAlbum()&&!queueF().includes(queue[n])){albumF.value="";renderFire();}openTrack(queue[n],true,false);}});
       document.addEventListener("play",function(e){if(e.target!==audioF&&e.target.tagName==="AUDIO"){if(!audioF.paused)audioF.pause();if(!embedF.hidden)clearEmbed();}},true);
       q.addEventListener("input",renderFire);
       new MutationObserver(function(){if(!root.hidden&&selectedF&&!hasLocal(selectedF)&&embedF.hidden)setEmbed(selectedF);}).observe(root,{attributes:true,attributeFilter:["hidden"]});
