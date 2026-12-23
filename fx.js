@@ -7847,8 +7847,10 @@
     var events=new AbortController(), observer=new ResizeObserver(drawLater);
     embedPen={frame:frame,doc:doc,lesson:lesson,events:events,observer:observer};
     var inkStyle=doc.createElement("style");
-    inkStyle.textContent="html.fx-embedded-ink :is("+EMBED_PANELS+"){touch-action:none;-webkit-user-select:none;user-select:none}"+
-      "html.fx-embedded-ink :is("+EMBED_PANELS+") :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:none!important}"+
+    inkStyle.textContent="html.fx-embedded-ink :is("+EMBED_PANELS+"){touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}"+
+      "html.fx-embedded-ink.fx-stylus-gesture :is("+EMBED_PANELS+"){touch-action:none}"+
+      "html.fx-embedded-ink :is("+EMBED_PANELS+") :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:pan-x pan-y pinch-zoom!important}"+
+      "html.fx-embedded-ink.fx-stylus-gesture :is("+EMBED_PANELS+") :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:none!important}"+
       "html.fx-embedded-ink :is(input,textarea,[contenteditable]:not([contenteditable=false])){user-select:text}";
     doc.head.append(inkStyle);
     doc.documentElement.classList.toggle("fx-embedded-ink",penArmAllowed());
@@ -8506,6 +8508,7 @@
     if (live === penArmed) return;
     penArmed = live;
     document.documentElement.classList.toggle("fx-pen-input-on", live);
+    if(!live){document.documentElement.classList.remove("fx-stylus-gesture");if(embedPen)embedPen.doc.documentElement.classList.remove("fx-stylus-gesture");}
     if(embedPen)embedPen.doc.documentElement.classList.toggle("fx-embedded-ink",live);
   }
   function penArmAllowed() { return !!(st.on && !st.hide); }
@@ -8935,9 +8938,12 @@
 
     ".fx-pen-layer{position:fixed;left:0;top:0;z-index:15;display:none;pointer-events:none!important;will-change:transform}",
     ".fx-pen-layer.on{display:block}",
-    "html.fx-pen-input-on #oq-main .oq-question{touch-action:none;-webkit-user-select:none;user-select:none}",
-    "html.fx-pen-input-on :is(.round-panel,.container){touch-action:none;-webkit-user-select:none;user-select:none}",
-    "html.fx-pen-input-on :is(.round-panel,.container,#oq-main .oq-question) :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:none!important}",
+    "html.fx-pen-input-on #oq-main .oq-question{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}",
+    "html.fx-pen-input-on.fx-stylus-gesture #oq-main .oq-question{touch-action:none}",
+    "html.fx-pen-input-on :is(.round-panel,.container){touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}",
+    "html.fx-pen-input-on.fx-stylus-gesture :is(.round-panel,.container){touch-action:none}",
+    "html.fx-pen-input-on :is(.round-panel,.container,#oq-main .oq-question) :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:pan-x pan-y pinch-zoom!important}",
+    "html.fx-pen-input-on.fx-stylus-gesture :is(.round-panel,.container,#oq-main .oq-question) :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:none!important}",
     "html.fx-pen-input-on :is(.round-panel,.container) :is(input,textarea,[contenteditable]:not([contenteditable=false])){-webkit-user-select:text;user-select:text}",
     
     /* 도구 바 — body 직속 · 화면 하단 고정 (스크롤·확대와 무관) */
@@ -10152,6 +10158,15 @@
       return eligible(e) || !!(t && t.closest && t.closest(".fx-pen-tab,.fx-pen-bar,.fx-er-float,.fx-er-quick"));
     }
     function block(e) { e.preventDefault(); e.stopImmediatePropagation(); }
+    // Let native touch gestures drive scrolling and pinch zoom. Lock only the stylus sequence.
+    function stylusGesture(on) {
+      document.documentElement.classList.toggle("fx-stylus-gesture",!!on);
+      if(embedPen)embedPen.doc.documentElement.classList.toggle("fx-stylus-gesture",!!on);
+    }
+    listen("pointerover",function(e){
+      if(e.pointerType==="touch" && inkPointer===null)stylusGesture(false);
+      else if(isPenPtr(e) && penArmAllowed() && eligible(e))stylusGesture(true);
+    });
     function handleBarrel(e) {
       if (!barrelHeld(e)) return false;
       var contact=barrelContact(e), active=matchInkPointer(e,contact);
@@ -10194,10 +10209,11 @@
       if(e.pointerType==="touch"){
         if(penArmAllowed() && (st.drawing || st.eraseMode)){
           blockedPalm[e.pointerId]=true;block(e);
-        } else if(penArmAllowed() && inContent(e.target) &&
-          !e.target.closest("input[type=range],select,textarea,[contenteditable]"))touchDown(e);
+        } else if(inkPointer===null)stylusGesture(false);
+        // No manual scrollBy: the browser keeps scrolling momentum and pinch.
         return;
       }
+      if(isPenPtr(e) && penArmAllowed() && eligible(e))stylusGesture(true);
       if(handleBarrel(e))return;
       if(isPenPtr(e)){penSeenAt=nowMs();delete blockedSide[e.pointerId];sideMouseUntil=0;}
       if(!penArmAllowed() || !eligible(e) || (inkPointer!==null && inkPointer!==e.pointerId) ||
@@ -10211,7 +10227,7 @@
     },true);
     listen("pointermove",function(e){
       lastPointerType=e.pointerType||"mouse";
-      if(e.pointerType==="touch"){if(penArmAllowed())touchMove(e);return;}
+      if(e.pointerType==="touch"){if(blockedPalm[e.pointerId])block(e);return;}
       if(handleBarrel(e))return;
       if(barrelPanel && matchInkPointer(e,tipDown(e))){
         block(e);barrelPanel=null;onUp();
@@ -10260,7 +10276,7 @@
       delete blockedPalm[e.pointerId];delete blockedSide[e.pointerId];end(e);
     },true);
     listen("pointerout",function(e){
-      if(isPenPtr(e) && !e.relatedTarget && inkPointer===null && ringEl?.dataset.barrel==="hover")ringHide();
+      if(isPenPtr(e) && !e.relatedTarget && inkPointer===null){stylusGesture(false);if(ringEl?.dataset.barrel==="hover")ringHide();}
     },true);
     listen("lostpointercapture",function(e){
       if((e.target===canvas || e.childTarget) && matchInkPointer(e,false))end(e);
@@ -10285,7 +10301,7 @@
     };
     window.addEventListener("blur",function(){
       if(inkPointer!==null)settleInkPointer();
-      touchUp();ringHide();blockedPalm=Object.create(null);blockedSide=Object.create(null);sideMouseUntil=0;
+      touchUp();stylusGesture(false);ringHide();blockedPalm=Object.create(null);blockedSide=Object.create(null);sideMouseUntil=0;
     });
   }
 
