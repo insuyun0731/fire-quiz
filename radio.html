@@ -2542,9 +2542,13 @@
         listF.querySelectorAll(".song-item").forEach(function(li){var active=all[Number(li.dataset.fireIndex)]===selectedF;li.classList.toggle("is-on",active);var b=li.querySelector(".si-play");if(b)b.textContent=active&&playing?"⏸":"▶︎";});
       }
       function setEmbed(t){if(!sunoLink(t.url))return;embedF.title=t.title+" · 공식 Suno 재생기";embedF.src="https://suno.com/embed/"+t.url.slice("https://suno.com/song/".length);embedF.hidden=false;embedF.style.display="block";}
+      var lyricRowsF=[],lastLyricF=-1;
+      function syncLyricsF(){if(!lyricRowsF.length)return;var cur=audioF.currentTime;var i=lyricRowsF.findIndex(function(row){return cur>=row.time&&cur<row.end;});if(i===lastLyricF)return;var prev=lyricRowsF[lastLyricF];if(prev){prev.el.classList.remove("on");prev.el.removeAttribute("aria-current");}lastLyricF=i;if(i<0)return;var row=lyricRowsF[i];row.el.classList.add("on");row.el.setAttribute("aria-current","true");var el=$f("fireSongLyrics");if(row.el.getBoundingClientRect){var a=row.el.getBoundingClientRect(),b=el.getBoundingClientRect();el.scrollTop=Math.max(0,el.scrollTop+a.top-b.top-el.clientHeight/2+a.height/2);}}
       function renderLyricsF(t){
-        var el=$f("fireSongLyrics");el.replaceChildren();var h=document.createElement("p");h.className="sa-lyr-hint";h.textContent="등록 가사 · 싱크 미확인으로 줄 강조 없음";el.append(h);
-        String(t.lyrics||"").split("\n").forEach(function(line){if(!line.trim())return;var p=document.createElement("p");p.className="sa-lyr-line is-static";p.textContent=line;el.append(p);});el.scrollTop=0;
+        var el=$f("fireSongLyrics");el.replaceChildren();lyricRowsF=[];lastLyricF=-1;var h=document.createElement("p");h.className="sa-lyr-hint";var plain=String(t.lyrics||"").split("\n").map(function(s){return s.trim();}).filter(Boolean);var rows=hasLocal(t)&&t.lyricsTimingVerified===true&&Array.isArray(t.syncedLyrics)?t.syncedLyrics:[];
+        var valid=rows.length===plain.length&&rows.length>0&&rows.every(function(r,i){return r&&String(r.text).trim()===plain[i]&&Number.isFinite(r.time)&&Number.isFinite(r.end)&&r.time>=0&&r.end>r.time&&(!i||r.time>=rows[i-1].end)&&(!Number.isFinite(t.duration)||r.end<=t.duration+0.05);});
+        h.textContent=valid?"가사 줄을 누르면 해당 지점으로 이동합니다.":"등록 가사 · 싱크 미확인으로 줄 강조 없음";el.append(h);
+        plain.forEach(function(line,i){var p=document.createElement("p");p.className="sa-lyr-line"+(valid?"":" is-static");p.textContent=line;if(valid){var row=rows[i];lyricRowsF.push({el:p,time:row.time,end:row.end});p.dataset.time=String(row.time);p.setAttribute("role","button");p.tabIndex=0;var jump=function(){audioF.currentTime=row.time;syncLyricsF();};p.addEventListener("click",jump);p.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();jump();}});}el.append(p);});el.scrollTop=0;syncLyricsF();
       }
       function tryPlayF(){if(!hasLocal(selectedF))return;var p=audioF.play();if(p&&p.catch)p.catch(function(){});}
       function openTrack(t,autoplay,scroll){
@@ -2595,7 +2599,7 @@
       albumF.addEventListener("change",function(){var queue=queueF();renderFire();if(queue.length){if(!queue.includes(selectedF))openTrack(queue[0],false,false);else openTrack(selectedF,false,false);}});
       seekF.addEventListener("input",function(){dragging=true;if(Number.isFinite(audioF.duration)&&audioF.duration>0)audioF.currentTime=Number(seekF.value)*audioF.duration/1000;});
       seekF.addEventListener("change",function(){dragging=false;});
-      audioF.addEventListener("timeupdate",function(){if(Number.isFinite(audioF.duration)&&audioF.duration>0){if(!dragging)seekF.value=Math.round(audioF.currentTime/audioF.duration*1000);$f("fireSongDur").textContent=clock(audioF.duration);}$f("fireSongCur").textContent=clock(audioF.currentTime);});
+      audioF.addEventListener("timeupdate",function(){if(Number.isFinite(audioF.duration)&&audioF.duration>0){if(!dragging)seekF.value=Math.round(audioF.currentTime/audioF.duration*1000);$f("fireSongDur").textContent=clock(audioF.duration);}$f("fireSongCur").textContent=clock(audioF.currentTime);syncLyricsF();});
       audioF.addEventListener("loadedmetadata",function(){if(Number.isFinite(audioF.duration))$f("fireSongDur").textContent=clock(audioF.duration);});
       audioF.addEventListener("play",function(){pauseEpisodes();pauseSongs();clearEmbed();markFire();});
       audioF.addEventListener("pause",markFire);
