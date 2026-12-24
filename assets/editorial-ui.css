@@ -1202,3 +1202,16 @@ html[data-fxt][data-theme=dark] :is(#oq-main,#essayRound) .nav-date-control > se
 .chapter-list .part{margin:0}.chapter-list .ep-jump{white-space:normal}
 
 html:is([data-editorial],[data-fxt]) .ed-frontpage .ed-kicker{color:#ffcca7}
+
+/* 달리는 집중 타이머: 라이트 모드 전용 컬러. 크기·레이아웃·동작·다크모드는 유지. */
+html:is([data-editorial],[data-fxt]):not([data-theme=dark]) .pagenav[data-ed-ready] .ed-workbar > .fx-st.is-run{
+  background:linear-gradient(116deg,#f1edf2,#eae3ec 56%,#f3ebe2)!important;
+  border-color:#cbbfcc!important;
+}
+html:is([data-editorial],[data-fxt]):not([data-theme=dark]) .ed-workbar .is-run .fx-st-label{color:#44394e!important}
+html:is([data-editorial],[data-fxt]):not([data-theme=dark]) .ed-workbar .is-run .fx-st-label small{color:#72594f!important}
+html:is([data-editorial],[data-fxt]):not([data-theme=dark]) .ed-workbar .is-run .fx-st-label i{background:#ad8069;box-shadow:0 0 5px #b9907555;animation-name:sp-timer-breathe-light}
+@keyframes sp-timer-breathe-light{50%{opacity:.53;box-shadow:0 0 2px #b9907555}}
+html:is([data-editorial],[data-fxt]):not([data-theme=dark]) .ed-workbar .is-run .fx-st-signal{color:#99736d}
+html:is([data-editorial],[data-fxt]):not([data-theme=dark]) .ed-workbar .is-run::after{background:linear-gradient(90deg,transparent,#b990755e,transparent)}
+html:is([data-editorial],[data-fxt]):not([data-theme=dark]) .pagenav[data-ed-ready] .ed-workbar .fx-st.is-run [data-fx-st-toggle]{background:#e4dbe8!important;border-color:#c5b7cb!important;color:#41364e!important}
