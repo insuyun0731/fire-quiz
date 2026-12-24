@@ -1457,7 +1457,7 @@
     /* 집중 배경음의 <audio>(data-fx-ambient="bgm")는 라디오 회차가 아니다 —
        이걸 함께 잡으면 홈·라디오의 재생 카드가 배경음 시간을 자기 회차처럼 보여 준다.
        (2026-12-11 배경음을 모든 탭에 이어 붙이면서 생긴 충돌) */
-    var list = [].slice.call(document.querySelectorAll("audio[src]:not([data-fx-ambient])"));
+    var list = [].slice.call(document.querySelectorAll(window.FXMediaRouter?"section.ep audio[src]:not([data-fx-ambient])":"audio[src]:not([data-fx-ambient])"));
     if (!list.length) return;
 
     var pos = parsePos();
@@ -1709,6 +1709,7 @@
 
     function mediaSync(item) {
       item = item || mediaTarget();
+      if(window.FXMediaRouter){if(item&&window.FXMediaRouter.active(item.audio))window.FXMediaRouter.metadata(item.audio);return;}
       if (!("mediaSession" in navigator)) return;
       if (item && window.MediaMetadata) {
         try {
@@ -1732,6 +1733,7 @@
        재생 중인 회차가 있으면 그 회차가 언제나 기준이다 —
        다른 회차가 메타데이터만 받아 왔다고 상태가 ‘정지’로 뒤집히면 안 된다. */
     function mediaPaint(item) {
+      if(window.FXMediaRouter){var owned=window.FXMediaRouter.current();if(owned&&window.FXMediaRouter.active(owned))window.FXMediaRouter.paint(owned,false);return;}
       if (!("mediaSession" in navigator)) return;
       var ms = navigator.mediaSession;
       var cur = null;
@@ -1760,6 +1762,7 @@
       var a = item.audio;
       media.last = item;
       try { a.preload = "auto"; } catch (e) {}
+      if(window.FXMediaRouter){window.FXMediaRouter.play(a);return;}
       function fire() {
         var p = null;
         try { p = a.play(); } catch (e) {}
@@ -1802,6 +1805,7 @@
     }
 
     function bindMediaSession() {
+      if(window.FXMediaRouter)return;
       if (!("mediaSession" in navigator) || media.bound) return;
       media.bound = true;
       var ms = navigator.mediaSession;
@@ -1837,6 +1841,7 @@
     };
 
     items.forEach(function (it) {
+      if(window.FXMediaRouter)window.FXMediaRouter.register(it.audio,{metadata:function(){var ep=it.audio.closest(".ep"),date=ep?ep.getAttribute("data-ep"):"";return {title:mediaTitle(it),artist:"소방패스 라디오",album:date?date+" · 06:00 회차":"소방패스 라디오",artwork:[{src:new URL("icons/icon-512.png",document.baseURI).href,sizes:"512x512",type:"image/png"}]};},step:function(d){if(window.FXRadioMediaStep)window.FXRadioMediaStep(d);else mediaSeekBy(d*15);},error:function(){if(it.status)it.status.textContent="재생하지 못했습니다. 다시 눌러 주세요.";}});
       it.audio.addEventListener("play", function () {
         media.last = it;
         try { it.audio.preload = "auto"; } catch (e) {}
