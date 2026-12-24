@@ -7836,8 +7836,8 @@
   var root = quizPen ? document.querySelector(objectivePen ? "#oq-main" : "main.container") :
     (document.querySelector(".round-panel .ch-sec") ? document.querySelector(".round-panel") : (penPage==="study.html" ? document.querySelector("main") : null));
   if (!root) return;
-  var PANEL_SEL = objectivePen ? "fieldset.oq-question[data-key]" : !quizPen || penPage === "calc.html" ? ".round-panel[data-round-id]" :
-    'main .card[id^="q-card-"], main .card[id^="rev-card-"][data-key], #essayWrap .essay-card[data-key]';
+  var PANEL_SEL = objectivePen ? "fieldset.oq-question[data-key], #oq-main .oq-review-panel[data-key]" : !quizPen || penPage === "calc.html" ? ".round-panel[data-round-id]" :
+    'main .card[id^="q-card-"], main .card[id^="rev-card-"][data-key], #essayWrap .essay-card[data-key], #essayWrap .essay-writing-page[data-key]';
   // Quiz notes live on this device in an independent store; never touch study ink or quiz answers.
   var LS = quizPen ? "fx_quiz_pen_v1" : "fx_pen_v1";
   var embedPen=null, bindEmbeddedPointer=null, settleInkPointer=null, syncPalmGuards=null;
@@ -8068,7 +8068,7 @@
     var badge = document.getElementById("roundBadge");
     var stamp = (badge && badge.textContent || "").match(/\d{4}-\d{2}-\d{2}(?:\s*(?:오전|오후|저녁))?/);
     var q = p.querySelector(".oq-legend, .q-text, .essay-topic, .calc-topic");
-    var prompt = q ? q.textContent.replace(/\s+/g, " ").trim() : "";
+    var prompt = p.dataset.inkPrompt || (q ? q.textContent.replace(/\s+/g, " ").trim() : "");
     // Content key prevents a new release that reuses Q1/Q2 from showing yesterday's ink.
     var h = 2166136261;
     for (var i = 0; i < prompt.length; i++) h = Math.imul(h ^ prompt.charCodeAt(i), 16777619);
@@ -10800,3 +10800,12 @@
   window.FXCaseUI={setVisible:setVisible,isVisible:function(){return visible;},refresh:refresh};
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
+
+
+// Dedicated exam-style answer sheet; only essay route loads it.
+if (location.pathname.split("/").pop() === "essay.html") {
+  const script = document.createElement("script");
+  script.src = "assets/essay-writing-v1.js?v=1";
+  script.defer = true;
+  (document.head || document.documentElement).append(script);
+}
