@@ -25,3 +25,16 @@ html[data-theme="dark"] body.oq-page{--oq-correct-bg:#183c29;--oq-correct-fg:#c5
 #oq-main .oq-graded-correct{border-left:4px solid var(--oq-correct-border)}#oq-main .oq-graded-correct .oq-question-status{background:var(--oq-correct-bg);color:var(--oq-correct-fg)}
 #oq-main .oq-graded-unanswered .oq-question-status{background:var(--oq-unanswered-bg);color:var(--oq-unanswered-fg)}
 @media(max-width:420px){#oq-main .choice{gap:.4rem;padding:.5rem .45rem}#oq-main .oq-answer-mark{font-size:.78rem;max-width:29%}#oq-main .oq-question-status{margin-left:.25rem}}
+
+/* Grade without moving existing ink anchors. Feedback is separate from the question. */
+#oq-main .oq-graded-correct,#oq-main .oq-graded-wrong,#oq-main .oq-graded-unanswered{border:1px solid var(--oq-line);box-shadow:inset 4px 0 0 var(--oq-wrong-border)}
+#oq-main .oq-graded-correct{box-shadow:inset 4px 0 0 var(--oq-correct-border)}
+#oq-main .choice.good,#oq-main .choice.good:has(input:checked),#oq-main .choice.bad,#oq-main .choice.bad:has(input:checked){border-width:1px;font-weight:inherit}
+#oq-main .oq-review-panel{margin:-.4rem 0 .9rem;padding:.65rem .85rem;background:var(--oq-card);border:1px solid var(--oq-line);border-radius:.65rem}
+#oq-main .oq-review-head{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem .5rem}
+#oq-main .oq-review-head .oq-question-status{margin:0}
+#oq-main .oq-review-correct .oq-question-status{background:var(--oq-correct-bg);color:var(--oq-correct-fg)}
+#oq-main .oq-review-wrong .oq-question-status{background:var(--oq-wrong-bg);color:var(--oq-wrong-fg)}
+#oq-main .oq-review-answers{font-size:.85rem;font-weight:750;overflow-wrap:anywhere}
+html.fx-pen-input-on #oq-main .oq-review-panel{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+html.fx-pen-input-on.fx-stylus-gesture #oq-main .oq-review-panel{touch-action:none}
