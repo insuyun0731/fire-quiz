@@ -455,6 +455,7 @@
   var MS_KEY = "fx5_radio_ms_mode";          /* "seek"(기본) | "part" */
   function msMode() { var v = load(MS_KEY, "seek"); return v === "part" ? "part" : "seek"; }
   function applySession(mode) {
+    if(window.FXMediaRouter){window.FXRadioMediaStep=function(d){if(msMode()==="part")movePart(d);else{var apiM=api();if(apiM&&apiM.seekBy)apiM.seekBy(d*15);else moveBy(d*15);}};return;}
     if (!("mediaSession" in navigator)) return;
     var ms = navigator.mediaSession;
     function act(name, fn) { try { ms.setActionHandler(name, fn); } catch (e) {} }
