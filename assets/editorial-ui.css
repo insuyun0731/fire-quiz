@@ -1191,3 +1191,14 @@ html[data-fxt][data-theme=dark] :is(#oq-main,#essayRound) .nav-date-control > se
  background:var(--sp-control-bg)!important;color:var(--sp-control-ink)!important;
  border-color:var(--sp-control-edge)!important;box-shadow:none!important;
 }
+
+/* Integrated QA: minimum touch targets where layout permits, no overlapping pseudo hit areas. */
+@media(pointer:coarse){
+  .hub-tools :is(.theme-toggle,.fxAmb-main,.fxAmb-more,.fxTxt-btn,.fx-case-switch){min-height:44px;min-width:44px;box-sizing:border-box}
+  .fx5-rp :is(button,select),.rview .rtab,.fq-done-btn,.fx-case-aux-head button{min-height:44px;min-width:44px;box-sizing:border-box}
+  .chapter-list .part{flex:1 1 100%;min-width:0}.chapter-list .ep-jump{width:100%;white-space:normal;text-align:left}
+  .hub-tools{flex-wrap:wrap}
+}
+.chapter-list .part{margin:0}.chapter-list .ep-jump{white-space:normal}
+
+html:is([data-editorial],[data-fxt]) .ed-frontpage .ed-kicker{color:#ffcca7}
