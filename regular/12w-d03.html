@@ -1,0 +1,1861 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>정규 3강 · 이론공기량과 실제공기량의 공학적 의미: 공기비와 수지</title><style>*{box-sizing:border-box}:root{color-scheme:light;--paper:#fbf8f0;--ink:#202b28;--quiet:#505c56;--line:#d5ccbc;--accent:#98482f;--card:#edf1e9;--banner:#142826;--bannertext:#fff4e7;--plate:#f4efe5} :root[data-ed-embedded-theme=dark]{color-scheme:dark;--paper:#1c2224;--ink:#e8efec;--quiet:#bac7c3;--line:#53605b;--accent:#ffb196;--card:#243331;--banner:#142826;--bannertext:#fff4e7;--plate:#253331}@media(prefers-color-scheme:dark){:root:not([data-ed-embedded-theme]){color-scheme:dark;--paper:#1c2224;--ink:#e8efec;--quiet:#bac7c3;--line:#53605b;--accent:#ffb196;--card:#243331;--plate:#253331}}html,body{margin:0;background:var(--paper);color:var(--ink)}body{font-family:system-ui,"Noto Sans KR",sans-serif;font-size:17px;line-height:1.75;overflow-wrap:anywhere;word-break:keep-all}main{max-width:1000px;margin:auto;padding-bottom:2rem}.cover{background:var(--banner);color:var(--bannertext);padding:clamp(18px,4vw,40px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:20px;align-items:center;border-bottom:4px solid #b87052}.tag{font-size:.82rem;color:#f7bc9d;font-weight:760}.cover h1{font-size:clamp(1.6rem,4vw,2.55rem);line-height:1.28;margin:.5em 0;color:var(--bannertext)}.cover p{margin:0;max-width:48ch;color:#f4ded1}.cover img{max-width:100%;height:auto;display:block;border-radius:10px}.inner{padding:clamp(.8rem,3vw,2.5rem)}nav{background:var(--card);padding:.9rem 1.05rem;border:1px solid var(--line);border-radius:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .9rem}nav a{display:block;min-width:0;color:var(--accent);text-decoration:none;font-weight:600}nav a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}section{padding:1.35rem 0 2rem;border-bottom:1px solid var(--line)}.page-label,.concept-kicker{font-size:.8rem;font-weight:800;color:var(--accent);letter-spacing:.04em;margin:0}.lesson-page h2{font-size:clamp(1.35rem,3.3vw,1.9rem);line-height:1.36;margin:.45rem 0 1.2rem;color:var(--ink);scroll-margin-top:1rem}.lesson-page h3{font-size:1.16rem;line-height:1.4;margin:1.6rem 0 .55rem;color:var(--ink)}.lesson-page h4{font-size:1.03rem;line-height:1.5;margin:1.35rem 0 .4rem;color:var(--ink)}p{margin:.55rem 0 .7rem}ol,ul{padding-inline-start:1.5rem}li{margin:.25rem 0}.table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;margin:1rem 0}table{border-collapse:collapse;width:100%;font-size:.94rem;line-height:1.5;table-layout:fixed}th,td{padding:.53rem .48rem;border:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:var(--card);font-weight:700}.concept{max-width:710px;margin:1.5rem auto 1.75rem;padding:clamp(.8rem,2vw,1.2rem);background:var(--card);border:1px solid var(--line);border-radius:14px;break-inside:avoid}.concept svg{width:100%;height:auto;display:block;margin:.6rem auto;max-width:100%;border-radius:10px}.concept-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}.concept-legend span{font-size:.91rem;font-weight:650;border:1px solid var(--line);padding:.32rem .52rem;border-radius:6px; color:var(--ink);background:var(--paper)}figcaption{font-weight:800;font-size:1rem;margin:.75em 0 .2em}.concept-note{color:var(--quiet);font-size:.92rem;margin:0}sub,sup{font-size:.73em}hr{margin:1.65rem 0;border:0;border-top:1px solid var(--line)} .lesson-check .lc-item{min-width:0}.objectives{padding:1rem 1.15rem;margin:1rem 0 0;background:var(--card);border-radius:10px}.objectives h2{font-size:1.25rem;margin:.2rem 0}.lesson-page :is(h2,h3,h4){break-after:avoid}@media(max-width:560px){body{font-size:16px}.cover{grid-template-columns:1fr;gap:14px}.cover img{max-height:200px;width:100%;object-fit:contain}.inner{padding:14px}.concept-legend{grid-template-columns:repeat(2,minmax(0,1fr))}nav{grid-template-columns:1fr}th,td{padding:.4rem .3rem;font-size:.87rem}}@media print{body{font-size:10.7pt;line-height:1.42;color:#202b28;background:#fff}main{max-width:none}.cover{color:#202b28;background:#fff}.cover h1,.cover p{color:#202b28}.lesson-page{break-before:page}.concept{break-inside:avoid;max-width:135mm}.concept svg{max-height:55mm}nav,#lesson-check{display:none!important}h2,h3,h4{break-after:avoid}tr{break-inside:avoid}.table-scroll{overflow:visible}p{orphans:3;widows:3}}
+.lesson-check [hidden]{display:none!important}
+.lesson-check .lc-item{min-inline-size:0;margin:1.35rem 0;padding:.65rem .72rem .75rem;border:1px solid var(--line);border-radius:.65rem}
+.lesson-check legend{max-width:100%;padding:0 .22rem;font-weight:700;word-break:keep-all;overflow-wrap:anywhere}
+.lesson-check .lc-choice{display:flex;align-items:flex-start;gap:.45rem;min-height:44px;margin:.36rem 0;padding:.48rem .55rem;border:1px solid var(--line);border-radius:.45rem;cursor:pointer;line-height:1.5}
+.lesson-check .lc-choice input{flex:none;margin:.36rem 0 0;accent-color:var(--accent)}
+.lesson-check .lc-choice-copy{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:.45rem;min-width:0;flex:1;overflow-wrap:anywhere}
+.lesson-check .lc-choice small{display:block;font-size:.79em;color:var(--quiet)}
+.lesson-check .lc-choice:has(input:checked),.lesson-check .lc-choice.lc-correct{border-color:var(--accent);background:var(--plate,var(--page))}
+.lesson-check .lc-choice.lc-correct{outline:1px solid var(--accent)}
+.lesson-check .lc-choice.lc-missed{border-style:dashed}
+.lesson-check .lc-feedback{border-inline-start:3px solid var(--accent);padding:.45rem .65rem;margin:.5rem 0 0}
+.lesson-check .lc-feedback small{display:block;color:var(--quiet)}
+.lesson-check .lc-facts{width:100%;table-layout:fixed;overflow-wrap:anywhere}
+.lesson-check .lc-facts :is(th,td){padding:clamp(.28rem,2vw,.62rem)}
+.lesson-check .lc-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.65rem}
+.lesson-check button{min-height:44px;padding:.4rem .85rem;border:1px solid var(--accent);border-radius:.5rem;background:var(--plate,var(--page));color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.lesson-check #lc-score:not(:empty){display:block;font-weight:750}
+@media print{#lesson-check{display:none!important}}
+
+/* Concept plate clarity: mobile text stays native-sized. */
+.clarity-legend{gap:.45rem .6rem}.clarity-legend span{display:flex;align-items:flex-start;gap:.45rem;font-size:.94rem;line-height:1.45;padding:.5rem .6rem}.clarity-legend i{flex:0 0 13px;width:13px;height:13px;margin-top:.25rem;background:var(--swatch);border:1px solid #655d50;border-radius:2px}.clarity-legend i[style*="--mark:circle"]{border-radius:50%}.clarity-legend i[style*="--mark:ring"]{border:2px solid var(--swatch);background:#294849;border-radius:50%}.clarity-legend i[style*="--mark:diamond"]{transform:rotate(45deg);border-radius:0}.clarity-legend i[style*="--mark:line"]{height:4px;margin-top:.55rem;border:0;border-radius:0}.clarity-legend i[style*="--mark:arrow"]{clip-path:polygon(0 35%,65% 35%,65% 0,100% 50%,65% 100%,65% 65%,0 65%);border-radius:0;border:0}.clarity-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:.65rem 0}.clarity-cards div{padding:.55rem .65rem;border-radius:7px;background:var(--paper);border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}.clarity-cards strong{color:var(--accent);font-size:.91rem}.clarity-cards span{font-size:.89rem;line-height:1.48}.concept svg text{paint-order:stroke;stroke:#142826;stroke-width:.35px;stroke-linejoin:round}@media(max-width:480px){.clarity-legend{grid-template-columns:1fr}.clarity-cards{grid-template-columns:1fr}.clarity-cards div{display:grid;grid-template-columns:minmax(5ch,auto) minmax(0,1fr);gap:.65rem}.concept{padding:.65rem}.concept svg{width:100%}}@media print{.clarity-legend{grid-template-columns:repeat(2,minmax(0,1fr))}.clarity-cards{grid-template-columns:repeat(3,minmax(0,1fr))}.clarity-legend span,.clarity-cards span{font-size:8.8pt}}
+
+.d03-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin:.7rem 0}.d03-legend>div{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:.45rem .6rem;min-width:0;font-size:.95rem;line-height:1.5}.d03-legend strong{display:block;color:var(--ink);font-weight:760}.d03-legend strong::before{content:"";width:.7rem;height:.7rem;margin-right:.4rem;display:inline-block;border-radius:50%;background:var(--dot);border:1px solid var(--quiet)}.d03-legend span{display:block;color:var(--quiet)}.concept svg{width:100%;max-width:520px;margin:.5rem auto}.math-symbol{white-space:nowrap}.math-symbol sub{font-size:.83em;line-height:0;vertical-align:sub}.equation{font-family:system-ui,sans-serif;border-left:3px solid var(--accent);background:var(--card);padding:.48rem .75rem;line-height:1.65;overflow-wrap:anywhere;word-break:normal}.lesson-page p,.lesson-page li{max-width:100%}.lesson-page th,.lesson-page td{min-width:0}.lesson-page table{table-layout:auto}.lesson-page .table-scroll table{min-width:370px}.lesson-page .table-scroll:has(table th:nth-child(5)) table{min-width:650px}@media(max-width:480px){.d03-legend{grid-template-columns:1fr}.lesson-page h3{font-size:1.1rem}.concept{margin:1.1rem 0;padding:.55rem}.lesson-page .table-scroll table{min-width:345px}}</style></head><body><main id="12W-D03"><header class="cover v6-cover"><div><div class="tag">소방기술사 · 12주 과정 · 03</div><h1>이론공기량과 실제공기량의 공학적 의미: 공기비와 수지</h1><p>필요한 양과 들어온 양, 그리고 남은 양은 어떻게 다른가?</p></div><img class="v6-hero-art" src="../assets/home-lesson/12w-d03-editorial.svg" width="960" height="540" alt="기준량의 상대 비교, 검사체적의 물질 출입과 종합 판단을 연결하는 교육용 벡터 삽화."></header><div class="inner"><h2>오늘의 학습목표</h2><ul><li>이론산소량·이론공기량·실제공기량 및 공기비의 정의와 기준을 구분한다.</li><li>공통 분모와 단위의 의미를 이해하고 정방향 계산과 역산으로 검산한다.</li><li>전체 질량수지와 성분수지, 산소수지, 환기 지표의 역할과 적용 한계를 설명한다.</li></ul><p>40분 목표 · 본문 12학습면 · 마지막 쪽지시험 6문항. 실제 물리적 인쇄 쪽수는 화면·용지 설정에 따라 달라질 수 있습니다.</p><nav aria-label="강의 목차"><a href="#page-1">01 · 이론적으로 필요한 공기와 실제 공급된 공기</a><a href="#page-2">02 · 기준량과 단위를 먼저 통일해야 하는 이유</a><a href="#page-3">03 · 이론산소량에서 이론공기량으로</a><a href="#page-4">04 · 공기비의 정의와 공학적 의미</a><a href="#page-5">05 · 과잉공기율과 공기 부족률: 백분율의 기준은 무엇인가</a><a href="#page-6">06 · 비율 계산의 완결과 독립 검산</a><a href="#page-7">07 · 검사체적과 물질수지: 들어온 양은 어디로 갔는가</a><a href="#page-8">08 · 산소수지의 공학적 의미: 공급량과 소비량은 다르다</a><a href="#page-9">09 · 전체 공급량과 공간적 분포: 불완전연소를 이해하는 관점</a><a href="#page-10">10 · 공기비와 환기량: 연료 기준과 공간 기준의 차이</a><a href="#page-11">11 · 공학적 계산의 타당성: 숫자가 맞아도 판단은 틀릴 수 있다</a><a href="#page-12">12 · 기술사 답안의 완성: 정의에서 공학적 판단까지</a></nav><section class="lesson-page lesson-v7-page" id="page-1" aria-labelledby="title-01"><p class="page-label">제3강 · 01면</p><h2 id="title-01">이론적으로 필요한 공기와 실제 공급된 공기</h2><h3>1. 이론량은 실제 현상을 판단하기 위한 기준이다</h3>
+<p>여러분, 오늘은 연소공학에서 반복적으로 등장하는 공기량과 공기비를 공부하겠습니다.</p>
+<p>우리가 어떤 물리적 현상을 분석하려면 먼저 비교할 수 있는 기준을 설정해야 합니다. 연소공학에서는 그 기준 가운데 하나가 이론적으로 필요한 산소량과 공기량입니다.</p>
+<p>이론산소량은 주어진 연료가 완전연소한다고 가정했을 때 화학양론적으로 필요한 산소의 양입니다. 화학양론이란 화학반응식에 나타나는 반응물과 생성물 사이의 정량적인 관계를 의미합니다.</p>
+<p>여기서 중요한 것은 이론산소량이 실제 화재에서 소비된 산소를 측정한 값이 아니라는 점입니다. 정해진 연료와 가정된 완전연소 반응을 바탕으로 계산한 기준량입니다.</p>
+<h3>2. 세 가지 물리량을 구분하자</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="교안 비교표"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>기호</th>
+<th>물리적 의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>이론산소량</td>
+<td>O₀</td>
+<td>완전연소를 가정한 화학양론적 산소 필요량</td>
+</tr>
+<tr class="even">
+<td>이론공기량</td>
+<td>A₀</td>
+<td>정해진 공기 조성을 기준으로 이론산소량을 공급하는 데 필요한 공기량</td>
+</tr>
+<tr class="odd">
+<td>실제공기량</td>
+<td>A</td>
+<td>설정된 분석 대상과 기간에 실제 공급된 공기량</td>
+</tr>
+</tbody>
+</table>
+</div><p>이 표에서 O₀, A₀, A는 동일한 연료 기준에 대한 양으로 정의합니다. 구체적인 질량·몰·체적 기준은 다음 면에서 구분합니다.</p>
+<p>산소량과 공기량은 서로 다른 물리량입니다. 공기에는 산소 이외의 성분도 포함되어 있으므로 필요한 산소량과 그 산소를 포함하는 공기량을 동일하게 취급해서는 안 됩니다.</p>
+<p>또한 이론공기량은 화학반응의 기준량이고, 실제공기량은 분석 대상에 실제로 공급된 양입니다. 두 값의 정의부터 서로 다릅니다.</p>
+<figure class="concept" data-figure-id="W01-D03-FIG01" aria-label="이론산소량과 이론공기량은 화학양론적 기준량이며, 실제공기량은 실제 공급량이다. 이들의 비교만으로 실제 연소 상태를 확정할 수 없다.">
+<p class="concept-kicker">
+개념도 · 01
+</p>
+<svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 520 324">
+<defs><marker id="d031" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f5d084"></path></marker></defs><rect x="0" y="0" width="520" height="324" rx="14" fill="#142826" stroke="none" stroke-width="1.5"></rect><rect x="30" y="16" width="460" height="70" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="46" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#f5d084" text-anchor="middle">가정된 완전연소</text><text x="260.0" y="75" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">화학양론적 기준</text><path d="M260 87L260 105" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d031)"></path><rect x="30" y="108" width="220" height="70" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="140.0" y="138" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#75d0c4" text-anchor="middle">이론산소량 O₀</text><text x="140.0" y="167" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">필요한 산소</text><rect x="270" y="108" width="220" height="70" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="380.0" y="138" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#75d0c4" text-anchor="middle">이론공기량 A₀</text><text x="380.0" y="167" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">그 산소를 담은 공기</text><path d="M250 143L270 143" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d031)"></path><rect x="30" y="208" width="460" height="70" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="238" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#ffac75" text-anchor="middle">실제공기량 A</text><text x="260.0" y="267" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">분석 대상에 실제 공급된 양</text><path d="M380 179L380 208" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"></path><text x="260" y="309" font-family="Noto Sans KR,system-ui,sans-serif" font-size="19" font-weight="650" fill="#f5d084" text-anchor="middle">동일 연료 기준에서 비교 · 실제 반응은 별도 평가</text>
+</svg>
+<div class="d03-legend">
+<div>
+<strong style="--dot:#75d0c4">이론산소량 O₀</strong><span>가정된 완전연소에 필요한 산소량</span>
+</div>
+<div>
+<strong style="--dot:#75d0c4">이론공기량 A₀</strong><span>정해진 공기 조성에서 필요한 공기량</span>
+</div>
+<div>
+<strong style="--dot:#ffac75">실제공기량 A</strong><span>실제 공급량; 소비량이나 반응 결과와 구분</span>
+</div>
+</div>
+<figcaption>
+이론산소량과 이론공기량은 화학양론적 기준량이며, 실제공기량은 실제 공급량이다. 이들의 비교만으로 실제 연소 상태를 확정할 수 없다.
+</figcaption>
+</figure>
+<h3>3. 이론량과 실제 연소 상태는 구별해야 한다</h3>
+<p>이론공기량에 해당하는 공기가 공급되었다는 사실만으로 실제 연소가 완전하게 이루어졌다고 판단할 수는 없습니다.</p>
+<p>공급된 공기가 실제 반응 영역에 어떻게 전달되는지, 공간별로 어떤 차이가 있는지, 반응이 어느 정도 진행되는지는 별도의 물리적 문제이기 때문입니다.</p>
+<p>이론량은 비교의 출발점이지 실제 연소 결과를 보증하는 값이 아닙니다. 이러한 구분을 이해해야 이후에 학습할 공기비와 산소수지를 올바르게 해석할 수 있습니다.</p>
+<h4>핵심 정리</h4>
+<ul>
+<li>이론산소량은 완전연소를 가정한 산소의 기준량이다.</li>
+<li>이론공기량은 그 산소를 포함하는 공기의 기준량이다.</li>
+<li>실제공기량은 공급된 양이며 실제 소비량과 구별한다.</li>
+</ul>
+</section><section class="lesson-page lesson-v7-page" id="page-2" aria-labelledby="title-02"><p class="page-label">제3강 · 02면</p><h2 id="title-02">기준량과 단위를 먼저 통일해야 하는 이유</h2><h3>1. 공기량이라는 말에는 여러 가지 기준이 있다</h3>
+<p>공기량을 계산할 때 가장 먼저 확인해야 할 것은 공식이 아니라 단위와 기준량입니다.</p>
+<p>공기의 양은 질량으로 나타낼 수도 있고, 물질량인 몰수로 나타낼 수도 있으며, 일정한 온도와 압력에서의 체적으로 나타낼 수도 있습니다.</p>
+<p>이 세 가지는 같은 공기를 서로 다른 방식으로 표현한 것입니다. 그러나 숫자의 의미와 단위는 서로 다릅니다.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="교안 비교표"><table>
+<thead>
+<tr class="header">
+<th>표현 기준</th>
+<th>대표 단위</th>
+<th>물리적 의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>질량 기준</td>
+<td>kg</td>
+<td>공기의 질량</td>
+</tr>
+<tr class="even">
+<td>몰 기준</td>
+<td>mol, kmol</td>
+<td>공기의 물질량</td>
+</tr>
+<tr class="odd">
+<td>체적 기준</td>
+<td>m³</td>
+<td>명시된 온도와 압력에서 공기가 차지하는 체적</td>
+</tr>
+</tbody>
+</table>
+</div><p>기체의 체적은 온도와 압력에 따라 달라질 수 있습니다. 따라서 두 공기 체적을 비교할 때에는 동일한 온도·압력 기준으로 환산되었는지 확인해야 합니다.</p>
+<h3>2. 전체 공기량과 단위연료당 공기량</h3>
+<p>공기량을 나타내는 또 하나의 중요한 기준은 연료량입니다.</p>
+<p>전체 공기량은 분석 대상에 해당하는 공기의 총량을 의미합니다. 반면 단위연료당 공기량은 전체 공기량을 일정한 연료량으로 나누어 나타낸 값입니다.</p>
+<p>질량 기준의 관계를 살펴보겠습니다.</p>
+<p>전체 공기 질량: <span class="math-symbol" data-symbol="m_air">m<sub>air</sub></span> [kg]</p>
+<p>기준 연료 질량: <span class="math-symbol" data-symbol="m_f">m<sub>f</sub></span> [kg], <span class="math-symbol" data-symbol="m_f">m<sub>f</sub></span> &gt; 0</p>
+<p>단위연료 질량당 공기량: <span class="math-symbol" data-symbol="A_m">A<sub>m</sub></span> [kg-air/kg-fuel]</p>
+<p>세 물리량 사이에는 다음 관계가 성립합니다.</p>
+<p class="equation"><span class="math-symbol" data-symbol="A_m">A<sub>m</sub></span> = <span class="math-symbol" data-symbol="m_air">m<sub>air</sub></span> ÷ <span class="math-symbol" data-symbol="m_f">m<sub>f</sub></span></p>
+<p>양변에 기준 연료 질량을 곱하면,</p>
+<p class="equation"><span class="math-symbol" data-symbol="m_air">m<sub>air</sub></span> = <span class="math-symbol" data-symbol="A_m">A<sub>m</sub></span> × <span class="math-symbol" data-symbol="m_f">m<sub>f</sub></span></p>
+<p>가 됩니다.</p>
+<p>단위를 확인해 보겠습니다.</p>
+<p>(kg-air/kg-fuel) × kg-fuel = kg-air</p>
+<p>연료 질량의 단위가 소거되고 공기 질량의 단위가 남습니다. 이처럼 단위를 이용하면 식의 물리적 의미와 계산 구조를 함께 검산할 수 있습니다.</p>
+<p>여기서 kg-air와 kg-fuel은 서로 다른 종류의 질량 단위가 아니라, 각각 공기와 연료의 질량임을 구별하기 위한 표기입니다.</p>
+<figure class="concept" data-figure-id="W01-D03-FIG02" aria-label="전체 공기량과 단위연료당 공기량은 기준 연료량을 통해 서로 변환된다. 비교와 계산에 앞서 기준량 및 단위를 통일해야 한다.">
+<p class="concept-kicker">
+개념도 · 02
+</p>
+<svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 520 270">
+<defs><marker id="d032" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f5d084"></path></marker></defs><rect x="0" y="0" width="520" height="270" rx="14" fill="#142826" stroke="none" stroke-width="1.5"></rect><rect x="35" y="18" width="450" height="72" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="48" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#75d0c4" text-anchor="middle">전체 공기 질량 m_air</text><text x="260.0" y="77" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">[kg]</text><path d="M210 90L210 150" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d032)"></path><text x="135" y="125" font-family="Noto Sans KR,system-ui,sans-serif" font-size="20" font-weight="650" fill="#f5d084" text-anchor="middle">÷ m_f</text><path d="M315 150L315 90" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d032)"></path><text x="390" y="125" font-family="Noto Sans KR,system-ui,sans-serif" font-size="20" font-weight="650" fill="#f5d084" text-anchor="middle">× m_f</text><rect x="35" y="151" width="450" height="72" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="181" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#ffac75" text-anchor="middle">단위연료당 공기량 A_m</text><text x="260.0" y="210" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">[kg-air/kg-fuel]</text><text x="260" y="253" font-family="Noto Sans KR,system-ui,sans-serif" font-size="20" font-weight="650" fill="#75d0c4" text-anchor="middle">m_f: 기준 연료 질량 [kg], m_f &gt; 0</text>
+</svg>
+<div class="d03-legend">
+<div>
+<strong style="--dot:#75d0c4">m_air</strong><span>전체 공기 질량 [kg]</span>
+</div>
+<div>
+<strong style="--dot:#75d0c4">m_f</strong><span>기준 연료 질량 [kg]</span>
+</div>
+<div>
+<strong style="--dot:#ffac75">A_m</strong><span>단위연료 질량당 공급 공기량 [kg-air/kg-fuel]; 역산은 A_m × m_f</span>
+</div>
+</div>
+<figcaption>
+전체 공기량과 단위연료당 공기량은 기준 연료량을 통해 서로 변환된다. 비교와 계산에 앞서 기준량 및 단위를 통일해야 한다.
+</figcaption>
+</figure>
+<h3>3. 이론공기량과 실제공기량의 기호 사용 원칙</h3>
+<p>이번 강의에서는 공기량의 표현 기준을 다음과 같이 구분합니다.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="교안 비교표"><table>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>표현 기준</th>
+<th>이론공기량</th>
+<th>실제공기량</th>
+<th>대표 단위</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>질량 기준</td>
+<td><span class="math-symbol" data-symbol="A₀,m">A<sub>0,m</sub></span></td>
+<td><span class="math-symbol" data-symbol="A_m">A<sub>m</sub></span></td>
+<td>kg-air/kg-fuel</td>
+</tr>
+<tr class="even">
+<td>몰 기준</td>
+<td><span class="math-symbol" data-symbol="A₀,n">A<sub>0,n</sub></span></td>
+<td><span class="math-symbol" data-symbol="A_n">A<sub>n</sub></span></td>
+<td>kmol-air/kmol-fuel</td>
+</tr>
+<tr class="odd">
+<td>체적 기준</td>
+<td><span class="math-symbol" data-symbol="A₀,V">A<sub>0,V</sub></span></td>
+<td><span class="math-symbol" data-symbol="A_V">A<sub>V</sub></span></td>
+<td>m³-air/kg-fuel</td>
+</tr>
+</tbody>
+</table>
+</div><p>체적 기준에서는 공기의 온도와 압력 조건을 별도로 명시합니다. 표의 체적 기준은 단위연료 질량당 공기 체적을 사용하는 경우입니다.</p>
+<p>A₀와 A는 표현 기준을 일반화한 기호이며, 아래첨자 m, n, V는 각각 질량, 몰, 체적 기준을 구별하기 위한 것입니다.</p>
+<p>이후 공기비를 계산할 때에는 이론공기량과 실제공기량을 반드시 같은 표현 기준과 같은 연료 기준으로 통일합니다.</p>
+<p>질량 기준의 실제공기량과 몰 기준의 이론공기량은 공통 기준으로 환산한 후 비교해야 합니다. 서로 다른 온도·압력에서의 공기 체적을 그대로 나누면 무차원 비율은 얻을 수 있지만, 동일한 상태 기준에 따른 올바른 공기비는 얻을 수 없습니다.</p>
+<h4>핵심 정리</h4>
+<ul>
+<li>공기량은 질량·몰·체적 기준으로 표현할 수 있다.</li>
+<li>전체 공기량과 단위연료당 공기량을 구분한다.</li>
+<li>공기비 계산에서는 분자와 분모의 표현 기준을 통일한다.</li>
+</ul>
+</section><section class="lesson-page lesson-v7-page" id="page-3" aria-labelledby="title-03"><p class="page-label">제3강 · 03면</p><h2 id="title-03">이론산소량에서 이론공기량으로</h2><h3>1. 산소의 양을 공기의 양으로 표현하는 이유</h3>
+<p>앞에서 이론산소량과 이론공기량을 서로 구분했습니다.</p>
+<p>이제 두 물리량 사이에 어떤 관계가 성립하는지 살펴보겠습니다.</p>
+<p>공기는 여러 기체 성분으로 구성된 혼합물입니다. 따라서 공기 전체의 양과 그 안에 포함된 산소의 양은 서로 다릅니다.</p>
+<p>공기 중 산소의 비율을 알고 있다면, 전체 공기량과 그 안에 포함된 산소량 사이의 관계를 물질량 기준으로 나타낼 수 있습니다.</p>
+<p>이 관계는 혼합물의 전체량과 특정 성분의 양 사이에 성립하는 일반적인 물질수지 관계입니다.</p>
+<h3>2. 몰분율의 정의에서 출발한다</h3>
+<p>몰분율은 혼합물 전체의 물질량에 대한 특정 성분의 물질량 비율입니다.</p>
+<p>산소의 몰분율을 <span class="math-symbol" data-symbol="x_O₂">x<sub>O₂</sub></span>라고 하면 다음과 같이 정의합니다.</p>
+<p class="equation"><span class="math-symbol" data-symbol="x_O₂">x<sub>O₂</sub></span> = <span class="math-symbol" data-symbol="n_O₂">n<sub>O₂</sub></span> ÷ <span class="math-symbol" data-symbol="n_air">n<sub>air</sub></span></p>
+<p>여기서,</p>
+<ul>
+<li><span class="math-symbol" data-symbol="x_O₂">x<sub>O₂</sub></span>: 공기 중 산소의 몰분율 [무차원]</li>
+<li><span class="math-symbol" data-symbol="n_O₂">n<sub>O₂</sub></span>: 공기에 포함된 산소의 물질량 [kmol]</li>
+<li><span class="math-symbol" data-symbol="n_air">n<sub>air</sub></span>: 공기 전체의 물질량 [kmol], <span class="math-symbol" data-symbol="n_air">n<sub>air</sub></span> &gt; 0</li>
+</ul>
+<p>몰분율의 단위를 확인하면,</p>
+<p class="equation">kmol ÷ kmol = 1</p>
+<p>이므로 무차원량입니다.</p>
+<p>이 식의 양변에 공기 전체의 물질량을 곱하면 다음 관계를 얻습니다.</p>
+<p class="equation"><span class="math-symbol" data-symbol="n_O₂">n<sub>O₂</sub></span> = <span class="math-symbol" data-symbol="x_O₂">x<sub>O₂</sub></span> × <span class="math-symbol" data-symbol="n_air">n<sub>air</sub></span></p>
+<p>즉, 특정 성분의 물질량은 혼합물 전체의 물질량에 해당 성분의 몰분율을 곱한 값입니다.</p>
+<p>이것은 연소반응속도나 실제 연소 상태를 나타내는 식이 아닙니다. 정해진 조성의 혼합물에 특정 성분이 얼마나 포함되어 있는지를 표현하는 관계식입니다.</p>
+<figure class="concept" data-figure-id="W01-D03-FIG03" aria-label="몰분율은 혼합물 전체의 물질량에 대한 특정 성분의 물질량 비율이다. 산소량과 공기량의 관계는 이러한 성분 물질량 관계에서 출발한다.">
+<p class="concept-kicker">
+개념도 · 03
+</p>
+<svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 520 254">
+<defs><marker id="d033" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f5d084"></path></marker></defs><rect x="0" y="0" width="520" height="254" rx="14" fill="#142826" stroke="none" stroke-width="1.5"></rect><text x="260" y="34" font-family="Noto Sans KR,system-ui,sans-serif" font-size="23" font-weight="650" fill="#fff3df" text-anchor="middle">혼합물 전체 물질량 n_air</text><rect x="35" y="55" width="450" height="80" rx="8" fill="#203e3a" stroke="#f5d084" stroke-width="2"></rect><rect x="37" y="57" width="154" height="76" rx="5" fill="#75d0c4" stroke="none" stroke-width="1.5"></rect><rect x="192" y="57" width="291" height="76" rx="5" fill="#4b626e" stroke="none" stroke-width="1.5"></rect><text x="114" y="90" font-family="Noto Sans KR,system-ui,sans-serif" font-size="23" font-weight="650" fill="#142826" text-anchor="middle">산소</text><text x="114" y="116" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#142826" text-anchor="middle">n_O₂</text><text x="337" y="101" font-family="Noto Sans KR,system-ui,sans-serif" font-size="22" font-weight="650" fill="#fff3df" text-anchor="middle">기타 성분</text><text x="260" y="175" font-family="Noto Sans KR,system-ui,sans-serif" font-size="23" font-weight="650" fill="#f5d084" text-anchor="middle">x_O₂ = n_O₂ ÷ n_air</text><text x="260" y="207" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">산소 몰분율 = 산소 물질량 ÷ 전체 물질량</text><text x="260" y="239" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#a4c8e4" text-anchor="middle">구분 영역은 개념 표시 · 실제 조성 비율 아님</text>
+</svg>
+<div class="d03-legend">
+<div>
+<strong style="--dot:#75d0c4">n_O₂</strong><span>공기에 포함된 산소 물질량 [kmol]</span>
+</div>
+<div>
+<strong style="--dot:#a4c8e4">n_air</strong><span>공기 전체 물질량 [kmol]; n_air &gt; 0</span>
+</div>
+<div>
+<strong style="--dot:#f5d084">x_O₂</strong><span>산소 몰분율 [무차원]; n_O₂ = x_O₂ × n_air</span>
+</div>
+</div>
+<figcaption>
+몰분율은 혼합물 전체의 물질량에 대한 특정 성분의 물질량 비율이다. 산소량과 공기량의 관계는 이러한 성분 물질량 관계에서 출발한다.
+</figcaption>
+</figure>
+<h3>3. 이론산소량과 이론공기량의 관계</h3>
+<p>같은 기준 연료량에 대하여 다음 기호를 정의합니다.</p>
+<ul>
+<li><span class="math-symbol" data-symbol="O₀,n">O<sub>0,n</sub></span>: 몰 기준 이론산소량 [kmol-O₂/kmol-fuel]</li>
+<li><span class="math-symbol" data-symbol="A₀,n">A<sub>0,n</sub></span>: 몰 기준 이론공기량 [kmol-air/kmol-fuel]</li>
+</ul>
+<p>앞에서 유도한 성분 물질량 관계를 동일한 기준 연료량에 적용하면,</p>
+<p class="equation"><span class="math-symbol" data-symbol="O₀,n">O<sub>0,n</sub></span> = <span class="math-symbol" data-symbol="x_O₂">x<sub>O₂</sub></span> × <span class="math-symbol" data-symbol="A₀,n">A<sub>0,n</sub></span></p>
+<p>의 관계를 얻습니다.</p>
+<p>여기서 <span class="math-symbol" data-symbol="x_O₂">x<sub>O₂</sub></span>는 0 &lt; <span class="math-symbol" data-symbol="x_O₂">x<sub>O₂</sub></span> ≤ 1인 산소의 몰분율이며, 가정된 공기의 조성은 일정하다고 전제합니다. 연료의 몰 기준은 연료의 물질량을 명확하게 정의할 수 있는 경우에 적용합니다. 위 관계식을 이론공기량에 대하여 정리하면 <span class="math-symbol" data-symbol="A₀,n">A<sub>0,n</sub></span> = <span class="math-symbol" data-symbol="O₀,n">O<sub>0,n</sub></span> ÷ <span class="math-symbol" data-symbol="x_O₂">x<sub>O₂</sub></span>가 됩니다.</p>
+<p>이 관계에서 중요한 것은 이론산소량과 이론공기량이 동일한 연료 기준과 몰 기준으로 표현되어야 한다는 점입니다.</p>
+<p>질량 기준으로 표현하려면 산소의 몰분율 대신 질량분율을 사용해야 합니다. 몰분율과 질량분율은 정의가 다르므로 같은 숫자로 취급해서는 안 됩니다.</p>
+<h3>4. 단위 검산과 물리적 의미</h3>
+<p>산소의 몰분율을 성분의 종류까지 구별하여 표시하면 다음과 같습니다.</p>
+<p><span class="math-symbol" data-symbol="x_O₂">x<sub>O₂</sub></span>: kmol-O₂/kmol-air</p>
+<p>이를 몰 기준 이론공기량에 곱하면,</p>
+<p>(kmol-O₂/kmol-air) × (kmol-air/kmol-fuel)</p>
+<p class="equation">= kmol-O₂/kmol-fuel</p>
+<p>공기의 물질량 단위가 소거되고 단위연료당 산소 물질량의 단위가 남습니다.</p>
+<p>이러한 검산을 통해 이론산소량과 이론공기량의 관계가 동일한 기준에서 성립함을 확인할 수 있습니다.</p>
+<p>다만 이 식은 설정된 공기 조성과 화학양론적 기준에 관한 관계입니다. 실제 공간의 산소 분포, 국소적인 반응 상태, 연소의 완전성 또는 화재안전성을 나타내는 식은 아닙니다.</p>
+<h3>5. 다음 면으로 이어지는 핵심 질문</h3>
+<p>지금까지 우리는 이론적으로 필요한 공기량을 정의하고, 그 공기량을 어떤 기준과 단위로 표현해야 하는지 학습했습니다.</p>
+<p>다음에는 이렇게 정의된 이론공기량과 실제공기량을 비교하겠습니다.</p>
+<p>이 비교를 통해 얻는 무차원량이 바로 공기비입니다.</p>
+<p>공기비는 두 공기량의 상대적인 관계를 설명하는 지표입니다. 그러나 실제 화재에서 나타나는 모든 물리적 현상을 하나의 숫자로 설명하는 지표는 아닙니다.</p>
+<h4>핵심 정리</h4>
+<ul>
+<li>몰분율은 혼합물 전체에 대한 특정 성분의 물질량 비율이다.</li>
+<li>이론산소량과 이론공기량은 동일한 연료 기준에서 연결된다.</li>
+<li>몰분율과 질량분율은 서로 다른 기준이므로 혼용하지 않는다.</li>
+<li>성분 물질량 관계는 실제 연소의 완전성이나 안전성을 보증하지 않는다.</li>
+</ul>
+</section><section class="lesson-page lesson-v7-page" id="page-4" aria-labelledby="title-04"><p class="page-label">제3강 · 04면</p><h2 id="title-04">공기비의 정의와 공학적 의미</h2><h3>1. 공기비는 무엇을 비교하는 물리량인가</h3>
+<p>앞에서는 이론공기량과 실제공기량을 구분하고, 두 물리량을 비교하기 위한 기준량과 단위를 정리했습니다.</p>
+<p>이제 두 공기량의 상대적인 관계를 하나의 숫자로 표현해 보겠습니다.</p>
+<p>이론공기량이 비교의 기준이라면, 실제공기량이 그 기준에 대하여 어느 정도인지를 나타내는 비율이 공기비입니다.</p>
+<p>공기비는 일반적으로 그리스 문자 람다(λ)를 사용하여 나타냅니다.</p>
+<h3>2. 공기비의 정의와 관계식</h3>
+<p>공기비는 동일한 연료 기준에서 실제공기량을 이론공기량으로 나눈 값으로 정의합니다.</p>
+<p class="equation">λ = A ÷ A₀</p>
+<p>여기서,</p>
+<ul>
+<li>λ: 공기비 [무차원]</li>
+<li>A: 실제공기량</li>
+<li>A₀: 이론공기량</li>
+<li>적용 전제: A₀ &gt; 0, A ≥ 0</li>
+</ul>
+<p>분모인 이론공기량은 비교의 기준이고, 분자인 실제공기량은 비교하려는 대상입니다.</p>
+<p>이 식의 양변에 A₀를 곱하면 다음 관계를 얻습니다.</p>
+<p class="equation">A = λ × A₀</p>
+<p>두 식은 서로 다른 공식이 아닙니다. 하나의 정의식을 구하려는 물리량에 따라 변형한 것입니다.</p>
+<p>공식을 여러 개 외우기보다는 공기비의 정의에서 출발하여 필요한 관계식을 유도할 수 있어야 합니다.</p>
+<h3>3. 공기비에 단위가 없는 이유</h3>
+<p>질량 기준으로 공기비를 표현하면 다음과 같습니다.</p>
+<p class="equation">λ = <span class="math-symbol" data-symbol="A_m">A<sub>m</sub></span> ÷ <span class="math-symbol" data-symbol="A₀,m">A<sub>0,m</sub></span></p>
+<p>두 공기량의 단위는 모두 kg-air/kg-fuel입니다.</p>
+<p>따라서 동일한 단위끼리 나누면 단위가 소거되어 무차원량이 됩니다.</p>
+<p>몰 기준과 체적 기준에서도 같은 원리가 적용됩니다.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="교안 비교표"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>표현 기준</th>
+<th>공기비 관계식</th>
+<th>비교 조건</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>질량 기준</td>
+<td>λ = <span class="math-symbol" data-symbol="A_m">A<sub>m</sub></span> ÷ <span class="math-symbol" data-symbol="A₀,m">A<sub>0,m</sub></span></td>
+<td>동일한 연료 질량 기준</td>
+</tr>
+<tr class="even">
+<td>몰 기준</td>
+<td>λ = <span class="math-symbol" data-symbol="A_n">A<sub>n</sub></span> ÷ <span class="math-symbol" data-symbol="A₀,n">A<sub>0,n</sub></span></td>
+<td>동일한 연료 물질량 기준</td>
+</tr>
+<tr class="odd">
+<td>체적 기준</td>
+<td>λ = <span class="math-symbol" data-symbol="A_V">A<sub>V</sub></span> ÷ <span class="math-symbol" data-symbol="A₀,V">A<sub>0,V</sub></span></td>
+<td>동일한 연료량 및 온도·압력 기준</td>
+</tr>
+</tbody>
+</table>
+</div><p>이론공기량과 실제공기량에 동일한 공기 조성을 적용하고, 표현 기준을 일관되게 변환한다면 질량·몰·체적 기준에서 얻는 공기비는 서로 일치합니다.</p>
+<p>그러나 공기 조성이 서로 다르거나 체적의 기준 상태가 다르면 단순한 수치 비교만으로 이러한 일치를 전제할 수 없습니다.</p>
+<h3>4. 공기비의 크기가 나타내는 의미</h3>
+<p>공기비는 이론공기량에 대한 실제공기량의 상대적인 크기를 나타냅니다.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="교안 비교표"><table>
+<thead>
+<tr class="header">
+<th>공기비의 범위</th>
+<th>공기량의 관계</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>λ &lt; 1</td>
+<td>A &lt; A₀</td>
+<td>이론량보다 실제공기량이 적음</td>
+</tr>
+<tr class="even">
+<td>λ = 1</td>
+<td>A = A₀</td>
+<td>실제공기량과 이론공기량이 같음</td>
+</tr>
+<tr class="odd">
+<td>λ &gt; 1</td>
+<td>A &gt; A₀</td>
+<td>이론량보다 실제공기량이 많음</td>
+</tr>
+</tbody>
+</table>
+</div><p>여기서 주의할 점은 표의 분류가 공기량에 관한 정량적 비교라는 것입니다.</p>
+<p>λ = 1이라는 것은 두 공기량이 같다는 뜻이지 실제 완전연소가 확인되었다는 뜻은 아닙니다.</p>
+<p>마찬가지로 λ &gt; 1이라는 사실은 전체적으로 이론량보다 많은 공기가 공급되었다는 뜻이지, 모든 반응 영역에서 산소가 충분하게 전달되었다는 뜻은 아닙니다.</p>
+<p>공기비는 실제 연소 상태를 분석하는 데 활용할 수 있는 지표이지만, 그 자체가 연소의 완전성이나 화재안전성을 보증하는 지표는 아닙니다.</p>
+<figure class="concept" data-figure-id="W01-D03-FIG04" aria-label="공기비는 동일한 기준에서 실제공기량과 이론공기량의 상대적인 크기를 나타내는 무차원량이다.">
+<p class="concept-kicker">
+개념도 · 04
+</p>
+<svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 520 353">
+<defs><marker id="d034" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f5d084"></path></marker></defs><rect x="0" y="0" width="520" height="353" rx="14" fill="#142826" stroke="none" stroke-width="1.5"></rect><text x="260" y="28" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#f5d084" text-anchor="middle">공통 이론공기량 A₀ / 비교 실제공기량 A</text><text x="82" y="72" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#fff3df" text-anchor="middle">λ &lt; 1</text><rect x="136" y="47" width="225" height="27" rx="4" fill="#75d0c4" stroke="none" stroke-width="1.5"></rect><rect x="136" y="81" width="140" height="27" rx="4" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><path d="M361 42L361 112" fill="none" stroke="#f5d084" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"></path><text x="146" y="68" font-family="Noto Sans KR,system-ui,sans-serif" font-size="16" font-weight="650" fill="#142826" text-anchor="start">A₀</text><text x="146" y="102" font-family="Noto Sans KR,system-ui,sans-serif" font-size="16" font-weight="650" fill="#142826" text-anchor="start">A</text><text x="82" y="164" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#fff3df" text-anchor="middle">λ = 1</text><rect x="136" y="139" width="225" height="27" rx="4" fill="#75d0c4" stroke="none" stroke-width="1.5"></rect><rect x="136" y="173" width="225" height="27" rx="4" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><path d="M361 134L361 204" fill="none" stroke="#f5d084" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"></path><text x="146" y="160" font-family="Noto Sans KR,system-ui,sans-serif" font-size="16" font-weight="650" fill="#142826" text-anchor="start">A₀</text><text x="146" y="194" font-family="Noto Sans KR,system-ui,sans-serif" font-size="16" font-weight="650" fill="#142826" text-anchor="start">A</text><text x="82" y="256" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#fff3df" text-anchor="middle">λ &gt; 1</text><rect x="136" y="231" width="225" height="27" rx="4" fill="#75d0c4" stroke="none" stroke-width="1.5"></rect><rect x="136" y="265" width="315" height="27" rx="4" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><path d="M361 226L361 296" fill="none" stroke="#f5d084" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"></path><text x="146" y="252" font-family="Noto Sans KR,system-ui,sans-serif" font-size="16" font-weight="650" fill="#142826" text-anchor="start">A₀</text><text x="146" y="286" font-family="Noto Sans KR,system-ui,sans-serif" font-size="16" font-weight="650" fill="#142826" text-anchor="start">A</text><text x="260" y="340" font-family="Noto Sans KR,system-ui,sans-serif" font-size="19" font-weight="650" fill="#f5d084" text-anchor="middle">막대는 정성 비교용 · 실제 운전 수치 없음</text>
+</svg>
+<div class="d03-legend">
+<div>
+<strong style="--dot:#75d0c4">A₀ 이론공기량</strong><span>공통 연료 기준·표현 단위의 양수 기준량</span>
+</div>
+<div>
+<strong style="--dot:#ffac75">A 실제공기량</strong><span>같은 기준에서 실제 공급량, 0 이상</span>
+</div>
+<div>
+<strong style="--dot:#f5d084">λ 공기비</strong><span>A ÷ A₀ [무차원]; 완전연소 여부 직접 보증하지 않음</span>
+</div>
+</div>
+<figcaption>
+공기비는 동일한 기준에서 실제공기량과 이론공기량의 상대적인 크기를 나타내는 무차원량이다.
+</figcaption>
+</figure>
+<h3>5. 서로 다른 공기비를 비교할 때의 주의사항</h3>
+<p>두 분석 대상의 공기비가 같더라도 단위연료당 실제공기량이 같다는 의미는 아닙니다.</p>
+<p>공기비는 각각의 이론공기량에 대한 상대적인 비율이기 때문입니다.</p>
+<p>이론공기량이 서로 다른 대상에서는 동일한 공기비라도 단위연료당 실제공기량이 달라질 수 있습니다. 또한 단위연료당 실제공기량이 같더라도 전체 연료량이 다르면 전체 공급 공기량은 달라질 수 있습니다.</p>
+<p>따라서 공기비, 단위연료당 실제공기량 및 전체 공급 공기량을 구분해야 합니다.</p>
+<h4>핵심 정리</h4>
+<ul>
+<li>공기비는 실제공기량을 이론공기량으로 나눈 값이다.</li>
+<li>동일한 연료 기준과 표현 단위를 적용해야 한다.</li>
+<li>공기비가 같아도 단위연료당 실제공기량과 전체 공급 공기량은 각각 다를 수 있다.</li>
+<li>공기비의 크기만으로 실제 연소 상태나 안전성을 확정하지 않는다.</li>
+</ul>
+</section><section class="lesson-page lesson-v7-page" id="page-5" aria-labelledby="title-05"><p class="page-label">제3강 · 05면</p><h2 id="title-05">과잉공기율과 공기 부족률: 백분율의 기준은 무엇인가</h2><h3>1. 전체량의 비율과 초과량의 비율은 다르다</h3>
+<p>공기비를 이해했다면 다음으로 과잉공기율과 공기 부족률을 구분해야 합니다.</p>
+<p>이 개념에서 학습자가 자주 혼동하는 부분은 백분율의 분모입니다.</p>
+<p>공기비는 동일한 연료 기준에서 실제공기량이 이론공기량의 몇 배인지를 나타냅니다.</p>
+<p>반면 과잉공기율은 이론공기량을 초과하는 부분이 이론공기량에 대하여 어느 정도인지를 나타냅니다.</p>
+<p>전체량을 비교하는 것과 기준량을 초과하는 부분을 비교하는 것은 서로 다른 계산입니다.</p>
+<h3>2. 과잉공기량과 과잉공기율의 유도</h3>
+<p>실제공기량이 이론공기량보다 큰 경우를 생각해 보겠습니다.</p>
+<p>이때 두 공기량의 차이를 과잉공기량 ΔA(델타 A)로 정의합니다. ΔA의 단위는 적용하는 공기량의 표현 기준에 따라 결정됩니다.</p>
+<p class="equation">ΔA = A − A₀</p>
+<p>여기서 ΔA의 단위는 A 및 A₀와 같습니다.</p>
+<p>공기비는 무차원량이지만, 공기량의 차이는 원래 공기량의 단위를 유지한다는 점에 주의합니다.</p>
+<p>과잉공기율 E [%]는 과잉공기량을 이론공기량으로 나눈 후 백분율로 표현한 무차원량입니다.</p>
+<p class="equation">E = [(A − A₀) ÷ A₀] × 100%</p>
+<p>앞에서 배운 공기비의 정의를 이용하여 식을 정리하겠습니다.</p>
+<p class="equation">E = [(A ÷ A₀) − (A₀ ÷ A₀)] × 100%</p>
+<p>A ÷ A₀는 λ이고, A₀ ÷ A₀는 1입니다.</p>
+<p>따라서 다음 관계가 성립합니다.</p>
+<p class="equation">E = (λ − 1) × 100%</p>
+<p>이 식은 공기비가 1 이상인 범위에서 과잉공기율을 나타냅니다. 공기비가 정확히 1이면 과잉공기율은 0%입니다.</p>
+<p>과잉공기율에서 퍼센트 기호를 제외한 백분율 수치를 e [무차원]로 정의하면 다음과 같이 쓸 수도 있습니다.</p>
+<p class="equation">e = 100 × (λ − 1)</p>
+<p class="equation">E = e%</p>
+<p>따라서 역으로 공기비를 구할 때에는,</p>
+<p class="equation">λ = 1 + (e ÷ 100)</p>
+<p>의 관계를 이용할 수 있습니다.</p>
+<p>여기서 e는 퍼센트 기호를 제외한 백분율 수치입니다. 백분율 자체와 백분율 수치를 구분하면 역산 과정에서 100을 중복 적용하는 오류를 예방할 수 있습니다.</p>
+<h3>3. 공기 부족량과 공기 부족률</h3>
+<p>실제공기량이 이론공기량보다 작은 경우에는 부족한 양을 별도로 표현할 수 있습니다.</p>
+<p>공기 부족량을 <span class="math-symbol" data-symbol="ΔA_def">ΔA<sub>def</sub></span>(델타 A, 부족량)로 정의합니다. 아래첨자 def는 부족(deficit)을 의미하며, <span class="math-symbol" data-symbol="ΔA_def">ΔA<sub>def</sub></span>의 단위는 A 및 A₀와 같습니다. 관계식은 다음과 같습니다.</p>
+<p class="equation"><span class="math-symbol" data-symbol="ΔA_def">ΔA<sub>def</sub></span> = A₀ − A</p>
+<p>입니다.</p>
+<p>이번 강의에서는 공기 부족률 D [%]를 이론공기량에 대한 부족량의 백분율로 정의합니다. 공기 부족률은 무차원량입니다.</p>
+<p class="equation">D = [(A₀ − A) ÷ A₀] × 100%</p>
+<p>공기비의 정의를 이용하여 정리하면,</p>
+<p class="equation">D = [1 − (A ÷ A₀)] × 100%</p>
+<p class="equation">D = (1 − λ) × 100%</p>
+<p>가 됩니다.</p>
+<p>이 식은 공기비가 1 이하인 범위에서 공기 부족률을 나타냅니다.</p>
+<p>부족률은 이론공기량에 비하여 부족한 양의 크기를 0 이상의 백분율로 표현합니다. 공기비가 1이면 부족률은 0%입니다.</p>
+<p>다만 공기 부족률이라는 용어를 사용할 때에는 문헌이나 문제에서 분모를 어떻게 정의하는지 확인해야 합니다. 이번 강의에서는 과잉공기율과 동일하게 이론공기량을 기준 분모로 사용합니다.</p>
+<h3>4. 부호를 이용한 통합적 해석</h3>
+<p>실제공기량과 이론공기량의 차이를 부호가 있는 상대편차로 표현할 수도 있습니다.</p>
+<p>이를 교육용 기호 <span class="math-symbol" data-symbol="δ_A">δ<sub>A</sub></span>(델타 소문자, 아래첨자 A) [무차원]로 정의하겠습니다.</p>
+<p class="equation"><span class="math-symbol" data-symbol="δ_A">δ<sub>A</sub></span> = (A − A₀) ÷ A₀</p>
+<p>공기비를 이용하면,</p>
+<p class="equation"><span class="math-symbol" data-symbol="δ_A">δ<sub>A</sub></span> = λ − 1</p>
+<p>입니다.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="교안 비교표"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>상대 차이의 부호</th>
+<th>물리적 의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="math-symbol" data-symbol="δ_A">δ<sub>A</sub></span> &lt; 0</td>
+<td>이론공기량에 비하여 실제공기량이 부족함</td>
+</tr>
+<tr class="even">
+<td><span class="math-symbol" data-symbol="δ_A">δ<sub>A</sub></span> = 0</td>
+<td>실제공기량과 이론공기량이 같음</td>
+</tr>
+<tr class="odd">
+<td><span class="math-symbol" data-symbol="δ_A">δ<sub>A</sub></span> &gt; 0</td>
+<td>이론공기량에 비하여 실제공기량이 초과함</td>
+</tr>
+</tbody>
+</table>
+</div><p><span class="math-symbol" data-symbol="δ_A">δ<sub>A</sub></span>는 부호를 포함하는 무차원 상대 차이입니다.</p>
+<p>따라서 <span class="math-symbol" data-symbol="δ_A">δ<sub>A</sub></span>가 음수라면 이를 음의 과잉공기율이라고 부르기보다는, 이론량에 대한 음의 상대 차이 또는 부족 상태로 해석하는 것이 명확합니다.</p>
+<p>과잉공기율과 공기 부족률은 각각 해당하는 범위에서 0 이상의 크기로 표현하고, 초과와 부족의 방향을 부호로 나타낼 때에는 상대편차를 이용합니다.</p>
+<figure class="concept" data-figure-id="W01-D03-FIG05" aria-label="과잉공기율과 공기 부족률은 기준량에 대한 초과량 또는 부족량의 상대적 크기이다. 분모가 달라지면 백분율의 의미도 달라진다.">
+<p class="concept-kicker">
+개념도 · 05
+</p>
+<svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 520 326">
+<defs><marker id="d035" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f5d084"></path></marker></defs><rect x="0" y="0" width="520" height="326" rx="14" fill="#142826" stroke="none" stroke-width="1.5"></rect><text x="260" y="30" font-family="Noto Sans KR,system-ui,sans-serif" font-size="22" font-weight="650" fill="#f5d084" text-anchor="middle">같은 분모 A₀로 차이의 비율을 계산</text><text x="60" y="70" font-family="Noto Sans KR,system-ui,sans-serif" font-size="20" font-weight="650" fill="#fff3df" text-anchor="middle">부족</text><rect x="115" y="48" width="250" height="28" rx="5" fill="#75d0c4" stroke="none" stroke-width="1.5"></rect><rect x="115" y="83" width="165" height="28" rx="5" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><path d="M365 44L365 115" fill="none" stroke="#f5d084" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"></path><rect x="280" y="83" width="85" height="28" rx="4" fill="none" stroke="#a4c8e4" stroke-width="2" stroke-dasharray="5 4"></rect><text x="322" y="103" font-family="Noto Sans KR,system-ui,sans-serif" font-size="16" font-weight="650" fill="#a4c8e4" text-anchor="middle">부족</text><text x="60" y="176" font-family="Noto Sans KR,system-ui,sans-serif" font-size="20" font-weight="650" fill="#fff3df" text-anchor="middle">초과</text><rect x="115" y="154" width="250" height="28" rx="5" fill="#75d0c4" stroke="none" stroke-width="1.5"></rect><rect x="115" y="189" width="334" height="28" rx="5" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><path d="M365 150L365 221" fill="none" stroke="#f5d084" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"></path><rect x="365" y="189" width="84" height="28" rx="4" fill="#f5d084" stroke="none" stroke-width="1.5"></rect><text x="407" y="209" font-family="Noto Sans KR,system-ui,sans-serif" font-size="16" font-weight="650" fill="#142826" text-anchor="middle">초과</text><text x="124" y="69" font-family="Noto Sans KR,system-ui,sans-serif" font-size="17" font-weight="650" fill="#142826" text-anchor="start">A₀</text><text x="124" y="103" font-family="Noto Sans KR,system-ui,sans-serif" font-size="17" font-weight="650" fill="#142826" text-anchor="start">A</text><text x="124" y="175" font-family="Noto Sans KR,system-ui,sans-serif" font-size="17" font-weight="650" fill="#142826" text-anchor="start">A₀</text><text x="124" y="209" font-family="Noto Sans KR,system-ui,sans-serif" font-size="17" font-weight="650" fill="#142826" text-anchor="start">A</text><text x="260" y="247" font-family="Noto Sans KR,system-ui,sans-serif" font-size="20" font-weight="650" fill="#a4c8e4" text-anchor="middle">부족률 D = (1 − λ) × 100%</text><text x="260" y="278" font-family="Noto Sans KR,system-ui,sans-serif" font-size="20" font-weight="650" fill="#ffac75" text-anchor="middle">과잉공기율 E = (λ − 1) × 100%</text><text x="260" y="309" font-family="Noto Sans KR,system-ui,sans-serif" font-size="20" font-weight="650" fill="#f5d084" text-anchor="middle">상대편차 δ_A = λ − 1 [무차원]</text>
+</svg>
+<div class="d03-legend">
+<div>
+<strong style="--dot:#75d0c4">기준 A₀</strong><span>두 백분율의 공통 분모; 양수</span>
+</div>
+<div>
+<strong style="--dot:#a4c8e4">부족량 A₀ − A</strong><span>A ≤ A₀일 때, D는 0 이상</span>
+</div>
+<div>
+<strong style="--dot:#ffac75">초과량 A − A₀</strong><span>A ≥ A₀일 때, E는 0 이상</span>
+</div>
+<div>
+<strong style="--dot:#f5d084">δ_A 상대편차</strong><span>부족 음수, 일치 0, 초과 양수</span>
+</div>
+</div>
+<figcaption>
+과잉공기율과 공기 부족률은 기준량에 대한 초과량 또는 부족량의 상대적 크기이다. 분모가 달라지면 백분율의 의미도 달라진다.
+</figcaption>
+</figure>
+<h3>5. 분모가 달라지면 백분율의 의미도 달라진다</h3>
+<p>과잉공기량을 실제공기량으로 나눈 비율과 이론공기량으로 나눈 비율은 서로 다릅니다.</p>
+<p>두 계산에서 분자인 초과량이 같더라도 분모가 다르기 때문입니다.</p>
+<p>따라서 단순히 초과량이 몇 퍼센트라고 표현하는 것만으로는 충분하지 않습니다. 무엇을 기준으로 계산한 백분율인지를 명시해야 합니다.</p>
+<p>이러한 원리는 공기비뿐 아니라 기술사 시험에서 다루는 손실률, 증가율, 감소율 및 여러 설계 지표에도 공통적으로 적용됩니다.</p>
+<h4>핵심 정리</h4>
+<ul>
+<li>공기비는 전체량의 비율이다.</li>
+<li>과잉공기율은 이론공기량에 대한 초과량의 백분율이다.</li>
+<li>공기 부족률은 이번 강의에서 이론공기량에 대한 부족량의 백분율로 정의한다.</li>
+<li>공기량의 차이는 원래 단위를 유지하지만 상대 차이는 무차원량이다.</li>
+<li>백분율을 해석할 때에는 반드시 기준 분모를 확인한다.</li>
+</ul>
+</section><section class="lesson-page lesson-v7-page" id="page-6" aria-labelledby="title-06"><p class="page-label">제3강 · 06면</p><h2 id="title-06">비율 계산의 완결과 독립 검산</h2><h3>1. 계산에 앞서 기준을 설정한다</h3>
+<p>이번 면에서는 앞에서 배운 공기비와 상대 차이의 계산 구조를 추상적인 수량 모형으로 연습하겠습니다.</p>
+<p>실제 연료의 조성이나 공기 공급량을 계산하지 않고, 단위가 없는 가상의 수량만 사용합니다.</p>
+<p>다음 예제의 기호는 실제 연소설비의 물리량과 구별하기 위한 교육용 기호입니다.</p>
+<ul>
+<li>B: 기준량, 비교의 기준이 되는 추상적 지수 [무차원]</li>
+<li>X: 비교량, 기준과 비교하려는 추상적 지수 [무차원]</li>
+<li>r: 비교 비율, X를 B로 나눈 값 [무차원]</li>
+<li>d: 상대편차, 기준량에 대한 부호 있는 상대 차이 [무차원]</li>
+</ul>
+<p>적용 조건은 B &gt; 0, X ≥ 0입니다.</p>
+<p>모든 수량은 동일한 기준에서 정규화된 추상적 지수이며 실제 질량, 체적, 유량 또는 연료량을 의미하지 않습니다.</p>
+<p>공기비에서 학습한 수학적 구조와 다음 관계가 대응합니다.</p>
+<p class="equation">r = X ÷ B</p>
+<p class="equation">d = (X − B) ÷ B</p>
+<p class="equation">d = r − 1</p>
+<p>이제 정방향 계산과 역방향 계산을 통해 비율과 백분율의 관계를 확인하겠습니다.</p>
+<h3>2. 계산 예제 ① — 기준량보다 큰 경우</h3>
+<h4>① 조건</h4>
+<p>기준량 B = 80</p>
+<p>비교량 X = 100</p>
+<p>두 수량은 동일한 기준으로 표현된 무차원 지수이다.</p>
+<p>구할 값은 비교 비율 r, 초과량 및 기준량에 대한 초과율이다.</p>
+<h4>② 공식</h4>
+<p class="equation">r = X ÷ B</p>
+<p>초과량 = X − B</p>
+<p>초과율 = [(X − B) ÷ B] × 100%</p>
+<h4>③ 대입 및 계산</h4>
+<p>비교 비율:</p>
+<p class="equation">r = 100 ÷ 80</p>
+<p class="equation">r = 1.25</p>
+<p>초과량:</p>
+<p>100 − 80 = 20</p>
+<p>초과율:</p>
+<p class="equation">(20 ÷ 80) × 100% = 25%</p>
+<h4>④ 답</h4>
+<ul>
+<li>비교 비율: 1.25</li>
+<li>초과량: 20</li>
+<li>기준량에 대한 초과율: 25%</li>
+</ul>
+<h4>⑤ 독립 검산</h4>
+<p>기준량의 25%를 직접 계산합니다.</p>
+<p>80 × 0.25 = 20</p>
+<p>이 값을 기준량에 더하면,</p>
+<p>80 + 20 = 100</p>
+<p>처음 주어진 비교량과 일치합니다.</p>
+<p>또한 비율을 이용하여 역산하면,</p>
+<p>80 × 1.25 = 100</p>
+<p>으로 같은 결과를 얻습니다.</p>
+<h4>⑥ 결과 해석</h4>
+<p>비교량은 기준량의 125%이며, 기준량을 초과한 부분은 기준량의 25%입니다.</p>
+<p>전체량의 백분율인 125%와 초과율인 25%를 혼동해서는 안 됩니다.</p>
+<p>이 예제는 무차원 비율의 산술 관계만을 나타내며 실제 공기 공급 조건이나 연소 상태를 의미하지 않습니다.</p>
+<h3>3. 계산 예제 ② — 기준량보다 작은 경우</h3>
+<h4>① 조건</h4>
+<p>기준량 B = 80</p>
+<p>비교량 X = 60</p>
+<p>구할 값은 비교 비율 r, 부족량 및 기준량에 대한 부족률이다.</p>
+<h4>② 공식</h4>
+<p class="equation">r = X ÷ B</p>
+<p>부족량 = B − X</p>
+<p>부족률 = [(B − X) ÷ B] × 100%</p>
+<h4>③ 대입 및 계산</h4>
+<p>비교 비율:</p>
+<p class="equation">r = 60 ÷ 80</p>
+<p class="equation">r = 0.75</p>
+<p>부족량:</p>
+<p>80 − 60 = 20</p>
+<p>부족률:</p>
+<p class="equation">(20 ÷ 80) × 100% = 25%</p>
+<h4>④ 답</h4>
+<ul>
+<li>비교 비율: 0.75</li>
+<li>부족량: 20</li>
+<li>기준량에 대한 부족률: 25%</li>
+</ul>
+<h4>⑤ 독립 검산</h4>
+<p>기준량에서 부족량을 빼면,</p>
+<p>80 − 20 = 60</p>
+<p>으로 처음 주어진 비교량과 일치합니다.</p>
+<p>부호가 있는 상대 차이도 확인합니다.</p>
+<p class="equation">d = (60 − 80) ÷ 80</p>
+<p class="equation">d = −0.25</p>
+<p>이는 기준량에 대한 상대 차이가 −25%임을 의미합니다.</p>
+<p>부족률은 그 크기를 양의 백분율로 표현한 25%입니다.</p>
+<h4>⑥ 결과 해석</h4>
+<p>예제 ①과 예제 ②는 기준량이 80으로 같고, 비교량과 기준량 사이의 차이의 절댓값도 20으로 같습니다.</p>
+<p>그러나 예제 ①은 기준량을 초과한 경우이고, 예제 ②는 기준량보다 부족한 경우입니다.</p>
+<p>따라서 차이의 크기뿐 아니라 방향도 함께 확인해야 합니다.</p>
+<h3>4. 계산 예제 ③ — 백분율에서 비교량을 역산하는 경우</h3>
+<h4>① 조건</h4>
+<p>기준량 B = 200</p>
+<p>비교량은 기준량보다 15% 크다.</p>
+<p>구할 값은 비교량 X이다.</p>
+<h4>② 공식 및 유도</h4>
+<p>초과율이 15%이므로 기준량에 대한 상대 차이는 0.15입니다.</p>
+<p class="equation">d = 0.15</p>
+<p class="equation">r = 1 + d</p>
+<p class="equation">X = r × B</p>
+<h4>③ 대입 및 계산</h4>
+<p class="equation">r = 1 + 0.15 = 1.15</p>
+<p class="equation">X = 1.15 × 200</p>
+<p class="equation">X = 230</p>
+<h4>④ 답</h4>
+<p>비교량 X = 230</p>
+<h4>⑤ 독립 검산</h4>
+<p>비교량과 기준량의 차이를 구합니다.</p>
+<p>230 − 200 = 30</p>
+<p>기준량에 대한 차이의 비율은,</p>
+<p>30 ÷ 200 = 0.15</p>
+<p>백분율로 표현하면 15%입니다.</p>
+<p>처음 제시된 초과율과 일치하므로 계산 결과가 주어진 조건을 충족합니다.</p>
+<h4>⑥ 결과 해석</h4>
+<p>정방향 계산에서는 두 수량으로부터 비율을 구하고, 역방향 계산에서는 기준량과 비율로부터 비교량을 구합니다.</p>
+<p>두 계산은 동일한 정의식에서 출발합니다.</p>
+<h3>5. 대표적인 계산 오류 — 분모를 바꾸면 어떻게 되는가</h3>
+<p>예제 ①의 초과량은 20입니다.</p>
+<p>이를 기준량인 80으로 나누면,</p>
+<p class="equation">(20 ÷ 80) × 100% = 25%</p>
+<p>입니다.</p>
+<p>반면 비교량인 100으로 나누면,</p>
+<p class="equation">(20 ÷ 100) × 100% = 20%</p>
+<p>입니다.</p>
+<p>두 계산 모두 산술적으로는 올바릅니다. 그러나 각각 다른 물리적 의미를 갖습니다.</p>
+<p>첫 번째는 기준량에 대한 초과량의 백분율이고, 두 번째는 비교량 전체에서 초과 부분이 차지하는 백분율입니다.</p>
+<p>문제에서 요구하는 것이 기준량에 대한 초과율이라면 첫 번째 계산을 사용해야 합니다.</p>
+<p>이처럼 공식에 숫자를 정확하게 대입하는 것만으로 계산의 타당성이 확보되지는 않습니다. 분모가 문제에서 요구하는 기준인지도 확인해야 합니다.</p>
+<h3>6. 세 가지 예제의 종합 비교</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="교안 비교표"><table>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th style="text-align: right;">기준량 B</th>
+<th style="text-align: right;">비교량 X</th>
+<th style="text-align: right;">비율 r</th>
+<th style="text-align: right;">상대 차이</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>예제 ①</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">1.25</td>
+<td style="text-align: right;">+25%</td>
+</tr>
+<tr class="even">
+<td>예제 ②</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">−25%</td>
+</tr>
+<tr class="odd">
+<td>예제 ③</td>
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">230</td>
+<td style="text-align: right;">1.15</td>
+<td style="text-align: right;">+15%</td>
+</tr>
+</tbody>
+</table>
+</div><p>예제 ①과 예제 ②는 동일한 기준량에 대한 초과와 부족의 관계를 비교한 것입니다.</p>
+<p>예제 ③은 기준량 자체가 다르므로 예제 ①과 초과량의 절대적인 크기를 비교할 때 주의해야 합니다.</p>
+<p>예제 ①의 상대적인 초과율은 더 크지만, 초과량은 20으로 예제 ③의 초과량 30보다 작습니다.</p>
+<p>즉, 상대적인 비율이 크다는 사실이 절대적인 차이도 크다는 의미는 아닙니다.</p>
+<p>공기비를 해석할 때에도 동일한 원리가 적용됩니다.</p>
+<figure class="concept" data-figure-id="W01-D03-FIG06" aria-label="비율의 정의에서 정방향 계산과 역방향 계산을 모두 유도할 수 있다. 역산을 통해 계산 결과와 원래 조건의 일치 여부를 확인한다.">
+<p class="concept-kicker">
+개념도 · 06
+</p>
+<svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 520 325">
+<defs><marker id="d036" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f5d084"></path></marker></defs><rect x="0" y="0" width="520" height="325" rx="14" fill="#142826" stroke="none" stroke-width="1.5"></rect><rect x="20" y="18" width="480" height="68" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="48" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#75d0c4" text-anchor="middle">기준량 B · 비교량 X</text><text x="260.0" y="77" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">두 값은 동일 기준</text><path d="M225 87L225 113" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d036)"></path><path d="M295 113L295 87" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d036)"></path><rect x="20" y="114" width="480" height="68" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="144" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#ffac75" text-anchor="middle">비교 비율 r = X ÷ B</text><text x="260.0" y="173" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">원래 수량 복원: X = r × B</text><path d="M225 183L225 209" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d036)"></path><path d="M295 209L295 183" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d036)"></path><rect x="20" y="210" width="480" height="68" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="240" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#f5d084" text-anchor="middle">상대 차이 d = r − 1</text><text x="260.0" y="269" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">역산: r = 1 + d</text><text x="260" y="310" font-family="Noto Sans KR,system-ui,sans-serif" font-size="20" font-weight="650" fill="#fff3df" text-anchor="middle">기준 확인 → 계산 → 역산 → 의미 해석</text>
+</svg>
+<div class="d03-legend">
+<div>
+<strong style="--dot:#75d0c4">B, X</strong><span>기준량, 비교량: 교육용 무차원 지수</span>
+</div>
+<div>
+<strong style="--dot:#ffac75">r</strong><span>비교 비율 [무차원], 분모가 B</span>
+</div>
+<div>
+<strong style="--dot:#f5d084">d</strong><span>상대 차이 [무차원], r에서 1을 뺀 값</span>
+</div>
+</div>
+<figcaption>
+비율의 정의에서 정방향 계산과 역방향 계산을 모두 유도할 수 있다. 역산을 통해 계산 결과와 원래 조건의 일치 여부를 확인한다.
+</figcaption>
+</figure>
+<h3>7. 기술사 계산에서 적용할 검산 순서</h3>
+<p>첫째, 비교하는 두 물리량의 정의와 기준량이 같은지 확인합니다.</p>
+<p>둘째, 질량·몰·체적 등 표현 기준과 단위가 일치하는지 확인합니다.</p>
+<p>셋째, 분모가 문제에서 요구하는 기준량인지 확인합니다.</p>
+<p>넷째, 계산된 비율과 차이의 부호가 원래 조건에 부합하는지 확인합니다.</p>
+<p>다섯째, 계산 결과를 원래 정의식에 역대입하여 주어진 조건이 복원되는지 확인합니다.</p>
+<p>마지막으로 계산 결과가 나타내는 물리적 의미와 적용 한계를 설명합니다.</p>
+<p>이 과정까지 수행해야 단순한 산술 계산을 넘어 공학적 해석이 완성됩니다.</p>
+<h4>핵심 정리</h4>
+<ul>
+<li>전체량의 비율과 기준량에 대한 상대 차이를 구분한다.</li>
+<li>백분율 계산에서는 분모와 부호를 확인한다.</li>
+<li>상대적인 차이와 절대적인 차이는 서로 다른 정보이다.</li>
+<li>계산 결과를 원래 정의식에 역대입하여 검산한다.</li>
+<li>비율 계산의 정확성과 실제 연소 상태의 타당성은 별개의 판단이다.</li>
+</ul>
+</section><section class="lesson-page lesson-v7-page" id="page-7" aria-labelledby="title-07"><p class="page-label">제3강 · 07면</p><h2 id="title-07">검사체적과 물질수지: 들어온 양은 어디로 갔는가</h2><h3>1. 물질수지는 분석할 공간의 경계에서 출발한다</h3>
+<p>여러분, 지금까지는 이론적으로 필요한 양과 실제 공급된 양의 관계를 공부했습니다. 이제는 공급된 물질이 분석 대상 내부에서 어떻게 변화하는지를 살펴보겠습니다.</p>
+<p>어떤 공간에 물질이 들어왔다고 해서 그 물질이 모두 내부에 남아 있는 것은 아닙니다. 일부는 외부로 나갈 수 있고, 일부 성분은 화학반응에 의해 소비되거나 새롭게 생성될 수 있습니다.</p>
+<p>이러한 변화를 체계적으로 분석하기 위해 검사체적(Control Volume)을 설정합니다.</p>
+<p>검사체적이란 물질과 에너지의 출입 및 내부 변화를 분석하기 위하여 설정한 공간적 영역입니다. 검사체적을 둘러싸는 경계를 검사면(Control Surface)이라고 합니다.</p>
+<p>검사면은 반드시 실제 벽이나 용기의 표면일 필요는 없습니다. 분석 목적에 따라 설정한 가상의 경계도 검사면이 될 수 있습니다.</p>
+<p>중요한 것은 어떤 영역을 분석하는지, 무엇을 경계의 출입으로 계산하는지, 어느 시간부터 어느 시간까지 평가하는지를 명확하게 정의하는 것입니다.</p>
+<h3>2. 전체 질량수지의 기본식</h3>
+<p>일반적인 화학반응과 물질 이동을 다루는 공학적 분석에서는 전체 질량이 보존됩니다.</p>
+<p>따라서 고정된 검사체적에서 일정한 시간 동안 전체 질량의 변화량은 유입된 질량과 유출된 질량의 차이로 나타낼 수 있습니다.</p>
+<p class="equation">ΔM = <span class="math-symbol" data-symbol="M_in">M<sub>in</sub></span> − <span class="math-symbol" data-symbol="M_out">M<sub>out</sub></span></p>
+<p>여기서,</p>
+<ul>
+<li>ΔM: 검사체적 내부의 전체 질량 변화량 [kg]</li>
+<li><span class="math-symbol" data-symbol="M_in">M<sub>in</sub></span>: 평가 기간에 검사면을 통과하여 유입된 전체 질량 [kg]</li>
+<li><span class="math-symbol" data-symbol="M_out">M<sub>out</sub></span>: 평가 기간에 검사면을 통과하여 유출된 전체 질량 [kg]</li>
+</ul>
+<p>검사체적 내부의 초기 질량을 M₁ [kg], 최종 질량을 M₂ [kg]라고 하면,</p>
+<p class="equation">ΔM = M₂ − M₁</p>
+<p>이므로,</p>
+<p class="equation">M₂ − M₁ = <span class="math-symbol" data-symbol="M_in">M<sub>in</sub></span> − <span class="math-symbol" data-symbol="M_out">M<sub>out</sub></span></p>
+<p>양변을 정리하면 다음 관계를 얻습니다.</p>
+<p class="equation">M₂ = M₁ + <span class="math-symbol" data-symbol="M_in">M<sub>in</sub></span> − <span class="math-symbol" data-symbol="M_out">M<sub>out</sub></span></p>
+<p>즉, 최종 저장량은 초기 저장량에 유입량을 더하고 유출량을 뺀 값입니다.</p>
+<p>화학반응이 일어나더라도 전체 질량수지에 화학반응에 의한 질량 생성항이나 소비항을 별도로 추가하지 않습니다. 화학반응은 물질의 화학적 형태와 성분별 질량을 변화시키지만 전체 질량을 생성하거나 소멸시키는 과정은 아니기 때문입니다.</p>
+<h3>3. 총량과 단위시간당 유량의 구분</h3>
+<p>앞의 식은 일정한 평가 기간에 출입한 질량의 총량을 나타냅니다.</p>
+<p>시간에 따른 순간적인 변화를 분석하려면 질량유량을 사용해야 합니다.</p>
+<p>전체 질량수지를 시간률 형태로 표현하면 다음과 같습니다.</p>
+<p class="equation">dM ÷ dt = <span class="math-symbol" data-symbol="ṁ_in">ṁ<sub>in</sub></span> − <span class="math-symbol" data-symbol="ṁ_out">ṁ<sub>out</sub></span></p>
+<p>여기서,</p>
+<ul>
+<li>M: 검사체적 내부의 전체 질량 [kg]</li>
+<li>t: 시간 [s]</li>
+<li>dM ÷ dt: 내부 질량의 순축적률 [kg/s]</li>
+<li><span class="math-symbol" data-symbol="ṁ_in">ṁ<sub>in</sub></span>: 전체 질량유입률 [kg/s]</li>
+<li><span class="math-symbol" data-symbol="ṁ_out">ṁ<sub>out</sub></span>: 전체 질량유출률 [kg/s]</li>
+</ul>
+<p>유입구와 유출구가 여러 개라면 각 경계를 통과하는 질량유량을 합산하여 사용합니다.</p>
+<p>유입률과 유출률이 평가 기간 동안 일정하다면, 시간률에 경과시간 Δt [s]를 곱하여 총량 관계로 변환할 수 있습니다. 경과시간 Δt는 평가 종료 시각에서 시작 시각을 뺀 값이며, 평가 기간의 길이는 0보다 큽니다.</p>
+<p class="equation">ΔM = (<span class="math-symbol" data-symbol="ṁ_in">ṁ<sub>in</sub></span> − <span class="math-symbol" data-symbol="ṁ_out">ṁ<sub>out</sub></span>) × Δt</p>
+<p>단위를 확인하면,</p>
+<p class="equation">kg/s × s = kg</p>
+<p>이므로 질량 변화량의 단위와 일치합니다.</p>
+<p>다만 유입률과 유출률이 시간에 따라 변화하는 경우에는 특정 순간의 유량에 전체 경과시간을 단순히 곱해서는 안 됩니다. 해당 기간의 유량을 시간에 대하여 적분하거나 동일한 평가 기간의 시간평균 유량을 사용해야 합니다. 시간평균 질량유량은 해당 기간에 출입한 질량을 경과시간으로 나눈 값이며, 단위는 kg/s입니다.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="교안 비교표"><table>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>대표 기호</th>
+<th>단위</th>
+<th>의미</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>저장량</td>
+<td>M</td>
+<td>kg</td>
+<td>특정 시점에 내부에 존재하는 질량</td>
+</tr>
+<tr class="even">
+<td>출입 총량</td>
+<td><span class="math-symbol" data-symbol="M_in">M<sub>in</sub></span>, <span class="math-symbol" data-symbol="M_out">M<sub>out</sub></span></td>
+<td>kg</td>
+<td>일정 기간에 경계를 통과한 질량</td>
+</tr>
+<tr class="odd">
+<td>질량유량</td>
+<td><span class="math-symbol" data-symbol="ṁ_in">ṁ<sub>in</sub></span>, <span class="math-symbol" data-symbol="ṁ_out">ṁ<sub>out</sub></span></td>
+<td>kg/s</td>
+<td>단위시간당 경계를 통과하는 질량</td>
+</tr>
+<tr class="even">
+<td>순축적률</td>
+<td>dM ÷ dt</td>
+<td>kg/s</td>
+<td>내부 저장량의 시간에 따른 변화율</td>
+</tr>
+</tbody>
+</table>
+</div><p>어느 순간 전체 질량의 순축적률이 0이라는 것은 그 순간의 전체 질량유입률과 질량유출률이 같다는 뜻입니다. 물질의 이동 자체가 정지했다는 뜻은 아닙니다.</p>
+<p>또한 전체 질량의 순축적률이 0이라고 해서 내부의 모든 성분량이나 온도까지 일정하다고 단정할 수는 없습니다.</p>
+<h3>4. 성분수지에는 생성과 소비가 포함된다</h3>
+<p>전체 질량수지와 달리 특정 성분의 질량은 화학반응에 의해 변화할 수 있습니다.</p>
+<p>성분 i에 대한 질량수지는 다음과 같이 표현합니다. 여기서 i는 분석하려는 개별 화학성분을 구별하는 첨자이며, 단위를 갖지 않습니다. 각 성분의 질량은 검사체적 내부의 모든 상에 존재하는 해당 성분의 질량을 포함합니다.</p>
+<p class="equation"><span class="math-symbol" data-symbol="ΔM_i">ΔM<sub>i</sub></span> = <span class="math-symbol" data-symbol="M_i,in">M<sub>i,in</sub></span> − <span class="math-symbol" data-symbol="M_i,out">M<sub>i,out</sub></span> + <span class="math-symbol" data-symbol="G_i">G<sub>i</sub></span> − <span class="math-symbol" data-symbol="C_i">C<sub>i</sub></span></p>
+<p>여기서,</p>
+<ul>
+<li><span class="math-symbol" data-symbol="ΔM_i">ΔM<sub>i</sub></span>: 평가 기간의 성분 i 저장량 변화 [kg]</li>
+<li><span class="math-symbol" data-symbol="M_i,in">M<sub>i,in</sub></span>: 성분 i의 유입 질량 [kg]</li>
+<li><span class="math-symbol" data-symbol="M_i,out">M<sub>i,out</sub></span>: 성분 i의 유출 질량 [kg]</li>
+<li><span class="math-symbol" data-symbol="G_i">G<sub>i</sub></span>: 내부 화학반응에 의해 생성된 성분 i의 질량 [kg]</li>
+<li><span class="math-symbol" data-symbol="C_i">C<sub>i</sub></span>: 내부 화학반응에 의해 소비된 성분 i의 질량 [kg]</li>
+</ul>
+<p>생성량과 소비량은 각각 음수가 아닌 크기로 정의합니다. 식에서 생성량에는 양의 부호를, 소비량에는 음의 부호를 적용합니다.</p>
+<p>전체 질량수지에서는 모든 성분을 합산하므로 화학반응에 의한 질량 생성과 소비가 서로 상쇄됩니다.</p>
+<p class="equation"><span class="math-symbol" data-symbol="ΣG_i">ΣG<sub>i</sub></span> − <span class="math-symbol" data-symbol="ΣC_i">ΣC<sub>i</sub></span> = 0</p>
+<p>여기서 Σ는 모든 성분에 대한 합을 의미합니다.</p>
+<p>다만 이는 모든 성분을 빠짐없이 포함한 질량 기준의 관계입니다. 화학반응 전후의 전체 몰수까지 반드시 보존된다는 의미는 아닙니다.</p>
+<p>또한 검사체적 내부의 기체와 액체 사이에서 물질의 상태가 변화하더라도, 두 상을 모두 포함한 전체 질량수지에서는 내부 상태 변화 자체가 외부 유입이나 유출로 계산되지 않습니다.</p>
+<figure class="concept" data-figure-id="W01-D03-FIG07" aria-label="검사체적 내부의 전체 질량 변화는 검사면을 통과하는 유입량과 유출량의 차이로 결정된다.">
+<p class="concept-kicker">
+개념도 · 07
+</p>
+<svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 520 452">
+<defs><marker id="d037" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f5d084"></path></marker></defs><rect x="0" y="0" width="520" height="452" rx="14" fill="#142826" stroke="none" stroke-width="1.5"></rect><text x="260" y="33" font-family="Noto Sans KR,system-ui,sans-serif" font-size="23" font-weight="650" fill="#f5d084" text-anchor="middle">전체 질량수지 · 시간률</text><rect x="139" y="62" width="242" height="105" rx="8" fill="#203e3a" stroke="#75d0c4" stroke-width="2.5" stroke-dasharray="7 5"></rect><text x="260" y="96" font-family="Noto Sans KR,system-ui,sans-serif" font-size="22" font-weight="650" fill="#75d0c4" text-anchor="middle">검사체적</text><text x="260" y="128" font-family="Noto Sans KR,system-ui,sans-serif" font-size="20" font-weight="650" fill="#fff3df" text-anchor="middle">저장 질량 M [kg]</text><path d="M19 115L139 115" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d037)"></path><path d="M381 115L501 115" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d037)"></path><text x="74" y="83" font-family="Noto Sans KR,system-ui,sans-serif" font-size="19" font-weight="650" fill="#fff3df" text-anchor="middle">유입률</text><text x="74" y="145" font-family="Noto Sans KR,system-ui,sans-serif" font-size="19" font-weight="650" fill="#f5d084" text-anchor="middle">ṁ_in</text><text x="446" y="83" font-family="Noto Sans KR,system-ui,sans-serif" font-size="19" font-weight="650" fill="#fff3df" text-anchor="middle">유출률</text><text x="446" y="145" font-family="Noto Sans KR,system-ui,sans-serif" font-size="19" font-weight="650" fill="#f5d084" text-anchor="middle">ṁ_out</text><text x="260" y="192" font-family="Noto Sans KR,system-ui,sans-serif" font-size="19" font-weight="650" fill="#f5d084" text-anchor="middle">순축적률 dM/dt = ṁ_in − ṁ_out [kg/s]</text><rect x="15" y="218" width="490" height="220" rx="10" fill="#183936" stroke="#47716b" stroke-width="1.5"></rect><text x="260" y="248" font-family="Noto Sans KR,system-ui,sans-serif" font-size="22" font-weight="650" fill="#f5d084" text-anchor="middle">성분수지 · 기간 총량 [kg]</text><rect x="123" y="271" width="274" height="115" rx="8" fill="#203e3a" stroke="#75d0c4" stroke-width="2.5" stroke-dasharray="7 5"></rect><path d="M27 327L123 327" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d037)"></path><path d="M397 327L493 327" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d037)"></path><text x="77" y="305" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">유입</text><text x="443" y="305" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">유출</text><rect x="139" y="282" width="119" height="88" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="198.5" y="312" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#75d0c4" text-anchor="middle">생성 +Gᵢ</text><text x="198.5" y="341" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">내부</text><rect x="261" y="282" width="119" height="88" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="320.5" y="312" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#ffac75" text-anchor="middle">소비 −Cᵢ</text><text x="320.5" y="341" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">내부</text><text x="260" y="410" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#fff3df" text-anchor="middle">ΔMᵢ = Mᵢ,in − Mᵢ,out + Gᵢ − Cᵢ</text><text x="260" y="428" font-family="Noto Sans KR,system-ui,sans-serif" font-size="16" font-weight="650" fill="#a4c8e4" text-anchor="middle">내부 반응과 외부 출입을 구분</text>
+</svg>
+<div class="d03-legend">
+<div>
+<strong style="--dot:#75d0c4">점선 경계</strong><span>고정 검사면; 그 내부가 검사체적</span>
+</div>
+<div>
+<strong style="--dot:#f5d084">ṁ_in / ṁ_out</strong><span>순간 질량유입률·유출률 [kg/s]</span>
+</div>
+<div>
+<strong style="--dot:#ffac75">Gᵢ / Cᵢ</strong><span>성분별 내부 생성·소비 질량 [kg], 각각 0 이상</span>
+</div>
+<div>
+<strong style="--dot:#75d0c4">ΔMᵢ</strong><span>평가 기간의 성분 저장 질량 변화 [kg]</span>
+</div>
+</div>
+<figcaption>
+검사체적 내부의 전체 질량 변화는 검사면을 통과하는 유입량과 유출량의 차이로 결정된다.
+</figcaption>
+</figure>
+<h3>5. 계산 예제 — 비반응성 물질의 일반 저장수지</h3>
+<h4>① 조건</h4>
+<p>화학반응이 없는 가상의 일반 저장공간을 대상으로 한다.</p>
+<ul>
+<li>초기 저장 질량: 40 kg</li>
+<li>평가시간: 10 s</li>
+<li>일정한 질량유입률: 3 kg/s</li>
+<li>일정한 질량유출률: 2 kg/s</li>
+<li>명시된 경계 이외의 물질 출입은 없음</li>
+</ul>
+<p>평가시간이 지난 후의 최종 저장 질량을 구한다.</p>
+<h4>② 공식</h4>
+<p class="equation">M₂ = M₁ + <span class="math-symbol" data-symbol="M_in">M<sub>in</sub></span> − <span class="math-symbol" data-symbol="M_out">M<sub>out</sub></span></p>
+<h4>③ 총량 환산</h4>
+<p>유입 질량:</p>
+<p class="equation"><span class="math-symbol" data-symbol="M_in">M<sub>in</sub></span> = 3 kg/s × 10 s = 30 kg</p>
+<p>유출 질량:</p>
+<p class="equation"><span class="math-symbol" data-symbol="M_out">M<sub>out</sub></span> = 2 kg/s × 10 s = 20 kg</p>
+<h4>④ 대입 및 계산</h4>
+<p class="equation">M₂ = 40 + 30 − 20</p>
+<p class="equation">M₂ = 50 kg</p>
+<h4>⑤ 답</h4>
+<p>최종 저장 질량은 50 kg이다.</p>
+<h4>⑥ 검산</h4>
+<p>순축적률을 먼저 계산하는 방법으로 검산합니다.</p>
+<p>순축적률 = 3 − 2 = 1 kg/s</p>
+<p>10초 동안의 질량 증가량:</p>
+<p class="equation">ΔM = 1 kg/s × 10 s = 10 kg</p>
+<p>따라서,</p>
+<p class="equation">M₂ = 40 + 10 = 50 kg</p>
+<p>으로 앞의 계산 결과와 일치합니다.</p>
+<p>전체 질량의 보존 관계도 확인합니다.</p>
+<p>초기 저장량 + 유입량 = 최종 저장량 + 유출량</p>
+<p>40 + 30 = 50 + 20</p>
+<p>70 kg = 70 kg</p>
+<p>양변이 일치합니다.</p>
+<h4>⑦ 결과 해석</h4>
+<p>평가 기간에 유입된 질량은 30 kg이지만 실제 내부 저장량의 증가분은 10 kg입니다.</p>
+<p>유입된 양과 축적된 양이 서로 다르다는 점이 중요합니다.</p>
+<p>이 예제는 화학반응이 없는 일반 저장수지이며, 실제 연소설비나 가연성 물질의 공급조건을 나타내지 않습니다.</p>
+<h4>핵심 정리</h4>
+<ul>
+<li>검사체적은 물질수지를 적용하기 위해 설정한 분석 영역이다.</li>
+<li>전체 질량수지와 성분수지를 구분한다.</li>
+<li>저장량, 출입 총량, 질량유량 및 순축적률은 서로 다른 물리량이다.</li>
+<li>화학반응에 따른 성분별 질량 변화와 전체 질량보존은 서로 모순되지 않는다.</li>
+<li>순축적률이 0이어도 물질의 이동과 내부 변화는 계속될 수 있다.</li>
+</ul>
+</section><section class="lesson-page lesson-v7-page" id="page-8" aria-labelledby="title-08"><p class="page-label">제3강 · 08면</p><h2 id="title-08">산소수지의 공학적 의미: 공급량과 소비량은 다르다</h2><h3>1. 공급된 산소는 모두 소비되는가</h3>
+<p>앞 면에서는 전체 질량수지와 성분수지의 차이를 살펴보았습니다.</p>
+<p>이번에는 공기 중의 산소를 하나의 성분으로 생각하여 물질수지의 의미를 이해하겠습니다.</p>
+<p>산소가 어떤 공간에 공급되었다는 사실은 산소가 검사면을 통과하여 내부로 들어왔다는 것을 의미합니다.</p>
+<p>그러나 공급된 산소가 모두 화학반응에 참여했다고 볼 수는 없습니다.</p>
+<p>일부 산소는 반응에 참여하지 않은 상태로 외부에 유출될 수 있으며, 일부는 평가 종료 시점에도 검사체적 내부에 남아 있을 수 있습니다.</p>
+<p>또한 분석을 시작하기 전에 이미 내부에 존재하던 산소도 고려해야 합니다.</p>
+<p>따라서 실제 산소 소비량을 이해하려면 공급량뿐 아니라 초기 저장량, 유출량 및 최종 저장량의 관계를 함께 살펴보아야 합니다.</p>
+<h3>2. 산소수지는 성분수지의 한 형태이다</h3>
+<p>07면에서 배운 성분수지를 산소에 적용하겠습니다.</p>
+<p>산소를 O₂로 표시하고, 모든 항을 동일한 평가 기간에 대한 질량으로 정의합니다.</p>
+<p class="equation"><span class="math-symbol" data-symbol="ΔM_O₂">ΔM<sub>O₂</sub></span> = <span class="math-symbol" data-symbol="M_O₂,in">M<sub>O₂,in</sub></span> − <span class="math-symbol" data-symbol="M_O₂,out">M<sub>O₂,out</sub></span> + <span class="math-symbol" data-symbol="G_O₂">G<sub>O₂</sub></span> − <span class="math-symbol" data-symbol="C_O₂">C<sub>O₂</sub></span></p>
+<p>여기서,</p>
+<ul>
+<li><span class="math-symbol" data-symbol="ΔM_O₂">ΔM<sub>O₂</sub></span>: 검사체적 내부의 산소 질량 변화량 [kg]</li>
+<li><span class="math-symbol" data-symbol="M_O₂,in">M<sub>O₂,in</sub></span>: 평가 기간의 산소 유입 질량 [kg]</li>
+<li><span class="math-symbol" data-symbol="M_O₂,out">M<sub>O₂,out</sub></span>: 평가 기간의 산소 유출 질량 [kg]</li>
+<li><span class="math-symbol" data-symbol="G_O₂">G<sub>O₂</sub></span>: 내부 과정에서 생성된 분자상 산소의 질량 [kg]</li>
+<li><span class="math-symbol" data-symbol="C_O₂">C<sub>O₂</sub></span>: 내부 과정에서 소비된 분자상 산소의 질량 [kg]</li>
+</ul>
+<p>이 식은 특정 성분인 분자상 산소에 대한 일반적인 질량수지입니다.</p>
+<p>산소를 소비하는 산화반응만을 고려하고 내부에서 분자상 산소가 생성되는 과정이 없다고 가정하면,</p>
+<p class="equation"><span class="math-symbol" data-symbol="G_O₂">G<sub>O₂</sub></span> = 0</p>
+<p>이므로 다음과 같이 단순화됩니다.</p>
+<p class="equation"><span class="math-symbol" data-symbol="ΔM_O₂">ΔM<sub>O₂</sub></span> = <span class="math-symbol" data-symbol="M_O₂,in">M<sub>O₂,in</sub></span> − <span class="math-symbol" data-symbol="M_O₂,out">M<sub>O₂,out</sub></span> − <span class="math-symbol" data-symbol="C_O₂">C<sub>O₂</sub></span></p>
+<p>이 관계에서 공급량, 유출량, 소비량 및 저장량의 변화는 서로 다른 물리량입니다.</p>
+<p>산소의 소비는 분자상 산소가 화학반응에 참여하여 다른 화학적 형태로 변화하는 것을 의미합니다. 산소 원자 자체가 소멸하거나 전체 질량이 감소한다는 뜻은 아닙니다.</p>
+<h3>3. 초기 저장량과 최종 저장량의 의미</h3>
+<p>산소의 초기 저장 질량을 <span class="math-symbol" data-symbol="M_O₂,1">M<sub>O₂,1</sub></span> [kg], 최종 저장 질량을 <span class="math-symbol" data-symbol="M_O₂,2">M<sub>O₂,2</sub></span> [kg]라고 하면,</p>
+<p class="equation"><span class="math-symbol" data-symbol="ΔM_O₂">ΔM<sub>O₂</sub></span> = <span class="math-symbol" data-symbol="M_O₂,2">M<sub>O₂,2</sub></span> − <span class="math-symbol" data-symbol="M_O₂,1">M<sub>O₂,1</sub></span></p>
+<p>입니다.</p>
+<p>따라서 내부 산소 생성이 없는 경우에는 다음과 같은 관계가 성립합니다.</p>
+<p><span class="math-symbol" data-symbol="M_O₂,2">M<sub>O₂,2</sub></span> − <span class="math-symbol" data-symbol="M_O₂,1">M<sub>O₂,1</sub></span></p>
+<p class="equation">= <span class="math-symbol" data-symbol="M_O₂,in">M<sub>O₂,in</sub></span> − <span class="math-symbol" data-symbol="M_O₂,out">M<sub>O₂,out</sub></span> − <span class="math-symbol" data-symbol="C_O₂">C<sub>O₂</sub></span></p>
+<p>이 식의 왼쪽은 평가 기간에 내부 산소 저장량이 얼마나 변화했는지를 나타냅니다.</p>
+<p>오른쪽은 외부로부터 들어온 산소와 외부로 나간 산소, 내부에서 소비된 산소의 관계를 나타냅니다.</p>
+<p>모든 항은 동일한 검사체적과 평가 기간을 기준으로 하며 단위는 kg입니다.</p>
+<p>이 관계는 산소의 소비량을 실제 공급량과 동일시해서는 안 되는 이유를 설명합니다. 내부 산소 생성이 없다는 가정에서도 산소 소비량을 해석하려면 유입량뿐 아니라 유출량과 내부 저장량의 변화까지 함께 고려해야 합니다.</p>
+<p>내부 산소 저장량이 감소하는 경우에는 초기부터 존재하던 산소가 소비 또는 유출에 관여할 수 있습니다. 반대로 내부 산소 저장량이 증가하는 경우에는 공급된 산소의 일부가 평가 종료 시점에도 내부에 남아 있는 것입니다.</p>
+<figure class="concept" data-figure-id="W01-D03-FIG08" aria-label="공급된 산소는 유출되거나 내부에 남을 수 있으며, 화학반응에 의해 소비될 수도 있다. 산소 공급량과 실제 소비량은 구별해야 한다.">
+<p class="concept-kicker">
+개념도 · 08
+</p>
+<svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 520 362">
+<defs><marker id="d038" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f5d084"></path></marker></defs><rect x="0" y="0" width="520" height="362" rx="14" fill="#142826" stroke="none" stroke-width="1.5"></rect><text x="260" y="29" font-family="Noto Sans KR,system-ui,sans-serif" font-size="22" font-weight="650" fill="#f5d084" text-anchor="middle">산소수지 · 동일 기간 질량 [kg]</text><rect x="118" y="56" width="284" height="170" rx="10" fill="#203e3a" stroke="#75d0c4" stroke-width="2.5" stroke-dasharray="7 5"></rect><circle cx="225" cy="116" r="43" fill="#75d0c4" stroke="none" stroke-width="2"></circle><text x="225" y="109" font-family="Noto Sans KR,system-ui,sans-serif" font-size="20" font-weight="650" fill="#142826" text-anchor="middle">산소</text><text x="225" y="135" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#142826" text-anchor="middle">저장량</text><path d="M22 116L118 116" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d038)"></path><text x="67" y="98" font-family="Noto Sans KR,system-ui,sans-serif" font-size="19" font-weight="650" fill="#fff3df" text-anchor="middle">유입</text><path d="M402 116L500 116" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d038)"></path><text x="449" y="98" font-family="Noto Sans KR,system-ui,sans-serif" font-size="19" font-weight="650" fill="#fff3df" text-anchor="middle">유출</text><path d="M268 117L311 167" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d038)"></path><rect x="309" y="155" width="74" height="51" rx="6" fill="#64483b" stroke="#ffac75" stroke-width="2"></rect><text x="346" y="177" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#ffac75" text-anchor="middle">소비</text><text x="346" y="196" font-family="Noto Sans KR,system-ui,sans-serif" font-size="16" font-weight="650" fill="#fff3df" text-anchor="middle">내부</text><text x="260" y="252" font-family="Noto Sans KR,system-ui,sans-serif" font-size="20" font-weight="650" fill="#f5d084" text-anchor="middle">내부 생성이 없다고 가정</text><text x="260" y="284" font-family="Noto Sans KR,system-ui,sans-serif" font-size="22" font-weight="650" fill="#fff3df" text-anchor="middle">M_O₂,1 + M_O₂,in</text><text x="260" y="315" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#fff3df" text-anchor="middle">= M_O₂,2 + M_O₂,out + C_O₂</text><text x="260" y="347" font-family="Noto Sans KR,system-ui,sans-serif" font-size="19" font-weight="650" fill="#a4c8e4" text-anchor="middle">산소 분자의 화학적 형태 변화 ≠ 원자·질량 소멸</text>
+</svg>
+<div class="d03-legend">
+<div>
+<strong style="--dot:#75d0c4">초기·최종 저장량</strong><span>시작 및 종료 시 내부 분자상 산소 질량 [kg]</span>
+</div>
+<div>
+<strong style="--dot:#f5d084">유입·유출</strong><span>검사면을 통과하는 기간 총량 [kg]</span>
+</div>
+<div>
+<strong style="--dot:#ffac75">소비 C_O₂</strong><span>내부에서 화학반응에 의해 소비되는 산소 분자의 질량 [kg]</span>
+</div>
+</div>
+<figcaption>
+공급된 산소는 유출되거나 내부에 남을 수 있으며, 화학반응에 의해 소비될 수도 있다. 산소 공급량과 실제 소비량은 구별해야 한다.
+</figcaption>
+</figure>
+<h3>4. 순축적이 없는 상태의 해석</h3>
+<p>내부 산소 저장량이 평가 기간의 처음과 끝에서 같다면,</p>
+<p class="equation"><span class="math-symbol" data-symbol="ΔM_O₂">ΔM<sub>O₂</sub></span> = 0</p>
+<p>입니다.</p>
+<p>이 경우에는 내부 산소 생성이 없다는 전제에서 평가 기간의 산소 유입량이 유출량과 소비량의 합과 균형을 이룹니다.</p>
+<p>하지만 여기에서 주의할 점이 있습니다.</p>
+<p>처음과 끝의 저장량이 같다는 사실은 평가 기간 전체의 순축적량이 0이라는 뜻입니다. 그 기간의 모든 순간에서 산소 저장량이나 공간별 산소 분포가 일정했다는 뜻은 아닙니다.</p>
+<p>시간에 따라 저장량이 증가했다가 다시 감소할 수도 있기 때문입니다.</p>
+<p>따라서 일정 기간의 수지 결과와 매 순간의 정상상태 조건은 구분해야 합니다.</p>
+<h3>5. 산소의 잔류량과 측정값은 어떻게 해석해야 하는가</h3>
+<p>산소가 남아 있다는 표현에는 여러 가지 의미가 포함될 수 있습니다.</p>
+<p>검사체적 내부에 남아 있는 산소의 전체 질량을 의미할 수도 있고, 특정 위치에서 측정된 산소농도를 의미할 수도 있으며, 외부로 유출되는 기체에 포함된 산소를 의미할 수도 있습니다.</p>
+<p>이 세 가지는 동일한 물리량이 아닙니다.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="교안 비교표"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>의미</th>
+<th>해석 시 주의사항</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>내부 산소 저장량</td>
+<td>특정 시점에 검사체적 내부에 존재하는 산소의 총량</td>
+<td>공간별 분포까지 직접 나타내지는 않음</td>
+</tr>
+<tr class="even">
+<td>국소 산소농도</td>
+<td>특정 위치의 산소 함량을 몰분율 [%], 체적분율 [%] 또는 질량농도 [kg/m³] 등으로 표현한 값</td>
+<td>농도의 표현 기준과 측정 조건을 확인해야 하며, 다른 위치의 상태를 자동으로 대표하지 않음</td>
+</tr>
+<tr class="odd">
+<td>유출 산소량</td>
+<td>평가 기간에 경계를 통과하여 외부로 나간 산소량</td>
+<td>내부 저장량 및 소비량과 구분해야 함</td>
+</tr>
+<tr class="even">
+<td>산소 소비량</td>
+<td>평가 기간에 화학반응에 의해 소비된 분자상 산소량</td>
+<td>공급량 전체와 동일하다고 볼 수 없음</td>
+</tr>
+</tbody>
+</table>
+</div><p>특정 위치에서 산소가 확인되었다는 사실만으로 다른 모든 위치에서도 산소가 동일하게 분포한다고 판단할 수 없습니다.</p>
+<p>또한 잔류 산소가 존재한다는 사실만으로 완전연소가 이루어졌다고 확정할 수 없습니다. 실제 반응 상태는 반응 영역의 물질 전달, 열적 조건 및 화학반응의 진행 상태 등과 함께 해석해야 합니다.</p>
+<h3>6. 산소수지와 공기비의 역할은 서로 다르다</h3>
+<p>공기비는 이론공기량과 실제공기량을 비교하는 지표입니다.</p>
+<p>반면 산소수지는 설정된 검사체적에서 분자상 산소의 유입, 유출, 생성, 소비 및 축적 사이의 관계를 설명하는 성분수지입니다. 내부에서 분자상 산소가 생성되지 않는 경우에는 생성항을 생략할 수 있습니다.</p>
+<p>공기비가 주어진다고 해서 산소수지의 모든 항이 자동으로 결정되는 것은 아닙니다.</p>
+<p>실제 산소의 소비와 잔류 상태를 해석하려면 각각의 물리량을 평가할 수 있는 추가적인 정보가 필요합니다.</p>
+<p>이번 면의 목적은 산소 공급조건을 결정하거나 실제 반응을 조절하는 것이 아니라, 화재 현상을 분석할 때 공급과 소비를 혼동하지 않는 공학적 사고를 익히는 것입니다.</p>
+<h4>핵심 정리</h4>
+<ul>
+<li>산소수지는 특정 성분에 대한 질량수지이다.</li>
+<li>산소 공급량, 소비량, 유출량 및 저장량의 변화를 구분한다.</li>
+<li>분자상 산소의 소비는 산소 원자의 소멸을 의미하지 않는다.</li>
+<li>평가 기간의 순축적량이 0이라고 해서 매 순간 정상상태인 것은 아니다.</li>
+<li>잔류 산소의 존재만으로 완전연소 또는 화재안전성을 확정하지 않는다.</li>
+</ul>
+</section><section class="lesson-page lesson-v7-page" id="page-9" aria-labelledby="title-09"><p class="page-label">제3강 · 09면</p><h2 id="title-09">전체 공급량과 공간적 분포: 불완전연소를 이해하는 관점</h2><h3>1. 전체량에 관한 정보와 국소적인 정보는 다르다</h3>
+<p>여러분, 공학에서 평균값이나 전체량은 매우 유용한 정보입니다. 복잡한 현상을 간결하게 정리하고 서로 다른 대상을 비교할 수 있기 때문입니다.</p>
+<p>하지만 전체량에 관한 정보가 공간 내부의 모든 상태를 설명해 주는 것은 아닙니다.</p>
+<p>가령 어떤 건물에 보관된 물품의 전체 수량을 알고 있다고 하겠습니다. 전체 수량이 같더라도 각 실에 보관된 수량은 서로 다를 수 있습니다.</p>
+<p>전체량이 같다는 조건은 각 부분의 합이 같다는 것을 의미할 뿐, 각 부분의 분포까지 동일하다는 것을 의미하지는 않습니다.</p>
+<p>연소 현상을 분석할 때도 이러한 구분이 필요합니다.</p>
+<p>공기비와 전체 산소수지는 분석 대상 전체에 대한 정보를 제공할 수 있습니다. 그러나 실제 화학반응은 공간 내부의 구체적인 반응 영역에서 일어납니다.</p>
+<p>따라서 전체 공급량과 실제 반응 영역의 상태를 동일시해서는 안 됩니다.</p>
+<h3>2. 전체량으로부터 공간적 분포를 확정할 수 없는 이유</h3>
+<p>하나의 검사체적을 서로 겹치지 않는 여러 개의 부분 영역으로 구분한다고 생각해 보겠습니다.</p>
+<p>특정 물질의 전체 저장 질량은 각 부분 영역에 저장된 질량의 합으로 나타낼 수 있습니다.</p>
+<p class="equation"><span class="math-symbol" data-symbol="M_total">M<sub>total</sub></span> = <span class="math-symbol" data-symbol="M_zone,1">M<sub>zone,1</sub></span> + <span class="math-symbol" data-symbol="M_zone,2">M<sub>zone,2</sub></span> + ··· + <span class="math-symbol" data-symbol="M_zone,N">M<sub>zone,N</sub></span></p>
+<p>여기서,</p>
+<ul>
+<li><span class="math-symbol" data-symbol="M_total">M<sub>total</sub></span>: 전체 검사체적에 저장된 특정 물질의 질량 [kg]</li>
+<li><span class="math-symbol" data-symbol="M_zone,1">M<sub>zone,1</sub></span>, <span class="math-symbol" data-symbol="M_zone,2">M<sub>zone,2</sub></span>, …, <span class="math-symbol" data-symbol="M_zone,N">M<sub>zone,N</sub></span>: 동일한 시점에 각 부분 영역에 저장된 해당 물질의 질량 [kg]</li>
+<li>N: 전체 검사체적을 구성하는 부분 영역의 개수 [무차원, 양의 정수]</li>
+<li>아래첨자 zone: 공간적으로 구분된 부분 영역을 의미함</li>
+</ul>
+<p>이 관계가 성립하려면 각 부분 영역이 서로 중복되지 않아야 하며, 모든 부분 영역을 합쳤을 때 전체 검사체적이 빠짐없이 포함되어야 합니다.</p>
+<p>전체 저장 질량이 동일하더라도 각 부분 영역의 저장 질량은 서로 다를 수 있습니다.</p>
+<p>또한 각 영역의 체적이 다르면 동일한 물질의 저장 질량이 같더라도 단위체적당 질량인 평균 질량농도 [kg/m³]는 달라질 수 있습니다.</p>
+<p>이러한 이유로 전체 저장량과 공간별 농도, 전체 공급량과 국소적인 물질 전달 상태는 각각 구분하여 평가해야 합니다.</p>
+<p>이것은 연소 현상에만 적용되는 특수한 원리가 아니라 공간적으로 분포하는 물리량을 분석할 때 공통적으로 적용되는 원리입니다.</p>
+<figure class="concept" data-figure-id="W01-D03-FIG09A" aria-label="전체량이 동일하더라도 각 부분 영역의 분포는 서로 다를 수 있다. 전체량에 관한 정보만으로 국소적인 상태를 확정할 수 없다.">
+<p class="concept-kicker">
+개념도 · 09A
+</p>
+<svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 520 293">
+<defs><marker id="d039a" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f5d084"></path></marker></defs><rect x="0" y="0" width="520" height="293" rx="14" fill="#142826" stroke="none" stroke-width="1.5"></rect><text x="260" y="30" font-family="Noto Sans KR,system-ui,sans-serif" font-size="22" font-weight="650" fill="#f5d084" text-anchor="middle">같은 전체 수량 · 다른 부분 분포</text><rect x="15" y="47" width="238" height="145" rx="9" fill="#203e3a" stroke="#75d0c4" stroke-width="2"></rect><path d="M134 48L134 191" fill="none" stroke="#a4c8e4" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 5"></path><path d="M16 120L252 120" fill="none" stroke="#a4c8e4" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 5"></path><rect x="42" y="70" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><rect x="82" y="70" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><rect x="42" y="134" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><rect x="82" y="134" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><rect x="154" y="70" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><rect x="194" y="70" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><rect x="154" y="134" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><rect x="194" y="134" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><text x="134" y="218" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#fff3df" text-anchor="middle">분포 1</text><text x="134" y="247" font-family="Noto Sans KR,system-ui,sans-serif" font-size="19" font-weight="650" fill="#f5d084" text-anchor="middle">모두 8개</text><rect x="267" y="47" width="238" height="145" rx="9" fill="#203e3a" stroke="#75d0c4" stroke-width="2"></rect><path d="M386 48L386 191" fill="none" stroke="#a4c8e4" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 5"></path><path d="M268 120L504 120" fill="none" stroke="#a4c8e4" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5 5"></path><rect x="294" y="70" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><rect x="334" y="70" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><rect x="294" y="94" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><rect x="334" y="94" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><rect x="294" y="118" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><rect x="334" y="118" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><rect x="294" y="142" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><rect x="446" y="134" width="16" height="16" rx="3" fill="#ffac75" stroke="none" stroke-width="1.5"></rect><text x="386" y="218" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#fff3df" text-anchor="middle">분포 2</text><text x="386" y="247" font-family="Noto Sans KR,system-ui,sans-serif" font-size="19" font-weight="650" fill="#f5d084" text-anchor="middle">모두 8개</text><text x="260" y="279" font-family="Noto Sans KR,system-ui,sans-serif" font-size="19" font-weight="650" fill="#a4c8e4" text-anchor="middle">총량이 같아도 분포·국소 상태는 다를 수 있음</text>
+</svg>
+<div class="d03-legend">
+<div>
+<strong style="--dot:#ffac75">주황 네모</strong><span>일반 물품 하나(비연소성 비유)</span>
+</div>
+<div>
+<strong style="--dot:#75d0c4">동일 크기 공간</strong><span>부분 영역별 분포를 비교</span>
+</div>
+<div>
+<strong style="--dot:#f5d084">총량 동일</strong><span>국소 분포나 평균농도는 영역 체적과 분포가 결정</span>
+</div>
+</div>
+<figcaption>
+전체량이 동일하더라도 각 부분 영역의 분포는 서로 다를 수 있다. 전체량에 관한 정보만으로 국소적인 상태를 확정할 수 없다.
+</figcaption>
+</figure>
+<h3>3. 완전연소와 불완전연소의 개념적 구분</h3>
+<p>완전연소는 주어진 연료의 가연성 성분이 미반응 상태나 불완전산화 생성물로 남지 않고, 가정된 완전연소 반응식에 따른 생성물로 전환되는 이상적인 반응 상태를 의미합니다.</p>
+<p>이론산소량과 이론공기량은 이러한 완전연소를 가정하여 설정한 화학양론적 기준량입니다.</p>
+<p>반면 불완전연소는 연료의 산화 가능한 성분이 완전산화 상태까지 전환되지 않은 연소를 의미합니다.</p>
+<p>실제 화재에서는 불완전하게 산화된 생성물이나 미반응 가연성 물질 등이 존재할 수 있습니다. 이러한 불완전산화 생성물과 미반응 가연성 물질은 인명안전 및 화재 피해 평가에서 중요한 의미를 갖습니다.</p>
+<p>불완전연소를 이해할 때 가장 주의해야 할 점은 이를 전체 공기량의 부족이라는 하나의 원인으로만 설명하지 않는 것입니다.</p>
+<p>실제 반응 영역에서의 물질 전달, 열적 상태 및 반응 진행 정도 등 여러 물리적·화학적 요인이 관여할 수 있기 때문입니다.</p>
+<p>따라서 전체적으로 공급된 공기의 양이 이론적인 기준량을 초과하더라도 실제 연소의 완전성이 보장되는 것은 아닙니다.</p>
+<h3>4. 이론적인 공기 부족과 실제 불완전연소는 다른 판단이다</h3>
+<p>이론적인 공기 부족은 동일한 연료 기준에서 실제공기량이 이론공기량보다 작다는 정량적인 관계입니다.</p>
+<p>반면 불완전연소는 실제 화학반응의 진행 결과에 관한 개념입니다.</p>
+<p>두 개념은 서로 관련될 수 있지만 동일한 정의를 갖는 것은 아닙니다.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="교안 비교표"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>이론적인 공기 부족</th>
+<th>실제 불완전연소</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>판단 대상</td>
+<td>이론공기량과 실제공기량의 관계</td>
+<td>실제 화학반응의 진행 결과</td>
+</tr>
+<tr class="even">
+<td>기본 관점</td>
+<td>화학양론적 기준과 공급량의 비교</td>
+<td>완전산화 상태까지의 전환 여부</td>
+</tr>
+<tr class="odd">
+<td>필요한 정보</td>
+<td>동일 기준의 이론량과 실제량</td>
+<td>반응 상태 및 생성물 등에 관한 정보</td>
+</tr>
+<tr class="even">
+<td>적용 한계</td>
+<td>국소적인 반응 상태를 직접 설명하지 못함</td>
+<td>전체 공기량만으로 발생 여부와 정도를 확정할 수 없음</td>
+</tr>
+</tbody>
+</table>
+</div><p>여기서 한 가지 전제를 더 확인해야 합니다.</p>
+<p>설정된 연료 전량의 완전연소를 평가할 때, 이론공기량과 실제공기량은 동일한 연료 기준과 공기 조성을 적용한다고 가정하겠습니다. 또한 실제 공급 공기가 유일한 외부 산소 공급원이며, 초기 저장 산소나 별도의 산화제에 의한 추가적인 기여는 없다고 전제합니다.</p>
+<p>이 조건에서 실제공기량이 이론공기량보다 부족하다면, 공급된 공기만으로 설정된 연료 전량의 완전산화에 필요한 산소량을 충족할 수 없습니다.</p>
+<p>이는 화학양론적 물질수지에서 도출되는 판단입니다.</p>
+<p>그러나 실제로 어느 정도의 연료가 반응했는지, 어떤 생성물이 얼마나 발생했는지까지 이 판단만으로 알 수 있는 것은 아닙니다.</p>
+<p>초기 저장 산소, 평가 대상 연료량 또는 분석 경계가 달라지는 경우에도 같은 결론을 그대로 적용해서는 안 됩니다.</p>
+<p>즉, 이론적인 필요량의 충족 여부와 실제 반응 결과를 구분하여 설명해야 합니다.</p>
+<h3>5. 불완전연소가 인명안전 평가에서 중요한 이유</h3>
+<p>화재의 위험성을 평가할 때 열방출이나 화염의 크기만 고려해서는 충분하지 않습니다.</p>
+<p>불완전연소 과정에서 일산화탄소와 같은 유해 생성물이 발생할 수 있으며, 입자상 물질은 연기환경과 가시성에 영향을 줄 수 있습니다.</p>
+<p>다만 특정 생성물의 종류와 발생량은 실제 물질의 특성과 화재조건에 따라 달라질 수 있습니다.</p>
+<p>유해 생성물의 발생량을 알더라도 그것만으로 인체에 대한 영향을 확정할 수는 없습니다.</p>
+<p>발생한 물질이 공간에서 어떻게 이동하는지, 사람이 어느 위치에서 얼마나 노출되는지 등의 정보가 추가로 필요하기 때문입니다.</p>
+<p>이러한 관계를 다음과 같이 구분할 수 있습니다.</p>
+<p>연소 현상</p>
+<p>→ 열 및 유해 생성물의 발생</p>
+<p>→ 공간 내부의 전달과 분포</p>
+<p>→ 재실자의 노출</p>
+<p>→ 인명안전상 영향 평가</p>
+<p>이 흐름은 발생 원인에서 실제 피해 가능성까지 이어지는 개념적인 인과관계입니다.</p>
+<p>각 단계에는 서로 다른 물리량과 평가 조건이 존재하므로 앞 단계의 단일 지표만으로 뒤 단계의 결과를 확정해서는 안 됩니다.</p>
+<figure class="concept" data-figure-id="W01-D03-FIG09B" aria-label="화재의 인명안전상 영향은 연소 현상뿐 아니라 생성물의 전달과 재실자의 노출 조건을 함께 고려하여 평가해야 한다.">
+<p class="concept-kicker">
+개념도 · 09B
+</p>
+<svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 520 443">
+<defs><marker id="d039b" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f5d084"></path></marker></defs><rect x="0" y="0" width="520" height="443" rx="14" fill="#142826" stroke="none" stroke-width="1.5"></rect><rect x="44" y="12" width="432" height="68" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="42" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#75d0c4" text-anchor="middle">연소 현상</text><text x="260.0" y="71" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">실제 반응 상태</text><path d="M260 80L260 95" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d039b)"></path><rect x="44" y="95" width="432" height="68" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="125" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#ffac75" text-anchor="middle">열 · 유해 생성물</text><text x="260.0" y="154" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">발생의 정도</text><path d="M260 163L260 178" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d039b)"></path><rect x="44" y="178" width="432" height="68" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="208" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#75d0c4" text-anchor="middle">전달 · 분포</text><text x="260.0" y="237" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">공간별 차이</text><path d="M260 246L260 261" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d039b)"></path><rect x="44" y="261" width="432" height="68" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="291" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#ffac75" text-anchor="middle">재실자 노출</text><text x="260.0" y="320" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">위치와 시간</text><path d="M260 329L260 344" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d039b)"></path><rect x="44" y="344" width="432" height="68" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="374" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#f5d084" text-anchor="middle">인명안전상 영향 평가</text><text x="260.0" y="403" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">각 단계의 조건 필요</text>
+</svg>
+<div class="d03-legend">
+<div>
+<strong style="--dot:#f5d084">평가 흐름</strong><span>발생량에서 실제 인명영향까지 각 단계 별도 정보 필요; 자동 안전 판정 아님</span>
+</div>
+</div>
+<figcaption>
+화재의 인명안전상 영향은 연소 현상뿐 아니라 생성물의 전달과 재실자의 노출 조건을 함께 고려하여 평가해야 한다.
+</figcaption>
+</figure>
+<h3>6. 기술사 관점에서 피해야 할 세 가지 판단 오류</h3>
+<h4>① 전체 공기량이 충분하면 모든 영역의 반응도 충분하다는 판단</h4>
+<p>전체 공급량은 공간별 분포를 직접 나타내지 않습니다. 전체량에 대한 평가와 실제 반응 영역에 대한 평가는 구분해야 합니다.</p>
+<h4>② 잔류 산소가 확인되면 완전연소가 이루어졌다는 판단</h4>
+<p>잔류 산소의 존재는 해당 평가 위치 또는 대상에 산소가 남아 있다는 정보입니다. 연료의 완전산화 여부를 직접 증명하는 정보는 아닙니다.</p>
+<h4>③ 공기비를 화재안전성의 단일 판정값으로 사용하는 판단</h4>
+<p>화재안전성은 열적 환경, 연기와 유해 생성물, 공간의 구조, 재실자의 특성 및 방호설비 등의 영향을 함께 받습니다.</p>
+<p>공기비는 공기량의 상대적인 관계를 설명하는 지표이므로 이러한 요소를 모두 대표할 수 없습니다.</p>
+<p>설계나 화재위험성 평가에서는 각각의 지표가 무엇을 나타내는지, 어떤 전제에서 성립하는지, 어떤 현상을 설명하지 못하는지를 명확하게 밝혀야 합니다.</p>
+<h4>핵심 정리</h4>
+<ul>
+<li>전체량과 공간적 분포는 서로 다른 정보이다.</li>
+<li>이론적인 공기 부족은 공급량에 관한 판단이고, 불완전연소는 실제 반응 결과에 관한 판단이다.</li>
+<li>화학양론적 판단에는 분석 대상과 산소 공급원에 관한 전제가 필요하다.</li>
+<li>잔류 산소나 전체 공기량만으로 연소의 완전성을 확정하지 않는다.</li>
+<li>화재안전성은 열, 유해 생성물, 전달 및 노출 조건 등을 종합하여 평가해야 한다.</li>
+</ul>
+</section><section class="lesson-page lesson-v7-page" id="page-10" aria-labelledby="title-10"><p class="page-label">제3강 · 10면</p><h2 id="title-10">공기비와 환기량: 연료 기준과 공간 기준의 차이</h2><h3>1. 공기가 공급된다는 표현의 공학적 의미</h3>
+<p>여러분, 지금까지 공기량과 산소수지를 연소공학의 관점에서 살펴보았습니다. 이번에는 건축방재와 소방설계에서 중요하게 다루는 환기의 개념을 연결해 보겠습니다.</p>
+<p>공기비와 환기량은 모두 공기와 관련된 물리량입니다. 그러나 두 물리량은 정의와 분석 목적이 서로 다릅니다.</p>
+<p>공기비는 연료의 완전연소를 가정한 이론공기량에 대하여 실제공기량이 어느 정도인지를 나타냅니다.</p>
+<p>반면 환기량은 공간과 외부 또는 다른 공간 사이에서 교환되는 공기의 양을 설명하는 데 사용합니다. 소방설계에서 단위시간당 교환되는 공기의 체적을 나타낼 때에는 환기 체적유량 [m³/s 또는 m³/h]으로 구분하여 표현합니다.</p>
+<p>공기비의 기준은 연료와 화학양론적 필요량이고, 환기의 기준은 분석 공간과 공기의 이동입니다.</p>
+<p>이러한 기준의 차이를 이해하지 못하면 연소공학에서 사용하는 공기비를 건축물의 환기 성능이나 화재안전성 평가에 잘못 적용할 수 있습니다.</p>
+<h3>2. 환기에서 사용하는 체적유량</h3>
+<p>일정한 시간 동안 설정된 경계를 특정 방향으로 통과한 공기의 누적 체적을 <span class="math-symbol" data-symbol="V_air">V<sub>air</sub></span> [m³]라고 하겠습니다. 체적은 동일한 상태 기준에서 집계하며, 유입과 유출은 필요한 경우 각각 구분하여 계산합니다.</p>
+<p>해당 기간의 평균 체적유량은 다음과 같이 표현합니다.</p>
+<p class="equation"><span class="math-symbol" data-symbol="Q_V">Q<sub>V</sub></span> = <span class="math-symbol" data-symbol="V_air">V<sub>air</sub></span> ÷ Δt</p>
+<p>여기서,</p>
+<ul>
+<li><span class="math-symbol" data-symbol="Q_V">Q<sub>V</sub></span>: 평가 기간의 평균 공기 체적유량 [m³/s]</li>
+<li><span class="math-symbol" data-symbol="V_air">V<sub>air</sub></span>: 평가 기간에 경계를 통과한 공기 체적 [m³]</li>
+<li>Δt: 평가 기간의 경과시간 [s], Δt &gt; 0</li>
+</ul>
+<p>이 식에서 체적은 명시된 온도와 압력 조건에 대한 값입니다.</p>
+<p>체적유량은 단위시간당 이동하는 공기의 체적을 나타내므로, 단위시간당 이동하는 질량을 나타내는 질량유량과 구별해야 합니다.</p>
+<p>공기의 밀도가 해당 유동 단면에서 균일하다고 가정하면 순간 질량유량과 순간 체적유량 사이에는 다음 관계가 성립합니다.</p>
+<p class="equation"><span class="math-symbol" data-symbol="ṁ_air">ṁ<sub>air</sub></span> = <span class="math-symbol" data-symbol="ρ_air">ρ<sub>air</sub></span> × <span class="math-symbol" data-symbol="Q_V,inst">Q<sub>V,inst</sub></span></p>
+<p>여기서,</p>
+<ul>
+<li><span class="math-symbol" data-symbol="ṁ_air">ṁ<sub>air</sub></span>: 해당 순간의 공기 질량유량 [kg/s]</li>
+<li><span class="math-symbol" data-symbol="ρ_air">ρ<sub>air</sub></span>: 순간 체적유량 <span class="math-symbol" data-symbol="Q_V,inst">Q<sub>V,inst</sub></span>와 동일한 온도·압력 및 공기 조성 조건에 해당하는 공기 밀도 [kg/m³]</li>
+<li><span class="math-symbol" data-symbol="Q_V,inst">Q<sub>V,inst</sub></span>: 순간 공기 체적유량 [m³/s]</li>
+</ul>
+<p>단위를 확인하면,</p>
+<p class="equation">kg/m³ × m³/s = kg/s</p>
+<p>가 됩니다.</p>
+<p>유동 단면에서 밀도가 균일하고 평가 기간 동안에도 일정하다면 같은 관계를 평균 유량에 적용할 수 있습니다.</p>
+<p>그러나 밀도가 시간에 따라 달라지면 각 순간의 밀도와 순간 체적유량의 곱을 시간평균해야 합니다. 유동 단면에서 밀도가 불균일한 경우에는 단면의 밀도와 유속 분포를 함께 고려해야 합니다. 대표 밀도와 평균 체적유량을 단순히 곱한 값이 정확한 평균 질량유량과 일치한다고 단정할 수 없습니다.</p>
+<p>따라서 유량을 환산할 때에는 단위뿐 아니라 해당 물리량의 상태 조건과 평균화 방법도 확인해야 합니다.</p>
+<h3>3. 환기횟수의 정의와 물리적 의미</h3>
+<p>공간의 체적에 대한 환기 체적유량의 상대적인 크기를 나타내는 지표로 환기횟수가 있습니다.</p>
+<p>일반적인 공간 환기 평가에서 환기횟수를 <span class="math-symbol" data-symbol="N_v">N<sub>v</sub></span>라고 하면,</p>
+<p class="equation"><span class="math-symbol" data-symbol="N_v">N<sub>v</sub></span> = <span class="math-symbol" data-symbol="Q_h">Q<sub>h</sub></span> ÷ <span class="math-symbol" data-symbol="V_room">V<sub>room</sub></span></p>
+<p>으로 나타낼 수 있습니다.</p>
+<p>여기서,</p>
+<ul>
+<li><span class="math-symbol" data-symbol="N_v">N<sub>v</sub></span>: 시간당 환기횟수 [h⁻¹]</li>
+<li><span class="math-symbol" data-symbol="Q_h">Q<sub>h</sub></span>: 평가 목적과 분석 경계에 따라 정의한 환기 체적유량 [m³/h], <span class="math-symbol" data-symbol="Q_h">Q<sub>h</sub></span> ≥ 0</li>
+<li><span class="math-symbol" data-symbol="V_room">V<sub>room</sub></span>: 분석 대상 공간의 체적 [m³], <span class="math-symbol" data-symbol="V_room">V<sub>room</sub></span> &gt; 0</li>
+</ul>
+<p>단위를 검산하면,</p>
+<p class="equation">(m³/h) ÷ m³ = h⁻¹</p>
+<p>입니다.</p>
+<p>환기횟수는 공간 체적에 대한 시간당 공기 교환량의 상대적인 크기를 나타냅니다. 동일한 환기 체적유량을 m³/s에서 m³/h로 환산할 때에는 1 h = 3,600 s이므로 수치에 3,600을 곱합니다. 환기횟수를 h⁻¹로 구할 때에는 시간 단위를 먼저 통일해야 합니다.</p>
+<p>공기비는 단위가 없는 무차원량이지만, 환기횟수는 시간의 역수 차원을 갖습니다. 이 차이만 보더라도 두 지표를 동일하게 취급할 수 없다는 사실을 알 수 있습니다.</p>
+<p>또한 환기횟수는 명목상 공간 체적에 해당하는 공기가 시간당 얼마나 교환되는지를 나타내는 지표입니다.</p>
+<p>공간 내부의 모든 공기가 일정한 시간마다 빠짐없이 교체된다는 뜻은 아닙니다. 실제 공기 교환의 효과는 공간 내부의 유동과 분포 등에 따라 달라질 수 있습니다.</p>
+<p>환기횟수를 계산할 때에도 평가하려는 환기의 종류와 경계를 명확하게 설정해야 합니다. 단순한 내부 공기 순환량과 외부 공기 교환량을 동일하게 취급해서는 안 됩니다.</p>
+<h3>4. 공기비와 환기 관련 물리량의 비교</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="교안 비교표"><table>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>구분</th>
+<th>공기비</th>
+<th>환기 체적유량</th>
+<th>환기횟수</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>기호</td>
+<td>λ</td>
+<td><span class="math-symbol" data-symbol="Q_V">Q<sub>V</sub></span> 또는 <span class="math-symbol" data-symbol="Q_h">Q<sub>h</sub></span></td>
+<td><span class="math-symbol" data-symbol="N_v">N<sub>v</sub></span></td>
+</tr>
+<tr class="even">
+<td>기준</td>
+<td>이론공기량</td>
+<td>평가시간</td>
+<td>공간 체적</td>
+</tr>
+<tr class="odd">
+<td>대표 단위</td>
+<td>무차원</td>
+<td>m³/s 또는 m³/h</td>
+<td>h⁻¹</td>
+</tr>
+<tr class="even">
+<td>물리적 의미</td>
+<td>연료 기준 공기량의 상대적 관계</td>
+<td>단위시간당 이동하는 공기 체적</td>
+<td>공간 체적에 대한 시간당 환기량의 비율</td>
+</tr>
+<tr class="odd">
+<td>주요 평가 대상</td>
+<td>화학양론적 공기량의 비교</td>
+<td>공기의 이동</td>
+<td>공간의 명목상 공기 교환</td>
+</tr>
+<tr class="even">
+<td>적용 한계</td>
+<td>실제 반응 상태를 직접 확정하지 못함</td>
+<td>공간별 분포를 직접 나타내지 못함</td>
+<td>실제 공기 교체 효과를 보증하지 못함</td>
+</tr>
+</tbody>
+</table>
+</div><p>공기비에서 환기횟수를 직접 계산하거나 환기횟수에서 공기비를 직접 계산할 수 있는 일반적인 환산식은 존재하지 않습니다.</p>
+<p>두 물리량의 정의에 필요한 정보가 서로 다르기 때문입니다.</p>
+<p>연료를 기준으로 계산된 공기비에는 공간 체적이나 시간당 공기 교환량에 관한 정보가 직접 포함되어 있지 않습니다.</p>
+<p>반대로 환기횟수에는 특정 연료의 화학양론적 필요 공기량에 관한 정보가 포함되어 있지 않습니다.</p>
+<p>따라서 두 지표를 연결하여 분석하려면 별도로 정의된 물리량과 분석 조건이 필요합니다.</p>
+<figure class="concept" data-figure-id="W01-D03-FIG10" aria-label="공기비는 연료의 이론공기량을 기준으로 하는 무차원량이고, 환기횟수는 공간 체적에 대한 공기 교환량의 시간률이다.">
+<p class="concept-kicker">
+개념도 · 10
+</p>
+<svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 520 297">
+<defs><marker id="d0310" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f5d084"></path></marker></defs><rect x="0" y="0" width="520" height="297" rx="14" fill="#142826" stroke="none" stroke-width="1.5"></rect><rect x="20" y="15" width="480" height="100" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="45" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#75d0c4" text-anchor="middle">연료 기준 · 공기비</text><text x="260.0" y="74" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">λ = A ÷ A₀ [무차원]</text><text x="260" y="103" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">A: 실제공기량 / A₀: 이론공기량</text><text x="260" y="149" font-family="Noto Sans KR,system-ui,sans-serif" font-size="22" font-weight="650" fill="#f5d084" text-anchor="middle">정의·차원이 다름 · 직접 환산 불가</text><path d="M40 163L480 163" fill="none" stroke="#f5d084" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6"></path><rect x="20" y="180" width="480" height="100" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="210" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#ffac75" text-anchor="middle">공간 기준 · 환기횟수</text><text x="260.0" y="239" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">N_v = Q_h ÷ V_room [h⁻¹]</text><text x="260" y="269" font-family="Noto Sans KR,system-ui,sans-serif" font-size="17" font-weight="650" fill="#fff3df" text-anchor="middle">Q_h: 시간당 체적유량 / V_room: 공간 체적</text>
+</svg>
+<div class="d03-legend">
+<div>
+<strong style="--dot:#75d0c4">공기비 λ</strong><span>동일 연료 및 공기량 기준의 무차원량</span>
+</div>
+<div>
+<strong style="--dot:#ffac75">환기횟수 N_v</strong><span>Q_h [m³/h] ÷ V_room [m³] = h⁻¹</span>
+</div>
+<div>
+<strong style="--dot:#f5d084">구분</strong><span>내부 순환과 외부 교환을 혼용하지 않음; 안전 판단 별도</span>
+</div>
+</div>
+<figcaption>
+공기비는 연료의 이론공기량을 기준으로 하는 무차원량이고, 환기횟수는 공간 체적에 대한 공기 교환량의 시간률이다.
+</figcaption>
+</figure>
+<h3>5. 화재안전설계에서의 판단 한계</h3>
+<p>건축물의 공기 교환 특성을 이해하는 것은 방재공학에서 중요합니다.</p>
+<p>그러나 일반적인 환기 성능을 나타내는 지표와 화재 시 연기환경을 평가하는 지표는 동일하지 않습니다.</p>
+<p>환기량이나 환기횟수만으로 연기의 이동, 유해 생성물의 분포, 재실자의 노출 또는 피난안전성을 확정할 수 없습니다.</p>
+<p>또한 공기비가 특정 범위에 있다는 이유만으로 건축물의 환기 성능이나 방호설비의 적합성을 판단할 수도 없습니다.</p>
+<p>실제 화재안전설계에서는 평가 목적에 맞는 물리량을 선정하고, 해당 지표의 정의와 적용 조건 및 공식 기준을 확인해야 합니다.</p>
+<p>기술사 답안에서도 단순히 공기가 충분하다는 표현을 사용하기보다는 무엇에 대한 충분함인지 명확하게 설명하는 것이 중요합니다.</p>
+<h4>핵심 정리</h4>
+<ul>
+<li>공기비는 연료 기준의 비교 지표이다.</li>
+<li>환기 체적유량은 단위시간당 이동하는 공기의 체적이다.</li>
+<li>환기횟수는 시간의 역수 차원을 갖는다.</li>
+<li>공기비와 환기횟수는 서로 직접 환산할 수 없다.</li>
+<li>일반 환기 지표만으로 화재 시 연기환경이나 피난안전성을 확정하지 않는다.</li>
+</ul>
+</section><section class="lesson-page lesson-v7-page" id="page-11" aria-labelledby="title-11"><p class="page-label">제3강 · 11면</p><h2 id="title-11">공학적 계산의 타당성: 숫자가 맞아도 판단은 틀릴 수 있다</h2><h3>1. 산술적으로 올바른 계산과 공학적으로 타당한 계산</h3>
+<p>여러분, 기술사 시험에서 계산 결과가 맞는 것은 중요합니다. 그러나 그 계산에 사용한 물리량의 정의와 적용 조건이 적절한지는 별도로 검토해야 합니다.</p>
+<p>공식에 숫자를 정확하게 대입했더라도 서로 다른 기준의 물리량을 비교했다면 계산 결과는 공학적으로 의미가 없을 수 있습니다.</p>
+<p>또한 물질수지의 산술적 관계가 성립하더라도 분석 경계가 실제 평가 목적과 맞지 않거나 측정값이 전체 현상을 대표하지 못한다면 잘못된 판단에 이를 수 있습니다.</p>
+<p>따라서 공학적 계산에서는 다음 세 가지를 구분해야 합니다.</p>
+<p>첫째, 사용한 물리량의 정의가 올바른가.</p>
+<p>둘째, 계산 과정과 단위가 정확한가.</p>
+<p>셋째, 계산 결과를 실제 평가 목적에 적용할 수 있는가.</p>
+<p>이 세 가지는 서로 연결되지만 동일한 검토 항목은 아닙니다.</p>
+<h3>2. 기준량의 혼용으로 발생하는 오류</h3>
+<p>앞에서 학습한 공기비는 동일한 연료 기준에서 이론공기량과 실제공기량을 비교하는 지표였습니다.</p>
+<p>그런데 자료마다 기준 연료량이 다르다면 숫자를 그대로 비교해서는 안 됩니다.</p>
+<p>예를 들어 한 자료는 단위연료 질량당 공기량을 나타내고, 다른 자료는 분석 기간에 공급된 전체 공기량을 나타낼 수 있습니다.</p>
+<p>이 경우 두 자료의 숫자가 모두 공기량이라는 이름으로 제시되더라도 서로 다른 기준을 갖습니다.</p>
+<p>같은 질량 단위가 포함되어 있다는 이유만으로 직접 나눌 수 있는 것은 아닙니다.</p>
+<p>특히 다음과 같은 자료는 구분하여 검토해야 합니다.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="교안 비교표"><table>
+<thead>
+<tr class="header">
+<th>자료의 표현</th>
+<th>확인해야 할 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>전체 질량</td>
+<td>분석 대상과 평가 기간</td>
+</tr>
+<tr class="even">
+<td>단위연료당 질량</td>
+<td>기준 연료량과 연료의 정의</td>
+</tr>
+<tr class="odd">
+<td>물질량</td>
+<td>성분 및 몰 기준</td>
+</tr>
+<tr class="even">
+<td>기체 체적</td>
+<td>온도와 압력 조건</td>
+</tr>
+<tr class="odd">
+<td>질량유량</td>
+<td>시간 기준과 평가 경계</td>
+</tr>
+<tr class="even">
+<td>평균값</td>
+<td>평균화 대상, 방법 및 기간</td>
+</tr>
+</tbody>
+</table>
+</div><p>계산을 시작하기 전에 물리량의 명칭뿐 아니라 분자와 분모가 무엇을 나타내는지 확인하는 습관을 갖는 것이 중요합니다.</p>
+<h3>3. 측정값의 대표성은 어떻게 판단하는가</h3>
+<p>어떤 물리량을 측정했다는 사실과 그 측정값이 전체 분석 대상을 대표한다는 사실은 서로 다릅니다.</p>
+<p>특정 위치에서 얻은 측정값은 원칙적으로 해당 위치와 측정 조건에 관한 정보를 제공합니다.</p>
+<p>이 값을 공간 전체의 대표값으로 사용하려면 그 위치가 분석 목적에 적합한지, 공간적 차이를 충분히 반영할 수 있는지 검토해야 합니다.</p>
+<p>시간에 대해서도 같은 문제가 발생합니다.</p>
+<p>특정 시점의 순간 측정값은 일정 기간의 평균값과 다를 수 있습니다. 평균값은 전체적인 경향을 설명하는 데 유용하지만 순간적인 최대값이나 최소값을 직접 나타내지는 않습니다.</p>
+<p>따라서 측정값을 해석할 때에는 다음 정보를 확인해야 합니다.</p>
+<ul>
+<li>측정 대상 물리량과 단위</li>
+<li>측정 위치 및 공간적 대표성</li>
+<li>측정 시점과 평가 기간</li>
+<li>순간값인지 시간평균값인지의 구분</li>
+<li>측정방법과 기기의 특성</li>
+<li>측정 불확실성과 자료의 적용 범위</li>
+</ul>
+<p>이는 산소농도뿐 아니라 온도, 압력, 유량 등 다양한 공학적 물리량에 공통적으로 적용되는 원칙입니다.</p>
+<h3>4. 분석 경계가 달라지면 수지의 각 항도 달라진다</h3>
+<p>물질수지에서 유입과 유출은 물질 자체의 고정된 속성이 아닙니다.</p>
+<p>설정한 검사체적의 경계를 기준으로 정의되는 항입니다.</p>
+<p>두 공간 사이에서 물질이 이동한다고 생각해 보겠습니다.</p>
+<p>첫 번째 공간만 검사체적으로 설정하면 두 번째 공간으로 이동하는 물질은 유출량입니다.</p>
+<p>그러나 두 공간을 모두 포함하는 하나의 검사체적을 설정하면 두 공간 사이의 이동은 검사체적 내부의 이동이 됩니다.</p>
+<p>이 경우 해당 이동을 전체 검사체적의 외부 유출량으로 계산해서는 안 됩니다.</p>
+<p>같은 물리적 현상이라도 분석 경계에 따라 수지식에서의 분류가 달라질 수 있다는 의미입니다.</p>
+<h3>5. 계산 예제 — 두 일반 저장공간의 경계별 질량수지</h3>
+<h4>① 조건</h4>
+<p>화학반응이 없는 두 개의 가상 저장공간 P와 Q가 있다. 두 공간은 서로 중복되지 않으며, 평가 기간 동안 각 검사체적의 경계는 고정되어 있다.</p>
+<p>동일한 평가 기간에 다음과 같은 질량 이동이 발생하였다.</p>
+<ul>
+<li>공간 P의 초기 저장량: 50 kg</li>
+<li>공간 Q의 초기 저장량: 30 kg</li>
+<li>외부에서 P로 유입된 질량: 20 kg</li>
+<li>P에서 Q로 이동한 질량: 12 kg</li>
+<li>Q에서 외부로 유출된 질량: 5 kg</li>
+</ul>
+<p>그 밖의 물질 출입과 내부 질량 생성·소비는 없다.</p>
+<p>각 공간의 최종 저장량과 전체 저장량을 구한다.</p>
+<p>모든 수치는 비연소성 일반 물질의 추상적인 저장수지를 나타낸다.</p>
+<h4>② 공식</h4>
+<p>최종 저장량 = 초기 저장량 + 유입량 − 유출량</p>
+<p>계산에 사용하는 기호는 다음과 같다.</p>
+<ul>
+<li><span class="math-symbol" data-symbol="M_P,2">M<sub>P,2</sub></span>: 공간 P의 최종 저장 질량 [kg]</li>
+<li><span class="math-symbol" data-symbol="M_Q,2">M<sub>Q,2</sub></span>: 공간 Q의 최종 저장 질량 [kg]</li>
+<li><span class="math-symbol" data-symbol="M_total,1">M<sub>total,1</sub></span>: 전체 검사체적의 초기 저장 질량 [kg]</li>
+<li><span class="math-symbol" data-symbol="M_total,2">M<sub>total,2</sub></span>: 전체 검사체적의 최종 저장 질량 [kg]</li>
+<li>아래첨자 P, Q는 각 공간을, total은 두 공간을 합친 전체 검사체적을 의미한다.</li>
+<li>아래첨자 1과 2는 각각 초기 시점과 최종 시점을 의미한다.</li>
+</ul>
+<h4>③ 공간별 수지 계산</h4>
+<p>공간 P:</p>
+<p class="equation"><span class="math-symbol" data-symbol="M_P,2">M<sub>P,2</sub></span> = 50 + 20 − 12</p>
+<p class="equation"><span class="math-symbol" data-symbol="M_P,2">M<sub>P,2</sub></span> = 58 kg</p>
+<p>공간 Q:</p>
+<p class="equation"><span class="math-symbol" data-symbol="M_Q,2">M<sub>Q,2</sub></span> = 30 + 12 − 5</p>
+<p class="equation"><span class="math-symbol" data-symbol="M_Q,2">M<sub>Q,2</sub></span> = 37 kg</p>
+<p>두 공간의 최종 저장량을 합하면,</p>
+<p class="equation"><span class="math-symbol" data-symbol="M_total,2">M<sub>total,2</sub></span> = 58 + 37</p>
+<p class="equation"><span class="math-symbol" data-symbol="M_total,2">M<sub>total,2</sub></span> = 95 kg</p>
+<h4>④ 답</h4>
+<ul>
+<li>공간 P의 최종 저장량: 58 kg</li>
+<li>공간 Q의 최종 저장량: 37 kg</li>
+<li>전체 최종 저장량: 95 kg</li>
+</ul>
+<h4>⑤ 독립 검산 — 전체 검사체적의 수지</h4>
+<p>이번에는 공간 P와 Q를 하나의 검사체적으로 설정합니다.</p>
+<p>전체 초기 저장량:</p>
+<p class="equation"><span class="math-symbol" data-symbol="M_total,1">M<sub>total,1</sub></span> = 50 + 30 = 80 kg</p>
+<p>전체 검사체적의 외부 유입량:</p>
+<p class="equation"><span class="math-symbol" data-symbol="M_in">M<sub>in</sub></span> = 20 kg</p>
+<p>전체 검사체적의 외부 유출량:</p>
+<p class="equation"><span class="math-symbol" data-symbol="M_out">M<sub>out</sub></span> = 5 kg</p>
+<p>따라서,</p>
+<p class="equation"><span class="math-symbol" data-symbol="M_total,2">M<sub>total,2</sub></span> = 80 + 20 − 5</p>
+<p class="equation"><span class="math-symbol" data-symbol="M_total,2">M<sub>total,2</sub></span> = 95 kg</p>
+<p>공간별로 계산한 결과의 합과 일치합니다.</p>
+<p>전체 질량보존 관계도 확인합니다.</p>
+<p>80 + 20 = 95 + 5</p>
+<p>100 kg = 100 kg</p>
+<h4>⑥ 결과 해석</h4>
+<p>공간 P에서 Q로 이동한 12 kg은 공간 P의 수지에서는 유출량이고 공간 Q의 수지에서는 유입량입니다.</p>
+<p>그러나 두 공간을 합친 전체 검사체적에서는 내부 이동량입니다.</p>
+<p>따라서 두 공간의 수지식을 합산하면 공간 P의 유출량 −12 kg과 공간 Q의 유입량 +12 kg이 서로 상쇄됩니다. 전체 검사체적의 수지에서는 이 내부 이동량을 외부 유입량이나 외부 유출량에 포함하지 않습니다.</p>
+<p>이 예제에서 중요한 것은 저장량의 숫자가 아니라 분석 경계에 따라 물질 이동을 분류하는 방법입니다.</p>
+<figure class="concept" data-figure-id="W01-D03-FIG11" aria-label="부분 검사체적 사이의 물질 이동은 전체 검사체적에서는 내부 이동에 해당한다. 분석 경계에 따라 유입과 유출의 분류가 달라진다.">
+<p class="concept-kicker">
+개념도 · 11
+</p>
+<svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 520 346">
+<defs><marker id="d0311" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f5d084"></path></marker></defs><rect x="0" y="0" width="520" height="346" rx="14" fill="#142826" stroke="none" stroke-width="1.5"></rect><text x="260" y="30" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#f5d084" text-anchor="middle">두 부분 공간과 전체 검사체적</text><rect x="65" y="51" width="390" height="214" rx="10" fill="none" stroke="#75d0c4" stroke-width="2.5" stroke-dasharray="7 5"></rect><text x="260" y="78" font-family="Noto Sans KR,system-ui,sans-serif" font-size="20" font-weight="650" fill="#75d0c4" text-anchor="middle">전체 검사체적</text><rect x="86" y="98" width="155" height="128" rx="8" fill="#203e3a" stroke="#a4c8e4" stroke-width="2"></rect><rect x="279" y="98" width="155" height="128" rx="8" fill="#203e3a" stroke="#a4c8e4" stroke-width="2"></rect><text x="163" y="126" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#fff3df" text-anchor="middle">공간 P</text><text x="356" y="126" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#fff3df" text-anchor="middle">공간 Q</text><text x="163" y="163" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">초기 50 kg</text><text x="163" y="194" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#75d0c4" text-anchor="middle">최종 58 kg</text><text x="356" y="163" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">초기 30 kg</text><text x="356" y="194" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#75d0c4" text-anchor="middle">최종 37 kg</text><path d="M9 158L86 158" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d0311)"></path><path d="M241 184L279 184" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 3" marker-end="url(#d0311)"></path><path d="M434 158L509 158" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d0311)"></path><text x="43" y="149" font-family="Noto Sans KR,system-ui,sans-serif" font-size="15" font-weight="650" fill="#f5d084" text-anchor="middle">20 kg</text><text x="260" y="170" font-family="Noto Sans KR,system-ui,sans-serif" font-size="14" font-weight="650" fill="#f5d084" text-anchor="middle">12 kg</text><text x="477" y="149" font-family="Noto Sans KR,system-ui,sans-serif" font-size="15" font-weight="650" fill="#f5d084" text-anchor="middle">5 kg</text><text x="260" y="245" font-family="Noto Sans KR,system-ui,sans-serif" font-size="19" font-weight="650" fill="#f5d084" text-anchor="middle">내부 이동 12 kg은 전체 수지에서 상쇄</text><text x="260" y="297" font-family="Noto Sans KR,system-ui,sans-serif" font-size="23" font-weight="650" fill="#fff3df" text-anchor="middle">전체 초기 80 kg → 최종 95 kg</text><text x="260" y="329" font-family="Noto Sans KR,system-ui,sans-serif" font-size="22" font-weight="650" fill="#75d0c4" text-anchor="middle">80 + 20 = 95 + 5 [kg]</text>
+</svg>
+<div class="d03-legend">
+<div>
+<strong style="--dot:#f5d084">외부 실선 화살표</strong><span>유입 P 20 kg, Q 유출 5 kg</span>
+</div>
+<div>
+<strong style="--dot:#f5d084">내부 점선 화살표</strong><span>P → Q 이동 12 kg, 전체 외부항 아님</span>
+</div>
+<div>
+<strong style="--dot:#75d0c4">초기/최종</strong><span>P 50→58 kg, Q 30→37 kg, 합계 80→95 kg</span>
+</div>
+</div>
+<figcaption>
+부분 검사체적 사이의 물질 이동은 전체 검사체적에서는 내부 이동에 해당한다. 분석 경계에 따라 유입과 유출의 분류가 달라진다.
+</figcaption>
+</figure>
+<h3>6. 대표적인 오개념과 올바른 판단</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="교안 비교표"><table>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>오개념</th>
+<th>올바른 공학적 판단</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>단위가 같으면 서로 직접 비교할 수 있다.</td>
+<td>단위뿐 아니라 물리량의 정의와 기준량이 같아야 한다.</td>
+</tr>
+<tr class="even">
+<td>측정값이 정확하면 공간 전체의 상태도 알 수 있다.</td>
+<td>측정 정확성과 공간적 대표성은 별도로 평가한다.</td>
+</tr>
+<tr class="odd">
+<td>평균값을 알면 모든 순간의 상태를 알 수 있다.</td>
+<td>평균값은 시간적 변동이나 극값을 직접 나타내지 않는다.</td>
+</tr>
+<tr class="even">
+<td>물질의 이동은 언제나 유입 또는 유출이다.</td>
+<td>검사체적의 경계를 통과하는지에 따라 분류한다.</td>
+</tr>
+<tr class="odd">
+<td>검사체적 내부의 전체 저장 질량이 일정하면 모든 성분량도 일정하다.</td>
+<td>검사체적 내부의 전체 저장 질량이 일정하더라도 물질의 출입이나 화학반응에 의해 성분별 저장 질량은 변화할 수 있다.</td>
+</tr>
+<tr class="even">
+<td>수지식이 맞으면 실제 현상의 안전성이 입증된다.</td>
+<td>수지의 성립과 실제 위험성 평가는 서로 다른 판단이다.</td>
+</tr>
+</tbody>
+</table>
+</div><h3>7. 기술사 관점의 검토 절차</h3>
+<p>공학적 계산을 검토할 때에는 먼저 분석 목적과 경계를 정의하고, 물리량의 기준과 단위를 확인합니다.</p>
+<p>이어서 적용하려는 관계식의 전제를 확인하고, 유입·유출·생성·소비·축적의 분류가 적절한지 검토합니다.</p>
+<p>계산 후에는 단위 검산과 역산을 실시하며, 가능한 경우에는 전체 수지와 부분 수지를 비교하여 계산 결과를 확인합니다.</p>
+<p>마지막으로 사용한 자료의 대표성과 결과의 적용 한계를 설명해야 합니다.</p>
+<p>이러한 절차는 단순한 계산 실수를 예방하는 것뿐 아니라 계산 결과에 과도한 의미를 부여하는 오류를 방지하는 데에도 중요합니다.</p>
+<h4>핵심 정리</h4>
+<ul>
+<li>계산의 정확성과 적용의 타당성을 구분한다.</li>
+<li>기준량, 단위, 분석 경계 및 평가 기간을 명확하게 정의한다.</li>
+<li>측정 정확성과 측정값의 대표성은 서로 다른 개념이다.</li>
+<li>부분 검사체적의 내부 이동량을 전체 수지에서 중복 계산하지 않는다.</li>
+<li>물질수지의 성립만으로 화재안전성을 입증할 수는 없다.</li>
+</ul>
+</section><section class="lesson-page lesson-v7-page" id="page-12" aria-labelledby="title-12"><p class="page-label">제3강 · 12면</p><h2 id="title-12">기술사 답안의 완성: 정의에서 공학적 판단까지</h2><h3>1. 오늘 배운 내용을 하나의 답안으로 연결하기</h3>
+<p>여러분, 오늘 강의에서는 이론공기량과 실제공기량의 관계에서 출발하여 공기비, 과잉공기율, 물질수지 및 실제 연소 상태의 평가 한계까지 살펴보았습니다.</p>
+<p>이 내용은 각각 독립된 공식의 모음이 아닙니다.</p>
+<p>이론적으로 필요한 양을 설정하고, 실제 공급된 양과 비교한 다음, 분석 대상 내부에서 물질이 어떻게 변화하는지 살펴보는 하나의 공학적 분석 과정입니다.</p>
+<p>기술사 답안에서도 이러한 연결 구조가 드러나야 합니다.</p>
+<p>정의를 정확하게 작성하는 것은 출발점입니다. 여기에 관계식의 유도와 물리적 의미, 적용 조건 및 설계 판단의 한계를 연결하면 답안의 전문성이 높아집니다.</p>
+<h3>2. 답안 골격 ① — 공기비와 과잉공기율</h3>
+<h4>가. 정의</h4>
+<p>공기비는 동일한 연료 기준에서 실제공기량을 이론공기량으로 나눈 무차원량이다.</p>
+<h4>나. 기본 관계식</h4>
+<p class="equation">λ = A ÷ A₀</p>
+<p>여기서 λ는 공기비 [무차원], A는 단위연료당 실제공기량, A₀는 단위연료당 이론공기량이며, A₀ &gt; 0, A ≥ 0이다.</p>
+<p>두 공기량은 동일한 연료 기준, 표현 기준 및 공기 조성을 적용한다. 체적 기준에서는 온도와 압력 조건도 동일하게 환산한다.</p>
+<h4>다. 과잉공기율과의 관계</h4>
+<p>실제공기량이 이론공기량 이상인 경우(λ ≥ 1) 과잉공기율 E [%]는 다음과 같다.</p>
+<p class="equation">E = [(A − A₀) ÷ A₀] × 100%</p>
+<p>공기비의 정의를 적용하면,</p>
+<p class="equation">E = (λ − 1) × 100%</p>
+<p>이다.</p>
+<h4>라. 공학적 의미</h4>
+<p>공기비는 이론적인 공기 필요량에 대한 실제공기량의 상대적인 크기를 나타낸다.</p>
+<p>과잉공기율은 이론공기량을 초과한 부분의 상대적인 크기를 나타낸다.</p>
+<p>따라서 실제공기량 자체의 비율과 초과분의 비율을 구분해야 한다. 또한 단위연료당 실제공기량과 전체 공급 공기량을 구분해야 한다.</p>
+<h4>마. 적용 한계</h4>
+<p>공기비는 전체 공기량의 관계를 나타내므로 실제 반응 영역의 공간적 분포와 연소의 완전성을 직접 나타내지 못한다.</p>
+<p>또한 공기비만으로 화재위험성이나 방호설비의 적합성을 확정할 수 없다.</p>
+<h3>3. 답안 골격 ② — 전체 질량수지와 성분수지</h3>
+<h4>가. 검사체적의 설정</h4>
+<p>물질의 출입과 내부 변화를 분석하기 위하여 검사체적 및 검사면을 설정한다.</p>
+<p>평가 대상, 분석 경계 및 평가 기간을 명확하게 정의한다.</p>
+<h4>나. 전체 질량수지</h4>
+<p>고정된 검사체적에서 전체 질량의 변화량은 유입량과 유출량의 차이로 나타낸다.</p>
+<p class="equation">ΔM = <span class="math-symbol" data-symbol="M_in">M<sub>in</sub></span> − <span class="math-symbol" data-symbol="M_out">M<sub>out</sub></span></p>
+<p>여기서 ΔM은 내부 전체 저장 질량의 변화량, <span class="math-symbol" data-symbol="M_in">M<sub>in</sub></span>은 유입 질량, <span class="math-symbol" data-symbol="M_out">M<sub>out</sub></span>은 유출 질량이다. 각 항은 동일한 검사체적과 평가 기간에 대한 질량 [kg]으로 표현한다.</p>
+<p>일반적인 화학반응에서 전체 질량은 보존되므로 내부 화학반응에 의한 전체 질량 생성항과 소비항은 별도로 적용하지 않는다.</p>
+<h4>다. 성분수지</h4>
+<p>특정 성분 i에 대한 질량수지는 다음과 같다.</p>
+<p class="equation"><span class="math-symbol" data-symbol="ΔM_i">ΔM<sub>i</sub></span> = <span class="math-symbol" data-symbol="M_i,in">M<sub>i,in</sub></span> − <span class="math-symbol" data-symbol="M_i,out">M<sub>i,out</sub></span> + <span class="math-symbol" data-symbol="G_i">G<sub>i</sub></span> − <span class="math-symbol" data-symbol="C_i">C<sub>i</sub></span></p>
+<p>여기서 i는 개별 화학성분을 구별하는 첨자이며, <span class="math-symbol" data-symbol="ΔM_i">ΔM<sub>i</sub></span>는 해당 성분의 저장 질량 변화량, <span class="math-symbol" data-symbol="M_i,in">M<sub>i,in</sub></span>과 <span class="math-symbol" data-symbol="M_i,out">M<sub>i,out</sub></span>은 각각 유입 질량과 유출 질량이다. <span class="math-symbol" data-symbol="G_i">G<sub>i</sub></span>와 <span class="math-symbol" data-symbol="C_i">C<sub>i</sub></span>는 내부 화학반응에 의한 해당 성분의 생성 질량과 소비 질량이며 각각 0 이상의 값으로 정의한다.</p>
+<p>모든 항은 동일한 검사체적과 평가 기간에 대한 질량 [kg]으로 표현하며, 해당 성분의 질량은 검사체적 내부의 모든 상을 포함한다.</p>
+<h4>라. 공학적 의미</h4>
+<p>일반적인 화학반응에서는 모든 성분의 생성 질량과 소비 질량을 합산하면 서로 상쇄되지만, 개별 성분의 질량은 변화할 수 있다. 또한 개방된 검사체적의 전체 저장 질량은 외부 유입과 유출에 따라 변화할 수 있다.</p>
+<p>또한 공급량, 소비량, 유출량 및 축적량은 서로 다른 물리량이므로 구분하여 평가해야 한다.</p>
+<h4>마. 적용 한계</h4>
+<p>전체 수지식의 성립만으로 공간별 물질 분포나 실제 반응의 진행 상태를 확정할 수 없다.</p>
+<p>분석 목적에 따라 측정값의 대표성과 추가적인 물리적 조건을 검토해야 한다.</p>
+<h3>4. 답안 골격 ③ — 공기량과 화재안전성의 관계</h3>
+<p>공기량과 화재안전성의 관계를 설명할 때에는 다음과 같은 논리적 순서로 서술할 수 있습니다.</p>
+<h4>가. 화학양론적 기준의 설정</h4>
+<p>이론공기량은 설정된 연료의 완전연소에 필요한 이론산소량을 정해진 공기 조성으로 공급하는 데 필요한 화학양론적 기준량이다.</p>
+<h4>나. 실제 공급량과의 비교</h4>
+<p>공기비를 이용하여 동일한 연료 기준에서 실제공기량과 이론공기량의 상대적인 관계를 설명한다.</p>
+<h4>다. 물질수지의 검토</h4>
+<p>공급된 물질은 내부에 축적되거나 외부로 유출될 수 있으며, 특정 성분은 화학반응에 의해 생성 또는 소비될 수 있다.</p>
+<h4>라. 실제 반응 상태의 구분</h4>
+<p>전체 공기량은 국소적인 물질 전달과 반응 상태를 직접 나타내지 않으므로, 실제 연소의 완전성은 별도의 정보를 바탕으로 평가해야 한다.</p>
+<h4>마. 화재안전설계상의 판단</h4>
+<p>화재안전성은 열적 환경, 연기 및 유해 생성물, 공간적 분포, 재실자의 노출과 방호조건 등을 종합적으로 고려하여 평가한다.</p>
+<p>공기비나 일반 환기 지표를 단일한 안전 판정값으로 사용하지 않는다.</p>
+<p>이와 같은 구성은 정의에서 시작하여 원리와 관계식, 실제 현상의 해석 및 적용 한계로 이어지는 기술사 답안의 기본적인 논리 구조입니다.</p>
+<h3>5. 주요 기호와 단위의 종합 정리</h3>
+<div class="table-scroll" tabindex="0" role="region" aria-label="교안 비교표"><table>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>기호</th>
+<th>명칭</th>
+<th>단위 또는 표현 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>O₀</td>
+<td>이론산소량</td>
+<td>선택한 연료 및 질량·몰·체적 기준에 따름</td>
+</tr>
+<tr class="even">
+<td>A₀</td>
+<td>이론공기량</td>
+<td>선택한 연료 및 질량·몰·체적 기준에 따름</td>
+</tr>
+<tr class="odd">
+<td>A</td>
+<td>실제공기량</td>
+<td>A₀와 동일한 표현 기준</td>
+</tr>
+<tr class="even">
+<td>λ</td>
+<td>공기비</td>
+<td>무차원</td>
+</tr>
+<tr class="odd">
+<td><span class="math-symbol" data-symbol="x_O₂">x<sub>O₂</sub></span></td>
+<td>산소 몰분율</td>
+<td>무차원</td>
+</tr>
+<tr class="even">
+<td>ΔA</td>
+<td>과잉공기량</td>
+<td>A 및 A₀와 동일한 단위</td>
+</tr>
+<tr class="odd">
+<td>E</td>
+<td>과잉공기율</td>
+<td>% (λ ≥ 1)</td>
+</tr>
+<tr class="even">
+<td>e</td>
+<td>퍼센트 기호를 제외한 과잉공기율의 백분율 수치</td>
+<td>무차원</td>
+</tr>
+<tr class="odd">
+<td><span class="math-symbol" data-symbol="ΔA_def">ΔA<sub>def</sub></span></td>
+<td>공기 부족량</td>
+<td>A 및 A₀와 동일한 단위</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>공기 부족률</td>
+<td>% (0 ≤ λ ≤ 1)</td>
+</tr>
+<tr class="odd">
+<td><span class="math-symbol" data-symbol="δ_A">δ<sub>A</sub></span></td>
+<td>부호 있는 공기량의 상대편차</td>
+<td>무차원</td>
+</tr>
+<tr class="even">
+<td>M</td>
+<td>검사체적 내부 저장 질량</td>
+<td>kg</td>
+</tr>
+<tr class="odd">
+<td>M₁, M₂</td>
+<td>초기 및 최종 저장 질량</td>
+<td>kg</td>
+</tr>
+<tr class="even">
+<td><span class="math-symbol" data-symbol="M_zone,1">M<sub>zone,1</sub></span>, …, <span class="math-symbol" data-symbol="M_zone,N">M<sub>zone,N</sub></span></td>
+<td>동일 시점의 각 부분 영역 저장 질량</td>
+<td>kg</td>
+</tr>
+<tr class="odd">
+<td><span class="math-symbol" data-symbol="M_total">M<sub>total</sub></span></td>
+<td>전체 검사체적의 저장 질량</td>
+<td>kg</td>
+</tr>
+<tr class="even">
+<td>ΔM</td>
+<td>저장 질량의 변화량</td>
+<td>kg</td>
+</tr>
+<tr class="odd">
+<td>ṁ</td>
+<td>질량유량</td>
+<td>kg/s</td>
+</tr>
+<tr class="even">
+<td><span class="math-symbol" data-symbol="G_i">G<sub>i</sub></span></td>
+<td>성분 i의 생성 질량</td>
+<td>kg</td>
+</tr>
+<tr class="odd">
+<td><span class="math-symbol" data-symbol="C_i">C<sub>i</sub></span></td>
+<td>성분 i의 소비 질량</td>
+<td>kg</td>
+</tr>
+<tr class="even">
+<td>Δt</td>
+<td>평가 기간의 경과시간</td>
+<td>s (Δt &gt; 0)</td>
+</tr>
+<tr class="odd">
+<td><span class="math-symbol" data-symbol="V_air">V<sub>air</sub></span></td>
+<td>평가 기간에 설정된 경계를 통과한 공기의 누적 체적</td>
+<td>m³</td>
+</tr>
+<tr class="even">
+<td><span class="math-symbol" data-symbol="Q_V">Q<sub>V</sub></span></td>
+<td>평가 기간의 평균 체적유량</td>
+<td>m³/s</td>
+</tr>
+<tr class="odd">
+<td><span class="math-symbol" data-symbol="Q_V,inst">Q<sub>V,inst</sub></span></td>
+<td>순간 공기 체적유량</td>
+<td>m³/s</td>
+</tr>
+<tr class="even">
+<td><span class="math-symbol" data-symbol="ρ_air">ρ<sub>air</sub></span></td>
+<td>공기 밀도</td>
+<td>kg/m³</td>
+</tr>
+<tr class="odd">
+<td><span class="math-symbol" data-symbol="Q_h">Q<sub>h</sub></span></td>
+<td>평가 목적과 분석 경계에 따라 정의한 환기 체적유량</td>
+<td>m³/h (<span class="math-symbol" data-symbol="Q_h">Q<sub>h</sub></span> ≥ 0)</td>
+</tr>
+<tr class="even">
+<td><span class="math-symbol" data-symbol="V_room">V<sub>room</sub></span></td>
+<td>분석 대상 공간의 체적</td>
+<td>m³ (<span class="math-symbol" data-symbol="V_room">V<sub>room</sub></span> &gt; 0)</td>
+</tr>
+<tr class="odd">
+<td><span class="math-symbol" data-symbol="N_v">N<sub>v</sub></span></td>
+<td>환기횟수</td>
+<td>h⁻¹</td>
+</tr>
+</tbody>
+</table>
+</div><p>이 표에서 이론산소량과 공기량은 선택한 기준에 따라 단위가 달라질 수 있습니다.</p>
+<p>따라서 답안에서는 단순히 기호만 제시하기보다는 문제에서 요구하는 기준량과 단위를 함께 명시하는 것이 좋습니다.</p>
+<p>또한 총량과 시간률은 서로 다른 물리량이므로 질량을 나타내는 M과 질량유량을 나타내는 ṁ을 혼용하지 않아야 합니다. 시간에 따라 유량이 변하는 경우에는 동일한 평가 기간의 시간평균값 또는 적분값을 사용합니다. 밀도가 변하는 경우에는 밀도와 체적유량의 평균값을 단순히 곱하지 않고, 순간값의 관계와 유동 단면의 분포를 고려해야 합니다.</p>
+<h3>6. 오늘 강의의 개념 연결 구조</h3>
+<p>이론공기량과 실제공기량</p>
+<p>→ 동일한 기준에서의 비교</p>
+<p>→ 공기비 및 상대 차이</p>
+<p>→ 검사체적과 물질수지</p>
+<p>→ 공급·소비·유출·축적의 구분</p>
+<p>→ 실제 반응 상태와 공간적 분포</p>
+<p>→ 공학적 판단 및 적용 한계</p>
+<p>이 구조를 기억하면 개별 공식을 따로 암기하지 않아도 각 물리량이 왜 필요한지 이해할 수 있습니다.</p>
+<p>공기비는 비교의 지표이고, 물질수지는 보존 관계이며, 화재안전성은 여러 물리적 현상과 방호조건을 종합한 평가 결과입니다.</p>
+<p>세 가지의 역할을 구분하는 것이 이번 강의의 핵심입니다.</p>
+<figure class="concept" data-figure-id="W01-D03-FIG12" aria-label="공기비와 물질수지는 실제 화재 현상을 이해하기 위한 분석 도구이다. 각 지표의 의미와 적용 한계를 구분하여 종합적인 공학적 판단으로 연결해야 한다.">
+<p class="concept-kicker">
+개념도 · 12
+</p>
+<svg role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewbox="0 0 520 443">
+<defs><marker id="d0312" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="6" markerheight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#f5d084"></path></marker></defs><rect x="0" y="0" width="520" height="443" rx="14" fill="#142826" stroke="none" stroke-width="1.5"></rect><rect x="44" y="12" width="432" height="68" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="42" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#75d0c4" text-anchor="middle">화학양론적 기준량</text><text x="260.0" y="71" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">이론산소량 O₀ · 이론공기량 A₀</text><path d="M260 80L260 95" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d0312)"></path><rect x="44" y="95" width="432" height="68" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="125" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#ffac75" text-anchor="middle">상대적인 비교</text><text x="260.0" y="154" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">공기비 λ · 차이와 비율</text><path d="M260 163L260 178" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d0312)"></path><rect x="44" y="178" width="432" height="68" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="208" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#75d0c4" text-anchor="middle">보존 관계</text><text x="260.0" y="237" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">전체 질량 · 성분수지</text><path d="M260 246L260 261" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d0312)"></path><rect x="44" y="261" width="432" height="68" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="291" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#ffac75" text-anchor="middle">실제 현상의 해석</text><text x="260.0" y="320" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">분포 · 환기 · 대표성 · 조건</text><path d="M260 329L260 344" fill="none" stroke="#f5d084" stroke-width="3" stroke-linecap="round" marker-end="url(#d0312)"></path><rect x="44" y="344" width="432" height="68" rx="9" fill="#203e3a" stroke="#47716b" stroke-width="1.5"></rect><text x="260.0" y="374" font-family="Noto Sans KR,system-ui,sans-serif" font-size="21" font-weight="650" fill="#f5d084" text-anchor="middle">공학적 판단</text><text x="260.0" y="403" font-family="Noto Sans KR,system-ui,sans-serif" font-size="18" font-weight="650" fill="#fff3df" text-anchor="middle">적용 한계와 종합 평가</text>
+</svg>
+<div class="d03-legend">
+<div>
+<strong style="--dot:#f5d084">단계도</strong><span>학습·분석의 순서; 앞 단계 계산이 뒤 단계 안전성을 보장하지 않음</span>
+</div>
+</div>
+<figcaption>
+공기비와 물질수지는 실제 화재 현상을 이해하기 위한 분석 도구이다. 각 지표의 의미와 적용 한계를 구분하여 종합적인 공학적 판단으로 연결해야 한다.
+</figcaption>
+</figure>
+<h3>7. 다음 강의와의 연결 — 건식과 습식의 기준</h3>
+<p>다음 강의에서는 연소가스를 표현할 때 사용하는 건식 기준과 습식 기준을 학습합니다.</p>
+<p>같은 기체 혼합물을 분석하더라도 수증기를 전체 기체량에 포함하는지 제외하는지에 따라 성분 비율의 기준 분모가 달라질 수 있습니다.</p>
+<p>습식 기준은 수증기를 포함한 전체 기체량을 기준으로 하고, 건식 기준은 수증기를 제외한 기체량을 기준으로 합니다.</p>
+<p>이는 오늘 학습한 기준량과 분모의 중요성이 다음 단원에서도 그대로 적용된다는 것을 의미합니다.</p>
+<p>건식과 습식의 상세 관계식, 변환 및 계산은 W01-D04에서 다룹니다.</p>
+<p>이어서 W01-D05에서는 연소 과정의 에너지 변화에 관한 발열량과 열수지를 학습합니다.</p>
+<p>오늘의 물질수지가 물질의 출입과 축적을 설명하는 보존 관계였다면, 열수지와 에너지수지는 에너지의 전달 및 변화에 관한 관계를 다루게 됩니다.</p>
+<p>다만 질량수지와 에너지수지는 보존이라는 공통 원리를 활용하더라도 각각의 물리량과 수지항이 서로 다르므로 구별해야 합니다.</p>
+<h4>최종 핵심 정리</h4>
+<ol type="1">
+<li>이론공기량은 완전연소에 필요한 이론산소량을 정해진 공기 조성으로 공급하는 데 필요한 화학양론적 기준량이다.</li>
+<li>공기비는 동일한 연료 기준, 표현 기준 및 공기 조성에서 실제공기량과 이론공기량을 비교하는 무차원량이다.</li>
+<li>과잉공기율과 공기 부족률은 이론공기량을 공통 분모로 하여 초과량 또는 부족량을 각각 해당 범위에서 0 이상의 백분율로 나타낸 값이다.</li>
+<li>전체 질량수지와 성분수지는 생성·소비항의 취급이 서로 다르다.</li>
+<li>산소 공급량, 소비량, 유출량 및 축적량을 구분해야 한다.</li>
+<li>전체 공기량과 공간별 반응 상태는 서로 다른 정보이다.</li>
+<li>공기비와 환기횟수는 정의와 차원이 다르므로 직접 환산할 수 없다.</li>
+<li>공학적 계산에는 기준량, 단위, 분석 경계, 평가 기간 및 적용 한계의 검토가 필요하다.</li>
+<li>공기비와 물질수지의 계산 결과만으로 실제 연소의 완전성이나 화재안전성을 확정할 수 없다.</li>
+</ol>
+</section><section class="lesson-check" id="lesson-check"><h2>오늘의 쪽지시험 6문항</h2><p>모두 선택한 뒤 채점하기를 눌러 확인하세요.</p><form id="lc-form"><fieldset class="lc-item" id="lc-q1"><legend>1. 두 자료에 제시된 공기량의 단위가 모두 kg-air/kg-fuel이다. 두 자료의 단위연료당 공기량을 동일한 물리량으로 비교하기 전에 우선 확인해야 할 사항은?</legend><label class="lc-choice"><input type="radio" name="lc-1" value="1" required><b>1.</b><span class="lc-choice-copy">두 자료의 전체 공급 공기 질량이 같은지</span></label><label class="lc-choice"><input type="radio" name="lc-1" value="2" required><b>2.</b><span class="lc-choice-copy">기준 연료의 정의, 공기량의 종류 및 분석 범위가 같은지</span></label><label class="lc-choice"><input type="radio" name="lc-1" value="3" required><b>3.</b><span class="lc-choice-copy">두 자료에서 분석한 전체 연료 질량이 같은지</span></label><label class="lc-choice"><input type="radio" name="lc-1" value="4" required><b>4.</b><span class="lc-choice-copy">두 자료의 평가시간이 같은지</span></label><div class="lc-feedback" data-key="2" hidden><strong>정답 2번.</strong><p>단위가 같더라도 연료의 정의, 이론공기량과 실제공기량의 구분, 분석 범위가 다르면 동일한 기준의 비교가 아닐 수 있다.</p>
+<ul>
+<li>① 전체 공급 공기량이 같아도 단위연료당 공기량의 종류와 기준이 같다는 보장이 없다.</li>
+<li>③ 정규화한 수량의 비교에 전체 연료 질량의 일치가 반드시 필요한 것은 아니다.</li>
+<li>④ 평가시간이 같아도 연료 기준, 공기량 종류 및 분석 범위가 다를 수 있다.</li>
+</ul>
+</div></fieldset><fieldset class="lc-item" id="lc-q2"><legend>2. 가상의 수량 비교에서 두 대상의 기준량은 서로 다른 양수이며, 기준량을 초과한 절대적인 양은 동일한 양수이다. 이에 대한 설명으로 적절한 것은?</legend><label class="lc-choice"><input type="radio" name="lc-2" value="1" required><b>1.</b><span class="lc-choice-copy">두 대상의 전체량이 서로 같다.</span></label><label class="lc-choice"><input type="radio" name="lc-2" value="2" required><b>2.</b><span class="lc-choice-copy">두 대상의 비교 비율이 서로 같다.</span></label><label class="lc-choice"><input type="radio" name="lc-2" value="3" required><b>3.</b><span class="lc-choice-copy">기준량이 큰 대상의 초과율이 더 크다.</span></label><label class="lc-choice"><input type="radio" name="lc-2" value="4" required><b>4.</b><span class="lc-choice-copy">기준량이 작은 대상의 초과율이 더 크다.</span></label><div class="lc-feedback" data-key="4" hidden><strong>정답 4번.</strong><p>초과율은 초과량을 기준량으로 나눈 값에 백분율을 적용한 것이다. 분자인 초과량이 같다면 양의 분모가 작을수록 초과율은 커진다.</p>
+<ul>
+<li>① 기준량이 다르므로 동일한 초과량을 더해도 전체량은 다르다.</li>
+<li>② 비교 비율은 기준량에 대한 상대적인 관계이므로 서로 다르다.</li>
+<li>③ 동일한 초과량을 더 큰 기준량으로 나누면 초과율은 작아진다.</li>
+</ul>
+</div></fieldset><fieldset class="lc-item" id="lc-q3"><legend>3. 화학반응이 없는 일반 저장공간의 초기 질량은 36 kg이다. 일정한 평가 기간에 19 kg이 유입되고 8 kg이 유출되었다. 그 밖의 물질 출입이 없을 때 최종 저장 질량은?</legend><label class="lc-choice"><input type="radio" name="lc-3" value="1" required><b>1.</b><span class="lc-choice-copy">47 kg</span></label><label class="lc-choice"><input type="radio" name="lc-3" value="2" required><b>2.</b><span class="lc-choice-copy">55 kg</span></label><label class="lc-choice"><input type="radio" name="lc-3" value="3" required><b>3.</b><span class="lc-choice-copy">63 kg</span></label><label class="lc-choice"><input type="radio" name="lc-3" value="4" required><b>4.</b><span class="lc-choice-copy">25 kg</span></label><div class="lc-feedback" data-key="1" hidden><strong>정답 1번.</strong><p>최종 저장량 = 초기 저장량 + 유입량 − 유출량</p>
+<p class="equation">M₂ = 36 + 19 − 8</p>
+<p class="equation">M₂ = 47 kg</p>
+<p>검산:</p>
+<p>초기 저장량 + 유입량 = 최종 저장량 + 유출량</p>
+<p>36 + 19 = 47 + 8</p>
+<p>55 kg = 55 kg</p>
+<p>따라서 전체 질량수지가 성립한다.</p>
+<ul>
+<li>② 유출량을 반영하지 않은 결과이다.</li>
+<li>③ 유출량까지 저장량에 더한 결과이다.</li>
+<li>④ 유입과 유출의 부호를 반대로 적용한 결과이다.</li>
+</ul>
+</div></fieldset><fieldset class="lc-item" id="lc-q4"><legend>4. 어떤 검사체적에서 평가 시작 시점과 종료 시점의 특정 성분 저장량이 같았다. 이 정보로 직접 판단할 수 있는 것은?</legend><label class="lc-choice"><input type="radio" name="lc-4" value="1" required><b>1.</b><span class="lc-choice-copy">평가 기간에 성분의 유입이 없었다.</span></label><label class="lc-choice"><input type="radio" name="lc-4" value="2" required><b>2.</b><span class="lc-choice-copy">평가 기간에 성분의 소비가 없었다.</span></label><label class="lc-choice"><input type="radio" name="lc-4" value="3" required><b>3.</b><span class="lc-choice-copy">평가 기간의 성분 순축적량이 0이다.</span></label><label class="lc-choice"><input type="radio" name="lc-4" value="4" required><b>4.</b><span class="lc-choice-copy">평가 기간의 성분 저장량이 일정했다.</span></label><div class="lc-feedback" data-key="3" hidden><strong>정답 3번.</strong><p>초기 저장량과 최종 저장량이 같으므로 평가 기간의 순축적량은 0이다. 중간 시점의 저장량은 증가하거나 감소했을 수 있다.</p>
+<ul>
+<li>① 유입이 있더라도 유출이나 소비와 균형을 이룰 수 있다.</li>
+<li>② 소비가 있더라도 유입이나 생성에 의해 보충될 수 있다.</li>
+<li>④ 처음과 끝의 저장량이 같다는 사실만으로 중간의 변화를 알 수 없다.</li>
+</ul>
+</div></fieldset><fieldset class="lc-item" id="lc-q5"><legend>5. 공간의 체적을 기준으로 시간당 공기 교환량의 상대적인 크기를 나타내는 환기횟수의 단위는?</legend><label class="lc-choice"><input type="radio" name="lc-5" value="1" required><b>1.</b><span class="lc-choice-copy">m³</span></label><label class="lc-choice"><input type="radio" name="lc-5" value="2" required><b>2.</b><span class="lc-choice-copy">h⁻¹</span></label><label class="lc-choice"><input type="radio" name="lc-5" value="3" required><b>3.</b><span class="lc-choice-copy">m³/h</span></label><label class="lc-choice"><input type="radio" name="lc-5" value="4" required><b>4.</b><span class="lc-choice-copy">무차원</span></label><div class="lc-feedback" data-key="2" hidden><strong>정답 2번.</strong><p class="equation"><span class="math-symbol" data-symbol="N_v">N<sub>v</sub></span> = <span class="math-symbol" data-symbol="Q_h">Q<sub>h</sub></span> ÷ <span class="math-symbol" data-symbol="V_room">V<sub>room</sub></span></p>
+<p>환기횟수 <span class="math-symbol" data-symbol="N_v">N<sub>v</sub></span>는 공간 체적에 대한 시간당 환기 체적유량의 비율이며, 단위는 h⁻¹이다. <span class="math-symbol" data-symbol="Q_h">Q<sub>h</sub></span>는 시간당 환기 체적유량 [m³/h], <span class="math-symbol" data-symbol="V_room">V<sub>room</sub></span>은 공간 체적 [m³]이다.</p>
+<p>따라서,</p>
+<p class="equation">(m³/h) ÷ m³ = h⁻¹</p>
+<p>환기횟수는 시간의 역수 차원을 갖는다.</p>
+<ul>
+<li>① 공간 체적 또는 공기의 체적을 나타내는 단위이다.</li>
+<li>③ 시간당 체적유량의 단위이다.</li>
+<li>④ 공기비와 같은 동일 차원 물리량의 비율에 해당한다.</li>
+</ul>
+</div></fieldset><fieldset class="lc-item" id="lc-q6"><legend>6. 화재환경에 관한 분석에서 특정 위치의 측정값이 정확하다는 사실을 확인하였다. 이 측정값을 공간 전체의 평가에 사용하려면 추가로 검토해야 할 사항은?</legend><label class="lc-choice"><input type="radio" name="lc-6" value="1" required><b>1.</b><span class="lc-choice-copy">동일 위치에서 반복 측정한 값의 일치 여부</span></label><label class="lc-choice"><input type="radio" name="lc-6" value="2" required><b>2.</b><span class="lc-choice-copy">측정기기의 분해능과 표시 범위</span></label><label class="lc-choice"><input type="radio" name="lc-6" value="3" required><b>3.</b><span class="lc-choice-copy">해당 위치의 측정값과 시간평균값의 일치 여부</span></label><label class="lc-choice"><input type="radio" name="lc-6" value="4" required><b>4.</b><span class="lc-choice-copy">측정 위치와 시간의 대표성</span></label><div class="lc-feedback" data-key="4" hidden><strong>정답 4번.</strong><p>측정값의 정확성과 전체 분석 대상에 대한 대표성은 서로 다른 개념이다. 공간 전체의 상태를 평가하려면 측정 위치와 시간 조건이 분석 목적에 적합한지 검토해야 한다.</p>
+<ul>
+<li>① 동일 위치의 반복 측정값이 일치해도 공간 전체를 대표한다는 보장은 없다.</li>
+<li>② 기기의 분해능·표시 범위는 측정 특성이며 대표성을 보장하지 않는다.</li>
+<li>③ 한 위치의 시간평균과 일치하더라도 공간 전체의 분포를 대표하는지는 별도로 검토해야 한다.</li>
+</ul>
+</div></fieldset><output id="lc-score" tabindex="-1" aria-live="polite"></output><div class="lc-actions"><button type="submit">채점하기</button><button type="reset" class="lc-reset" hidden>다시 풀기</button></div></form></section></div></main><script src="../assets/study/12w-d01/lesson-check-v1.js" defer></script></body></html>
