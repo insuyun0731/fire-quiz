@@ -46,6 +46,7 @@
   var POS_KEY = "fx_ambient_pos_v1";      /* 곡 재생 위치 — 페이지를 옮겨도 이어 붙인다 */
   var OWN_KEY = "fx_ambient_owner_v1";    /* 지금 소리를 내는 탭 하나 */
   var BGM_DIR = "audio/bgm/";
+  try { if(document.currentScript?.src) BGM_DIR = new URL("../audio/bgm/",document.currentScript.src).href; } catch(e) {}
 
   /* ── 채널 1: 연주 BGM ───────────────────────────────────────
      file 은 저장소 기준 상대 경로. 길이·비트레이트는 ffprobe 로 확인한 값. */
@@ -202,8 +203,12 @@
   };
   /* 모바일에서는 교차 덱의 두 번째 play()가 제한되거나 멈출 수 있다.
      사용자가 시작한 동일 audio 요소를 유지하고 종료 이벤트에서 다음 곡을 재생한다. */
-  var SINGLE_DECK = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") ||
+  var IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || "") ||
     (/Mac/i.test(navigator.platform || "") && Number(navigator.maxTouchPoints || 0) > 1);
+  var SINGLE_DECK = IOS || /Android/i.test(navigator.userAgent || "") || Number(navigator.maxTouchPoints || 0) > 0;
+  // Android native media volume works independently from Web Audio context suspension.
+  var NATIVE_BGM = SINGLE_DECK && !IOS;
+  var ADVANCE_REV = "2026-12-24-resilient-advance-2";
   var XFADE = 4.0;                    /* 초 — 곡 끝 4초 전부터 겹쳐 넘긴다 */
   var envToken = 0;
   var bgmToken = 0;
@@ -227,16 +232,34 @@
   }
 
   function startBeat() {
+    if (!isAudible()) return;
     claim();
     if (beat) return;
     beat = setInterval(function () {
-      if (state.bgm.on || state.env.on) claim();
+      if (isAudible()) claim();
     }, 4000);
   }
 
   function activeDeck() { return engine.decks[engine.active]; }
+  function isAudible(){return !!((state.bgm.on&&engine.el&&!engine.el.paused&&!engine.el.ended&&!state.starting)||(state.env.on&&engine.scene&&engine.ctx&&engine.ctx.state==="running"));}
+  var bgmSession=false;
+  function pauseOtherMedia(){
+    document.querySelectorAll("audio,video").forEach(function(a){if(isMediaEl(a)&&!a.paused)try{a.pause();}catch(e){}});
+    if(window.FXMediaRouter)window.FXMediaRouter.external();
+  }
+  function sessionBgm(){
+    if(!navigator.mediaSession||!state.bgm.on)return;
+    if(!bgmSession){if(window.FXMediaRouter)window.FXMediaRouter.external();bgmSession=true;}
+    var ms=navigator.mediaSession,tr=trackMeta(state.bgm.track);
+    try{if(window.MediaMetadata)ms.metadata=new MediaMetadata({title:tr.title||tr.name||tr.id,artist:"소방패스 집중 BGM"});ms.playbackState="playing";}catch(e){}
+    var actions={play:function(){setBgm(true);},pause:function(){setBgm(false);},stop:function(){setBgm(false);},previoustrack:function(){setTrack(TRACKS[(trackIndex(state.bgm.track)+TRACKS.length-1)%TRACKS.length].id);},nexttrack:function(){setTrack(TRACKS[(trackIndex(state.bgm.track)+1)%TRACKS.length].id);}};
+    Object.keys(actions).forEach(function(k){try{ms.setActionHandler(k,actions[k]);}catch(e){}});
+    ["seekto","seekbackward","seekforward"].forEach(function(k){try{ms.setActionHandler(k,null);}catch(e){}});
+  }
+  function pauseSession(){if(bgmSession&&navigator.mediaSession)try{navigator.mediaSession.playbackState="paused";}catch(e){}}
+  
 
-  function savePos(force) {
+  function savePos(force, paused) {
     var d = activeDeck();
     if (!d) return;
     if (!force && !state.bgm.on) return;
@@ -246,7 +269,7 @@
       localStorage.setItem(POS_KEY, JSON.stringify({
         track: d.track,
         t: t,
-        at: Date.now()
+        at: Date.now(), paused: !!paused
       }));
     } catch (e) {}
   }
@@ -258,7 +281,7 @@
     if (!o || o.track !== trackId) return 0;
     var t = Number(o.t) || 0;
     if (t < 1) return 0;
-    var gap = Math.max(0, (Date.now() - (Number(o.at) || Date.now())) / 1000);
+    var gap = o.paused ? 0 : Math.max(0, (Date.now() - (Number(o.at) || Date.now())) / 1000);
     return t + Math.min(gap, 2.5);       /* 페이지를 바꾸는 사이가 지나간 만큼 */
   }
 
@@ -314,6 +337,8 @@
   function yieldTo(otherId) {
     if (!otherId || otherId === TAB_ID) return;
     if (!state.bgm.on && !state.env.on) return;
+    bgmSession=false;
+    if(beat){clearInterval(beat);beat=null;}
     state.autoPaused = false;
     state.bgm.on = false;
     state.env.on = false;
@@ -751,6 +776,7 @@
     ensureEnvScene(state.env.kind, function () {
       if (my !== envToken || !state.env.on) return;
       if (engine.scene) rampTo(engine.scene.out.gain, 1, 0.45);
+      startBeat();
       rampTo(engine.envGain.gain, gainForVol(state.env.vol), 0.7);
     });
   }
@@ -771,7 +797,7 @@
     var d = engine.decks[i];
     if (d) return d;
     var a = document.createElement("audio");
-    a.preload = "none";
+    a.preload = "auto";
     a.loop = false;                       /* 겹쳐 넘기는 일은 우리가 한다 */
     a.setAttribute("playsinline", "");
     a.setAttribute("aria-hidden", "true");
@@ -781,14 +807,18 @@
     d = { el: a, srcNode: null, gain: null, track: "", volT: null };
     engine.decks[i] = d;
     attachDeck(d);
-    a.addEventListener("ended", function () {
-      if (activeDeck() === d && a.ended) autoAdvance(d, true);
+    a.addEventListener("ended", function () { if (activeDeck() === d && a.ended) autoAdvance(d, true); });
+    // On some Android playback paths ended may arrive late or not at all.
+    ["timeupdate", "pause", "stalled", "waiting"].forEach(function(eventName) {
+      a.addEventListener(eventName, function(){ checkAdvance(d); });
     });
+    // A timed-out play request can resolve late after user stop.
+    a.addEventListener("playing",function(){if(!state.bgm.on){try{a.pause();}catch(e){}}});
     return d;
   }
 
   function attachDeck(d) {
-    if (d.srcNode || !engine.ctx) return true;
+    if (NATIVE_BGM || d.srcNode || !engine.ctx) return true;
     try {
       d.srcNode = engine.ctx.createMediaElementSource(d.el);
       d.gain = engine.ctx.createGain();
@@ -808,6 +838,7 @@
   function deckVol(d, v, sec) {
     v = Math.min(1, Math.max(0, v));
     if (d.gain && engine.ctx) { rampTo(d.gain.gain, v, sec); return; }
+    if (NATIVE_BGM) v *= gainForVol(state.bgm.vol);
     if (d.volT) { clearInterval(d.volT); d.volT = null; }
     var from = Number(d.el.volume);
     if (!isFinite(from)) from = 0;
@@ -861,6 +892,7 @@
        — 다시 걸면 처음부터 새로 받느라 크로스페이드에 구멍이 생긴다. */
     var same = d.track === tr.id && d.preloaded === tr.id && el.src;
     d.track = tr.id;
+    d.startedAt = Date.now();
     d.autoFallback = false;
     d.preloaded = "";
     el.loop = SINGLE_DECK && state.bgm.mode === "loop";
@@ -884,6 +916,7 @@
     opts = opts || {};
     var fade = opts.fade != null ? opts.fade : 0.8;
     engine.xfading = false;
+    state.recovering = false;
     var fromI = engine.active;
     var from = engine.decks[fromI];
     var toI = SINGLE_DECK ? fromI : (fromI === 0 ? 1 : 0);
@@ -896,6 +929,7 @@
         deckVol(from, 1, fade);
         return null;
       }
+      if(NATIVE_BGM) { try { to.el.volume=gainForVol(state.bgm.vol); } catch(e){} }
       deckVol(to, 1, 0.05);
       return deckStart(to, trackId, opts.seek || 0);
     }
@@ -939,128 +973,157 @@
     }
   }
 
-  /* Native ended is authoritative even if the periodic crossfade timer was throttled. */
-  function autoAdvance(from, ended) {
-    if (!state.bgm.on || activeDeck() !== from || engine.xfading) return;
-    if (SINGLE_DECK && !ended) return;
-    var token = bgmToken;
-    var id = nextTrackId(from.track || state.bgm.track);
-    var to = SINGLE_DECK ? from : ensureDeck(engine.active === 0 ? 1 : 0);
-    var fade = ended ? 0.18 : XFADE;
-    var valid = function () {
-      return token === bgmToken && state.bgm.on && activeDeck() === from;
-    };
-    function publish(d) {
-      engine.el = d.el;
-      engine.elTrack = id;
-      state.bgm.track = id;
-      state.error = ""; state.blocked = false;
-      save(); paint();
-    }
-    function attempt(d) {
-      try { return Promise.resolve(deckStart(d, id, 0)); }
-      catch (e) { return Promise.reject(e); }
-    }
-    engine.xfading = true;
-    if (ended && (SINGLE_DECK || from.autoFallback)) {
-      from.autoFallback = false;
-      deckVol(from, 1, 0.15);
-      attempt(from).then(function () {
-        if (valid()) { publish(from); primeNext(); }
-      }, function () {
-        if (!valid()) return;
-        // Resume the intended next track on the next allowed gesture, not the finished one.
-        state.bgm.track = id;
-        state.bgm.on = false; state.want.bgm = true; state.blocked = true;
-        engine.xfading = false; watchStop(); save(); armGesture(); paint();
-      }).finally(function () { if (valid()) engine.xfading = false; });
+  /* Bounded continuation: a missing ended event or a hung play() must never
+     leave the playlist in a forever-pending state. Native/desktop share token guards. */
+  function playDeadline(d,id,at,guard) {
+    return new Promise(function(resolve,reject){
+      var settled=false, timer=setTimeout(function(){finish(new Error("PlayTimeout"));},8000);
+      function finish(error) { if(settled)return; settled=true; clearTimeout(timer); error?reject(error):resolve(); }
+      try {
+        Promise.resolve(deckStart(d,id,at)).then(function(){
+          if(!guard()) { finish(new Error("StalePlayback")); return; }
+          if(d.el.paused) { finish(new Error("PlaybackPaused")); return; }
+          finish();
+        },finish);
+      } catch(e) { finish(e); }
+    });
+  }
+  function checkAdvance(d) {
+    if(!state.bgm.on || activeDeck()!==d || engine.xfading || state.starting || !d || d.el.seeking)return;
+    var el=d.el,dur=Number(el.duration),t=Number(el.currentTime)||0;
+    if(el.ended){ autoAdvance(d,true); return; }
+    if(!Number.isFinite(dur)||dur<=1||Date.now()-(d.startedAt||0)<600)return;
+    var remaining=dur-t;
+    if(SINGLE_DECK){
+      if(state.bgm.mode==="loop")return; // native loop owns the repeat
+      // Start just before the terminal frame, or recover a paused tail.
+      if((!el.paused&&remaining<=0.24)||(el.paused&&remaining<=1.0&&t>0))autoAdvance(d,true);
       return;
     }
-    deckVol(to, 0, 0.01);
-    attempt(to).then(function () {
-      if (!valid()) return;
-      engine.active = engine.active === 0 ? 1 : 0;
-      engine.xfading = false;
-      from.autoFallback = false;
-      deckVol(to, 1, fade);
-      deckVol(from, 0, fade);
-      setTimeout(function () {
-        if (activeDeck() !== from) { try { from.el.pause(); } catch (e) {} }
-        if (token === bgmToken) primeNext();
-      }, Math.round(fade * 1000) + 180);
-      publish(to);
-    }, function () {
-      if (!valid()) return;
-      engine.xfading = false;
-      from.autoFallback = true;
-      if (from.el.ended) autoAdvance(from, true);
+    if(state.bgm.mode!=="loop"&&!el.paused&&!d.autoFallback&&dur>=XFADE+6&&remaining<=XFADE)autoAdvance(d,false);
+    else if(el.paused&&remaining<=1.0&&t>0)autoAdvance(d,true);
+  }
+  function autoAdvance(from, ended) {
+    if(!state.bgm.on||activeDeck()!==from||engine.xfading)return;
+    if(SINGLE_DECK && !ended)return;
+    var token=bgmToken, id=nextTrackId(from.track||state.bgm.track), to=SINGLE_DECK?from:ensureDeck(engine.active===0?1:0);
+    var fade=ended?0.18:XFADE;
+    var valid=function(){return token===bgmToken&&state.bgm.on&&activeDeck()===from;};
+    function publish(d,trackId){
+      engine.el=d.el;engine.elTrack=trackId;state.bgm.track=trackId;state.error="";state.blocked=false;
+      state.recovering=false;engine.xfading=false;
+      save();sessionBgm();startBeat();paint();
+    }
+    function stopWaiting(trackId,error){
+      if(!valid())return;
+      state.bgm.track=trackId;state.bgm.on=false;state.want.bgm=true;
+      state.recovering=false;state.blocked=true;state.error=error&&error.name==="NotAllowedError"?"":"bgm";
+      bgmToken++;
+      try{from.el.pause();}catch(e){}
+      engine.xfading=false;watchStop();save();armGesture();paint();
+    }
+    function attemptSame(trackId,retries,skipped){
+      if(!valid())return;
+      state.recovering=true;paint();
+      if(engine.ctx&&engine.ctx.state==="suspended"&&!NATIVE_BGM){try{engine.ctx.resume().catch(function(){});}catch(e){}}
+      deckVol(from,1,0.08);
+      playDeadline(from,trackId,0,valid).then(function(){
+        if(!valid())return;
+        publish(from,trackId);watchStart();primeNext();
+      },function(error){
+        if(!valid())return;
+        if(error&&error.name==="NotAllowedError"){stopWaiting(trackId,error);return;}
+        if(retries<1){setTimeout(function(){attemptSame(trackId,retries+1,skipped);},400);return;}
+        if(state.bgm.mode!=="loop"&&skipped<2){
+          var next=TRACKS[(trackIndex(trackId)+1)%TRACKS.length].id;
+          setTimeout(function(){attemptSame(next,0,skipped+1);},350);return;
+        }
+        stopWaiting(trackId,error);
+      });
+    }
+    engine.xfading=true;
+    if(ended&&(SINGLE_DECK||from.autoFallback)){
+      from.autoFallback=false;attemptSame(id,0,0);return;
+    }
+    deckVol(to,0,0.01);
+    playDeadline(to,id,0,valid).then(function(){
+      if(!valid())return;
+      engine.active=engine.active===0?1:0;
+      from.autoFallback=false;
+      deckVol(to,1,fade);deckVol(from,0,fade);
+      setTimeout(function(){
+        if(activeDeck()!==from)try{from.el.pause();}catch(e){}
+        if(token===bgmToken)primeNext();
+      },Math.round(fade*1000)+180);
+      publish(to,id);
+    },function(){
+      if(!valid())return;
+      try{to.el.pause();}catch(e){}
+      engine.xfading=false;from.autoFallback=true;
+      if(from.el.ended||(from.el.paused&&Number(from.el.duration)-Number(from.el.currentTime)<=1))autoAdvance(from,true);
     });
   }
   function watchStart() {
-    if (engine.watch) return;
-    setTimeout(primeNext, 500);
-    engine.watch = setInterval(function () {
-      if (!state.bgm.on) return;
-      var d = activeDeck();
-      if (!d) return;
-      if (d.el.ended) { autoAdvance(d, true); return; }
-      if (SINGLE_DECK || d.el.paused || d.autoFallback) return;
-      var dur = Number(d.el.duration) || 0;
-      var t = Number(d.el.currentTime) || 0;
-      if (!dur || dur < XFADE + 6 || dur - t > XFADE) return;
-      autoAdvance(d, false);
-    }, 250);
+    if(engine.watch)return;
+    setTimeout(primeNext,500);
+    engine.watch=setInterval(function(){var d=activeDeck();if(d)checkAdvance(d);},200);
   }
   function watchStop() {
-    if (!engine.watch) return;
-    clearInterval(engine.watch); engine.watch = null; engine.xfading = false;
+    if(engine.watch)clearInterval(engine.watch);
+    engine.watch=null;engine.xfading=false;state.recovering=false;
   }
 
   function bgmPause() {
     bgmToken++;
-    savePos();                       /* 멈추기 직전 자리를 적어 둔다 */
+    state.starting=false;
+    pauseSession(); /* position saved before switching state off */
     if (engine.ctx) rampTo(engine.bgmGain.gain, 0, 0.25);
     stopDecks(0.25);
     watchStop();
   }
 
+  function startWithDeadline(p,token) {
+    return new Promise(function(resolve,reject){
+      var done=false,timer=setTimeout(function(){finish(new Error("PlayTimeout"));},8000);
+      function finish(error){if(done)return;done=true;clearTimeout(timer);error?reject(error):resolve();}
+      Promise.resolve(p).then(function(){
+        if(token!==bgmToken||!state.bgm.on){finish(new Error("StalePlayback"));return;}
+        if(!engine.el||engine.el.paused){finish(new Error("PlaybackPaused"));return;}
+        finish();
+      },finish);
+    });
+  }
+  function startFailure(error,token) {
+    if(token!==bgmToken)return;
+    state.starting=false;
+    state.bgm.on=false;state.want.bgm=true;state.blocked=true;
+    state.error=error?.name==="NotAllowedError"?"":"bgm";
+    // Stop a load that might complete after the timeout; do not leave a
+    // phantom playing deck whose watch was never installed.
+    try { if(engine.el)engine.el.pause(); } catch(e){}
+    watchStop();save();armGesture();paint();
+  }
   function bgmPlay() {
     bgmToken++;
-    var my = bgmToken;
-    var ctx = ensureCtx();
-    if (!ctx) { state.bgm.on = false; paint(); return; }
-    var tr = trackMeta(state.bgm.track);
-    var d = activeDeck();
-    var resuming = !!(d && d.track === tr.id && !d.el.paused);
-
-    if (!resuming) {
-      /* 저장된 자리 — 이 곡을 새로 트는 경우엔 듣던 자리에서 이어 붙인다 */
-      var at = Math.max(0, savedPos(tr.id));
-      seekFor = "";
-      var p = deckSwitch(tr.id, { fade: 0.6, seek: at, force: false });
-      if (p && p.then) {
-        p.then(function () {
-          if (my !== bgmToken || !state.bgm.on) return;
-          rampTo(engine.bgmGain.gain, gainForVol(state.bgm.vol), 0.6);
-          state.error = ""; state.blocked = false;
-          watchStart(); paint();
-        }).catch(function () {
-          if (my !== bgmToken) return;
-          if (!hasActivation()) { state.blocked = true; armGesture(); paint(); return; }
-          state.bgm.on = false; state.want.bgm = false;
-          state.error = "bgm"; save(); paint();
-        });
-      } else {
-        rampTo(engine.bgmGain.gain, gainForVol(state.bgm.vol), 0.6);
-        watchStart();
-      }
+    var my=bgmToken,ctx=ensureCtx();
+    if(!ctx&&!NATIVE_BGM){startFailure(new Error("AudioContextUnavailable"),my);return;}
+    var tr=trackMeta(state.bgm.track),d=activeDeck();
+    var resuming=!!(d&&d.track===tr.id&&!d.el.paused&&!d.el.ended);
+    state.starting=true;
+    function started(){
+      if(my!==bgmToken||!state.bgm.on)return;
+      state.starting=false;
+      if(engine.bgmGain)rampTo(engine.bgmGain.gain,gainForVol(state.bgm.vol),0.6);
+      if(NATIVE_BGM&&activeDeck())deckVol(activeDeck(),1,0.1);
+      state.error="";state.blocked=false;startBeat();sessionBgm();watchStart();paint();
+    }
+    if(!resuming){
+      var at=Math.max(0,savedPos(tr.id));seekFor="";
+      try{var p=deckSwitch(tr.id,{fade:0.6,seek:at,force:false});startWithDeadline(p,my).then(started,function(e){startFailure(e,my);});}
+      catch(e){startFailure(e,my);}
       return;
     }
-    /* 이어 듣기(같은 곡이 이미 돌고 있음) — 볼륨만 올린다 */
-    rampTo(engine.bgmGain.gain, gainForVol(state.bgm.vol), 0.5);
-    deckVol(d, 1, 0.4);
-    state.error = ""; state.blocked = false;
-    watchStart();
+    deckVol(d,1,0.4);started();
   }
 
   function syncBgm() {
@@ -1438,7 +1501,7 @@
 
     wrap.classList.toggle("on", any);
     mainBtn.setAttribute("aria-pressed", any ? "true" : "false");
-    mainBtn.setAttribute("aria-label", any ? "집중 배경음 끄기 (" + names.join(" + ") + " 재생 중)" : "집중 배경음 켜기");
+    mainBtn.setAttribute("aria-label", any ? "집중 배경음 끄기 (" + names.join(" + ") + (state.starting||state.recovering?" 연결 중)":" 재생 중)") : (state.blocked?"집중 배경음 재생 대기 · 다시 켜기":"집중 배경음 켜기"));
     mainBtn.setAttribute("title", state.autoPaused && !any
       ? "라디오 재생으로 배경음을 멈췄어요"
       : (any ? "집중 배경음 끄기 — " + names.join(" + ")
@@ -1475,7 +1538,8 @@
     if (envVolOut) envVolOut.textContent = p2 + "%";
 
     if (noteEl) {
-      if (state.error) { noteEl.textContent = NOTE_ERROR; noteEl.classList.add("err"); }
+      if (state.starting || state.recovering) { noteEl.textContent = state.recovering ? "다음 곡을 연결하고 있어요…" : "음원을 준비 중이에요…"; noteEl.classList.remove("err"); }
+      else if (state.error) { noteEl.textContent = NOTE_ERROR; noteEl.classList.add("err"); }
       else if (state.blocked && !any && (state.want.bgm || state.want.env)) {
         noteEl.textContent = NOTE_BLOCK; noteEl.classList.remove("err");
       } else {
@@ -1572,6 +1636,7 @@
   function setBgm(on) {
     on = !!on;
     if (state.bgm.on === on) { state.want.bgm = on; save(); paint(); return; }
+    if(!on)savePos(true,true);else pauseOtherMedia();
     state.bgm.on = on;
     state.want.bgm = on;
     if (on) { state.autoPaused = false; state.error = ""; state.blocked = false; startBeat(); }
@@ -1608,17 +1673,16 @@
     if (changed) {
       bgmToken++;
       var my = bgmToken;
-      var p = deckSwitch(id, { fade: 1.2, seek: 0, force: true });
-      if (p && p.then) p.then(function () {
-        if (my !== bgmToken || !state.bgm.on) return;
-        rampTo(engine.bgmGain.gain, gainForVol(state.bgm.vol), 0.3);
-        watchStart();
-      }).catch(function () {
-        if (my !== bgmToken) return;
-        if (!hasActivation()) { state.blocked = true; armGesture(); paint(); return; }
-        state.bgm.on = false; state.want.bgm = false; state.error = "bgm"; save(); paint();
-      });
-      else watchStart();
+      state.starting=true;
+      try {
+        var p = deckSwitch(id, { fade: 1.2, seek: 0, force: true });
+        startWithDeadline(p,my).then(function () {
+          if(my!==bgmToken||!state.bgm.on)return;
+          state.starting=false;state.error="";state.blocked=false;startBeat();sessionBgm();
+          if(engine.bgmGain)rampTo(engine.bgmGain.gain,gainForVol(state.bgm.vol),0.3);
+          watchStart();paint();
+        },function(error){startFailure(error,my);});
+      }catch(e){startFailure(e,my);}
       paint();
     } else paint();
   }
@@ -1645,7 +1709,8 @@
 
   function setBgmVol(v, persist) {
     state.bgm.vol = clamp01(v);
-    if (state.bgm.on && engine.ctx) rampTo(engine.bgmGain.gain, gainForVol(state.bgm.vol), 0.1);
+    if (state.bgm.on && NATIVE_BGM && activeDeck()) deckVol(activeDeck(),1,0.1);
+    else if (state.bgm.on && engine.ctx) rampTo(engine.bgmGain.gain, gainForVol(state.bgm.vol), 0.1);
     paint();
     if (persist !== false) save();
   }
@@ -1660,6 +1725,7 @@
   /* 칩 본체 — 켜져 있으면 모두 끄고, 다 꺼져 있으면 마지막 조합을 다시 켠다 */
   function togglePower() {
     if (state.bgm.on || state.env.on) {
+      if(state.bgm.on)savePos(true,true);
       remember();                 /* 끄기 직전 조합을 기억 */
       state.bgm.on = false;
       state.env.on = false;
@@ -1672,6 +1738,7 @@
     }
     var b = state.last.bgm, e = state.last.env;
     if (!b && !e) { b = true; e = false; }     /* 한 번도 켠 적 없으면 로파이부터 */
+    if(b||e)pauseOtherMedia();
     state.bgm.on = b;
     state.env.on = e;
     state.want.bgm = b;
@@ -1691,6 +1758,7 @@
       save();
       return;
     }
+    if(state.bgm.on)savePos(true,true);
     remember();
     state.bgm.on = false;
     state.env.on = false;
@@ -1711,6 +1779,8 @@
   }
   document.addEventListener("play", function (ev) {
     if (!isMediaEl(ev.target)) return;
+    bgmSession=false;
+    if(state.bgm.on)savePos(true,true);
     if (state.bgm.on || state.env.on) {
       /* 라디오·영상에 자리를 내준다 — want 는 그대로 두어 다음 페이지에서 이어진다 */
       state.autoPaused = true;
@@ -1874,6 +1944,7 @@
         error: state.error,
         ctx: engine.ctx ? engine.ctx.state : "none",
         mode: state.bgm.mode,
+        engineRevision: ADVANCE_REV, nativeBgm: NATIVE_BGM, recovering: !!state.recovering, starting: !!state.starting,
         el: engine.el ? {
           src: engine.el.currentSrc || engine.el.src || "",
           paused: !!engine.el.paused,
@@ -1936,7 +2007,7 @@
       setTimeout(function () {
         var live = (state.bgm.on && engine.el && !engine.el.paused) ||
                    (state.env.on && engine.ctx && engine.ctx.state === "running");
-        if (!live && (state.want.bgm || state.want.env)) {
+        if (!live && !state.starting && !state.recovering && (state.want.bgm || state.want.env)) {
           state.blocked = true;
           state.bgm.on = false;
           state.env.on = false;
@@ -1948,7 +2019,7 @@
   }
 
   /* 페이지를 떠나기 전에 곡 자리를 적어 둔다 — 다음 페이지가 그 자리에서 시작한다 */
-  window.addEventListener("pagehide", function () { savePos(true); });
+  window.addEventListener("pagehide", function () { if(state.bgm.on)savePos(true); });
   /* 뒤로 가기로 돌아온 페이지(bfcache)는 소리가 끊겨 있으니 다시 이어 준다 */
   window.addEventListener("pageshow", function (ev) {
     if (!ev.persisted) return;
@@ -1969,3 +2040,4 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot, { once: true });
   else boot();
 })();
+
