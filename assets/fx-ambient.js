@@ -200,6 +200,10 @@
     el: null, elTrack: "",            /* 호환용 — active 덱의 element/곡 id 를 가리킨다 */
     scene: null, buffers: {}
   };
+  /* 모바일에서는 교차 덱의 두 번째 play()가 제한되거나 멈출 수 있다.
+     사용자가 시작한 동일 audio 요소를 유지하고 종료 이벤트에서 다음 곡을 재생한다. */
+  var SINGLE_DECK = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") ||
+    (/Mac/i.test(navigator.platform || "") && Number(navigator.maxTouchPoints || 0) > 1);
   var XFADE = 4.0;                    /* 초 — 곡 끝 4초 전부터 겹쳐 넘긴다 */
   var envToken = 0;
   var bgmToken = 0;
@@ -840,7 +844,7 @@
 
   /* 지금 곡이 끝나면 이어질 곡을 미리 준비해 둔다 */
   function primeNext() {
-    if (!state.bgm.on || state.bgm.mode === "loop") return;
+    if (SINGLE_DECK || !state.bgm.on || state.bgm.mode === "loop") return;
     var cur = activeDeck();
     if (!cur) return;
     var nid = nextTrackId(cur.track || state.bgm.track);
@@ -859,7 +863,7 @@
     d.track = tr.id;
     d.autoFallback = false;
     d.preloaded = "";
-    el.loop = false;
+    el.loop = SINGLE_DECK && state.bgm.mode === "loop";
     if (!same) { try { el.src = tr.file; } catch (e) {} }
     else { try { if (el.currentTime > 0.05) el.currentTime = 0; } catch (e) {} }
     if (at > 0) {
@@ -882,8 +886,19 @@
     engine.xfading = false;
     var fromI = engine.active;
     var from = engine.decks[fromI];
-    var toI = fromI === 0 ? 1 : 0;
+    var toI = SINGLE_DECK ? fromI : (fromI === 0 ? 1 : 0);
     var to = ensureDeck(toI);
+
+    if (SINGLE_DECK) {
+      engine.el = to.el;
+      engine.elTrack = trackId;
+      if (from && from.track === trackId && !from.el.paused && !from.el.ended && !opts.force) {
+        deckVol(from, 1, fade);
+        return null;
+      }
+      deckVol(to, 1, 0.05);
+      return deckStart(to, trackId, opts.seek || 0);
+    }
 
     if (from && from.track === trackId && !from.el.paused && !opts.force) {
       deckVol(from, 1, fade);          /* 같은 곡이면 그대로 두고 볼륨만 */
@@ -927,9 +942,10 @@
   /* Native ended is authoritative even if the periodic crossfade timer was throttled. */
   function autoAdvance(from, ended) {
     if (!state.bgm.on || activeDeck() !== from || engine.xfading) return;
+    if (SINGLE_DECK && !ended) return;
     var token = bgmToken;
     var id = nextTrackId(from.track || state.bgm.track);
-    var to = ensureDeck(engine.active === 0 ? 1 : 0);
+    var to = SINGLE_DECK ? from : ensureDeck(engine.active === 0 ? 1 : 0);
     var fade = ended ? 0.18 : XFADE;
     var valid = function () {
       return token === bgmToken && state.bgm.on && activeDeck() === from;
@@ -946,7 +962,7 @@
       catch (e) { return Promise.reject(e); }
     }
     engine.xfading = true;
-    if (ended && from.autoFallback) {
+    if (ended && (SINGLE_DECK || from.autoFallback)) {
       from.autoFallback = false;
       deckVol(from, 1, 0.15);
       attempt(from).then(function () {
@@ -956,7 +972,7 @@
         // Resume the intended next track on the next allowed gesture, not the finished one.
         state.bgm.track = id;
         state.bgm.on = false; state.want.bgm = true; state.blocked = true;
-        watchStop(); save(); armGesture(); paint();
+        engine.xfading = false; watchStop(); save(); armGesture(); paint();
       }).finally(function () { if (valid()) engine.xfading = false; });
       return;
     }
@@ -988,7 +1004,7 @@
       var d = activeDeck();
       if (!d) return;
       if (d.el.ended) { autoAdvance(d, true); return; }
-      if (d.el.paused || d.autoFallback) return;
+      if (SINGLE_DECK || d.el.paused || d.autoFallback) return;
       var dur = Number(d.el.duration) || 0;
       var t = Number(d.el.currentTime) || 0;
       if (!dur || dur < XFADE + 6 || dur - t > XFADE) return;
@@ -1611,6 +1627,8 @@
   function setBgmMode(mode) {
     if (mode !== "mix" && mode !== "loop") return;
     state.bgm.mode = mode;
+    var d = activeDeck();
+    if (SINGLE_DECK && d) d.el.loop = mode === "loop";
     save();
     paint();
   }
