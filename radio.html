@@ -1624,6 +1624,11 @@
       opts = opts || {};
       if (!document.getElementById("view-" + name)) name = "listen";
       var previous = view;
+      if(previous!==name){
+        if(name!=="listen")pauseEpisodes();
+        if(name!=="song")pauseSongs();
+        if(name!=="fire-song"){var fa=document.getElementById("fireSongAudio");if(fa&&!fa.paused)fa.pause();}
+      }
       view = name;
       viewEls.forEach(function (el) { el.hidden = el.id !== "view-" + name; });
       rtabs.forEach(function (b) {
