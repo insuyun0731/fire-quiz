@@ -91,8 +91,8 @@
       var out = { id: card.id, date: date, topic: row.title };
       ["item", "value", "why", "source", "unit", "scope", "trap"].forEach(function (key, i) {
         var text = card[key];
-        if (i >= 4 && text == null) text = "";
-        if (typeof text !== "string" || text.length > 1200 || (i < 4 && !text.trim())) throw missing;
+        if ((key === "why" || i >= 4) && text == null) text = "";
+        if (typeof text !== "string" || text.length > 1200 || ((key === "item" || key === "value" || key === "source") && !text.trim())) throw missing;
         out[key] = text.trim();
       });
       var stem = out.item.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
@@ -117,9 +117,19 @@
     return json("data/home-lesson.json").then(function (meta) {
       var row = meta && meta.schema === "fire-quiz/home-lesson@1" && (meta.featured?.[date] || meta.lessons?.[date]);
       var match = row && typeof row.href === "string" && row.href.match(lessonPath);
-      var id = match && (match[1] || match[2]);
-      if (!id || typeof row.title !== "string" || !row.title.trim() || !shaPattern.test(row.lessonSha256 || "") ||
-          row.flashcards !== "data/flashcards/" + date + "-" + id.replace(/^sp-/, "sp") + ".json") throw missing;
+      var routeId = match && (match[1] || match[2]);
+      if (!routeId || typeof row.title !== "string" || !row.title.trim() || !shaPattern.test(row.lessonSha256 || "")) throw missing;
+      // Regular routes are numbered 12w-dNN, while the approved package uses week/day IDs (six lessons per week).
+      // Allow only these exact, deterministic identifiers; the bank, date, approval and lesson SHA remain mandatory.
+      var ids = [routeId], number = /^12w-d(\d{2})$/.exec(routeId);
+      if (number) {
+        var n = Number(number[1]);
+        ids.unshift("w" + String(Math.ceil(n / 6)).padStart(2, "0") + "-d" + String((n - 1) % 6 + 1).padStart(2, "0"));
+      }
+      var id = ids.find(function (candidate) {
+        return row.flashcards === "data/flashcards/" + date + "-" + candidate.replace(/^sp-/, "sp") + ".json";
+      });
+      if (!id) throw missing;
       // These two files may land at different times on static hosting. Verify
       // the live lesson bytes before showing a single card.
       return json(row.flashcards).then(function (bank) {
