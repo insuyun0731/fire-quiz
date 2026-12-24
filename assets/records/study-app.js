@@ -79,6 +79,7 @@
       var at = (v && typeof v === 'object') ? Number(v.at) : 0;
       if (!isFinite(minutes)) { continue; }
       out[k] = { minutes: Math.max(0, Math.round(minutes)), at: isFinite(at) && at > 0 ? Math.round(at) : 0 };
+      if(v&&v.deleted===true&&out[k].at>0)out[k].deleted=true;
     }
     return out;
   }
@@ -159,14 +160,14 @@
     var overrides = {};
     var k;
     for (k in state.entries) {
-      if (has(state.entries, k) && Core.parseKey(k)) { overrides[k] = state.entries[k].minutes; }
+      if (has(state.entries, k) && !state.entries[k].deleted && Core.parseKey(k)) { overrides[k] = state.entries[k].minutes; }
     }
     var merged = Core.applyOverrides(state.base, overrides);
     state.overrides = overrides;
 
     var goalOverrides = {};
     for (k in state.goals) {
-      if (has(state.goals, k) && Core.monthInfo(k) && state.goals[k].minutes > 0) {
+      if (has(state.goals, k) && !state.goals[k].deleted && Core.monthInfo(k) && state.goals[k].minutes > 0) {
         merged.monthlyGoals[k] = state.goals[k].minutes;
         goalOverrides[k] = state.goals[k].minutes;
       }
@@ -373,7 +374,7 @@
 
   /** 그 날의 수동(내 타이머) 분 — 이 기기 수정값이 없으면 공식 기록값 */
   function manualMinutesOf(key) {
-    if (has(state.entries, key)) { return Math.max(0, Math.round(Number(state.entries[key].minutes) || 0)); }
+    if (has(state.entries, key)&&!state.entries[key].deleted) { return Math.max(0, Math.round(Number(state.entries[key].minutes) || 0)); }
     return Math.max(0, Math.round(Core.minutesOn(state.base, key)));
   }
   /** 그 날의 사이트 자동 누적 분 */
@@ -399,7 +400,7 @@
     var auto = autoMinutesOf(key);
     var excluded = autoExcludedOf(key);
     var baseMinutes = Core.minutesOn(state.base, key);
-    var hasOverride = has(state.entries, key) && state.entries[key].minutes !== baseMinutes;
+    var hasOverride = has(state.entries, key) && !state.entries[key].deleted && state.entries[key].minutes !== baseMinutes;
     var memo = Core.memoOn(state.data, key);
 
     var compare = '';
@@ -698,7 +699,7 @@
     state.entries = readEntryMap(STORE_DAYS);
     var day = state.today;
     var before = Core.minutesOn(mergeData(), day);
-    var manual = has(state.entries, day) ? state.entries[day].minutes : Core.minutesOn(state.base, day);
+    var manual = has(state.entries, day)&&!state.entries[day].deleted ? state.entries[day].minutes : Core.minutesOn(state.base, day);
     var next = Object.assign({}, state.entries);
     next[day] = { minutes: manual + add, at: Date.now() };
     if (!writeStore(STORE_DAYS, next)) return null;
@@ -1229,12 +1230,12 @@
     var ek = Object.keys(entries || {}).sort();
     for (var i = 0; i < ek.length; i++) {
       var e = entries[ek[i]] || {};
-      parts.push(ek[i] + '=' + (Number(e.minutes) || 0));
+      parts.push(ek[i] + '=' + (Number(e.minutes) || 0)+(e.deleted?'D':'')+'@'+(Number(e.at)||0));
     }
     var gk = Object.keys(goals || {}).sort();
     for (var j = 0; j < gk.length; j++) {
       var g = goals[gk[j]] || {};
-      parts.push('g:' + gk[j] + '=' + (Number(g.minutes) || 0));
+      parts.push('g:' + gk[j] + '=' + (Number(g.minutes) || 0)+(g.deleted?'D':'')+'@'+(Number(g.at)||0));
     }
     var au = state.autoEntries || {};
     var auk = Object.keys(au).sort();
@@ -1354,7 +1355,7 @@
       var remoteNorm = Core.normalizeSyncPayload(remote && remote.payload);
       var remoteSig = remote ? sig(remoteNorm.entries, remoteNorm.monthlyGoals, remoteNorm.resetAt, remoteNorm.exam, remoteNorm.analysisRequest) : null;
       var want = sig(state.entries, state.goals, state.resetAt, currentExam(), state.analysisRequest);
-      if (dirty || (remote && remoteSig !== want)) { return pushNow(); }
+      if (dirty || (remote && remoteSig !== want) || (!remote&&(Object.keys(state.entries).length||Object.keys(state.goals).length||Object.keys(state.autoEntries).length||state.resetAt))) { return pushNow(); }
       setSyncBadge('ok');
       return null;
     }).catch(function (err) {
@@ -1477,8 +1478,7 @@
         var key = state.selectedDate;
         if (!key) { return; }
         var baseMinutes = Core.minutesOn(state.base, key);
-        if (baseMinutes > 0) { setEntry(key, baseMinutes); }
-        else { delete state.entries[key]; writeStore(STORE_DAYS, state.entries); scheduleSync(); }
+        state.entries[key]={minutes:baseMinutes,at:Date.now(),deleted:true};writeStore(STORE_DAYS,state.entries);scheduleSync();
         applyAll();
         showToast('원래 기록으로 되돌렸어요');
       }
@@ -1502,7 +1502,7 @@
     });
 
     $('resetGoal').addEventListener('click', function () {
-      delete state.goals[state.monthKey];
+      state.goals[state.monthKey]={minutes:0,at:Date.now(),deleted:true};
       writeStore(STORE_GOALS, state.goals);
       scheduleSync();
       applyAll();
