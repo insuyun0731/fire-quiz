@@ -701,7 +701,11 @@ html[data-fxt-size] #essayWrap :is(.es-answer-sheet,.es-explanation) .es-panel-h
         const label = String(m[1]).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 26);
         subs.push({ label, pts: Number(m[2]) });
       }
-      if (subs.length < 2) return "";
+      if (subs.length < 2) {
+        if(total<3)return "";
+        const setup=Math.max(1,Math.round(total*0.12)),check=Math.max(1,Math.round(total*0.12));
+        return paceHtml(item,[{label:"목차 잡기 (권장)",min:setup},{label:"답안 작성 (권장)",min:total-setup-check},{label:"점검·검산 (권장)",min:check}],total);
+      }
       const sumPts = subs.reduce((a, s) => a + s.pts, 0) || 1;
       const setup = Math.max(1, Math.round(total * 0.12));
       const check = Math.max(1, Math.round(total * 0.12));
@@ -1038,7 +1042,7 @@ html[data-fxt-size] #essayWrap :is(.es-answer-sheet,.es-explanation) .es-panel-h
       const key = el.dataset.done;
       if (!key) return;
       const round = currentRound();
-      const id = Number(String(key).split("::")[1]);
+      const id = String(key).split("::").slice(1).join("::");
       const mark = setMark(round.id, id, { done: !!el.checked });
       const card = document.getElementById("card-" + key);
       if (card) card.classList.toggle("done", !!mark.done);
@@ -1055,7 +1059,7 @@ html[data-fxt-size] #essayWrap :is(.es-answer-sheet,.es-explanation) .es-panel-h
       const key = el.dataset.memo;
       if (!key) return;
       const round = currentRound();
-      const id = Number(String(key).split("::")[1]);
+      const id = String(key).split("::").slice(1).join("::");
       const value = el.value;
       const state = document.getElementById("state-" + key);
       if (state) { state.textContent = "입력 중…"; state.className = "save-state"; }
