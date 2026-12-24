@@ -10584,3 +10584,66 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 })();
+
+/* FX case visibility & utility controls — independent from pen/fold/ink state. */
+(function(){
+  "use strict";
+  if(window.FXCaseUI)return;
+  var root=document.documentElement, key="fx_pen_case_visible_v1", visible=true, fallbackOpen=false;
+  try{visible=localStorage.getItem(key)!=="0";}catch(e){}
+  var icon='<svg class="fx-case-beauty" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7.5 12.7 9.1 4.5 12 3.9 13.1 11.5M16.8 11.4l1.8-8 3.5 1.5-.5 7" fill="#d2a76c" stroke="#795235" stroke-width="1.1" stroke-linejoin="round"/><rect x="3.1" y="11" width="25.8" height="17.2" rx="6.2" fill="#243d4c" stroke="#142d3c" stroke-width="1.3"/><path d="M3.9 16.4h24.1" stroke="#dbb57e" stroke-width="1.4" stroke-linecap="round"/><path d="M23.2 16.2v4.2m-1.8 0H25M8.3 24h5.5" stroke="#f1d5a5" stroke-width="1.6" stroke-linecap="round"/><path d="M6.4 13.8C9 12.2 14 12 16 12" stroke="#82949b" stroke-width="1.2" stroke-linecap="round"/></svg>';
+  var css='.fx-case-switch{position:relative}.fx-case-switch .fx-case-beauty{width:26px;height:26px;display:block}.fx-case-switch[aria-pressed=false]{opacity:.57}.fx-case-switch[aria-pressed=true]{color:#735437}.fx-case-switch[aria-pressed=true]::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#be9362;right:4px;top:5px}.fx-case-ui-hidden :is(.fx-pen-tab,#fx-pen-toolbox,.fx-er-quick,.fx-er-float,.fx-case-aux-tab,.fx-case-aux-panel){display:none!important}.fx-pen-tab,.fx-case-aux-tab{border:1px solid #d8c7ad!important;color:#4f3928!important;background:linear-gradient(155deg,#fff6e5,#e8d6b9)!important;box-shadow:0 3px 15px #462e1526!important}.fx-pen-tab.is-on{background:linear-gradient(145deg,#e2ece9,#bfd6cf)!important;border-color:#7daba5!important;color:#244c4a!important}.fx-pen-tab .fx-pen-tab-ic{display:grid;place-items:center}.fx-pen-tab .fx-case-beauty{width:32px;height:32px}.fx-pen-tab.is-on .fx-pen-tab-dot{background:#327b70;box-shadow:0 0 0 2px #f1f6f3}.fx-pen-tab .fx-pen-tab-tx{font-size:10.5px;font-weight:800}html[data-theme=dark] :is(.fx-pen-tab,.fx-case-aux-tab){color:#f3e2c5!important;background:linear-gradient(155deg,#4d4439,#312e2b)!important;border-color:#876d50!important}html[data-theme=dark] .fx-pen-tab.is-on{background:linear-gradient(155deg,#365653,#233b3a)!important;border-color:#70a49a!important;color:#e9f6ef!important}#fx-pen-toolbox .fx-case-brand .fx-case-beauty{width:30px;height:30px;flex:none}.fx-case-utilities{box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:7px 9px;background:var(--ed-wash,#f1e7d7);border:1px solid var(--ed-line,#d6c7b2);border-radius:11px;flex-shrink:0}.fx-case-utilities h3{grid-column:1/-1;margin:0;padding:0;font:700 11px/1.4 system-ui;color:var(--ed-muted,#78654c)}.fx-case-util{appearance:none;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:44px;border:1px solid var(--ed-line,#d2c1a8);background:var(--ed-paper,#fffaf1);color:var(--ed-ink,#243841);border-radius:9px;padding:5px 6px;font:750 12px/1.2 system-ui;cursor:pointer;touch-action:manipulation}.fx-case-util svg{flex:none;width:19px;height:19px}.fx-case-util::after{content:attr(data-case-label);white-space:normal}.fx-case-util[aria-pressed=true]{border-color:#83aaa0;background:#dfede5;color:#245d50}.fx-case-util:focus-visible,.fx-case-switch:focus-visible,.fx-case-aux-tab:focus-visible{outline:2px solid #95744e;outline-offset:2px}.fx-case-util:disabled{opacity:.55;cursor:default}html[data-theme=dark] .fx-case-utilities{background:#282f34;border-color:#5d5550}html[data-theme=dark] .fx-case-util{background:#343b40;color:#f2e7d4;border-color:#625d53}html[data-theme=dark] .fx-case-util[aria-pressed=true]{background:#31564f;border-color:#81aa9c;color:#e1f6ef}.fx-case-aux-tab{position:fixed;right:0;top:32%;width:46px;min-height:62px;z-index:60;border-radius:15px 0 0 15px;display:flex;align-items:center;justify-content:center;flex-direction:column;font:800 10.5px/1.2 system-ui;cursor:pointer;touch-action:manipulation;gap:2px}.fx-case-aux-panel{position:fixed;right:53px;top:32%;width:min(265px,calc(100vw - 63px));z-index:62;border:1px solid var(--ed-line,#d3c4b1);border-radius:14px;padding:10px;background:var(--ed-back,#fff9ef);color:var(--ed-ink,#283a43);box-shadow:0 6px 25px #1b2c382b}.fx-case-aux-panel[hidden]{display:none!important}.fx-case-aux-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font:800 13px system-ui}.fx-case-aux-head button{min-width:36px;min-height:36px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:20px}.fx-case-aux-panel h3{font-size:11px}html[data-theme=dark] .fx-case-aux-panel{background:#242a31;color:#f2e7d4;border-color:#5d5550}@media(max-width:480px){.fx-case-util{font-size:11.5px}.fx-case-aux-panel{top:calc(32% - 20px)}}@media print{.fx-case-aux-tab,.fx-case-aux-panel{display:none!important}}';
+  var style=document.createElement("style");style.id="fxCaseUIStyle";style.textContent=css;(document.head||root).append(style);
+  var topBtn=null, themeBtn=null, bgmBtn=null, auxTab=null, auxPanel=null, tick=0;
+  function persist(){try{localStorage.setItem(key,visible?"1":"0");}catch(e){}}
+  function paintVisibility(){
+    root.classList.toggle("fx-case-ui-hidden",!visible);
+    if(topBtn){topBtn.setAttribute("aria-pressed",String(visible));topBtn.setAttribute("aria-label",visible?"필통 아이콘 숨기기":"필통 아이콘 표시");topBtn.title=visible?"필통 숨기기 (필기·접힘 상태 유지)":"필통 표시";}
+    if(visible)window.dispatchEvent(new Event("resize"));
+  }
+  function setVisible(v){visible=!!v;persist();paintVisibility();refresh();}
+  function paintAux(){if(auxTab)auxTab.setAttribute("aria-expanded",String(fallbackOpen));if(auxPanel)auxPanel.hidden=!fallbackOpen;}
+  function make(tag,cls,txt){var n=document.createElement(tag);n.className=cls;if(txt)n.textContent=txt;return n;}
+  function button(cls){var b=make("button",cls);b.type="button";return b;}
+  function getAmbient(){try{return window.FXAmbient&&window.FXAmbient.state?window.FXAmbient.state():null;}catch(e){return null;}}
+  function otherMediaPlaying(){return Array.from(document.querySelectorAll("audio:not([data-fx-ambient]),video")).some(function(m){return m.paused===false&&!m.ended;});}
+  var moon='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 16.5A8.5 8.5 0 0 1 7.5 5 8.5 8.5 0 1 0 19 16.5Z"/></svg>';
+  var sun='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>';
+  var play='<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>',pause='<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>';
+  function refresh(){
+    if(themeBtn){var dark=root.dataset.theme==="dark";themeBtn.setAttribute("data-case-label",dark?"라이트 모드":"다크 모드");themeBtn.setAttribute("aria-pressed",String(dark));themeBtn.setAttribute("aria-label",dark?"라이트 모드 전환":"다크 모드 전환");if(!themeBtn.querySelector("svg"))themeBtn.innerHTML=dark?sun:moon;}
+    if(bgmBtn){var a=getAmbient(),on=!!(a&&a.bgm&&a.bgm.on),wanted=!!(a&&a.want&&a.want.bgm),actual=on&&!!(a&&a.el&&!a.el.paused&&a.el.ready>=2),other=otherMediaPlaying();var label=!a?"BGM 준비 중":actual?"BGM 정지":on||wanted?"BGM 재생 대기":other?"다른 음원 재생 중":"BGM 재생";bgmBtn.disabled=!a||(!on&&!wanted&&other);bgmBtn.setAttribute("data-case-label",label);bgmBtn.setAttribute("aria-label",label+(on||wanted?" · 누르면 정지":""));bgmBtn.setAttribute("aria-pressed",String(actual));if(bgmBtn.dataset.glyph!==String(actual||on||wanted)){bgmBtn.innerHTML=(actual||on||wanted)?pause:play;bgmBtn.dataset.glyph=String(actual||on||wanted);}}
+  }
+  function controls(){
+    var box=make("section","fx-case-utilities"),h=make("h3","","화면 · 집중");box.append(h);
+    themeBtn=button("fx-case-util");themeBtn.setAttribute("data-theme-toggle","");themeBtn.innerHTML=root.dataset.theme==="dark"?sun:moon;
+    bgmBtn=button("fx-case-util");bgmBtn.innerHTML=play;bgmBtn.addEventListener("click",function(){var a=getAmbient();if(!a||!window.FXAmbient.bgm)return;var active=!!(a.bgm.on||a.want&&a.want.bgm);if(!active&&otherMediaPlaying()){refresh();return;}window.FXAmbient.bgm(!active);refresh();});
+    box.append(themeBtn,bgmBtn);refresh();return box;
+  }
+  function init(){
+    if(topBtn)return;
+    var old=document.querySelector("[data-fx-aihub-open]"),nav=document.querySelector(".pagenav");
+    if(!old&&!nav)return;
+    topBtn=button((old&&old.className||"ed-explain-button")+" fx-case-switch");topBtn.innerHTML=icon;topBtn.setAttribute("data-fx-case-switch","");
+    if(old)old.replaceWith(topBtn);else nav.append(topBtn);
+    var bar=document.getElementById("fx-pen-toolbox"),dock=document.querySelector(".fx-pen-tab");
+    if(bar&&dock){topBtn.setAttribute("aria-controls","fx-pen-toolbox");var ico=dock.querySelector(".fx-pen-tab-ic");if(ico)ico.innerHTML=icon;var brand=bar.querySelector(".fx-case-brand svg");if(brand){var tmp=make("span","");tmp.innerHTML=icon;brand.replaceWith(tmp.firstElementChild);}var legacy=bar.querySelector('[data-key="ai"]');if(legacy)legacy.remove();var head=bar.querySelector(".fx-pen-head");if(head)head.after(controls());else bar.prepend(controls());}
+    else{
+      auxTab=button("fx-case-aux-tab");auxTab.innerHTML=icon+"<span>필통</span>";auxTab.setAttribute("aria-controls","fx-case-aux-panel");auxTab.setAttribute("aria-label","필통 도구 펼침 또는 접힘");
+      auxPanel=make("section","fx-case-aux-panel");auxPanel.id="fx-case-aux-panel";auxPanel.setAttribute("aria-label","필통 환경 설정");
+      var h=make("div","fx-case-aux-head"),name=make("span","","필통 · 화면 도구"),close=button("");close.textContent="×";close.setAttribute("aria-label","필통 접기");close.addEventListener("click",function(){fallbackOpen=false;paintAux();auxTab.focus();});h.append(name,close);auxPanel.append(h,controls());document.body.append(auxTab,auxPanel);
+      auxTab.addEventListener("click",function(){fallbackOpen=!fallbackOpen;paintAux();refresh();});topBtn.setAttribute("aria-controls",auxPanel.id);paintAux();
+    }
+    topBtn.addEventListener("click",function(){setVisible(!visible);});
+    window.addEventListener("storage",function(e){if(e.key===key||e.key===null){try{visible=localStorage.getItem(key)!=="0";}catch(err){}paintVisibility();}refresh();});
+    // Theme UI is painted by the existing delegated handler; sync the button's text after it.
+    document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-theme-toggle]"))setTimeout(refresh,0);});
+    // Only refresh while the case control is actually visible. No new playback, timers on hidden pages, or AI calls.
+    tick=setInterval(function(){if(!document.hidden&&visible&&bgmBtn&&bgmBtn.getClientRects().length)refresh();},500);
+    document.addEventListener("visibilitychange",refresh);window.addEventListener("pagehide",function(){clearInterval(tick);tick=0;});window.addEventListener("pageshow",function(e){if(e.persisted&&!tick)tick=setInterval(function(){if(!document.hidden&&visible&&bgmBtn&&bgmBtn.getClientRects().length)refresh();},500);refresh();});
+    paintVisibility();refresh();
+  }
+  root.classList.toggle("fx-case-ui-hidden",!visible);
+  window.FXCaseUI={setVisible:setVisible,isVisible:function(){return visible;},refresh:refresh};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
