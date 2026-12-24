@@ -69,8 +69,9 @@ getJson("objective-rounds.json").then(useCatalog).catch(()=>defaults).then(async
  const params=new URLSearchParams(location.search), today=new Date(Date.now()+32400000).toISOString().slice(0,10);
  const dated=e=>e.date||e.id.match(/\d{4}-\d{2}-\d{2}/)?.[0]||(e.id==='w01-d01-r2'?'2026-12-20':'');
  const rows=catalog.rounds.filter(e=>(!dated(e)||dated(e)<=today)&&(!e.publishedAt||Date.parse(e.publishedAt)<=Date.now()));
- const day=params.get('date'), wanted=params.get('edition');
- const row=wanted?rows.find(e=>e.id===wanted):day?(rows.find(e=>dated(e)===day&&e.id===catalog.active)||rows.find(e=>dated(e)===day)):(rows.find(e=>e.id===catalog.active)||rows[0]);
+ const day=params.get('date')||today, wanted=params.get('edition');
+ // A fresh visit always targets today. Earlier published rounds remain reachable by explicit selection.
+ const row=wanted?rows.find(e=>e.id===wanted):(rows.find(e=>dated(e)===day&&e.id===catalog.active)||rows.find(e=>dated(e)===day));
  const select=$("editions");
  for(const e of rows){const d=dated(e);const opt=node("option",(d?d.slice(5).replace('-','.')+' · ':'')+e.label);opt.value=e.id;select.append(opt);}
  select.disabled=false;
@@ -92,5 +93,15 @@ getJson("objective-rounds.json").then(useCatalog).catch(()=>defaults).then(async
  document.title="객관식 50문제 · "+$("round-date").textContent+" · 소방패스";
  try{state=JSON.parse(get(key));if(!state||typeof state.deadline!=="number"||!state.answers)state=null;}catch{state=null;}
  $("data-status").textContent="";$("start").disabled=false;if(state)open();
-}).catch(e=>{$("round-date").textContent=e.message==='date unavailable'?(new URLSearchParams(location.search).get('date')+' · 미공개'):"회차 정보 없음";$("data-status").textContent=e.message==='date unavailable'?"이 날짜에 공개된 객관식이 없습니다. 다른 날짜를 선택해 주세요.":"문항을 불러오지 못했습니다. 페이지를 새로고침해 주세요.";});
+}).catch(e=>{
+ const params=new URLSearchParams(location.search), today=new Date(Date.now()+32400000).toISOString().slice(0,10), day=params.get("date")||today;
+ const pending=e.message==="date unavailable"&&!params.get("edition");
+ if(pending){
+   $("round-date").textContent=day+" · 미공개";
+   $("data-status").textContent=day===today?(Date.now()<Date.parse(today+"T13:00:00+09:00")?"오늘 객관식은 13:00 공개 예정입니다.":"오늘 객관식 공개본을 확인 중입니다. 이전 회차는 날짜를 선택해 풀 수 있습니다."):"이 날짜에 공개된 객관식이 없습니다. 다른 날짜를 선택해 주세요.";
+ }else{
+   $("round-date").textContent="회차 정보 없음";
+   $("data-status").textContent="문항을 불러오지 못했습니다. 페이지를 새로고침하거나 다른 회차를 선택해 주세요.";
+ }
+});
 })();
