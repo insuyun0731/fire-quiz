@@ -232,6 +232,7 @@
    * 현재 연속은 '오늘 또는 어제' 기록이 있을 때만 살아 있는 것으로 본다.
    */
   function computeStreaksFromKeys(keys, todayKey) {
+    if(todayKey)keys=keys.filter(k=>k<=todayKey);
     var longest = 0, longestEnd = null, run = 0, prev = null, i;
     for (i = 0; i < keys.length; i++) {
       run = (prev && dayDiff(prev, keys[i]) === 1) ? run + 1 : 1;
@@ -820,7 +821,9 @@
       var n = Number(v.minutes);
       if (!isFinite(n)) { return null; }
       var at = Number(v.at);
-      return { minutes: Math.max(0, Math.round(n)), at: isFinite(at) && at > 0 ? at : 0 };
+      var result={ minutes: Math.max(0, Math.round(n)), at: isFinite(at) && at > 0 ? at : 0 };
+      if(v.deleted===true&&result.at>0)result.deleted=true;
+      return result;
     }
     var num = Number(v);
     if (!isFinite(num)) { return null; }
@@ -988,6 +991,7 @@
       if (!win) { continue; }
       var official = has(daysMap(base), dk);
       if (out.resetAt && (!win.at || win.at <= out.resetAt)) { out.dropped.push(dk); continue; }
+      if(win.deleted){out.entries[dk]={minutes:minutesOn(base,dk),at:win.at,deleted:true};continue;}
       if (official && baseMs && (!win.at || win.at <= baseMs)) { out.dropped.push(dk); continue; }
       if (official && win.minutes === minutesOn(base, dk)) { out.dropped.push(dk); continue; }
       out.entries[dk] = { minutes: win.minutes, at: win.at };
@@ -1023,8 +1027,10 @@
       if (!has(monthKeys, mk)) { continue; }
       var ga = L.monthlyGoals[mk], gb = R.monthlyGoals[mk];
       var gw = (!gb) ? ga : (!ga ? gb : (gb.at >= ga.at ? gb : ga));
-      if (!gw || gw.minutes <= 0) { continue; }
+      if (!gw) { continue; }
       if (out.resetAt && (!gw.at || gw.at <= out.resetAt)) { continue; }
+      if(gw.deleted){out.monthlyGoals[mk]={minutes:0,at:gw.at,deleted:true};continue;}
+      if(gw.minutes<=0)continue;
       if (has(baseGoals, mk) && baseMs && (!gw.at || gw.at <= baseMs)) { continue; }
       if (has(baseGoals, mk) && Math.round(Number(baseGoals[mk])) === gw.minutes) { continue; }
       out.monthlyGoals[mk] = { minutes: gw.minutes, at: gw.at };
