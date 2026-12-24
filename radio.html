@@ -1218,9 +1218,10 @@
   </div>
   <!-- ══ PROG-END ══ -->
   <script src="assets/fx-icons.js?v=1"></script>
-  <script src="fx.js?v=73"></script>
+  <script src="assets/fx-media-router.js?v=1"></script>
+  <script src="fx.js?v=77"></script>
   <script src="fx-offline.js?v=41"></script>
-  <script id="fx5-radio" src="fx5-radio.js?v=5" defer></script>
+  <script id="fx5-radio" src="fx5-radio.js?v=6" defer></script>
   <script>
   /* 검수표 데이터 회차별 선택 — 2026-12-08: 회차마다 따로 둔 검수표를 그 회차 버튼에서 연다 */
   (function () {
@@ -2188,6 +2189,7 @@
       img.src = url;
     }
     function setSession(s) {
+      if(window.FXMediaRouter)return;
       if (!("mediaSession" in navigator) || !window.MediaMetadata) return;
       bindSession();
       rasterize(artUrl(s), function (src, type) {
@@ -2203,6 +2205,7 @@
       });
     }
     function sessionState(st) {
+      if(window.FXMediaRouter){window.FXMediaRouter.paint(audio,true);return;}
       if (!("mediaSession" in navigator)) return;
       try { navigator.mediaSession.playbackState = st; } catch (e) {}
     }
@@ -2412,6 +2415,7 @@
       label();
     }
 
+    if(window.FXMediaRouter)window.FXMediaRouter.register(audio,{metadata:function(){var s=songs[idx]||{};return {title:s.title||"암기송",artist:s.artist||"소방패스",album:"소방패스 암기송",artwork:[{src:artUrl(s),sizes:"512x512"}]};},step:function(d){if(songs.length){var n=idx+d;if(n<0)n=songs.length-1;if(n>=songs.length)n=repeat?0:songs.length-1;playAt(n);}},error:function(){playBtn.textContent="▶︎";playBtn.setAttribute("aria-label","재생 실패 · 다시 시도");}});
     audio.addEventListener("play", function () {
       playedOnce=true;
       label();
@@ -2561,9 +2565,9 @@
         allF.textContent=!canAll?"연속 재생 미지원":activeAll?"⏸ 연속 재생 중":(selectedAlbum()?"▶︎ 앨범 연속 재생":"▶︎ 전체 연속 재생");
         $f("fireSongMode").textContent=!local?"외부 재생기 · 재생 상태 연동 불가":playing?(repeat==="one"?"재생 중 · 한 곡 반복":"재생 중 · "+(canAll?"자동 다음 곡":"원본 등록곡만 자동 재생")):"일시정지 / 재생 대기";
         playF.textContent=playing?"⏸":"▶︎";playF.setAttribute("aria-label",playing?"일시정지":"재생");
-        listF.querySelectorAll(".song-item").forEach(function(li){var active=all[Number(li.dataset.fireIndex)]===selectedF;li.classList.toggle("is-on",active);var b=li.querySelector(".si-play");if(b)b.textContent=active&&playing?"⏸":"▶︎";});
+        listF.querySelectorAll(".song-item").forEach(function(li){var active=all[Number(li.dataset.fireIndex)]===selectedF;li.classList.toggle("is-on",active);var b=li.querySelector(".si-play");if(b){var native=hasLocal(all[Number(li.dataset.fireIndex)]);b.textContent=native?(active&&playing?"⏸":"▶︎"):"열기";b.setAttribute("aria-label",native?(active&&playing?"일시정지":"재생"):"공식 외부 재생기 열기");}});
       }
-      function setEmbed(t){if(!sunoLink(t.url))return;embedF.title=t.title+" · 공식 Suno 재생기";embedF.src="https://suno.com/embed/"+t.url.slice("https://suno.com/song/".length);embedF.hidden=false;embedF.style.display="block";}
+      function setEmbed(t){if(!sunoLink(t.url))return;var src="https://suno.com/embed/"+t.url.slice("https://suno.com/song/".length);embedF.title=t.title+" · 공식 Suno 재생기";if(embedF.getAttribute("src")!==src){embedF.src=src;}embedF.hidden=false;embedF.style.display="block";}
       var lyricRowsF=[],lastLyricF=-1;
       function syncLyricsF(){if(!lyricRowsF.length)return;var cur=audioF.currentTime;var i=lyricRowsF.findIndex(function(row){return cur>=row.time&&cur<row.end;});if(i===lastLyricF)return;var prev=lyricRowsF[lastLyricF];if(prev){prev.el.classList.remove("on");prev.el.removeAttribute("aria-current");}lastLyricF=i;if(i<0)return;var row=lyricRowsF[i];row.el.classList.add("on");row.el.setAttribute("aria-current","true");var el=$f("fireSongLyrics");if(row.el.getBoundingClientRect){var a=row.el.getBoundingClientRect(),b=el.getBoundingClientRect();el.scrollTop=Math.max(0,el.scrollTop+a.top-b.top-el.clientHeight/2+a.height/2);}}
       function renderLyricsF(t){
@@ -2582,9 +2586,9 @@
         var queue=queueF();positionF.textContent=(queue.indexOf(t)+1)+" / "+queue.length;prevF.disabled=nextF.disabled=queue.length<2;
         seekF.disabled=playF.disabled=repeatF.disabled=!local;if(!local)repeat="off";paintRepeatF();
         if(autoplay){pauseEpisodes();pauseSongs();}
-        if(!same||!local){audioF.pause();audioF.removeAttribute("src");audioF.load();clearEmbed();seekF.value=0;$f("fireSongCur").textContent="0:00";$f("fireSongDur").textContent=clock(t.duration);renderLyricsF(t);}
+        if(!same){audioF.pause();audioF.removeAttribute("src");audioF.load();clearEmbed();seekF.value=0;$f("fireSongCur").textContent="0:00";$f("fireSongDur").textContent=clock(t.duration);renderLyricsF(t);}
         if(local){clearEmbed();embedNoteF.hidden=true;linkF.hidden=true;if(audioF.getAttribute("src")!==t.file){audioF.src=t.file;audioF.load();}if(autoplay)tryPlayF();}
-        else{embedNoteF.hidden=false;linkF.hidden=!sunoLink(t.url);if(!linkF.hidden)linkF.href=t.url;if(autoplay||!root.hidden)setEmbed(t);}
+        else{if(autoplay&&window.FXMediaRouter)window.FXMediaRouter.external();embedNoteF.hidden=false;linkF.hidden=!sunoLink(t.url);if(!linkF.hidden)linkF.href=t.url;if(autoplay||!root.hidden)setEmbed(t);}
         markFire();if(scroll)playerF.scrollIntoView({block:"nearest",behavior:"smooth"});
       }
       function moveFire(delta,wrap){var queue=queueF();if(!queue.length)return;var i=queue.indexOf(selectedF),n=i+delta;if(n<0)n=wrap?queue.length-1:0;if(n>=queue.length)n=wrap?0:queue.length-1;openTrack(queue[n],true,false);}
@@ -2623,6 +2627,7 @@
       seekF.addEventListener("change",function(){dragging=false;});
       audioF.addEventListener("timeupdate",function(){if(Number.isFinite(audioF.duration)&&audioF.duration>0){if(!dragging)seekF.value=Math.round(audioF.currentTime/audioF.duration*1000);$f("fireSongDur").textContent=clock(audioF.duration);}$f("fireSongCur").textContent=clock(audioF.currentTime);syncLyricsF();});
       audioF.addEventListener("loadedmetadata",function(){if(Number.isFinite(audioF.duration))$f("fireSongDur").textContent=clock(audioF.duration);});
+      if(window.FXMediaRouter)window.FXMediaRouter.register(audioF,{metadata:function(){var t=selectedF||{};return {title:t.title||"화안송",artist:t.artist||"소방패스",album:albumName(t),artwork:[{src:artUrl(t),sizes:"512x512"}]};},step:function(d){moveFire(d,true);},error:function(){$f("fireSongMode").textContent="재생하지 못했습니다. 다시 눌러 주세요.";}});
       audioF.addEventListener("play",function(){pauseEpisodes();pauseSongs();clearEmbed();markFire();});
       audioF.addEventListener("pause",markFire);
       audioF.addEventListener("ended",function(){if(!hasLocal(selectedF))return;if(repeat==="one"){audioF.currentTime=0;tryPlayF();return;}var queue=repeat==="album"?albumTracks(selectedF):repeat==="all"?all:queueF();var i=queue.indexOf(selectedF);if(i<0){markFire();return;}var n=i+1;if(n>=queue.length){if(repeat==="album"||repeat==="all")n=0;else{markFire();return;}}if(!hasLocal(queue[n])){markFire();$f("fireSongMode").textContent="다음 곡은 외부 재생기입니다. 다음 곡 버튼으로 직접 재생하세요.";return;}if(queue[n]===selectedF){audioF.currentTime=0;tryPlayF();}else{if(repeat==="all"&&selectedAlbum()&&!queueF().includes(queue[n])){albumF.value="";renderFire();}openTrack(queue[n],true,false);}});
