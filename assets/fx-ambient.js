@@ -5,7 +5,7 @@
    혼합 가능하도록 켜고 끄기")
 
    · 채널은 둘이고, 서로 끊지 않고 **동시에** 켜서 섞어 들을 수 있다.
-       채널 1 — 연주 BGM : MP3 24곡 — ☕ 로파이·카페 / 🎹 클래식·어쿠스틱 / 🌙 딥 포커스·앰비언트
+       채널 1 — 연주 BGM : MP3 60곡 + 별도 DJ 믹스 — ☕ 로파이·카페 / 🎹 클래식·어쿠스틱 / 🌙 딥 포커스·앰비언트
        채널 2 — 환경음 : 빗소리·모닥불·백색·핑크·브라운·도서관 (Web Audio 합성, 파일 없음)
                            두 대의 덱을 4초 크로스페이드로 이어 DJ 처럼 넘긴다(이어듣기) / 한 곡 반복
                            받아 둔 파일을 <audio> 로 틀고, Web Audio 게인으로 볼륨을 잡는다.
@@ -106,6 +106,42 @@
     { id: "empty-reading-room", group: "focus", label: "고요한 열람실", emoji: "🌙", file: BGM_DIR + "empty-reading-room.mp3", note: "고요한 열람실 · 1:32", fresh: true }
   ];
 
+  /* 2026-12-25: 4팀 신규 24곡(승인파일 SHA 대조), 기존 36곡 유지.
+     장르별 기존 순서 보존. DJ 믹스는 별도 목록/순환, 일반 60곡에 포함하지 않는다. */
+  var NEW_TRACKS = [
+    { id: "bgm-a01", group: "cafe", label: "창턱의 크림빛 로즈", emoji: "☕", file: BGM_DIR + "a01-cream-rhodes-window.mp3", note: "크림 노트 · 2:40", artist: "크림 노트", fresh: true },
+    { id: "bgm-a02", group: "cafe", label: "오후의 카페 벨벳", emoji: "☕", file: BGM_DIR + "a02-afternoon-cafe-velvet.mp3", note: "라운지 모카 · 2:50", artist: "라운지 모카", fresh: true },
+    { id: "bgm-a03", group: "classic", label: "펠트 건반 위의 고요", emoji: "🎹", file: BGM_DIR + "a03-sunlight-on-felt-keys.mp3", note: "여린 건반 · 2:37", artist: "여린 건반", fresh: true },
+    { id: "bgm-a04", group: "classic", label: "나무 상자 안의 왈츠", emoji: "🎹", file: BGM_DIR + "a04-woodbox-waltz.mp3", note: "소목 공방 삼중주 · 2:48", artist: "소목 공방 삼중주", fresh: true },
+    { id: "bgm-a05", group: "focus", label: "잔향 속 오래된 방", emoji: "🌙", file: BGM_DIR + "a05-old-room-in-reverb.mp3", note: "느린 공기 · 2:52", artist: "느린 공기", fresh: true },
+    { id: "bgm-a06", group: "focus", label: "은은한 패드의 새벽", emoji: "🌙", file: BGM_DIR + "a06-three-am-quiet-pad.mp3", note: "새벽 창가 · 3:09", artist: "새벽 창가", fresh: true },
+    { id: "bgm-b-lofi-01", group: "cafe", label: "자정의 필사 노트", emoji: "☕", file: BGM_DIR + "b_lofi_01.mp3", note: "미드나잇 페이퍼 · 2:25", artist: "미드나잇 페이퍼", fresh: true },
+    { id: "bgm-b-lofi-02", group: "cafe", label: "새벽 세 시의 옥상", emoji: "☕", file: BGM_DIR + "b_lofi_02.mp3", note: "달빛 서랍 · 2:27", artist: "달빛 서랍", fresh: true },
+    { id: "bgm-b-acoustic-01", group: "classic", label: "느린 왈츠, 빈 교실", emoji: "🎹", file: BGM_DIR + "b_acoustic_01.mp3", note: "하얀 활 · 2:44", artist: "하얀 활", fresh: true },
+    { id: "bgm-b-acoustic-02", group: "classic", label: "마루 끝의 어쿠스틱", emoji: "🎹", file: BGM_DIR + "b_acoustic_02.mp3", note: "느린 현 · 2:30", artist: "느린 현", fresh: true },
+    { id: "bgm-b-ambient-01", group: "focus", label: "백지의 호흡", emoji: "🌙", file: BGM_DIR + "b_ambient_01.mp3", note: "고요 공방 · 2:45", artist: "고요 공방", fresh: true },
+    { id: "bgm-b-ambient-02", group: "focus", label: "고요의 온도", emoji: "🌙", file: BGM_DIR + "b_ambient_02.mp3", note: "안개 공기 · 2:40", artist: "안개 공기", fresh: true },
+    { id: "bgm-c01", group: "cafe", label: "비 개인 골목의 나일론 기타", emoji: "☕", file: BGM_DIR + "c-01-rainy-alley-nylon-guitar.mp3", note: "서재의 오후 · 2:47", artist: "서재의 오후", fresh: true },
+    { id: "bgm-c02", group: "cafe", label: "창가 커피와 뮤트 트럼펫", emoji: "☕", file: BGM_DIR + "c-02-window-coffee-muted-trumpet.mp3", note: "라디오 벨벳 · 2:58", artist: "라디오 벨벳", fresh: true },
+    { id: "bgm-c03", group: "classic", label: "오후 세 시의 핑거스타일", emoji: "🎹", file: BGM_DIR + "c-03-3pm-fingerstyle.mp3", note: "나무결 트리오 · 2:51", artist: "나무결 트리오", fresh: true },
+    { id: "bgm-c04", group: "classic", label: "종이 위의 보사 스케치", emoji: "🎹", file: BGM_DIR + "c-04-bossa-sketch-on-paper.mp3", note: "이서율 퀄텟 · 2:44", artist: "이서율 퀄텟", fresh: true },
+    { id: "bgm-c05", group: "focus", label: "별빛 테라스의 앰비언트 기타", emoji: "🌙", file: BGM_DIR + "c-05-starlight-terrace-ambient-guitar.mp3", note: "고요한 항구 · 3:07", artist: "고요한 항구", fresh: true },
+    { id: "bgm-c06", group: "focus", label: "새벽 서재의 느린 여백", emoji: "🌙", file: BGM_DIR + "c-06-dawn-study-slow-space.mp3", note: "먼지빛 피아노 · 3:13", artist: "먼지빛 피아노", fresh: true },
+    { id: "bgm-d-cafe-01", group: "cafe", label: "아침 창가의 에스프레소", emoji: "☕", file: BGM_DIR + "d-cafe-01-morning-espresso.mp3", note: "머꽁 스튜디오 · 2:47", artist: "머꽁 스튜디오", fresh: true },
+    { id: "bgm-d-cafe-02", group: "cafe", label: "햇살 든 로스터리", emoji: "☕", file: BGM_DIR + "d-cafe-02-sunlit-roastery.mp3", note: "머꽁 스튜디오 · 2:48", artist: "머꽁 스튜디오", fresh: true },
+    { id: "bgm-d-classic-01", group: "classic", label: "새벽 이슬 하프", emoji: "🎹", file: BGM_DIR + "d-classic-01-dawn-harp.mp3", note: "머꽁 앙상블 · 2:49", artist: "머꽁 앙상블", fresh: true },
+    { id: "bgm-d-classic-02", group: "classic", label: "맑은 건반의 노트", emoji: "🎹", file: BGM_DIR + "d-classic-02-clear-keys.mp3", note: "머꽁 앙상블 · 2:49", artist: "머꽁 앙상블", fresh: true },
+    { id: "bgm-d-focus-01", group: "focus", label: "고요한 몰입의 층", emoji: "🌙", file: BGM_DIR + "d-focus-01-still-study-depth.mp3", note: "머꽁 앰비언트 · 2:46", artist: "머꽁 앰비언트", fresh: true },
+    { id: "bgm-d-focus-02", group: "focus", label: "밤샘의 잔향", emoji: "🌙", file: BGM_DIR + "d-focus-02-obsidian-silence.mp3", note: "머꽁 앰비언트 · 2:44", artist: "머꽁 앰비언트", fresh: true }
+  ];
+  TRACKS = GROUPS.reduce(function(list,g){return list.concat(TRACKS.filter(function(t){return t.group===g.id;}),NEW_TRACKS.filter(function(t){return t.group===g.id;}));},[]);
+  var DJ_TRACKS = [
+    { id: "bgm-dj-a", group: "dj", label: "A팀 연속 DJ 믹스", emoji: "🎚", file: BGM_DIR + "a-dj-mix-2026-12-24.mp3", note: "카페·펠트 피아노·공간음 · 15:27", fresh: true },
+    { id: "bgm-dj-c", group: "dj", label: "C팀 연속 DJ 믹스", emoji: "🎚", file: BGM_DIR + "c-team-dj-mix-2026-12-24.mp3", note: "재즈·보사·기타·공간음 · 16:39", fresh: true }
+  ];
+  var ALL_TRACKS = TRACKS.concat(DJ_TRACKS);
+  var DJ_GROUP = {id:"dj",emoji:"🎚",label:"연속 DJ 믹스 · 2개",note:"곡 사이가 미리 믹싱된 긴 음악"};
+
   /* ── 채널 2: 환경음·백색소음 ────────────────────────────────────
      2026-12-12 (윤인수 님 "백색소음도 하고") — 빗소리·모닥불·백색소음 3종에
      핑크 노이즈 · 브라운 노이즈 · 도서관 소음 3종을 더해 6종으로 넓혔다.
@@ -140,7 +176,7 @@
     for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
     return list[0];
   }
-  function trackMeta(id) { return oneOf(TRACKS, id); }
+  function trackMeta(id) { return oneOf(ALL_TRACKS, id); }
   function envMeta(id) { return oneOf(ENVS, id); }
   function clamp01(v) { v = Number(v); return isFinite(v) ? Math.min(1, Math.max(0, v)) : 0; }
 
@@ -149,7 +185,7 @@
     function apply(o, legacy) {
       if (!o || typeof o !== "object") return;
       if (o.bgm && typeof o.bgm === "object") {
-        if (o.bgm.track && oneOf(TRACKS, o.bgm.track).id === o.bgm.track) state.bgm.track = o.bgm.track;
+        if (o.bgm.track && oneOf(ALL_TRACKS, o.bgm.track).id === o.bgm.track) state.bgm.track = o.bgm.track;
         if (o.bgm.vol != null) state.bgm.vol = clamp01(o.bgm.vol);
         if (o.bgm.mode === "mix" || o.bgm.mode === "loop") state.bgm.mode = o.bgm.mode;
       }
@@ -208,7 +244,7 @@
   var SINGLE_DECK = IOS || /Android/i.test(navigator.userAgent || "") || Number(navigator.maxTouchPoints || 0) > 0;
   // Android native media volume works independently from Web Audio context suspension.
   var NATIVE_BGM = SINGLE_DECK && !IOS;
-  var ADVANCE_REV = "2026-12-24-resilient-advance-2";
+  var ADVANCE_REV = "2026-12-25-60tracks-dj-isolated";
   var XFADE = 4.0;                    /* 초 — 곡 끝 4초 전부터 겹쳐 넘긴다 */
   var envToken = 0;
   var bgmToken = 0;
@@ -251,8 +287,8 @@
     if(!navigator.mediaSession||!state.bgm.on)return;
     if(!bgmSession){if(window.FXMediaRouter)window.FXMediaRouter.external();bgmSession=true;}
     var ms=navigator.mediaSession,tr=trackMeta(state.bgm.track);
-    try{if(window.MediaMetadata)ms.metadata=new MediaMetadata({title:tr.title||tr.name||tr.id,artist:"소방패스 집중 BGM"});ms.playbackState="playing";}catch(e){}
-    var actions={play:function(){setBgm(true);},pause:function(){setBgm(false);},stop:function(){setBgm(false);},previoustrack:function(){setTrack(TRACKS[(trackIndex(state.bgm.track)+TRACKS.length-1)%TRACKS.length].id);},nexttrack:function(){setTrack(TRACKS[(trackIndex(state.bgm.track)+1)%TRACKS.length].id);}};
+    try{if(window.MediaMetadata)ms.metadata=new MediaMetadata({title:tr.label||tr.id,artist:tr.artist||"소방패스 집중 BGM"});ms.playbackState="playing";}catch(e){}
+    var actions={play:function(){setBgm(true);},pause:function(){setBgm(false);},stop:function(){setBgm(false);},previoustrack:function(){setTrack(stepTrackId(state.bgm.track,-1));},nexttrack:function(){setTrack(stepTrackId(state.bgm.track,1));}};
     Object.keys(actions).forEach(function(k){try{ms.setActionHandler(k,actions[k]);}catch(e){}});
     ["seekto","seekbackward","seekforward"].forEach(function(k){try{ms.setActionHandler(k,null);}catch(e){}});
   }
@@ -850,13 +886,14 @@
     }, 50);
   }
 
-  function trackIndex(id) {
-    for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].id === id) return i;
-    return 0;
+  function trackPool(id) { return DJ_TRACKS.some(function(t){return t.id===id;}) ? DJ_TRACKS : TRACKS; }
+  function stepTrackId(id,dir) {
+    var list=trackPool(id),i=list.findIndex(function(t){return t.id===id;});
+    return list[(Math.max(0,i)+(dir||1)+list.length)%list.length].id;
   }
   function nextTrackId(id) {
-    if (state.bgm.mode === "loop") return id;          /* 한 곡 반복 — 같은 곡 처음으로 */
-    return TRACKS[(trackIndex(id) + 1) % TRACKS.length].id;
+    if (state.bgm.mode === "loop") return id;
+    return stepTrackId(id,1);
   }
 
   /* 다음 곡을 놀고 있는 덱에 미리 받아 둔다 (2026-12-12)
@@ -1035,7 +1072,7 @@
         if(error&&error.name==="NotAllowedError"){stopWaiting(trackId,error);return;}
         if(retries<1){setTimeout(function(){attemptSame(trackId,retries+1,skipped);},400);return;}
         if(state.bgm.mode!=="loop"&&skipped<2){
-          var next=TRACKS[(trackIndex(trackId)+1)%TRACKS.length].id;
+          var next=stepTrackId(trackId,1);
           setTimeout(function(){attemptSame(next,0,skipped+1);},350);return;
         }
         stopWaiting(trackId,error);
@@ -1325,7 +1362,7 @@
     /* ── 채널 1 ── */
     var s1 = el("div", "fxAmb-sec");
     var r1 = el("div", "fxAmb-row");
-    var t1 = el("b", null, "연주 BGM");
+    var t1 = el("b", null, "연주 BGM · 60곡");
     t1.appendChild(el("i", null, "MP3"));
     bgmSwitch = el("button", "fxAmb-sw");
     bgmSwitch.type = "button";
@@ -1338,17 +1375,17 @@
     bgmBtns = [];
     s1.appendChild(r1);
     /* 2026-12-11 — 8곡을 분위기별로 묶어 보여 준다(☕ 로파이·카페 / 🎹 클래식 / 🌙 딥 포커스) */
-    GROUPS.forEach(function (gr) {
+    GROUPS.concat([DJ_GROUP]).forEach(function (gr) {
       var gl = el("div", "fxAmb-grp");
       gl.setAttribute("role", "presentation");
       gl.appendChild(el("em", null, gr.emoji));
-      gl.appendChild(document.createTextNode(gr.label));
+      gl.appendChild(document.createTextNode(gr.label + (gr.id === "dj" ? "" : " · 20곡")));
       s1.appendChild(gl);
 
       var g = el("div", "fxAmb-grid three");
       g.setAttribute("role", "group");
       g.setAttribute("aria-label", gr.label);
-      TRACKS.forEach(function (k) {
+      ALL_TRACKS.forEach(function (k) {
         if (k.group !== gr.id) return;
         var b = el("button", "fxAmb-item");
         b.type = "button";
@@ -1375,7 +1412,7 @@
       b.setAttribute("data-mode", m[0]);
       b.setAttribute("aria-pressed", "false");
       b.title = m[0] === "mix"
-        ? "곡이 끝나기 4초 전에 다음 곡을 겹쳐 자연스럽게 넘깁니다"
+        ? (SINGLE_DECK ? "같은 재생기로 다음 곡을 자동 재생합니다. DJ 믹스는 파일 안에서 자연스럽게 이어집니다." : "곡이 끝나기 4초 전에 다음 곡을 겹쳐 넘깁니다. DJ 믹스는 별도 순환합니다.")
         : "고른 곡 하나를 처음부터 다시 이어 줍니다";
       b.addEventListener("click", function () { setBgmMode(m[0]); });
       mrow.appendChild(b);
@@ -1620,8 +1657,7 @@
 
   /* 다음 곡 — 일시정지 상태에서 누르면 그 곡부터 바로 나온다 */
   function skipTrack(dir) {
-    var i = trackIndex(state.bgm.track);
-    var n = TRACKS[(i + (dir || 1) + TRACKS.length) % TRACKS.length].id;
+    var n = stepTrackId(state.bgm.track,dir||1);
     if (!state.bgm.on) { state.bgm.track = n; setBgm(true); }
     else setTrack(n);
   }
@@ -1657,7 +1693,7 @@
   }
 
   function setTrack(id) {
-    if (oneOf(TRACKS, id).id !== id) return;
+    if (oneOf(ALL_TRACKS, id).id !== id) return;
     var changed = state.bgm.track !== id;
     state.bgm.track = id;
     state.error = "";
