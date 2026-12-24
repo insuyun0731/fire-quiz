@@ -37,7 +37,7 @@ const DL = "fq-dl";
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
 // Only the reusable UI assets use a warm fast path. Content keeps network-first.
-const SHELL_REV = "2026-12-24-flash-objective-96";
+const SHELL_REV = "2026-12-24-integrated-qc-97";
 const SHELL = "fq-shell-" + SHELL_REV;
 const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 
@@ -118,14 +118,10 @@ const CORE_URLS = [
   "./data/radio/index.json",      // 라디오 회차 목록 — 이 목록에 날짜가 있어야 회차 메타를 읽는다
   "./data/radio/programs.json",   // 🎙 요일별 편성표 정본 (radio.html 요일 탭) — 2026-12-16
   "./data/radio/songs.json",      // 🎵 수치 암기송 목록 (radio.html 암기송 탭) — 2026-12-16
-  "./data/radio/radio-2026-12-16.meta.json",   // 최근 회차 메타(오프라인 수치표·구술 인출·플래시카드)
-  "./data/radio/radio-2026-12-15.meta.json",
-  "./data/radio/radio-2026-12-14.meta.json",
-  "./data/radio/radio-2026-12-13.meta.json",
-  "./data/radio/radio-2026-12-12.meta.json",
-  "./data/radio/radio-2026-12-11.meta.json",
-  "./data/radio/radio-2026-12-10.meta.json",
-  "./data/radio/radio-2026-12-09.meta.json",
+  "./data/radio/radio-2026-12-21.meta.json",
+  "./data/radio/radio-2026-12-22.meta.json",
+  "./data/radio/radio-2026-12-23.meta.json",
+  "./data/radio/radio-2026-12-24.meta.json",
   "./fx5-radio.js",               // 라디오 플레이어 부품 (5차)
   "./assets/fx-icons.js",          // 공통 SVG 아이콘 스프라이트 · 이모지 치환 (2026-12-17)
   "./assets/fx-ambient.js",        // 집중 배경음 위젯 (2026-12-10)
@@ -571,12 +567,13 @@ async function fillBgmCache(key) {
 async function mediaResponse(req, url) {
   const key = norm(url);
   const range = req.headers.get("range");
-  const picked = await fromDownloads(url, range);   /* 직접 받아 둔 MP3 우선 */
-  if (picked) return picked;
+  const recent=isRecentMedia(url);
+  const picked = await fromDownloads(url, range); /* 최근 개정본은 온라인 우선, 오프라인은 보존된 다운로드 */
+  if (picked&&!recent) return picked;
   const cache = await caches.open(MEDIA);
 
   /* 최근 2회차 — 서버의 지금 음원이 먼저. 서버가 없거나 느리면 캐시로 넘어간다 */
-  if (isRecentMedia(url)) {
+  if (recent) {
     let fresh = null;
     try {
       fresh = await fetchWithTimeout(new Request(req, { cache: "no-store" }), NET_TIMEOUT);
@@ -591,6 +588,7 @@ async function mediaResponse(req, url) {
     }
     const saved = await cache.match(key);
     if (saved) return range ? rangeResponse(saved, range) : saved;
+    if(picked)return picked;
     return new Response("", { status: 504, statusText: "offline media" });
   }
 
@@ -677,6 +675,7 @@ function storeMedia(cache, key, res, expectedLength) {
     .catch(() => { noteMedia(key); });
 }
 
+const mediaRefreshedAt=new Map();
 async function cacheFullMedia(key) {
   if (fetchingMedia.has(key)) return;
   // 아직 재생 중이면 받지 않는다(대역폭 경합 = 초반 멈춤)
@@ -687,11 +686,13 @@ async function cacheFullMedia(key) {
 
   fetchingMedia.add(key);
   try {
-    if (await caches.match(key)) return;
+    if (await caches.match(key) && (!isRecentMedia(new URL(key))||Date.now()-(mediaRefreshedAt.get(key)||0)<300000)) return;
     const res = await fetch(new Request(key, { cache: "no-cache" }));
     if (res && res.status === 200) {
       const cache = await caches.open(MEDIA);
       await cache.put(key, res.clone());
+      mediaRefreshedAt.set(key,Date.now());
+      if(mediaRefreshedAt.size>40)mediaRefreshedAt.delete(mediaRefreshedAt.keys().next().value);
       await trimMedia();
     }
   } catch (_) {
@@ -770,10 +771,10 @@ async function trimMedia() {
   const named = keys
     .map((k) => {
       const path = new URL(k.url).pathname;
-      const m = /audio\/(\d{4}-\d{2}-\d{2})\.mp3$/.exec(path);
-      return { k, d: m ? m[1] : "" };
+      const m = /audio\/(songs\/)?(\d{4}-\d{2}-\d{2})\.mp3$/.exec(path);
+      return { k, d: m ? m[2] : "", kind:m&&m[1]?"song":"radio" };
     })
     .sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
 
-  for (const item of named.slice(LIMITS.media)) await cache.delete(item.k);
+  for (const type of ["radio","song"]) {for (const item of named.filter(x=>x.kind===type).slice(LIMITS.media)) await cache.delete(item.k);}
 }
