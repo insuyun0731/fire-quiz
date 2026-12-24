@@ -73,7 +73,7 @@ getJson("objective-rounds.json").then(useCatalog).catch(()=>defaults).then(async
  // A fresh visit always targets today. Earlier published rounds remain reachable by explicit selection.
  const row=wanted?rows.find(e=>e.id===wanted):(rows.find(e=>dated(e)===day&&e.id===catalog.active)||rows.find(e=>dated(e)===day));
  const select=$("editions");
- for(const e of rows){const d=dated(e);const opt=node("option",(d?d.slice(5).replace('-','.')+' · ':'')+e.label);opt.value=e.id;select.append(opt);}
+ for(const e of rows.slice().sort((a,b)=>dated(b).localeCompare(dated(a)))){const d=dated(e);const opt=node("option",(d?d.slice(5).replace('-','.')+' · ':'')+e.label);opt.value=e.id;select.append(opt);}
  select.disabled=false;
  select.addEventListener("change",()=>{let u=new URL(location.href);u.searchParams.set('edition',select.value);const d=dated(rows.find(e=>e.id===select.value));if(d)u.searchParams.set('date',d);else u.searchParams.delete('date');location.assign(u);});
  if(!row){const err=node("option","회차를 선택하세요");err.value="";err.disabled=true;select.prepend(err);select.value="";throw Error(day?'date unavailable':'round');}
