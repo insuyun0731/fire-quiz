@@ -6909,7 +6909,8 @@
       const explicit=params.has('lesson');
       let selected=isEmbeddedId(requested)?requested:'';
       const chosenDay=params.get('date')||'';
-      const auto=!params.has('lesson')&&params.get('view')!=='regular'&&!location.hash;
+      // Pre-opening archive retired; legacy-view and deep-link entry open the current regular catalog.
+      const auto=!params.has('lesson');
       const today=new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);
       const wrap=document.createElement('section');
       wrap.className='ed-special-lessons';
@@ -6934,13 +6935,10 @@
       }
       function activateSpecial(id){
         document.body.dataset.edSpecial=id;
-        const back=document.createElement('a');back.className='ed-special-back';
-        const library=new URL('study.html',base);library.searchParams.set('view','regular');back.href=library.href;
-        back.textContent='이전 교안 보관함';groups.append(back);
         status.hidden=false;status.textContent='교안 불러오는 중…';
       }
       const fallback=msg=>{
-        if(explicit||selected){wrap.hidden=false;document.body.dataset.edSpecial='unavailable';status.hidden=false;status.textContent=msg;const a=document.createElement('a');a.href=new URL('study.html',base).href;a.textContent='최신 강의 보기';status.append(' ',a);return;}
+        if(explicit||selected||auto){wrap.hidden=false;document.body.dataset.edSpecial='unavailable';status.hidden=false;status.textContent=msg;const a=document.createElement('a');a.href=new URL('study.html',base).href;a.textContent='최신 강의 보기';status.append(' ',a);return;}
         showRegular();wrap.hidden=!menu.childElementCount;
       };
       fetch(new URL('data/home-lesson.json',base),{cache:'no-cache'}).then(res=>{
@@ -6948,14 +6946,14 @@
       }).then(data=>{
         if(data?.schema!=='fire-quiz/home-lesson@1')throw Error('schema');
         const published=[...Object.entries(data.featured||{}),...Object.entries(data.lessons||{})].filter(([day,v])=>
-          /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&(!v.publishedAt||Date.parse(v.publishedAt)<=Date.now())&&typeof v?.title==='string'&&v.title.trim()&&
+          /^\d{4}-\d{2}-\d{2}$/.test(day)&&day>='2026-12-23'&&day<=today&&(!v.publishedAt||Date.parse(v.publishedAt)<=Date.now())&&typeof v?.title==='string'&&v.title.trim()&&
           ((embeddedLessonId(v.href)&&embeddedLessonId(v.href)!=='v5-l001')||(v.kind==='정규 교안'&&/^study\.html(?:#r-\d{4}-\d{2}-\d{2})?$/.test(v.href)))
         ).sort(([a],[b])=>b.localeCompare(a));
         const trials=Object.entries(data.trials||{}).filter(([day,v])=>
-          /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&v?.kind==='12주 교안 시험판'&&
+          /^\d{4}-\d{2}-\d{2}$/.test(day)&&day>='2026-12-23'&&day<=today&&v?.kind==='12주 교안 시험판'&&
           typeof v.title==='string'&&v.title.trim()&&isCourseId(embeddedLessonId(v.href)));
         const references=Object.entries(data.references||{}).filter(([day,v])=>
-          /^\d{4}-\d{2}-\d{2}$/.test(day)&&day<=today&&v?.kind==='이전 시험판'&&
+          /^\d{4}-\d{2}-\d{2}$/.test(day)&&day>='2026-12-23'&&day<=today&&v?.kind==='이전 시험판'&&
           typeof v.title==='string'&&v.title.trim()&&embeddedLessonId(v.href)==='v5-l001');
         const seenIds=new Set();
         const lessons=[...published.filter(([,v])=>embeddedLessonId(v.href)),...trials,...references].filter(([,entry])=>{
@@ -6969,7 +6967,7 @@
             if(typeof window.setRound==='function'&&main.querySelector('.round-panel[data-round-id="'+day+'"]'))window.setRound(day);
           }
         }
-        if(explicit&&!selected){fallback('이 강의 주소가 올바르지 않습니다.');return;}
+        if(!selected){fallback(explicit?'이 강의 주소가 올바르지 않습니다.':'공개된 정규 교안이 아직 없습니다.');return;}
         if(selected)activateSpecial(selected);else showRegular();
         const rows=[...published,...lessons.filter(([,v])=>!published.some(([,p])=>p.href===v.href))].sort(([a],[b])=>b.localeCompare(a));
         let month='';
@@ -7085,7 +7083,7 @@
         function renderNewspaperArchive(meta,date) {
           const editions=[...Object.entries(meta?.featured||{}),...Object.entries(meta?.lessons||{})];
           const older=editions.filter(([dateKey,entry])=>{
-            if(!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)||dateKey>=date||!entry||
+            if(!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)||dateKey<'2026-12-23'||dateKey>=date||!entry||
                 entry.approved===false||entry.private===true||entry.released===false||entry.published===false||
                 (entry.status&&!['approved','published','released'].includes(entry.status))||
                 (entry.publishedAt&&!(Date.parse(entry.publishedAt)<=Date.now()))||
