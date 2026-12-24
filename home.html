@@ -886,10 +886,10 @@
     }
     function loadAll() {
       var one = function (k) { return getRow(k).catch(function () { return null; }); };
-      return Promise.all([one(K_STUDY), one(K_QUIZ), one(K_PE), one(K_ESSAY), getBase(), one(K_MEM), one(K_CORR), getDays()])
+      return Promise.all([one(K_STUDY), one(K_QUIZ), one(K_PE), one(K_ESSAY), getBase(), one(K_MEM), one(K_CORR), getDays(), fetch("data/objective-rounds.json",{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null)])
         .then(function (a) {
           return { study: a[0], quiz: a[1], pe: a[2], essay: a[3], base: a[4], memory: a[5],
-                   corr: correctionIndex(a[6]), days: a[7] || daysSnap(), at: Date.now(),
+                   corr: correctionIndex(a[6]), days: a[7] || daysSnap(), objectiveCatalog:a[8], at: Date.now(),
                    live: !!(a[1] || a[2] || a[0]) };
         });
     }
@@ -931,7 +931,7 @@
       try {
         localStorage.setItem(SNAP_KEY, JSON.stringify({
           at: st.at, study: st.study, quiz: st.quiz, pe: st.pe, essay: st.essay, base: st.base,
-          memory: st.memory, corr: st.corr, days: st.days
+          memory: st.memory, corr: st.corr, days: st.days, objectiveCatalog:st.objectiveCatalog
         }));
       } catch (e) {}
     }
@@ -958,6 +958,7 @@
       for (var k2 in e) {
         if (!Object.prototype.hasOwnProperty.call(e, k2) || !isKey(k2)) continue;
         var v2 = e[k2];
+        if(v2&&v2.deleted)continue;
         m[k2] = num(v2 && typeof v2 === "object" ? v2.minutes : v2);
       }
       // Match study-tracker totals while respecting each day's auto-exclusion.
@@ -979,6 +980,7 @@
         for (var k in src) {
           if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
           var v = src[k];
+          if(v&&v.deleted)continue;
           var n = num(v && typeof v === "object" ? v.minutes : v);
           if (n > 0) g[k] = n;
         }
@@ -1351,7 +1353,7 @@
       items.push({
         id: "todaydoc", icon: "📚", name: "교안 읽기", href: "study.html", local: true,
         done: !!docDone, pct: docDone ? 100 : 0,
-        state: docDone ? "완료" : "대기", sub: docDone ? "이 장 학습 완료로 체크됨" : "오늘 교안을 열면 자동 체크"
+        state: docDone ? "완료" : "대기", sub: docDone ? "이 장 학습 완료로 체크됨" : "교안의 학습 완료 버튼으로 체크"
       });
       items.push({
         id: "radio", icon: "🎧", name: "라디오 청취", href: "radio.html#ep-" + String(today).slice(5).replace("-", ""), local: true,
@@ -1360,21 +1362,28 @@
       });
       var objectiveDone = false;
       try {
-        var objective = JSON.parse(localStorage.getItem("fq_objective_edition_2026-12-20-v1") || "null");
-        objectiveDone = !!(objective && objective.ended && objective.completedAt &&
-          new Date(objective.completedAt + TZ).toISOString().slice(0,10) === today);
+        var todayEditions=((st.objectiveCatalog&&st.objectiveCatalog.rounds)||[]).filter(function(x){return (x.date||String(x.id).match(/\d{4}-\d{2}-\d{2}/)?.[0])===today&&(!x.publishedAt||Date.parse(x.publishedAt)<=Date.now());}).map(x=>x.id);
+        for (var k=0; k<todayEditions.length; k++) {
+          var key="fq_objective_edition_"+todayEditions[k];
+          try { var objective=JSON.parse(localStorage.getItem(key)||"null");
+            if(objective && objective.ended && objective.completedAt && new Date(Number(objective.completedAt)+TZ).toISOString().slice(0,10)===today){objectiveDone=true;break;}
+          } catch(ignore){}
+        }
       } catch (ignore) {}
       items.push({ id:"quiz", icon:"📝", name:"객관식 50문제", href:"objective.html",
         local:false, done:objectiveDone, pct:objectiveDone?100:0,
         state:objectiveDone?"완료":"미응시", sub:"기술사 35 · 화재안전기준 15" });
       var essayDone = false;
-      ((st.essay && st.essay.marks) || []).forEach(function (m) {
-        if (m && m.done && String(m.key || m.round || "").slice(0, 10) === today) essayDone = true;
-      });
+      var essayRounds=((st.objectiveCatalog&&st.objectiveCatalog.rounds)||[]).filter(x=>(x.date||String(x.id).match(/\d{4}-\d{2}-\d{2}/)?.[0])===today).map(x=>x.id);
+      var marks=((st.essay&&st.essay.marks)||[]).slice();
+      try{marks=marks.concat(Object.values(JSON.parse(localStorage.getItem("fire_essay_marks_v1")||"{}")));}catch(ignore){}
+      var doneMarks=new Map();
+      marks.forEach(function(m){if(!m||!m.key||String(m.key).endsWith("::NaN"))return;var prior=doneMarks.get(m.key);if(!prior||Number(m.ts||0)>=Number(prior.ts||0))doneMarks.set(m.key,m);});
+      doneMarks.forEach(function(m){var r=String(m.round||String(m.key).split("::")[0]);if(m.done&&(essayRounds.includes(r)||r.slice(0,10)===today))essayDone=true;});
       items.push({
         id: "essay", icon: "✍️", name: "저녁 서술형", href: "essay.html?v=27", local: false,
         done: essayDone, pct: essayDone ? 100 : 0,
-        state: essayDone ? "완료" : "미완료", sub: essayDone ? "답안 확인함" : "1문제 · 모범답안 비교"
+        state: essayDone ? "완료" : "미완료", sub: essayDone ? "답안 확인함" : "서술형 · 모범답안 비교"
       });
 
       return {
@@ -1509,13 +1518,13 @@
       var done = {};
       st.forEach(function (s) { done[s.id] = s.done; });
       var extra = [
-        { id: "pe", icon: "📝", name: "기술사 30", href: "pe.html", done: !!(m.items || []).filter(function (i) { return i.id === "pe"; })[0] && !!(m.items || []).filter(function (i) { return i.id === "pe"; })[0].done }
+        { id: "quiz", icon: "📝", name: "객관식 50문제", href: "objective.html", done: !!done.quiz }
       ];
       /* 5단계 루틴과 겹치는 5종은 위 루틴 띠가 이미 보여 준다 → 나머지만 한 줄로 */
       var items = extra;
       row.innerHTML = items.map(function (s) {
         var href = s.href;
-        if (s.id === "pe") href = "pe.html?round=" + m.today;
+        if (s.id === "quiz") href = "objective.html?date=" + m.today;
         return '<a class="fx5-cross-a' + (s.done ? " is-done" : "") + '" href="' + href + '">' +
           '<span aria-hidden="true">' + s.icon + "</span><b>" + h(s.name) + "</b>" +
           (s.done ? "<span aria-hidden=\"true\">✓</span>" : "") + "</a>";
