@@ -6992,9 +6992,16 @@
         const entry=lessons.find(([,lesson])=>embeddedLessonId(lesson.href)===selected);
         if(!entry){fallback('이 교안은 아직 공개되지 않았거나 목록에 없습니다.');return;}
         const lesson=entry[1];
+        const displayDay=entry[0];
+        document.title=lesson.title.trim()+' · '+displayDay+' · 소방패스';
+        const roundBadge=document.getElementById('roundBadge');if(roundBadge)roundBadge.textContent=displayDay;
         const frame=document.createElement('iframe');frame.className='ed-special-frame';frame.hidden=true;
         frame.title=lesson.title.trim().slice(0,120);
         const regularTrial=selected==='v5-l001'||isCourseId(selected);
+        const completed=document.createElement('button');completed.type='button';completed.className='fq-done-btn';completed.textContent='✓ 학습 완료';
+        function paintCompleted(){const on=!!window.FQOffline?.isDone?.('todaydoc',displayDay,'todaydoc');completed.setAttribute('aria-pressed',String(on));completed.textContent=on?'✓ 학습 완료됨':'✓ 학습 완료';}
+        completed.addEventListener('click',()=>{if(window.FQOffline?.setDone){window.FQOffline.setDone('todaydoc',displayDay,'todaydoc',!window.FQOffline.isDone?.('todaydoc',displayDay,'todaydoc'));paintCompleted();}});
+        wrap.append(completed);paintCompleted();
         const src=new URL(lesson.href,base);
         // Source comes only from the validated same-origin published manifest.
         let ro=null, queued=0;
@@ -7833,7 +7840,7 @@
     'main .card[id^="q-card-"], main .card[id^="rev-card-"][data-key], #essayWrap .essay-card[data-key]';
   // Quiz notes live on this device in an independent store; never touch study ink or quiz answers.
   var LS = quizPen ? "fx_quiz_pen_v1" : "fx_pen_v1";
-  var embedPen=null, bindEmbeddedPointer=null, settleInkPointer=null;
+  var embedPen=null, bindEmbeddedPointer=null, settleInkPointer=null, syncPalmGuards=null;
   var EMBED_PANELS=".lesson-page[id], main > section[id]";
   // Nested overflow containers become independent gesture targets in mobile
   // browsers. Static learning content is writable; real controls stay native.
@@ -8099,7 +8106,8 @@
   function saveLocal() {
     try {
       localStorage.setItem(LS, JSON.stringify({ schema: "fire-quiz/study-pen@1", updatedAt: st.at, rounds: st.rounds }));
-    } catch (e) {}
+      st.localSaveFailed=false;
+    } catch (e) {st.localSaveFailed=true; st.note="⚠️ 기기 저장 실패 · 필기를 유지하세요";st.noteUntil=nowMs()+8000;paintNote();}
   }
   function readLocal() {
     try {
@@ -8171,7 +8179,7 @@
     }).then(function (res) {
       if (!res || !res.ok) throw new Error("HTTP " + (res ? res.status : 0));
       st.syncAt = nowMs();
-      st.note = "☁️ 저장됨"; st.noteUntil = nowMs() + 2200;
+      st.note = st.localSaveFailed ? "⚠️ 클라우드 저장됨 · 기기 저장 실패" : "☁️ 저장됨"; st.noteUntil = nowMs() + 3500;
       paintNote(); drawLater();
     }).catch(function () {
       st.note = "📴 기기에 저장 · 연결되면 동기화"; st.noteUntil = nowMs() + 3200;
@@ -8542,6 +8550,7 @@
     document.documentElement.classList.toggle("fx-pen-input-on", live);
     if(!live){document.documentElement.classList.remove("fx-stylus-gesture","fx-objective-gutter-gesture");if(embedPen)embedPen.doc.documentElement.classList.remove("fx-stylus-gesture");}
     if(embedPen)embedPen.doc.documentElement.classList.toggle("fx-embedded-ink",live);
+    if(syncPalmGuards)syncPalmGuards(live);
   }
   function penArmAllowed() { return !!(st.on && !st.hide); }
   /* 지우개 반지름 — 펜 굵기와 무관한 별도 3단 */
@@ -8842,6 +8851,8 @@
     st.undo.push({ type: "del", items: removed });
     if (st.undo.length > 40) st.undo.shift();
     __rid = removed[0].rid;
+    var erasedAt=nowMs();
+    removed.forEach(function(item){if(st.rounds[item.rid])st.rounds[item.rid].at=erasedAt;});
     markChanged();
     drawLater();
   }
@@ -10149,12 +10160,54 @@
     if(t.closest("a,button,input,select,textarea,summary,video,audio,iframe,.fx-hide-num .fx-kv,.sim-wrap,[data-simulator],.topbar,.fx-pen-bar,.fx-pen-tab,.fx-er-float,.fx-sticky,[role=button],[role=tab],[role=radio],[role=checkbox],[role=slider],[role=spinbutton],[contenteditable]"))return true;
     if (t.closest("label") && !(penChoiceInk && quizChoiceInkTarget(t))) return true;
     var focusable=t.closest("[tabindex]:not(.oq-legend)");
-    // A keyboard-focusable table/image scroller is not a button or input.
-    return !!(focusable && !(inContent(t) && focusable.matches(INK_RAILS)));
+    // Negative tabindex is a focus target, not an interactive control. Static
+    // panels and scroll rails can be keyboard-focusable without blocking ink.
+    if(!focusable || focusable.tabIndex<0)return false;
+    return !(inContent(t) && (focusable.matches(INK_RAILS) || focusable.matches(PANEL_SEL) || focusable.matches(EMBED_PANELS)));
   }
   function bindPenGlobal() {
-    var inkPointer=null, captureTarget=null, inkDoc=null, bridgePointer=null, barrelPanel=null;
+    var inkPointer=null, captureTarget=null, inkDoc=null, bridgePointer=null, barrelPanel=null, hoverUnlock=0, lastInkEnd=0;
     var blockedPalm=Object.create(null), blockedSide=Object.create(null);
+    var hoverAt=0, hoverDoc=null, palmTouches=new WeakMap(), palmControllers=new WeakMap();
+    function inkContact(){return penArmAllowed()&&(inkPointer!==null||!!st.drawing||!!st.eraseMode);}
+    function recentHover(doc){return hoverDoc===doc&&nowMs()-hoverAt<650;}
+    function broadContact(w,h){return Math.min(Number(w)||0,Number(h)||0)>=18&&Math.max(Number(w)||0,Number(h)||0)>=32;}
+    // Pointer IDs and Touch identifiers are distinct. Isolate touch contacts by document.
+    // Native touchmove default must be cancelled while an ink stroke is active; a
+    // prevented pointermove alone cannot cancel a committed browser pan/pinch.
+    function bindPalmGuard(doc,signal){
+      if(palmControllers.has(doc))return;
+      var ctl=new AbortController();palmControllers.set(doc,ctl);
+      if(signal)signal.addEventListener("abort",function(){ctl.abort();palmControllers.delete(doc);palmTouches.delete(doc);},{once:true});
+      function guard(e){
+        var denied=palmTouches.get(doc);if(!denied){denied=new Set();palmTouches.set(doc,denied);}
+        var changing=Array.from(e.changedTouches||[]),all=Array.from(e.touches||[]);
+        var ending=e.type==="touchend"||e.type==="touchcancel", active=inkContact();
+        var cancel=changing.some(function(t){return denied.has(t.identifier);});
+        if(!ending&&active){
+          all.concat(changing).forEach(function(t){denied.add(t.identifier);});cancel=true;
+        }else if(e.type==="touchstart"&&penArmAllowed()&&recentHover(doc)&&all.length===1){
+          changing.forEach(function(t){
+            var target=t.target||e.target;
+            if(inContent(target)&&!isInteractive(target,quizChoiceInkTarget(target))&&broadContact(2*t.radiusX,2*t.radiusY)){denied.add(t.identifier);cancel=true;}
+          });
+        }
+        if(!ending&&all.some(function(t){return denied.has(t.identifier);}))cancel=true;
+        if(cancel&&e.cancelable)e.preventDefault();
+        if(ending)changing.forEach(function(t){denied.delete(t.identifier);});
+      }
+      ["touchstart","touchmove","touchend","touchcancel"].forEach(function(name){
+        doc.addEventListener(name,guard,{capture:true,passive:false,signal:ctl.signal});
+      });
+    }
+    syncPalmGuards=function(live){
+      var docs=[document];if(embedPen)docs.push(embedPen.doc);
+      docs.forEach(function(doc){
+        if(live)bindPalmGuard(doc,doc===document?null:embedPen.events.signal);
+        else {var ctl=palmControllers.get(doc);if(ctl)ctl.abort();palmControllers.delete(doc);palmTouches.delete(doc);}
+      });
+      if(!live){hoverAt=0;hoverDoc=null;}
+    };
     function matchInkPointer(e, joinAcrossFrame) {
       if (inkPointer===null) return false;
       var d=e.target?.ownerDocument;
@@ -10172,7 +10225,8 @@
     settleInkPointer=function(event){
       var id=inkPointer, target=captureTarget;
       inkPointer=null;captureTarget=null;inkDoc=null;bridgePointer=null;barrelPanel=null;
-      onUp(event);
+      lastInkEnd=nowMs();
+      try { onUp(event); } finally { stylusGesture(false); }
       try { if (id!==null && target?.hasPointerCapture(id)) target.releasePointerCapture(id); } catch(e) {}
     };
     var sideMouseUntil=0;
@@ -10195,15 +10249,24 @@
     function block(e) { e.preventDefault(); e.stopImmediatePropagation(); }
     // Let native touch gestures drive scrolling and pinch zoom. Lock only the stylus sequence.
     function stylusGesture(on,gutter) {
+      if(hoverUnlock){clearTimeout(hoverUnlock);hoverUnlock=0;}
       document.documentElement.classList.toggle("fx-stylus-gesture",!!on);
       document.documentElement.classList.toggle("fx-objective-gutter-gesture",!!on && !!gutter);
       if(embedPen)embedPen.doc.documentElement.classList.toggle("fx-stylus-gesture",!!on);
     }
-    listen("pointerover",function(e){
-      if(e.pointerType==="touch" && inkPointer===null)stylusGesture(false);
-      else if(isPenPtr(e) && penArmAllowed() && eligible(e) && inkPointer===null)stylusGesture(true,!!objectiveGutterAt(e.clientX,e.clientY,e.target));
-      else if(isPenPtr(e) && inkPointer===null)stylusGesture(false);
-    });
+    function primeHover(e){
+      if(inkPointer!==null)return;
+      if(isPenPtr(e)&&penArmAllowed()&&eligible(e)){
+        // Release of pointer capture can synthesize pointerover without a new hover.
+        if(e.type==="pointerover"&&nowMs()-lastInkEnd<350){stylusGesture(false);return;}
+        hoverAt=nowMs();hoverDoc=e.target?.ownerDocument;
+        stylusGesture(true,!!objectiveGutterAt(e.clientX,e.clientY,e.target));
+        // A stationary/disappearing pen may not send pointerout. Expire hover
+        // arming instead of leaving the next finger gesture under touch-action:none.
+        hoverUnlock=setTimeout(function(){hoverUnlock=0;if(inkPointer===null)stylusGesture(false);},650);
+      } else if(isPenPtr(e)||e.pointerType==="touch")stylusGesture(false);
+    }
+    listen("pointerover",primeHover);
     function handleBarrel(e) {
       if (!barrelHeld(e)) return false;
       var contact=barrelContact(e), active=matchInkPointer(e,contact);
@@ -10244,7 +10307,7 @@
     listen("pointerdown", function(e) {
       lastPointerType=e.pointerType||"mouse";
       if(e.pointerType==="touch"){
-        if(penArmAllowed() && (st.drawing || st.eraseMode)){
+        if(inkContact() || (penArmAllowed() && recentHover(e.target?.ownerDocument) && inContent(e.target) && !isInteractive(e.target,quizChoiceInkTarget(e.target)) && broadContact(e.width,e.height))){
           blockedPalm[e.pointerId]=true;block(e);
         } else if(inkPointer===null)stylusGesture(false);
         // No manual scrollBy: the browser keeps scrolling momentum and pinch.
@@ -10264,7 +10327,8 @@
     },true);
     listen("pointermove",function(e){
       lastPointerType=e.pointerType||"mouse";
-      if(e.pointerType==="touch"){if(blockedPalm[e.pointerId])block(e);return;}
+      if(e.pointerType==="touch"){if(inkContact())blockedPalm[e.pointerId]=true;if(blockedPalm[e.pointerId])block(e);return;}
+      if(inkPointer===null && isPenPtr(e) && !tipDown(e))primeHover(e);
       if(handleBarrel(e))return;
       if(barrelPanel && matchInkPointer(e,tipDown(e))){
         block(e);barrelPanel=null;onUp();
@@ -10291,7 +10355,7 @@
       if(e.pointerType==="touch"){touchUp(e);return;}
       if(isPenPtr(e))penSeenAt=nowMs();
       if(matchInkPointer(e,e.type==="pointerup"))settleInkPointer(e);
-      else if(inkPointer===null)ringHide();
+      else if(inkPointer===null){if(isPenPtr(e))stylusGesture(false);ringHide();}
     }
     listen("pointerup",function(e){
       if(e.pointerType==="touch" && touchId===e.pointerId && touchDragged)blockedPalm[e.pointerId]=true;
@@ -10319,6 +10383,7 @@
       if((e.target===canvas || e.childTarget) && matchInkPointer(e,false))end(e);
     },true);
     bindEmbeddedPointer=function(doc,frame,signal){
+      if(penArmAllowed())bindPalmGuard(doc,signal);
       handlers.forEach(function(pair){
         doc.addEventListener(pair[0],function(ev){
           if(!frame.isConnected || frame.hidden)return;
@@ -10326,7 +10391,7 @@
           pair[1]({
             type:ev.type,target:ev.target,childTarget:ev.target,relatedTarget:ev.relatedTarget,
             pointerId:ev.pointerId,pointerType:ev.pointerType,isPrimary:ev.isPrimary,button:ev.button,
-            buttons:ev.buttons,pressure:ev.pressure,cancelable:ev.cancelable,clientX:ev.clientX+off.x,clientY:ev.clientY+off.y,
+            buttons:ev.buttons,pressure:ev.pressure,width:ev.width,height:ev.height,cancelable:ev.cancelable,clientX:ev.clientX+off.x,clientY:ev.clientY+off.y,
             preventDefault:function(){ev.preventDefault();},
             stopImmediatePropagation:function(){ev.stopImmediatePropagation();}
           });
@@ -10336,10 +10401,12 @@
         if(st.on && ev.key==="Escape")setOn(false);
       },{signal:signal});
     };
-    window.addEventListener("blur",function(){
+    function resetInput(){
       if(inkPointer!==null)settleInkPointer();
-      touchUp();stylusGesture(false);ringHide();blockedPalm=Object.create(null);blockedSide=Object.create(null);sideMouseUntil=0;
-    });
+      touchUp();stylusGesture(false);ringHide();blockedPalm=Object.create(null);blockedSide=Object.create(null);palmTouches=new WeakMap();hoverAt=0;hoverDoc=null;sideMouseUntil=0;
+    }
+    window.addEventListener("blur",resetInput);
+    document.addEventListener("visibilitychange",function(){if(document.hidden)resetInput();});
   }
 
   /* ── 시작 ─────────────────────────────────────────────── */
