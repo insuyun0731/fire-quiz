@@ -48,7 +48,7 @@
     var out = [];
     $$(".part", sec).forEach(function (p, i) {
       var jump = $(".ep-jump[data-seek]", p);
-      var start = jump ? parseInt(jump.getAttribute("data-seek"), 10) : null;
+      var start = jump ? parseFloat(jump.getAttribute("data-seek")) : null;
       var titleEl = $(".part-title", p) || $(".part-head", p);
       out.push({
         i: i,
@@ -83,7 +83,7 @@
   function loadMini() {
     if (miniData || miniLoading || typeof fetch !== "function") return Promise.resolve(miniData);
     miniLoading = true;
-    return fetch(MINI_URL, { cache: "force-cache" })
+    return fetch(MINI_URL, { cache: "no-cache" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { miniData = d || {}; return miniData; })
       .catch(function () { miniData = {}; return miniData; });
@@ -93,7 +93,7 @@
   var metaIndex = null;   // data/radio/index.json — 메타가 있는 날짜 목록
   function loadMetaIndex() {
     if (metaIndex || typeof fetch !== "function") return Promise.resolve(metaIndex || []);
-    return fetch(META_DIR + "index.json?v=1", { cache: "force-cache" })
+    return fetch(META_DIR + "index.json?v=1", { cache: "no-cache" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) { metaIndex = (d && Array.isArray(d.episodes)) ? d.episodes : []; return metaIndex; })
       .catch(function () { metaIndex = []; return metaIndex; });
@@ -103,7 +103,7 @@
     if (typeof fetch !== "function") return Promise.resolve(null);
     return loadMetaIndex().then(function (list) {
       if (list.indexOf(date) < 0) return null;
-      return fetch(META_DIR + "radio-" + date + ".meta.json?v=1", { cache: "force-cache" })
+      return fetch(META_DIR + "radio-" + date + ".meta.json?v=1", { cache: "no-cache" })
       .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) { if (d) metaCache[date] = d; return d; })
         .catch(function () { return null; });
@@ -164,6 +164,7 @@
       repeatOn: false, timer: 0, timerMode: "0", card: wrap.closest(".player-card") || wrap
     };
     players.push(el);
+    el.repeat.disabled=!parts.length;
 
     /* 배속 */
     var sp = Number(load(SPEED_KEY, 1));
@@ -203,6 +204,7 @@
     /* 마당 반복 */
     el.repeat.addEventListener("click", function () {
       el.repeatOn = !el.repeatOn;
+      el.repeatPart=el.repeatOn?currentPart(el):null;
       el.repeat.classList.toggle("on", el.repeatOn);
       el.repeat.setAttribute("aria-pressed", el.repeatOn ? "true" : "false");
     });
@@ -276,6 +278,10 @@
         return;
       }
       if (window.FXMedia) window.FXMedia.tick();   // 알림바 진행바도 함께 움직인다
+      var bounded=el.repeatOn&&el.repeatPart;
+      if(bounded){var edge=bounded.end==null?audio.duration:bounded.end;
+        if(Number.isFinite(edge)&&audio.currentTime>=edge-0.10){audio.currentTime=bounded.start||0;}
+      }
       var cur = currentPart(el);
       if (cur) {
         el.parts.forEach(function (p) { p.el.classList.toggle("is-now", p === cur); });
@@ -290,9 +296,7 @@
             stampPart(el.parts[i].el);
           }
         }
-        if (el.repeatOn && cur.end != null && audio.currentTime >= cur.end - 0.15) {
-          audio.currentTime = cur.start || 0;
-        }
+        
       }
       paintMini();
       setSession(el);
@@ -309,6 +313,21 @@
 
     /* 미니표 · 구술 인출 (회차 메타 우선) */
     loadMeta(date).then(function (meta) {
+      if(!el.parts.length&&meta){
+        var rows=Array.isArray(meta.jumps)?meta.jumps:(Array.isArray(meta.chapters)?meta.chapters:[]);
+        rows=rows.map(function(x){return {start:Number(x.start??x.time),label:String(x.label||"")};}).filter(function(x){return Number.isFinite(x.start)&&x.start>=0&&x.label;}).sort(function(a,b){return a.start-b.start;});
+        if(rows.length){
+          var list=document.createElement("div");list.className="fx5-rp chapter-list";list.setAttribute("aria-label","라디오 마당");
+          rows.forEach(function(x,i){var p=document.createElement("div");p.className="part";
+            var h=document.createElement("div");h.className="part-head";
+            var b=document.createElement("button");b.type="button";b.className="fx5-rp-btn ep-jump";b.dataset.seek=String(x.start);b.textContent=mmss(x.start)+" · "+x.label;
+            b.addEventListener("click",function(e){e.stopPropagation();audio.currentTime=x.start;if(el.repeatOn)el.repeatPart=el.parts[i];Promise.resolve(audio.play()).catch(function(){});});
+            h.appendChild(b);p.appendChild(h);list.appendChild(p);
+          });
+          bar.parentNode.insertBefore(list,bar.nextSibling);el.parts=partsOf(sec);el.repeat.disabled=false;
+          heardOf(date).forEach(function(i){if(el.parts[i]){el.parts[i].el.classList.add("is-heard");stampPart(el.parts[i].el);}});
+        }
+      }
       if (meta && Array.isArray(meta.numbers) && meta.numbers.length) {
         paintMiniTable(el, meta.numbers.map(function (r) {
           return {
@@ -524,6 +543,7 @@
     var next = el.parts[Math.max(0, Math.min(el.parts.length - 1, i + d))];
     if (next && next.start != null) {
       el.audio.currentTime = next.start;
+      if(el.repeatOn)el.repeatPart=next;
       var m = api();
       if (m) m.play();
       else { var p = el.audio.play(); if (p && p.catch) p.catch(function () {}); }
