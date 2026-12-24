@@ -16,26 +16,54 @@ function render(){
  const list=$("items");list.replaceChildren();
  for(const [num,q] of bank.items.entries()){
   const selected=state.answers[q.id];
-  const f=node("fieldset",null,"question oq-question"),l=node("legend",null,"oq-legend");f.dataset.key=bank.edition+":"+q.id;l.append(node("span",q.group==="pe"?"기술사":"화재안전기준","badge"),notation((num+1)+". "+q.stem));if(state.ended){const answered=Number.isInteger(selected), wasRight=answered&&selected===q.answer;f.classList.add(wasRight?"oq-graded-correct":answered?"oq-graded-wrong":"oq-graded-unanswered");l.append(node("strong",wasRight?"✓ 정답":answered?"✕ 오답":"— 미응답","oq-question-status"));}f.append(l);
+  const f=node("fieldset",null,"question oq-question"),l=node("legend",null,"oq-legend");
+  f.dataset.key=bank.edition+":"+q.id;
+  l.append(node("span",q.group==="pe"?"기술사":"화재안전기준","badge"),notation((num+1)+". "+q.stem));f.append(l);
   q.options.forEach((txt,k)=>{
-   const la=node("label",null,"choice"),inpt=node("input");inpt.type="radio";inpt.name=q.id;inpt.value=String(k);inpt.checked=selected===k;inpt.disabled=state.ended;
-   inpt.addEventListener("change",()=>{state.answers[q.id]=k;save();update();});la.append(inpt,notationNode("span",(k+1)+". "+txt,"oq-choice-text"));
-   if(state.ended){if(k===q.answer){la.classList.add("good");la.append(node("strong",k===selected?"내 답 · 정답":"정답","oq-answer-mark"));}else if(k===selected){la.classList.add("bad");la.append(node("strong","내 답 · 오답","oq-answer-mark"));}}
-   f.append(la);
+   const la=node("label",null,"choice"),inpt=node("input");inpt.type="radio";inpt.name=q.id;inpt.value=String(k);inpt.checked=selected===k;
+   inpt.addEventListener("change",()=>{state.answers[q.id]=k;save();update();});la.append(inpt,notationNode("span",(k+1)+". "+txt,"oq-choice-text"));f.append(la);
   });
-  if(state.ended){if(!Number.isInteger(selected))f.append(node("p","내 답: 미응답","oq-unanswered"));const n=notationNode("p","해설: "+q.explain,"note");if(q.source){n.append(document.createElement("br"));const a=node("a",q.source.label);a.href=q.source.url;a.target="_blank";a.rel="noopener noreferrer";n.append(a);}f.append(n);}
   const pad=node("details",null,"oq-scratch"), summary=node("summary","필기 공간"), surface=node("div",null,"oq-scratchpad");
   pad.open=openPads.has(q.id);
-  pad.addEventListener("toggle",()=>{if(pad.open)openPads.add(q.id);else openPads.delete(q.id);});
-  pad.append(summary,surface);f.append(pad);
-  list.append(f);
+  pad.addEventListener("toggle",()=>{if(!pad.isConnected)return;if(pad.open)openPads.add(q.id);else openPads.delete(q.id);state.openPads=[...openPads];save();});
+  pad.append(summary,surface);f.append(pad);list.append(f);
  }
+ paintGrades();
+}
+// Grade feedback has its own layout and ink anchor. Never alter the prompt's
+// text, field geometry or scratchpad/option nodes on grade/resume.
+function paintGrades(){
+ const list=$("items");
+ list.querySelectorAll(".oq-review-panel").forEach(p=>p.remove());
+ const fields=list.querySelectorAll("fieldset.oq-question");
+ bank.items.forEach((q,i)=>{
+  const f=fields[i];if(!f)return;
+  const selected=state.answers[q.id],answered=Number.isInteger(selected),right=answered&&selected===q.answer;
+  f.classList.remove("oq-graded-correct","oq-graded-wrong","oq-graded-unanswered");
+  f.querySelectorAll(".choice").forEach((la,k)=>{
+   const input=la.querySelector("input");input.checked=selected===k;input.disabled=state.ended;
+   la.classList.toggle("good",state.ended&&k===q.answer);la.classList.toggle("bad",state.ended&&k===selected&&!right);
+  });
+  if(!state.ended)return;
+  f.classList.add(right?"oq-graded-correct":answered?"oq-graded-wrong":"oq-graded-unanswered");
+  const review=node("div",null,"oq-review-panel "+(right?"oq-review-correct":"oq-review-wrong"));
+  review.dataset.key=f.dataset.key+"::review";review.dataset.inkPrompt=q.stem;
+  const h=node("div",null,"oq-review-head");
+  h.append(node("strong",right?"✓ 정답":answered?"✕ 오답":"✕ 미응답 · 오답 처리","oq-question-status"),
+           node("span","내 답: "+(answered?(selected+1)+"번":"미응답")+" · 정답: "+(q.answer+1)+"번","oq-review-answers"));
+  review.append(h);
+  const n=notationNode("p","해설: "+q.explain,"note");
+  if(q.source){n.append(document.createElement("br"));const a=node("a",q.source.label);a.href=q.source.url;a.target="_blank";a.rel="noopener noreferrer";n.append(a);}
+  review.append(n);f.after(review);
+ });
  $("form").querySelector(".submit").hidden=state.ended;
 }
 function end(focus){
- if(!state.ended)state.endReason="manual";state.ended=true;if(!state.completedAt)state.completedAt=Date.now();save();clearInterval(tick);render();update();$("results").hidden=false;
- const all=bank.items.filter(q=>state.answers[q.id]===q.answer);
- $("score").textContent=all.length+" / 50 정답 · 기술사 "+all.filter(q=>q.group==="pe").length+"/35 · 화재안전기준 "+all.filter(q=>q.group==="nf").length+"/15";
+ if(!state.ended)state.endReason="manual";state.ended=true;if(!state.completedAt)state.completedAt=Date.now();save();clearInterval(tick);
+ if($("items").querySelector("fieldset.oq-question"))paintGrades();else render();
+ update();$("results").hidden=false;
+ const all=bank.items.filter(q=>state.answers[q.id]===q.answer),unanswered=bank.items.filter(q=>!Number.isInteger(state.answers[q.id])).length;
+ $("score").textContent=all.length+" / 50 정답 · 오답 "+(50-all.length)+" (미응답 "+unanswered+" 포함) · 기술사 "+all.filter(q=>q.group==="pe").length+"/35 · 화재안전기준 "+all.filter(q=>q.group==="nf").length+"/15";
  if(focus)$("results-title").focus();
 }
 function focusFirstQuestion(){
@@ -43,16 +71,16 @@ function focusFirstQuestion(){
  legend.tabIndex=-1;legend.focus({preventScroll:true});
  legend.scrollIntoView({block:"start",behavior:"instant"});
 }
-function open(moveFocus=false){
+function open(moveFocus=false,preserve=false){
  $("start").hidden=true;$("tracker").hidden=false;$("form").hidden=false;
  if(state.ended){end(false);return;}
- clearInterval(tick);render();update();if(!state.ended){tick=setInterval(update,1000);if(moveFocus)focusFirstQuestion();}
+ clearInterval(tick);if(preserve&&$("items").querySelector("fieldset.oq-question"))paintGrades();else render();update();if(!state.ended){tick=setInterval(update,1000);if(moveFocus)focusFirstQuestion();}
 }
 $("start").addEventListener("click",()=>{state={deadline:Date.now()+25*60000,answers:{},ended:false};save();open(true);});
 $("form").addEventListener("submit",e=>{e.preventDefault();if(!state.ended)end(true);});
 $("reset").addEventListener("click",()=>{$("results").hidden=true;state={deadline:Date.now()+25*60000,answers:{},ended:false};save();open(true);});
 // Legacy auto-graded attempts and voluntarily graded attempts can be reopened explicitly. Keep every selected answer and original deadline.
-const resume=node("button","기존 답 유지하고 계속 풀기","primary");resume.type="button";resume.id="oq-resume";$("results").insertBefore(resume,$("reset"));resume.addEventListener("click",()=>{if(!state?.ended)return;state.ended=false;delete state.completedAt;delete state.endReason;save();$("results").hidden=true;open(false);});
+const resume=node("button","기존 답 유지하고 계속 풀기","primary");resume.type="button";resume.id="oq-resume";$("results").insertBefore(resume,$("reset"));resume.addEventListener("click",()=>{if(!state?.ended)return;state.ended=false;delete state.completedAt;delete state.endReason;save();$("results").hidden=true;open(false,true);});
 const defaults={active:"w01-d01-r2",rounds:[
  {id:"w01-d01-r2",label:"제1강 · 연소의 성질과 반응식",file:"objective-w01-d01-r2.json"},
  {id:"2026-12-20-v1",label:"2026년 12월 20일 · 연습 회차",file:"objective-2026-12-20-v1.json"}
@@ -92,7 +120,7 @@ getJson("objective-rounds.json").then(useCatalog).catch(()=>defaults).then(async
  if(typeof b.scope==="string"&&b.scope.trim()){scope.textContent=b.scope;scope.hidden=false;}
  document.title="객관식 50문제 · "+$("round-date").textContent+" · 소방패스";
  try{state=JSON.parse(get(key));if(!state||typeof state.deadline!=="number"||!state.answers)state=null;}catch{state=null;}
- $("data-status").textContent="";$("start").disabled=false;if(state)open();
+ $("data-status").textContent="";$("start").disabled=false;if(state){if(Array.isArray(state.openPads))state.openPads.forEach(id=>openPads.add(id));open();}
 }).catch(e=>{
  const params=new URLSearchParams(location.search), today=new Date(Date.now()+32400000).toISOString().slice(0,10), day=params.get("date")||today;
  const pending=e.message==="date unavailable"&&!params.get("edition");
