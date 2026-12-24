@@ -1265,7 +1265,8 @@ html[data-theme="dark"] .fq-quick-bar a { color:#FDE68A; }
     }
 
     function updateWrongBadge() {
-      document.getElementById("wrongCountBadge").textContent = getWrongBank().length;
+      const badge = document.getElementById("wrongCountBadge");
+      if (badge) badge.textContent = getWrongBank().length;
       updateConfusedCue();
     }
 
