@@ -159,15 +159,13 @@ def radio_titles():
         html = open(path, encoding="utf-8").read()
     except OSError:
         return titles
-    for m in re.finditer(
-        r"(\d+)편\s*·\s*(\d{4}-\d{2}-\d{2})\s*·\s*([^<]*)</div>\s*(?:<div[^>]*>.*?</div>\s*)*<h2[^>]*>(.*?)</h2>",
-        html,
-        re.S,
-    ):
-        ep, date, _who, title = m.groups()
-        title = re.sub(r"<[^>]+>", "", title)
-        title = re.sub(r"\s+", " ", title).strip()
-        titles[date] = (int(ep), title)
+    for m in re.finditer(r'<section\b[^>]*data-ep="(\d{4}-\d{2}-\d{2})"[^>]*>(.*?)</section>', html, re.S):
+        date, body = m.groups()
+        match = re.search(r'<h2\b[^>]*class="[^"]*player-title[^"]*"[^>]*>(.*?)</h2>', body, re.S)
+        if not match:
+            continue
+        title = re.sub(r"<[^>]+>", " ", match.group(1))
+        titles[date] = (None, re.sub(r"\s+", " ", title).strip())
     return titles
 
 
@@ -177,6 +175,8 @@ def build():
     # 🎧 라디오 — audio/*.mp3
     titles = radio_titles()
     for rel in rel_files("audio", (".mp3",)):
+        if os.path.dirname(rel) != "audio":
+            continue
         name = os.path.basename(rel)
         m = re.match(r"(\d{4}-\d{2}-\d{2})\.mp3$", name)
         if m:
@@ -197,6 +197,23 @@ def build():
             "bytes": size_of(rel),
             "files": [rel],
         })
+
+    # Approved song catalogue only. Never infer a radio from nested BGM/song paths.
+    try:
+        songs = json.load(open(os.path.join(ROOT, "data/radio/songs.json"), encoding="utf-8")).get("songs", [])
+    except (OSError, ValueError):
+        songs = []
+    seen_song_keys = set()
+    for song in songs:
+        date = str(song.get("date", ""))
+        rel = str(song.get("file", ""))
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date) or not re.fullmatch(r"audio/songs/[A-Za-z0-9_.-]+\.mp3", rel):
+            continue
+        key = "song:" + date
+        if key in seen_song_keys or not os.path.isfile(os.path.join(ROOT, rel)):
+            continue
+        seen_song_keys.add(key)
+        items.append({"key":key,"kind":"song","title":"🎵 "+str(song.get("title") or date),"date":date,"bytes":size_of(rel),"files":[rel]})
 
     # 🗂 지난 회차 — archives/manifest.json 의 회차별 문제 JSON
     try:
