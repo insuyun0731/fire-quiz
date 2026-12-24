@@ -10169,6 +10169,7 @@
     var inkPointer=null, captureTarget=null, inkDoc=null, bridgePointer=null, barrelPanel=null, hoverUnlock=0, lastInkEnd=0;
     var blockedPalm=Object.create(null), blockedSide=Object.create(null);
     var hoverAt=0, hoverDoc=null, palmTouches=new WeakMap(), palmControllers=new WeakMap();
+    var hoverTouchPending=new WeakMap(), hoverTouchScroll=new WeakMap();
     function inkContact(){return penArmAllowed()&&(inkPointer!==null||!!st.drawing||!!st.eraseMode);}
     function recentHover(doc){return hoverDoc===doc&&nowMs()-hoverAt<650;}
     function broadContact(w,h){return Math.min(Number(w)||0,Number(h)||0)>=18&&Math.max(Number(w)||0,Number(h)||0)>=32;}
@@ -10195,6 +10196,43 @@
         if(!ending&&all.some(function(t){return denied.has(t.identifier);}))cancel=true;
         if(cancel&&e.cancelable)e.preventDefault();
         if(ending)changing.forEach(function(t){denied.delete(t.identifier);});
+        // A finger can land before the browser has re-evaluated a pen-hover
+        // touch-action:none. That first touch sequence is already latched.
+        // Restore just that single-finger scroll; all ordinary contacts and
+        // pinch use the native route. Never move the page for a blocked palm.
+        var gesture=hoverTouchScroll.get(doc);
+        if(cancel||active||all.length>1){hoverTouchScroll.delete(doc);hoverTouchPending.delete(doc);return;}
+        if(e.type==="touchstart"){
+          var pending=hoverTouchPending.get(doc), one=all[0];
+          var locked=doc.documentElement.classList.contains("fx-stylus-gesture")||
+            (pending && nowMs()-pending<250);
+          hoverTouchPending.delete(doc);
+          if(locked&&all.length===1&&inContent(one.target||e.target)){
+            stylusGesture(false);
+            hoverTouchScroll.set(doc,{id:one.identifier,x:one.clientX,y:one.clientY,startX:one.clientX,startY:one.clientY,moved:false,rail:inkRailAt(one.target||e.target),axis:"",last:nowMs(),velocity:0});
+          }
+        }else if(e.type==="touchmove"&&gesture){
+          var one=all[0];if(!one||one.identifier!==gesture.id||!e.cancelable){hoverTouchScroll.delete(doc);return;}
+          var dx=one.clientX-gesture.startX,dy=one.clientY-gesture.startY;
+          if(!gesture.moved){
+            if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;
+            gesture.axis=gesture.rail&&Math.abs(dx)>Math.abs(dy)?"x":"y";
+            if(gesture.axis==="y"&&Math.abs(dy)<7)return;
+            gesture.moved=true;
+          }
+          e.preventDefault();
+          var delta=gesture.axis==="x"?gesture.x-one.clientX:gesture.y-one.clientY;
+          if(gesture.axis==="x")gesture.rail.scrollLeft+=delta;
+          else {
+            var scrolling=doc.scrollingElement;
+            var target=doc!==document&&scrolling&&scrolling.scrollHeight>scrolling.clientHeight+2?doc.defaultView:window;
+            target.scrollBy({top:delta,behavior:"instant"});
+          }
+          gesture.x=one.clientX;gesture.y=one.clientY;
+        }else if(ending&&gesture){
+          if(gesture.moved&&e.cancelable)e.preventDefault();
+          hoverTouchScroll.delete(doc);hoverTouchPending.delete(doc);
+        }
       }
       ["touchstart","touchmove","touchend","touchcancel"].forEach(function(name){
         doc.addEventListener(name,guard,{capture:true,passive:false,signal:ctl.signal});
@@ -10206,7 +10244,7 @@
         if(live)bindPalmGuard(doc,doc===document?null:embedPen.events.signal);
         else {var ctl=palmControllers.get(doc);if(ctl)ctl.abort();palmControllers.delete(doc);palmTouches.delete(doc);}
       });
-      if(!live){hoverAt=0;hoverDoc=null;}
+      if(!live){hoverAt=0;hoverDoc=null;hoverTouchPending=new WeakMap();hoverTouchScroll=new WeakMap();}
     };
     function matchInkPointer(e, joinAcrossFrame) {
       if (inkPointer===null) return false;
@@ -10264,7 +10302,13 @@
         // A stationary/disappearing pen may not send pointerout. Expire hover
         // arming instead of leaving the next finger gesture under touch-action:none.
         hoverUnlock=setTimeout(function(){hoverUnlock=0;if(inkPointer===null)stylusGesture(false);},650);
-      } else if(isPenPtr(e)||e.pointerType==="touch")stylusGesture(false);
+      } else if(isPenPtr(e)||e.pointerType==="touch"){
+        if(e.pointerType==="touch"){
+          var doc=e.target?.ownerDocument;
+          if(doc?.documentElement.classList.contains("fx-stylus-gesture"))hoverTouchPending.set(doc,nowMs());
+        }
+        stylusGesture(false);
+      }
     }
     listen("pointerover",primeHover);
     function handleBarrel(e) {
@@ -10309,8 +10353,12 @@
       if(e.pointerType==="touch"){
         if(inkContact() || (penArmAllowed() && recentHover(e.target?.ownerDocument) && inContent(e.target) && !isInteractive(e.target,quizChoiceInkTarget(e.target)) && broadContact(e.width,e.height))){
           blockedPalm[e.pointerId]=true;block(e);
-        } else if(inkPointer===null)stylusGesture(false);
-        // No manual scrollBy: the browser keeps scrolling momentum and pinch.
+        } else if(inkPointer===null){
+          var doc=e.target?.ownerDocument;
+          if(doc?.documentElement.classList.contains("fx-stylus-gesture"))hoverTouchPending.set(doc,nowMs());
+          stylusGesture(false);
+        }
+        // Native scrolling is preferred; the touch guard handles only a latched hover lock.
         return;
       }
       if(isPenPtr(e) && penArmAllowed() && eligible(e))stylusGesture(true,!!objectiveGutterAt(e.clientX,e.clientY,e.target));
@@ -10403,7 +10451,7 @@
     };
     function resetInput(){
       if(inkPointer!==null)settleInkPointer();
-      touchUp();stylusGesture(false);ringHide();blockedPalm=Object.create(null);blockedSide=Object.create(null);palmTouches=new WeakMap();hoverAt=0;hoverDoc=null;sideMouseUntil=0;
+      touchUp();stylusGesture(false);ringHide();blockedPalm=Object.create(null);blockedSide=Object.create(null);palmTouches=new WeakMap();hoverTouchPending=new WeakMap();hoverTouchScroll=new WeakMap();hoverAt=0;hoverDoc=null;sideMouseUntil=0;
     }
     window.addEventListener("blur",resetInput);
     document.addEventListener("visibilitychange",function(){if(document.hidden)resetInput();});
