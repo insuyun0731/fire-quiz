@@ -37,7 +37,7 @@ const DL = "fq-dl";
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
 // Only the reusable UI assets use a warm fast path. Content keeps network-first.
-const SHELL_REV = "2026-12-25-ink-essay88";
+const SHELL_REV = "2026-12-25-calc-cw89";
 const SHELL = "fq-shell-" + SHELL_REV;
 const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 
@@ -66,6 +66,7 @@ const CORE_URLS = [
   "./assets/objective-v1.js",
   "./assets/objective-v1.js?v=5",
   "./assets/objective-v1.js?v=6",
+  "./assets/objective-v1.js?v=9",
   "./assets/objective-notation-v1.js",
   "./assets/date-navigation.css?v=1",
   "./assets/date-navigation.css?v=2",
@@ -73,7 +74,7 @@ const CORE_URLS = [
   "./assets/date-navigation.css?v=4",
   "./assets/fx-media-router.js?v=1",
   "./fx5-radio.js?v=6",
-  "./fx.js?v=88",
+  "./fx.js?v=89",
   "./fx.js?v=77",
   "./fx.js?v=76",
   "./assets/route-nav-compact-v1.css?v=8",
