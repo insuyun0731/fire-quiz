@@ -62,8 +62,9 @@ function end(focus){
  if(!state.ended)state.endReason="manual";state.ended=true;if(!state.completedAt)state.completedAt=Date.now();save();clearInterval(tick);
  if($("items").querySelector("fieldset.oq-question"))paintGrades();else render();
  update();$("results").hidden=false;
+ const peTotal=bank.items.filter(q=>q.group==="pe").length,nfTotal=bank.items.filter(q=>q.group==="nf").length;
  const all=bank.items.filter(q=>state.answers[q.id]===q.answer),unanswered=bank.items.filter(q=>!Number.isInteger(state.answers[q.id])).length;
- $("score").textContent=all.length+" / 50 정답 · 오답 "+(50-all.length)+" (미응답 "+unanswered+" 포함) · 기술사 "+all.filter(q=>q.group==="pe").length+"/35 · 화재안전기준 "+all.filter(q=>q.group==="nf").length+"/15";
+ $("score").textContent=all.length+" / 50 정답 · 오답 "+(50-all.length)+" (미응답 "+unanswered+" 포함) · 기술사 "+all.filter(q=>q.group==="pe").length+"/"+peTotal+" · 화재안전기준 "+all.filter(q=>q.group==="nf").length+"/"+nfTotal;
  if(focus)$("results-title").focus();
 }
 function focusFirstQuestion(){
@@ -111,7 +112,8 @@ getJson("objective-rounds.json").then(useCatalog).catch(()=>defaults).then(async
  document.querySelectorAll('.ed-quiz a[href^="essay.html"]').forEach(a=>{if(dated(row))a.href='essay.html?date='+dated(row);});
  return {...packageData,displayLabel:row.label};
 }).then(b=>{
- if(b.items?.length!==50||b.items.filter(x=>x.group==="pe").length!==35||b.items.filter(x=>x.group==="nf").length!==15||new Set(b.items.map(x=>x.id)).size!==50||b.items.some(x=>x.options.length!==4||new Set(x.options).size!==4||!Number.isInteger(x.answer)||x.answer<0||x.answer>3))throw Error("bad bank");
+ if(b.items?.length!==50||b.items.some(x=>x.group!=="pe"&&x.group!=="nf")||new Set(b.items.map(x=>x.id)).size!==50||b.items.some(x=>x.options.length!==4||new Set(x.options).size!==4||!Number.isInteger(x.answer)||x.answer<0||x.answer>3))throw Error("bad bank");
+ const pills=document.querySelectorAll(".exam-round-meta li");if(pills.length>=2){pills[0].textContent="기술사 "+b.items.filter(q=>q.group==="pe").length+"문항";pills[1].textContent="화재안전기준 "+b.items.filter(q=>q.group==="nf").length+"문항";}
  bank=b;key="fq_objective_edition_"+b.edition;
  const date=/^(\d{4})-(\d{2})-(\d{2})(?:-|$)/.exec(String(b.edition));
  const label=date?date[1]+"년 "+Number(date[2])+"월 "+Number(date[3])+"일":"";
