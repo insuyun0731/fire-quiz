@@ -1931,15 +1931,15 @@
   }
   function calcEvalAst(a,vs,depth){vs=vs||calcUi.vars;depth=depth||0;if(depth>12)throw Error("순환함수");
     var n,v,w,f,ev=b=>calcEvalAst(b,vs,depth),rad=calcUi.angle==="deg"?Math.PI/180:calcUi.angle==="grad"?Math.PI/200:1;
-    switch(a.k){case"n":n=calcRange(Number(a.v));break;case"id":n=a.v==="pi"?Math.PI:a.v==="e"?Math.E:a.v==="Ans"?(calcUi.lastVal??0):vs[a.v];break;case"group":n=ev(a.a);break;case"neg":n=-ev(a.a);break;case"²":n=ev(a.a)**2;break;case"!":n=factorial(ev(a.a));break;case"%":n=ev(a.a)/100;break;case"+":case"-":v=ev(a.a);w=ev(a.b);n=v+(a.k==="+"?1:-1)*(a.b.k==="%"?v*w:w);break;case"*":n=ev(a.a)*ev(a.b);break;case"/":w=ev(a.b);if(w===0)throw Error("0으로 나눌 수 없음");n=ev(a.a)/w;break;case"^":v=ev(a.a);w=ev(a.b);if(v===0&&w===0)throw Error("Math ERROR · 0^0");if(v<0&&!Number.isInteger(w)){var rat=calcRat(a.b);if(!rat||rat[1]%2n===0n)throw Error("Math ERROR · 실수 정의역");n=(rat[0]%2n===0n?1:-1)*Math.pow(-v,w);}else n=v**w;break;case"fn":
+    switch(a.k){case"n":n=Number(a.v);if(n===0&&/[1-9]/.test(a.v.split(/[eE]/)[0]))throw Error("Math ERROR · 계산 범위");n=calcRange(n);break;case"id":n=a.v==="pi"?Math.PI:a.v==="e"?Math.E:a.v==="Ans"?(calcUi.lastVal??0):vs[a.v];break;case"group":n=ev(a.a);break;case"neg":n=-ev(a.a);break;case"²":n=ev(a.a)**2;break;case"!":n=factorial(ev(a.a));break;case"%":n=ev(a.a)/100;break;case"+":case"-":v=ev(a.a);w=ev(a.b);n=v+(a.k==="+"?1:-1)*(a.b.k==="%"?v*w:w);break;case"*":n=ev(a.a)*ev(a.b);break;case"/":w=ev(a.b);if(w===0)throw Error("0으로 나눌 수 없음");n=ev(a.a)/w;break;case"^":v=ev(a.a);w=ev(a.b);if(v===0&&w===0)throw Error("Math ERROR · 0^0");if(v<0&&!Number.isInteger(w)){var rat=calcRat(a.b);if(!rat||rat[1]%2n===0n)throw Error("Math ERROR · 실수 정의역");n=(rat[0]%2n===0n?1:-1)*Math.pow(-v,w);}else n=v**w;if(v!==0&&n===0)throw Error("Math ERROR · 계산 범위");break;case"fn":
       f=a.v;if(["deriv","integ","sum"].includes(f)){if(a.args.length!==(f==="deriv"?2:3))throw Error("Argument ERROR · 인수 개수");var evx=x=>calcEvalAst(a.args[0],Object.assign({},vs,{x}),depth+1),lo=ev(a.args[1]),hi=a.args.length>2?ev(a.args[2]):0;if(f==="deriv"){var h=1e-4*Math.max(1,Math.abs(lo)),d1=(evx(lo+h)-evx(lo-h))/(2*h),d2=(evx(lo+h/2)-evx(lo-h/2))/h;n=(4*d2-d1)/3;if(Math.abs(d1-d2)>1e-4*Math.max(1,Math.abs(n)))throw Error("Cannot Solve · 미분 수렴");}else if(f==="sum"){if(!Number.isSafeInteger(lo)||!Number.isSafeInteger(hi)||hi<lo||hi-lo>100000)throw Error("Argument ERROR · 합 범위");n=0;var corr=0;for(var i=lo;i<=hi;i++){var y=evx(i)-corr,t=n+y;corr=(t-n)-y;n=t;}}else{var count=0;function val(x){if(++count>50000)throw Error("Time Out · 적분");return evx(x);}function sim(a,b,fa,fm,fb){return(b-a)*(fa+4*fm+fb)/6;}function adapt(a,b,fa,fm,fb,whole,tol,depth){var m=(a+b)/2,fl=val((a+m)/2),fr=val((m+b)/2),l=sim(a,m,fa,fl,fm),r=sim(m,b,fm,fr,fb),delta=l+r-whole;if(Math.abs(delta)<15*tol)return l+r+delta/15;if(depth===0)throw Error("Cannot Solve · 적분 수렴");return adapt(a,m,fa,fl,fm,l,tol/2,depth-1)+adapt(m,b,fm,fr,fb,r,tol/2,depth-1);}if(lo===hi)n=0;else{var l=val(lo),r=val(hi),m=val((lo+hi)/2),whole=sim(lo,hi,l,m,r);n=adapt(lo,hi,l,m,r,whole,1e-10*Math.max(1,Math.abs(whole)),18);}}break;}v=ev(a.args[0]);w=a.args.length>1?ev(a.args[1]):NaN;
       if(["mixed","dms"].includes(f)&&a.args.length!==3)throw Error("인수 3개 필요");if(["frac","root","logbase","nCr","nPr"].includes(f)&&a.args.length!==2)throw Error("인수 2개 필요");if(!["mixed","dms","frac","root","logbase","nCr","nPr","log"].includes(f)&&a.args.length!==1||f==="log"&&![1,2].includes(a.args.length))throw Error("인수 1개 필요");
       if(f==="dms"){var sec=ev(a.args[2]);if(w<0||w>=60||sec<0||sec>=60)throw Error("Argument ERROR · 분·초");n=(v<0?-1:1)*(Math.abs(v)+w/60+sec/3600);}else if(f==="mixed"){var den=ev(a.args[2]);if(den===0)throw Error("0으로 나눌 수 없음");n=v+(v<0?-1:1)*w/den;}else if(f==="frac"){if(w===0)throw Error("0으로 나눌 수 없음");n=v/w;}else if(f==="logbase")n=Math.log(w)/Math.log(v);else if(f==="root")n=w<0&&Number.isInteger(v)&&Math.abs(v%2)===1?-((-w)**(1/v)):w**(1/v);
       else if(f==="sin"||f==="cos"||f==="tan"){var bound=calcUi.angle==="deg"?9e9:calcUi.angle==="grad"?1e10:157079632.7;if(Math.abs(v)>=bound)throw Error("Math ERROR · 각도 범위");var period=calcUi.angle==="deg"?360:calcUi.angle==="grad"?400:Math.PI*2,rv=(v%period)*rad;if(f==="tan"&&Math.abs(Math.cos(rv))<1e-14)throw Error("Math ERROR · 탄젠트 정의역");n=Math[f](rv);if(Math.abs(n)<1e-15)n=0;}
-      else if(["asin","acos","atan"].includes(f))n=Math[f](v)/rad;else if(f==="log")n=a.args.length===2?Math.log(w)/Math.log(v):Math.log10(v);else if(f==="ln")n=Math.log(v);else if(f==="fact")n=factorial(v);else if(f==="nCr"||f==="nPr"){if(!Number.isSafeInteger(v)||!Number.isSafeInteger(w)||w<0||v<w||v>1e10)throw Error("Argument ERROR · 정수 범위");if(f==="nCr")w=Math.min(w,v-w);n=1;for(var j=0;j<w;j++){n*=f==="nCr"?(v-j)/(j+1):v-j;if(n>=1e100||j>10000)throw Error("Math ERROR · 계산 범위");}}
+      else if(["asin","acos","atan"].includes(f))n=Math[f](v)/rad;else if(f==="log")n=a.args.length===2?Math.log(w)/Math.log(v):Math.log10(v);else if(f==="ln")n=Math.log(v);else if(f==="fact")n=factorial(v);else if(f==="nCr"||f==="nPr"){if(!Number.isSafeInteger(v)||!Number.isSafeInteger(w)||w<0||v<w||v>=1e10)throw Error("Argument ERROR · 정수 범위");if(f==="nCr")w=Math.min(w,v-w);n=1;for(var j=0;j<w;j++){n*=f==="nCr"?(v-j)/(j+1):v-j;if(n>=1e100||j>10000)throw Error("Math ERROR · 계산 범위");}}
       else if(f==="f"||f==="g"){if(!calcUi.functions[f])throw Error("Not Defined");n=calcEvalAst(calcAst(calcUi.functions[f]),Object.assign({},vs,{x:v}),depth+1);}
       else if(["sqrt","cbrt","abs","exp","sinh","cosh","tanh","asinh","acosh","atanh"].includes(f)){n=Math[f](v);if(f==="exp"&&n===0)throw Error("Math ERROR · 계산 범위");}else throw Error("미지원 함수");break;default:throw Error("수식 오류");}
-    if(!Number.isFinite(n))throw Error("정의역 또는 계산 범위 오류");return n;
+    if(!Number.isFinite(n))throw Error("Math ERROR · 정의역 또는 계산 범위");return n;
   }
   function factorial(n){if(!Number.isInteger(n)||n<0||n>69)throw Error("Math ERROR · 팩토리얼 범위");var v=1;for(var i=2;i<=n;i++)v*=i;return v;}
   function calcRange(v){if(!Number.isFinite(v)||Math.abs(v)>=1e100||(v!==0&&Math.abs(v)<1e-99))throw Error("Math ERROR · 계산 범위");return v;}
@@ -1980,7 +1980,12 @@
     }throw Error("Cannot Solve · 초기값 변경 후 다시 시도");
   }
   // Partial-pivot equation solver; 2–4 variables.
-  function calcSimultaneous(rows){var n=rows.length,a=rows.map(r=>r.slice());if(n<2||n>4||a.some(r=>r.length!==n+1))throw Error("Dimension ERROR");for(var j=0;j<n;j++){var p=j;for(var i=j+1;i<n;i++)if(Math.abs(a[i][j])>Math.abs(a[p][j]))p=i;var scale=Math.max(...a[p].slice(0,n).map(Math.abs));if(!scale||Math.abs(a[p][j])<scale*1e-14)throw Error("Cannot Solve · 유일해 없음");[a[j],a[p]]=[a[p],a[j]];var v=a[j][j];for(var k=j;k<=n;k++)a[j][k]/=v;for(var i=0;i<n;i++)if(i!==j){v=a[i][j];for(var k=j;k<=n;k++)a[i][k]-=v*a[j][k];}}return a.map(r=>calcRange(r[n]));}
+  function calcSimultaneous(rows){var n=rows.length,a=rows.map(r=>r.slice());if(n<2||n>4||a.some(r=>r.length!==n+1))throw Error("Dimension ERROR");
+    for(var i=0;i<n;i++){var sc=Math.max(...a[i].slice(0,n).map(Math.abs));if(sc)a[i]=a[i].map(v=>v/sc);}
+    var row=0,piv=[];for(var j=0;j<n&&row<n;j++){var p=row;for(var i=row+1;i<n;i++)if(Math.abs(a[i][j])>Math.abs(a[p][j]))p=i;if(Math.abs(a[p][j])<1e-14)continue;[a[row],a[p]]=[a[p],a[row]];var v=a[row][j];for(var k=j;k<=n;k++)a[row][k]/=v;for(var i=0;i<n;i++)if(i!==row){v=a[i][j];for(var k=j;k<=n;k++)a[i][k]-=v*a[row][k];}piv.push(j);row++;}
+    if(row<n){var inconsistent=a.some(r=>r.slice(0,n).every(v=>Math.abs(v)<=1e-14)&&Math.abs(r[n])>1e-12);throw Error(inconsistent?"No Solution":"Infinite Solution");}
+    var x=Array(n);piv.forEach((j,i)=>x[j]=calcRange(a[i][n]));if(rows.some(r=>Math.abs(r.slice(0,n).reduce((q,v,i)=>q+v*x[i],0)-r[n])>1e-9*Math.max(1,Math.abs(r[n]),r.slice(0,n).reduce((q,v,i)=>q+Math.abs(v*x[i]),0))))throw Error("Cannot Solve · 수치 검산 실패");return x;}
+
 
   function cwExactFactors(c){
     var gcd=(x,y)=>{x=x<0n?-x:x;y=y<0n?-y:y;while(y){var z=x%y;x=y;y=z;}return x||1n;},
@@ -2012,15 +2017,28 @@
   function calcPanel(){return document.getElementById("fxCalc");}
   function calcParts(){var box=calcPanel();return box?{box,expr:box.querySelector("[data-fx-calc-expr]"),out:box.querySelector("[data-fx-calc-out]"),natural:box.querySelector("[data-cw-natural]"),status:box.querySelector("[data-cw-status]"),menu:box.querySelector("[data-cw-menu]")}:null;}
 
-  function cwSymbol(a){
-    if(a.k==="group")return cwSymbol(a.a);
+  function cwSymbolAtom(a){
+    if(a.k==="group")return cwSymbolAtom(a.a);
     if(a.k==="id"&&a.v==="pi")return{n:1n,d:1n,k:"pi",v:1};
     if(a.k==="fn"&&a.v==="sqrt"&&a.args.length===1){var r=calcRat(a.args[0]);if(!r||r[0]<=0n||r[0]>100000000n||r[1]>100000000n)return null;var val=Number(r[0])*Number(r[1]);if(!Number.isSafeInteger(val)||val>1000000000)return null;var n=1,v=val;for(var i=2;i*i<=v;i++)while(v%(i*i)===0){n*=i;v/=i*i;}if(v===1)return null;var nn=BigInt(n),dd=r[1],g1=nn,g2=dd;while(g2){var gg=g1%g2;g1=g2;g2=gg;}return{n:nn/g1,d:dd/g1,k:"sqrt",v};}
-    if(a.k==="neg"){var z=cwSymbol(a.a);return z?{...z,n:-z.n}:null;}
-    if(a.k==="*"||a.k==="/"){var z=cwSymbol(a.a),t=calcRat(a.b);if(!z&&a.k==="*"){z=cwSymbol(a.b);t=calcRat(a.a);}if(!z||!t||a.k==="/"&&t[0]===0n)return null;var n=z.n*(a.k==="*"?t[0]:t[1]),d=z.d*(a.k==="*"?t[1]:t[0]);if(d<0n){n=-n;d=-d;}var aa=n<0n?-n:n,bb=d;while(bb){var tmp=aa%bb;aa=bb;bb=tmp;}return{...z,n:n/(aa||1n),d:d/(aa||1n)};}
+    if(a.k==="neg"){var z=cwSymbolAtom(a.a);return z?{...z,n:-z.n}:null;}
+    if(a.k==="*"||a.k==="/"){var z=cwSymbolAtom(a.a),t=calcRat(a.b);if(!z&&a.k==="*"){z=cwSymbolAtom(a.b);t=calcRat(a.a);}if(!z||!t||a.k==="/"&&t[0]===0n)return null;var n=z.n*(a.k==="*"?t[0]:t[1]),d=z.d*(a.k==="*"?t[1]:t[0]);if(d<0n){n=-n;d=-d;}var aa=n<0n?-n:n,bb=d;while(bb){var tmp=aa%bb;aa=bb;bb=tmp;}return{...z,n:n/(aa||1n),d:d/(aa||1n)};}
     return null;
   }
-  function cwSymbolHTML(z){if(!z||z.n===0n)return"";var n=z.n<0n?-z.n:z.n,d=z.d,rad=z.k==="pi"?"<mi>π</mi>":"<msqrt><mn>"+z.v+"</mn></msqrt>",num=(n===1n?"":"<mn>"+n+"</mn>")+rad;return "<math>"+(z.n<0n?"<mo>−</mo>":"")+(d===1n?num:"<mfrac><mrow>"+num+"</mrow><mn>"+d+"</mn></mfrac>")+"</math>";}
+  function cwSymbol(a){
+    function terms(t){var q=calcRat(t);if(q)return [{k:"rational",v:0,n:q[0],d:q[1]}];
+      if(t.k==="group")return terms(t.a);
+      if(t.k==="neg"){var z=terms(t.a);return z&&z.map(x=>({...x,n:-x.n}));}
+      if(t.k==="+"||t.k==="-"){var l=terms(t.a),r=terms(t.b);return l&&r?l.concat(r.map(x=>({...x,n:t.k==="-"?-x.n:x.n}))):null;}
+      if(t.k==="fn"&&t.v==="frac")t={k:"/",a:t.args[0],b:t.args[1]};
+      if(t.k==="*"||t.k==="/"){var z=terms(t.a),r=calcRat(t.b);if(t.k==="*"&&!r){z=terms(t.b);r=calcRat(t.a);}if(z&&r&&(t.k!="/"||r[0]!==0n)){return z.map(x=>{var n=x.n*(t.k==="*"?r[0]:r[1]),d=x.d*(t.k==="*"?r[1]:r[0]);return {...x,n:d<0n?-n:n,d:d<0n?-d:d};});}}
+      var z=cwSymbolAtom(t);return z?[z]:null;}
+    var z=terms(a);if(!z||z.length>16||!z.some(t=>t.k!=="rational"))return null;
+    var sum=new Map();for(var t of z){var key=t.k+":"+t.v,p=sum.get(key);if(p)t={...t,n:p.n*t.d+t.n*p.d,d:p.d*t.d};var n=t.n<0n?-t.n:t.n,d=t.d;while(d){var c=n%d;n=d;d=c;}sum.set(key,{...t,n:t.n/(n||1n),d:t.d/(n||1n)});}
+    var arr=[...sum.values()].filter(t=>t.n!==0n);if(!arr.length)return null;if(arr.length>4||arr.some(t=>t.n.toString().length+t.d.toString().length>10))return null;
+    return {terms:arr};
+  }
+  function cwSymbolHTML(z){if(z?.terms){return "<math>"+z.terms.map((t,i)=>{var n=t.n<0n?-t.n:t.n,sign=t.n<0n?"<mo>−</mo>":i?"<mo>+</mo>":"",rad=t.k==="pi"?"<mi>π</mi>":t.k==="sqrt"?"<msqrt><mn>"+t.v+"</mn></msqrt>":"",num=(n===1n&&rad?"":"<mn>"+n+"</mn>")+rad;return sign+(t.d===1n?num:"<mfrac><mrow>"+num+"</mrow><mn>"+t.d+"</mn></mfrac>");}).join("")+"</math>";}if(!z||z.n===0n)return"";var n=z.n<0n?-z.n:z.n,d=z.d,rad=z.k==="pi"?"<mi>π</mi>":"<msqrt><mn>"+z.v+"</mn></msqrt>",num=(n===1n?"":"<mn>"+n+"</mn>")+rad;return "<math>"+(z.n<0n?"<mo>−</mo>":"")+(d===1n?num:"<mfrac><mrow>"+num+"</mrow><mn>"+d+"</mn></mfrac>")+"</math>";}
   function cwPrime(v){var a=[],n=v;for(var k=2;k*k<=n;k+=k===2?1:2){var q=0;while(n%k===0){q++;n/=k;}if(q)a.push(String(k)+(q>1?"^"+q:""));}if(n>1)a.push(String(n));return a.join(" × ");}
   function calcMenuItems(){var x=calcUi;switch(x.menu){
     case"home":return [["Calculate","appcalc"],["Complex","unavailable"],["Base-N","unavailable"],["Matrix","unavailable"],["Vector","unavailable"],["Statistics","unavailable"],["Distribution","unavailable"],["Spreadsheet","unavailable"],["Table","unavailable"],["Equation","menu:equation"],["Inequality","unavailable"],["Ratio","unavailable"],["Math Box","unavailable"]];
@@ -2055,7 +2073,7 @@
     case"function":return[["f(x) 입력","f"],["g(x) 입력","g"],["f(x) 정의","def:f"],["g(x) 정의","def:g"]];
     case"tools":return[["Undo","undo"],["Equation","menu:equation"],["Calculate","appcalc"]];
     default:return[];}}
-  function calcNumberText(v,mode,digits,norm){if(mode==="fix")return v.toFixed(digits);if(mode==="sci"||mode==="eng"||(mode==="norm"&&(Math.abs(v)>=1e10||(v!==0&&Math.abs(v)<((norm??calcUi.normMode)===1?1e-2:1e-9))))){if(v===0)return"0";var p=mode==="eng"?Math.floor(Math.log10(Math.abs(v))/3)*3:Math.floor(Math.log10(Math.abs(v))),mant=Number((v/10**p).toPrecision(mode==="sci"?digits:10));if(Math.abs(mant)>=10&&mode!=="eng"){mant/=10;p++;}if(Math.abs(mant)>=1000&&mode==="eng"){mant/=1000;p+=3;}return mant+"×10^"+p;}return calcFmt(v);}
+  function calcNumberText(v,mode,digits,norm){if(mode==="fix")return v.toFixed(digits);if(mode==="sci"||mode==="eng"||(mode==="norm"&&(Math.abs(v)>=1e10||(v!==0&&Math.abs(v)<((norm??calcUi.normMode)===1?1e-2:1e-9))))){if(v===0)return"0";var p=mode==="eng"?Math.floor(Math.log10(Math.abs(v))/3)*3:Math.floor(Math.log10(Math.abs(v))),mant=Number((v/10**p).toPrecision(mode==="sci"?digits:10));if(Math.abs(mant)>=10&&mode!=="eng"){mant/=10;p++;}if(Math.abs(mant)>=1000&&mode==="eng"){mant/=1000;p+=3;}return mant+"×10^"+p;}var out=calcFmt(v);if(/[eE]/.test(out)&&v!==0&&Math.abs(v)<1){return Number(v.toPrecision(10)).toFixed(Math.min(25,Math.ceil(-Math.log10(Math.abs(v)))+9)).replace(/0+$/,"").replace(/\.$/,"");}return out;}
   // Natural expression tree for incomplete/complete input; serialized text is evaluator storage only.
   var cwEdit=null;
   function cwParseEdit(raw){
@@ -2086,7 +2104,7 @@
     function putCursor(host,pos){var c=cursor(pos);if(c)host.append(c);}
     function token(n){var v=n.value,shown={pi:"π","*":"×","/":"÷","-":"−","²":"²"}[v]||v;var parts=v.match(/^(.+)[eE]([+-]?\d+)$/);var t=e("cw-token",parts?null:shown);if(parts){t.append(e("",parts[1]+"×10"),e("cw-super",parts[2]));}t.dataset.cwPos=String(n.end);if(n.start>=cur&&n.end<=selEnd&&selEnd>cur)t.classList.add("cw-selected");return t;}
     function slot(s,cls){
-      var h=e("cw-slot"+(cls?" "+cls:""));h.dataset.cwPos=String(s.start);if(active===s&&s.parent&&x.mode!=="ok")h.classList.add("cw-slot-active");
+      var h=e("cw-slot"+(cls?" "+cls:""));h.dataset.cwPos=String(s.start);if(active===s&&s.parent&&x.mode!=="ok")h.classList.add("cw-slot-active");else if(active?.parent&&s.parent&&!s.nodes.some(n=>n.kind==="template"&&n.args.some(q=>q.start<=cur&&q.end>=cur)))h.classList.add("cw-slot-muted");
       if(!s.nodes.length){var empty=e("cw-empty","□");empty.dataset.cwPos=String(s.start);h.append(empty);putCursor(h,s.start);return h;}
       for(var n of s.nodes){putCursor(h,n.start);h.append(n.kind==="token"?token(n):tmpl(n));}
       putCursor(h,s.end);return h;
@@ -2112,38 +2130,53 @@
     if(!raw){var st=e("cw-slot");st.dataset.cwPos="0";if(x.mode==="ok")st.append(e("","0"));else putCursor(st,0);p.natural.append(st);}
     else p.natural.append(slot(graph.root,"cw-edit-root"));
     if(!displayed&&x.mode!=="ok"&&!x.menu)p.natural.append(e("cw-cursor"));
-    p.natural.setAttribute("aria-label","자연수식 입력");var c=p.natural.querySelector(".cw-cursor");if(c){var cr=c.getBoundingClientRect(),nr=p.natural.getBoundingClientRect();if(cr.right>nr.right-6)p.natural.scrollLeft+=cr.right-nr.right+10;else if(cr.left<nr.left+6)p.natural.scrollLeft-=nr.left-cr.left+10;}
+    p.natural.setAttribute("aria-label","자연수식 입력");p.natural.dataset.more=String(p.natural.scrollWidth>p.natural.clientWidth+1);var c=p.natural.querySelector(".cw-cursor");if(c){var cr=c.getBoundingClientRect(),nr=p.natural.getBoundingClientRect();if(cr.right>nr.right-6)p.natural.scrollLeft+=cr.right-nr.right+10;else if(cr.left<nr.left+6)p.natural.scrollLeft-=nr.left-cr.left+10;}
   }
   function cwSetCursor(a,b){var p=calcParts(),e=p.expr;e.focus({preventScroll:true});e.setSelectionRange(a,b??a);cwRenderNatural();}
+  function cwActiveSlot(g,a){return g.slots.filter(z=>z.start<=a&&z.end>=a).sort((x,y)=>(x.end-x.start)-(y.end-y.start))[0];}
   function cwMove(k){var p=calcParts(),e=p.expr,a=e.selectionStart??0,b=e.selectionEnd??a,g=cwParseEdit(e.value),pos=g.positions;
+    if(k==="jumpLeft"||k==="jumpRight"){var slot=cwActiveSlot(g,a),n=slot?.parent;cwSetCursor(k==="jumpLeft"?(n?.start??0):(n?.end??e.value.length));return;}
     if(k==="left"||k==="right"){var next=k==="left"?(a!==b?a:[...pos].reverse().find(v=>v<a)??0):(a!==b?b:pos.find(v=>v>b)??e.value.length);cwSetCursor(next);return;}
-    var candidates=g.slots.filter(s=>s.parent&&s.start<=a&&s.end>=a).sort((x,y)=>(x.end-x.start)-(y.end-y.start)),slot=candidates[0],sib=slot?.parent.args[slot.index+(k==="down"?1:-1)];
-    if(sib){cwSetCursor(Math.min(sib.end,sib.start+Math.max(0,a-slot.start)));return;}
+    var slot=cwActiveSlot(g,a);while(slot?.parent){var n=slot.parent,sib=n.args[slot.index+(k==="down"?1:-1)];if(sib){var dest=Math.min(sib.end,sib.start+Math.max(0,a-slot.start));cwSetCursor(pos.filter(v=>v>=sib.start&&v<=sib.end).reduce((x,y)=>Math.abs(y-dest)<Math.abs(x-dest)?y:x,sib.start));return;}slot=g.slots.find(z=>z.nodes.includes(n));}
     cwSetCursor(k==="up"?0:e.value.length);
   }
   function cwDelete(){var p=calcParts(),e=p.expr,a=e.selectionStart??0,b=e.selectionEnd??a,g=cwParseEdit(e.value);
-    if(a===b&&a>0){var slot=g.slots.filter(z=>z.parent&&z.start===a).sort((x,y)=>(x.end-x.start)-(y.end-y.start))[0];if(slot){var node=slot.parent;if(node.args.every(s=>!s.nodes.length)){a=node.start;b=node.end;}else{cwMove("left");return;}}else{var prev=[...g.positions].reverse().find(v=>v<a);a=prev??a-1;}}
+    if(a===b&&a>0){var z=cwActiveSlot(g,a),node=z?.nodes.findLast(n=>n.end===a&&n.kind==="template"&&n.closed);
+      if(node){a=node.start;b=node.end;}
+      else {var slot=g.slots.filter(z=>z.parent&&z.start===a).sort((x,y)=>(x.end-x.start)-(y.end-y.start))[0];if(slot){var n=slot.parent;if(n.args.every(s=>!s.nodes.length)){a=n.start;b=n.end;}else{cwMove("left");return;}}else{var prev=[...g.positions].reverse().find(v=>v<a);a=prev??a-1;}}}
     if(a===b)return;calcUi.undo.push(calcUi.expr);calcUi.expr=calcUi.expr.slice(0,a)+calcUi.expr.slice(b);calcUi.mode="";calcUi.resultText="";calcRender();cwSetCursor(a);
   }
+  function cwMarkArgument(){var e=calcParts().expr,g=cwParseEdit(e.value),a=e.selectionStart??0,b=e.selectionEnd??a;if(a!==b){calcUi.argument=[a,b];return;}
+    var slot=cwActiveSlot(g,a),n=slot?.nodes.find(z=>z.start===a&&z.kind==="template")||slot?.parent||slot?.nodes.findLast(z=>z.end===a&&z.kind==="template");
+    if(n){calcUi.argument=[n.start,n.end];cwSetCursor(n.start,n.end);return;}
+    var m=e.value.slice(a).match(/^(?:Ans|pi|[A-Fxyz]|(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)/);if(m){calcUi.argument=[a,a+m[0].length];cwSetCursor(...calcUi.argument);}}
+  function cwWrapArgument(k){var e=calcParts().expr,a=calcUi.argument;calcUi.argument=null;if(!a)return false;
+    var raw=e.value.slice(a[0],a[1]);if(!raw)return false;var simple=["sqrt","cbrt","abs","ln","log","sin","cos","tan","asin","acos","atan","exp","f","g"],v="",pos;
+    if(simple.includes(k)){v=k+"("+raw+")";pos=v.length;}
+    else if(k==="frac"){v="frac("+raw+",)";pos=v.length-1;}
+    else if(k==="pow"){v="("+raw+")^()";pos=v.length-1;}
+    else return false;
+    e.setSelectionRange(a[0],a[1]);cwInsert(v,pos,0);return true;
+  }
   function calcRender(){var p=calcParts();if(!p)return;var x=calcUi;if(p.expr.value!==x.expr)p.expr.value=x.expr;
-    p.status.textContent=(x.shift?"S ":"")+(x.fmt==="auto"?"√□ ":"")+({deg:"D",rad:"R",grad:"G"}[x.angle]||"D")+(["fix","sci","eng"].includes(x.numberMode)?"  "+x.numberMode.toUpperCase():"")+(x.stage==="initial"?"  "+x.target+"?":x.stage==="store"?"  "+x.target:x.stage==="coeff"?"  "+cwCoeffLabel():"")+(x.engineer?" E":"")+(x.stage==="eqresult"?"  "+(x.resultIndex+1)+"/"+x.equationResults.length+" ↕":"");
+    p.status.textContent=(x.shift?"S ":"")+("√□ ")+(x.history.length&&x.histIndex>0?"▲ ":"")+(x.histIndex<x.history.length-1?"▼ ":"")+({deg:"D",rad:"R",grad:"G"}[x.angle]||"D")+(["fix","sci","eng"].includes(x.numberMode)?"  "+x.numberMode.toUpperCase():"")+(x.stage==="initial"?"  "+x.target+"?":x.stage==="store"?"  "+x.target:x.stage==="coeff"?"  "+cwCoeffLabel():"")+(x.engineer?" E":"")+(x.engConvert?" ↔":"")+(x.stage==="eqresult"?"  "+(x.resultIndex+1)+"/"+x.equationResults.length+" ↕":"");
     p.box.dataset.shift=String(x.shift);p.box.dataset.cwContrast=x.contrast||"normal";p.menu.hidden=!x.menu;p.menu.dataset.cwMenu=x.menu;p.menu.replaceChildren();
     if(x.menu){calcMenuItems().forEach((it,i)=>{var b=document.createElement("button");b.type="button";b.dataset.fxCalcKey="select:"+it[1];b.className=i===x.menuIndex?"selected":"";b.textContent=it[0]+(it[1].startsWith("menu:")?"  ›":"");if(it[1]==="unavailable"){b.classList.add("cw-unavailable");b.title="이 웹판에서 아직 지원하지 않습니다";}if(x.menu==="home"){var symbols={"Calculate":"▦","Complex":"i","Base-N":"01","Matrix":"⊞","Vector":"↗","Statistics":"▥","Distribution":"∩","Spreadsheet":"▤","Table":"≡","Equation":"x=","Inequality":"≤","Ratio":"∶","Math Box":"▧"};var ico=document.createElement("span");ico.className="cw-app-icon";ico.textContent=symbols[it[0]]||"□";b.prepend(ico);}p.menu.append(b);});p.menu.querySelector(".selected")?.scrollIntoView({block:"nearest"});}
     p.expr.hidden=!!x.menu;p.natural.hidden=!!x.menu;p.out.hidden=!!x.menu;
     cwRenderNatural();
-    p.out.classList.toggle("is-err",x.mode==="err");p.out.textContent=cwDisplayText(x.stage==="eqresult"&&x.equationResults?.length?x.equationResults[x.resultIndex]:x.resultText||"");
+    p.out.classList.toggle("is-err",x.mode==="err");p.out.textContent=cwDisplayText(x.stage==="eqresult"&&x.equationResults?.length&&!x.eqStoreFeedback&&x.mode!=="err"?x.equationResults[x.resultIndex]:x.resultText||"");
     if(x.mode==="ok"&&x.app==="calc"&&x.lastVal!==null){var r=x.rational,v=x.lastVal,mode=x.displayFmt||(x.approx?"decimal":x.fmt==="auto"?x.fractionMode==="mixed"?"mixed":"auto":x.fmt),fit=r&&r[0].toString().replace("-","").length+r[1].toString().length<=10;
       if(mode==="prime"){p.out.textContent=cwPrime(v).replace(/\^(\d+)/g,(_,d)=>d.split("").map(z=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(z)]).join(""));}
       else if((mode==="auto"||mode==="improper")&&x.symbolic&&x.numberMode==="norm"){p.out.innerHTML=cwSymbolHTML(x.symbolic);}
       else if(mode==="dms"){var d=Math.abs(v),deg=Math.floor(d),mn=Math.floor((d-deg)*60),sec=((d-deg)*60-mn)*60;p.out.textContent=(v<0?"−":"")+deg+"° "+mn+"′ "+calcFmt(sec)+"″";}
-      else if(mode==="sci"||mode==="eng"||x.numberMode!=="norm"||mode==="decimal"||!fit||r[1]===1n){var out=calcNumberText(v,mode==="sci"||mode==="eng"?mode:x.engineer?"eng":x.numberMode,x.digits);if(x.engineer&&out.includes("×10^")){var parts=out.split("×10^"),si={"-15":"f","-12":"p","-9":"n","-6":"μ","-3":"m","0":"","3":"k","6":"M","9":"G","12":"T","15":"P"};if(Object.hasOwn(si,parts[1]))out=parts[0]+si[parts[1]];}if(out.includes("×10^")){var [m,power]=out.split("×10^");p.out.innerHTML='<math><mn>'+m+'</mn><mo>×</mo><msup><mn>10</mn><mn>'+power+'</mn></msup></math>';}else {if(x.digitSeparator&&/^-?\d+(?:\.\d+)?$/.test(out)){var ss=out.split(".");out=ss[0].replace(/\B(?=(\d{3})+(?!\d))/g," ")+(ss.length>1?"."+ss[1]:"");}p.out.textContent=x.decimalMark==="comma"?out.replace(".",","):out;}}
+      else if(mode==="sci"||mode==="eng"||x.numberMode!=="norm"||mode==="decimal"||!fit||r[1]===1n){var out=calcNumberText(v,mode==="sci"||mode==="eng"?mode:x.engineer?"eng":x.numberMode,x.digits);if(mode==="eng"&&v!==0){var ee=Math.floor(Math.log10(Math.abs(v))/3)*3+(x.engShift||0),mm=Number((v/10**ee).toPrecision(10));out=String(mm)+(ee?"×10^"+ee:"");}if(x.engineer&&out.includes("×10^")){var parts=out.split("×10^");if(mode!=="eng"&&x.numberMode==="fix")parts[0]=Number(parts[0]).toFixed(x.digits);else if(mode!=="eng"&&x.numberMode==="sci")parts[0]=Number(parts[0]).toPrecision(x.digits);var si={"-15":"f","-12":"p","-9":"n","-6":"μ","-3":"m","0":"","3":"k","6":"M","9":"G","12":"T","15":"P"};if(Object.hasOwn(si,parts[1]))out=parts[0]+si[parts[1]];}if(out.includes("×10^")){var [m,power]=out.split("×10^");p.out.innerHTML='<math><mn>'+m+'</mn><mo>×</mo><msup><mn>10</mn><mn>'+power+'</mn></msup></math>';}else {if(x.digitSeparator&&/^-?\d+(?:\.\d+)?$/.test(out)){var ss=out.split(".");out=ss[0].replace(/\B(?=(\d{3})+(?!\d))/g," ")+(ss.length>1?"."+ss[1]:"");}p.out.textContent=x.decimalMark==="comma"?out.replace(".",","):out;}}
       else if(mode==="mixed"&&((r[0]<0n?-r[0]:r[0])>=r[1])){var w=r[0]/r[1],n=r[0]%r[1];p.out.innerHTML='<math><mn>'+w+'</mn><mfrac><mn>'+(n<0n?-n:n)+'</mn><mn>'+r[1]+'</mn></mfrac></math>';}
       else p.out.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>'+r[0]+'</mn><mn>'+r[1]+'</mn></mfrac></math>';
     }cwSave();
   }
   function cwDisplayText(t){var supers={"-":"⁻","+":"⁺","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹"};return String(t).replace(/(\d(?:\.\d+)?)[eE]([+-]?\d+)/g,(_,m,e)=>m+"×10"+String(Number(e)).split("").map(i=>supers[i]).join("")); }
   function cwCoeffLabel(){var x=calcUi,i=x.eqIndex,n=x.eqN;if(x.app==="poly")return i===n?"상수항":"x^"+(n-i)+" 계수";return "식 "+(Math.floor(i/(n+1))+1)+" · "+(i%(n+1)===n?"우변":"x"+(i%(n+1)+1)+" 계수");}
-  function cwInsert(v,selStart,selLength){var p=calcParts(),e=p.expr,a=e.selectionStart??calcUi.expr.length,b=e.selectionEnd??a; if(calcUi.mode==="ok"&&calcUi.app==="calc"&&(calcUi.forceFresh||!/^[+\-*/^²!%]/.test(v))){calcUi.expr="";a=b=0;}else if(calcUi.mode==="ok"&&calcUi.app==="calc"){calcUi.expr="Ans";a=b=3;}calcUi.undo.push(calcUi.expr);if(calcUi.undo.length>50)calcUi.undo.shift();if(calcUi.insertMode&&a===b&&a<calcUi.expr.length)b++;calcUi.expr=calcUi.expr.slice(0,a)+v+calcUi.expr.slice(b);calcUi.mode="";calcUi.resultText="";calcUi.approx=false;calcUi.displayFmt=null;calcRender();cwSetCursor(a+(selStart??v.length),a+(selStart??v.length)+(selLength||0));}
+  function cwInsert(v,selStart,selLength){var p=calcParts(),e=p.expr,a=e.selectionStart??calcUi.expr.length,b=e.selectionEnd??a; if(calcUi.mode==="ok"&&calcUi.app==="calc"&&(calcUi.forceFresh||!/^[+\-*/^²!%]/.test(v))){calcUi.expr="";a=b=0;}else if(calcUi.mode==="ok"&&calcUi.app==="calc"){calcUi.expr="Ans";a=b=3;}calcUi.undo.push(calcUi.expr);if(calcUi.undo.length>50)calcUi.undo.shift();if(calcUi.insertMode&&a===b&&a<calcUi.expr.length)b++;calcUi.expr=calcUi.expr.slice(0,a)+v+calcUi.expr.slice(b);calcUi.mode="";calcUi.resultText="";calcUi.approx=false;calcUi.displayFmt=null;calcUi.engConvert=false;calcUi.engShift=0;calcRender();cwSetCursor(a+(selStart??v.length),a+(selStart??v.length)+(selLength||0));}
   // Casio-style fraction key absorbs the value immediately before the cursor.
   function cwFraction(mixed){
     var p=calcParts(),e=p.expr,raw=calcUi.expr,a=e.selectionStart??raw.length,b=e.selectionEnd??a,g=cwParseEdit(raw),start=a;
@@ -2159,14 +2192,14 @@
   }
   function cwMenu(m,child){if(child&&calcUi.menu)calcUi.menuStack.push([calcUi.menu,calcUi.menuIndex]);else calcUi.menuStack=[];calcUi.menu=m;calcUi.menuIndex=0;calcRender();}
   function cwBack(){var prev=calcUi.menuStack.pop();calcUi.menu=prev?prev[0]:"";calcUi.menuIndex=prev?prev[1]:0;calcRender();}
-  function calcPress(k){var p=calcParts(),e=p.expr;if(k==="shift"){calcUi.shift=!calcUi.shift;calcRender();return;}if(calcUi.shift){var map={"7":"pi","8":"e","4":"A","5":"B","6":"VAR_C","x":"qr","1":"D","2":"E","3":"F","0":"x",".":"y","exp10":"z","(":"equal",")":",","sqrt":"root","pow":"inv","sq":"log","logbase":"ln","sin":"asin","cos":"acos","tan":"atan","sub":"negative","eq":"approx","frac":"mixed","back":"insert","C":"off","9":"complexi","add":"dms"};k=map[k]||k;calcUi.shift=false;}
+  function calcPress(k){var p=calcParts(),e=p.expr;if(calcUi.engConvert&&!calcUi.menu){if(k==="left"||k==="right"){calcUi.engShift=Math.max(-6,Math.min(6,(calcUi.engShift||0)+(k==="left"?3:-3)));calcRender();return;}if(["return","eq","ok","C","ON"].includes(k)){calcUi.engConvert=false;if(k!=="C"&&k!=="ON"){calcRender();return;}}else return;}if(k==="shift"){calcUi.shift=!calcUi.shift;calcRender();return;}if(calcUi.shift){var map={"left":"jumpLeft","right":"jumpRight","7":"pi","8":"e","4":"A","5":"B","6":"VAR_C","x":"qr","1":"D","2":"E","3":"F","0":"x",".":"y","exp10":"z","(":"equal",")":",","sqrt":"root","pow":"inv","sq":"log","logbase":"ln","sin":"asin","cos":"acos","tan":"atan","sub":"negative","eq":"approx","frac":"mixed","back":"insert","C":"off","9":"complexi","add":"dms"};k=map[k]||k;calcUi.shift=false;}
     if(k.startsWith("select:")){var v=k.slice(7);if(v.startsWith("menu:")){cwMenu(v.slice(5),true);return;}if(v==="return"){cwBack();return;}if(v==="unavailable"){calcUi.menu="";calcUi.menuStack=[];calcUi.mode="notice";calcUi.resultText="웹판 미지원 기능";calcRender();return;}if(v.startsWith("variable:")){calcUi.variableTarget=v.slice(9);cwMenu("variableAction",true);return;}
       calcUi.menu="";calcUi.menuStack=[];
-      if(v==="solver"||v==="appcalc"){calcUi.app=v==="solver"?"solver":"calc";calcUi.stage="input";calcUi.expr="";calcUi.resultText="";calcUi.mode="";calcUi.displayFmt=null;}
+      if(v==="solver"||v==="appcalc"){calcUi.app=v==="solver"?"solver":"calc";calcUi.argument=null;calcUi.engConvert=false;calcUi.engShift=0;calcUi.stage="input";calcUi.expr="";calcUi.resultText="";calcUi.mode="";calcUi.displayFmt=null;}
       else if(v.startsWith("start:")){var [_,app,n]=v.split(":");calcUi.app=app;calcUi.eqN=Number(n);calcUi.eqIndex=0;calcUi.eqData=[];calcUi.stage="coeff";calcUi.expr="";calcUi.mode="notice";calcUi.resultText="계수 입력 후 EXE";}
       else if(["deg","rad","grad"].includes(v))calcUi.angle=v;
       else if(v.startsWith("setfmt:")){calcUi.fmt=v.slice(7);calcUi.displayFmt=null;}
-      else if(v.startsWith("display:")){calcUi.displayFmt=v.slice(8);calcUi.approx=false;}
+      else if(v.startsWith("display:")){calcUi.displayFmt=v.slice(8);calcUi.approx=false;calcUi.engConvert=v==="display:eng";calcUi.engShift=0;}
       else if(v.startsWith("norm:")){calcUi.numberMode="norm";calcUi.normMode=Number(v.slice(5));}
       else if(v.startsWith("fraction:")){calcUi.fractionMode=v.slice(9);}
       else if(v.startsWith("complex:")){calcUi.complexMode=v.slice(8);}
@@ -2175,8 +2208,8 @@
       else if(v.startsWith("engineer:")){calcUi.engineer=v.endsWith("on");}
       else if(v.startsWith("contrast:")){calcUi.contrast=v.slice(9);p.box.dataset.cwContrast=calcUi.contrast;}
       else if(v.startsWith("number:")){var [_,m,d]=v.split(":");calcUi.numberMode=m;calcUi.digits=d===undefined?10:Number(d);}
-      else if(v.startsWith("target:")){calcUi.target=v.slice(7);calcUi.stage="initial";calcUi.expr=String(calcUi.vars[calcUi.target]);calcUi.resultText="초기값 입력 후 EXE";calcUi.mode="notice";}
-      else if(v.startsWith("store:")){var a=v.slice(6);if(calcUi.lastVal===null){calcUi.resultText="저장할 계산 결과가 없습니다";calcUi.mode="err";}else{calcUi.vars[a]=calcUi.lastVal;calcUi.resultText=a+" = "+calcFmt(calcUi.lastVal);calcUi.mode="notice";}}
+      else if(v.startsWith("target:")){calcUi.target=v.slice(7);calcUi.stage="initial";calcUi.expr=String(calcUi.lastSolve?.equation===calcUi.equation&&calcUi.lastSolve?.target===calcUi.target?calcUi.lastSolve.guess:calcUi.vars[calcUi.target]);calcUi.resultText="초기값 입력 후 EXE";calcUi.mode="notice";}
+      else if(v.startsWith("store:")){var a=v.slice(6);var ev=calcUi.stage==="eqresult"?calcUi.equationValues?.[calcUi.resultIndex]:calcUi.lastVal;if(!Number.isFinite(ev)){calcUi.resultText="Math ERROR · 저장할 실수 결과 없음";calcUi.mode="err";}else{calcUi.vars[a]=ev;calcUi.resultText=a+" = "+calcFmt(ev);calcUi.mode="notice";if(calcUi.stage==="eqresult")calcUi.eqStoreFeedback=true;}}
       else if(v.startsWith("recall:")){calcRender();cwInsert(v.slice(7));return;}
       else if(v.startsWith("edit:")){calcUi.target=v.slice(5);calcUi.stage="store";calcUi.expr=String(calcUi.vars[calcUi.target]);calcUi.resultText="변수값 입력 후 EXE";calcUi.mode="notice";}
       else if(v.startsWith("def:")){calcUi.stage="def";calcUi.target=v.slice(4);calcUi.expr=calcUi.functions[calcUi.target]||"";calcUi.resultText="함수식 입력 후 EXE";calcUi.mode="notice";}
@@ -2186,23 +2219,23 @@
       else{return calcPress(v);}calcRender();e.focus({preventScroll:true});e.select();cwRenderNatural();return;}
     if(calcUi.menu){var items=calcMenuItems();if(k==="ok"||k==="eq"||(k==="right"&&items[calcUi.menuIndex]?.[1].startsWith("menu:"))){if(items[calcUi.menuIndex])calcPress("select:"+items[calcUi.menuIndex][1]);return;}if(k==="return"||k==="left"){cwBack();return;}if(k==="C"){calcUi.menu="";calcUi.menuStack=[];calcRender();return;}if(["up","down","right","pageup","pagedown"].includes(k)){var step=k==="pageup"?-4:k==="pagedown"?4:k==="up"?-1:1;calcUi.menuIndex=Math.max(0,Math.min(items.length-1,calcUi.menuIndex+step));calcRender();return;}}
     if(k==="format"&&(calcUi.mode!=="ok"||calcUi.lastVal===null))return;if(["home","settings","variable","function","catalog","tools","format"].includes(k)){cwMenu(k);return;}
-    if(k==="qr"){calcUi.mode="notice";calcUi.resultText="QR · 웹판 미지원";calcRender();return;}if(k==="VAR_C"){cwInsert("C");return;}if(k==="off"){calcOpen(false);return;}if(k==="insert"){calcUi.insertMode=!calcUi.insertMode;calcUi.resultText=calcUi.insertMode?"덮어쓰기":"삽입";calcUi.mode="notice";calcRender();return;}if(k==="undo"){if(calcUi.undo.length){calcUi.expr=calcUi.undo.pop();calcUi.mode="";calcUi.resultText="";calcRender();}return;}if(k==="complexi"){calcUi.mode="err";calcUi.resultText="Complex 앱 입력은 아직 지원하지 않습니다";calcRender();return;}if(k==="negative"){calcUi.forceFresh=true;cwInsert("-");calcUi.forceFresh=false;return;}if(k==="ON"){calcUi.menu="";calcUi.app="calc";calcUi.stage="input";calcUi.expr="";calcUi.resultText="";calcUi.mode="";calcRender();return;}
-    if(k==="C"){if(["simul","poly"].includes(calcUi.app)){calcUi.stage="coeff";calcUi.eqIndex=0;calcUi.eqData=[];}else if(calcUi.stage!=="coeff")calcUi.stage="input";calcUi.expr="";calcUi.resultText="";calcUi.mode="";calcRender();return;}
+    if(k==="qr"){calcUi.mode="notice";calcUi.resultText="QR · 웹판 미지원";calcRender();return;}if(k==="VAR_C"){cwInsert("C");return;}if(k==="off"){calcOpen(false);return;}if(k==="insert"){cwMarkArgument();return;}if(k==="undo"){if(calcUi.undo.length){calcUi.expr=calcUi.undo.pop();calcUi.mode="";calcUi.resultText="";calcRender();}return;}if(k==="complexi"){calcUi.mode="err";calcUi.resultText="Complex 앱 입력은 아직 지원하지 않습니다";calcRender();return;}if(k==="negative"){calcUi.forceFresh=true;cwInsert("-");calcUi.forceFresh=false;return;}if(k==="ON"){calcUi.menu="";calcUi.app="calc";calcUi.stage="input";calcUi.expr="";calcUi.resultText="";calcUi.mode="";calcRender();return;}
+    if(k==="C"){calcUi.argument=null;calcUi.engConvert=false;calcUi.engShift=0;if(["simul","poly"].includes(calcUi.app)){calcUi.stage="coeff";calcUi.eqIndex=0;calcUi.eqData=[];}else if(calcUi.stage!=="coeff")calcUi.stage="input";calcUi.expr="";calcUi.resultText="";calcUi.mode="";calcRender();return;}
     if(k==="return"){if(calcUi.app==="solver"&&calcUi.stage!=="input"){calcUi.stage="input";calcUi.expr=calcUi.equation;calcUi.mode="";calcUi.resultText="";calcRender();}else cwMenu("home");return;}
-    if(calcUi.stage==="eqresult"&&["up","down","left","right","pageup","pagedown"].includes(k)){calcUi.resultIndex=Math.max(0,Math.min(calcUi.equationResults.length-1,calcUi.resultIndex+(["up","left","pageup"].includes(k)?-1:1)));calcRender();return;}
-    if(k==="left"||k==="right"||k==="up"||k==="down"){cwMove(k);return;}
+    if(calcUi.stage==="eqresult"&&["up","down","left","right","pageup","pagedown"].includes(k)){calcUi.eqStoreFeedback=false;calcUi.mode="notice";calcUi.resultIndex=Math.max(0,Math.min(calcUi.equationResults.length-1,calcUi.resultIndex+(["up","left","pageup"].includes(k)?-1:1)));calcRender();return;}
+    if(k==="left"||k==="right"||k==="up"||k==="down"||k==="jumpLeft"||k==="jumpRight"){calcUi.argument=null;cwMove(k);return;}
     if(k==="pageup"||k==="pagedown"){if(calcUi.history.length){calcUi.histIndex=Math.max(0,Math.min(calcUi.history.length-1,calcUi.histIndex+(k==="pageup"?-1:1)));calcUi.expr=calcUi.history[calcUi.histIndex];calcUi.mode="";calcUi.resultText="";calcRender();}return;}
     if(k==="back"){cwDelete();return;}
     if(k==="ok"||k==="eq"||k==="approx"){try{var x=calcUi;
       if(x.stage==="store"){x.vars[x.target]=calcEval(calcNormalize(x.expr));x.resultText=x.target+" = "+calcFmt(x.vars[x.target]);x.stage="input";x.mode="notice";}
       else if(x.stage==="def"){calcAst(calcNormalize(x.expr));x.functions[x.target]=calcNormalize(x.expr);x.resultText="함수 저장";x.stage="input";x.mode="notice";}
-      else if(x.stage==="coeff"){var v=x.expr.trim()?calcEval(calcNormalize(x.expr)):0;x.eqData[x.eqIndex++]=v;var count=x.app==="poly"?x.eqN+1:x.eqN*(x.eqN+1);if(x.eqIndex<count){x.expr="";x.resultText="다음 계수 입력";x.mode="notice";}else{if(x.app==="simul"){var rows=Array.from({length:x.eqN},(_,i)=>x.eqData.slice(i*(x.eqN+1),(i+1)*(x.eqN+1)));x.equationResults=calcSimultaneous(rows).map((v,i)=>"x"+(i+1)+" = "+calcFmt(v));}else{x.equationResults=calcPolynomial(x.eqData).map((v,i)=>"x"+(i+1)+" = "+(x.complexMode==="polar"&&v[1]!==0?calcFmt(Math.hypot(...v))+"∠"+calcFmt(Math.atan2(v[1],v[0])/(x.angle==="deg"?Math.PI/180:x.angle==="grad"?Math.PI/200:1)):calcFmt(v[0])+(v[1]===0?"":(v[1]>0?"+":"")+calcFmt(v[1])+"i")));}x.stage="eqresult";x.resultIndex=0;x.resultText="";x.mode="notice";x.expr="";}}
+      else if(x.stage==="coeff"){var v=x.expr.trim()?calcEval(calcNormalize(x.expr)):0;x.eqData[x.eqIndex++]=v;var count=x.app==="poly"?x.eqN+1:x.eqN*(x.eqN+1);if(x.eqIndex<count){x.expr="";x.resultText="다음 계수 입력";x.mode="notice";}else{if(x.app==="simul"){var rows=Array.from({length:x.eqN},(_,i)=>x.eqData.slice(i*(x.eqN+1),(i+1)*(x.eqN+1)));x.equationValues=calcSimultaneous(rows);x.equationResults=x.equationValues.map((v,i)=>"x"+(i+1)+" = "+calcFmt(v));}else{var roots=calcPolynomial(x.eqData);x.equationValues=roots.map(v=>v[1]===0?v[0]:null);x.equationResults=roots.map((v,i)=>"x"+(i+1)+" = "+(x.complexMode==="polar"&&v[1]!==0?calcFmt(Math.hypot(...v))+"∠"+calcFmt(Math.atan2(v[1],v[0])/(x.angle==="deg"?Math.PI/180:x.angle==="grad"?Math.PI/200:1)):calcFmt(v[0])+(v[1]===0?"":(v[1]>0?"+":"")+calcFmt(v[1])+"i")));}x.stage="eqresult";x.eqStoreFeedback=false;x.resultIndex=0;x.resultText="";x.mode="notice";x.expr="";}}
       else if(x.stage==="eqresult"){x.stage="coeff";x.eqIndex=0;x.eqData=[];x.expr="";x.mode="notice";x.resultText="새 계수 입력";}
-      else if(x.app==="solver"){if(x.stage==="input"||x.stage==="solved"){if(x.stage==="solved")x.expr=x.equation;x.equation=x.expr;calcEquation(x.equation);cwMenu("target");if(!calcMenuItems().length)throw Error("Variable ERROR · 미지수 없음");return;}var guess=calcEval(calcNormalize(x.expr)),res=calcSolve(x.equation,x.target,guess);x.lastVal=res.x;x.lastNum=calcFmt(res.x);x.solverResult=res;x.resultText=x.target+" = "+calcFmt(res.x)+" · L−R = "+calcFmt(res.residual);x.stage="solved";x.expr=x.equation;x.mode="notice";}
+      else if(x.app==="solver"){if(x.stage==="input"||x.stage==="solved"){if(x.stage==="solved")x.expr=x.equation;x.equation=x.expr;calcEquation(x.equation);cwMenu("target");if(!calcMenuItems().length)throw Error("Variable ERROR · 미지수 없음");return;}var guess=calcEval(calcNormalize(x.expr)),res=calcSolve(x.equation,x.target,guess);x.lastVal=res.x;x.lastNum=calcFmt(res.x);x.solverResult=res;x.lastSolve={equation:x.equation,target:x.target,guess};x.resultText=x.target+" = "+calcFmt(res.x)+" · L−R = "+calcFmt(res.residual);x.stage="solved";x.expr=x.equation;x.mode="notice";}
       else if(k==="approx"&&x.mode==="ok"){x.approx=true;x.displayFmt=null;}
-      else{var expr=calcNormalize(x.expr),a=calcAst(expr),v=calcEval(expr);x.history.push(expr);if(x.history.length>50)x.history.shift();x.histIndex=x.history.length-1;x.lastVal=v;x.lastNum=calcFmt(v);x.rational=calcRat(a);x.symbolic=cwSymbol(a);x.resultText=calcFmt(v);x.approx=k==="approx";x.displayFmt=null;x.mode="ok";}
+      else{var expr=calcNormalize(x.expr),a=calcAst(expr),v=calcEval(expr);x.history.push(expr);if(x.history.length>50)x.history.shift();x.histIndex=x.history.length;x.lastVal=v;x.lastNum=calcFmt(v);x.rational=calcRat(a);x.symbolic=cwSymbol(a);x.resultText=calcFmt(v);x.approx=k==="approx";x.displayFmt=null;x.mode="ok";}
     }catch(err){calcUi.menu="";calcUi.menuStack=[];if(calcUi.stage==="coeff"&&calcUi.eqIndex>0){var limit=calcUi.app==="poly"?calcUi.eqN+1:calcUi.eqN*(calcUi.eqN+1);if(calcUi.eqIndex>=limit)calcUi.eqIndex=limit-1;}calcUi.resultText=err.message||"Syntax ERROR";calcUi.mode="err";}calcRender();return;}
-    var op={add:"+",sub:"-",mul:"*",div:"/",sq:"²",equal:"=",negative:"-",ans:"Ans",fact:"!",percent:"%",inv:"^(-1)"};
+    if(calcUi.argument&&cwWrapArgument(k))return;var op={add:"+",sub:"-",mul:"*",div:"/",sq:"²",equal:"=",negative:"-",ans:"Ans",fact:"!",percent:"%",inv:"^(-1)"};
     if(k in op){cwInsert(op[k]);return;}if(k==="pow"){cwInsert("^()",2,0);return;}if(k==="exp10"){cwInsert("*10^()",5,0);return;}
     if(k==="frac"||k==="mixed"){cwFraction(k==="mixed");return;}
     if(["dms","logbase","root","nCr","nPr","deriv","integ","sum"].includes(k)){var fn=k;cwInsert(fn+(["mixed","dms","integ","sum"].includes(k)?"(,,)":"(,)"),fn.length+1,0);return;}
@@ -2231,7 +2264,7 @@
     calcUi.open = !!open;
     if (calcUi.open) {
       fitCalcViewport();
-      p.box.removeAttribute("hidden");if(p.box.dataset.calcMoved==="true"){var rect=p.box.getBoundingClientRect();cwPlacePopup(p.box,rect.left,rect.top);}
+      p.box.removeAttribute("hidden");if(p.box.dataset.calcCompact==="true"){document.querySelector("#fx-pen-toolbox[data-layout=compact].on .fx-pen-close")?.click();document.querySelector("#fx-case-aux-panel:not([hidden]) [aria-label='필통 접기']")?.click();}if(p.box.dataset.calcMoved==="true"){var rect=p.box.getBoundingClientRect();cwPlacePopup(p.box,rect.left,rect.top);}
       if (!was) {
         calcUi.returnFocus = focused;
         p.box.focus({preventScroll:true});
@@ -2303,7 +2336,7 @@
 #fxCalc{width:min(344px,calc(var(--calc-vv-width,100vw) - 12px))!important;max-width:calc(var(--calc-vv-width,100vw) - 12px)!important;max-height:calc(var(--calc-vv-height,100dvh) - 12px)!important}
 #fxCalc .cw-expr{position:absolute!important;left:0!important;top:0!important;opacity:0!important;width:1px!important;min-height:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;pointer-events:none!important}
 #fxCalc .cw-lcd{height:128px!important;min-height:128px!important;max-height:128px!important;overflow:hidden!important}
-#fxCalc [data-cw-natural]:not([hidden]){display:flex;align-items:center;min-height:50px;max-height:66px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;font:22px/1.15 system-ui;white-space:nowrap;padding:3px 1px;box-sizing:border-box}
+#fxCalc [data-cw-natural]:not([hidden]){display:flex;align-items:center;min-height:50px;max-height:95px;overflow:auto;scrollbar-width:none;font:22px/1.15 system-ui;white-space:nowrap;padding:3px 1px;box-sizing:border-box}
 #fxCalc [data-cw-natural]::-webkit-scrollbar{display:none}
 #fxCalc .cw-slot,#fxCalc .cw-template,#fxCalc .cw-token{display:inline-flex;align-items:center;vertical-align:middle;white-space:nowrap;min-width:0;flex:none}
 #fxCalc .cw-slot-active{background:#778b7050;border-radius:2px}
@@ -2318,7 +2351,7 @@
 #fxCalc .cw-rad{display:inline-flex;align-items:center}.cw-radsign{font-size:1.25em;line-height:1}.cw-radicand{border-top:1px solid currentColor;margin-left:-.12em;padding:.07em .13em 0}
 #fxCalc .cw-limits{display:inline-flex;flex-direction:column;align-items:center;line-height:1;font-size:.9em}.cw-limits .cw-upper,.cw-limits .cw-lower{font-size:.55em}
 #fxCalc .cw-selected{background:#a1aa94}
-#fxCalc [data-fx-calc-out]{max-height:40px;overflow:hidden;font-size:20px!important;white-space:nowrap;text-overflow:ellipsis}
+#fxCalc [data-fx-calc-out]{max-height:64px;overflow:auto;font-size:20px!important;white-space:nowrap}
 #fxCalc [data-fx-calc-out].is-err{color:#253129!important;font-size:13px!important;white-space:normal}
 #fxCalc [data-cw-menu]:not([hidden]){max-height:100px;overflow-y:auto;scrollbar-width:thin}
 #fxCalc .cw-key .cw-cap{overflow:hidden;max-width:100%;padding:2px;box-sizing:border-box;white-space:nowrap;font-size:clamp(10px,3.2vw,15px);letter-spacing:-.4px}
@@ -2327,13 +2360,15 @@
 #fxCalc .cw-key .cw-alt{font-size:8px;max-width:calc(100% - 3px);overflow:hidden;white-space:nowrap}
 #fxCalc .cw-mixedkey{display:inline-flex;align-items:center;gap:2px;line-height:.8}.cw-mixedkey b{display:flex;flex-direction:column;font-size:6px}.cw-mixedkey b span:first-child{border-bottom:1px solid currentColor}
 #fxCalc .cw-numeric .cw-cap{font-size:22px}#fxCalc .cw-numeric [data-fx-calc-key=format] .cw-cap{font-size:9px}#fxCalc .cw-numeric [data-fx-calc-key=exp10] .cw-cap{font-size:12px}#fxCalc .cw-numeric [data-fx-calc-key=eq] .cw-cap{font-size:14px}
-#fxCalc [data-cw-menu][data-cw-menu=home]:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;text-align:center}
+#fxCalc [data-cw-menu][data-cw-menu=home]:not([hidden]){max-height:132px;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;text-align:center}
 #fxCalc [data-cw-menu][data-cw-menu=home] button{display:flex;flex-direction:column;align-items:center;text-align:center!important;font-size:8px!important;line-height:1.05;padding:2px 1px!important;min-height:31px}
 #fxCalc .cw-app-icon{font:bold 13px/1 monospace;display:block}
 #fxCalc [data-cw-menu][data-cw-menu=variable]:not([hidden]){grid-template-columns:1fr 1fr}
 #fxCalc [data-cw-menu] button.cw-unavailable{opacity:.48}
 #fxCalc[data-cw-contrast=light] .cw-lcd{filter:contrast(.85)}#fxCalc[data-cw-contrast=dark] .cw-lcd{filter:contrast(1.25)}
-#fxCalc .cw-vibrate{background:transparent!important;color:#e6d7b9!important;border:0!important;font:10px system-ui;min-height:30px;padding:2px 8px!important;box-shadow:none!important}
+#fxCalc{z-index:250!important}
+#fxCalc .cw-slot-muted{color:#526050}
+#fxCalc .cw-vibrate{background:transparent!important;color:#e6d7b9!important;border:0!important;font:10px system-ui;min-height:44px;padding:2px 8px!important;box-shadow:none!important}
 #fxCalc .fx-calc-head{cursor:grab;touch-action:none;user-select:none}#fxCalc .fx-calc-head:active{cursor:grabbing}
 #fxCalc[data-calc-moved=true]{left:var(--cw-drag-left)!important;top:var(--cw-drag-top)!important;right:auto!important;bottom:auto!important;margin:0!important}
 `;
