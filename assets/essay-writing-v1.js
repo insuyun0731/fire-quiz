@@ -9,14 +9,14 @@ let counts={};try{counts=JSON.parse(localStorage.getItem(pageKey)||"{}")||{}}cat
 function save(){try{localStorage.setItem(pageKey,JSON.stringify(counts));return true}catch{return false}}
 function mk(tag,cls,text){const x=document.createElement(tag);if(cls)x.className=cls;if(text!=null)x.textContent=text;return x}
 const style=mk("style");style.textContent=`
-.essay-writing-card{box-sizing:border-box;margin:0 0 1rem;padding:clamp(.45rem,2vw,1rem);border:1px solid var(--line,#c9c4b6);border-radius:12px;background:var(--card,#fff);min-width:0}
+.essay-writing-card{box-sizing:border-box;margin:0 0 1rem;padding:clamp(.3rem,1vw,.65rem);border:1px solid var(--line,#c9c4b6);border-radius:12px;background:var(--card,#fff);min-width:0}
 .essay-writing-header{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;justify-content:space-between;margin-bottom:.55rem}
 .essay-writing-header h3{margin:0;font-size:1rem}
 .essay-writing-controls{display:flex;gap:.4rem;flex-wrap:wrap;margin:.3rem 0 .5rem}
 .essay-writing-controls button,.essay-writing-add{font:inherit;min-height:44px;padding:.35rem .6rem;border:1px solid currentColor;border-radius:.4rem;background:transparent;color:inherit;cursor:pointer}
 .essay-writing-controls button:disabled,.essay-writing-add:disabled{opacity:.5;cursor:default}
 .essay-writing-caption{font-size:.8rem;margin:.1rem 0 .6rem;opacity:.83}
-.essay-writing-page{box-sizing:border-box;position:relative;width:100%;max-width:680px;aspect-ratio:578/844;margin:1.65rem auto 1rem;border:4px double #37312a;background:#fffefb;color:#37312a;user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
+.essay-writing-page{box-sizing:border-box;position:relative;width:100%;max-width:1100px;aspect-ratio:578/844;margin:1.65rem auto 1rem;border:4px double #37312a;background:#fffefb;color:#37312a;user-select:none;-webkit-user-select:none;touch-action:pan-y pinch-zoom}
 .essay-writing-page::before{content:attr(data-page-label);position:absolute;right:0;top:-1.45rem;font-size:.8rem;color:var(--ink,#292722)}
 .essay-writing-row{box-sizing:border-box;height:calc(100% / 22);border-bottom:1px dotted #a6a49d;pointer-events:none}
 .essay-writing-row:last-child{border-bottom:0}
@@ -30,7 +30,10 @@ html[data-theme="dark"] .essay-writing-row,html[data-theme="dark"] .essay-writin
 html[data-theme="dark"] .essay-writing-page::before{color:#ebece7}
 html.fx-pen-input-on .essay-writing-page{touch-action:pan-y pinch-zoom}
 html.fx-pen-input-on.fx-stylus-gesture .essay-writing-page{touch-action:none}
-@media(max-width:420px){.essay-writing-card{padding:.35rem}.essay-writing-controls button{font-size:.85rem}}
+main.container:has(#essayWrap){width:100%;max-width:min(calc(100% - 12px),1180px)!important;padding-inline:clamp(6px,1.2vw,14px)!important;box-sizing:border-box}
+#essayWrap{display:block!important;min-width:0}
+#essayWrap > .essay-writing-card[hidden]{display:none!important}
+@media(max-width:420px){.essay-writing-card{padding:.25rem}.essay-writing-controls button{font-size:.85rem}}
 `;document.head.append(style);
 function addPage(host,key,prompt,i){
  const sheet=mk("div","essay-writing-page");sheet.dataset.key=key+"::writing-page-"+i;sheet.dataset.inkPrompt=prompt;sheet.dataset.pageLabel=i+"쪽";sheet.setAttribute("role","region");sheet.setAttribute("aria-label","답안지 "+i+"쪽, 22줄 필기 공간");
