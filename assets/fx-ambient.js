@@ -137,10 +137,12 @@
   TRACKS = GROUPS.reduce(function(list,g){return list.concat(TRACKS.filter(function(t){return t.group===g.id;}),NEW_TRACKS.filter(function(t){return t.group===g.id;}));},[]);
   var DJ_TRACKS = [
     { id: "bgm-dj-a", group: "dj", label: "A팀 연속 DJ 믹스", emoji: "🎚", file: BGM_DIR + "a-dj-mix-2026-12-24.mp3", note: "카페·펠트 피아노·공간음 · 15:27", fresh: true },
-    { id: "bgm-dj-c", group: "dj", label: "C팀 연속 DJ 믹스", emoji: "🎚", file: BGM_DIR + "c-team-dj-mix-2026-12-24.mp3", note: "재즈·보사·기타·공간음 · 16:39", fresh: true }
+    { id: "bgm-dj-b", group: "dj", label: "B팀 연속 DJ 믹스", emoji: "🎚", file: BGM_DIR + "b_dj_mix_01.mp3", note: "로파이·어쿠스틱·앰비언트 · 14:41", fresh: true },
+    { id: "bgm-dj-c", group: "dj", label: "C팀 연속 DJ 믹스", emoji: "🎚", file: BGM_DIR + "c-team-dj-mix-2026-12-24.mp3", note: "재즈·보사·기타·공간음 · 16:39", fresh: true },
+    { id: "bgm-dj-d", group: "dj", label: "D팀 연속 DJ 믹스", emoji: "🎚", file: BGM_DIR + "d-mix-01-continuous-focus.mp3", note: "카페·클래식·딥 포커스 · 15:34", fresh: true }
   ];
   var ALL_TRACKS = TRACKS.concat(DJ_TRACKS);
-  var DJ_GROUP = {id:"dj",emoji:"🎚",label:"연속 DJ 믹스 · 2개",note:"곡 사이가 미리 믹싱된 긴 음악"};
+  var DJ_GROUP = {id:"dj",emoji:"🎚",label:"연속 DJ 믹스 · 4개",note:"곡 사이가 미리 믹싱된 긴 음악"};
 
   /* ── 채널 2: 환경음·백색소음 ────────────────────────────────────
      2026-12-12 (윤인수 님 "백색소음도 하고") — 빗소리·모닥불·백색소음 3종에
@@ -244,7 +246,7 @@
   var SINGLE_DECK = IOS || /Android/i.test(navigator.userAgent || "") || Number(navigator.maxTouchPoints || 0) > 0;
   // Android native media volume works independently from Web Audio context suspension.
   var NATIVE_BGM = SINGLE_DECK && !IOS;
-  var ADVANCE_REV = "2026-12-25-60tracks-dj-isolated";
+  var ADVANCE_REV = "2026-12-25-60tracks-dj4-isolated";
   var XFADE = 4.0;                    /* 초 — 곡 끝 4초 전부터 겹쳐 넘긴다 */
   var envToken = 0;
   var bgmToken = 0;
