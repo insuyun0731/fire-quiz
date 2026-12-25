@@ -9424,7 +9424,9 @@
       hideErFloat();
     }
     saveTool();
-    if (!quiet) paint();
+    // On a small touch viewport the visible tool drawer can cover handwriting.
+    // Choosing a pen/laser folds the drawer while keeping ink mode active.
+    if (!quiet) { if (st.on && penViewport().compact) st.fold=true; paint(); }
   }
 
   function saveTool() {
