@@ -1898,299 +1898,92 @@
      · 탭바의 타이머 옆 [🧮] 로 열고 닫는다 (✕ · Esc · 바깥 누르기)
      · 사칙연산 · 괄호 · √ · x² · log · ln · ⌫ · C · =
      · eval 은 쓰지 않는다 — 아래 calcEval() 이 직접 토큰을 읽어 계산한다.  */
-  var calcUi = { open: false, expr: "", lastNum: null, lastVal: null, resultText: "", mode: "", bound: false };
-
-  var CALC_KEYS = [
-    { k: "C", t: "C", cls: "k-clear", label: "초기화" },
-    { k: "(", t: "(", label: "여는 괄호" },
-    { k: ")", t: ")", label: "닫는 괄호" },
-    { k: "back", t: "⌫", cls: "k-back", label: "한 글자 지우기" },
-    { k: "sqrt", t: "√", cls: "k-fn", label: "제곱근" },
-    { k: "sq", t: "x²", cls: "k-fn", label: "제곱" },
-    { k: "log", t: "log", cls: "k-fn", label: "상용로그" },
-    { k: "ln", t: "ln", cls: "k-fn", label: "자연로그" },
-    { k: "7", t: "7" }, { k: "8", t: "8" }, { k: "9", t: "9" },
-    { k: "div", t: "÷", cls: "k-op", label: "나누기" },
-    { k: "4", t: "4" }, { k: "5", t: "5" }, { k: "6", t: "6" },
-    { k: "mul", t: "×", cls: "k-op", label: "곱하기" },
-    { k: "1", t: "1" }, { k: "2", t: "2" }, { k: "3", t: "3" },
-    { k: "sub", t: "−", cls: "k-op", label: "빼기" },
-    { k: "0", t: "0" }, { k: ".", t: "." },
-    { k: "add", t: "+", cls: "k-op", label: "더하기" },
-    { k: "eq", t: "=", cls: "k-eq", label: "계산" }
+  /* Independent scientific calculator, fx-991CW-style keypad and Solver. No eval. */
+  var calcUi={open:false,expr:"",lastNum:null,lastVal:null,resultText:"",mode:"",bound:false,shift:false,angle:"deg",fmt:"auto",app:"calc",stage:"input",menu:"",menuIndex:0,target:"x",equation:"",vars:{A:0,B:0,C:0,D:0,E:0,F:0,x:0,y:0,z:0},history:[],histIndex:0,cur:0,functions:{f:"x",g:"x"}};
+  var CALC_KEYS=[
+    ["ON","ON",""],["home","HOME",""],["up","▲",""],["pageup","⇈",""],["settings","SETTINGS",""],["return","↶",""],["left","◀",""],["ok","OK",""],["right","▶",""],["pagedown","⇊",""],
+    ["shift","SHIFT",""],["variable","VARIABLE",""],["function","f(x)","FUNCTION"],["down","▼",""],["catalog","CATALOG",""],["tools","TOOLS",""],
+    ["x","x",""],["frac","▭⁄▭","대분수"],["sqrt","√▭","ⁿ√"],["pow","▭^▭","x⁻¹"],["sq","x²","log"],["logbase","logₐ▭","ln"],
+    ["ans","Ans",""],["sin","sin","sin⁻¹"],["cos","cos","cos⁻¹"],["tan","tan","tan⁻¹"],["(","(","="],[")",")",","],
+    ["7","7","π"],["8","8","e"],["9","9",""],["back","DEL","INS"],["C","AC",""],
+    ["4","4","A"],["5","5","B"],["6","6","C"],["mul","×",""],["div","÷",""],
+    ["1","1","D"],["2","2","E"],["3","3","F"],["add","+",""],["sub","−","(-)"],
+    ["0","0","x"],[".",".","y"],["exp10","×10ˣ","z"],["format","FORMAT",""],["eq","EXE","≈"]
   ];
-
-  function calcLog10(x) {
-    return (Math.log10 ? Math.log10(x) : Math.log(x) / Math.LN10);
+  function calcAst(raw){
+    var s=String(raw).replace(/−/g,"-").replace(/×/g,"*").replace(/÷/g,"/").replace(/√/g,"sqrt").replace(/π/g,"pi"),t=[],i=0,m;
+    while(i<s.length){if(/\s/.test(s[i])){i++;continue;}var r=s.slice(i);
+      if(m=r.match(/^(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?/)){t.push({k:"n",v:m[0]});i+=m[0].length;continue;}
+      if(m=r.match(/^(?:asin|acos|atan|sqrt|cbrt|root|frac|mixed|logbase|log|ln|sin|cos|tan|abs|exp|fact|nCr|nPr|pi|Ans|f|g|[A-Fxyz]|e)/)){t.push({k:"id",v:m[0]});i+=m[0].length;continue;}
+      if("+-*/^(),²!□".includes(s[i])){t.push({k:s[i]});i++;continue;}throw Error("잘못된 문자: "+s[i]);}
+    if(t.length>400)throw Error("식이 너무 깁니다");var p=0,peek=()=>t[p],at=k=>peek()?.k===k,take=k=>at(k)?(p++,true):false,expect=k=>{if(!take(k))throw Error("괄호 또는 입력 확인");};
+    function expr(){var a=term();while(at("+")||at("-")){var op=t[p++].k;a={k:op,a,b:term()};}return a;}
+    function term(){var a=unary();while(at("*")||at("/")||at("n")||at("id")||at("(")){var op=at("*")||at("/")?t[p++].k:"*";a={k:op,a,b:unary()};}return a;}
+    function unary(){if(take("-"))return{k:"neg",a:unary()};if(take("+"))return unary();return power();}
+    function power(){var a=primary();while(at("²")||at("!")){a={k:t[p++].k,a};}if(take("^"))a={k:"^",a,b:unary()};return a;}
+    function primary(){if(take("(")){var a=expr();expect(")");return{k:"group",a};}var u=t[p++];if(!u)throw Error("수식 입력 필요");if(u.k==="n"||u.k==="□")return u;if(u.k!=="id")throw Error("수식 오류");if(["pi","e","Ans","A","B","C","D","E","F","x","y","z"].includes(u.v))return u;expect("(");var args=[expr()];while(take(","))args.push(expr());expect(")");return{k:"fn",v:u.v,args};}
+    var a=expr();if(p!==t.length)throw Error("수식 끝 확인");return a;
   }
-
-  /* 문자열 → 토큰 (숫자 · 연산자 · 괄호 · 제곱 · 함수) */
-  function calcTokens(str) {
-    var out = [], i = 0, s = String(str || "");
-    while (i < s.length) {
-      var c = s.charAt(i);
-      if (c === " " || c === "\n" || c === "\t") { i++; continue; }
-      if ((c >= "0" && c <= "9") || c === ".") {
-        var j = i, dot = false;
-        while (j < s.length) {
-          var d = s.charAt(j);
-          if (d >= "0" && d <= "9") { j++; }
-          else if (d === "." && !dot) { dot = true; j++; }
-          else break;
-        }
-        /* 1e+21 같은 지수 표기 — 다시 계산에 넣을 때 대비 */
-        if (s.charAt(j) === "e" || s.charAt(j) === "E") {
-          var k2 = j + 1;
-          if (s.charAt(k2) === "+" || s.charAt(k2) === "-") k2++;
-          var digits = 0;
-          while (s.charAt(k2) >= "0" && s.charAt(k2) <= "9") { k2++; digits++; }
-          if (digits) j = k2;
-        }
-        var num = parseFloat(s.slice(i, j));
-        if (!isFinite(num)) throw new Error("num");
-        out.push({ t: "num", v: num });
-        i = j;
-        continue;
-      }
-      if (c === "+" || c === "-" || c === "×" || c === "*" || c === "÷" || c === "/") {
-        out.push({ t: "op", v: c === "*" ? "×" : (c === "/" ? "÷" : c) });
-        i++; continue;
-      }
-      if (c === "(") { out.push({ t: "(" }); i++; continue; }
-      if (c === ")") { out.push({ t: ")" }); i++; continue; }
-      if (c === "²") { out.push({ t: "sq" }); i++; continue; }
-      if (c === "√") { out.push({ t: "fn", v: "sqrt" }); i++; continue; }
-      if (s.substr(i, 3) === "log") { out.push({ t: "fn", v: "log" }); i += 3; continue; }
-      if (s.substr(i, 2) === "ln") { out.push({ t: "fn", v: "ln" }); i += 2; continue; }
-      throw new Error("char");
-    }
-    return out;
+  function calcEvalAst(a,vs,depth){vs=vs||calcUi.vars;depth=depth||0;if(depth>12)throw Error("순환함수");
+    var n,v,w,f,ev=b=>calcEvalAst(b,vs,depth),rad=calcUi.angle==="deg"?Math.PI/180:calcUi.angle==="grad"?Math.PI/200:1;
+    switch(a.k){case"n":n=Number(a.v);break;case"id":n=a.v==="pi"?Math.PI:a.v==="e"?Math.E:a.v==="Ans"?(calcUi.lastVal??0):vs[a.v];break;case"group":n=ev(a.a);break;case"neg":n=-ev(a.a);break;case"²":n=ev(a.a)**2;break;case"!":n=factorial(ev(a.a));break;case"+":n=ev(a.a)+ev(a.b);break;case"-":n=ev(a.a)-ev(a.b);break;case"*":n=ev(a.a)*ev(a.b);break;case"/":w=ev(a.b);if(w===0)throw Error("0으로 나눌 수 없음");n=ev(a.a)/w;break;case"^":n=ev(a.a)**ev(a.b);break;case"fn":
+      v=ev(a.args[0]);w=a.args.length>1?ev(a.args[1]):NaN;f=a.v;
+      if(f==="mixed"&&a.args.length!==3)throw Error("인수 3개 필요");if(["frac","root","logbase","nCr","nPr"].includes(f)&&a.args.length!==2)throw Error("인수 2개 필요");if(!["mixed","frac","root","logbase","nCr","nPr"].includes(f)&&a.args.length!==1)throw Error("인수 1개 필요");
+      if(f==="mixed"){var den=ev(a.args[2]);if(den===0)throw Error("0으로 나눌 수 없음");n=v+(v<0?-1:1)*w/den;}else if(f==="frac"){if(w===0)throw Error("0으로 나눌 수 없음");n=v/w;}else if(f==="logbase")n=Math.log(w)/Math.log(v);else if(f==="root")n=w<0&&Number.isInteger(v)&&Math.abs(v%2)===1?-((-w)**(1/v)):w**(1/v);
+      else if(f==="sin"||f==="cos"||f==="tan"){if(f==="tan"&&Math.abs(Math.cos(v*rad))<1e-14)throw Error("탄젠트 정의역");n=Math[f](v*rad);if(Math.abs(n)<1e-15)n=0;}
+      else if(["asin","acos","atan"].includes(f))n=Math[f](v)/rad;else if(f==="log")n=Math.log10(v);else if(f==="ln")n=Math.log(v);else if(f==="fact")n=factorial(v);else if(f==="nCr"||f==="nPr"){if(!Number.isInteger(v)||!Number.isInteger(w)||w<0||v<w||v>170)throw Error("정수 범위 오류");n=1;for(var j=0;j<w;j++)n*=f==="nCr"?(v-j)/(j+1):v-j;}
+      else if(f==="f"||f==="g")n=calcEvalAst(calcAst(calcUi.functions[f]),Object.assign({},vs,{x:v}),depth+1);
+      else if(["sqrt","cbrt","abs","exp"].includes(f))n=Math[f](v);else throw Error("미지원 함수");break;default:throw Error("수식 오류");}
+    if(!Number.isFinite(n))throw Error("정의역 또는 계산 범위 오류");return n;
   }
-
-  /* 안전한 수식 계산기 — eval 없이 재귀 하강으로 읽는다
-       expr   := term (('+'|'-') term)*
-       term   := unary (('×'|'÷') unary | unary)*      ← 2(3+4), 2√9 같은 붙임곱
-       unary  := ('-'|'+') unary | power
-       power  := primary '²'*
-       primary:= 숫자 | '(' expr ')' | ('√'|'log'|'ln') primary   */
-  function calcEval(str) {
-    var toks = calcTokens(str);
-    if (!toks.length) throw new Error("empty");
-    var p = 0;
-    function peek() { return toks[p]; }
-    function isOp(v) { var t = toks[p]; return !!t && t.t === "op" && (!v || t.v === v); }
-    function parseExpr() {
-      var v = parseTerm();
-      while (isOp("+") || isOp("-")) {
-        var op = toks[p].v; p++;
-        var r = parseTerm();
-        v = op === "+" ? v + r : v - r;
-      }
-      return v;
-    }
-    function parseTerm() {
-      var v = parseUnary();
-      for (;;) {
-        if (isOp("×") || isOp("÷")) {
-          var op = toks[p].v; p++;
-          var r = parseUnary();
-          if (op === "÷" && r === 0) throw new Error("zero");
-          v = op === "×" ? v * r : v / r;
-        } else if (peek() && (peek().t === "num" || peek().t === "(" || peek().t === "fn")) {
-          v = v * parseUnary();          /* 묵시적 곱셈 */
-        } else break;
-      }
-      return v;
-    }
-    function parseUnary() {
-      if (isOp("-")) { p++; return -parseUnary(); }
-      if (isOp("+")) { p++; return parseUnary(); }
-      return parsePower();
-    }
-    function parsePower() {
-      var v = parsePrimary();
-      while (peek() && peek().t === "sq") { p++; v = v * v; }
-      return v;
-    }
-    function parsePrimary() {
-      var t = peek();
-      if (!t) throw new Error("eof");
-      if (t.t === "num") { p++; return t.v; }
-      if (t.t === "(") {
-        p++;
-        var v = parseExpr();
-        if (!peek() || peek().t !== ")") throw new Error("paren");
-        p++;
-        return v;
-      }
-      if (t.t === "fn") {
-        p++;
-        var arg = parsePrimary();
-        if (t.v === "sqrt") {
-          if (arg < 0) throw new Error("domain");
-          return Math.sqrt(arg);
-        }
-        if (!(arg > 0)) throw new Error("domain");
-        return t.v === "log" ? calcLog10(arg) : Math.log(arg);
-      }
-      throw new Error("bad");
-    }
-    var val = parseExpr();
-    if (p !== toks.length) throw new Error("trail");
-    if (typeof val !== "number" || !isFinite(val)) throw new Error("inf");
-    return val;
+  function factorial(n){if(!Number.isInteger(n)||n<0||n>170)throw Error("팩토리얼 범위 오류");var v=1;for(var i=2;i<=n;i++)v*=i;return v;}
+  function calcEval(str,vs){return calcEvalAst(calcAst(str),vs);}
+  function calcNormalize(s){var t=String(s||"").trim();var open=(t.match(/\(/g)||[]).length-(t.match(/\)/g)||[]).length;while(open-->0)t+=")";return t;}
+  function calcFmt(v){if(!Number.isFinite(v))return "오류";if(v===0)return"0";return String(Number(v.toPrecision(12)));}
+  function calcRat(a){var gcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){var c=a%b;a=b;b=c;}return a||1n;},red=(n,d)=>{if(!d)throw 0;if(d<0n){n=-n;d=-d;}var g=gcd(n,d);return[n/g,d/g];};
+    function go(a){if(a.k==="n"){var m=a.v.match(/^(\d*\.?\d*)(?:[eE]([+-]?\d+))?$/);if(!m)throw 0;var [i,f=""]=m[1].split("."),p=Number(m[2]||0)-f.length;if(Math.abs(p)>50)throw 0;var n=BigInt((i||"0")+f);return p>=0?[n*10n**BigInt(p),1n]:red(n,10n**BigInt(-p));}
+      if(a.k==="group")return go(a.a);if(a.k==="neg"){var [n,d]=go(a.a);return[-n,d];}if(a.k==="fn"&&a.v==="mixed"){var whole=go(a.args[0]),part=go({k:"fn",v:"frac",args:a.args.slice(1)});return red(whole[0]*part[1]+(whole[0]<0n?-1n:1n)*part[0]*whole[1],whole[1]*part[1]);}if(a.k==="fn"&&a.v==="frac")a={k:"/",a:a.args[0],b:a.args[1]};var [n,d]=go(a.a);if(a.k==="²")return red(n*n,d*d);var [m,e]=go(a.b);if(a.k==="+")return red(n*e+m*d,d*e);if(a.k==="-")return red(n*e-m*d,d*e);if(a.k==="*")return red(n*m,d*e);if(a.k==="/")return red(n*e,d*m);if(a.k==="^"&&e===1n&&m>=-50n&&m<=50n)return m>=0?red(n**m,d**m):red(d**(-m),n**(-m));throw 0;}
+    try{var r=go(a);if(r[0].toString().length+r[1].toString().length>80)return null;return r;}catch(e){return null;}
   }
-
-  function calcFmt(v) {
-    if (typeof v !== "number" || !isFinite(v)) return "오류";
-    if (v === 0) return "0";
-    var a = Math.abs(v);
-    if (a >= 1e12 || a < 1e-9) {
-      return v.toExponential(6).replace(/\.?0+e/, "e").replace("e+", "e");
-    }
-    return String(Number(v.toPrecision(12)));
+  function calcMath(a){if(a.k==="□")return "<mo>□</mo>";var op={"*":"×","/":"÷","+":"+","-":"−"};if(a.k==="n")return "<mn>"+a.v+"</mn>";if(a.k==="id")return "<mi>"+(a.v==="pi"?"π":a.v)+"</mi>";if(a.k==="neg")return "<mrow><mo>−</mo>"+calcMath(a.a)+"</mrow>";if(a.k==="group")return "<mrow><mo>(</mo>"+calcMath(a.a)+"<mo>)</mo></mrow>";if(a.k==="²")return "<msup><mrow>"+calcMath(a.a)+"</mrow><mn>2</mn></msup>";if(a.k==="!")return "<mrow>"+calcMath(a.a)+"<mo>!</mo></mrow>";if(a.k==="^")return "<msup><mrow>"+calcMath(a.a)+"</mrow><mrow>"+calcMath(a.b)+"</mrow></msup>";if(a.k==="/"||(a.k==="fn"&&a.v==="frac")){var [n,d]=a.k==="/"?[a.a,a.b]:a.args;return"<mfrac><mrow>"+calcMath(n)+"</mrow><mrow>"+calcMath(d)+"</mrow></mfrac>";}if(a.k==="fn"){if(a.v==="mixed")return "<mrow>"+calcMath(a.args[0])+"<mfrac><mrow>"+calcMath(a.args[1])+"</mrow><mrow>"+calcMath(a.args[2])+"</mrow></mfrac></mrow>";if(a.v==="sqrt")return "<msqrt>"+calcMath(a.args[0])+"</msqrt>";if(a.v==="root")return"<mroot><mrow>"+calcMath(a.args[1])+"</mrow><mrow>"+calcMath(a.args[0])+"</mrow></mroot>";if(a.v==="logbase")return"<mrow><msub><mi>log</mi><mrow>"+calcMath(a.args[0])+"</mrow></msub><mo>(</mo>"+calcMath(a.args[1])+"<mo>)</mo></mrow>";return"<mrow><mi>"+a.v+"</mi><mo>(</mo>"+a.args.map(calcMath).join("<mo>,</mo>")+"<mo>)</mo></mrow>";}return"<mrow>"+calcMath(a.a)+"<mo>"+op[a.k]+"</mo>"+calcMath(a.b)+"</mrow>";}
+  function calcSolve(s,key,initial){
+    var q=String(s).split("=");if(q.length>2||!q[0]||q.length===2&&!q[1])throw Error("방정식 입력 확인");var a=calcAst(calcNormalize(q[0])),b=calcAst(calcNormalize(q[1]||"0")),get=x=>{var v=Object.assign({},calcUi.vars,{[key]:x}),l=calcEvalAst(a,v),r=calcEvalAst(b,v);return {f:l-r,l,r};},x=initial;
+    function good(y){return Math.abs(y.f)<=1e-10*Math.max(1,Math.min(Math.abs(y.l),Math.abs(y.r)));}
+    for(var i=0;i<200;i++){var y;try{y=get(x);}catch(e){throw Error("초기값 또는 정의역 오류");}if(good(y)){var drift=Math.max(1,Math.abs(x))*1e-7;try{var a1=get(x-drift),a2=get(x+drift);if(good(a1)&&good(a2)&&a1.f===y.f&&a2.f===y.f)throw Error("해가 유일하지 않음");}catch(e){if(e.message==="해가 유일하지 않음")throw e;}return{x,residual:y.f};}
+      var h=1e-5*Math.max(1,Math.abs(x)),d;try{d=(get(x+h).f-get(x-h).f)/(2*h);}catch(e){try{d=(get(x+h).f-y.f)/h;}catch(e2){d=NaN;}}if(!Number.isFinite(d)||Math.abs(d)<1e-15)throw Error("수렴 실패 · 초기값 변경");var step=y.f/d,accepted=false;for(var n=0;n<24;n++){var nx=x-step;try{if(Number.isFinite(nx)&&Math.abs(get(nx).f)<Math.abs(y.f)){x=nx;accepted=true;break;}}catch(e){}step/=2;}if(!accepted)throw Error("수렴 실패 · 초기값 변경");}
+    throw Error("수렴 실패 · 해 없음으로 단정할 수 없음");
   }
-
-  /* 끝에 붙은 연산자를 떼고, 닫히지 않은 괄호를 닫아 준다 */
-  function calcNormalize(s) {
-    var t = String(s || "").replace(/[+\-×÷]+$/, "");
-    var open = (t.match(/\(/g) || []).length - (t.match(/\)/g) || []).length;
-    while (open-- > 0) t += ")";
-    return t;
+  function calcPanel(){return document.getElementById("fxCalc");}
+  function calcParts(){var box=calcPanel();return box?{box,expr:box.querySelector("[data-fx-calc-expr]"),out:box.querySelector("[data-fx-calc-out]"),natural:box.querySelector("[data-cw-natural]"),status:box.querySelector("[data-cw-status]"),menu:box.querySelector("[data-cw-menu]")}:null;}
+  function calcMenuItems(){switch(calcUi.menu){case"home":return[["Calculate","appcalc"],["Equation","equation"]];case"equation":return[["Solver","solver"]];case"settings":return[["Angle Unit: Degree","deg"],["Angle Unit: Radian","rad"],["Angle Unit: Gradian","grad"],["MathI/MathO","auto"],["Decimal output","decimal"]];case"format":return[["Standard · 분수","auto"],["Decimal · 소수","decimal"],["Scientific · 지수","sci"]];case"target":return Object.keys(calcUi.vars).filter(k=>calcUi.equation.includes(k)).map(k=>[k,"target:"+k]);case"variable":return Object.keys(calcUi.vars).map(k=>[k+" = "+calcFmt(calcUi.vars[k]),"var:"+k]);case"catalog":return[["abs(▭)","abs"],["nCr(▭,▭)","nCr"],["nPr(▭,▭)","nPr"],["▭!","fact"],["e^▭","exp"],["³√▭","cbrt"],["π","pi"],["e","e"]];case"function":return[["입력 f(x)","f"],["입력 g(x)","g"],["정의 f(x)","def:f"],["정의 g(x)","def:g"]];case"tools":return[["Solver","solver"],["Calculate","appcalc"]];default:return[];}}
+  function calcRender(){var p=calcParts();if(!p)return;if(p.expr.value!==calcUi.expr)p.expr.value=calcUi.expr;
+    p.status.textContent=(calcUi.app==="solver"?"Equation · Solver":"Calculate")+" · "+calcUi.angle.toUpperCase()+(calcUi.shift?" · SHIFT":"")+(calcUi.stage==="initial"?" · 초기값 "+calcUi.target:calcUi.stage==="store"?" · 변수 "+calcUi.target:"");
+    p.box.dataset.shift=String(calcUi.shift);p.menu.hidden=!calcUi.menu;p.menu.replaceChildren();
+    if(calcUi.menu){calcMenuItems().forEach((it,i)=>{var b=document.createElement("button");b.type="button";b.dataset.fxCalcKey="select:"+it[1];b.className=i===calcUi.menuIndex?"selected":"";b.textContent=it[0];p.menu.append(b);});}
+    p.natural.textContent="";if(calcUi.expr){try{var html=calcUi.expr.split("=").map(s=>calcMath(calcAst(calcNormalize(s).replace(/\(,/g,"(□,").replace(/,,/g,",□,").replace(/,\)/g,",□)").replace(/\(\)/g,"(□)")))).join("<mo>=</mo>");p.natural.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML">'+html+"</math>";}catch(e){}}
+    p.out.classList.toggle("is-err",calcUi.mode==="err");p.out.textContent=calcUi.resultText||"";
+    if(calcUi.mode==="ok"&&calcUi.app==="calc"&&calcUi.lastVal!==null){var r=calcUi.rational,v=calcUi.lastVal;if(calcUi.fmt==="sci")p.out.textContent=v.toExponential(10);else if(calcUi.fmt==="decimal"||!r||r[1]===1n)p.out.textContent=calcFmt(v);else p.out.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>'+r[0]+'</mn><mn>'+r[1]+'</mn></mfrac></math>';}
   }
-
-  function calcPanel() { return document.getElementById("fxCalc"); }
-  function calcParts() {
-    var box = calcPanel();
-    if (!box) return null;
-    return {
-      box: box,
-      expr: box.querySelector("[data-fx-calc-expr]"),
-      out: box.querySelector("[data-fx-calc-out]")
-    };
+  function cwInsert(v,selStart,selLength){var p=calcParts(),e=p.expr,a=e.selectionStart??calcUi.expr.length,b=e.selectionEnd??a; if(calcUi.mode==="ok"&&calcUi.app==="calc"&&!/^[+\-*/^²!]/.test(v)){calcUi.expr="";a=b=0;}else if(calcUi.mode==="ok"&&calcUi.app==="calc"){calcUi.expr="Ans";a=b=3;}calcUi.expr=calcUi.expr.slice(0,a)+v+calcUi.expr.slice(b);calcUi.mode="";calcUi.resultText="";calcRender();e.focus({preventScroll:true});e.setSelectionRange(a+(selStart??v.length),a+(selStart??v.length)+(selLength||0));}
+  function cwMenu(m){calcUi.menu=m;calcUi.menuIndex=0;calcRender();}
+  function calcPress(k){var p=calcParts(),e=p.expr;if(k==="shift"){calcUi.shift=!calcUi.shift;calcRender();return;}if(calcUi.shift){var map={"7":"pi","8":"e","4":"A","5":"B","6":"C","1":"D","2":"E","3":"F","0":"x",".":"y","exp10":"z","(":"equal",")":",","sqrt":"root","pow":"inv","sq":"log","logbase":"ln","sin":"asin","cos":"acos","tan":"atan","sub":"negative","eq":"approx","frac":"mixed"};k=map[k]||k;calcUi.shift=false;}
+    if(k.startsWith("select:")){var v=k.slice(7);calcUi.menu="";if(v==="equation"){cwMenu("equation");return;}if(v==="solver"||v==="appcalc"){calcUi.app=v==="solver"?"solver":"calc";calcUi.stage="input";calcUi.expr="";calcUi.resultText="";calcUi.mode="";}else if(["deg","rad","grad"].includes(v))calcUi.angle=v;else if(["auto","decimal","sci"].includes(v))calcUi.fmt=v;else if(v.startsWith("target:")){calcUi.target=v.slice(7);calcUi.stage="initial";calcUi.expr=String(calcUi.vars[calcUi.target]);calcUi.resultText="초기값을 입력하고 EXE";}else if(v.startsWith("var:")){var a=v.slice(4);if(calcUi.mode==="ok"&&calcUi.lastVal!==null){calcUi.vars[a]=calcUi.lastVal;calcUi.resultText=a+" = "+calcFmt(calcUi.lastVal);}else {calcUi.target=a;calcUi.stage="store";calcUi.expr=String(calcUi.vars[a]);calcUi.resultText="변수값 입력 후 EXE";}}else if(v.startsWith("def:")){calcUi.stage="def";calcUi.target=v.slice(4);calcUi.expr=calcUi.functions[calcUi.target];calcUi.resultText="함수식 입력 후 EXE";}else{return calcPress(v);}calcRender();e.focus({preventScroll:true});e.select();return;}
+    if(calcUi.menu){var items=calcMenuItems();if(k==="ok"||k==="eq"){if(items[calcUi.menuIndex])calcPress("select:"+items[calcUi.menuIndex][1]);return;}if(k==="up"||k==="left"||k==="pageup"||k==="down"||k==="right"||k==="pagedown"){calcUi.menuIndex=(calcUi.menuIndex+items.length+((k==="up"||k==="left"||k==="pageup")?-1:1))%items.length;calcRender();return;}if(k==="return"||k==="C"){calcUi.menu="";calcRender();return;}}
+    if(["home","settings","variable","function","catalog","tools","format"].includes(k)){cwMenu(k);return;}
+    if(k==="ON"){calcUi.menu="";calcUi.app="calc";calcUi.stage="input";calcUi.expr="";calcUi.resultText="";calcUi.mode="";calcRender();return;}
+    if(k==="C"){calcUi.stage="input";calcUi.expr="";calcUi.resultText="";calcUi.mode="";calcRender();return;}
+    if(k==="return"){if(calcUi.app==="solver"&&calcUi.stage!=="input"){calcUi.stage="input";calcUi.expr=calcUi.equation;calcUi.mode="";calcUi.resultText="";calcRender();}else cwMenu("home");return;}
+    if(k==="left"||k==="right"||k==="up"||k==="down"){e.focus({preventScroll:true});var a=e.selectionStart,b=e.selectionEnd;if(k==="left"||k==="right"){var n=Math.max(0,Math.min(e.value.length,k==="left"?a-1:b+1));e.setSelectionRange(n,n);}else {var ix=e.value.indexOf(",",a);if(ix>=0)e.setSelectionRange(ix+1,ix+1);else {var n=k==="up"?Math.max(0,e.value.lastIndexOf("(",a)+1):e.value.length;e.setSelectionRange(n,n);}}return;}
+    if(k==="pageup"||k==="pagedown"){if(calcUi.history.length){calcUi.histIndex=Math.max(0,Math.min(calcUi.history.length-1,calcUi.histIndex+(k==="pageup"?-1:1)));calcUi.expr=calcUi.history[calcUi.histIndex];calcUi.mode="";calcUi.resultText="";calcRender();}return;}
+    if(k==="back"){var a=e.selectionStart,b=e.selectionEnd;if(a===b&&a>0)a--;calcUi.expr=calcUi.expr.slice(0,a)+calcUi.expr.slice(b);calcUi.mode="";calcUi.resultText="";calcRender();e.focus({preventScroll:true});e.setSelectionRange(a,a);return;}
+    if(k==="ok"||k==="eq"||k==="approx"){try{if(calcUi.stage==="store"){calcUi.vars[calcUi.target]=calcEval(calcNormalize(calcUi.expr));calcUi.resultText=calcUi.target+" = "+calcFmt(calcUi.vars[calcUi.target]);calcUi.stage="input";}else if(calcUi.stage==="def"){calcAst(calcNormalize(calcUi.expr));calcUi.functions[calcUi.target]=calcNormalize(calcUi.expr);calcUi.resultText="함수 저장";calcUi.stage="input";}else if(calcUi.app==="solver"){if(calcUi.stage==="input"||calcUi.stage==="solved"){if(calcUi.stage==="solved")calcUi.expr=calcUi.equation;calcUi.equation=calcUi.expr;var q=calcUi.equation.split("=");if(q.length>2)throw Error("등호는 1개만");q.forEach(s=>calcAst(calcNormalize(s)));cwMenu("target");if(!calcMenuItems().length)throw Error("미지수 없음");return;}var guess=calcEval(calcNormalize(calcUi.expr));var res=calcSolve(calcUi.equation,calcUi.target,guess);calcUi.vars[calcUi.target]=res.x;calcUi.lastVal=res.x;calcUi.lastNum=calcFmt(res.x);calcUi.resultText=calcUi.target+" = "+calcFmt(res.x)+" · L−R = "+calcFmt(res.residual);calcUi.stage="solved";calcUi.expr=calcUi.equation;}
+      else{var expr=calcNormalize(calcUi.expr),a=calcAst(expr),v=calcEvalAst(a);calcUi.history.push(expr);if(calcUi.history.length>50)calcUi.history.shift();calcUi.histIndex=calcUi.history.length;calcUi.lastVal=v;calcUi.lastNum=calcFmt(v);calcUi.rational=calcRat(a);calcUi.resultText=calcFmt(v);if(k==="approx")calcUi.fmt="decimal";}calcUi.mode="ok";}catch(err){calcUi.menu="";calcUi.resultText=err.message||"수식 오류";calcUi.mode="err";}calcRender();return;}
+    var op={add:"+",sub:"-",mul:"*",div:"/",sq:"²",equal:"=",negative:"-",ans:"Ans",fact:"!",inv:"^(-1)"};
+    if(k in op){cwInsert(op[k]);return;}if(k==="pow"){cwInsert("^() ",2,0);return;}if(k==="exp10"){cwInsert("*10^()",5,0);return;}
+    if(["frac","mixed","logbase","root","nCr","nPr"].includes(k)){var fn=k;cwInsert(fn+(k==="mixed"?"(,,)":"(,)"),fn.length+1,0);return;}
+    if(["sqrt","sin","cos","tan","asin","acos","atan","log","ln","abs","exp","cbrt","f","g"].includes(k)){cwInsert(k+"()",k.length+1,0);return;}
+    if(/^[0-9.A-Fxyz(),]$/.test(k)||k==="pi"||k==="e")cwInsert(k);
   }
-
-  function calcRender() {
-    var p = calcParts();
-    if (!p) return;
-    var shown = calcUi.expr || "0";
-    if (p.expr.textContent !== shown) p.expr.textContent = shown;
-    p.expr.scrollLeft = p.expr.scrollWidth;
-
-    if (calcUi.mode === "err") {
-      p.out.textContent = "수식 오류";
-      p.out.classList.add("is-err");
-      return;
-    }
-    p.out.classList.remove("is-err");
-    var text = calcUi.resultText;
-    if (!text && calcUi.expr) {
-      try { text = calcFmt(calcEval(calcNormalize(calcUi.expr))); } catch (e) { text = calcUi.lastVal === null ? "" : calcFmt(calcUi.lastVal); }
-    }
-    if (p.out.textContent !== text) p.out.textContent = text;
-  }
-
-  function calcLastChar() { return calcUi.expr.slice(-1); }
-  function calcDigitLike() {
-    var c = calcLastChar();
-    return (c >= "0" && c <= "9") || c === "." || c === ")" || c === "²";
-  }
-  function calcOpenParens() {
-    var o = (calcUi.expr.match(/\(/g) || []).length - (calcUi.expr.match(/\)/g) || []).length;
-    return o > 0 ? o : 0;
-  }
-
-  function calcPress(k) {
-    var e = calcUi.expr;
-    calcUi.mode = "";
-
-    if (k === "C") {
-      calcUi.expr = ""; calcUi.lastVal = null; calcUi.lastNum = null; calcUi.resultText = "";
-      calcRender(); return;
-    }
-    if (k === "back") {
-      calcUi.resultText = "";
-      if (/log\($/.test(e)) e = e.slice(0, -4);
-      else if (/ln\($/.test(e)) e = e.slice(0, -3);
-      else if (/√\($/.test(e)) e = e.slice(0, -2);
-      else e = e.slice(0, -1);
-      calcUi.expr = e; calcUi.resultText = "";
-      calcRender(); return;
-    }
-    if (k === "=" || k === "eq") {
-      if (!calcUi.expr) return;
-      try {
-        var v = calcEval(calcNormalize(calcUi.expr));
-        calcUi.lastVal = v;
-        calcUi.lastNum = calcFmt(v);
-        calcUi.resultText = calcFmt(v);
-        calcUi.mode = "ok";     /* 식은 그대로 보이고, 다음 숫자를 누르면 새 계산 */
-      } catch (err) {
-        calcUi.mode = "err";
-      }
-      calcRender(); return;
-    }
-
-    /* 숫자 입력 — 결과 직후면 새로 시작 */
-    if (k >= "0" && k <= "9") {
-      if (calcUi.resultText) { calcUi.expr = ""; calcUi.resultText = ""; }
-      if (calcLastChar() === ")") calcUi.expr += "×";
-      calcUi.expr += k;
-      calcRender(); return;
-    }
-    if (k === ".") {
-      if (calcUi.resultText) { calcUi.expr = ""; calcUi.resultText = ""; }
-      var seg = calcUi.expr.split(/[^0-9.]/).pop();
-      if (seg.indexOf(".") >= 0) return;
-      calcUi.expr += seg ? "." : "0.";
-      calcRender(); return;
-    }
-
-    var opMap = { add: "+", sub: "-", mul: "×", div: "÷" };
-    if (opMap[k]) {
-      var op = opMap[k];
-      if (calcUi.resultText) {
-        calcUi.expr = calcUi.lastNum !== null ? calcUi.lastNum : (calcUi.resultText === "오류" ? "" : calcUi.resultText);
-        calcUi.resultText = "";
-      }
-      if (!calcUi.expr) { if (op === "-") calcUi.expr = "-"; else return; }
-      if (/[+\-×÷]$/.test(calcUi.expr)) calcUi.expr = calcUi.expr.slice(0, -1) + op;
-      else if (calcLastChar() === "(") { if (op === "-") calcUi.expr += "-"; }
-      else calcUi.expr += op;
-      calcRender(); return;
-    }
-
-    if (k === "(") {
-      if (calcUi.resultText) { calcUi.expr = ""; calcUi.resultText = ""; }
-      if (calcDigitLike()) calcUi.expr += "×";
-      calcUi.expr += "(";
-      calcRender(); return;
-    }
-    if (k === ")") {
-      if (calcOpenParens() > 0 && calcDigitLike()) calcUi.expr += ")";
-      calcRender(); return;
-    }
-    if (k === "sqrt" || k === "log" || k === "ln") {
-      if (calcUi.resultText) { calcUi.expr = calcUi.lastNum !== null ? calcUi.lastNum : ""; calcUi.resultText = ""; }
-      var pre = (k === "sqrt" ? "√" : k) + "(";
-      /* 바로 앞이 숫자면 그 숫자를 함수 안으로 감싼다 — 9 → √(9) */
-      var tail = calcUi.expr.match(/(\d+\.?\d*)$/);
-      if (tail) {
-        var head = calcUi.expr.slice(0, calcUi.expr.length - tail[1].length);
-        calcUi.expr = head + pre + tail[1] + ")";
-      } else {
-        if (calcDigitLike()) calcUi.expr += "×";
-        calcUi.expr += pre;
-      }
-      calcRender(); return;
-    }
-    if (k === "sq") {
-      if (calcUi.resultText) { calcUi.expr = calcUi.lastNum !== null ? calcUi.lastNum : ""; calcUi.resultText = ""; }
-      if (calcDigitLike()) calcUi.expr += "²";
-      calcRender(); return;
-    }
-  }
-
   function fitCalcViewport() {
     var box=calcPanel(), vv=window.visualViewport;
     if(!box) return;
@@ -2246,7 +2039,7 @@
       btn.setAttribute("aria-haspopup", "dialog");
       btn.setAttribute("aria-expanded", "false");
       btn.setAttribute("aria-controls", "fxCalc");
-      btn.title = "계산기 (사칙·괄호·√·x²·log·ln)";
+      btn.title = "공학계산기 · 분수·SOLVE·삼각함수";
       btn.innerHTML = '<span aria-hidden="true">🧮</span> 계산기';
       var nav = document.querySelector(".pagenav");
       var toggle = document.querySelector("[data-theme-toggle]");
@@ -2272,25 +2065,22 @@
       box.setAttribute("role", "dialog");
       box.setAttribute("aria-label", "팝업 계산기");
       box.setAttribute("hidden", "hidden");
-      var keys = "";
-      for (var i = 0; i < CALC_KEYS.length; i++) {
-        var it = CALC_KEYS[i];
-        keys += '<button type="button" data-fx-calc-key="' + it.k + '"' +
-          (it.cls ? ' class="' + it.cls + '"' : "") +
-          (it.label ? ' aria-label="' + it.label + '"' : "") +
-          '>' + it.t + "</button>";
-      }
-      box.innerHTML =
-        '<div class="fx-calc-head">' +
-          '<span class="fx-calc-title">🧮 계산기</span>' +
-          '<button type="button" class="fx-calc-close" data-fx-calc-close aria-label="계산기 닫기">✕</button>' +
-        '</div>' +
-        '<div class="fx-calc-display">' +
-          '<div class="fx-calc-expr" data-fx-calc-expr>0</div>' +
-          '<div class="fx-calc-out" data-fx-calc-out></div>' +
-        '</div>' +
-        '<div class="fx-calc-pad">' + keys + "</div>";
+      var groups=[CALC_KEYS.slice(0,4),CALC_KEYS.slice(4,10),CALC_KEYS.slice(10,16),CALC_KEYS.slice(16,22),CALC_KEYS.slice(22,28),CALC_KEYS.slice(28,33),CALC_KEYS.slice(33,38),CALC_KEYS.slice(38,43),CALC_KEYS.slice(43,48)];
+      var keys=groups.map(function(row,i){return '<div class="cw-row cw-row-'+i+'" style="--cw-columns:'+row.length+'">'+row.map(function(it){return '<button type="button" data-fx-calc-key="'+it[0]+'" class="cw-key" aria-label="'+it[1]+'"><small>'+it[2]+'</small><span>'+it[1]+'</span></button>';}).join("")+'</div>';}).join("");
+      box.innerHTML='<div class="fx-calc-head"><span class="fx-calc-title">공학계산기 · 991CW 배열</span><button type="button" class="fx-calc-close" data-fx-calc-close aria-label="계산기 닫기">✕</button></div>'+
+      '<div class="fx-calc-display cw-lcd"><div data-cw-status></div><div data-cw-menu hidden></div><input class="cw-expr" data-fx-calc-expr aria-label="수식 입력" type="text" inputmode="none" autocomplete="off" spellcheck="false" placeholder="0"><div data-cw-natural></div><div class="fx-calc-out" data-fx-calc-out aria-live="polite"></div></div>'+
+      '<div class="fx-calc-pad cw-pad">'+keys+'</div><small class="cw-hint">분수·로그밑·거듭제곱: 빈칸에 숫자를 입력하고 방향키로 이동 · HOME → Equation → Solver · SHIFT + ( : 등호</small>';
+      var calcCss=document.createElement("style");calcCss.textContent=
+      "#fxCalc{width:min(390px,calc(100vw - 18px));max-width:calc(100vw - 18px);background:#25282e!important;color:#f6f7f9!important;border-color:#4f5460!important;padding:9px!important;box-sizing:border-box}"+
+      "#fxCalc .fx-calc-head{background:#25282e!important;color:#fff!important}#fxCalc .cw-lcd{background:#dce2cf!important;color:#16221a!important;border:2px solid #89927f;border-radius:7px;min-height:104px;padding:7px}#fxCalc [data-cw-status]{font-size:12px;color:#33423d;white-space:nowrap;overflow:auto}#fxCalc .cw-expr{box-sizing:border-box;border:0;background:transparent;color:#111e15;width:100%;font:16px monospace;padding:3px 0;outline:none;user-select:text;touch-action:manipulation}#fxCalc [data-cw-natural]{font-size:20px;min-height:13px;overflow-x:auto}#fxCalc [data-fx-calc-out]{color:#15271d!important;font-size:20px;min-height:22px;white-space:normal;overflow-wrap:anywhere}#fxCalc [data-fx-calc-out].is-err{color:#aa1229!important;font-size:14px}"+
+      "#fxCalc .cw-pad{display:flex!important;flex-direction:column;gap:3px;margin-top:5px}#fxCalc .cw-row{display:grid;grid-template-columns:repeat(var(--cw-columns),minmax(0,1fr));gap:4px}#fxCalc .cw-key{background:#4d525a!important;color:white!important;border:1px solid #6b7078!important;border-radius:12px!important;min-width:0;min-height:37px!important;height:37px;padding:1px 0!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1;box-shadow:0 2px 0 #13151a;font:600 15px system-ui;touch-action:manipulation}#fxCalc .cw-key small{font:600 9px system-ui;color:#ffda78;min-height:9px}#fxCalc .cw-row-0 .cw-key,#fxCalc .cw-row-1 .cw-key,#fxCalc .cw-row-2 .cw-key{font-size:10px}#fxCalc .cw-row-5 .cw-key,#fxCalc .cw-row-6 .cw-key,#fxCalc .cw-row-7 .cw-key,#fxCalc .cw-row-8 .cw-key{font-size:16px;background:#676e76!important}#fxCalc [data-fx-calc-key=shift]{background:#c4a34e!important;color:#161616!important}#fxCalc[data-shift=true] [data-fx-calc-key=shift]{outline:2px solid #ffe7a0}#fxCalc [data-fx-calc-key=eq]{background:#98b6a3!important;color:#132619!important}#fxCalc [data-fx-calc-key=C]{background:#9b454e!important}#fxCalc [data-cw-menu]:not([hidden]){display:grid;gap:3px;max-height:136px;overflow:auto}#fxCalc [data-cw-menu] button{color:#172d20;background:#edf4df;border:1px solid #9aa990;text-align:left;padding:4px;font-size:13px}#fxCalc [data-cw-menu] button.selected{background:#284b39;color:white}#fxCalc .cw-hint{font-size:10px;line-height:1.25;color:#ddd;display:block;margin-top:5px}#fxCalc[data-calc-compact=true]{width:min(390px,calc(100vw - 18px));margin-inline:auto}#fxCalc[data-calc-compact=true] .cw-pad button{min-height:34px!important}";
+      document.head.appendChild(calcCss);
       document.body.appendChild(box);
+      var ce=box.querySelector("[data-fx-calc-expr]");
+      ce.addEventListener("input",function(){calcUi.expr=ce.value;calcUi.mode="";calcUi.resultText="";calcRender();});
+      ce.addEventListener("keydown",function(ev){if(ev.key==="Enter"){ev.preventDefault();ev.stopPropagation();calcPress("eq");}});
+      // Preserve cursor when touching physical-style keys.
+      box.querySelector(".cw-pad").addEventListener("pointerdown",function(ev){if(ev.target.closest("button")&&document.activeElement===ce)ev.preventDefault();});
     }
 
     if (calcUi.bound) return;
@@ -2331,8 +2121,8 @@
       var k = ev.key;
       if (k === "Enter" && t && t.closest && t.closest("button")) return;
       var map = {
-        "*": "mul", "x": "mul", "X": "mul", "/": "div", "+": "add", "-": "sub",
-        "(": "(", ")": ")", ".": ".", "=": "eq", "Enter": "eq",
+        "*": "mul", "x": "x", "X": "x", "/": "div", "+": "add", "-": "sub",
+        "(": "(", ")": ")", ".": ".", "=": "equal", "Enter": "eq",
         "Backspace": "back", "Delete": "C", "Escape": "esc", "c": "C", "C": "C"
       };
       var hit = null;
@@ -7841,7 +7631,7 @@
   // Quiz notes live on this device in an independent store; never touch study ink or quiz answers.
   var LS = quizPen ? "fx_quiz_pen_v1" : "fx_pen_v1";
   var embedPen=null, bindEmbeddedPointer=null, settleInkPointer=null, syncPalmGuards=null;
-  var EMBED_PANELS=".lesson-page[id], main > section[id]";
+  var EMBED_PANELS=".lesson-page[id], main > section[id], .lesson-check[id], .lesson-check .lc-item[id]";
   // Nested overflow containers become independent gesture targets in mobile
   // browsers. Static learning content is writable; real controls stay native.
   var INK_RAILS="table,.sp-table,.depth-table,.tbl-scroll,[class*=table-scroll],.sp02-figure-scroll,[class*=figure-scroll],.formula,pre,p:has(>math[display=block]),div:has(>math[display=block]),math[display=block],.math.display";
@@ -7901,6 +7691,7 @@
     { id: "cal",  label: "캘리그래피", ico: "🖌" },
     { id: "hi",   label: "형광펜",     ico: "🖍" },
     { id: "line", label: "직선",       ico: "📏" },
+    { id: "laser", label: "레이저", ico: "🔴" },
     { id: "er",   label: "지우개",     ico: "🧽" }
   ];
   /* 즐겨찾기 4종 — 기술사 답안 쓰며 바로 누르는 조합 */
@@ -7931,7 +7722,7 @@
   var menuRow = null, swapBtn = null;
   var dpr = 1, W = 0, H = 0, frame = 0, saveT = 0, syncT = 0;
   var penSeenAt = 0, lastPointerType = "";
-  var lastErase = null;
+  var lastErase = null, laserTrail=null, laserTimer=0;
   // The hardware shortcut is intentionally disabled. Only an explicit on-screen tool can erase.
   /* 지우개 크기 3단(반지름 px) — 펜 굵기와 따로 기억한다 */
   var ER_SIZES = [
@@ -8467,6 +8258,11 @@
     resetCTX(c);
   }
 
+  function paintLaser(d, alpha) {
+    if (!d || !d.s.pts.length || !d.anchor.isConnected) return;
+    var rect=updateInkRect(d), pts=d.s.pts.map(function(p){return project(p,rect);});
+    ctx.save(); ctx.globalAlpha=alpha;ctx.strokeStyle="#ff263c";ctx.fillStyle="#ff263c";ctx.shadowColor="#ff4a4a";ctx.shadowBlur=13;ctx.lineWidth=3.5;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(function(p){ctx.lineTo(p[0],p[1]);});ctx.stroke();var tip=pts[pts.length-1];ctx.beginPath();ctx.arc(tip[0],tip[1],5,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
   function drawAll() {
     if (!canvas || !ctx) return;
     sizeCanvas();
@@ -8506,8 +8302,9 @@
       var rp = updateInkRect(d);
       var live = [];
       for (var m = 0; m < d.s.pts.length; m++) live.push(project(d.s.pts[m], rp));
-      paintStroke(ctx, d.s, live);
+      if(d.s.t==="laser")paintLaser(d,1);else paintStroke(ctx, d.s, live);
     }
+    if(laserTrail){var a=1-(nowMs()-laserTrail.ended)/1200;if(a>0&&st.on&&st.tool==="laser"){paintLaser(laserTrail,a);clearTimeout(laserTimer);laserTimer=setTimeout(drawLater,40);}else laserTrail=null;}
     resetCTX(ctx);
     hasRendered = true;
   }
@@ -8724,6 +8521,7 @@
       __rid = a.rid;
       if (st.tool === "er") { beginErase(e.clientX, e.clientY); return; }
 
+      if(st.tool==="laser"){laserTrail=null;clearTimeout(laserTimer);}
       var rx = (e.clientX - a.rect.left) / a.rect.width;
       var ry = (e.clientY - a.rect.top) / a.rect.height;
       var wv = Math.max(SIZE_MIN, Math.min(SIZE_MAX, Number(st.size) || 2));
@@ -8768,7 +8566,7 @@
     if (d.s.pts.length > 700) { d.s.pts.splice(1, 1); d.s.pv.splice(1, 1); }
     d.lastX = e.clientX; d.lastY = e.clientY;
 
-    if (moved || d.s.t === "line") { drawLater(); return; }
+    if (moved || d.s.t === "line" || d.s.t === "laser") { drawLater(); return; }
     /* 지금 긋는 선만 덧그린다 — 손을 뗄 때 전체를 다시 그린다 */
     var prev = d.s.pts[d.s.pts.length - 2] || d.s.pts[0];
     var p1 = project(prev, rect);
@@ -8807,6 +8605,7 @@
     var d = st.drawing;
     if (!d) return;
     st.drawing = null;
+    if(d.s.t==="laser"){laserTrail=d;d.ended=nowMs();drawLater();return;}
     if (!d.s.pts.length || (d.s.t==="line" && d.s.pts.length===1)) { drawLater(); return; }
     var r = store(d.rid);
     r.strokes.push(d.s);
@@ -9234,7 +9033,7 @@
   function penIcon(key) {
     if(key==="case")return '<svg class="sp-pen-glyph sp-case-glyph" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path class="sp-case-body" d="M4.8 9.1c1.1-1.5 3.7-2.2 7.2-2.2s6.1.7 7.2 2.2l1.9 2.7v5.9c0 1.8-1.4 3.2-3.2 3.2H6.1c-1.8 0-3.2-1.4-3.2-3.2v-5.9z"/><path d="M3 12h18M6.2 17.7h11.6M9 7.1l.55-2.6a1 1 0 0 1 1-.8h2.9a1 1 0 0 1 1 .8L15 7.1"/><path class="sp-pen-accent" d="M16.2 12v2.6m-1.15 0h2.3M6.4 15.5h3.2"/></svg>';
 
-    var d = {pen:"M4 20l4-1 11-11-3-3L5 16zM14 7l3 3", cal:"M6 16l10-12 4 4L8 19zM7 17c-1-1-4 0-4 4 2 0 5-1 5-3", hi:"M6 15l9-10 4 4-9 10zM6 15l-2 4 4-1m3 3h8",line:"M5 19L19 5M5 17v2h2m10-14h2v2",er:"M4 14l9-9 6 6-8 8H8zM8 10l7 7m-4 2h9",undo:"M9 6L4 11l5 5M4 11h10a5 5 0 015 5",clear:"M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7",eye:"M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5zm9 0h.01",hidden:"M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5zm1 7L20 5",calc:"M6 4h12v16H6zm3 4h6m-6 4h.01m3 0h.01m3 0h.01m-6 4h.01m3 0h.01m3 0h.01",hide:"M4 7h16M4 12h7m5 0h4M4 17h16",ai:"M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z",sticky:"M5 4h14v10l-5 5H5zm9 15v-5h5",fold:"M4 12h16",off:"M6 6l12 12M18 6L6 18"}[key];
+    var d = {pen:"M4 20l4-1 11-11-3-3L5 16zM14 7l3 3", cal:"M6 16l10-12 4 4L8 19zM7 17c-1-1-4 0-4 4 2 0 5-1 5-3", hi:"M6 15l9-10 4 4-9 10zM6 15l-2 4 4-1m3 3h8",line:"M5 19L19 5M5 17v2h2m10-14h2v2",laser:"M12 3v4m0 10v4M3 12h4m10 0h4m-9-4a4 4 0 1 0 0 8a4 4 0 1 0 0-8",er:"M4 14l9-9 6 6-8 8H8zM8 10l7 7m-4 2h9",undo:"M9 6L4 11l5 5M4 11h10a5 5 0 015 5",clear:"M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7",eye:"M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5zm9 0h.01",hidden:"M3 12s3-5 9-5 9 5 9 5-3 5-9 5-9-5-9-5zm1 7L20 5",calc:"M6 4h12v16H6zm3 4h6m-6 4h.01m3 0h.01m3 0h.01m-6 4h.01m3 0h.01m3 0h.01",hide:"M4 7h16M4 12h7m5 0h4M4 17h16",ai:"M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z",sticky:"M5 4h14v10l-5 5H5zm9 15v-5h5",fold:"M4 12h16",off:"M6 6l12 12M18 6L6 18"}[key];
     return '<svg class="sp-pen-glyph" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/><path class="sp-pen-accent" d="M18 21h3"/></svg>';
   }
   function buildTab() {
@@ -9328,10 +9127,11 @@
     if (Object.prototype.hasOwnProperty.call(DEFAULT_WIDTH,t)) {
       st.penTool=t;
       st.size=st.widths[t];
-    } else if (t!=="er") return;
+    } else if (t!=="er" && t!=="laser") return;
     var previous=st.tool;
     if(previous!==t){
       finishStroke();
+      if(t!=="laser"){laserTrail=null;clearTimeout(laserTimer);}
       st.eraseMode=false;lastErase=null;
     }
     st.tool = t;
@@ -9363,7 +9163,7 @@
       if (o.tool && TOOLS.some(function (t) { return t.id === o.tool; })) st.tool = o.tool;
       if (o.color && /^#[0-9A-Fa-f]{3,8}$/.test(o.color)) st.color = o.color;
       if (Object.prototype.hasOwnProperty.call(DEFAULT_WIDTH,o.penTool)) st.penTool=o.penTool;
-      if (st.tool!=="er") st.penTool=st.tool;
+      if (Object.prototype.hasOwnProperty.call(DEFAULT_WIDTH,st.tool)) st.penTool=st.tool;
       if (o.widths && typeof o.widths==="object") {
         Object.keys(DEFAULT_WIDTH).forEach(function (k) {
           var v=Number(o.widths[k]);
@@ -9513,7 +9313,7 @@
      계산기·수치 가리기를 이 패널로 옮기고, 자주 쓰는 것을 한 줄에 모았다.
      항목은 꾹 눌러 끌어 순서를 바꿀 수 있고(localStorage), 그 순서는 다음에 그대로다. */
   var MENU = [
-    { k: "calc", ico: "🧮", tx: "계산기", title: "계산기 — 사칙·괄호·√·x²·log·ln", run: menuCalc },
+    { k: "calc", ico: "🧮", tx: "계산기", title: "공학계산기 — 분수·SOLVE·삼각함수", run: menuCalc },
     { k: "hide", ico: "🙈", tx: "수치 가리기", title: "핵심 수치 가리기 — 교안의 법정 수치를 불러로 가린다", run: menuHide },
     { k: "ai", ico: "💡", tx: "AI 해설", title: "AI 심화 해설 모음", run: menuAiHub },
     { k: "sticky", ico: "📌", tx: "포스트잇", title: "포스트잇 추가 — 메모 카드를 띄웁니다", run: function () { addSticky(); } },
@@ -9584,6 +9384,7 @@
   function menuCalc() {
     if (window.FX && window.FX.openCalc) {
       var open = window.FX.calcIsOpen ? window.FX.calcIsOpen() : false;
+      if(!open && !st.fold)setFold(true);
       window.FX.openCalc(!open);
     } else {
       var b = document.querySelector("[data-fx-calc-open]");
@@ -9961,9 +9762,9 @@
     if (sizeOut) sizeOut.textContent = (Math.round(st.size * 10) / 10) + "px";
     var current=bar && bar.querySelector("[data-fx-case-current]");
     var chosen=TOOLS.find(function(t){return t.id===st.tool;});
-    if(current && chosen) current.textContent=chosen.label+(st.tool==="er"?"":" · "+st.size+"px");
+    if(current && chosen) current.textContent=chosen.label+((st.tool==="er"||st.tool==="laser")?"":" · "+st.size+"px");
     if (rangeEl) {
-      rangeEl.disabled=st.tool==="er";
+      rangeEl.disabled=st.tool==="er" || st.tool==="laser";
       if (Number(rangeEl.value) !== st.size) rangeEl.value = String(st.size);
     }
   }
@@ -10029,7 +9830,7 @@
       bar.classList.toggle("on", !!(st.on && !st.fold));
       var current=bar.querySelector("[data-fx-case-current]");
       var chosen=TOOLS.find(function(t){return t.id===st.tool;});
-      if(current && chosen) current.textContent=chosen.label+(st.tool==="er"?"":" · "+st.size+"px");
+      if(current && chosen) current.textContent=chosen.label+((st.tool==="er"||st.tool==="laser")?"":" · "+st.size+"px");
       var ts = bar.querySelectorAll("[data-tool]");
       for (var i = 0; i < ts.length; i++) {
         ts[i].setAttribute("aria-pressed", ts[i].getAttribute("data-tool") === st.tool ? "true" : "false");
@@ -10129,7 +9930,7 @@
     paint();
   }
   function setSize(v) {
-    if (!Number.isFinite(v) || st.tool==="er") return;
+    if (!Number.isFinite(v) || st.tool==="er" || st.tool==="laser") return;
     st.size = Math.max(SIZE_MIN, Math.min(SIZE_MAX, Math.round(v * 10) / 10));
     st.widths[st.tool]=st.size;
     saveTool();
@@ -10713,7 +10514,7 @@
   try{visible=localStorage.getItem(key)!=="0";}catch(e){}
   var icon='<svg class="fx-case-beauty" width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7.5 12.7 9.1 4.5 12 3.9 13.1 11.5M16.8 11.4l1.8-8 3.5 1.5-.5 7" fill="#d2a76c" stroke="#795235" stroke-width="1.1" stroke-linejoin="round"/><rect x="3.1" y="11" width="25.8" height="17.2" rx="6.2" fill="#243d4c" stroke="#142d3c" stroke-width="1.3"/><path d="M3.9 16.4h24.1" stroke="#dbb57e" stroke-width="1.4" stroke-linecap="round"/><path d="M23.2 16.2v4.2m-1.8 0H25M8.3 24h5.5" stroke="#f1d5a5" stroke-width="1.6" stroke-linecap="round"/><path d="M6.4 13.8C9 12.2 14 12 16 12" stroke="#82949b" stroke-width="1.2" stroke-linecap="round"/></svg>';
   var css='.fx-case-switch{position:relative}.fx-case-switch .fx-case-beauty{width:26px;height:26px;display:block}.fx-case-switch[aria-pressed=false]{opacity:.57}.fx-case-switch[aria-pressed=true]{color:#735437}.fx-case-switch[aria-pressed=true]::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#be9362;right:4px;top:5px}.fx-case-ui-hidden :is(.fx-pen-tab,#fx-pen-toolbox,.fx-er-quick,.fx-er-float,.fx-case-aux-tab,.fx-case-aux-panel){display:none!important}.fx-pen-tab,.fx-case-aux-tab{border:1px solid #d8c7ad!important;color:#4f3928!important;background:linear-gradient(155deg,#fff6e5,#e8d6b9)!important;box-shadow:0 3px 15px #462e1526!important}.fx-pen-tab.is-on{background:linear-gradient(145deg,#e2ece9,#bfd6cf)!important;border-color:#7daba5!important;color:#244c4a!important}.fx-pen-tab .fx-pen-tab-ic{display:grid;place-items:center}.fx-pen-tab .fx-case-beauty{width:32px;height:32px}.fx-pen-tab.is-on .fx-pen-tab-dot{background:#327b70;box-shadow:0 0 0 2px #f1f6f3}.fx-pen-tab .fx-pen-tab-tx{font-size:10.5px;font-weight:800}html[data-theme=dark] :is(.fx-pen-tab,.fx-case-aux-tab){color:#f3e2c5!important;background:linear-gradient(155deg,#4d4439,#312e2b)!important;border-color:#876d50!important}html[data-theme=dark] .fx-pen-tab.is-on{background:linear-gradient(155deg,#365653,#233b3a)!important;border-color:#70a49a!important;color:#e9f6ef!important}#fx-pen-toolbox .fx-case-brand .fx-case-beauty{width:30px;height:30px;flex:none}#fx-pen-toolbox[data-layout=docked]{max-height:calc(var(--pen-visible-height,100dvh) - var(--fx-case-guard-top,12px) - 12px)!important;overscroll-behavior:contain}.fx-case-utilities{box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:7px 9px;background:var(--ed-wash,#f1e7d7);border:1px solid var(--ed-line,#d6c7b2);border-radius:11px;flex-shrink:0}.fx-case-utilities h3{grid-column:1/-1;margin:0;padding:0;font:700 11px/1.4 system-ui;color:var(--ed-muted,#78654c)}.fx-case-util{appearance:none;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:44px;border:1px solid var(--ed-line,#d2c1a8);background:var(--ed-paper,#fffaf1);color:var(--ed-ink,#243841);border-radius:9px;padding:5px 6px;font:750 12px/1.2 system-ui;cursor:pointer;touch-action:manipulation}.fx-case-util svg{flex:none;width:19px;height:19px}.fx-case-util::after{content:attr(data-case-label);white-space:normal}.fx-case-util[aria-pressed=true]{border-color:#83aaa0;background:#dfede5;color:#245d50}.fx-case-util:focus-visible,.fx-case-switch:focus-visible,.fx-case-aux-tab:focus-visible{outline:2px solid #95744e;outline-offset:2px}.fx-case-util:disabled{opacity:.55;cursor:default}html[data-theme=dark] .fx-case-utilities{background:#282f34;border-color:#5d5550}html[data-theme=dark] .fx-case-util{background:#343b40;color:#f2e7d4;border-color:#625d53}html[data-theme=dark] .fx-case-util[aria-pressed=true]{background:#31564f;border-color:#81aa9c;color:#e1f6ef}.fx-case-aux-tab{position:fixed;right:0;top:32%;width:46px;min-height:62px;z-index:60;border-radius:15px 0 0 15px;display:flex;align-items:center;justify-content:center;flex-direction:column;font:800 10.5px/1.2 system-ui;cursor:pointer;touch-action:manipulation;gap:2px}.fx-case-aux-panel{position:fixed;right:53px;top:32%;width:min(265px,calc(100vw - 63px));z-index:62;border:1px solid var(--ed-line,#d3c4b1);border-radius:14px;padding:10px;background:var(--ed-back,#fff9ef);color:var(--ed-ink,#283a43);box-shadow:0 6px 25px #1b2c382b}.fx-case-aux-tab{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}.fx-case-aux-tab[data-side=left]{left:0;right:auto;border-radius:0 15px 15px 0}.fx-case-aux-tab[data-side=right]{right:0;left:auto}.fx-case-aux-tab.fx-case-dragging{cursor:grabbing;box-shadow:0 0 0 3px #bb9e7438!important}.fx-case-aux-panel{box-sizing:border-box;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}.fx-case-aux-panel[data-side=left]{left:53px;right:auto}.fx-case-aux-panel[data-side=right]{right:53px;left:auto}.fx-case-aux-panel[hidden]{display:none!important}.fx-case-aux-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;font:800 13px system-ui}.fx-case-aux-head button{min-width:36px;min-height:36px;border:0;border-radius:8px;background:transparent;color:inherit;font-size:20px}.fx-case-aux-panel h3{font-size:11px}html[data-theme=dark] .fx-case-aux-panel{background:#242a31;color:#f2e7d4;border-color:#5d5550}@media(max-width:600px),(max-height:510px) and (pointer:coarse){.fx-case-util{font-size:11.5px;min-height:44px}.fx-case-utilities{padding:5px;gap:5px}.fx-case-utilities h3{display:none}.fx-case-aux-panel{padding:9px}.fx-case-aux-head button{min-width:44px;min-height:44px}}@media print{.fx-case-aux-tab,.fx-case-aux-panel{display:none!important}}';
-  css+="/* fx-case-compact-v4 — phone: one small tray, native finger scrolling only when needed */\nhtml:root body #fx-pen-toolbox[data-layout=compact][data-side]{\n  max-height:min(calc(var(--pen-visible-height,100dvh) - 16px),max(168px,calc(var(--pen-visible-height,100dvh) * .58)))!important;\n  padding:6px!important;gap:3px!important;border-radius:13px!important;\n  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;\n  touch-action:pan-y!important;scroll-padding-top:3px!important;scrollbar-width:thin;\n  align-items:stretch!important;justify-content:flex-start!important;\n}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-head{\n  position:static!important;min-height:0!important;margin:0!important;padding:3px 4px!important;gap:3px!important;border-radius:8px;\n}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-case-brand{gap:4px;min-width:0}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-case-brand .fx-case-beauty{width:22px;height:22px;padding:3px;border-radius:7px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-case-brand strong{font-size:13px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-case-brand small{font-size:10px;margin-top:0;white-space:nowrap}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-head-actions{gap:3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] :is(.fx-pen-swap,.fx-pen-fast-calc,.fx-pen-close){min-height:38px;height:38px;padding:0 5px;font-size:11px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-close{width:38px;font-size:23px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] :is(.fx-pen-group,.fx-case-utilities){padding:0!important;border:0!important;background:transparent!important;border-radius:0;gap:3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] :is(.fx-pen-group,.fx-case-utilities)>h3{position:absolute!important;width:1px;height:1px;padding:0!important;margin:-1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-case-utilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-case-util{min-height:40px;height:40px;font-size:11px;padding:3px 4px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-tools .fx-pen-t{height:44px;min-height:44px;padding:2px 0;gap:2px;border-radius:7px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-tx{font-size:10px;line-height:1.08}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-colors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:2px 1px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-sw{width:34px;height:34px;max-width:100%}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-pre{min-height:42px;height:42px;padding:2px 1px;justify-content:center;gap:3px;border-radius:7px;white-space:normal}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-pre-tx{font-size:10px;line-height:1.1;word-break:keep-all}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-width{display:flex;flex-wrap:nowrap;gap:3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-size{height:38px;width:100%;min-width:0;flex:1;gap:7px;padding:0 3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-dot{width:32px;height:32px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-range{flex:1;min-width:30px;height:36px;touch-action:pan-x}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-m{min-height:44px;height:44px;flex-direction:column;justify-content:center;gap:2px;padding:2px 1px;border-radius:7px;touch-action:pan-y!important}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-m-tx{font-size:10px;line-height:1.1;word-break:keep-all;text-align:center;white-space:normal}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-footer{gap:3px;margin:0!important}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-footer .fx-pen-t{min-height:42px;height:42px;font-size:11px;padding:0 3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-note:empty{display:none}\nhtml:root body #fx-pen-toolbox[data-layout=compact] :is(button):not(.fx-pen-m){touch-action:pan-y}\nhtml:root body #fx-pen-toolbox[data-layout=compact] :is(.fx-pen-t,.fx-pen-pre,.fx-pen-m,.fx-case-util):focus-visible{outline:2px solid var(--ed-accent,#875739);outline-offset:-2px}\n\n@media(max-height:510px) and (min-width:600px){\n html:root:not(.fx-case-ui-hidden) body #fx-pen-toolbox[data-layout=compact][data-side].on{\n   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center!important;\n   max-height:calc(var(--pen-visible-height,100dvh) - 16px)!important;\n }\n html:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-note{grid-column:1/-1}\n}\n";
+  css+="/* fx-case-compact-v4 — phone: one small tray, native finger scrolling only when needed */\nhtml:root body #fx-pen-toolbox[data-layout=compact][data-side]{\n  max-height:min(calc(var(--pen-visible-height,100dvh) - 16px),max(168px,calc(var(--pen-visible-height,100dvh) * .58)))!important;\n  padding:6px!important;gap:3px!important;border-radius:13px!important;\n  overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain;\n  touch-action:pan-y!important;scroll-padding-top:3px!important;scrollbar-width:thin;\n  align-items:stretch!important;justify-content:flex-start!important;\n}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-head{\n  position:static!important;min-height:0!important;margin:0!important;padding:3px 4px!important;gap:3px!important;border-radius:8px;\n}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-case-brand{gap:4px;min-width:0}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-case-brand .fx-case-beauty{width:22px;height:22px;padding:3px;border-radius:7px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-case-brand strong{font-size:13px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-case-brand small{font-size:10px;margin-top:0;white-space:nowrap}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-head-actions{gap:3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] :is(.fx-pen-swap,.fx-pen-fast-calc,.fx-pen-close){min-height:38px;height:38px;padding:0 5px;font-size:11px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-close{width:38px;font-size:23px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] :is(.fx-pen-group,.fx-case-utilities){padding:0!important;border:0!important;background:transparent!important;border-radius:0;gap:3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] :is(.fx-pen-group,.fx-case-utilities)>h3{position:absolute!important;width:1px;height:1px;padding:0!important;margin:-1px!important;overflow:hidden;clip-path:inset(50%);white-space:nowrap}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-case-utilities{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-case-util{min-height:40px;height:40px;font-size:11px;padding:3px 4px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-tools .fx-pen-t{height:44px;min-height:44px;padding:2px 0;gap:2px;border-radius:7px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-tx{font-size:10px;line-height:1.08}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-colors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:2px 1px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-sw{width:34px;height:34px;max-width:100%}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-pre{min-height:42px;height:42px;padding:2px 1px;justify-content:center;gap:3px;border-radius:7px;white-space:normal}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-pre-tx{font-size:10px;line-height:1.1;word-break:keep-all}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-width{display:flex;flex-wrap:nowrap;gap:3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-size{height:38px;width:100%;min-width:0;flex:1;gap:7px;padding:0 3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-dot{width:32px;height:32px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-range{flex:1;min-width:30px;height:36px;touch-action:pan-x}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-menu{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-m{min-height:44px;height:44px;flex-direction:column;justify-content:center;gap:2px;padding:2px 1px;border-radius:7px;touch-action:pan-y!important}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-m-tx{font-size:10px;line-height:1.1;word-break:keep-all;text-align:center;white-space:normal}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-footer{gap:3px;margin:0!important}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-footer .fx-pen-t{min-height:42px;height:42px;font-size:11px;padding:0 3px}\nhtml:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-note:empty{display:none}\nhtml:root body #fx-pen-toolbox[data-layout=compact] :is(button):not(.fx-pen-m){touch-action:pan-y}\nhtml:root body #fx-pen-toolbox[data-layout=compact] :is(.fx-pen-t,.fx-pen-pre,.fx-pen-m,.fx-case-util):focus-visible{outline:2px solid var(--ed-accent,#875739);outline-offset:-2px}\n\n@media(max-height:510px) and (min-width:600px){\n html:root:not(.fx-case-ui-hidden) body #fx-pen-toolbox[data-layout=compact][data-side].on{\n   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center!important;\n   max-height:calc(var(--pen-visible-height,100dvh) - 16px)!important;\n }\n html:root body #fx-pen-toolbox[data-layout=compact] .fx-pen-note{grid-column:1/-1}\n}\n";
   var style=document.createElement("style");style.id="fxCaseUIStyle";style.textContent=css;(document.head||root).append(style);
   var topBtn=null, topBtns=[], themeBtn=null, bgmBtn=null, auxTab=null, auxPanel=null, tick=0, dockKey="fx_pen_dock_v2", auxPos={side:"right",ratio:.32};
   function persist(){try{localStorage.setItem(key,visible?"1":"0");}catch(e){}}
