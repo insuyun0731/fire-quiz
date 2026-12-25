@@ -7712,7 +7712,7 @@
   var EMBED_PANELS=".lesson-page[id], main > section[id], .lesson-check[id], .lesson-check .lc-item[id]";
   // Nested overflow containers become independent gesture targets in mobile
   // browsers. Static learning content is writable; real controls stay native.
-  var INK_RAILS="table,.sp-table,.depth-table,.tbl-scroll,[class*=table-scroll],.sp02-figure-scroll,[class*=figure-scroll],.formula,pre,p:has(>math[display=block]),div:has(>math[display=block]),math[display=block],.math.display";
+  var INK_RAILS="table,.sp-table,.depth-table,.tbl-scroll,.mb-scroll,.mb-fig-scroll,[class*=table-scroll],.sp02-figure-scroll,[class*=figure-scroll],.formula,pre,p:has(>math[display=block]),div:has(>math[display=block]),math[display=block],.math.display";
   function mountEmbeddedInk(frame, lesson) {
     if(quizPen || penPage!=="study.html" || !frame.matches("iframe.ed-special-frame"))return;
     var doc=frame.contentDocument;
@@ -7725,7 +7725,7 @@
     var events=new AbortController(), observer=new ResizeObserver(drawLater);
     embedPen={frame:frame,doc:doc,lesson:lesson,events:events,observer:observer};
     var inkStyle=doc.createElement("style");
-    inkStyle.textContent="html.fx-embedded-ink :is("+EMBED_PANELS+"){touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}"+
+    inkStyle.textContent="html.fx-embedded-ink :is("+EMBED_PANELS+"){touch-action:pan-x pan-y pinch-zoom;-webkit-user-select:none;user-select:none}"+
       "html.fx-embedded-ink.fx-stylus-gesture :is("+EMBED_PANELS+"){touch-action:none}"+
       "html.fx-embedded-ink :is("+EMBED_PANELS+") :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:pan-x pan-y pinch-zoom!important}"+
       "html.fx-embedded-ink.fx-stylus-gesture :is("+EMBED_PANELS+") :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:none!important}"+
@@ -7737,7 +7737,8 @@
     doc.defaultView?.addEventListener("pagehide",function(){
       if(embedPen?.doc===doc && settleInkPointer)settleInkPointer();
     },{signal:events.signal});
-    observer.observe(doc.querySelector("main"));
+    var main=doc.querySelector("main");if(main)observer.observe(main);
+    doc.addEventListener("scroll",function(){drawLater();},{capture:true,passive:true,signal:events.signal});
     drawLater();
   }
   function frameOffset(frame) {
@@ -8146,21 +8147,22 @@
      are also scratch space, but only within the vertical question range.
      Use the already-stable question panel anchor (block 0 / @question). */
   function objectiveGutterAt(x,y,target) {
-    if(!objectivePen || !root || !Number.isFinite(x) || !Number.isFinite(y) ||
+    if(!quizPen || !root || !Number.isFinite(x) || !Number.isFinite(y) ||
        x<0 || x>=window.innerWidth || y<0 || y>=window.innerHeight)return null;
     var t=target || document.elementFromPoint(x,y);
     if(!t || t.ownerDocument!==document || !t.closest ||
-       t.closest("header,nav,footer,.topbar,.tracker,.results,.intro,.submit,[role=navigation],.sim-wrap,.fx-pen-bar,.fx-pen-tab,.fx-er-float,.fx-er-quick,.fx-pen-hint,.fx-er-ring") ||
+       t.closest("header,nav,footer,.topbar,.tracker,.results,.intro,.submit,[role=navigation],.sim-wrap,[data-simulator],.essay-writing-header,.essay-writing-controls,.fx-pen-bar,.fx-pen-tab,.fx-er-float,.fx-er-quick,.fx-pen-hint,.fx-er-ring,#fxCalc,.fx-modal") ||
        isInteractive(t,true))return null;
-    var ps=root.querySelectorAll(PANEL_SEL),best=null,rect=null,gap=Infinity,lo=Infinity,hi=-Infinity;
+    var ps=root.querySelectorAll(PANEL_SEL),best=null,rect=null,gap=Infinity,score=Infinity,lo=Infinity,hi=-Infinity;
     for(var i=0;i<ps.length;i++){
       var p=ps[i];
       if(p.offsetParent===null)continue;
       var r=inkRect(p);
       if(r.width<2 || r.height<2)continue;
       lo=Math.min(lo,r.top);hi=Math.max(hi,r.bottom);
-      var d=Math.max(r.top-y,y-r.bottom,0);
-      if(d<gap){gap=d;best=p;rect=r;}
+      var d=Math.max(r.top-y,y-r.bottom,0), horizontal=Math.max(r.left-x,x-r.right,0);
+      // Two-column question grids must not anchor a right margin to the left panel.
+      if((t===p||t.contains(p)) && d<=24 && Math.hypot(d*3,horizontal)<score){score=Math.hypot(d*3,horizontal);gap=d;best=p;rect=r;}
     }
     if(!best || y<lo || y>hi || gap>24 ||
        (gap===0 && x>=rect.left && x<=rect.right) ||
@@ -8187,7 +8189,7 @@
     if (!p) return null;
     var anc = node;
     while (anc && anc !== p && !(anc.matches && anc.matches(BLOCK_SEL))) anc = anc.parentElement;
-    if (!anc || anc === p) anc = quizPen ? p : (p.querySelector(".card") || p);
+    if (!anc || anc === p) anc = p; // new blank strokes use stable panel anchor; old indexed anchors remain readable.
     var blocks = blocksOf(p);
     var b = blocks.indexOf(anc);
     // Margins/padding fall back to the panel. It is not in the lesson's block
@@ -8341,6 +8343,25 @@
     var rect=updateInkRect(d), pts=d.s.pts.map(function(p){return project(p,rect);});
     ctx.save(); ctx.globalAlpha=alpha;ctx.strokeStyle="#ff263c";ctx.fillStyle="#ff263c";ctx.shadowColor="#ff4a4a";ctx.shadowBlur=13;ctx.lineWidth=3.5;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(function(p){ctx.lineTo(p[0],p[1]);});ctx.stroke();var tip=pts[pts.length-1];ctx.beginPath();ctx.arc(tip[0],tip[1],5,0,Math.PI*2);ctx.fill();ctx.restore();
   }
+  // Clip ink anchored within nested scroll rails, not external note gutters.
+  function inkClip(blk){
+    var clip=null, p=blk.parentElement;
+    while(p && p!==blk.ownerDocument.body && p!==blk.ownerDocument.documentElement){
+      var cs=p.ownerDocument.defaultView.getComputedStyle(p),r;
+      if(/auto|scroll|hidden|clip/.test(cs.overflowX)||/auto|scroll|hidden|clip/.test(cs.overflowY)){
+        r=inkRect(p);var sx=r.width/(p.offsetWidth||r.width||1),sy=r.height/(p.offsetHeight||r.height||1);var left=r.left+p.clientLeft*sx,top=r.top+p.clientTop*sy,right=left+p.clientWidth*sx,bottom=top+p.clientHeight*sy;
+        if(p.scrollWidth>p.clientWidth+2||p.scrollHeight>p.clientHeight+2){
+          if(!clip)clip={left:left,top:top,right:right,bottom:bottom};else{clip.left=Math.max(clip.left,left);clip.top=Math.max(clip.top,top);clip.right=Math.min(clip.right,right);clip.bottom=Math.min(clip.bottom,bottom);}
+        }
+      }
+      p=p.parentElement;
+    }
+    return clip;
+  }
+  function clippedStroke(c,s,pts,blk){
+    var clip=inkClip(blk);if(!clip){paintStroke(c,s,pts);return;}if(clip.right<=clip.left||clip.bottom<=clip.top)return;
+    c.save();c.beginPath();c.rect(clip.left,clip.top,clip.right-clip.left,clip.bottom-clip.top);c.clip();paintStroke(c,s,pts);c.restore();
+  }
   function drawAll() {
     if (!canvas || !ctx) return;
     sizeCanvas();
@@ -8371,7 +8392,7 @@
         if (rect.bottom < -OVERSCAN || rect.top > H + OVERSCAN) continue;
         var pts = [];
         for (var k = 0; k < s.pts.length; k++) pts.push(project(s.pts[k], rect));
-        paintStroke(ctx, s, pts);
+        clippedStroke(ctx, s, pts, blk);
       }
     }
     /* 지금 긋는 획 */
@@ -8380,7 +8401,7 @@
       var rp = updateInkRect(d);
       var live = [];
       for (var m = 0; m < d.s.pts.length; m++) live.push(project(d.s.pts[m], rp));
-      if(d.s.t==="laser")paintLaser(d,1);else paintStroke(ctx, d.s, live);
+      if(d.s.t==="laser")paintLaser(d,1);else clippedStroke(ctx, d.s, live, d.anchor);
     }
     if(laserTrail){var a=1-(nowMs()-laserTrail.ended)/1200;if(a>0&&st.on&&st.tool==="laser"){paintLaser(laserTrail,a);clearTimeout(laserTimer);laserTimer=setTimeout(drawLater,40);}else laserTrail=null;}
     resetCTX(ctx);
@@ -8757,14 +8778,14 @@
   /* 지금 보고 있는 회차 id — __rid 가 없거나 사라졌으면 화면의 회차로 */
   function curRid() {
     var ps = panels();
-    if (__rid && st.rounds[__rid] && (!quizPen || ps.some(function(p){return roundOf(p)===__rid;}))) return __rid;
-    if (quizPen) ps = ps.filter(function(p){var r=p.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight;});
+    if (quizPen) ps = ps.filter(function(p){var r=inkRect(p);return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;});
+    if (__rid && st.rounds[__rid] && ps.some(function(p){return roundOf(p)===__rid;})) return __rid;
     for (var i = 0; i < ps.length; i++) {
       var rid = roundOf(ps[i]);
       var r = st.rounds[rid];
       if (r && r.strokes && r.strokes.length) return rid;
     }
-    return ps.length ? roundOf(ps[0]) : (__rid || "");
+    return ps.length ? roundOf(ps[0]) : "";
   }
 
   /* 현재 회차의 획 전체 지우기 — 되돌리기(↶)로 되살릴 수 있게 남긴다 */
@@ -8858,13 +8879,13 @@
 
     ".fx-pen-layer{position:fixed;left:0;top:0;z-index:15;display:none;pointer-events:none!important;will-change:transform}",
     ".fx-pen-layer.on{display:block}",
-    "html.fx-pen-input-on #oq-main .oq-question{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}",
-    "html.fx-pen-input-on.fx-stylus-gesture #oq-main .oq-question{touch-action:none}",
-    "html.fx-pen-input-on.fx-objective-gutter-gesture body.oq-page{touch-action:none;-webkit-user-select:none;user-select:none}",
-    "html.fx-pen-input-on :is(.round-panel,.container){touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}",
+    "html.fx-pen-input-on #oq-main :is(.oq-question,.oq-review-panel){touch-action:pan-x pan-y pinch-zoom;-webkit-user-select:none;user-select:none}",
+    "html.fx-pen-input-on.fx-stylus-gesture #oq-main :is(.oq-question,.oq-review-panel){touch-action:none}",
+    "html.fx-pen-input-on.fx-objective-gutter-gesture body{touch-action:none;-webkit-user-select:none;user-select:none}",
+    "html.fx-pen-input-on :is(.round-panel,.container){touch-action:pan-x pan-y pinch-zoom;-webkit-user-select:none;user-select:none}",
     "html.fx-pen-input-on.fx-stylus-gesture :is(.round-panel,.container){touch-action:none}",
-    "html.fx-pen-input-on :is(.round-panel,.container,#oq-main .oq-question) :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:pan-x pan-y pinch-zoom!important}",
-    "html.fx-pen-input-on.fx-stylus-gesture :is(.round-panel,.container,#oq-main .oq-question) :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:none!important}",
+    "html.fx-pen-input-on :is(.round-panel,.container,#oq-main .oq-question,#oq-main .oq-review-panel) :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:pan-x pan-y pinch-zoom!important}",
+    "html.fx-pen-input-on.fx-stylus-gesture :is(.round-panel,.container,#oq-main .oq-question,#oq-main .oq-review-panel) :is("+INK_RAILS+"):not(.sim-wrap,[data-simulator],.sim-wrap *,[data-simulator] *){touch-action:none!important}",
     "html.fx-pen-input-on :is(.round-panel,.container) :is(input,textarea,[contenteditable]:not([contenteditable=false])){-webkit-user-select:text;user-select:text}",
     
     /* 도구 바 — body 직속 · 화면 하단 고정 (스크롤·확대와 무관) */
@@ -10023,7 +10044,7 @@
   /* Separate native controls from ink without synthesizing clicks. */
   function inContent(t) {
     if(embedPen && t && t.ownerDocument===embedPen.doc)return !!t.closest(EMBED_PANELS);
-    return !!(t && t.closest && t.closest(objectivePen ? PANEL_SEL : ".round-panel,.container"));
+    return !!(t && t.closest && t.closest(PANEL_SEL));
   }
   function quizChoiceInkTarget(t) {
     // Only an actual quiz option label may be an ink surface. Sliders,
@@ -10037,7 +10058,8 @@
   function isInteractive(t, penChoiceInk) {
     if(!t?.closest)return false;
     if(t.closest("a,button,input,select,textarea,summary,video,audio,iframe,.fx-hide-num .fx-kv,.sim-wrap,[data-simulator],.topbar,.fx-pen-bar,.fx-pen-tab,.fx-er-float,.fx-sticky,[role=button],[role=tab],[role=radio],[role=checkbox],[role=slider],[role=spinbutton],[contenteditable]"))return true;
-    if (t.closest("label") && !(penChoiceInk && quizChoiceInkTarget(t))) return true;
+    var label=t.closest("label");
+    if (label && (label.control || label.querySelector("input,select,textarea")) && !(penChoiceInk && quizChoiceInkTarget(t))) return true;
     var focusable=t.closest("[tabindex]:not(.oq-legend)");
     // Negative tabindex is a focus target, not an interactive control. Static
     // panels and scroll rails can be keyboard-focusable without blocking ink.
@@ -10051,7 +10073,7 @@
     var hoverTouchPending=new WeakMap(), hoverTouchScroll=new WeakMap();
     function inkContact(){return penArmAllowed()&&(inkPointer!==null||!!st.drawing||!!st.eraseMode);}
     function recentHover(doc){return hoverDoc===doc&&nowMs()-hoverAt<650;}
-    function broadContact(w,h){return Math.min(Number(w)||0,Number(h)||0)>=18&&Math.max(Number(w)||0,Number(h)||0)>=32;}
+    function broadContact(w,h){return Math.min(Number(w)||0,Number(h)||0)>=26&&Math.max(Number(w)||0,Number(h)||0)>=50;}
     // Pointer IDs and Touch identifiers are distinct. Isolate touch contacts by document.
     // Native touchmove default must be cancelled while an ink stroke is active; a
     // prevented pointermove alone cannot cancel a committed browser pan/pinch.
@@ -10174,13 +10196,10 @@
     function primeHover(e){
       if(inkPointer!==null)return;
       if(isPenPtr(e)&&penArmAllowed()&&eligible(e)){
-        // Release of pointer capture can synthesize pointerover without a new hover.
-        if(e.type==="pointerover"&&nowMs()-lastInkEnd<350){stylusGesture(false);return;}
+        // Hover is only a proximity hint for palm rejection. A finger can land
+        // before pointerover clears CSS, so never lock touch-action in hover.
         hoverAt=nowMs();hoverDoc=e.target?.ownerDocument;
-        stylusGesture(true,!!objectiveGutterAt(e.clientX,e.clientY,e.target));
-        // A stationary/disappearing pen may not send pointerout. Expire hover
-        // arming instead of leaving the next finger gesture under touch-action:none.
-        hoverUnlock=setTimeout(function(){hoverUnlock=0;if(inkPointer===null)stylusGesture(false);},650);
+        stylusGesture(false);
       } else if(isPenPtr(e)||e.pointerType==="touch"){
         if(e.pointerType==="touch"){
           var doc=e.target?.ownerDocument;
@@ -10307,7 +10326,7 @@
       if(isPenPtr(e) && !e.relatedTarget && inkPointer===null){stylusGesture(false);if(ringEl?.dataset.barrel==="hover")ringHide();}
     },true);
     listen("lostpointercapture",function(e){
-      if((e.target===canvas || e.childTarget) && matchInkPointer(e,false))end(e);
+      if(matchInkPointer(e,false))end(e);
     },true);
     bindEmbeddedPointer=function(doc,frame,signal){
       if(penArmAllowed())bindPalmGuard(doc,signal);
@@ -10430,6 +10449,7 @@
         if (st.zoom !== 1) stickBar();
       }, 100);
     }, { passive: true });
+    document.addEventListener("scroll",function(e){if(e.target!==document&&e.target!==document.documentElement&&e.target!==document.body)drawLater();},{capture:true,passive:true});
     window.addEventListener("resize", function () { sizeCanvas(); drawLater(); publishBarHeight(); checkUpdBanner(); clampNotes(); clampFloats(); }, { passive: true });
     var penFitFrame=0;
     function fitVisualPen() {
@@ -10684,7 +10704,7 @@
 // Dedicated exam-style answer sheet; only essay route loads it.
 if (location.pathname.split("/").pop() === "essay.html") {
   const script = document.createElement("script");
-  script.src = "assets/essay-writing-v1.js?v=1";
+  script.src = "assets/essay-writing-v1.js?v=2";
   script.defer = true;
   (document.head || document.documentElement).append(script);
 }
