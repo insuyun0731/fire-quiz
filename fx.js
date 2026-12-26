@@ -6983,7 +6983,7 @@
         badge.replaceChildren(mark);
       }
     }
-    const isCourseId=id=>/^12w-d(?:0[1-9]|[1-6]\d|7[0-2])$/.test(id);
+    const isCourseId=id=>/^(?:12w-d|renew-)(?:0[1-9]|[1-6]\d|7[0-2])$/.test(id);
     const isEmbeddedId=id=>/^(?:sp-\d{2}|v5-l001)$/.test(id)||isCourseId(id);
     function embeddedLessonId(path) {
       if(typeof path!=='string')return '';
@@ -7117,7 +7117,7 @@
         frame.addEventListener('load',()=>{
           const doc=frame.contentDocument;
           const story=doc?.querySelector('main');
-          if(!story||!doc.getElementById(selected.toUpperCase())){
+          if(!story||!(doc.getElementById(selected.toUpperCase()) || (/^renew-/.test(selected) && doc.getElementById(selected)))){
             frame.hidden=true;fallback('교안을 열지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.');return;
           }
           const css=doc.createElement('style');
@@ -7189,7 +7189,7 @@
                 (entry.status&&!['approved','published','released'].includes(entry.status))||
                 (entry.publishedAt&&!(Date.parse(entry.publishedAt)<=Date.now()))||
                 typeof entry.title!=='string'||!entry.title.trim())return false;
-            return !!localAsset(entry.href,/^(?:study\.html|special\/[a-z0-9-]+\.html|regular\/(?:v5-l001|12w-d(?:0[1-9]|[1-6]\d|7[0-2]))\.html)(?:#[a-zA-Z0-9_-]+)?$/);
+            return !!localAsset(entry.href,/^(?:study\.html|special\/[a-z0-9-]+\.html|regular\/(?:v5-l001|(?:12w-d|renew-)(?:0[1-9]|[1-6]\d|7[0-2]))\.html)(?:#[a-zA-Z0-9_-]+)?$/);
           }).sort(([a],[b])=>b.localeCompare(a)).filter((row,i,rows)=>{
             const [day,entry]=row;
             const key=entry.href.split('#')[0];
@@ -7254,7 +7254,7 @@
             const validManifest=meta?.schema==='fire-quiz/home-lesson@1';
             renderNewspaperArchive(validManifest?meta:null,d);
             const row=validManifest ? (meta.featured?.[d]||meta.lessons?.[d]) : null;
-            const href=localAsset(row?.href,/^(?:study\.html|special\/[a-z0-9-]+\.html|regular\/(?:v5-l001|12w-d(?:0[1-9]|[1-6]\d|7[0-2]))\.html)(?:#[a-zA-Z0-9_-]+)?$/);
+            const href=localAsset(row?.href,/^(?:study\.html|special\/[a-z0-9-]+\.html|regular\/(?:v5-l001|(?:12w-d|renew-)(?:0[1-9]|[1-6]\d|7[0-2]))\.html)(?:#[a-zA-Z0-9_-]+)?$/);
             if(!href||typeof row.title!=='string'||!row.title.trim()){
               clearFrontpage('오늘 공개된 교안이 아직 없습니다.');return;
             }
@@ -8328,7 +8328,7 @@
      row. Restrict to the regular reader, between the first/last actual pages;
      cover, table of contents, iframe surroundings above/below, and UI stay native. */
   function lessonGutterAt(x,y,target) {
-    if (!embedPen || !/^12w-d\d{2}$/.test(embedPen.lesson) ||
+    if (!embedPen || !/^(?:12w-d|renew-)(?:0[1-9]|[1-6]\d|7[0-2])$/.test(embedPen.lesson) ||
         !embedPen.frame.isConnected || embedPen.frame.hidden ||
         !Number.isFinite(x) || !Number.isFinite(y) ||
         x<0 || x>=window.innerWidth || y<0 || y>=window.innerHeight) return null;
