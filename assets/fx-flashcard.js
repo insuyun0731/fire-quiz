@@ -8,7 +8,7 @@
 
   var TZ = 9 * 3600 * 1000;
   var base = new URL("./", location.href);
-  var lessonPath = /^(?:special\/(sp-\d{2})|regular\/(v5-l001|12w-d(?:0[1-9]|[1-6]\d|7[0-2])))\.html(?:#[a-zA-Z0-9_-]+)?$/;
+  var lessonPath = /^(?:special\/(sp-\d{2})|regular\/(v5-l001|(?:12w-d|renew-)(?:0[1-9]|[1-6]\d|7[0-2])))\.html(?:#[a-zA-Z0-9_-]+)?$/;
   var shaPattern = /^[0-9a-f]{64}$/;
   var missing = new Error("not-published");
 
