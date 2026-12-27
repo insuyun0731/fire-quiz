@@ -37,7 +37,7 @@ const DL = "fq-dl";
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
 // Only the reusable UI assets use a warm fast path. Content keeps network-first.
-const SHELL_REV = "2026-12-26-renewal-route-01";
+const SHELL_REV = "2026-12-27-radio-only-02";
 const SHELL = "fq-shell-" + SHELL_REV;
 const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 
@@ -119,7 +119,6 @@ const CORE_URLS = [
   "./data/sim-presets.json",      // 시뮬레이터 단골 오답·합격 기준 프리셋 (2026-12-10 분리)
   "./data/radio/index.json",      // 라디오 회차 목록 — 이 목록에 날짜가 있어야 회차 메타를 읽는다
   "./data/radio/programs.json",   // 🎙 요일별 편성표 정본 (radio.html 요일 탭) — 2026-12-16
-  "./data/radio/songs.json",      // 🎵 수치 암기송 목록 (radio.html 암기송 탭) — 2026-12-16
   "./data/radio/radio-2026-12-21.meta.json",
   "./data/radio/radio-2026-12-22.meta.json",
   "./data/radio/radio-2026-12-23.meta.json",
