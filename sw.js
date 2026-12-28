@@ -37,7 +37,7 @@ const DL = "fq-dl";
    한 번 들은 곡은 오프라인에서도 바로 나오게 Cache-First. (2026-12-10) */
 const BGM = "fq-bgm";
 // Only the reusable UI assets use a warm fast path. Content keeps network-first.
-const SHELL_REV = "2026-12-29-pe-route-01";
+const SHELL_REV = "2026-12-29-radio-play-02";
 const SHELL = "fq-shell-" + SHELL_REV;
 const KEEP = [CORE, PAGE, ASSET, MEDIA, IMG, DL, BGM, SHELL];
 
@@ -74,6 +74,7 @@ const CORE_URLS = [
   "./assets/date-navigation.css?v=4",
   "./assets/fx-media-router.js?v=1",
   "./fx5-radio.js?v=6",
+  "./fx5-radio.js?v=7",
   "./fx.js?v=89",
   "./fx.js?v=77",
   "./fx.js?v=76",
@@ -590,6 +591,10 @@ async function mediaResponse(req, url) {
     const saved = await cache.match(key);
     if (saved) return range ? rangeResponse(saved, range) : saved;
     if(picked)return picked;
+    // No complete cached copy: allow a normal browser media request instead of
+    // manufacturing a terminal 504 when the five-second network-first probe times out.
+    if(fresh) return fresh;
+    try { return await fetch(req); } catch (_) {}
     return new Response("", { status: 504, statusText: "offline media" });
   }
 
