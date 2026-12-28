@@ -91,7 +91,8 @@ function getJson(path){
 }
 function useCatalog(c){
  if(!Array.isArray(c?.rounds)||!c.rounds.length||!c.rounds.some(e=>e.id===c.active)||new Set(c.rounds.map(e=>e.id)).size!==c.rounds.length||
-    c.rounds.some(e=>!/^[-a-z0-9]+$/.test(e.id)||typeof e.label!=="string"||e.file!=="objective-"+e.id+".json"))throw Error("catalog");
+    new Set(c.rounds.map(e=>e.file)).size!==c.rounds.length||
+    c.rounds.some(e=>!/^[-a-z0-9]+$/.test(e.id)||typeof e.label!=="string"||typeof e.file!=="string"||!/^objective-[-a-z0-9]+\.json$/.test(e.file)))throw Error("catalog");
  return c;
 }
 getJson("objective-rounds.json").then(useCatalog).catch(()=>defaults).then(async catalog=>{
