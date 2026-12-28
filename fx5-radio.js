@@ -180,8 +180,8 @@
     /* 재생 */
     el.play.addEventListener("click", function () {
       if (audio.paused) {
-        var p = Promise.resolve(audio.play());
-        if (p && p.catch) p.catch(function () {});
+        if(window.FXRadioStartAudio) window.FXRadioStartAudio(audio,function(){var msg=sec.querySelector(".ep-play-status");if(msg)msg.textContent="재생 실패. 다시 누르거나 MP3 바로 듣기를 이용해 주세요.";});
+        else { if(audio.error)audio.load(); var p = Promise.resolve(audio.play()); if (p && p.catch) p.catch(function () {}); }
       } else audio.pause();
     });
 
