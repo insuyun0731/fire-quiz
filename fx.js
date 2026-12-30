@@ -8175,9 +8175,19 @@
       embedPen.doc.querySelectorAll(EMBED_PANELS).forEach(function(panel){if(panel.offsetParent)out.push(panel);});
     return out;
   }
+  // Chromium closed <details> may retain layout metrics for its hidden child.
+  // Keep the saved scratch strokes, but never resolve them to a collapsed surface.
+  function scratchpadVisible(n) {
+    if (!n || !n.matches || !n.matches(".oq-scratchpad")) return false;
+    var pad=n.closest("details.oq-scratch");
+    if (!pad || !pad.open || !n.isConnected) return false;
+    var r=inkRect(n);
+    return r.width>=2 && r.height>=2;
+  }
   function blocksOf(p) {
     var list = p.querySelectorAll(BLOCK_SEL), out = quizPen ? [p] : [], i;
     for (i = 0; i < list.length; i++) {
+      if (list[i].matches(".oq-scratchpad") && !scratchpadVisible(list[i])) continue;
       var r = list[i].getBoundingClientRect();
       if (r.width < 8 || r.height < 6) continue;
       out.push(list[i]);
@@ -8411,6 +8421,14 @@
     var p = node.closest(sel);
     if (!p) return null;
     var anc = node;
+    // Resolve the actual open writing surface before the whole-question anchor.
+    if (objectivePen) {
+      var scratch=p.querySelector(".oq-scratchpad");
+      if (scratchpadVisible(scratch)) {
+        var sr=inkRect(scratch);
+        if(x>=sr.left && x<=sr.right && y>=sr.top && y<=sr.bottom) anc=scratch;
+      }
+    }
     while (anc && anc !== p && !(anc.matches && anc.matches(BLOCK_SEL))) anc = anc.parentElement;
     if (!anc || anc === p) anc = p; // new blank strokes use stable panel anchor; old indexed anchors remain readable.
     var blocks = blocksOf(p);
@@ -8424,6 +8442,10 @@
     return { panel: p, rid: roundOf(p), el: anc, b: b, sig: sigOf(anc), rect: r };
   }
   function blockBy(p, b, sig) {
+    if (objectivePen && sig==="@scratch") {
+      var scratch=p.querySelector(".oq-scratchpad");
+      return scratchpadVisible(scratch) ? scratch : null;
+    }
     if (b === -1) return p;
     var blocks = blocksOf(p);
     var cand = blocks[b];
@@ -8569,6 +8591,11 @@
   // Clip ink anchored within nested scroll rails, not external note gutters.
   function inkClip(blk){
     var clip=null, p=blk.parentElement;
+    if (objectivePen && blk.matches(".oq-scratchpad")) {
+      if(!scratchpadVisible(blk))return {left:0,top:0,right:0,bottom:0};
+      var bounds=inkRect(blk);
+      clip={left:bounds.left,top:bounds.top,right:bounds.right,bottom:bounds.bottom};
+    }
     while(p && p!==blk.ownerDocument.body && p!==blk.ownerDocument.documentElement){
       var cs=p.ownerDocument.defaultView.getComputedStyle(p),r;
       if(/auto|scroll|hidden|clip/.test(cs.overflowX)||/auto|scroll|hidden|clip/.test(cs.overflowY)){
@@ -8620,7 +8647,7 @@
     }
     /* 지금 긋는 획 */
     var d = st.drawing;
-    if (d && !st.eraseMode) {
+    if (d && !st.eraseMode && (!objectivePen || d.sig!=="@scratch" || scratchpadVisible(d.anchor))) {
       var rp = updateInkRect(d);
       var live = [];
       for (var m = 0; m < d.s.pts.length; m++) live.push(project(d.s.pts[m], rp));
@@ -8874,6 +8901,7 @@
     }
     var d = st.drawing;
     if (!d) return;
+    if (objectivePen && d.sig==="@scratch" && !scratchpadVisible(d.anchor)) { finishStroke(); return; }
     var dx = e.clientX - d.lastX, dy = e.clientY - d.lastY;
     if (dx * dx + dy * dy < 2.2) return;
 
@@ -8895,6 +8923,9 @@
     var ctx2 = ctx;
     ctx2.save();
     ctx2.setTransform(dpr, 0, 0, dpr, 0, OVERSCAN * dpr);
+    if (objectivePen && d.sig==="@scratch") {
+      ctx2.beginPath();ctx2.rect(rect.left,rect.top,rect.width,rect.height);ctx2.clip();
+    }
     styleOf(ctx2, d.s);
     if (d.s.t === "cal") {
       var qi=d.s.pts.length-1;
@@ -10622,6 +10653,12 @@
     if (st.zoom !== 1) applyZoom(st.zoom, true);
 
     if (quizPen) {
+      if (objectivePen) document.addEventListener("toggle",function(e){
+        if (!e.target.matches?.("details.oq-scratch")) return;
+        if (!e.target.open && st.drawing?.sig==="@scratch" && e.target.contains(st.drawing.anchor) && settleInkPointer) settleInkPointer();
+        // Clear the global canvas and repaint against the post-toggle geometry.
+        drawAll(); drawLater();
+      },true);
       if (typeof MutationObserver !== "undefined") {
         new MutationObserver(drawLater).observe(root, {
           childList:true, subtree:true, attributes:true, attributeFilter:["hidden","class","open"]
