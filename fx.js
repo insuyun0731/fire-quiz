@@ -7122,6 +7122,8 @@
           }
           const css=doc.createElement('style');
           css.textContent=regularTrial?'html,body{margin:0!important;min-height:0!important}main{max-width:none!important;margin:0!important}':'html,body{margin:0!important;min-height:0!important;background:transparent!important}main{max-width:none!important;margin:0!important;padding:0!important}main>nav,main a.back[href="#top"]{display:none!important}main>section{margin:0!important}';
+          // Warm paper for regular course reading only; keep dark/print and lesson data unchanged.
+          if(isCourseId(selected))css.textContent+='@media screen{:root[data-ed-embedded-theme=light]{--paper:#F3ECDF;--page:#F3ECDF;--card:#F8F2E6;--plate:#F8F2E6}:root[data-ed-embedded-theme=light],:root[data-ed-embedded-theme=light] body,:root[data-ed-embedded-theme=light] main{background-color:#F3ECDF!important}}';
           if(!regularTrial)css.textContent+=':root[data-ed-embedded-theme=light]{color-scheme:light;--page:#edf3f7;--card:#fff;--ink:#142e40;--muted:#3e5a6c;--line:#cbdde6;--accent:#0b6277;--plate:#edf7fb;--fig:#f0f8fc}:root[data-ed-embedded-theme=dark]{color-scheme:dark;--page:#0d1b26;--card:#182b3b;--ink:#eff6fa;--muted:#bdcfdf;--line:#4a6274;--accent:#9be1f4;--plate:#213e51;--fig:#223747}';
           css.textContent+=`@media screen{
             /* The parent owns vertical scrolling; this iframe fits its lesson's main. */
